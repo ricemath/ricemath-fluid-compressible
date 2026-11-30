@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: prandtl_meyer
+module: prandtl_meyer
+status: planned
+row: PRANDTL-MEYER-AND-EXPANSION
+functions: [prandtl_meyer_angle, prandtl_meyer_max_angle, prandtl_meyer_mach, expansion_fan_mach, mach_angle]
+signatures: |
+  pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error>
+  pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error>
+  pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error>
+  pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error>
+summary: "the Prandtl-Meyer function nu(M), its maximum, its inverse, the Mach number after an expansion fan of a given turn, and the Mach angle, in radians"
+fixture: values.tsv prandtl_meyer_angle
+formula: "nu = sqrt(k) atan(sqrt((M^2 - 1) / k)) - atan(sqrt(M^2 - 1)), k = (gamma + 1) / (gamma - 1); nu_max = pi / 2 (sqrt(k) - 1); mu = asin(1 / M); the series of the module doc near Mach 1; the private bracketing solver for the inverse"
+range_note: "mach finite and >= 1; nu and turn finite and >= 0; NoValue at or above nu_max"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/prandtl_meyer.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/prandtl_meyer.rs
+  - route: P
+    what: "nu(1) = 0; nu rises to nu_max; round trip of prandtl_meyer_mach; expansion_fan_mach with turn 0 gives the input Mach number; mu(1) = pi / 2"
+    test: tests/prandtl_meyer.rs
+types: [f32, f64]

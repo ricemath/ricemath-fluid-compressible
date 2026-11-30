@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: oblique_wave_angle
+module: oblique_wave
+status: planned
+row: OBLIQUE-SHOCK-WAVE-ANGLE
+functions: [oblique_shock_wave_angle]
+signatures: |
+  pub fn oblique_shock_wave_angle<T: Float>(gamma: T, mach: T, theta: T, branch: ShockBranch) -> Result<T, Error>
+summary: "the wave angle beta of an attached oblique shock from the deflection theta, on the weak or the strong branch, in radians"
+fixture: values.tsv oblique_shock_wave_angle
+formula: "the root in beta of the theta-beta-M relation: weak branch between the Mach angle and beta_max, strong branch between beta_max and pi / 2, by the private bracketing solver"
+range_note: "mach finite and >= 1; theta finite and >= 0; NoValue above the maximum deflection (detached shock); theta = 0 gives the Mach angle (weak) and pi / 2 (strong)"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy.optimize.brentq (BSD-3-Clause), scipy 1.16.3, on the numpy float64 form"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/oblique_wave.rs
+  - route: X
+    what: "scipy.optimize.brentq in float64 on the numpy form, the x column; check as in the fixture header"
+    test: tests/oblique_wave.rs
+  - route: P
+    what: "round trip through oblique_shock_deflection; weak <= beta_max <= strong; the branches meet at the maximum deflection"
+    test: tests/oblique_wave.rs
+types: [f32, f64]

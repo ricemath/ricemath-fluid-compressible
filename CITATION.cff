@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-fluid-compressible"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "One-dimensional compressible flow of a perfect gas for f32 and f64: isentropic relations, normal and oblique shocks, Prandtl-Meyer expansion, Fanno and Rayleigh flow, with inverse solves."

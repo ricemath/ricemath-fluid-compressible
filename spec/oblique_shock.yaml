@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: oblique_shock
+module: oblique
+status: planned
+row: OBLIQUE-SHOCK-ANGLES
+functions: [oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection, oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_wave_angle, oblique_shock_sonic_deflection]
+signatures: |
+  pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+  pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+  pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+summary: "the flow deflection theta and the downstream Mach number of an oblique shock with wave angle beta (theta-beta-M relation), the maximum deflection and its wave angle, and the wave angle and deflection of the sonic point (M2 = 1), in radians"
+fixture: values.tsv oblique_shock_deflection
+formula: "tan theta = 2 cot beta (M^2 sin^2 beta - 1) / (M^2 (gamma + cos 2 beta) + 2); M2 = M2n(M sin beta) / sin(beta - theta); sin^2 beta_max = ((gamma + 1) M^2 - 4 + sqrt((gamma + 1)((gamma + 1) M^4 + 8 (gamma - 1) M^2 + 16))) / (4 gamma M^2); sin^2 beta_sonic = ((gamma + 1) M^2 - (3 - gamma) + sqrt((gamma + 1)((gamma + 1) M^4 - 2 (3 - gamma) M^2 + gamma + 9))) / (4 gamma M^2); computed in the stable forms of the module doc"
+range_note: "mach finite and >= 1; beta finite, > 0 and <= pi / 2 of the type; NoValue when M sin beta < 1; at Mach 1 the maximum and sonic deflections are 0 and the wave angles pi / 2"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/oblique.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/oblique.rs
+  - route: P
+    what: "the sonic wave angle is below the wave angle of the maximum deflection; the sonic deflection is below the maximum deflection; the deflection at the wave angle of the maximum is the maximum; the mono column"
+    test: tests/oblique.rs
+types: [f32, f64]
