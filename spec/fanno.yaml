@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fanno
+module: fanno
+status: planned
+row: FANNO-FLOW-RATIOS
+functions: [fanno_temperature_ratio, fanno_pressure_ratio, fanno_density_ratio, fanno_velocity_ratio, fanno_total_pressure_ratio, fanno_friction_parameter]
+signatures: |
+  pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+summary: "the ratios T/T*, p/p*, rho/rho*, V/V*, p0/p0* of Fanno flow and the friction parameter 4 f L* / D (f the Fanning factor)"
+fixture: values.tsv fanno_friction_parameter
+formula: "Y = 1 + (gamma - 1) M^2 / 2, c = (gamma + 1) / 2; T/T* = c / Y; p/p* = sqrt(c / Y) / M; rho/rho* = sqrt(Y / c) / M; V/V* = M sqrt(c / Y); p0/p0* = A/A*; 4fL*/D = (1 - M^2) / (gamma M^2) + (gamma + 1) / (2 gamma) ln((gamma + 1) M^2 / (2 Y)); computed in the stable forms of the module doc"
+range_note: "mach finite and >= 0 (T/T*, V/V*) or > 0 (the others); NoValue above the largest value of the type"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/fanno.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/fanno.rs
+  - route: P
+    what: "every ratio and the friction parameter at Mach 1 (1 and 0); p/p* = (rho/rho*)(T/T*); V/V* = 1 / (rho/rho*); the mono column"
+    test: tests/fanno.rs
+types: [f32, f64]

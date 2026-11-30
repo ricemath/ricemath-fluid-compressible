@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rayleigh
+module: rayleigh
+status: planned
+row: RAYLEIGH-FLOW-RATIOS
+functions: [rayleigh_pressure_ratio, rayleigh_temperature_ratio, rayleigh_density_ratio, rayleigh_velocity_ratio, rayleigh_total_temperature_ratio, rayleigh_total_pressure_ratio]
+signatures: |
+  pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+summary: "the ratios p/p*, T/T*, rho/rho*, V/V*, T0/T0* and p0/p0* of Rayleigh flow"
+fixture: values.tsv rayleigh_total_temperature_ratio
+formula: "p/p* = (gamma + 1) / (1 + gamma M^2); T/T* = M^2 (p/p*)^2; rho/rho* = 1 / (V/V*); V/V* = (gamma + 1) M^2 / (1 + gamma M^2); T0/T0* = 2 (gamma + 1) M^2 (1 + (gamma - 1) M^2 / 2) / (1 + gamma M^2)^2; p0/p0* = (p/p*) ((2 + (gamma - 1) M^2) / (gamma + 1))^(gamma / (gamma - 1)); computed in the stable forms of the module doc"
+range_note: "mach finite and >= 0 (> 0 for rho/rho*); NoValue above the largest value of the type"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rayleigh.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/rayleigh.rs
+  - route: P
+    what: "every ratio is 1 at Mach 1; T0/T0* has its maximum 1 at Mach 1; T/T* has its maximum at M = 1 / sqrt(gamma); rho/rho* = 1 / (V/V*); the mono column"
+    test: tests/rayleigh.rs
+types: [f32, f64]

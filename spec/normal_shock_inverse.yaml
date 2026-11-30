@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal_shock_inverse
+module: normal_shock_inverse
+status: planned
+row: NORMAL-SHOCK-INVERSE
+functions: [normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_density_ratio, normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_downstream_mach, normal_shock_mach_from_total_pressure_ratio]
+signatures: |
+  pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error>
+  pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+summary: "the upstream Mach number of a normal shock from p2/p1, rho2/rho1, T2/T1, the downstream Mach number, or p02/p01"
+fixture: values.tsv normal_shock_mach_from_total_pressure_ratio
+formula: "closed forms for p2/p1, rho2/rho1, T2/T1 (the positive root of a quadratic in M^2) and M2; the private bracketing solver on normal_shock_total_pressure_ratio for p02/p01"
+range_note: "ratio or mach2 finite and >= 0 (else InvalidInput); NoValue outside the range of the forward function (module doc)"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy.optimize.brentq (BSD-3-Clause), scipy 1.16.3, on the numpy float64 form"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/normal_shock_inverse.rs
+  - route: X
+    what: "scipy.optimize.brentq in float64 on the numpy form, the x column; check as in the fixture header"
+    test: tests/normal_shock_inverse.rs
+  - route: P
+    what: "round trip through the forward functions of src/normal_shock.rs; Mach 1 from the value of no shock"
+    test: tests/normal_shock_inverse.rs
+types: [f32, f64]

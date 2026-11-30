@@ -1,0 +1,30 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
+| sympy | 1.14.0 | BSD-3-Clause | documentation | route S of the oblique wave angle (`Poly.nroots` of the cubic in `sin^2(beta)`); source not read |
+| numpy | 2.3.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
+| scipy (`scipy.optimize.brentq`) | 1.16.3 | BSD-3-Clause | documentation | route X values of the inverse functions; source not read |
+| NACA Report 1135 | as published | public domain | text | named by the plan as the source of the relations and of a verification table; not read for the seed (`read: none`), not on the machine of the seed session |
+
+The Rust code is written new from the mathematical relations (the energy, mass and momentum equations of a
+perfect gas, the isentropic relations, the theta-beta-M relation, the Prandtl-Meyer integral, the Fanno and
+Rayleigh relations). No upstream code is ported. The stable forms of the stub docs (for example the series
+of the Prandtl-Meyer function near Mach 1 and the rationalized `cos^2(beta)` of the maximum deflection) were
+derived in the seed session from these relations and checked against the oracle.
+
+The Python package `fluids` (MIT, named by the plan as a source): no `fluids` code was read or copied for
+this repository, and `fluids` was not installed where the fixtures were made. There is no independent
+gas-dynamics package among the validation routes of the seed. A later row may add a comparison with the
+tables of NACA Report 1135 when a session reads them; that row adds the report as read in the table above
+first.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code (among them the GPL package `pygasflow`). Their existence may be named; their text and code
+may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of `fluids` while writing this repository. Nothing was downloaded.

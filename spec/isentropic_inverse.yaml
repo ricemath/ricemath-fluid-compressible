@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: isentropic_inverse
+module: isentropic_inverse
+status: planned
+row: ISENTROPIC-INVERSE-SOLVES
+functions: [isentropic_mach_from_temperature_ratio, isentropic_mach_from_pressure_ratio, isentropic_mach_from_density_ratio, isentropic_mach_from_area_ratio]
+signatures: |
+  pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+  pub fn isentropic_mach_from_area_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+summary: "the Mach number of isentropic flow from T0/T, p0/p, rho0/rho, or from A/A* on the subsonic or the supersonic branch"
+fixture: values.tsv isentropic_mach_from_area_ratio
+formula: "M = sqrt((r - 1) 2 / (gamma - 1)); M = sqrt(2 / (gamma - 1) exp_m1((gamma - 1) / gamma ln r)); M = sqrt(2 / (gamma - 1) exp_m1((gamma - 1) ln r)); A/A*: the private bracketing solver on isentropic_area_ratio"
+range_note: "ratio finite and >= 0 (else InvalidInput ratio); a ratio below 1 is NoValue; A/A* = 1 gives 1 on both branches"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy.optimize.brentq (BSD-3-Clause), scipy 1.16.3, on the numpy float64 form"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/isentropic_inverse.rs
+  - route: X
+    what: "scipy.optimize.brentq in float64 on the numpy form, the x column; check as in the fixture header"
+    test: tests/isentropic_inverse.rs
+  - route: P
+    what: "round trip: the forward function of the result gives the ratio; the two A/A* branches meet at Mach 1; the result rises with the ratio (supersonic) or falls (subsonic)"
+    test: tests/isentropic_inverse.rs
+types: [f32, f64]

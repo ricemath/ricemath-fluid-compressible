@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: normal_shock
+module: normal_shock
+status: planned
+row: NORMAL-SHOCK-RELATIONS
+functions: [normal_shock_mach, normal_shock_pressure_ratio, normal_shock_density_ratio, normal_shock_temperature_ratio, normal_shock_total_pressure_ratio, normal_shock_pitot_ratio]
+signatures: |
+  pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+summary: "the downstream Mach number M2 and the ratios p2/p1, rho2/rho1, T2/T1, p02/p01 and p02/p1 across a normal shock"
+fixture: values.tsv normal_shock_mach
+formula: "M2^2 = (2 + (gamma - 1) M^2) / (2 gamma M^2 - (gamma - 1)); p2/p1 = 1 + 2 gamma (M^2 - 1) / (gamma + 1); rho2/rho1 = (gamma + 1) M^2 / (2 + (gamma - 1) M^2); T2/T1 = (p2/p1) / (rho2/rho1); p02/p01 = (rho2/rho1)^(gamma / (gamma - 1)) ((gamma + 1) / (2 gamma M^2 - (gamma - 1)))^(1 / (gamma - 1)); p02/p1 = p02/p01 * p01/p1; computed in the stable forms of the module doc"
+range_note: "mach finite and >= 1 (else InvalidInput mach); every ratio is 1 and M2 = 1 at Mach 1; NoValue above the largest value of the type"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.3.5"
+    locator: "route X values only (numpy float64 of the textbook form); source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/normal_shock.rs
+  - route: X
+    what: "numpy float64 of the textbook form, the x column; check as in the fixture header"
+    test: tests/normal_shock.rs
+  - route: P
+    what: "the values at Mach 1; M2 < 1 and p02/p01 < 1 above Mach 1; rho2/rho1 below (gamma + 1) / (gamma - 1); T2/T1 = (p2/p1) / (rho2/rho1); the mono column"
+    test: tests/normal_shock.rs
+types: [f32, f64]

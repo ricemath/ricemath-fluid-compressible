@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rayleigh_inverse
+module: rayleigh_inverse
+status: planned
+row: RAYLEIGH-FLOW-INVERSE
+functions: [rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_pressure_ratio]
+signatures: |
+  pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+  pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+  pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+summary: "the Mach number of Rayleigh flow from T0/T0* or p0/p0* (subsonic or supersonic branch), or from p/p*"
+fixture: values.tsv rayleigh_mach_from_total_temperature_ratio
+formula: "the private bracketing solver on rayleigh_total_temperature_ratio and rayleigh_total_pressure_ratio; M = sqrt(((gamma + 1) / r - 1) / gamma) for p/p*"
+range_note: "ratio finite and >= 0; NoValue outside the range of the branch (module doc)"
+citations:
+  - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+    locator: "missing"
+    read: none
+  - source: "scipy.optimize.brentq (BSD-3-Clause), scipy 1.16.3, on the numpy float64 form"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rayleigh_inverse.rs
+  - route: X
+    what: "scipy.optimize.brentq in float64 on the numpy form, the x column; check as in the fixture header"
+    test: tests/rayleigh_inverse.rs
+  - route: P
+    what: "round trip through the forward functions of src/rayleigh.rs; the branches meet at Mach 1 (ratio 1)"
+    test: tests/rayleigh_inverse.rs
+types: [f32, f64]
