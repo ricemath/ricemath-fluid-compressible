@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: prandtl_meyer
 module: prandtl_meyer
-status: planned
+status: implemented
 row: PRANDTL-MEYER-AND-EXPANSION
 functions: [prandtl_meyer_angle, prandtl_meyer_max_angle, prandtl_meyer_mach, expansion_fan_mach, mach_angle]
 signatures: |
