@@ -1,10 +1,7 @@
 //! C ABI for compressible flow, with status codes and a calling-thread error record.
-use core::ffi::c_char;
+use core::{cell::Cell, ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
-use std::{
-    cell::Cell,
-    panic::{AssertUnwindSafe, catch_unwind},
-};
+use std::panic::catch_unwind;
 /// Success.
 pub const RM_COMP_OK: i32 = 0;
 /// An input is outside its domain.
@@ -27,8 +24,8 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
-/// C error record: initially all zero, then status is set. InvalidInput fills name
-/// and reason; NoValue and NoConvergence fill reason. Text is cut at 27 or 95
+/// C error record: initially all zero, then status is set. `InvalidInput` fills name
+/// and reason; `NoValue` and `NoConvergence` fill reason. Text is cut at 27 or 95
 /// bytes respectively and ends with a zero byte. Size 128; offsets 0, 4, 32.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -47,6 +44,7 @@ const ZERO: RmCompError = RmCompError {
 };
 std::thread_local! { static LAST: Cell<RmCompError> = const { Cell::new(ZERO) }; }
 /// Maps a core error to a stable C status code.
+#[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
         Error::InvalidInput { .. } => RM_COMP_INVALID_INPUT,
@@ -56,6 +54,7 @@ pub fn error_status(e: &Error) -> i32 {
     }
 }
 /// Copies a core error into a zero-filled, bounded C record.
+#[must_use]
 pub fn error_record(e: &Error) -> RmCompError {
     let mut record = RmCompError {
         status: error_status(e),
