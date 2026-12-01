@@ -347,13 +347,11 @@ mod tests {
             |()| panic!("must not write"),
         );
         assert_eq!(status, RM_COMP_PANIC);
-        assert_failure(
-            status,
-            RmCompError {
-                status: RM_COMP_PANIC,
-                ..ZERO
-            },
-        );
+        let want = RmCompError {
+            status: RM_COMP_PANIC,
+            ..ZERO
+        };
+        assert_failure(status, want);
     }
     #[test]
     fn codes_version_and_layout() {
