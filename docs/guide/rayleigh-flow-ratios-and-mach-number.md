@@ -28,7 +28,7 @@ assert!(mach2 > mach1 && mach2 < 1.0);
 Ok::<(), Error>(())
 ```
 
-Printed: `PRINTED_2`.
+Printed: `T01/T0* = 0.34686041852673294, M2 = 0.5016180382447329, p2/p1 = 0.8326746140045175`.
 
 ## Inputs and valid ranges
 

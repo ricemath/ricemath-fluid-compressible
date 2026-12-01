@@ -28,7 +28,7 @@ assert!(mach2 > 1.0 && mach2 < mach1);
 Ok::<(), Error>(())
 ```
 
-Printed: `PRINTED_1`.
+Printed: `4fL*/D = 0.3049965025814797, M2 = 1.6919534930013964, p2/p1 = 1.2646687677829576`.
 
 If the duct value is larger than the inlet value, `inlet - duct` is negative and the call returns
 `InvalidInput`: the duct is longer than the length to the sonic point (friction choking).

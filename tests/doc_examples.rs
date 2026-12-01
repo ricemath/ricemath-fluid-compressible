@@ -205,3 +205,89 @@ fn guide_prandtl_meyer_block_2() {
     println!("{result:?}");
     assert!(matches!(result, Err(Error::NoValue { .. })));
 }
+
+#[test]
+fn guide_fanno_flow_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, Regime, fanno_friction_parameter, fanno_mach_from_friction_parameter,
+        fanno_pressure_ratio,
+    };
+    let gamma = 1.4_f64;
+    let mach1 = 2.0;
+    let duct = 0.1;
+    let inlet = fanno_friction_parameter(gamma, mach1)?;
+    let mach2 = fanno_mach_from_friction_parameter(gamma, inlet - duct, Regime::Supersonic)?;
+    let p2_over_p1 = fanno_pressure_ratio(gamma, mach2)? / fanno_pressure_ratio(gamma, mach1)?;
+    println!("4fL*/D = {inlet}, M2 = {mach2}, p2/p1 = {p2_over_p1}");
+    assert!(mach2 > 1.0 && mach2 < mach1);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_fanno_flow_block_2() {
+    use ricemath_fluid_compressible::{Error, Regime, fanno_mach_from_friction_parameter};
+    let result = fanno_mach_from_friction_parameter(1.4_f64, 1.0, Regime::Supersonic);
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn guide_rayleigh_flow_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, Regime, rayleigh_mach_from_total_temperature_ratio, rayleigh_pressure_ratio,
+        rayleigh_total_temperature_ratio,
+    };
+    let gamma = 1.4_f64;
+    let mach1 = 0.3;
+    let t02_over_t01 = 2.0;
+    let inlet = rayleigh_total_temperature_ratio(gamma, mach1)?;
+    let exit = inlet * t02_over_t01;
+    let mach2 = rayleigh_mach_from_total_temperature_ratio(gamma, exit, Regime::Subsonic)?;
+    let p2_over_p1 =
+        rayleigh_pressure_ratio(gamma, mach2)? / rayleigh_pressure_ratio(gamma, mach1)?;
+    println!("T01/T0* = {inlet}, M2 = {mach2}, p2/p1 = {p2_over_p1}");
+    assert!(mach2 > mach1 && mach2 < 1.0);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_rayleigh_flow_block_2() {
+    use ricemath_fluid_compressible::{Error, Regime, rayleigh_mach_from_total_temperature_ratio};
+    let result = rayleigh_mach_from_total_temperature_ratio(1.4_f64, 1.1, Regime::Subsonic);
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn guide_and_readme_links_resolve_to_files() {
+    // Given README.md and every guide page, when each local link is followed, then a file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        pages.push(entry.unwrap().path());
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for rest in text.split("](").skip(1) {
+            let link = rest.split(')').next().unwrap_or_default();
+            let path = link.split('#').next().unwrap_or_default();
+            if path.is_empty() || path.starts_with("https://") {
+                continue;
+            }
+            let target = page.parent().unwrap().join(path);
+            assert!(target.exists(), "{}: {link}", page.display());
+        }
+    }
+}
+
+#[test]
+fn guide_index_lists_every_page() {
+    // Given the guide folder, when the index is read, then every other page is linked.
+    let guide = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let index = std::fs::read_to_string(guide.join("index.md")).unwrap();
+    assert!(index.contains("## Which function do I need?"));
+    for entry in std::fs::read_dir(guide).unwrap() {
+        let name = entry.unwrap().file_name().into_string().unwrap();
+        if name != "index.md" {
+            assert!(index.contains(&format!("]({name})")), "{name}");
+        }
+    }
+}
