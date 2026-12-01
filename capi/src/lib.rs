@@ -736,3 +736,44 @@ mod tests {
         assert_eq!(branch_from_code(2), None);
     }
 }
+
+#[cfg(test)]
+mod stateless_tests {
+    use super::*;
+    macro_rules! codes {
+        ($test:ident, $ty:ty, $pressure:ident, $area:ident, $wave:ident, $angle:ident) => {
+            #[test]
+            fn $test() {
+                let mut value: $ty = -123.0;
+                // SAFETY: scalar storage is valid and exclusive; null outputs are supported.
+                unsafe {
+                    assert_eq!($pressure(1.0, 2.0, &mut value), 257);
+                    assert_eq!(value, -123.0);
+                    assert_eq!($pressure(1.4, -1.0, &mut value), 513);
+                    assert_eq!(value, -123.0);
+                    assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut()), 772);
+                    assert_eq!($area(1.4, 2.0, 9, &mut value), 769);
+                    assert_eq!(value, -123.0);
+                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &mut value), 1025);
+                    assert_eq!(value, -123.0);
+                    assert_eq!($angle(2.0, core::ptr::null_mut()), 516);
+                }
+            }
+        };
+    }
+    codes!(codes_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_oblique_shock_wave_angle, rm_comp_mach_angle);
+    codes!(codes_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32, rm_comp_oblique_shock_wave_angle_f32, rm_comp_mach_angle_f32);
+    #[test]
+    fn decode_kinds() {
+        assert_eq!(rm_comp_error_kind(513), 1);
+        for (kind, name) in (0..=6).zip([c"ok", c"invalid_input", c"no_value", c"no_convergence", c"null_pointer", c"panic", c"unknown_error"]) {
+            // SAFETY: names are static NUL-terminated strings.
+            unsafe {
+                assert_eq!(std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind)), name);
+                assert_eq!(std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind + 256)), name);
+            }
+        }
+        // SAFETY: name is a static NUL-terminated string.
+        assert_eq!(unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) }, c"unknown");
+    }
+}
