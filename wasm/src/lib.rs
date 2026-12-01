@@ -69,10 +69,10 @@ pub fn branch_kind(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(fun
 ///
 /// # Errors
 /// [`Fault::BadCall`] for a bad number, argument count or branch code; [`Fault::Core`] for a core error.
-#[cfg_attr(not(test), expect(clippy::wildcard_imports, reason = "one use per core module"))]
 pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, Fault> {
-    use math::{fanno::*, fanno_inverse::*, isentropic::*, isentropic_inverse::*, normal_shock::*, normal_shock_inverse::*};
-    use math::{oblique::*, oblique_wave::*, prandtl_meyer::*, rayleigh::*, rayleigh_inverse::*};
+    use math::{fanno as f, fanno_inverse as fi, isentropic as i, isentropic_inverse as ii, normal_shock as n};
+    use math::{normal_shock_inverse as ni, oblique as o, oblique_wave as ow, prandtl_meyer as p};
+    use math::{rayleigh as y, rayleigh_inverse as yi};
     let want = arity(function).ok_or(Fault::BadCall("unknown function number"))?;
     if u32::try_from(args.len()) != Ok(want) {
         return Err(Fault::BadCall("wrong argument count"));
@@ -88,7 +88,7 @@ pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, F
         *d = T::from_f64(*s);
     }
     let [v0, v1, v2] = v;
-    let r = match function {
+    let res = match function {
         0 => expansion_fan_mach(v0, v1, v2), 1 => fanno_density_ratio(v0, v1),
         2 => fanno_friction_parameter(v0, v1), 3 => fanno_mach_from_friction_parameter(v0, v1, regime),
         4 => fanno_mach_from_pressure_ratio(v0, v1), 5 => fanno_mach_from_temperature_ratio(v0, v1),
@@ -120,7 +120,7 @@ pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, F
         49 => rayleigh_velocity_ratio(v0, v1),
         _ => return Err(Fault::BadCall("unknown function number")),
     };
-    r.map(Float::to_f64).map_err(Fault::Core)
+    res.map(Float::to_f64).map_err(Fault::Core)
 }
 #[repr(C)]
 struct State { record: RmCompError, result: f64 }
