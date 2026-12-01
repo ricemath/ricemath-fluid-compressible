@@ -4,7 +4,7 @@ use std::process::Command;
 #[test]
 fn density_grids_and_cli_preserve_defaults_and_protect_fixtures() {
     // Extract only the sampling and CLI helpers so the offline gate needs only Python's stdlib.
-    let script = r#"
+    let script = r"
 import argparse
 import ast
 import pathlib
@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory(dir=root / 'target') as temporary:
             assert error.code == 2
         else:
             raise AssertionError(options)
-"#;
+";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
