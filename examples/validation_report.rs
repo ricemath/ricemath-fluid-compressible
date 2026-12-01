@@ -14,8 +14,8 @@ use ricemath_fluid_compressible::{
     fanno_temperature_ratio, fanno_total_pressure_ratio, fanno_velocity_ratio,
     isentropic_area_ratio, isentropic_density_ratio, isentropic_mach_from_area_ratio,
     isentropic_mach_from_density_ratio, isentropic_mach_from_pressure_ratio,
-    isentropic_mach_from_temperature_ratio, isentropic_pressure_ratio, isentropic_temperature_ratio,
-    mach_angle, normal_shock_density_ratio, normal_shock_mach,
+    isentropic_mach_from_temperature_ratio, isentropic_pressure_ratio,
+    isentropic_temperature_ratio, mach_angle, normal_shock_density_ratio, normal_shock_mach,
     normal_shock_mach_from_density_ratio, normal_shock_mach_from_downstream_mach,
     normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_temperature_ratio,
     normal_shock_mach_from_total_pressure_ratio, normal_shock_pitot_ratio,
@@ -25,8 +25,9 @@ use ricemath_fluid_compressible::{
     oblique_shock_sonic_wave_angle, oblique_shock_wave_angle, prandtl_meyer_angle,
     prandtl_meyer_mach, prandtl_meyer_max_angle, rayleigh_density_ratio,
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
-    rayleigh_mach_from_total_temperature_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio,
-    rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio, rayleigh_velocity_ratio,
+    rayleigh_mach_from_total_temperature_ratio, rayleigh_pressure_ratio,
+    rayleigh_temperature_ratio, rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio,
+    rayleigh_velocity_ratio,
 };
 
 fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
@@ -37,7 +38,7 @@ fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
 }
 
 macro_rules! replay_both {
-    ($out:ident, $name:literal, |$branch:ident, $args:ident| $call:expr) => {{
+    ($out:ident, $name:literal, |$branch:tt, $args:ident| $call:expr) => {{
         let report_f64 = common::replay::<f64, _>($name, |$branch, $args| $call);
         let report_f32 = common::replay::<f32, _>($name, |$branch, $args| $call);
         push_entry(&mut $out, $name, "f64", &report_f64);
@@ -53,9 +54,9 @@ fn main() {
     let mut body = String::new();
 
     // fanno, then fanno_inverse: module order of src/lib.rs, function order of each file.
-    replay_both!(body, "fanno_temperature_ratio", |_, a| fanno_temperature_ratio(
-        a[0], a[1]
-    ));
+    replay_both!(body, "fanno_temperature_ratio", |_, a| {
+        fanno_temperature_ratio(a[0], a[1])
+    });
     replay_both!(body, "fanno_pressure_ratio", |_, a| fanno_pressure_ratio(
         a[0], a[1]
     ));
@@ -109,7 +110,9 @@ fn main() {
         isentropic_mach_from_area_ratio(a[0], a[1], common::regime(b))
     });
 
-    replay_both!(body, "normal_shock_mach", |_, a| normal_shock_mach(a[0], a[1]));
+    replay_both!(body, "normal_shock_mach", |_, a| normal_shock_mach(
+        a[0], a[1]
+    ));
     replay_both!(body, "normal_shock_pressure_ratio", |_, a| {
         normal_shock_pressure_ratio(a[0], a[1])
     });
@@ -168,9 +171,9 @@ fn main() {
     replay_both!(body, "prandtl_meyer_angle", |_, a| prandtl_meyer_angle(
         a[0], a[1]
     ));
-    replay_both!(body, "prandtl_meyer_max_angle", |_, a| prandtl_meyer_max_angle(
-        a[0]
-    ));
+    replay_both!(body, "prandtl_meyer_max_angle", |_, a| {
+        prandtl_meyer_max_angle(a[0])
+    });
     replay_both!(body, "prandtl_meyer_mach", |_, a| prandtl_meyer_mach(
         a[0], a[1]
     ));
@@ -197,9 +200,11 @@ fn main() {
     replay_both!(body, "rayleigh_total_pressure_ratio", |_, a| {
         rayleigh_total_pressure_ratio(a[0], a[1])
     });
-    replay_both!(body, "rayleigh_mach_from_total_temperature_ratio", |b, a| {
-        rayleigh_mach_from_total_temperature_ratio(a[0], a[1], common::regime(b))
-    });
+    replay_both!(
+        body,
+        "rayleigh_mach_from_total_temperature_ratio",
+        |b, a| { rayleigh_mach_from_total_temperature_ratio(a[0], a[1], common::regime(b)) }
+    );
     replay_both!(body, "rayleigh_mach_from_total_pressure_ratio", |b, a| {
         rayleigh_mach_from_total_pressure_ratio(a[0], a[1], common::regime(b))
     });
@@ -214,6 +219,9 @@ fn main() {
     text.push_str(&body);
     text.push_str("]\n");
     let entries = text.lines().filter(|line| line.starts_with('{')).count();
-    assert_eq!(entries, 100, "one entry for each of 50 functions and f64, f32");
+    assert_eq!(
+        entries, 100,
+        "one entry for each of 50 functions and f64, f32"
+    );
     std::fs::write(&path, text).unwrap_or_else(|err| panic!("write {path}: {err}"));
 }
