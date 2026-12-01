@@ -26,3 +26,4 @@ Full project gate exited 0 with GATE GREEN, including standard/no_std tests, doc
 Task-base diff contains only the generator, its README, the source-hash MANIFEST line, the Rust regression test, and these required notes.
 The unmodified generator finished on the same runtime: both default fixture files are byte-identical to the changed generator's density-1 outputs.
 The historical checked-in route-X differences reproduce with the original generator, so they are unrelated to this change; original committed fixtures remain untouched.
+Density-10 generation is still evaluating the unchanged oracle routes; gate and same-runtime default-byte comparison have passed.
