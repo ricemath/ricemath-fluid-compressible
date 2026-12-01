@@ -161,7 +161,8 @@ without the final regime or branch. Named members return a number and use camelC
 | `rayleighVelocityRatio` | gamma, mach |
 
 The caller must choose `regime`: `"subsonic"` or `0`, `"supersonic"` or `1`. The shock `branch` is
-`"weak"` or `0`, `"strong"` or `1`. There is no default. For functions without a branch, omit it.
+`"weak"` or `0`, `"strong"` or `1`. The generic `call` accepts either text alias for each numeric code.
+There is no default. For functions without a branch, omit it.
 All angles are in radians. The `f32` object uses the module's f32 computation: the module rounds each
 argument to f32 and each result is an f32 value represented as a JavaScript number.
 
