@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: oblique_shock
 module: oblique
-status: planned
+status: implemented
 row: OBLIQUE-SHOCK-ANGLES
 functions: [oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection, oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_wave_angle, oblique_shock_sonic_deflection]
 signatures: |
