@@ -4,6 +4,13 @@
 //! `f64` before `f32`. Keys: `name`, `type`, `rows`, `error_rows`, `x_rows`, `worst`.
 //! `worst` uses the format `{:.3e}`.
 
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -30,6 +37,10 @@ use ricemath_fluid_compressible::{
     rayleigh_velocity_ratio,
 };
 
+#[expect(
+    clippy::format_push_string,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
     let rows = report.rows;
     let error_rows = report.error_rows;
@@ -85,6 +96,12 @@ macro_rules! wave {
     };
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stderr,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
         eprintln!("usage: validation_report <output.json>");
