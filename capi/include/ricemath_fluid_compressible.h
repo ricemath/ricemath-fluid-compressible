@@ -165,7 +165,7 @@ int32_t rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(float gamma, float r
 /* Oblique wave angle. */
 int32_t rm_comp_oblique_shock_wave_angle(double gamma, double mach, double theta, int32_t branch, double *out);
 int32_t rm_comp_oblique_shock_wave_angle_f32(float gamma, float mach, float theta, int32_t branch, float *out);
-/* Error record and strings. */
+/* Error decoding and strings. */
 int32_t rm_comp_error_kind(int32_t code);
 const char *rm_comp_error_kind_name(int32_t code);
 const char *rm_comp_status_name(int32_t status);
