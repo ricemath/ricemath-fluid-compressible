@@ -47,6 +47,9 @@ const SHAPE: [(u32, u32); 50] = [
     (1, 0), (2, 0), (2, 0), (2, 1), (2, 1), (2, 0), (2, 0), (2, 0), (2, 0), (2, 0),
 ];
 
+#[rustfmt::skip]
+mod core_part {
+    use super::*;
 /// A failed call.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Fault {
@@ -58,15 +61,11 @@ pub enum Fault {
 
 /// The argument count of a function, or `None` for an unknown number.
 #[must_use]
-pub fn arity(function: u32) -> Option<u32> {
-    SHAPE.get(usize::try_from(function).ok()?).map(|s| s.0)
-}
+pub fn arity(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(function).ok()?).map(|s| s.0) }
 
 /// The branch kind of a function (0 none, 1 regime, 2 shock branch), or `None`.
 #[must_use]
-pub fn branch_kind(function: u32) -> Option<u32> {
-    SHAPE.get(usize::try_from(function).ok()?).map(|s| s.1)
-}
+pub fn branch_kind(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(function).ok()?).map(|s| s.1) }
 
 /// Calls the core function with this number. `args` are in the order of the fixture: `gamma`
 /// (not for `mach_angle`), then `a1`, then `a2`.
@@ -95,57 +94,43 @@ pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, F
     let [v0, v1, v2] = v;
     let r = match function {
         0 => expansion_fan_mach(v0, v1, v2), 1 => fanno_density_ratio(v0, v1),
-        2 => fanno_friction_parameter(v0, v1),
-        3 => fanno_mach_from_friction_parameter(v0, v1, regime),
-        4 => fanno_mach_from_pressure_ratio(v0, v1),
-        5 => fanno_mach_from_temperature_ratio(v0, v1),
-        6 => fanno_mach_from_total_pressure_ratio(v0, v1, regime),
-        7 => fanno_pressure_ratio(v0, v1), 8 => fanno_temperature_ratio(v0, v1),
-        9 => fanno_total_pressure_ratio(v0, v1), 10 => fanno_velocity_ratio(v0, v1),
-        11 => isentropic_area_ratio(v0, v1), 12 => isentropic_density_ratio(v0, v1),
-        13 => isentropic_mach_from_area_ratio(v0, v1, regime),
-        14 => isentropic_mach_from_density_ratio(v0, v1),
-        15 => isentropic_mach_from_pressure_ratio(v0, v1),
-        16 => isentropic_mach_from_temperature_ratio(v0, v1),
-        17 => isentropic_pressure_ratio(v0, v1), 18 => isentropic_temperature_ratio(v0, v1),
-        19 => mach_angle(v0), 20 => normal_shock_density_ratio(v0, v1),
-        21 => normal_shock_mach(v0, v1), 22 => normal_shock_mach_from_density_ratio(v0, v1),
+        2 => fanno_friction_parameter(v0, v1), 3 => fanno_mach_from_friction_parameter(v0, v1, regime),
+        4 => fanno_mach_from_pressure_ratio(v0, v1), 5 => fanno_mach_from_temperature_ratio(v0, v1),
+        6 => fanno_mach_from_total_pressure_ratio(v0, v1, regime), 7 => fanno_pressure_ratio(v0, v1),
+        8 => fanno_temperature_ratio(v0, v1), 9 => fanno_total_pressure_ratio(v0, v1),
+        10 => fanno_velocity_ratio(v0, v1), 11 => isentropic_area_ratio(v0, v1),
+        12 => isentropic_density_ratio(v0, v1), 13 => isentropic_mach_from_area_ratio(v0, v1, regime),
+        14 => isentropic_mach_from_density_ratio(v0, v1), 15 => isentropic_mach_from_pressure_ratio(v0, v1),
+        16 => isentropic_mach_from_temperature_ratio(v0, v1), 17 => isentropic_pressure_ratio(v0, v1),
+        18 => isentropic_temperature_ratio(v0, v1), 19 => mach_angle(v0),
+        20 => normal_shock_density_ratio(v0, v1), 21 => normal_shock_mach(v0, v1),
+        22 => normal_shock_mach_from_density_ratio(v0, v1),
         23 => normal_shock_mach_from_downstream_mach(v0, v1),
         24 => normal_shock_mach_from_pressure_ratio(v0, v1),
         25 => normal_shock_mach_from_temperature_ratio(v0, v1),
-        26 => normal_shock_mach_from_total_pressure_ratio(v0, v1),
-        27 => normal_shock_pitot_ratio(v0, v1), 28 => normal_shock_pressure_ratio(v0, v1),
-        29 => normal_shock_temperature_ratio(v0, v1),
-        30 => normal_shock_total_pressure_ratio(v0, v1),
-        31 => oblique_shock_deflection(v0, v1, v2),
-        32 => oblique_shock_downstream_mach(v0, v1, v2),
-        33 => oblique_shock_max_deflection(v0, v1),
-        34 => oblique_shock_max_deflection_wave_angle(v0, v1),
-        35 => oblique_shock_sonic_deflection(v0, v1), 36 => oblique_shock_sonic_wave_angle(v0, v1),
-        37 => oblique_shock_wave_angle(v0, v1, v2, shock), 38 => prandtl_meyer_angle(v0, v1),
-        39 => prandtl_meyer_mach(v0, v1), 40 => prandtl_meyer_max_angle(v0),
-        41 => rayleigh_density_ratio(v0, v1), 42 => rayleigh_mach_from_pressure_ratio(v0, v1),
+        26 => normal_shock_mach_from_total_pressure_ratio(v0, v1), 27 => normal_shock_pitot_ratio(v0, v1),
+        28 => normal_shock_pressure_ratio(v0, v1), 29 => normal_shock_temperature_ratio(v0, v1),
+        30 => normal_shock_total_pressure_ratio(v0, v1), 31 => oblique_shock_deflection(v0, v1, v2),
+        32 => oblique_shock_downstream_mach(v0, v1, v2), 33 => oblique_shock_max_deflection(v0, v1),
+        34 => oblique_shock_max_deflection_wave_angle(v0, v1), 35 => oblique_shock_sonic_deflection(v0, v1),
+        36 => oblique_shock_sonic_wave_angle(v0, v1), 37 => oblique_shock_wave_angle(v0, v1, v2, shock),
+        38 => prandtl_meyer_angle(v0, v1), 39 => prandtl_meyer_mach(v0, v1),
+        40 => prandtl_meyer_max_angle(v0), 41 => rayleigh_density_ratio(v0, v1),
+        42 => rayleigh_mach_from_pressure_ratio(v0, v1),
         43 => rayleigh_mach_from_total_pressure_ratio(v0, v1, regime),
         44 => rayleigh_mach_from_total_temperature_ratio(v0, v1, regime),
         45 => rayleigh_pressure_ratio(v0, v1), 46 => rayleigh_temperature_ratio(v0, v1),
-        47 => rayleigh_total_pressure_ratio(v0, v1),
-        48 => rayleigh_total_temperature_ratio(v0, v1), 49 => rayleigh_velocity_ratio(v0, v1),
+        47 => rayleigh_total_pressure_ratio(v0, v1), 48 => rayleigh_total_temperature_ratio(v0, v1),
+        49 => rayleigh_velocity_ratio(v0, v1),
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     r.map(Float::to_f64).map_err(Fault::Core)
 }
 
 #[repr(C)]
-struct State {
-    record: RmCompError,
-    result: f64,
-}
+struct State { record: RmCompError, result: f64 }
 
-const ZERO: RmCompError = RmCompError {
-    status: 0,
-    name: [0; 28],
-    reason: [0; 96],
-};
+const ZERO: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
 
 std::thread_local! { static LAST: RefCell<State> = const { RefCell::new(State { record: ZERO, result: f64::NAN }) }; }
 
@@ -159,14 +144,10 @@ fn run<T: Float>(function: u32, branch: i32, args: &[f64]) -> i32 {
             (r, f64::NAN)
         }
     };
-    let status = record.status;
-    LAST.with(|s| *s.borrow_mut() = State { record, result });
-    status
+    let status = record.status; LAST.with(|s| *s.borrow_mut() = State { record, result }); status
 }
 
-fn address<P>(p: *const P) -> u32 {
-    u32::try_from(p.addr()).unwrap_or(0)
-}
+fn address<P>(p: *const P) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
 
 fn status_text(status: i32) -> &'static CStr {
     match status {
@@ -187,67 +168,56 @@ static VERSION: [u8; math::VERSION.len() + 1] = const {
     let mut source = math::VERSION.as_bytes();
     let mut target: &mut [u8] = &mut bytes;
     while let ([byte, source_rest @ ..], [slot, target_rest @ ..]) = (source, target) {
-        *slot = *byte;
-        source = source_rest;
-        target = target_rest;
+        *slot = *byte; source = source_rest; target = target_rest;
     }
     bytes
 };
 
-fn version_text() -> &'static CStr {
-    CStr::from_bytes_with_nul(&VERSION).unwrap_or(c"")
+fn version_text() -> &'static CStr { CStr::from_bytes_with_nul(&VERSION).unwrap_or(c"") }
 }
+pub use core_part::*;
 #[rustfmt::skip]
-fn run_count<T: Float>(function: u32, branch: i32, count: u32, a: [f64; 3]) -> i32 {
-    run::<T>(function, branch, a.get(..usize::try_from(count).unwrap_or(4)).unwrap_or(&[0.0; 4]))
-}
-
+mod abi {
+    use super::*;
+fn run_count<T: Float>(function: u32, branch: i32, count: u32, a: [f64; 3]) -> i32 { run::<T>(function, branch, a.get(..usize::try_from(count).unwrap_or(4)).unwrap_or(&[0.0; 4])) }
 /// Calls function number `function` in `f64` on the first `count` of `a0`, `a1`, `a2`. Returns
 /// the status; the value is in `rm_comp_wasm_result`.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_comp_wasm_call(function: u32, branch: i32, count: u32, a0: f64, a1: f64, a2: f64) -> i32 {
-    run_count::<f64>(function, branch, count, [a0, a1, a2])
-}
-
+pub extern "C" fn rm_comp_wasm_call(function: u32, branch: i32, count: u32, a0: f64, a1: f64, a2: f64) -> i32 { run_count::<f64>(function, branch, count, [a0, a1, a2]) }
 /// The same as `rm_comp_wasm_call`, computed in `f32`.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_comp_wasm_call_f32(function: u32, branch: i32, count: u32, a0: f64, a1: f64, a2: f64) -> i32 {
-    run_count::<f32>(function, branch, count, [a0, a1, a2])
-}
-
+pub extern "C" fn rm_comp_wasm_call_f32(function: u32, branch: i32, count: u32, a0: f64, a1: f64, a2: f64) -> i32 { run_count::<f32>(function, branch, count, [a0, a1, a2]) }
 /// The result of the last call (NaN after a failure).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_result() -> f64 { LAST.with(|s| s.borrow().result) }
-
 /// The address of the error record (size 128) of the last call.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_error_ptr() -> u32 { LAST.with(|s| address(s.as_ptr())) }
-
 /// The number of functions (50).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_function_count() -> u32 { 50 }
-
 /// The address of the NUL-terminated name of a function, 0 above 49.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr()))
+    usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .map_or(0, |n| address(n.as_ptr()))
 }
-
 /// The argument count of a function, 0 above 49.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_function_arity(function: u32) -> u32 { arity(function).unwrap_or(0) }
-
 /// The branch kind of a function (0 none, 1 regime, 2 shock branch), 0 above 49.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_function_branch(function: u32) -> u32 { branch_kind(function).unwrap_or(0) }
-
 /// The address of the NUL-terminated name of a status code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_status_name(status: i32) -> u32 { address(status_text(status).as_ptr()) }
-
 /// The address of the NUL-terminated core version text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_version() -> u32 { address(version_text().as_ptr()) }
+}
+pub use abi::*;
 
 #[cfg(test)]
 #[rustfmt::skip]
@@ -297,7 +267,7 @@ mod tests {
         assert_eq!(c("fanno_mach_from_friction_parameter", 1, &[g, 0.5]), ffp(g, 0.5, Regime::Supersonic).unwrap().to_bits());
         assert_eq!(c("oblique_shock_wave_angle", 0, &[g, 2.0, 0.1]), oblique_shock_wave_angle(g, 2.0, 0.1, ShockBranch::Weak).unwrap().to_bits());
         assert_eq!(c("prandtl_meyer_max_angle", 0, &[g]), prandtl_meyer_max_angle(g).unwrap().to_bits());
-        assert_eq!(c("mach_angle", 0, &[2.0]), mach_angle(2.0).unwrap().to_bits());
+        assert_eq!(c("mach_angle", 0, &[2.0]), mach_angle(2.0_f64).unwrap().to_bits());
         assert_eq!(call::<f32>(num("mach_angle"), 0, &[2.0]).unwrap().to_bits(), f64::from(mach_angle(2.0f32).unwrap()).to_bits());
     }
 
