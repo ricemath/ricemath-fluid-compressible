@@ -19,77 +19,77 @@ mod tests {
     // Each entry supplies the core path, both exports, and one argument pattern.
     // Branch conversion is independent of the C ABI conversion helpers.
     macro_rules! replay {
-    ($( $module:ident::$core:ident, $double:ident, $single:ident ($($i:literal),+) $(; $branch:ident)? ),+ $(,)?) => {
-        replay!(@run replay_f64, f64, "values.tsv", include_str!("../../tests/fixtures/values.tsv"), 6653;
-            $( $module::$core, $double ($($i),+) $(; $branch)? ),+);
-        replay!(@run replay_f32, f32, "values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 6609;
-            $( $module::$core, $single ($($i),+) $(; $branch)? ),+);
-    };
-    (@branch $b:expr, regime) => {
-        match $b { "subsonic" => Regime::Subsonic, "supersonic" => Regime::Supersonic, _ => panic!("invalid regime") }
-    };
-    (@branch $b:expr, shock) => {
-        match $b { "weak" => ShockBranch::Weak, "strong" => ShockBranch::Strong, _ => panic!("invalid shock branch") }
-    };
-    (@run $test:ident, $float:ty, $file:literal, $text:expr, $expected:literal;
-        $( $module:ident::$core:ident, $export:ident ($($i:literal),+) $(; $branch:ident)? ),+) => {
-        #[test]
-        fn $test() {
-            let mut lines = $text.lines().filter(|line| !line.starts_with('#'));
-            let columns: Vec<_> = lines.next().unwrap().split_whitespace().collect();
-            let col = |name| columns.iter().position(|&c| c == name).unwrap();
-            let mut counts = BTreeMap::from([$( (stringify!($core), 0_usize) ),+]);
-            assert_eq!(counts.len(), 50);
-            let mut failures = Vec::new();
-            let (mut rows, mut errors) = (0, 0);
-            for line in lines {
-                rows += 1;
-                let fields: Vec<_> = line.split_whitespace().collect();
-                assert_eq!(fields.len(), columns.len());
-                let function = fields[col("function")];
-                let branch = fields[col("branch")];
-                let code = match branch {
-                    "subsonic" | "weak" | "-" => 0,
-                    "supersonic" | "strong" => 1,
-                    _ => panic!("invalid branch {branch}"),
-                };
-                let args: Vec<$float> = ["gamma", "a1", "a2"].iter()
-                    .map(|&name| fields[col(name)]).filter(|&field| field != "-")
-                    .map(|field| <$float as Float>::from_f64(field.parse::<f64>().unwrap())).collect();
-                let context = format!("{}: {function} gamma={} branch={branch} a1={} a2={}",
-                    $file, fields[col("gamma")], fields[col("a1")], fields[col("a2")]);
-                let mut out: $float = -123.25;
-                let marker = out.to_bits();
-                let (expected, status) = match function {
-                    $( stringify!($core) => {
-                        let expected = math::$module::$core($(args[$i],)+ $(replay!(@branch branch, $branch))?);
-                        // SAFETY: out is aligned, writable, and exclusively borrowed.
-                        let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out) };
-                        (expected, status)
-                    }, )+
-                    _ => { failures.push(format!("{context}: unknown function")); continue; }
-                };
-                *counts.get_mut(function).unwrap() += 1;
-                let record = last_error();
-                let equal = match expected {
-                    Ok(value) => status == 0 && out.to_bits() == value.to_bits(),
-                    Err(error) => {
-                        errors += 1;
-                        status == c::error_status(&error) && out.to_bits() == marker
-                            && record == c::error_record(&error)
-                    }
-                };
-                if !equal {
-                    failures.push(format!("{context}: core={expected:?}, C status={status}, out={out:?}, record={record:?}"));
+($( $module:ident::$core:ident, $double:ident, $single:ident ($($i:literal),+) $(; $branch:ident)? ),+ $(,)?) => {
+    replay!(@run replay_f64, f64, "values.tsv", include_str!("../../tests/fixtures/values.tsv"), 6653;
+        $( $module::$core, $double ($($i),+) $(; $branch)? ),+);
+    replay!(@run replay_f32, f32, "values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 6609;
+        $( $module::$core, $single ($($i),+) $(; $branch)? ),+);
+};
+(@branch $b:expr, regime) => {
+    match $b { "subsonic" => Regime::Subsonic, "supersonic" => Regime::Supersonic, _ => panic!("invalid regime") }
+};
+(@branch $b:expr, shock) => {
+    match $b { "weak" => ShockBranch::Weak, "strong" => ShockBranch::Strong, _ => panic!("invalid shock branch") }
+};
+(@run $test:ident, $float:ty, $file:literal, $text:expr, $expected:literal;
+    $( $module:ident::$core:ident, $export:ident ($($i:literal),+) $(; $branch:ident)? ),+) => {
+    #[test]
+    fn $test() {
+        let mut lines = $text.lines().filter(|line| !line.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split_whitespace().collect();
+        let col = |name| columns.iter().position(|&c| c == name).unwrap();
+        let mut counts = BTreeMap::from([$( (stringify!($core), 0_usize) ),+]);
+        assert_eq!(counts.len(), 50);
+        let mut failures = Vec::new();
+        let (mut rows, mut errors) = (0, 0);
+        for line in lines {
+            rows += 1;
+            let fields: Vec<_> = line.split_whitespace().collect();
+            assert_eq!(fields.len(), columns.len());
+            let function = fields[col("function")];
+            let branch = fields[col("branch")];
+            let code = match branch {
+                "subsonic" | "weak" | "-" => 0,
+                "supersonic" | "strong" => 1,
+                _ => panic!("invalid branch {branch}"),
+            };
+            let args: Vec<$float> = ["gamma", "a1", "a2"].iter()
+                .map(|&name| fields[col(name)]).filter(|&field| field != "-")
+                .map(|field| <$float as Float>::from_f64(field.parse::<f64>().unwrap())).collect();
+            let context = format!("{}: {function} gamma={} branch={branch} a1={} a2={}",
+                $file, fields[col("gamma")], fields[col("a1")], fields[col("a2")]);
+            let mut out: $float = -123.25;
+            let marker = out.to_bits();
+            let (expected, status) = match function {
+                $( stringify!($core) => {
+                    let expected = math::$module::$core($(args[$i],)+ $(replay!(@branch branch, $branch))?);
+                    // SAFETY: out is aligned, writable, and exclusively borrowed.
+                    let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out) };
+                    (expected, status)
+                }, )+
+                _ => { failures.push(format!("{context}: unknown function")); continue; }
+            };
+            *counts.get_mut(function).unwrap() += 1;
+            let record = last_error();
+            let equal = match expected {
+                Ok(value) => status == 0 && out.to_bits() == value.to_bits(),
+                Err(error) => {
+                    errors += 1;
+                    status == c::error_status(&error) && out.to_bits() == marker
+                        && record == c::error_record(&error)
                 }
+            };
+            if !equal {
+                failures.push(format!("{context}: core={expected:?}, C status={status}, out={out:?}, record={record:?}"));
             }
-            println!("{}: {rows} rows, {errors} error rows", $file);
-            assert_eq!(rows, $expected);
-            assert!(counts.values().all(|&count| count > 0), "missing function rows: {counts:?}");
-            assert!(errors >= 1000);
-            assert!(failures.is_empty(), "{} differences:\n{}", failures.len(), failures.join("\n"));
         }
-    };
+        println!("{}: {rows} rows, {errors} error rows", $file);
+        assert_eq!(rows, $expected);
+        assert!(counts.values().all(|&count| count > 0), "missing function rows: {counts:?}");
+        assert!(errors >= 1000);
+        assert!(failures.is_empty(), "{} differences:\n{}", failures.len(), failures.join("\n"));
+    }
+};
 }
 
     replay! {
