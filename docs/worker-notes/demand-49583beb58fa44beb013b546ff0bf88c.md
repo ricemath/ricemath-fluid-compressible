@@ -5,6 +5,8 @@ Will re-export every public function of the named modules at the crate root (sam
 Why: the 0.1 release needs root re-exports (design point C11) and a measured report the gate compares. No other files; no fixture edits; no allocation in `src/`.
 
 Next: read AGENTS.md, PLAN.md, `src/lib.rs`, `tools/gate.sh`, and the replay helper so the example matches existing test closures.
+Read the replay helper and the 50 `pub fn` signatures. Report order follows `pub mod` order in `src/lib.rs`, then source order in each module, f64 then f32. Closures match the test files. JSON is one array, one object per line, keys name, type, rows, error_rows, x_rows, worst with `{:.3e}`.
+Writing `src/lib.rs` re-exports, `examples/validation_report.rs`, and the `cmp` step in `tools/gate.sh`.
 - 2026-12-01T06:00:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
 - 2026-12-01T06:01:11Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
 - 2026-12-01T06:02:11Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
