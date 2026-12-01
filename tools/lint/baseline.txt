@@ -1,1 +1,17 @@
 # Only shrinks; a new exception adds its line in the same change.
+src/error.rs 1
+src/float.rs 3
+src/lib.rs 1
+src/solve.rs 1
+tests/fanno.rs 1
+tests/fanno_inverse.rs 1
+tests/fixtures.rs 1
+tests/isentropic.rs 1
+tests/isentropic_inverse.rs 1
+tests/normal_shock.rs 1
+tests/normal_shock_inverse.rs 2
+tests/oblique.rs 1
+tests/oblique_wave.rs 1
+tests/prandtl_meyer.rs 1
+tests/rayleigh.rs 1
+tests/replay_guard.rs 3

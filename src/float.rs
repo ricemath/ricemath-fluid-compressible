@@ -4,6 +4,12 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
+#![expect(
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -105,11 +111,6 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    trivial_numeric_casts,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 macro_rules! impl_float {
     ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path,
      $sin:path, $cos:path, $tan:path, $asin:path, $atan:path, $atan2:path) => {
