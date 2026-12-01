@@ -34,3 +34,4 @@ The f32 run exposed mirror intermediate overflow for a linearly inserted huge Ma
 
 KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -17 bytes)
 Added the huge-Mach interval to the subsecond grid regression and started a separate f32 forward preflight to detect any remaining mirror overflow before the long inverse checks finish.
+The gate passed again with GATE GREEN after the spacing adjustment. The final density-10 generation and f32 forward preflight continue.
