@@ -22,3 +22,7 @@ Found that PATH's git wrapper compresses even redirected show output; switched t
 Also restored the original MANIFEST before replacing its generator-only hash; the default command had refreshed platform-specific fixture hashes there.
 Original fixture sha256 values now match the task's base exactly; strict lint baseline and Clippy pass without changing lint policy.
 The remaining oracle validation compares base versus changed default output on one runtime, then checks dense row counts and retained input keys.
+Full project gate exited 0 with GATE GREEN, including standard/no_std tests, docs, strict lint checks, and the microcontroller build.
+Task-base diff contains only the generator, its README, the source-hash MANIFEST line, the Rust regression test, and these required notes.
+The unmodified generator finished on the same runtime: both default fixture files are byte-identical to the changed generator's density-1 outputs.
+The historical checked-in route-X differences reproduce with the original generator, so they are unrelated to this change; original committed fixtures remain untouched.
