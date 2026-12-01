@@ -2,8 +2,29 @@
 
 EXPECTED_RUST = '[workspace.lints.rust]\nrust_2018_idioms = { level = "deny", priority = -1 }\nmissing_docs = "deny"\nmissing_debug_implementations = "deny"\nunreachable_pub = "deny"\ntrivial_casts = "deny"\ntrivial_numeric_casts = "deny"\nunused_qualifications = "deny"\nunsafe_op_in_unsafe_fn = "deny"\n'
 EXPECTED_CLIPPY = '[workspace.lints.clippy]\nall = { level = "deny", priority = -1 }\npedantic = { level = "deny", priority = -1 }\nmany_single_char_names = "allow"\nallow_attributes = "deny"\nallow_attributes_without_reason = "deny"\ncognitive_complexity = "deny"\ndbg_macro = "deny"\nexpect_used = "deny"\nfloat_cmp_const = "deny"\nindexing_slicing = "deny"\nlossy_float_literal = "deny"\nmultiple_unsafe_ops_per_block = "deny"\npanic = "deny"\nprint_stderr = "deny"\nprint_stdout = "deny"\nstd_instead_of_core = "deny"\ntodo = "deny"\nundocumented_unsafe_blocks = "deny"\nunimplemented = "deny"\nunreachable = "deny"\nunwrap_used = "deny"\n'
-EXPECTED_CONFIGS = {".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n", "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', "tools/lint/clang-tidy.yaml": "Checks: -*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling\nWarningsAsErrors: *\nHeaderFilterRegex: capi/\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n"}
-EXPECTED_OPTIONS = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True, "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True, "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": []}
+EXPECTED_CONFIGS = {
+    ".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n',
+    "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n",
+    "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n',
+    "tools/lint/clang-tidy.yaml": "Checks: -*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling\nWarningsAsErrors: *\nHeaderFilterRegex: capi/\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n",
+}
+EXPECTED_OPTIONS = {
+    "strict": True,
+    "allowJs": True,
+    "checkJs": True,
+    "noEmit": True,
+    "noUnusedLocals": True,
+    "noUnusedParameters": True,
+    "noImplicitReturns": True,
+    "noFallthroughCasesInSwitch": True,
+    "exactOptionalPropertyTypes": True,
+    "noImplicitOverride": True,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": [],
+}
 
 import argparse
 import json
@@ -16,7 +37,18 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SKIP = {"target", ".git", "node_modules", ".codegraph", ".aws", ".codex", ".agents", ".venv", "__pycache__", ".ruff_cache"}
+SKIP = {
+    "target",
+    ".git",
+    "node_modules",
+    ".codegraph",
+    ".aws",
+    ".codex",
+    ".agents",
+    ".venv",
+    "__pycache__",
+    ".ruff_cache",
+}
 
 
 def files(root):
@@ -31,7 +63,11 @@ def files(root):
 
 def normalized(text):
     """Ignore blank lines and full-line comments in fixed configurations."""
-    return [line.strip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
 
 
 def load_toml(path):
@@ -79,13 +115,26 @@ def exception_count(text):
 
 def ruff_pairs(root):
     """Return the actual legacy file/code pairs from strict Ruff."""
-    paths = [str(path.relative_to(root)) for path in files(root) if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}]
+    paths = [
+        str(path.relative_to(root))
+        for path in files(root)
+        if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
+    ]
     if not paths:
         return set()
-    result = subprocess.run(["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *paths], cwd=root, capture_output=True, text=True, check=False)
+    result = subprocess.run(
+        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *paths],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if result.returncode not in {0, 1}:
         raise ValueError(result.stderr.strip())
-    return {(Path(item["filename"]).relative_to(root).as_posix(), item["code"]) for item in json.loads(result.stdout)}
+    return {
+        (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
+        for item in json.loads(result.stdout)
+    }
 
 
 def check(root, *, emit=True):
@@ -116,11 +165,26 @@ def check(root, *, emit=True):
             if normalized((root / name).read_text()) != normalized(expected_text):
                 fault(name, "configuration differs from lint standard v1")
         ts = json.loads((root / "tools/lint/tsconfig.lint.json").read_text())
-        if ts != {"compilerOptions": EXPECTED_OPTIONS, "include": ["../../wasm/js/*.js", "../../wasm/js/*.d.ts"]}:
+        if ts != {
+            "compilerOptions": EXPECTED_OPTIONS,
+            "include": ["../../wasm/js/*.js", "../../wasm/js/*.d.ts"],
+        }:
             fault("tools/lint/tsconfig.lint.json", "configuration differs from lint standard v1")
         counts = {}
         for path in files(root):
-            if path.suffix not in {".rs", ".py", ".c", ".h", ".cpp", ".cc", ".hpp", ".go", ".js", ".mjs", ".ts"}:
+            if path.suffix not in {
+                ".rs",
+                ".py",
+                ".c",
+                ".h",
+                ".cpp",
+                ".cc",
+                ".hpp",
+                ".go",
+                ".js",
+                ".mjs",
+                ".ts",
+            }:
                 continue
             relative = path.relative_to(root).as_posix()
             text = path.read_text()
@@ -149,7 +213,10 @@ def check(root, *, emit=True):
                 fault(name, f"exceptions {counts.get(name, 0)} != baseline {baseline.get(name, 0)}")
         ruff = load_toml(root / "tools/lint/ruff-baseline.toml")
         ignores = ruff.get("lint", {}).get("extend-per-file-ignores", {})
-        if ruff != {"extend": "ruff.toml", "lint": {"extend-per-file-ignores": ignores}} or not isinstance(ignores, dict):
+        if ruff != {
+            "extend": "ruff.toml",
+            "lint": {"extend-per-file-ignores": ignores},
+        } or not isinstance(ignores, dict):
             fault("tools/lint/ruff-baseline.toml", "only extend and per-file ignores are permitted")
         pairs = set()
         for name, codes in ignores.items():
@@ -160,7 +227,9 @@ def check(root, *, emit=True):
                     fault("tools/lint/ruff-baseline.toml", "code prefixes are forbidden")
                 pairs.add((name, code))
         if shutil.which("ruff") and pairs != ruff_pairs(root):
-            fault("tools/lint/ruff-baseline.toml", "file/code pairs differ from strict Ruff findings")
+            fault(
+                "tools/lint/ruff-baseline.toml", "file/code pairs differ from strict Ruff findings"
+            )
     except (OSError, ValueError, KeyError, TypeError) as error:
         fault("configuration", str(error))
     if emit:
@@ -179,11 +248,35 @@ def self_test():
         if check(root):
             return 1
         mutations = [
-            ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n", "allow attribute"),
-            ("Cargo.toml", lambda text: text.replace('pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'), "weakened pedantic"),
-            ("src/lib.rs", lambda text: text + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n', "unlisted expect"),
-            ("src/lib.rs", lambda text: text + "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n", "nested allow"),
-            ("src/lib.rs", lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n", "missing reason"),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n",
+                "allow attribute",
+            ),
+            (
+                "Cargo.toml",
+                lambda text: text.replace(
+                    'pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'
+                ),
+                "weakened pedantic",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: (
+                    text + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n'
+                ),
+                "unlisted expect",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n",
+                "nested allow",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n",
+                "missing reason",
+            ),
         ]
         for name, mutate, label in mutations:
             path = root / name
