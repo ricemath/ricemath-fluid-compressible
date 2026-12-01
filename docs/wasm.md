@@ -7,7 +7,7 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | Part | Content | Status |
 | --- | --- | --- |
 | 1 | Crate `wasm/` with call exports for all 50 functions | done |
-| 2 | JavaScript wrapper `wasm/js/` with types | planned |
+| 2 | JavaScript wrapper `wasm/js/` with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -91,3 +91,92 @@ The arguments are `gamma` (not for `mach_angle`), then the other numbers. Branch
 | 47 | `rayleigh_total_pressure_ratio` | gamma, a1 | none |
 | 48 | `rayleigh_total_temperature_ratio` | gamma, a1 | none |
 | 49 | `rayleigh_velocity_ratio` | gamma, a1 | none |
+
+## JavaScript wrapper
+
+`wasm/js/compressible.js` is an ES module for Node 22 and browsers. Its exports are `STATUS` (frozen
+status codes from the ABI), `CompressibleError` and `load`. Declarations are in `compressible.d.ts`.
+The private package has no dependencies and does not contain the `.wasm` file.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a Node Buffer) or a compiled
+`WebAssembly.Module`. It instantiates with no imports and returns exactly `version` (text), `exports`
+(the instance exports), `functionNames` (the frozen array of 50 ABI names), `f64` and `f32`.
+
+Both function objects have `call(name, args, branch)` and the following 50 named members in ABI order.
+`name` is a snake_case name from `functionNames`; `args` is an array of numbers in the order shown below,
+without the final regime or branch. Named members return a number and use camelCase parameter names.
+
+| Member | Parameters |
+| --- | --- |
+| `call` | name, args, branch (only for a function with a branch) |
+| `expansionFanMach` | gamma, mach, turn |
+| `fannoDensityRatio` | gamma, mach |
+| `fannoFrictionParameter` | gamma, mach |
+| `fannoMachFromFrictionParameter` | gamma, value, regime |
+| `fannoMachFromPressureRatio` | gamma, ratio |
+| `fannoMachFromTemperatureRatio` | gamma, ratio |
+| `fannoMachFromTotalPressureRatio` | gamma, ratio, regime |
+| `fannoPressureRatio` | gamma, mach |
+| `fannoTemperatureRatio` | gamma, mach |
+| `fannoTotalPressureRatio` | gamma, mach |
+| `fannoVelocityRatio` | gamma, mach |
+| `isentropicAreaRatio` | gamma, mach |
+| `isentropicDensityRatio` | gamma, mach |
+| `isentropicMachFromAreaRatio` | gamma, ratio, regime |
+| `isentropicMachFromDensityRatio` | gamma, ratio |
+| `isentropicMachFromPressureRatio` | gamma, ratio |
+| `isentropicMachFromTemperatureRatio` | gamma, ratio |
+| `isentropicPressureRatio` | gamma, mach |
+| `isentropicTemperatureRatio` | gamma, mach |
+| `machAngle` | mach |
+| `normalShockDensityRatio` | gamma, mach |
+| `normalShockMach` | gamma, mach |
+| `normalShockMachFromDensityRatio` | gamma, ratio |
+| `normalShockMachFromDownstreamMach` | gamma, mach2 |
+| `normalShockMachFromPressureRatio` | gamma, ratio |
+| `normalShockMachFromTemperatureRatio` | gamma, ratio |
+| `normalShockMachFromTotalPressureRatio` | gamma, ratio |
+| `normalShockPitotRatio` | gamma, mach |
+| `normalShockPressureRatio` | gamma, mach |
+| `normalShockTemperatureRatio` | gamma, mach |
+| `normalShockTotalPressureRatio` | gamma, mach |
+| `obliqueShockDeflection` | gamma, mach, beta |
+| `obliqueShockDownstreamMach` | gamma, mach, beta |
+| `obliqueShockMaxDeflection` | gamma, mach |
+| `obliqueShockMaxDeflectionWaveAngle` | gamma, mach |
+| `obliqueShockSonicDeflection` | gamma, mach |
+| `obliqueShockSonicWaveAngle` | gamma, mach |
+| `obliqueShockWaveAngle` | gamma, mach, theta, branch |
+| `prandtlMeyerAngle` | gamma, mach |
+| `prandtlMeyerMach` | gamma, nu |
+| `prandtlMeyerMaxAngle` | gamma |
+| `rayleighDensityRatio` | gamma, mach |
+| `rayleighMachFromPressureRatio` | gamma, ratio |
+| `rayleighMachFromTotalPressureRatio` | gamma, ratio, regime |
+| `rayleighMachFromTotalTemperatureRatio` | gamma, ratio, regime |
+| `rayleighPressureRatio` | gamma, mach |
+| `rayleighTemperatureRatio` | gamma, mach |
+| `rayleighTotalPressureRatio` | gamma, mach |
+| `rayleighTotalTemperatureRatio` | gamma, mach |
+| `rayleighVelocityRatio` | gamma, mach |
+
+The caller must choose `regime`: `"subsonic"` or `0`, `"supersonic"` or `1`. The shock `branch` is
+`"weak"` or `0`, `"strong"` or `1`. The generic `call` accepts either text alias for each numeric code.
+There is no default. For functions without a branch, omit it.
+All angles are in radians. The `f32` object uses the module's f32 computation: the module rounds each
+argument to f32 and each result is an f32 value represented as a JavaScript number.
+
+Failures throw `CompressibleError`, with `name` equal to `"CompressibleError"`, numeric `status`,
+status text `code`, invalid input name `input` (or `""`) and explanation `reason`. The message is
+`code (status N)`, followed by nonempty input and reason text. An unknown name, wrong argument count,
+non-number argument or invalid or missing branch throws status `STATUS.BAD_CALL` (100) before a
+numeric call. Core errors retain their ABI record fields; for example invalid gamma has status 1
+and input `"gamma"`. Rust panic traps remain `WebAssembly.RuntimeError`.
+
+```js
+import { load } from './wasm/js/compressible.js';
+// Supply bytes from the application's local asset loader; load itself does no I/O.
+const flow = await load(wasmBytes);
+console.log(flow.f64.isentropicAreaRatio(1.4, 1)); // 1
+console.log(flow.f64.isentropicMachFromAreaRatio(1.4, 2, 'supersonic'));
+```
