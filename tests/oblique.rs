@@ -3,12 +3,9 @@ mod common;
 
 use ricemath_fluid_compressible::Error;
 use ricemath_fluid_compressible::oblique::{
-    oblique_shock_deflection,
-    oblique_shock_downstream_mach,
-    oblique_shock_max_deflection,
-    oblique_shock_max_deflection_wave_angle,
+    oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection,
+    oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
     oblique_shock_sonic_wave_angle,
-    oblique_shock_sonic_deflection,
 };
 
 #[test]
@@ -144,8 +141,17 @@ fn wave_angle_domain_and_shock() {
     assert!(oblique_shock_deflection(1.4_f64, 2.0, 1.0).unwrap() > 0.0);
     assert!(oblique_shock_downstream_mach(1.4_f64, 2.0, 1.0).unwrap() < 2.0);
     let below_mach_angle = libm::asin(0.5) / 2.0;
-    for function in [oblique_shock_deflection::<f64>, oblique_shock_downstream_mach] {
-        assert!(matches!(function(1.4, 2.0, below_mach_angle), Err(Error::NoValue { .. })));
-        assert!(matches!(function(1.4, 2.0, 2.0), Err(Error::InvalidInput { name: "beta", .. })));
+    for function in [
+        oblique_shock_deflection::<f64>,
+        oblique_shock_downstream_mach,
+    ] {
+        assert!(matches!(
+            function(1.4, 2.0, below_mach_angle),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            function(1.4, 2.0, 2.0),
+            Err(Error::InvalidInput { name: "beta", .. })
+        ));
     }
 }
