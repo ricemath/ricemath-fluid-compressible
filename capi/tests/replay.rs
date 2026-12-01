@@ -4,7 +4,11 @@ use ricemath_fluid_compressible_capi::{self as c, RmCompError};
 use std::collections::BTreeMap;
 
 fn last_error() -> RmCompError {
-    let mut record = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
+    let mut record = RmCompError {
+        status: 0,
+        name: [0; 28],
+        reason: [0; 96],
+    };
     // SAFETY: record is aligned, writable, and exclusively borrowed.
     assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
     record
