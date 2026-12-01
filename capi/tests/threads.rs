@@ -1,7 +1,7 @@
-//! Concurrent fixture calls preserve results and each calling thread’s error record.
+//! Concurrent fixture calls preserve results and stateless error codes.
 #[cfg(test)]
 mod tests {
-    use ricemath_fluid_compressible_capi::{self as c, RmCompError};
+    use ricemath_fluid_compressible_capi::{self as c};
     use std::thread;
 
     #[derive(Debug)]
@@ -44,7 +44,7 @@ mod tests {
             .collect()
     }
 
-    fn call(row: &Row<'_>) -> (i32, u64, RmCompError) {
+    fn call(row: &Row<'_>) -> (i32, u64) {
         let a = &row.args;
         let code = match row.branch {
             "subsonic" | "weak" | "-" => 0,
@@ -69,14 +69,7 @@ mod tests {
             }
             other => panic!("unknown function {other}"),
         };
-        let mut record = RmCompError {
-            status: 0,
-            name: [0; 28],
-            reason: [0; 96],
-        };
-        // SAFETY: record is aligned, writable, and exclusively borrowed.
-        assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
-        (status, out.to_bits(), record)
+        (status, out.to_bits())
     }
 
     #[test]

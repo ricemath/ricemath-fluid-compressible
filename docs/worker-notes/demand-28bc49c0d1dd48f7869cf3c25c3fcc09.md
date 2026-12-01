@@ -2,3 +2,4 @@ Implement stateless C error codes while preserving the WebAssembly error record 
 Read the repository plan and current boundary code, then add tests before implementation.
 Verify exact codes, cross-thread decoding, fixture replay, C examples, and the project gate.
 Keep changes within the task paths and preserve fixture sources and generated values.
+Base test failed as expected on missing decoders; moved the record into Wasm and implemented C code encoding from macro argument names.

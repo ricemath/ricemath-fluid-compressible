@@ -1,5 +1,5 @@
-//! C ABI for compressible flow, with status codes and a calling-thread error record.
-use core::{cell::Cell, ffi::c_char, panic::AssertUnwindSafe};
+//! C ABI for compressible flow, with stateless error codes.
+use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 use std::panic::catch_unwind;
 /// Success.
@@ -24,25 +24,6 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
-/// C error record: initially all zero, then status is set. `InvalidInput` fills name
-/// and reason; `NoValue` and `NoConvergence` fill reason. Text is cut at 27 or 95
-/// bytes respectively and ends with a zero byte. Size 128; offsets 0, 4, 32.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmCompError {
-    /// Status code.
-    pub status: i32,
-    /// NUL-terminated argument name.
-    pub name: [c_char; 28],
-    /// NUL-terminated explanation.
-    pub reason: [c_char; 96],
-}
-const ZERO: RmCompError = RmCompError {
-    status: 0,
-    name: [0; 28],
-    reason: [0; 96],
-};
-std::thread_local! { static LAST: Cell<RmCompError> = const { Cell::new(ZERO) }; }
 /// Maps a core error to a stable C status code.
 #[must_use]
 pub fn error_status(e: &Error) -> i32 {
@@ -52,26 +33,6 @@ pub fn error_status(e: &Error) -> i32 {
         Error::NoConvergence { .. } => RM_COMP_NO_CONVERGENCE,
         _ => RM_COMP_UNKNOWN_ERROR,
     }
-}
-/// Copies a core error into a zero-filled, bounded C record.
-#[must_use]
-pub fn error_record(e: &Error) -> RmCompError {
-    let mut record = RmCompError {
-        status: error_status(e),
-        ..ZERO
-    };
-    let (name, reason) = match e {
-        Error::InvalidInput { name, reason } => (*name, *reason),
-        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
-        _ => ("", ""),
-    };
-    for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) {
-        *dst = c_char::from_ne_bytes([src]);
-    }
-    for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) {
-        *dst = c_char::from_ne_bytes([src]);
-    }
-    record
 }
 /// Converts a C regime code, rejecting all other values.
 #[must_use]
@@ -91,39 +52,36 @@ pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
         _ => None,
     }
 }
+fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
+    let position = arguments.iter().position(|&argument| argument == name)
+        .and_then(|position| i32::try_from(position).ok())
+        .map_or(0, |position| 256 * (position + 1));
+    kind + position
+}
 fn invoke<T, A>(
     null: bool,
+    arguments: &[&str],
     validate: impl FnOnce() -> Result<A, Error>,
     call: impl FnOnce(A) -> Result<T, Error>,
     write: impl FnOnce(T),
 ) -> i32 {
-    let record = if null {
-        let mut r = RmCompError {
-            status: RM_COMP_NULL_POINTER,
-            ..ZERO
-        };
-        for (dst, src) in r.name.iter_mut().zip(*b"out") {
-            *dst = c_char::from_ne_bytes([src]);
-        }
-        r
-    } else {
-        match validate() {
-            Err(e) => error_record(&e),
-            Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
-                Ok(Ok(value)) => {
-                    write(value);
-                    ZERO
-                }
-                Ok(Err(e)) => error_record(&e),
-                Err(_) => RmCompError {
-                    status: RM_COMP_PANIC,
-                    ..ZERO
-                },
-            },
-        }
+    if null {
+        return error_code(RM_COMP_NULL_POINTER, "out", arguments);
+    }
+    let result = match validate() {
+        Err(error) => Err(error),
+        Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
+            Ok(result) => result,
+            Err(_) => return RM_COMP_PANIC,
+        },
     };
-    LAST.set(record);
-    record.status
+    match result {
+        Ok(value) => { write(value); RM_COMP_OK }
+        Err(error) => {
+            let name = match &error { Error::InvalidInput { name, .. } => *name, _ => "" };
+            error_code(error_status(&error), name, arguments)
+        }
+    }
 }
 macro_rules! export {
     ($double:ident, $single:ident, $module:ident::$core:ident $args:tt, $code:ident => $convert:ident, $reason:literal, $doc:literal) => {
@@ -138,7 +96,7 @@ macro_rules! export {
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float) -> i32 {
-            invoke(out.is_null(), || $convert($code).ok_or(Error::InvalidInput {
+            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), "out"], || $convert($code).ok_or(Error::InvalidInput {
                 name: stringify!($code), reason: $reason,
             }), |code| math::$module::$core($($arg,)+ code), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
@@ -163,7 +121,7 @@ macro_rules! export {
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float) -> i32 {
-            invoke(out.is_null(), || Ok(()), |()| math::$module::$core($($arg),+), |value| {
+            invoke(out.is_null(), &[$(stringify!($arg),)+ "out"], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
             })
@@ -175,7 +133,7 @@ macro_rules! export {
         /// A non-null out must point to an aligned, writable value with exclusive access.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
-            invoke(out.is_null(), || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
+            invoke(out.is_null(), &["gamma", stringify!($arg), $(stringify!($code),)? "out"], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
                 |($($code,)?)| math::$module::$core(gamma, $arg $(, $code)?),
                 |value| {
                     // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
@@ -234,19 +192,15 @@ export! { rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_
 export! { rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Rayleigh stagnation temperature ratio `T0/T0*`. Inputs: finite `gamma > 1`, finite `ratio >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
 export! { rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Rayleigh stagnation pressure ratio `p0/p0*`. Inputs: finite `gamma > 1`, finite `ratio >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
 export! { rm_comp_oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)", "Attached oblique shock wave angle in radians. Inputs: finite `gamma > 1`, finite `mach >= 1`, finite deflection `theta >= 0` in radians, and `branch`: 0 weak, 1 strong; no value for detached shocks." }
-/// Copies the calling thread's error without changing it, including for null out.
-/// # Safety
-/// A non-null out must point to an aligned, writable record with exclusive access.
+/// Returns the kind carried by an error code.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_comp_last_error(out: *mut RmCompError) -> i32 {
-    if out.is_null() {
-        return RM_COMP_NULL_POINTER;
-    }
-    // SAFETY: out is non-null and the caller guarantees valid exclusive storage.
-    unsafe {
-        *out = LAST.get();
-    }
-    RM_COMP_OK
+#[must_use]
+pub extern "C" fn rm_comp_error_kind(code: i32) -> i32 { code & 255 }
+/// Returns the static name of the kind carried by an error code.
+#[unsafe(no_mangle)]
+#[must_use]
+pub extern "C" fn rm_comp_error_kind_name(code: i32) -> *const c_char {
+    rm_comp_status_name(rm_comp_error_kind(code))
 }
 /// Returns a static NUL-terminated status name, or "unknown" for unrecognized codes.
 #[unsafe(no_mangle)]
@@ -284,7 +238,6 @@ pub extern "C" fn rm_comp_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::mem::offset_of;
     use ricemath_fluid_compressible::{
         isentropic::{
             isentropic_area_ratio, isentropic_density_ratio, isentropic_pressure_ratio,
@@ -296,24 +249,13 @@ mod tests {
         },
     };
     use std::ffi::CStr;
-    fn last() -> RmCompError {
-        let mut record = ZERO;
-        // SAFETY: record is writable and correctly aligned.
-        let status = unsafe { rm_comp_last_error(&raw mut record) };
-        assert_eq!(status, RM_COMP_OK);
-        record
-    }
-    fn ch(byte: u8) -> c_char {
-        c_char::from_ne_bytes([byte])
-    }
     fn assert_success<B: Copy + PartialEq + core::fmt::Debug>(status: i32, got: B, want: B) {
         assert_eq!(status, RM_COMP_OK);
         assert_eq!(got, want);
-        assert_eq!(last(), ZERO);
     }
-    fn assert_failure(status: i32, want: RmCompError) {
-        assert_eq!(status, want.status);
-        assert_eq!(last(), want);
+    fn expected_code(error: &Error, arguments: &[&str]) -> i32 {
+        let name = match error { Error::InvalidInput { name, .. } => *name, _ => "" };
+        error_code(error_status(error), name, arguments)
     }
     macro_rules! parity {
         ($ty:ty, $export:ident, $core:ident, $input:expr $(, $code:expr, $regime:expr)?) => {{
@@ -363,39 +305,22 @@ mod tests {
                 let ratio: $ty = 1.6875;
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $pressure(bad_gamma, mach, &mut out) };
-                let error = isentropic_pressure_ratio(bad_gamma, mach).unwrap_err();
-                assert_eq!(status, RM_COMP_INVALID_INPUT);
-                assert_failure(status, error_record(&error));
-                assert_eq!(&last().name[..6], &b"gamma\0".map(ch));
+                assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $temperature(gamma, low, &mut out) };
-                let error = isentropic_mach_from_temperature_ratio(gamma, low).unwrap_err();
                 assert_eq!(status, RM_COMP_NO_VALUE);
-                assert_failure(status, error_record(&error));
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $area(bad_gamma, ratio, 2, &mut out) };
-                let error = Error::InvalidInput {
-                    name: "regime",
-                    reason: "must be 0 (subsonic) or 1 (supersonic)",
-                };
-                assert_failure(status, error_record(&error));
-                // SAFETY: a null out pointer is explicitly supported.
-                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut()) };
-                assert_eq!(status, RM_COMP_NULL_POINTER);
-                let record = last();
-                assert_eq!(record.status, RM_COMP_NULL_POINTER);
-                assert_eq!(&record.name[..4], &b"out\0".map(ch));
-                assert_eq!(record.reason, [0; 96]);
-                // SAFETY: a null out pointer is explicitly supported.
-                let status = unsafe { rm_comp_last_error(core::ptr::null_mut()) };
-                assert_failure(status, record);
+                assert_eq!(status, 769);
                 assert_eq!(out.to_bits(), untouched);
+                // SAFETY: null output is supported and takes precedence over invalid inputs.
+                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut()) };
+                assert_eq!(status, 1028);
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $pressure(gamma, mach, &mut out) };
                 assert_eq!(status, RM_COMP_OK);
-                assert_eq!(last(), ZERO);
             }
         };
     }
@@ -480,36 +405,27 @@ mod tests {
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $shock(1.4, 0.5, &mut out) };
                 let error = math::normal_shock::normal_shock_mach::<$ty>(1.4, 0.5).unwrap_err();
-                assert_eq!(status, RM_COMP_INVALID_INPUT);
-                assert_failure(status, error_record(&error));
-                assert_eq!(&last().name[..5], &b"mach\0".map(ch));
+                assert_eq!(status, expected_code(&error, &["gamma", "mach", "out"]));
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out) };
                 let error =
                     math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, 0.3).unwrap_err();
-                assert_failure(error_status(&error), error_record(&error));
-                assert_eq!(status, error_status(&error));
+                assert_eq!(status, expected_code(&error, &["gamma", "mach", "beta", "out"]));
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $inverse(1.4, 3.0, &mut out) };
                 let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
-                assert_failure(error_status(&error), error_record(&error));
-                assert_eq!(status, error_status(&error));
+                assert_eq!(status, expected_code(&error, &["gamma", "nu", "out"]));
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $angle(0.5, &mut out) };
-                assert_eq!(status, RM_COMP_INVALID_INPUT);
-                assert_eq!(&last().name[..5], &b"mach\0".map(ch));
+                assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
 
-                let null_check = |status: i32| {
-                    assert_eq!(status, RM_COMP_NULL_POINTER);
-                    assert_eq!(&last().name[..4], &b"out\0".map(ch));
-                };
-                // SAFETY: a null out pointer is explicitly supported.
-                null_check(unsafe { $max(1.4, core::ptr::null_mut()) });
-                // SAFETY: a null out pointer is explicitly supported.
-                null_check(unsafe { $shock(1.4, 2.0, core::ptr::null_mut()) });
-                // SAFETY: a null out pointer is explicitly supported.
-                null_check(unsafe { $fan(1.4, 2.0, 0.1, core::ptr::null_mut()) });
+                // SAFETY: null output pointers are explicitly supported.
+                unsafe {
+                    assert_eq!($max(1.4, core::ptr::null_mut()), 516);
+                    assert_eq!($shock(1.4, 2.0, core::ptr::null_mut()), 772);
+                    assert_eq!($fan(1.4, 2.0, 0.1, core::ptr::null_mut()), 1028);
+                }
             }
         };
     }
@@ -587,8 +503,7 @@ mod tests {
                 let mut out: $ty = -123.0;
                 let untouched = out.to_bits();
                 let check = |status: i32, error: Error, out: $ty| {
-                    assert_eq!(status, error_status(&error));
-                    assert_failure(status, error_record(&error));
+                    assert_eq!(status, expected_code(&error, &["gamma", "ratio", "regime", "branch", "out"]));
                     assert_eq!(out.to_bits(), untouched);
                 };
                 // SAFETY: out is writable and correctly aligned.
@@ -646,25 +561,11 @@ mod tests {
                     .unwrap_err(),
                     out,
                 );
-                assert_eq!(&last().name[..6], &b"gamma\0".map(ch));
                 // SAFETY: null output pointers are explicitly supported.
-                let status = unsafe { $friction(0.5, 0.0, 2, core::ptr::null_mut()) };
-                assert_failure(
-                    status,
-                    RmCompError {
-                        status: RM_COMP_NULL_POINTER,
-                        name: error_record(&Error::InvalidInput {
-                            name: "out",
-                            reason: "",
-                        })
-                        .name,
-                        ..ZERO
-                    },
-                );
-                // SAFETY: null output pointers are explicitly supported.
-                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()) };
-                assert_eq!(status, RM_COMP_NULL_POINTER);
-                assert_eq!(&last().name[..4], &b"out\0".map(ch));
+                unsafe {
+                    assert_eq!($friction(0.5, 0.0, 2, core::ptr::null_mut()), 1028);
+                    assert_eq!($wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()), 1284);
+                }
                 assert_eq!(out.to_bits(), untouched);
             }
         };
@@ -672,37 +573,13 @@ mod tests {
     inverse_contracts! { inverse_contracts_f64, inverse_wave_bits_f64, f64, rm_comp_oblique_shock_wave_angle, rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_fanno_mach_from_friction_parameter }
     inverse_contracts! { inverse_contracts_f32, inverse_wave_bits_f32, f32, rm_comp_oblique_shock_wave_angle_f32, rm_comp_normal_shock_mach_from_pressure_ratio_f32, rm_comp_fanno_mach_from_friction_parameter_f32 }
     #[test]
-    fn bounded_records_and_panic() {
-        let e = Error::InvalidInput {
-            name: "abcdefghijklmnopqrstuvwxyz0123456789",
-            reason: concat!(
-                "01234567890123456789012345678901234567890123456789",
-                "01234567890123456789012345678901234567890123456789"
-            ),
-        };
-        let r = error_record(&e);
-        assert_eq!(r.status, RM_COMP_INVALID_INPUT);
-        assert_eq!(r.name[26], ch(b'0'));
-        assert_eq!(r.name[27], 0);
-        assert_eq!(r.reason[94], ch(b'4'));
-        assert_eq!(r.reason[95], 0);
-        let r = error_record(&Error::NoConvergence { reason: "r" });
-        assert_eq!(r.status, RM_COMP_NO_CONVERGENCE);
-        assert_eq!(r.name, [0; 28]);
-        assert_eq!(&r.reason[1..], &[0; 95]);
-        assert_eq!(r.reason[0], ch(b'r'));
-        let status = invoke(
-            false,
-            || Ok(()),
+    fn panic_and_unmatched_names() {
+        assert_eq!(error_code(1, "missing", &["gamma", "mach", "out"]), 1);
+        assert_eq!(error_code(6, "", &["gamma", "out"]), 6);
+        let status = invoke(false, &["out"], || Ok(()),
             |()| -> Result<(), Error> { panic!("test") },
-            |()| panic!("must not write"),
-        );
+            |()| panic!("must not write"));
         assert_eq!(status, RM_COMP_PANIC);
-        let want = RmCompError {
-            status: RM_COMP_PANIC,
-            ..ZERO
-        };
-        assert_failure(status, want);
     }
     #[test]
     fn codes_version_and_layout() {
@@ -724,10 +601,6 @@ mod tests {
         let version = unsafe { CStr::from_ptr(rm_comp_version()) };
         assert_eq!(version.to_bytes(), math::VERSION.as_bytes());
         assert_eq!(error_status(&Error::NoConvergence { reason: "r" }), 3);
-        assert_eq!(size_of::<RmCompError>(), 128);
-        assert_eq!(offset_of!(RmCompError, status), 0);
-        assert_eq!(offset_of!(RmCompError, name), 4);
-        assert_eq!(offset_of!(RmCompError, reason), 32);
         assert_eq!(regime_from_code(0), Some(Regime::Subsonic));
         assert_eq!(regime_from_code(1), Some(Regime::Supersonic));
         assert_eq!(regime_from_code(-1), None);
