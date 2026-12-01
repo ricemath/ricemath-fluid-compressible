@@ -5,3 +5,4 @@ Continue the existing inverse implementation. Review says `tools/gate.sh` exits 
 Plan: read `src/rayleigh.rs`, `src/solve.rs`, and a working inverse (`fanno_inverse` or `isentropic_inverse`). Run `cargo test --offline --test rayleigh_inverse` to see which rows miss the fixture bound. Fix only `src/rayleigh_inverse.rs` (and tests if the route P cases are wrong). Do not touch fixtures, tools, or other modules.
 
 Why: the stub method and the spec are already coded; the retained finding is numerical or range handling that the replay helper rejects.
+- 2026-12-01T05:07:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5f3fccefb26a488087d09ef68295b8fb.md.
