@@ -25,3 +25,5 @@ Final review: static checks and gate pass, source hashes match, and the prior de
 Fresh density-10 f64 output is byte-identical to the pre-repair dense fixture. The f32 pass continues.
 Fresh dense f32 oracle checks are still running. No failures or further edits; full gate and both pyright configurations passed.
 Final density verification continues; the only pending check is the second generated fixture file. No implementation work remains.
+Still waiting for the dense f32 generator; its oracle checks have not reported an error. Existing validated results and all required gate checks remain green.
+Completed: fresh density-10 generation exited 0 with 64,095 f64 and 63,755 f32 rows; both files match the pre-repair dense output byte for byte and all 50 families exceed five times baseline rows. All reported type findings are fixed, the focused test passes, and the gate ended GATE GREEN. Committed fixture data remain unchanged.
