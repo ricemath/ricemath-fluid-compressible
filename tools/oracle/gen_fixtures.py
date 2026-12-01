@@ -16,7 +16,7 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -551,7 +551,8 @@ class Gen:
         x = None
         if x_fwd is not None:
             lo, hi = limits
-            xv = F.np_brentq(x_fwd, float(v), float(o), lo, hi)
+            # np_brentq uses scipy's default full_output=False, so no result tuple.
+            xv = cast("float | None", F.np_brentq(x_fwd, float(v), float(o), lo, hi))
             if xv is not None and abs(xv - float(o)) <= 1e-6 * float(scale):
                 x = xv
             else:
