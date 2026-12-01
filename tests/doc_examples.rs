@@ -48,7 +48,11 @@ fn readme_indexes_every_root_function() {
         );
         for name in names.split([',', '}']).map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                assert_eq!(readme.matches(&format!("| `{name}` |")).count(), 1, "{name}");
+                assert_eq!(
+                    readme.matches(&format!("| `{name}` |")).count(),
+                    1,
+                    "{name}"
+                );
             }
         }
     }
@@ -68,7 +72,9 @@ fn readme_rust_blocks_match_executable_examples() {
         .unwrap_or_default();
     let source = include_str!("doc_examples.rs");
     let body = source
-        .split("fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_compressible::Error> {\n")
+        .split(
+            "fn readme_quick_start_block_1() -> Result<(), ricemath_fluid_compressible::Error> {\n",
+        )
         .nth(1)
         .unwrap_or_default()
         .split("\n}")
