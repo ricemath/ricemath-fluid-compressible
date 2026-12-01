@@ -175,7 +175,7 @@ fn guide_prandtl_meyer_block_1() -> Result<(), ricemath_fluid_compressible::Erro
     let nu = prandtl_meyer_angle(gamma, 2.0)?;
     let turn = 10.0_f64.to_radians();
     let m2 = expansion_fan_mach(gamma, 2.0, turn)?;
-    let mu = mach_angle(2.0)?;
+    let mu = mach_angle(2.0_f64)?;
     println!("nu(2) = {} deg, M2 = {m2}, mu = {} deg", nu.to_degrees(), mu.to_degrees());
     let back = prandtl_meyer_mach(gamma, nu + turn)?;
     assert!((back - m2).abs() < 1e-9);
