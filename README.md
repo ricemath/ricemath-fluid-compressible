@@ -105,6 +105,12 @@ or raw relative errors; the permitted factor `k` depends on the fixture row.
 | `rayleigh_mach_from_total_pressure_ratio` | Mach from p0/p0* (chosen branch) | ratio >= 0; within chosen branch range | 7.550e0 | 8.367e0 |
 | `rayleigh_mach_from_pressure_ratio` | Mach from p/p* | ratio >= 0; within forward range | 8.696e-1 | 9.995e-1 |
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
