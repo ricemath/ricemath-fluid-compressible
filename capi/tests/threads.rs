@@ -1,103 +1,108 @@
 //! Concurrent fixture calls preserve results and each calling thread’s error record.
-use ricemath_fluid_compressible_capi::{self as c, RmCompError};
-use std::thread;
+#[cfg(test)]
+mod tests {
+    use ricemath_fluid_compressible_capi::{self as c, RmCompError};
+    use std::thread;
 
-#[derive(Debug)]
-struct Row<'a> {
-    function: &'a str,
-    branch: &'a str,
-    args: Vec<f64>,
-}
+    #[derive(Debug)]
+    struct Row<'a> {
+        function: &'a str,
+        branch: &'a str,
+        args: Vec<f64>,
+    }
 
-fn rows() -> Vec<Row<'static>> {
-    let mut lines = include_str!("../../tests/fixtures/values.tsv")
-        .lines()
-        .filter(|line| !line.starts_with('#'));
-    let columns: Vec<_> = lines.next().unwrap().split_whitespace().collect();
-    let col = |name| columns.iter().position(|&c| c == name).unwrap();
-    lines
-        .filter_map(|line| {
-            let fields: Vec<_> = line.split_whitespace().collect();
-            assert_eq!(fields.len(), columns.len());
-            let function = fields[col("function")];
-            if !matches!(
-                function,
-                "isentropic_mach_from_area_ratio"
-                    | "oblique_shock_wave_angle"
-                    | "normal_shock_pressure_ratio"
-            ) {
-                return None;
-            }
-            Some(Row {
-                function,
-                branch: fields[col("branch")],
-                args: ["gamma", "a1", "a2"]
-                    .iter()
-                    .map(|&name| fields[col(name)])
-                    .filter(|&field| field != "-")
-                    .map(|field| field.parse::<f64>().unwrap())
-                    .collect(),
+    fn rows() -> Vec<Row<'static>> {
+        let mut lines = include_str!("../../tests/fixtures/values.tsv")
+            .lines()
+            .filter(|line| !line.starts_with('#'));
+        let columns: Vec<_> = lines.next().unwrap().split_whitespace().collect();
+        let col = |name| columns.iter().position(|&c| c == name).unwrap();
+        lines
+            .filter_map(|line| {
+                let fields: Vec<_> = line.split_whitespace().collect();
+                assert_eq!(fields.len(), columns.len());
+                let function = fields[col("function")];
+                if !matches!(
+                    function,
+                    "isentropic_mach_from_area_ratio"
+                        | "oblique_shock_wave_angle"
+                        | "normal_shock_pressure_ratio"
+                ) {
+                    return None;
+                }
+                Some(Row {
+                    function,
+                    branch: fields[col("branch")],
+                    args: ["gamma", "a1", "a2"]
+                        .iter()
+                        .map(|&name| fields[col(name)])
+                        .filter(|&field| field != "-")
+                        .map(|field| field.parse::<f64>().unwrap())
+                        .collect(),
+                })
             })
-        })
-        .collect()
-}
+            .collect()
+    }
 
-fn call(row: &Row<'_>) -> (i32, u64, RmCompError) {
-    let a = &row.args;
-    let code = match row.branch {
-        "subsonic" | "weak" | "-" => 0,
-        "supersonic" | "strong" => 1,
-        other => panic!("invalid branch {other}"),
-    };
-    let mut out = -123.25_f64;
-    // SAFETY: each call receives aligned, writable, exclusively borrowed local storage.
-    let status = unsafe {
-        match row.function {
+    fn call(row: &Row<'_>) -> (i32, u64, RmCompError) {
+        let a = &row.args;
+        let code = match row.branch {
+            "subsonic" | "weak" | "-" => 0,
+            "supersonic" | "strong" => 1,
+            other => panic!("invalid branch {other}"),
+        };
+        let mut out = -123.25_f64;
+        let status = match row.function {
             "isentropic_mach_from_area_ratio" => {
-                c::rm_comp_isentropic_mach_from_area_ratio(a[0], a[1], code, &raw mut out)
+                // SAFETY: out is aligned, writable, and exclusively borrowed.
+                unsafe {
+                    c::rm_comp_isentropic_mach_from_area_ratio(a[0], a[1], code, &raw mut out)
+                }
             }
             "oblique_shock_wave_angle" => {
-                c::rm_comp_oblique_shock_wave_angle(a[0], a[1], a[2], code, &raw mut out)
+                // SAFETY: out is aligned, writable, and exclusively borrowed.
+                unsafe { c::rm_comp_oblique_shock_wave_angle(a[0], a[1], a[2], code, &raw mut out) }
             }
             "normal_shock_pressure_ratio" => {
-                c::rm_comp_normal_shock_pressure_ratio(a[0], a[1], &raw mut out)
+                // SAFETY: out is aligned, writable, and exclusively borrowed.
+                unsafe { c::rm_comp_normal_shock_pressure_ratio(a[0], a[1], &raw mut out) }
             }
             other => panic!("unknown function {other}"),
-        }
-    };
-    let mut record = RmCompError {
-        status: 0,
-        name: [0; 28],
-        reason: [0; 96],
-    };
-    // SAFETY: record is aligned, writable, and exclusively borrowed.
-    assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
-    (status, out.to_bits(), record)
-}
+        };
+        let mut record = RmCompError {
+            status: 0,
+            name: [0; 28],
+            reason: [0; 96],
+        };
+        // SAFETY: record is aligned, writable, and exclusively borrowed.
+        assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
+        (status, out.to_bits(), record)
+    }
 
-#[test]
-fn four_threads_match_serial_fixture_calls() {
-    let rows = rows();
-    assert!(!rows.is_empty());
-    let expected: Vec<_> = rows.iter().map(call).collect();
-    let start = std::sync::Barrier::new(4);
-    thread::scope(|scope| {
-        for worker in 0..4 {
-            let (rows, expected, start) = (&rows, &expected, &start);
-            scope.spawn(move || {
-                start.wait();
-                for _ in 0..5 {
-                    for offset in 0..rows.len() {
-                        let i = (worker * rows.len() / 4 + offset) % rows.len();
-                        assert_eq!(
-                            call(&rows[i]),
-                            expected[i],
-                            "worker {worker}, row {i}: {:?}",
-                            rows[i]
-                        );
+    #[test]
+    fn four_threads_match_serial_fixture_calls() {
+        let rows = rows();
+        assert!(!rows.is_empty());
+        let expected: Vec<_> = rows.iter().map(call).collect();
+        let start = std::sync::Barrier::new(4);
+        thread::scope(|scope| {
+            for worker in 0..4 {
+                let (rows, expected, start) = (&rows, &expected, &start);
+                scope.spawn(move || {
+                    start.wait();
+                    for _ in 0..5 {
+                        for offset in 0..rows.len() {
+                            let i = (worker * rows.len() / 4 + offset) % rows.len();
+                            assert_eq!(
+                                call(&rows[i]),
+                                expected[i],
+                                "worker {worker}, row {i}: {:?}",
+                                rows[i]
+                            );
+                        }
                     }
-                }
-            });
-        }
-    });
+                });
+            }
+        });
+    }
 }
