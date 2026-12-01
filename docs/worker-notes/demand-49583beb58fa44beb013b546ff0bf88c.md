@@ -1,0 +1,7 @@
+# COMPRESSIBLE-ROOT-RE-EXPORTS-AND-VALIDATION-REPORT
+
+Will re-export every public function of the named modules at the crate root (same style as `isentropic`), add `examples/validation_report.rs` that replays each function for f64 and f32 into deterministic JSON, commit `docs/validation-report.json`, and add one `cmp` step in `tools/gate.sh` after `cargo test`.
+
+Why: the 0.1 release needs root re-exports (design point C11) and a measured report the gate compares. No other files; no fixture edits; no allocation in `src/`.
+
+Next: read AGENTS.md, PLAN.md, `src/lib.rs`, `tools/gate.sh`, and the replay helper so the example matches existing test closures.
