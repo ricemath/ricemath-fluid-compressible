@@ -61,10 +61,8 @@ fn replay_f32() {
 const GAMMAS: [f64; 3] = [1.4, 1.1, 5.0 / 3.0];
 const MACHS: [f64; 4] = [1.001, 1.5, 3.0, 20.0];
 
-type Pair = (
-    fn(f64, f64) -> Result<f64, Error>,
-    fn(f64, f64) -> Result<f64, Error>,
-);
+type Inverse<T> = fn(T, T) -> Result<T, Error>;
+type Pair = (Inverse<f64>, Inverse<f64>);
 
 #[test]
 fn round_trip_recovers_upstream_mach() {
@@ -101,51 +99,25 @@ fn round_trip_recovers_upstream_mach() {
     }
 }
 
+fn check_no_shock<T: Float>() {
+    let inverses: [Inverse<T>; 5] = [
+        normal_shock_mach_from_pressure_ratio,
+        normal_shock_mach_from_density_ratio,
+        normal_shock_mach_from_temperature_ratio,
+        normal_shock_mach_from_downstream_mach,
+        normal_shock_mach_from_total_pressure_ratio,
+    ];
+    for gamma in GAMMAS {
+        for inverse in inverses {
+            assert_eq!(inverse(T::from_f64(gamma), T::ONE).unwrap(), T::ONE);
+        }
+    }
+}
+
 #[test]
 fn no_shock_is_mach_one() {
-    for gamma in GAMMAS {
-        assert_eq!(
-            normal_shock_mach_from_pressure_ratio(gamma, 1.0).unwrap(),
-            1.0
-        );
-        assert_eq!(
-            normal_shock_mach_from_density_ratio(gamma, 1.0).unwrap(),
-            1.0
-        );
-        assert_eq!(
-            normal_shock_mach_from_temperature_ratio(gamma, 1.0).unwrap(),
-            1.0
-        );
-        assert_eq!(
-            normal_shock_mach_from_downstream_mach(gamma, 1.0).unwrap(),
-            1.0
-        );
-        assert_eq!(
-            normal_shock_mach_from_total_pressure_ratio(gamma, 1.0).unwrap(),
-            1.0
-        );
-    }
-    let one = 1.0_f32;
-    assert_eq!(
-        normal_shock_mach_from_pressure_ratio(1.4_f32, one).unwrap(),
-        one
-    );
-    assert_eq!(
-        normal_shock_mach_from_density_ratio(1.4_f32, one).unwrap(),
-        one
-    );
-    assert_eq!(
-        normal_shock_mach_from_temperature_ratio(1.4_f32, one).unwrap(),
-        one
-    );
-    assert_eq!(
-        normal_shock_mach_from_downstream_mach(1.4_f32, one).unwrap(),
-        one
-    );
-    assert_eq!(
-        normal_shock_mach_from_total_pressure_ratio(1.4_f32, one).unwrap(),
-        one
-    );
+    check_no_shock::<f64>();
+    check_no_shock::<f32>();
 }
 
 #[test]
