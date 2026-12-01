@@ -37,12 +37,7 @@ fn hex(value: f64) -> String {
 }
 
 /// Checks one row (fields in the order of [`COLUMNS`]) and adds its line.
-fn row<T: Float>(
-    run: &mut Run,
-    kind: &str,
-    eps: f64,
-    fields: [&str; 9],
-) -> Result<(), String> {
+fn row<T: Float>(run: &mut Run, kind: &str, eps: f64, fields: [&str; 9]) -> Result<(), String> {
     let [function, gamma, branch, a1, a2, error, o, scale, k] = fields;
     let index = FUNCTION_NAMES
         .iter()
@@ -74,7 +69,8 @@ fn row<T: Float>(
     };
     let at = format!("{kind} {function} gamma={gamma} branch={branch} a1={a1} a2={a2}");
     if !ok {
-        run.failures.push(format!("{at}: expected {error} {o}, got {got:?}"));
+        run.failures
+            .push(format!("{at}: expected {error} {o}, got {got:?}"));
     }
     let (status, result, input) = match got {
         Ok(y) => (0, hex(y), "-"),
@@ -128,7 +124,7 @@ fn work() -> Result<bool, String> {
     let rows32 = replay::<f32>(&mut run, "f32", f64::from(f32::EPSILON), single)?;
     assert_eq!((rows64, rows32), (6653, 6609), "row counts of the fixtures");
     let mut out = io::stdout().lock();
-    write!(out, "{}END {}\n", run.lines, run.count).map_err(|e| e.to_string())?;
+    writeln!(out, "{}END {}", run.lines, run.count).map_err(|e| e.to_string())?;
     let mut err = io::stderr().lock();
     for failure in &run.failures {
         writeln!(err, "{failure}").map_err(|e| e.to_string())?;
