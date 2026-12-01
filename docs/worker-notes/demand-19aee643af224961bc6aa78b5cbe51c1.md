@@ -1,3 +1,5 @@
 Implement density sampling for the compressible fixture generator within the authorized file set.
 Preserve default fixture bytes and require a separate destination for dense output.
 Check dense row coverage, default compatibility, and the repository gate.
+The generator owns all grids; there are no Python tests in tools/oracle. CodeGraph has no indexed symbols, so direct reads were necessary.
+Use synchronized grid slices to multiply sampling by K without a Cartesian K-per-axis explosion; preserve the original slice and all validation routes.
