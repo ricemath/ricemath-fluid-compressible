@@ -24,7 +24,7 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
-/// Maps a core error to a stable C status code.
+/// Maps a core error to a stable error kind.
 #[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
@@ -104,7 +104,7 @@ macro_rules! export {
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), "out"], || $convert($code).ok_or(Error::InvalidInput {
+            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), stringify!(out)], || $convert($code).ok_or(Error::InvalidInput {
                 name: stringify!($code), reason: $reason,
             }), |code| math::$module::$core($($arg,)+ code), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
@@ -129,7 +129,7 @@ macro_rules! export {
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ "out"], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
+            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!(out)], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
             })
@@ -141,7 +141,7 @@ macro_rules! export {
         /// A non-null out must point to an aligned, writable value with exclusive access.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
-            invoke(out.is_null(), &["gamma", stringify!($arg), $(stringify!($code),)? "out"], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
+            invoke(out.is_null(), &[stringify!(gamma), stringify!($arg), $(stringify!($code),)? stringify!(out)], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
                 |($($code,)?)| math::$module::$core(gamma, $arg $(, $code)?),
                 |value| {
                     // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
@@ -518,11 +518,8 @@ mod tests {
             fn $test() {
                 let mut out: $ty = -123.0;
                 let untouched = out.to_bits();
-                let check = |status: i32, error: Error, out: $ty| {
-                    assert_eq!(
-                        status,
-                        expected_code(&error, &["gamma", "ratio", "regime", "branch", "out"])
-                    );
+                let check = |status: i32, error: Error, out: $ty, arguments: &[&str]| {
+                    assert_eq!(status, expected_code(&error, arguments));
                     assert_eq!(out.to_bits(), untouched);
                 };
                 // SAFETY: out is writable and correctly aligned.
@@ -537,6 +534,7 @@ mod tests {
                     )
                     .unwrap_err(),
                     out,
+                    &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $pressure(1.4, 0.5, &mut out) };
@@ -547,6 +545,7 @@ mod tests {
                     )
                     .unwrap_err(),
                     out,
+                    &["gamma", "ratio", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $friction(0.5, 0.0, 2, &mut out) };
@@ -557,6 +556,7 @@ mod tests {
                         reason: "must be 0 (subsonic) or 1 (supersonic)",
                     },
                     out,
+                    &["gamma", "value", "regime", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out) };
@@ -567,6 +567,7 @@ mod tests {
                         reason: "must be 0 (weak) or 1 (strong)",
                     },
                     out,
+                    &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $friction(0.5, 0.0, 0, &mut out) };
@@ -579,6 +580,7 @@ mod tests {
                     )
                     .unwrap_err(),
                     out,
+                    &["gamma", "value", "regime", "out"],
                 );
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
@@ -605,7 +607,7 @@ mod tests {
         assert_eq!(status, RM_COMP_PANIC);
     }
     #[test]
-    fn codes_version_and_layout() {
+    fn kinds_version_and_conversions() {
         for (code, name) in [
             (0, c"ok"),
             (1, c"invalid_input"),

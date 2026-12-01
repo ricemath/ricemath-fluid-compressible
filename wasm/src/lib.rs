@@ -309,15 +309,15 @@ mod tests {
                             "01234567890123456789012345678901234567890123456789"),
         });
         assert_eq!(record.status, 1);
-        assert_eq!(record.name[26], c_char::from_ne_bytes([b'0']));
+        assert_eq!(record.name[26], c_char::from_ne_bytes(*b"0"));
         assert_eq!(record.name[27], 0);
-        assert_eq!(record.reason[94], c_char::from_ne_bytes([b'4']));
+        assert_eq!(record.reason[94], c_char::from_ne_bytes(*b"4"));
         assert_eq!(record.reason[95], 0);
         for error in [Error::NoValue { reason: "r" }, Error::NoConvergence { reason: "r" }] {
             let record = error_record(&error);
             assert_eq!(record.status, error_status(&error));
             assert_eq!(record.name, [0; 28]);
-            assert_eq!(record.reason[0], c_char::from_ne_bytes([b'r']));
+            assert_eq!(record.reason[0], c_char::from_ne_bytes(*b"r"));
             assert_eq!(&record.reason[1..], &[0; 95]);
         }
     }
