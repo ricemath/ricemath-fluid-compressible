@@ -114,7 +114,12 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     if ratio == T::ONE {
         return checked_value(T::ONE);
     }
-    let f = |mach| isentropic_area_ratio(gamma, mach);
+    // An overflowing upper bracket is above every finite target. Keeping it as
+    // infinity lets bisection reach the finite root instead of rejecting it.
+    let f = |mach| match isentropic_area_ratio(gamma, mach) {
+        Err(Error::NoValue { .. }) => Ok(T::from_f64(f64::INFINITY)),
+        result => result,
+    };
     let mach = match regime {
         Regime::Subsonic => solve_monotone(f, T::HALF, T::ONE, Grow::Down, ratio)?,
         Regime::Supersonic => solve_monotone(f, T::ONE, T::TWO, Grow::Up, ratio)?,
@@ -140,7 +145,8 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
     let c = (gamma + T::ONE) * T::HALF;
-    if ratio == T::ZERO || ratio > c {
+    // Compare against the exact upper limit without rounding gamma + 1 up.
+    if ratio == T::ZERO || (ratio > T::ONE && (ratio - T::ONE) * T::TWO > gamma - T::ONE) {
         return Err(no_value());
     }
     checked_value(((c / ratio - T::ONE) * T::TWO / (gamma - T::ONE)).sqrt())
