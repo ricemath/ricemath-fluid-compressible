@@ -20,3 +20,5 @@ Confirmed legacy strict lint RET504 must remain present; kept header constructio
 Restored original generated fixtures after the documented command demonstrated platform-specific route-X differences; comparing against the unmodified generator in the same environment instead.
 Found that PATH's git wrapper compresses even redirected show output; switched to /usr/bin/git for exact source and fixture restoration. Fixture integrity passes again.
 Also restored the original MANIFEST before replacing its generator-only hash; the default command had refreshed platform-specific fixture hashes there.
+Original fixture sha256 values now match the task's base exactly; strict lint baseline and Clippy pass without changing lint policy.
+The remaining oracle validation compares base versus changed default output on one runtime, then checks dense row counts and retained input keys.
