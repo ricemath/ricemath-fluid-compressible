@@ -9,3 +9,5 @@ Prepared an isolated oracle environment under target with the fixture header's P
 The CLI/grid regression covers density 1, 2, 3, and 10 plus invalid densities and protected output aliases; full generation remains to verify.
 Started real default-density and density-10 generation with Python 3.14.4 and exactly the recorded mpmath/numpy/scipy/sympy versions.
 Both outputs use separate target directories, leaving committed fixtures protected while the compatibility and row-count checks run.
+Updated only the generator source hash in MANIFEST; fixture integrity and spec checks pass at the start of the full gate.
+The real oracle runs continue; they will establish default byte equality and density-10 coverage before handoff.
