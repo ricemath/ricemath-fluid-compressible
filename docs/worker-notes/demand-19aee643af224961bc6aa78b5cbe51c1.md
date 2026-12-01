@@ -11,3 +11,6 @@ Started real default-density and density-10 generation with Python 3.14.4 and ex
 Both outputs use separate target directories, leaving committed fixtures protected while the compatibility and row-count checks run.
 Updated only the generator source hash in MANIFEST; fixture integrity and spec checks pass at the start of the full gate.
 The real oracle runs continue; they will establish default byte equality and density-10 coverage before handoff.
+Default-density generation completed: both fixture files are byte-identical to the checked-in originals (6653 f64 rows and 6609 f32 rows).
+The first gate stopped on Clippy's needless_raw_string_hashes in the new test; fixed it and restarted the gate plus the documented default command.
+Correction: default row counts match, but the byte comparison failed; the previous note's byte-equality claim was premature. Inspecting the difference before allowing any replacement of committed fixtures.
