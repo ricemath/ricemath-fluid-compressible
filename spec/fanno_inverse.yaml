@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fanno_inverse
 module: fanno_inverse
-status: planned
+status: implemented
 row: FANNO-FLOW-INVERSE
 functions: [fanno_mach_from_friction_parameter, fanno_mach_from_total_pressure_ratio, fanno_mach_from_temperature_ratio, fanno_mach_from_pressure_ratio]
 signatures: |
