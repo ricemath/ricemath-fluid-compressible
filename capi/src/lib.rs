@@ -126,6 +126,27 @@ fn invoke<T, A>(
     record.status
 }
 macro_rules! export {
+    ($double:ident, $single:ident, $module:ident::$core:ident $args:tt, $code:ident => $convert:ident, $reason:literal, $doc:literal) => {
+        export!(@coded $double, f64, $module::$core $args, $code => $convert, $reason, $doc);
+        export!(@coded $single, f32, $module::$core $args, $code => $convert, $reason, $doc);
+    };
+    (@coded $name:ident, $float:ty, $module:ident::$core:ident($($arg:ident),+), $code:ident => $convert:ident, $reason:literal, $doc:literal) => {
+        #[doc = $doc]
+        ///
+        /// Writes `out` only on success and returns the status code.
+        /// # Safety
+        /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float) -> i32 {
+            invoke(out.is_null(), || $convert($code).ok_or(Error::InvalidInput {
+                name: stringify!($code), reason: $reason,
+            }), |code| math::$module::$core($($arg,)+ code), |value| {
+                // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
+                unsafe { *out = value; }
+            })
+        }
+    };
+
     ($double:ident, $single:ident, $module:ident::$core:ident, $arg:ident $(, $code:ident => $convert:ident, $reason:literal)?) => {
         export!(@one $double, f64, $module::$core, $arg $(, $code => $convert, $reason)?);
         export!(@one $single, f32, $module::$core, $arg $(, $code => $convert, $reason)?);
@@ -200,6 +221,19 @@ export! { rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32, ra
 export! { rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(gamma, mach), "The Rayleigh velocity ratio `V/V*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
 export! { rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(gamma, mach), "The Rayleigh stagnation-temperature ratio `T0/T0*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
 export! { rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(gamma, mach), "The Rayleigh stagnation-pressure ratio `p0/p0*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_pressure_ratio(gamma, ratio), "Upstream Mach number from the normal-shock static pressure ratio `p2/p1`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio_f32, normal_shock_inverse::normal_shock_mach_from_density_ratio(gamma, ratio), "Upstream Mach number from the normal-shock density ratio `rho2/rho1`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio_f32, normal_shock_inverse::normal_shock_mach_from_temperature_ratio(gamma, ratio), "Upstream Mach number from the normal-shock temperature ratio `T2/T1`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio(gamma, ratio), "Upstream Mach number from the normal-shock stagnation pressure ratio `p02/p01`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach_f32, normal_shock_inverse::normal_shock_mach_from_downstream_mach(gamma, mach2), "Upstream Mach number from the downstream Mach number `mach2`. Inputs: finite `gamma > 1` and finite `mach2 >= 0`; no value for unattainable inputs." }
+export! { rm_comp_fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio_f32, fanno_inverse::fanno_mach_from_temperature_ratio(gamma, ratio), "Fanno Mach number from the static temperature ratio `T/T*`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio_f32, fanno_inverse::fanno_mach_from_pressure_ratio(gamma, ratio), "Fanno Mach number from the static pressure ratio `p/p*`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_pressure_ratio(gamma, ratio), "Rayleigh Mach number from the static pressure ratio `p/p*`. Inputs: finite `gamma > 1` and finite `ratio >= 0`; no value for unattainable inputs." }
+export! { rm_comp_fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter(gamma, value), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Fanno friction parameter `4 f L* / D`. Inputs: finite `gamma > 1`, finite `value >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
+export! { rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Fanno stagnation pressure ratio `p0/p0*`. Inputs: finite `gamma > 1`, finite `ratio >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
+export! { rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Rayleigh stagnation temperature ratio `T0/T0*`. Inputs: finite `gamma > 1`, finite `ratio >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
+export! { rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)", "Mach number from the Rayleigh stagnation pressure ratio `p0/p0*`. Inputs: finite `gamma > 1`, finite `ratio >= 0`, and `regime`: 0 subsonic, 1 supersonic; no value outside the branch range." }
+export! { rm_comp_oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)", "Attached oblique shock wave angle in radians. Inputs: finite `gamma > 1`, finite `mach >= 1`, finite deflection `theta >= 0` in radians, and `branch`: 0 weak, 1 strong; no value for detached shocks." }
 /// Copies the calling thread's error without changing it, including for null out.
 /// # Safety
 /// A non-null out must point to an aligned, writable record with exclusive access.
@@ -486,8 +520,7 @@ mod tests {
             macro_rules! check {
                 ($ty:ty, $export:ident) => {{
                     let gamma: $ty = 1.4;
-                    let mach: $ty = 2.0;
-                    $(let mach: $ty = $mach;)?
+                    let mach: $ty = 2.0 $( * 0.0 + $mach)?;
                     let input = math::$forward_module::$forward(gamma, mach).unwrap();
                     let expected = math::$module::$inverse(gamma, input $(, $regime)?).unwrap();
                     let mut out: $ty = -123.0;
@@ -523,16 +556,28 @@ mod tests {
         ($test:ident, $ty:ty, $wave:ident, $pressure:ident, $friction:ident) => {
             #[test]
             fn $test() {
-                let mut angles = [0.0 as $ty; 2];
-                for (i, branch) in [ShockBranch::Weak, ShockBranch::Strong].into_iter().enumerate() {
-                    let expected = math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, 0.2, branch).unwrap();
+                let mut angles: [$ty; 2] = [0.0; 2];
+                for (i, branch) in [ShockBranch::Weak, ShockBranch::Strong]
+                    .into_iter()
+                    .enumerate()
+                {
+                    let expected =
+                        math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, 0.2, branch)
+                            .unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
-                    let status = unsafe { $wave(1.4, 2.0, 0.2, i32::try_from(i).unwrap(), &mut angles[i]) };
+                    let status =
+                        unsafe { $wave(1.4, 2.0, 0.2, i32::try_from(i).unwrap(), &mut angles[i]) };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
-                    let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i]).unwrap();
-                    let expected = math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, theta, branch).unwrap();
+                    let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i])
+                        .unwrap();
+                    let expected = math::oblique_wave::oblique_shock_wave_angle::<$ty>(
+                        1.4, 2.0, theta, branch,
+                    )
+                    .unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
-                    let status = unsafe { $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i]) };
+                    let status = unsafe {
+                        $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i])
+                    };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                 }
                 assert!(angles[0] < angles[1]);
@@ -545,23 +590,74 @@ mod tests {
                 };
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out) };
-                check(status, math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, 1.0, ShockBranch::Weak).unwrap_err(), out);
+                check(
+                    status,
+                    math::oblique_wave::oblique_shock_wave_angle::<$ty>(
+                        1.4,
+                        2.0,
+                        1.0,
+                        ShockBranch::Weak,
+                    )
+                    .unwrap_err(),
+                    out,
+                );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $pressure(1.4, 0.5, &mut out) };
-                check(status, math::normal_shock_inverse::normal_shock_mach_from_pressure_ratio::<$ty>(1.4, 0.5).unwrap_err(), out);
+                check(
+                    status,
+                    math::normal_shock_inverse::normal_shock_mach_from_pressure_ratio::<$ty>(
+                        1.4, 0.5,
+                    )
+                    .unwrap_err(),
+                    out,
+                );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $friction(0.5, 0.0, 2, &mut out) };
-                check(status, Error::InvalidInput { name: "regime", reason: "must be 0 (subsonic) or 1 (supersonic)" }, out);
+                check(
+                    status,
+                    Error::InvalidInput {
+                        name: "regime",
+                        reason: "must be 0 (subsonic) or 1 (supersonic)",
+                    },
+                    out,
+                );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out) };
-                check(status, Error::InvalidInput { name: "branch", reason: "must be 0 (weak) or 1 (strong)" }, out);
+                check(
+                    status,
+                    Error::InvalidInput {
+                        name: "branch",
+                        reason: "must be 0 (weak) or 1 (strong)",
+                    },
+                    out,
+                );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $friction(0.5, 0.0, 0, &mut out) };
-                check(status, math::fanno_inverse::fanno_mach_from_friction_parameter::<$ty>(0.5, 0.0, Regime::Subsonic).unwrap_err(), out);
+                check(
+                    status,
+                    math::fanno_inverse::fanno_mach_from_friction_parameter::<$ty>(
+                        0.5,
+                        0.0,
+                        Regime::Subsonic,
+                    )
+                    .unwrap_err(),
+                    out,
+                );
                 assert_eq!(&last().name[..6], &b"gamma\0".map(ch));
                 // SAFETY: null output pointers are explicitly supported.
                 let status = unsafe { $friction(0.5, 0.0, 2, core::ptr::null_mut()) };
-                assert_failure(status, RmCompError { status: RM_COMP_NULL_POINTER, name: error_record(&Error::InvalidInput { name: "out", reason: "" }).name, ..ZERO });
+                assert_failure(
+                    status,
+                    RmCompError {
+                        status: RM_COMP_NULL_POINTER,
+                        name: error_record(&Error::InvalidInput {
+                            name: "out",
+                            reason: "",
+                        })
+                        .name,
+                        ..ZERO
+                    },
+                );
                 // SAFETY: null output pointers are explicitly supported.
                 let status = unsafe { $wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()) };
                 assert_eq!(status, RM_COMP_NULL_POINTER);
