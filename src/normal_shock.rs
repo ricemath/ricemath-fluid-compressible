@@ -98,7 +98,7 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_fluid_compressible::normal_shock_pressure_ratio;
 /// let p = normal_shock_pressure_ratio(1.4_f64, 2.0).unwrap();
-/// assert!((p - 4.5).abs() < 1e-14);
+/// assert!((p - 4.5).abs() <= 4.0 * f64::EPSILON * 4.5);
 /// ```
 ///
 /// # See also
@@ -133,7 +133,7 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// ```
 /// use ricemath_fluid_compressible::normal_shock_density_ratio;
 /// let rho = normal_shock_density_ratio(1.4_f64, 2.0).unwrap();
-/// assert!((rho - 8.0 / 3.0).abs() < 1e-14);
+/// assert!((rho - 8.0 / 3.0).abs() <= 4.0 * f64::EPSILON * (8.0 / 3.0));
 /// ```
 ///
 /// # See also
@@ -167,7 +167,7 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// ```
 /// use ricemath_fluid_compressible::normal_shock_temperature_ratio;
 /// let t = normal_shock_temperature_ratio(1.4_f64, 2.0).unwrap();
-/// assert!((t - 27.0 / 16.0).abs() < 1e-14);
+/// assert!((t - 27.0 / 16.0).abs() <= 4.0 * f64::EPSILON * (27.0 / 16.0));
 /// ```
 ///
 /// # See also
@@ -259,7 +259,7 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 /// use ricemath_fluid_compressible::normal_shock_pitot_ratio;
 /// // gamma = 3, M = 1: p02/p1 = 2^1.5.
 /// let p = normal_shock_pitot_ratio(3.0_f64, 1.0).unwrap();
-/// assert!((p - 8.0_f64.sqrt()).abs() < 1e-14);
+/// assert!((p - 8.0_f64.sqrt()).abs() <= 4.0 * f64::EPSILON * 8.0_f64.sqrt());
 /// ```
 ///
 /// # See also
