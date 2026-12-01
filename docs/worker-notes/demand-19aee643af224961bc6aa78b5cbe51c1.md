@@ -5,3 +5,5 @@ The generator owns all grids; there are no Python tests in tools/oracle. CodeGra
 Use synchronized grid slices to multiply sampling by K without a Cartesian K-per-axis explosion; preserve the original slice and all validation routes.
 The focused Rust regression test first failed on missing density helpers, then passed after implementation (0.11 seconds).
 Added positive-integer validation and resolved-path protection, including symlink and ancestor destinations; next check full oracle generation and the gate.
+Prepared an isolated oracle environment under target with the fixture header's Python version, to compare default bytes using identical dependency versions.
+The CLI/grid regression covers density 1, 2, 3, and 10 plus invalid densities and protected output aliases; full generation remains to verify.
