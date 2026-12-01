@@ -8,8 +8,27 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | --- | --- | --- |
 | 1 | Crate `wasm/` with call exports for all 50 functions | done |
 | 2 | JavaScript wrapper `wasm/js/` with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | written; Node scripts not yet run |
 | 4 | Document, Node example, README | planned |
+
+## Tests and proof of equal bits
+
+The last step of `tools/gate.sh` builds the module for `wasm32-unknown-unknown`, copies it to
+`target/wasm/` and runs the three files below. Without `node` or without the target it prints a
+`SKIPPED:` line.
+
+| File | What it checks |
+| --- | --- |
+| `wasm/tests/check-types.mjs` | The value exports of `compressible.js` against the declarations of `compressible.d.ts`, the members of `Functions` and `Compressible` against the loaded module, and the fixed fields of `package.json` |
+| `wasm/examples/fixture_results.rs` | Native build: every fixture row meets its route O bound or its error tag; writes one line for each row |
+| `wasm/tests/replay.mjs` | The module has no import; every line gives the same status, result bits and invalid input name in the module; all 50 functions have a row; named members of the wrapper |
+
+The lines are tab-separated: `R`, `f64` or `f32`, function, branch code (-1 for none), the arguments
+as 16 hex digits of the f64 bits joined by `,`, status, result bits (`-` for an error), name of the
+invalid input (else `-`). The last line is `END <count of R lines>`.
+
+The native example gives 13262 rows (f64 6653, f32 6609). On success the scripts print a
+`types check:` line and a `wasm replay:` line with the row and check counts.
 
 ## Module ABI
 
