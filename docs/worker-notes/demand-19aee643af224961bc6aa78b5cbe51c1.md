@@ -7,3 +7,5 @@ The focused Rust regression test first failed on missing density helpers, then p
 Added positive-integer validation and resolved-path protection, including symlink and ancestor destinations; next check full oracle generation and the gate.
 Prepared an isolated oracle environment under target with the fixture header's Python version, to compare default bytes using identical dependency versions.
 The CLI/grid regression covers density 1, 2, 3, and 10 plus invalid densities and protected output aliases; full generation remains to verify.
+Started real default-density and density-10 generation with Python 3.14.4 and exactly the recorded mpmath/numpy/scipy/sympy versions.
+Both outputs use separate target directories, leaving committed fixtures protected while the compatibility and row-count checks run.
