@@ -206,7 +206,7 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// use ricemath_fluid_compressible::normal_shock_mach_from_downstream_mach;
 /// // gamma = 2, mach2 = 0.75: M^2 = 41/20.
 /// let m = normal_shock_mach_from_downstream_mach(2.0_f64, 0.75).unwrap();
-/// assert!((m * m - 2.05).abs() < 1e-12);
+/// assert!((m * m - 2.05).abs() <= 256.0 * f64::EPSILON * 2.05);
 /// ```
 ///
 /// # See also
@@ -245,7 +245,7 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
 /// checked in argument order. [`Error::NoValue`] is a ratio of 0 or above 1, or a ratio no finite Mach number
-/// gives. [`Error::NoConvergence`] is the solver step limit.
+/// gives, or a nonfinite result. [`Error::NoConvergence`] is the solver step limit.
 ///
 /// # Examples
 ///
@@ -255,7 +255,7 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// assert_eq!(normal_shock_mach_from_total_pressure_ratio(1.4_f64, 1.0).unwrap(), 1.0);
 /// let ratio = normal_shock_total_pressure_ratio(1.4_f64, 2.0).unwrap();
 /// let m = normal_shock_mach_from_total_pressure_ratio(1.4, ratio).unwrap();
-/// assert!((m - 2.0).abs() < 1e-12);
+/// assert!((m - 2.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// ```
 ///
 /// # See also
