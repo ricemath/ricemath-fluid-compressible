@@ -12,23 +12,17 @@
  *
  * Regime codes: RM_COMP_SUBSONIC 0, RM_COMP_SUPERSONIC 1.
  * Shock branch codes: RM_COMP_WEAK 0, RM_COMP_STRONG 1.
- *
  * Output: status 0 writes *out. Another status does not write it.
  * A non-null out must point to one aligned, writable value.
- *
  * Order of checks: a null out first, then regime or branch, then the inputs in
  * the order of the arguments (gamma first).
- *
  * Error record: rm_comp_last_error gives the record of the last compute call of
  * the calling thread. A successful call leaves status 0. An invalid input fills
  * name and reason; a null out fills name; no value and no convergence fill
  * reason. rm_comp_last_error does not change the record. It returns 0, or 4 for
  * a null out.
- *
  * Threads: there is no state that two threads share.
- *
  * Units: ratios have no unit; angles are in radians.
- *
  * Returned strings are static. Do not free them.
  */
 #ifndef RICEMATH_FLUID_COMPRESSIBLE_H

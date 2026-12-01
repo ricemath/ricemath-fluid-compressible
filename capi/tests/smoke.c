@@ -26,18 +26,20 @@ static void check_value(int32_t status, double value, const char *name)
 /* Calls name##S once; the output goes to v. */
 #define CALL(S, name, ...) \
     do { \
-        status = name##S(__VA_ARGS__, &v); \
+        const int32_t status = name##S(__VA_ARGS__, &v); \
         check_value(status, (double)v, #name #S); \
     } while (0)
+
+#define LOCALS(T) \
+    const T g = (T)1.4; \
+    const T m = (T)2.0; \
+    T v = (T)0
 
 /* All 100 core functions for one type T and name ending S. */
 #define CALLS(T, S) \
     static void isentropic_calls##S(void) \
     { \
-        const T g = (T)1.4; \
-        const T m = (T)2.0; \
-        T v = (T)0; \
-        int32_t status; \
+        LOCALS(T); \
         CALL(S, rm_comp_isentropic_temperature_ratio, g, m); \
         CALL(S, rm_comp_isentropic_pressure_ratio, g, m); \
         CALL(S, rm_comp_isentropic_density_ratio, g, m); \
@@ -49,10 +51,7 @@ static void check_value(int32_t status, double value, const char *name)
     } \
     static void shock_calls##S(void) \
     { \
-        const T g = (T)1.4; \
-        const T m = (T)2.0; \
-        T v = (T)0; \
-        int32_t status; \
+        LOCALS(T); \
         CALL(S, rm_comp_normal_shock_mach, g, m); \
         CALL(S, rm_comp_normal_shock_mach_from_downstream_mach, g, v); \
         CALL(S, rm_comp_normal_shock_pressure_ratio, g, m); \
@@ -67,10 +66,7 @@ static void check_value(int32_t status, double value, const char *name)
     } \
     static void angle_calls##S(void) \
     { \
-        const T g = (T)1.4; \
-        const T m = (T)2.0; \
-        T v = (T)0; \
-        int32_t status; \
+        LOCALS(T); \
         CALL(S, rm_comp_oblique_shock_deflection, g, m, (T)0.7); \
         CALL(S, rm_comp_oblique_shock_downstream_mach, g, m, (T)0.7); \
         CALL(S, rm_comp_oblique_shock_max_deflection, g, m); \
@@ -86,10 +82,7 @@ static void check_value(int32_t status, double value, const char *name)
     } \
     static void fanno_calls##S(void) \
     { \
-        const T g = (T)1.4; \
-        const T m = (T)2.0; \
-        T v = (T)0; \
-        int32_t status; \
+        LOCALS(T); \
         CALL(S, rm_comp_fanno_temperature_ratio, g, m); \
         CALL(S, rm_comp_fanno_mach_from_temperature_ratio, g, v); \
         CALL(S, rm_comp_fanno_pressure_ratio, g, m); \
@@ -103,10 +96,7 @@ static void check_value(int32_t status, double value, const char *name)
     } \
     static void rayleigh_calls##S(void) \
     { \
-        const T g = (T)1.4; \
-        const T m = (T)2.0; \
-        T v = (T)0; \
-        int32_t status; \
+        LOCALS(T); \
         CALL(S, rm_comp_rayleigh_pressure_ratio, g, m); \
         CALL(S, rm_comp_rayleigh_mach_from_pressure_ratio, g, v); \
         CALL(S, rm_comp_rayleigh_temperature_ratio, g, m); \
@@ -160,11 +150,10 @@ static void exact_checks(void)
     check(status == RM_COMP_OK && v == 1.0, "exact expansion fan mach");
     status = rm_comp_rayleigh_pressure_ratio_f32(3.0F, 0.0F, &w);
     check(status == RM_COMP_OK && w == 4.0F, "exact rayleigh pressure ratio f32");
-
     status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &v);
-    check(status == RM_COMP_OK && fabs(v - 7.824449066867263) <= 1e-13, "crate example pressure ratio");
+    check(status == RM_COMP_OK && fabs(v - 7.824449066867263) <= 1e-13, "example pressure ratio");
     status = rm_comp_isentropic_area_ratio(1.4, 2.0, &v);
-    check(status == RM_COMP_OK && fabs(v - 1.6875) <= 1e-14, "crate example area ratio");
+    check(status == RM_COMP_OK && fabs(v - 1.6875) <= 1e-14, "example area ratio");
 }
 
 /* The record of the last call has this status and argument name. */
