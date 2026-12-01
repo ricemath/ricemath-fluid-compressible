@@ -6,3 +6,4 @@ Plan: read `src/rayleigh.rs`, `src/solve.rs`, and a working inverse (`fanno_inve
 
 Why: the stub method and the spec are already coded; the retained finding is numerical or range handling that the replay helper rejects.
 - 2026-12-01T05:07:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5f3fccefb26a488087d09ef68295b8fb.md.
+- 2026-12-01T05:08:53Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-5f3fccefb26a488087d09ef68295b8fb.md.
