@@ -3,11 +3,9 @@
 Use `prandtl_meyer_angle` for the Prandtl-Meyer function nu(M), `expansion_fan_mach` for the Mach number
 after a supersonic flow turns through an expansion fan, and `mach_angle` for the Mach angle mu = asin(1/M).
 Angles are in radians; Mach numbers are dimensionless.
-
 ## Example: turn Mach 2 air by 10 degrees
 
 Use this in a function returning `Result<(), Error>`.
-
 ```rust
 use ricemath_fluid_compressible::{
     Error, expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
