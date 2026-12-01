@@ -4,7 +4,7 @@ import { CompressibleError, load } from './compressible.js';
 
 const m = await load(readFileSync(process.argv[2]));
 
-console.log(`isentropic p/p0 (f64): ${m.f64.isentropicPressureRatio(1.4, 2).toPrecision(17)}`);
+console.log(`isentropic p0/p (f64): ${m.f64.isentropicPressureRatio(1.4, 2).toPrecision(17)}`);
 console.log(`isentropic A/A* (f32): ${m.f32.isentropicAreaRatio(1.4, 2).toPrecision(9)}`);
 console.log(`normal shock M2: ${m.f64.normalShockMach(1.4, 2)}`);
 console.log(`normal shock p02/p01: ${m.f64.normalShockTotalPressureRatio(1.4, 2)}`);

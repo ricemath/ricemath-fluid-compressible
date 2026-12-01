@@ -267,4 +267,14 @@ The gate runs this command and compares the output with the block below.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
+isentropic p0/p (f64): 7.8244490668672642
+isentropic A/A* (f32): 1.68749988
+normal shock M2: 0.5773502691896257
+normal shock p02/p01: 0.7208738614847452
+M at A/A* = 1.6875, subsonic: 0.37224448620275014
+M at A/A* = 1.6875, supersonic: 2
+oblique shock wave angle, weak: 0.7146508785260833
+oblique shock wave angle, strong: 1.4426572346584614
+Prandtl-Meyer angle: 0.46041368208269473
+error: status 1, code invalid_input, input gamma, reason must be finite and greater than 1
 ```
