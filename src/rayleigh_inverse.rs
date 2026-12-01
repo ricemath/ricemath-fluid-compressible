@@ -79,7 +79,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
-/// - [`rayleigh_total_temperature_ratio`](crate::rayleigh_total_temperature_ratio): the forward function.
+/// - [`rayleigh_total_temperature_ratio`]: the forward function.
 /// - [`rayleigh_mach_from_total_pressure_ratio`]: `M` from `p0/p0*`.
 /// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
 pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
@@ -145,7 +145,7 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 ///
 /// # See also
 ///
-/// - [`rayleigh_total_pressure_ratio`](crate::rayleigh_total_pressure_ratio): the forward function.
+/// - [`rayleigh_total_pressure_ratio`]: the forward function.
 /// - [`rayleigh_mach_from_total_temperature_ratio`]: `M` from `T0/T0*`.
 /// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
 pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
