@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fanno
 module: fanno
-status: planned
+status: implemented
 row: FANNO-FLOW-RATIOS
 functions: [fanno_temperature_ratio, fanno_pressure_ratio, fanno_density_ratio, fanno_velocity_ratio, fanno_total_pressure_ratio, fanno_friction_parameter]
 signatures: |
