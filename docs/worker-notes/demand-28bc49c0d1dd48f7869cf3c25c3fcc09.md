@@ -4,3 +4,4 @@ Verify exact codes, cross-thread decoding, fixture replay, C examples, and the p
 Keep changes within the task paths and preserve fixture sources and generated values.
 Base test failed as expected on missing decoders; moved the record into Wasm and implemented C code encoding from macro argument names.
 C and Wasm focused tests passed, including all fixture rows and cross-thread decoding; added Wasm layout and truncation tests and updated code-rule documentation.
+First gate run caught raw-pointer lint issues and a missing test import; correcting those before rerunning the gate.

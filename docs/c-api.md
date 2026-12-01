@@ -207,5 +207,5 @@ shared libraries, and compares each output with the block below.
 0.71465087852608333
 1.4426572346584614
 0.46041368208269473
-1 invalid_input gamma must be finite and greater than 1
+257 invalid_input 0
 ```
