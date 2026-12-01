@@ -116,14 +116,6 @@ For isentropic area, `A*` is the critical area. The gas has constant `gamma`.
 
 Every function returns the non-exhaustive [Error](src/error.rs) enum on failure:
 
-<<<<<<< HEAD
-## JavaScript and WebAssembly
-
-The WebAssembly module `wasm/` and the JavaScript wrapper `wasm/js/` give every function to JavaScript in
-f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md).
-
-## Licence
-=======
 - `InvalidInput { name, reason }`: NaN, infinity or an argument outside its input domain.
   Checks follow argument order, with `gamma` first where present; `gamma` must be finite and > 1.
   Negative Mach numbers and ratios are invalid. Normal and oblique shocks and expansion functions
@@ -132,7 +124,6 @@ f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wa
   a requested branch outside its range, detached oblique shocks, and overflow of the result type.
   For example, an isentropic inverse ratio in [0, 1) returns `NoValue`, not `InvalidInput`.
 - `NoConvergence { reason }`: an inverse solver did not meet its stopping rule within its step limit.
->>>>>>> origin/dev-001
 
 The [specifications](spec/) and module rustdoc give each function's complete domain and branch rules.
 For oblique forward functions, M sin(beta) must be >= 1; expansion angles must remain below nu_max.
@@ -154,6 +145,9 @@ The reported `worst` is max `|y - o| / (eps * scale)`, not a relative-error guar
 No comparison with printed NACA Report 1135 tables or another gas-dynamics package has been made; see [PLAN.md](PLAN.md) for validation limits.
 
 ## Other languages
+
+The WebAssembly module `wasm/` and the JavaScript wrapper `wasm/js/` give every function to JavaScript in
+f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md).
 
 - [C library](docs/c-api.md): [capi/](capi/) exposes the functions in f64 and f32.
 - [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
