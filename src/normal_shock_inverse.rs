@@ -75,7 +75,7 @@ fn no_value(reason: &'static str) -> Error {
 /// # See also
 ///
 /// - [`normal_shock_pressure_ratio`](crate::normal_shock_pressure_ratio): compute the forward ratio.
-/// - [`normal_shock_mach_from_total_pressure_ratio`](crate::normal_shock_mach_from_total_pressure_ratio): use stagnation pressure loss.
+/// - [`normal_shock_mach_from_total_pressure_ratio`]: use stagnation pressure loss.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -115,7 +115,7 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// # See also
 ///
 /// - [`normal_shock_density_ratio`](crate::normal_shock_density_ratio): compute the forward ratio.
-/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use static pressure measurements.
+/// - [`normal_shock_mach_from_pressure_ratio`]: use static pressure measurements.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -162,7 +162,7 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 /// # See also
 ///
 /// - [`normal_shock_temperature_ratio`](crate::normal_shock_temperature_ratio): compute the forward ratio.
-/// - [`normal_shock_mach_from_density_ratio`](crate::normal_shock_mach_from_density_ratio): use density measurements.
+/// - [`normal_shock_mach_from_density_ratio`]: use density measurements.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -212,7 +212,7 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// # See also
 ///
 /// - [`normal_shock_mach`](crate::normal_shock_mach): compute downstream Mach.
-/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use a static pressure ratio.
+/// - [`normal_shock_mach_from_pressure_ratio`]: use a static pressure ratio.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
     let gm1 = gamma - T::ONE;
@@ -260,8 +260,8 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 ///
 /// # See also
 ///
-/// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): compute the forward ratio.
-/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use static pressure rise.
+/// - [`normal_shock_total_pressure_ratio`]: compute the forward ratio.
+/// - [`normal_shock_mach_from_pressure_ratio`]: use static pressure rise.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
