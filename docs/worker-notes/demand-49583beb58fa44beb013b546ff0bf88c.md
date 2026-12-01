@@ -5,3 +5,4 @@ Will re-export every public function of the named modules at the crate root (sam
 Why: the 0.1 release needs root re-exports (design point C11) and a measured report the gate compares. No other files; no fixture edits; no allocation in `src/`.
 
 Next: read AGENTS.md, PLAN.md, `src/lib.rs`, `tools/gate.sh`, and the replay helper so the example matches existing test closures.
+- 2026-12-01T06:00:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
