@@ -137,31 +137,39 @@ def load_toml(path: Path) -> dict[str, object]:
 
 
 def attributes(text: str) -> Iterator[str]:
-    """Extract balanced Rust attributes, including nested cfg_attr attributes."""
-    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
-    for match in re.finditer(r"#!?\s*\[", text):
-        start = match.end()
-        depth = 1
-        quoted = False
-        escaped = False
-        for index in range(start, len(text)):
-            char = text[index]
-            if quoted:
-                if escaped:
-                    escaped = False
-                elif char == "\\":
-                    escaped = True
-                elif char == '"':
-                    quoted = False
-            elif char == '"':
-                quoted = True
-            elif char == "[":
+    """Extract balanced Rust attributes, skipping comments and string contents."""
+    # Consume strings as tokens so examples of attributes in strings are not policy sites.
+    tokens = re.compile(
+        r'//[^\n]*|/\*.*?\*/|r(#{0,255})".*?"\1|"(?:\\.|[^"\\])*"'
+        r"|'(?:\\.|[^'\\])'|#!?\s*\[|[\[\]]",
+        re.DOTALL,
+    )
+    start = None
+    depth = 0
+    comments = []
+    for match in tokens.finditer(text):
+        token = match[0]
+        if token.startswith(("//", "/*")):
+            if depth:
+                comments.append((match.start(), match.end()))
+        elif token.startswith("#"):
+            if depth:
                 depth += 1
-            elif char == "]":
-                depth -= 1
-                if depth == 0:
-                    yield text[start:index]
-                    break
+            else:
+                start = match.end()
+                depth = 1
+                comments = []
+        elif depth and token in {"[", "]"}:
+            depth += 1 if token == "[" else -1
+            if depth == 0:
+                end = match.start()
+                parts = []
+                for left, right in comments:
+                    parts.append(text[start:left])
+                    parts.append(" ")
+                    start = right
+                parts.append(text[start:end])
+                yield "".join(parts)
 
 
 def exception_count(text: str) -> int:
