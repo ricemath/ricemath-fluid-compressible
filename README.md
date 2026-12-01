@@ -14,8 +14,9 @@ to publish. Nothing is on crates.io yet; the crate keeps `publish = false`. See 
 
 Every function is checked against an mpmath oracle at 70 digits (two independent calculations that must
 agree), against numpy or scipy in float64, and by properties (the values at Mach 0 and Mach 1, the gas law
-between the ratios, round trips of the inverse functions). Forward tolerances are measured for the stated method; inverse bounds account for root conditioning.
-The checks are tight enough that the textbook forms fail where they cancel (gamma near 1, Mach near 1). There is no
+between the ratios, round trips of the inverse functions). Forward tolerances are measured for the stated
+method; inverse bounds account for root conditioning. The checks are tight enough that the textbook forms
+fail where they cancel (gamma near 1, Mach near 1). There is no
 comparison with another gas-dynamics package or with the printed tables of NACA Report 1135 yet.
 
 ```rust
@@ -41,8 +42,9 @@ branch (`Regime::Subsonic` or `Regime::Supersonic`, `ShockBranch::Weak` or `Shoc
 ## Functions
 
 Ranges summarize `range_note` and descriptions summarize `summary` in [the specs](spec/).
-All inputs must be finite, with `gamma > 1` wherever gamma is an argument. An input outside a
-relation or branch range gives `NoValue`; a result above the type's largest value also gives `NoValue`.
+All inputs must be finite, with `gamma > 1` wherever gamma is an argument. Invalid inputs give
+`InvalidInput`. Unattainable ratio or branch values give `NoValue`; a result above the type's largest
+value also gives `NoValue`.
 See the specs and module docs for the full input and error rules. Angles are in radians.
 
 The last two columns are the largest measured route O errors, copied from
