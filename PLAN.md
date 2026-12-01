@@ -49,7 +49,7 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
 
 Later, not in 0.1: compressible pipe flow (isothermal, adiabatic) with a friction factor input; conical
 shocks (the Taylor-Maccoll equation); real gas and variable `gamma`; shock polars and reflected shocks;
-unit types; the Python package (its own repository); calculator pages; a C ABI and other languages; a
+unit types; the Python package (its own repository); calculator pages; other languages; a
 comparison with NACA Report 1135 tables; the platform matrix of the owner decision of 2026-11-28 (a row of
 its own after 0.1).
 
@@ -117,6 +117,7 @@ used. The owner then decides on a new generator run.
 | RAYLEIGH-FLOW-INVERSE | `rayleigh_inverse`: 3 functions | Rayleigh row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -6 | C library `capi/`: C functions for all 50 functions in f64 and f32, header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.
