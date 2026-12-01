@@ -1,4 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
+examples/validation_report.rs 8
 src/error.rs 1
 src/float.rs 3
 src/lib.rs 1
@@ -14,4 +15,5 @@ tests/oblique.rs 1
 tests/oblique_wave.rs 1
 tests/prandtl_meyer.rs 1
 tests/rayleigh.rs 1
+tests/rayleigh_inverse.rs 1
 tests/replay_guard.rs 3

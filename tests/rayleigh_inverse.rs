@@ -1,4 +1,5 @@
 //! Replay and round-trip tests for the Rayleigh inverse relations.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::rayleigh::{
