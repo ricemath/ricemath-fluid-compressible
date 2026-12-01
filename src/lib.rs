@@ -26,6 +26,7 @@
 //! let a_astar = isentropic_area_ratio(1.4_f64, 2.0).unwrap();
 //! assert!((a_astar - 1.6875).abs() < 1e-14);
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
