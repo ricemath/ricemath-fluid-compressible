@@ -176,7 +176,7 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// # Usage
 ///
 /// Use to get the Mach number from the area ratio `A/A*`.
-/// From [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio) output, no branch choice is needed.
+/// With `p0/p` known, use [`isentropic_mach_from_pressure_ratio`]: it needs no branch.
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistakes: passing `A*/A` (below 1); choosing the wrong [`Regime`] branch.
