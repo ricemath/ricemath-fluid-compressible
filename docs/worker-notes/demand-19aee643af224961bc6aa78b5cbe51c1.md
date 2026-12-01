@@ -16,3 +16,6 @@ The first gate stopped on Clippy's needless_raw_string_hashes in the new test; f
 Correction: default row counts match, but the byte comparison failed; the previous note's byte-equality claim was premature. Inspecting the difference before allowing any replacement of committed fixtures.
 Default differences are in route-X float64 values and mirror diagnostics, consistent with platform math; need compare original and changed generators on this same runtime.
 The gate next rejected strict Ruff baseline drift; investigating actual new findings rather than editing the lint baseline.
+Confirmed legacy strict lint RET504 must remain present; kept header construction unchanged and moved dense-only metadata insertion to the writer.
+Restored original generated fixtures after the documented command demonstrated platform-specific route-X differences; comparing against the unmodified generator in the same environment instead.
+Found that PATH's git wrapper compresses even redirected show output; switched to /usr/bin/git for exact source and fixture restoration. Fixture integrity passes again.
