@@ -11,35 +11,6 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
-## Tests and proof of equal bits
-
-The last step of `tools/gate.sh` builds the module for `wasm32-unknown-unknown`, copies it to
-`target/wasm/` and runs the three files below. Without `node` or without the target it prints a
-`SKIPPED:` line.
-
-| File | What it checks |
-| --- | --- |
-| `wasm/tests/check-types.mjs` | The value exports of `compressible.js` against the declarations of `compressible.d.ts`, the members of `Functions` and `Compressible` against the loaded module, and the fixed fields of `package.json` |
-| `wasm/examples/fixture_results.rs` | Native build: every fixture row meets its route O bound or its error tag; writes one line for each row |
-| `wasm/tests/replay.mjs` | The module has no import; every line gives the same status, result bits and invalid input name in the module; all 50 functions have a row; named members of the wrapper |
-
-The lines are tab-separated: `R`, `f64` or `f32`, function, branch code (-1 for none), the arguments
-as 16 hex digits of the f64 bits joined by `,`, status, result bits (`-` for an error), name of the
-invalid input (else `-`). The last line is `END <count of R lines>`.
-
-The native example checks all 13262 rows (f64 6653, f32 6609) and ends with `END 13262`.
-The scripts printed:
-
-```text
-types check: 3 exports, 7 declarations, 56 members match
-wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks
-```
-
-Both failure checks were also exercised: removing `machAngle` from `Functions` made the types
-check exit 1 and name `machAngle`; substituting the temperature ratio for `fanno_pressure_ratio`
-only in the wasm32 build made replay exit 1 and name `fanno_pressure_ratio`. The correct sources
-were restored. The complete WebAssembly gate step took 1.05 seconds with build artifacts cached.
-
 ## Build
 
 Add the target once. This is an owner step: the gate does not install it.
@@ -225,4 +196,75 @@ import { load } from './wasm/js/compressible.js';
 const flow = await load(wasmBytes);
 console.log(flow.f64.isentropicAreaRatio(1.4, 1)); // 1
 console.log(flow.f64.isentropicMachFromAreaRatio(1.4, 2, 'supersonic'));
+```
+
+## Use from Node
+
+Read the module file with `readFileSync` and give the bytes to `load`. The paths below are relative
+to a script in the repository root, run from the repository root after the build.
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/compressible.js';
+
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_fluid_compressible_wasm.wasm');
+const flow = await load(bytes);
+console.log(flow.f64.isentropicAreaRatio(1.4, 2));
+```
+
+## Rules
+
+- One instance is for one thread.
+- The module has no import.
+- The `f32` object rounds each argument to f32 and gives f32 values.
+- A function with two answers needs `regime` or `branch`. The caller chooses; there is no default.
+- Ratios have no unit. Angles are in radians.
+- A Rust panic is a `WebAssembly.RuntimeError` (a trap).
+- `@ricemath/fluid-compressible` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
+
+## Tests and proof of equal bits
+
+A WebAssembly step of `tools/gate.sh` builds the module for `wasm32-unknown-unknown`, copies it to
+`target/wasm/` and runs the three files below. The step after it runs the [example](#example) and
+compares its output with this document. Without `node` or without the target each step prints a
+`SKIPPED:` line.
+
+| File | What it checks |
+| --- | --- |
+| `wasm/tests/check-types.mjs` | The value exports of `compressible.js` against the declarations of `compressible.d.ts`, the members of `Functions` and `Compressible` against the loaded module, and the fixed fields of `package.json` |
+| `wasm/examples/fixture_results.rs` | Native build: every fixture row meets its route O bound or its error tag; writes one line for each row |
+| `wasm/tests/replay.mjs` | The module has no import; every line gives the same status, result bits and invalid input name in the module; all 50 functions have a row; named members of the wrapper |
+
+The lines are tab-separated: `R`, `f64` or `f32`, function, branch code (-1 for none), the arguments
+as 16 hex digits of the f64 bits joined by `,`, status, result bits (`-` for an error), name of the
+invalid input (else `-`). The last line is `END <count of R lines>`.
+
+The native example checks all 13262 rows (f64 6653, f32 6609) and ends with `END 13262`.
+The scripts printed:
+
+```text
+types check: 3 exports, 7 declarations, 56 members match
+wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks
+```
+
+Both failure checks were also exercised: removing `machAngle` from `Functions` made the types
+check exit 1 and name `machAngle`; substituting the temperature ratio for `fanno_pressure_ratio`
+only in the wasm32 build made replay exit 1 and name `fanno_pressure_ratio`. The correct sources
+were restored. The complete WebAssembly gate step took 1.05 seconds with build artifacts cached.
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) calls f64 and f32 functions, selects both regimes and
+shock branches, and reads a `CompressibleError`. After the module is in `target/wasm/` (the gate
+copies it there), run from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm
+```
+
+The gate runs this command and compares the output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```
