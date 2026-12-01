@@ -1,0 +1,27 @@
+description = "Rust functions for one-dimensional compressible flow of a perfect gas: isentropic ratios and Mach inverses, normal and oblique shocks (theta-beta-M), Prandtl-Meyer expansion, Fanno friction and Rayleigh heat addition. Supports f32, f64 and no_std, with C and WebAssembly bindings."
+topics = [
+  "compressible-flow", "gas-dynamics", "aerodynamics", "mach-number",
+  "isentropic-flow", "normal-shock", "oblique-shock", "theta-beta-mach",
+  "prandtl-meyer", "expansion-fan", "fanno-flow", "rayleigh-flow",
+  "stagnation-pressure", "nozzle-flow", "rust", "no-std",
+  "c-bindings", "webassembly",
+]
+search_phrases = [
+  "Rust compressible flow perfect gas",
+  "isentropic stagnation pressure temperature density ratios",
+  "Mach number from nozzle area ratio",
+  "subsonic supersonic area Mach relation",
+  "normal shock downstream Mach number",
+  "normal shock pressure density temperature ratios",
+  "Pitot pressure ratio Mach number inverse",
+  "oblique shock theta beta Mach relation",
+  "weak strong shock wave angle from deflection",
+  "maximum oblique shock deflection sonic point",
+  "Prandtl Meyer expansion angle inverse",
+  "Mach number after expansion fan",
+  "Mach angle in radians",
+  "Fanno flow Fanning friction parameter",
+  "Rayleigh flow heat addition stagnation temperature",
+  "no_std gas dynamics f32 f64",
+  "compressible flow C library WebAssembly JavaScript",
+]
