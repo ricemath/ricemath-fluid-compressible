@@ -80,7 +80,6 @@ pub(crate) fn check_positive<T: Float>(name: &'static str, v: T) -> Result<(), E
 
 /// Checks that `v` is finite and at least 1 (a Mach number of supersonic flow: normal and
 /// oblique shocks, Prandtl-Meyer flow).
-#[expect(dead_code)] // The shock and Prandtl-Meyer rows of PLAN.md call it.
 pub(crate) fn check_at_least_one<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() && v >= T::ONE {
         Ok(())
@@ -91,7 +90,6 @@ pub(crate) fn check_at_least_one<T: Float>(name: &'static str, v: T) -> Result<(
 
 /// Checks a wave angle `beta` in radians: finite, greater than 0 and at most `T::FRAC_PI_2`
 /// (pi / 2 rounded to the type) (name `"beta"`).
-#[expect(dead_code)] // The oblique shock row of PLAN.md calls it.
 pub(crate) fn check_wave_angle<T: Float>(beta: T) -> Result<(), Error> {
     if beta.is_finite() && beta > T::ZERO && beta <= T::FRAC_PI_2 {
         Ok(())
