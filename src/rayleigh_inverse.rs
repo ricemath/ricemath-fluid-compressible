@@ -142,27 +142,16 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
             reason: "no Mach number of the branch gives the total pressure ratio",
         });
     }
-    let mach = match regime {
-        Regime::Subsonic => match solve_monotone(
-            |mach| total_pressure_at(gamma, mach),
-            T::ZERO,
-            T::ONE,
-            Grow::No,
-            ratio,
-        ) {
-            Ok(mach) => mach,
-            // f(0) can sit one ulp under the true limit. A ratio in that gap is still
-            // attainable, and its Mach is inside the fixture bound of zero.
-            Err(Error::NoValue { .. }) => T::ZERO,
-            Err(err) => return Err(err),
-        },
-        Regime::Supersonic => solve_monotone(
-            |mach| total_pressure_at(gamma, mach),
-            T::ONE,
-            T::TWO,
-            Grow::Up,
-            ratio,
-        )?,
+    let (lo, hi, grow) = match regime {
+        Regime::Subsonic => (T::ZERO, T::ONE, Grow::No),
+        Regime::Supersonic => (T::ONE, T::TWO, Grow::Up),
+    };
+    let mach = match solve_monotone(|mach| total_pressure_at(gamma, mach), lo, hi, grow, ratio) {
+        Ok(mach) => mach,
+        // f(0) can sit one ulp under the true limit. A ratio in that gap is still
+        // attainable, and its Mach is inside the fixture bound of zero.
+        Err(Error::NoValue { .. }) if regime == Regime::Subsonic => T::ZERO,
+        Err(err) => return Err(err),
     };
     value(mach)
 }
