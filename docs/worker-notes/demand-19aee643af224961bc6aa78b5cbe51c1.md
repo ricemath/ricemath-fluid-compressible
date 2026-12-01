@@ -3,3 +3,5 @@ Preserve default fixture bytes and require a separate destination for dense outp
 Check dense row coverage, default compatibility, and the repository gate.
 The generator owns all grids; there are no Python tests in tools/oracle. CodeGraph has no indexed symbols, so direct reads were necessary.
 Use synchronized grid slices to multiply sampling by K without a Cartesian K-per-axis explosion; preserve the original slice and all validation routes.
+The focused Rust regression test first failed on missing density helpers, then passed after implementation (0.11 seconds).
+Added positive-integer validation and resolved-path protection, including symlink and ancestor destinations; next check full oracle generation and the gate.
