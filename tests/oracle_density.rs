@@ -22,7 +22,7 @@ grid = namespace['density_grid']
 parse = namespace['parse_args']
 
 # Given existing unsorted grids, when density grows, then old points remain and new points lie between them.
-for original in ([1.4, 1.3, 1.1, 5 / 3, 1.001], [0., 1., 2., 100.], [1., 1. + 2**-20]):
+for original in ([1.4, 1.3, 1.1, 5 / 3, 1.001], [0., 1., 2., 100.], [1., 1. + 2**-20], [1e8, 1e20]):
     assert grid(original, 1, 0) == original
     for k in (2, 3, 10):
         slices = [grid(original, k, phase) for phase in range(k)]

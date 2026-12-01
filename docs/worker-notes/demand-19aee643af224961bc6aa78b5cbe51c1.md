@@ -29,3 +29,7 @@ The historical checked-in route-X differences reproduce with the original genera
 Density-10 generation is still evaluating the unchanged oracle routes; gate and same-runtime default-byte comparison have passed.
 The long density-10 oracle run remains active with no reported route failure; no additional production changes are needed while it completes.
 Waiting for density-10 generation to finish all sampled oracle evaluations; default compatibility and gate verification remain complete.
+First density-10 f64 output passed: 64076 rows, every family over 5x, and all original input keys retained.
+The f32 run exposed mirror intermediate overflow for a linearly inserted huge Mach value. Use geometric interpolation across intervals wider than two decades, retaining all checks and original points; restarted density-10 generation and the <<cut 6 chars by kit>>
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed -17 bytes)
