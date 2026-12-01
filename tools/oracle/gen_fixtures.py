@@ -11,17 +11,21 @@ from the oracle on whether a value exists, or when a row cannot be computed.
 
 import argparse
 import hashlib
+import importlib
 import pathlib
 import platform
 import sys
+from collections.abc import Callable
+from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp
-import numpy as np
-import scipy
-import sympy
+# Oracle packages are runtime requirements, separate from the offline gate environment.
+mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
+sympy = importlib.import_module("sympy")
 
 import formulas as F
 from mirror import mirror
@@ -89,7 +93,7 @@ def parse_args(arguments=None):
 class Fn:
     """One public function of the plan."""
 
-    def __init__(self, name, module, args, o, s=None, x=None, kind="fwd", scale="rel", terms=None,
+    def __init__(self, name, module, args, o: Callable[..., Any], s=None, x=None, kind="fwd", scale="rel", terms=None,
                  branch=None, gamma=True):
         self.name, self.module, self.args = name, module, args  # args: [(name, rule)] after gamma
         self.o, self.s, self.x = o, s, x
@@ -459,7 +463,7 @@ class Gen:
                 def fi(t, i=i):
                     aa = list(am)
                     aa[i] = t
-                    return fn.o(gm, *aa) if fn.name != "oblique_shock_deflection" else F.obl_defl(gm, *aa, False)
+                    return fn.o(gm, *aa) if fn.name != "oblique_shock_deflection" else F.obl_defl(gm, aa[0], aa[1], False)
                 s += abs(am[i] * mp.diff(fi, am[i]))
             s += abs((gm - 1) * mp.diff(lambda t: fn.o(t, *am), gm))
             return s
@@ -474,6 +478,7 @@ class Gen:
         if err:
             self.add(fn.name, gr, None, a[0], a[1], error=err)
             return
+        assert o is not None
         vo = self.value_or_error(o)
         if vo is None:
             self.dropped += 1
@@ -632,6 +637,7 @@ class Gen:
                             return o
                         fw = (lambda b, mm=mp.mpf(mr): F.obl_defl(gm, mm, b, False), thm) if th != 0 else None
                         nf = F.np_forward("oblique_shock_deflection")
+                        assert nf is not None
                         lims = (float(mu), float(F.obl_beta_max(gm, mp.mpf(mr)))) if br == "weak" else \
                             (float(F.obl_beta_max(gm, mp.mpf(mr))), float(F.PI2))
                         self.emit_inverse_row("oblique_shock_wave_angle", gr, br, mr, th, chk, fw,
@@ -645,6 +651,7 @@ class Gen:
     def emit_expansion(self):
         typ = self.typ
         nf = F.np_forward("prandtl_meyer_angle")
+        assert nf is not None
         for g in self.grid(GAMMAS):
             gr = typ.r(g)
             gm = mp.mpf(gr)
