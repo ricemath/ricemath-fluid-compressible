@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: oblique_wave_angle
 module: oblique_wave
-status: planned
+status: implemented
 row: OBLIQUE-SHOCK-WAVE-ANGLE
 functions: [oblique_shock_wave_angle]
 signatures: |
