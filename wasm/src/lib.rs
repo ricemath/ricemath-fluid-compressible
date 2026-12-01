@@ -58,15 +58,12 @@ pub enum Fault {
     /// The core function returned an error.
     Core(Error),
 }
-
 /// The argument count of a function, or `None` for an unknown number.
 #[must_use]
 pub fn arity(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(function).ok()?).map(|s| s.0) }
-
 /// The branch kind of a function (0 none, 1 regime, 2 shock branch), or `None`.
 #[must_use]
 pub fn branch_kind(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(function).ok()?).map(|s| s.1) }
-
 /// Calls the core function with this number. `args` are in the order of the fixture: `gamma`
 /// (not for `mach_angle`), then `a1`, then `a2`.
 ///
@@ -126,14 +123,10 @@ pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, F
     };
     r.map(Float::to_f64).map_err(Fault::Core)
 }
-
 #[repr(C)]
 struct State { record: RmCompError, result: f64 }
-
 const ZERO: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
-
 std::thread_local! { static LAST: RefCell<State> = const { RefCell::new(State { record: ZERO, result: f64::NAN }) }; }
-
 fn run<T: Float>(function: u32, branch: i32, args: &[f64]) -> i32 {
     let (record, result) = match call::<T>(function, branch, args) {
         Ok(value) => (ZERO, value),
@@ -146,9 +139,7 @@ fn run<T: Float>(function: u32, branch: i32, args: &[f64]) -> i32 {
     };
     let status = record.status; LAST.with(|s| *s.borrow_mut() = State { record, result }); status
 }
-
 fn address<P>(p: *const P) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
-
 fn status_text(status: i32) -> &'static CStr {
     match status {
         RM_COMP_WASM_BAD_CALL => c"bad_call",
@@ -162,7 +153,6 @@ fn status_text(status: i32) -> &'static CStr {
         _ => c"unknown",
     }
 }
-
 static VERSION: [u8; math::VERSION.len() + 1] = const {
     let mut bytes = [0; math::VERSION.len() + 1];
     let mut source = math::VERSION.as_bytes();
@@ -172,13 +162,7 @@ static VERSION: [u8; math::VERSION.len() + 1] = const {
     }
     bytes
 };
-
 fn version_text() -> &'static CStr { CStr::from_bytes_with_nul(&VERSION).unwrap_or(c"") }
-}
-pub use core_part::*;
-#[rustfmt::skip]
-mod abi {
-    use super::*;
 fn run_count<T: Float>(function: u32, branch: i32, count: u32, a: [f64; 3]) -> i32 { run::<T>(function, branch, a.get(..usize::try_from(count).unwrap_or(4)).unwrap_or(&[0.0; 4])) }
 /// Calls function number `function` in `f64` on the first `count` of `a0`, `a1`, `a2`. Returns
 /// the status; the value is in `rm_comp_wasm_result`.
@@ -216,24 +200,17 @@ pub extern "C" fn rm_comp_wasm_status_name(status: i32) -> u32 { address(status_
 /// The address of the NUL-terminated core version text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_version() -> u32 { address(version_text().as_ptr()) }
-}
-pub use abi::*;
-
 #[cfg(test)]
-#[rustfmt::skip]
 mod tests {
     use super::*;
     use math::{fanno_inverse::fanno_mach_from_friction_parameter as ffp, isentropic::isentropic_pressure_ratio as ipr};
     use math::{isentropic_inverse::isentropic_mach_from_area_ratio, normal_shock::normal_shock_mach};
     use math::{oblique_wave::oblique_shock_wave_angle, prandtl_meyer::{mach_angle, prandtl_meyer_max_angle}};
     use ricemath_fluid_compressible_capi::error_status;
-
     fn last() -> RmCompError { LAST.with(|s| s.borrow().record) }
-
     fn num(name: &str) -> u32 {
         u32::try_from(FUNCTION_NAMES.iter().position(|c| c.to_str() == Ok(name)).unwrap()).unwrap()
     }
-
     fn replay<T: Float>(text: &str, eps: f64) {
         let t: Vec<Vec<&str>> = text.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect()).collect();
         let col = |n: &str| t[0].iter().position(|c| *c == n).unwrap();
@@ -250,13 +227,10 @@ mod tests {
             assert!((got - want).abs() <= bound, "{name}: {got} {want}");
         }
     }
-
     #[test]
     fn first_value_rows_f64() { replay::<f64>(include_str!("../../tests/fixtures/values.tsv"), 2f64.powi(-52)); }
-
     #[test]
     fn first_value_rows_f32() { replay::<f32>(include_str!("../../tests/fixtures/values_f32.tsv"), 2f64.powi(-23)); }
-
     #[test]
     fn core_bits() {
         let c = |n: &str, br: i32, a: &[f64]| call::<f64>(num(n), br, a).unwrap().to_bits();
@@ -270,7 +244,6 @@ mod tests {
         assert_eq!(c("mach_angle", 0, &[2.0]), mach_angle(2.0_f64).unwrap().to_bits());
         assert_eq!(call::<f32>(num("mach_angle"), 0, &[2.0]).unwrap().to_bits(), f64::from(mach_angle(2.0f32).unwrap()).to_bits());
     }
-
     #[test]
     fn core_error_and_bad_calls() {
         let e = ipr(1.0, 2.0).unwrap_err();
@@ -288,7 +261,6 @@ mod tests {
         assert_eq!(rm_comp_wasm_result().to_bits(), isentropic_mach_from_area_ratio(1.4_f64, 1.6875, Regime::Supersonic).unwrap().to_bits());
         assert_eq!(last(), ZERO);
     }
-
     #[test]
     fn names_and_texts() {
         let plan = include_str!("../../tests/fixtures.rs").split("const PLAN").nth(1).unwrap().split("];").next().unwrap();
@@ -300,3 +272,5 @@ mod tests {
         assert_eq!(error_status(&Error::NoValue { reason: "r" }), 2);
     }
 }
+}
+pub use core_part::*;
