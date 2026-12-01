@@ -130,7 +130,25 @@ macro_rules! export {
         export!(@one $double, f64, $module::$core, $arg $(, $code => $convert, $reason)?);
         export!(@one $single, f32, $module::$core, $arg $(, $code => $convert, $reason)?);
     };
-    (@one $name:ident, $float:ty, $module:ident::$core:ident, $arg:ident $(, $code:ident => $convert:ident, $reason:literal)?) => {
+    ($double:ident, $single:ident, $module:ident::$core:ident $args:tt, $doc:literal) => {
+        export!(@forward $double, f64, $module::$core $args, $doc);
+        export!(@forward $single, f32, $module::$core $args, $doc);
+    };
+    (@forward $name:ident, $float:ty, $module:ident::$core:ident($($arg:ident),+), $doc:literal) => {
+        #[doc = $doc]
+        ///
+        /// Writes `out` only on success and returns the status code.
+        /// # Safety
+        /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float) -> i32 {
+            invoke(out.is_null(), || Ok(()), |()| math::$module::$core($($arg),+), |value| {
+                // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
+                unsafe { *out = value; }
+            })
+        }
+    };
+    (@one $name:ident, $float:ty, $module:ident::$core:ident, $arg:ident$(, $code:ident => $convert:ident, $reason:literal)?) => {
         #[doc = concat!("C interface to `", stringify!($core), "`. Writes out only on success.")]
         /// # Safety
         /// A non-null out must point to an aligned, writable value with exclusive access.
@@ -153,6 +171,35 @@ export! { rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mac
 export! { rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio, ratio }
 export! { rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio, ratio }
 export! { rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio, ratio, regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
+export! { rm_comp_normal_shock_mach, rm_comp_normal_shock_mach_f32, normal_shock::normal_shock_mach(gamma, mach), "The downstream Mach number of a normal shock. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio_f32, normal_shock::normal_shock_pressure_ratio(gamma, mach), "The static pressure ratio `p2/p1`. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_normal_shock_density_ratio, rm_comp_normal_shock_density_ratio_f32, normal_shock::normal_shock_density_ratio(gamma, mach), "The density ratio `rho2/rho1`. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio_f32, normal_shock::normal_shock_temperature_ratio(gamma, mach), "The temperature ratio `T2/T1`. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio_f32, normal_shock::normal_shock_total_pressure_ratio(gamma, mach), "The stagnation pressure ratio across a normal shock. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio_f32, normal_shock::normal_shock_pitot_ratio(gamma, mach), "The pitot pressure ratio `p02/p1`. Inputs: finite `gamma > 1` and upstream `mach >= 1`." }
+export! { rm_comp_oblique_shock_deflection, rm_comp_oblique_shock_deflection_f32, oblique::oblique_shock_deflection(gamma, mach, beta), "Flow deflection of an oblique shock, in radians. Inputs: finite `gamma > 1`, `mach >= 1`, and `0 < beta <= pi/2`; no value below the Mach angle." }
+export! { rm_comp_oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach_f32, oblique::oblique_shock_downstream_mach(gamma, mach, beta), "Downstream Mach number of an oblique shock. Inputs: finite `gamma > 1`, `mach >= 1`, and `0 < beta <= pi/2`; no value below the Mach angle." }
+export! { rm_comp_oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection_f32, oblique::oblique_shock_max_deflection(gamma, mach), "Maximum attached shock deflection, in radians. Inputs: finite `gamma > 1` and finite `mach >= 1`." }
+export! { rm_comp_oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle_f32, oblique::oblique_shock_max_deflection_wave_angle(gamma, mach), "Wave angle at maximum attached shock deflection, in radians. Inputs: finite `gamma > 1` and finite `mach >= 1`." }
+export! { rm_comp_oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle_f32, oblique::oblique_shock_sonic_wave_angle(gamma, mach), "Wave angle where the downstream Mach number is 1, in radians. Inputs: finite `gamma > 1` and finite `mach >= 1`." }
+export! { rm_comp_oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection_f32, oblique::oblique_shock_sonic_deflection(gamma, mach), "Deflection where the downstream Mach number is 1, in radians. Inputs: finite `gamma > 1` and finite `mach >= 1`." }
+export! { rm_comp_prandtl_meyer_angle, rm_comp_prandtl_meyer_angle_f32, prandtl_meyer::prandtl_meyer_angle(gamma, mach), "The Prandtl-Meyer angle in radians. Inputs: finite `gamma > 1` and finite `mach >= 1`." }
+export! { rm_comp_prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle_f32, prandtl_meyer::prandtl_meyer_max_angle(gamma), "The limiting Prandtl-Meyer angle as Mach tends to infinity, in radians. Input: finite `gamma > 1`." }
+export! { rm_comp_prandtl_meyer_mach, rm_comp_prandtl_meyer_mach_f32, prandtl_meyer::prandtl_meyer_mach(gamma, nu), "The Mach number whose Prandtl-Meyer angle is `nu` radians. Inputs: finite `gamma > 1` and `nu >= 0`; no value at or above the limiting angle." }
+export! { rm_comp_expansion_fan_mach, rm_comp_expansion_fan_mach_f32, prandtl_meyer::expansion_fan_mach(gamma, mach, turn), "The Mach number after an expansion of `turn` radians. Inputs: finite `gamma > 1`, `mach >= 1` and `turn >= 0`." }
+export! { rm_comp_mach_angle, rm_comp_mach_angle_f32, prandtl_meyer::mach_angle(mach), "The Mach angle `asin(1 / mach)` in radians. Input: finite `mach >= 1`." }
+export! { rm_comp_fanno_temperature_ratio, rm_comp_fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(gamma, mach), "The Fanno static temperature ratio `T/T*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_fanno_pressure_ratio, rm_comp_fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(gamma, mach), "The Fanno static pressure ratio `p/p*`. Inputs: finite `gamma > 1` and finite `mach > 0`." }
+export! { rm_comp_fanno_density_ratio, rm_comp_fanno_density_ratio_f32, fanno::fanno_density_ratio(gamma, mach), "The Fanno density ratio `rho/rho*`. Inputs: finite `gamma > 1` and finite `mach > 0`." }
+export! { rm_comp_fanno_velocity_ratio, rm_comp_fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(gamma, mach), "The Fanno velocity ratio `V/V*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(gamma, mach), "The Fanno total pressure ratio `p0/p0*`. Inputs: finite `gamma > 1` and finite `mach > 0`." }
+export! { rm_comp_fanno_friction_parameter, rm_comp_fanno_friction_parameter_f32, fanno::fanno_friction_parameter(gamma, mach), "The friction parameter `4 f L* / D`, with the Fanning factor `f`. Inputs: finite `gamma > 1` and finite `mach > 0`." }
+export! { rm_comp_rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(gamma, mach), "The Rayleigh pressure ratio `p/p*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(gamma, mach), "The Rayleigh temperature ratio `T/T*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(gamma, mach), "The Rayleigh density ratio `rho/rho*`. Inputs: finite `gamma > 1` and finite `mach > 0`." }
+export! { rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(gamma, mach), "The Rayleigh velocity ratio `V/V*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(gamma, mach), "The Rayleigh stagnation-temperature ratio `T0/T0*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
+export! { rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(gamma, mach), "The Rayleigh stagnation-pressure ratio `p0/p0*`. Inputs: finite `gamma > 1` and finite `mach >= 0`." }
 /// Copies the calling thread's error without changing it, including for null out.
 /// # Safety
 /// A non-null out must point to an aligned, writable record with exclusive access.
@@ -320,6 +367,120 @@ mod tests {
     }
     errors! { error_contracts_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio }
     errors! { error_contracts_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32 }
+    macro_rules! bits {
+        ($ty:ty, $export:ident, $module:ident::$core:ident($($input:literal),+)) => {{
+            let mut out: $ty = -123.0;
+            let expected = math::$module::$core::<$ty>($($input),+).unwrap();
+            // SAFETY: out is writable and correctly aligned.
+            let status = unsafe { $export($($input,)+ &mut out) };
+            assert_success(status, out.to_bits(), expected.to_bits());
+        }};
+    }
+    macro_rules! both {
+        ($double:ident, $single:ident, $module:ident::$core:ident $inputs:tt) => {
+            bits! { f64, $double, $module::$core $inputs }
+            bits! { f32, $single, $module::$core $inputs }
+        };
+    }
+    #[test]
+    fn forward_core_bits() {
+        both! { rm_comp_normal_shock_mach, rm_comp_normal_shock_mach_f32, normal_shock::normal_shock_mach(1.4, 2.0) }
+        both! { rm_comp_normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio_f32, normal_shock::normal_shock_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_normal_shock_density_ratio, rm_comp_normal_shock_density_ratio_f32, normal_shock::normal_shock_density_ratio(1.4, 2.0) }
+        both! { rm_comp_normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio_f32, normal_shock::normal_shock_temperature_ratio(1.4, 2.0) }
+        both! { rm_comp_normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio_f32, normal_shock::normal_shock_total_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio_f32, normal_shock::normal_shock_pitot_ratio(1.4, 2.0) }
+        both! { rm_comp_oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection_f32, oblique::oblique_shock_max_deflection(1.4, 2.0) }
+        both! { rm_comp_oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle_f32, oblique::oblique_shock_max_deflection_wave_angle(1.4, 2.0) }
+        both! { rm_comp_oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle_f32, oblique::oblique_shock_sonic_wave_angle(1.4, 2.0) }
+        both! { rm_comp_oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection_f32, oblique::oblique_shock_sonic_deflection(1.4, 2.0) }
+        both! { rm_comp_prandtl_meyer_angle, rm_comp_prandtl_meyer_angle_f32, prandtl_meyer::prandtl_meyer_angle(1.4, 2.0) }
+        both! { rm_comp_fanno_temperature_ratio, rm_comp_fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(1.4, 0.5) }
+        both! { rm_comp_fanno_temperature_ratio, rm_comp_fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(1.4, 2.0) }
+        both! { rm_comp_fanno_pressure_ratio, rm_comp_fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(1.4, 0.5) }
+        both! { rm_comp_fanno_pressure_ratio, rm_comp_fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_fanno_density_ratio, rm_comp_fanno_density_ratio_f32, fanno::fanno_density_ratio(1.4, 0.5) }
+        both! { rm_comp_fanno_density_ratio, rm_comp_fanno_density_ratio_f32, fanno::fanno_density_ratio(1.4, 2.0) }
+        both! { rm_comp_fanno_velocity_ratio, rm_comp_fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(1.4, 0.5) }
+        both! { rm_comp_fanno_velocity_ratio, rm_comp_fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(1.4, 2.0) }
+        both! { rm_comp_fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(1.4, 0.5) }
+        both! { rm_comp_fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_fanno_friction_parameter, rm_comp_fanno_friction_parameter_f32, fanno::fanno_friction_parameter(1.4, 0.5) }
+        both! { rm_comp_fanno_friction_parameter, rm_comp_fanno_friction_parameter_f32, fanno::fanno_friction_parameter(1.4, 2.0) }
+        both! { rm_comp_rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(1.4, 2.0) }
+        both! { rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(1.4, 2.0) }
+        both! { rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(1.4, 2.0) }
+        both! { rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(1.4, 2.0) }
+        both! { rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(1.4, 0.5) }
+        both! { rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(1.4, 2.0) }
+        both! { rm_comp_oblique_shock_deflection, rm_comp_oblique_shock_deflection_f32, oblique::oblique_shock_deflection(1.4, 2.0, 0.7) }
+        both! { rm_comp_oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach_f32, oblique::oblique_shock_downstream_mach(1.4, 2.0, 0.7) }
+        both! { rm_comp_expansion_fan_mach, rm_comp_expansion_fan_mach_f32, prandtl_meyer::expansion_fan_mach(1.4, 2.0, 0.1) }
+        both! { rm_comp_prandtl_meyer_mach, rm_comp_prandtl_meyer_mach_f32, prandtl_meyer::prandtl_meyer_mach(1.4, 0.5) }
+        both! { rm_comp_prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle_f32, prandtl_meyer::prandtl_meyer_max_angle(1.4) }
+        both! { rm_comp_mach_angle, rm_comp_mach_angle_f32, prandtl_meyer::mach_angle(2.0) }
+    }
+    macro_rules! forward_contracts {
+        ($test:ident, $ty:ty, $rayleigh:ident, $fanno:ident, $fan:ident, $shock:ident, $deflection:ident, $inverse:ident, $angle:ident, $max:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $ty = -123.0;
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $rayleigh(3.0, 0.0, &mut out) };
+                assert_success(status, out.to_bits(), <$ty>::to_bits(4.0));
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $fanno(1.4, 1.0, &mut out) };
+                assert_success(status, out.to_bits(), <$ty>::to_bits(0.0));
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $fan(1.4, 1.0, 0.0, &mut out) };
+                assert_success(status, out.to_bits(), <$ty>::to_bits(1.0));
+
+                out = -123.0;
+                let untouched = out.to_bits();
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $shock(1.4, 0.5, &mut out) };
+                let error = math::normal_shock::normal_shock_mach::<$ty>(1.4, 0.5).unwrap_err();
+                assert_eq!(status, RM_COMP_INVALID_INPUT);
+                assert_failure(status, error_record(&error));
+                assert_eq!(&last().name[..5], &b"mach\0".map(ch));
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out) };
+                let error =
+                    math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, 0.3).unwrap_err();
+                assert_failure(error_status(&error), error_record(&error));
+                assert_eq!(status, error_status(&error));
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $inverse(1.4, 3.0, &mut out) };
+                let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
+                assert_failure(error_status(&error), error_record(&error));
+                assert_eq!(status, error_status(&error));
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $angle(0.5, &mut out) };
+                assert_eq!(status, RM_COMP_INVALID_INPUT);
+                assert_eq!(&last().name[..5], &b"mach\0".map(ch));
+                assert_eq!(out.to_bits(), untouched);
+
+                let null_check = |status: i32| {
+                    assert_eq!(status, RM_COMP_NULL_POINTER);
+                    assert_eq!(&last().name[..4], &b"out\0".map(ch));
+                };
+                // SAFETY: a null out pointer is explicitly supported.
+                null_check(unsafe { $max(1.4, core::ptr::null_mut()) });
+                // SAFETY: a null out pointer is explicitly supported.
+                null_check(unsafe { $shock(1.4, 2.0, core::ptr::null_mut()) });
+                // SAFETY: a null out pointer is explicitly supported.
+                null_check(unsafe { $fan(1.4, 2.0, 0.1, core::ptr::null_mut()) });
+            }
+        };
+    }
+    forward_contracts! { forward_contracts_f64, f64, rm_comp_rayleigh_pressure_ratio, rm_comp_fanno_friction_parameter, rm_comp_expansion_fan_mach, rm_comp_normal_shock_mach, rm_comp_oblique_shock_deflection, rm_comp_prandtl_meyer_mach, rm_comp_mach_angle, rm_comp_prandtl_meyer_max_angle }
+    forward_contracts! { forward_contracts_f32, f32, rm_comp_rayleigh_pressure_ratio_f32, rm_comp_fanno_friction_parameter_f32, rm_comp_expansion_fan_mach_f32, rm_comp_normal_shock_mach_f32, rm_comp_oblique_shock_deflection_f32, rm_comp_prandtl_meyer_mach_f32, rm_comp_mach_angle_f32, rm_comp_prandtl_meyer_max_angle_f32 }
     #[test]
     fn bounded_records_and_panic() {
         let e = Error::InvalidInput {
