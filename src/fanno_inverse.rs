@@ -79,8 +79,8 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # See also
 ///
-/// - [`fanno_friction_parameter`](crate::fanno_friction_parameter): the forward function.
-/// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the Mach number from `p0/p0*`.
+/// - [`fanno_friction_parameter`]: the forward function.
+/// - [`fanno_mach_from_total_pressure_ratio`]: the Mach number from `p0/p0*`.
 pub fn fanno_mach_from_friction_parameter<T: Float>(
     gamma: T,
     value: T,
@@ -115,7 +115,7 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// # Usage
 ///
 /// Use to get the Mach number from the Fanno total pressure ratio `p0/p0*`.
-/// With a static pressure ratio, use [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio).
+/// With a static pressure ratio, use [`fanno_mach_from_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistakes: passing `p0*/p0` (inverted, below 1); choosing the wrong branch.
@@ -141,7 +141,7 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 ///
 /// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the forward function.
 /// - [`isentropic_mach_from_area_ratio`](crate::isentropic_mach_from_area_ratio): the same equation, read as `A/A*`.
-/// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): from the static ratio `p/p*`.
+/// - [`fanno_mach_from_pressure_ratio`]: from the static ratio `p/p*`.
 pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -176,7 +176,7 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// # Usage
 ///
 /// Use to get the Mach number from the Fanno temperature ratio `T/T*`.
-/// With a pressure ratio, use [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio).
+/// With a pressure ratio, use [`fanno_mach_from_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` > 0 and at most `(gamma + 1)/2` for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: pass `T/T*`, not a temperature in K or the ratio `T0/T`.
@@ -199,7 +199,7 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// # See also
 ///
 /// - [`fanno_temperature_ratio`](crate::fanno_temperature_ratio): the forward function.
-/// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): from `p/p*`.
+/// - [`fanno_mach_from_pressure_ratio`]: from `p/p*`.
 /// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): from `T0/T` of isentropic flow.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -221,7 +221,7 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// # Usage
 ///
 /// Use to get the Mach number from the Fanno static pressure ratio `p/p*`.
-/// With a total pressure ratio, use [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio).
+/// With a total pressure ratio, use [`fanno_mach_from_total_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and > 0 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: pass `p/p*`, not a pressure in Pa or a total pressure ratio.
@@ -244,8 +244,8 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// # See also
 ///
 /// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): the forward function.
-/// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): from `p0/p0*`, with a branch choice.
-/// - [`fanno_mach_from_temperature_ratio`](crate::fanno_mach_from_temperature_ratio): from `T/T*`.
+/// - [`fanno_mach_from_total_pressure_ratio`]: from `p0/p0*`, with a branch choice.
+/// - [`fanno_mach_from_temperature_ratio`]: from `T/T*`.
 pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

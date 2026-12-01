@@ -48,7 +48,7 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// # Usage
 ///
 /// Use to get the Mach number from `T0/T`.
-/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio).
+/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: passing `T/T0` (below 1) in place of `T0/T`.
@@ -71,8 +71,8 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio): the forward function.
-/// - [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio): from `p0/p`.
-/// - [`isentropic_mach_from_density_ratio`](crate::isentropic_mach_from_density_ratio): from `rho0/rho`.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
+/// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let q = (ratio - T::ONE) * T::TWO / (gamma - T::ONE);
@@ -113,8 +113,8 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// # See also
 ///
 /// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): the forward function.
-/// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): from `T0/T`.
-/// - [`isentropic_mach_from_density_ratio`](crate::isentropic_mach_from_density_ratio): from `rho0/rho`.
+/// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
+/// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) / gamma * ratio.ln();
@@ -132,7 +132,7 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// # Usage
 ///
 /// Use to get the Mach number from `rho0/rho`.
-/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio).
+/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: passing `rho/rho0` (below 1) in place of `rho0/rho`.
@@ -155,8 +155,8 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// # See also
 ///
 /// - [`isentropic_density_ratio`](crate::isentropic_density_ratio): the forward function.
-/// - [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio): from `p0/p`.
-/// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): from `T0/T`.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
+/// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) * ratio.ln();
@@ -179,7 +179,7 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// From [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio) output, no branch choice is needed.
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
-/// Mistakes: passing `A*/A` (below 1); choosing the wrong [`Regime`](crate::Regime) branch.
+/// Mistakes: passing `A*/A` (below 1); choosing the wrong [`Regime`] branch.
 ///
 /// # Errors
 ///
@@ -200,8 +200,8 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 ///
 /// # See also
 ///
-/// - [`isentropic_area_ratio`](crate::isentropic_area_ratio): the forward function.
-/// - [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio): from `p0/p`, with one answer.
+/// - [`isentropic_area_ratio`]: the forward function.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`, with one answer.
 /// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the same equation for Fanno `p0/p0*`.
 pub fn isentropic_mach_from_area_ratio<T: Float>(
     gamma: T,

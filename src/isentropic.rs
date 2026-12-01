@@ -57,8 +57,8 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 /// # See also
 ///
 /// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): the inverse.
-/// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): `p0/p` at the same state.
-/// - [`isentropic_density_ratio`](crate::isentropic_density_ratio): `rho0/rho` at the same state.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
+/// - [`isentropic_density_ratio`]: `rho0/rho` at the same state.
 pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -96,7 +96,7 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// # See also
 ///
 /// - [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio): the inverse.
-/// - [`isentropic_density_ratio`](crate::isentropic_density_ratio): `rho0/rho` at the same state.
+/// - [`isentropic_density_ratio`]: `rho0/rho` at the same state.
 /// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): the total pressure ratio across a shock.
 pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -112,7 +112,7 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 /// # Usage
 ///
 /// Use for `rho0/rho` at a Mach number in isentropic (loss-free) flow.
-/// For the pressure, use [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio).
+/// For the pressure, use [`isentropic_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
 /// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
 /// Mistake: the result is `rho0/rho`, not `rho/rho0`.
@@ -135,8 +135,8 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 /// # See also
 ///
 /// - [`isentropic_mach_from_density_ratio`](crate::isentropic_mach_from_density_ratio): the inverse.
-/// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): `p0/p` at the same state.
-/// - [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio): `T0/T` at the same state.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
+/// - [`isentropic_temperature_ratio`]: `T0/T` at the same state.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -155,7 +155,7 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// # Usage
 ///
 /// Use for the area ratio `A/A*` at a Mach number in isentropic (loss-free) flow.
-/// For stagnation ratios, use [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio) and its siblings.
+/// For stagnation ratios, use [`isentropic_pressure_ratio`] and its siblings.
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
 /// Mistake: Mach 0 is rejected (`A/A*` is infinite there).
@@ -179,7 +179,7 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// # See also
 ///
 /// - [`isentropic_mach_from_area_ratio`](crate::isentropic_mach_from_area_ratio): the inverse, with a branch choice.
-/// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): `p0/p` at the same state.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
 /// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the same expression, read as Fanno `p0/p0*`.
 pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
