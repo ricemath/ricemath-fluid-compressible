@@ -28,3 +28,4 @@ The unmodified generator finished on the same runtime: both default fixture file
 The historical checked-in route-X differences reproduce with the original generator, so they are unrelated to this change; original committed fixtures remain untouched.
 Density-10 generation is still evaluating the unchanged oracle routes; gate and same-runtime default-byte comparison have passed.
 The long density-10 oracle run remains active with no reported route failure; no additional production changes are needed while it completes.
+Waiting for density-10 generation to finish all sampled oracle evaluations; default compatibility and gate verification remain complete.
