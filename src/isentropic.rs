@@ -36,7 +36,7 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 /// Use for `T0/T` at a Mach number in isentropic (loss-free) flow.
 /// From a ratio to the Mach number, use [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio).
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
-/// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `T0/T`, not `T/T0`; apply it to absolute temperatures (K).
 ///
 /// # Errors
@@ -75,7 +75,7 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Use for `p0/p` at a Mach number in isentropic (loss-free) flow.
 /// For the total pressure loss of a shock, use [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio).
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
-/// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `p0/p`, not `p/p0`; apply it to absolute, not gauge, pressures.
 ///
 /// # Errors
@@ -114,7 +114,7 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 /// Use for `rho0/rho` at a Mach number in isentropic (loss-free) flow.
 /// For the pressure, use [`isentropic_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
-/// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `rho0/rho`, not `rho/rho0`.
 ///
 /// # Errors
@@ -157,7 +157,7 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// Use for the area ratio `A/A*` at a Mach number in isentropic (loss-free) flow.
 /// For stagnation ratios, use [`isentropic_pressure_ratio`] and its siblings.
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
-/// Prefer `f64` for large Mach or `gamma` near 1: `f32` overflows sooner.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: Mach 0 is rejected (`A/A*` is infinite there).
 ///
 /// # Errors
