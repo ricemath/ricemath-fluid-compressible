@@ -247,6 +247,7 @@ mod tests {
                     last(),
                     error_record(&isentropic_pressure_ratio(1.0 as $ty, 2.0).unwrap_err())
                 );
+                assert_eq!(&last().name[..6], &b"gamma\0".map(|b| b as c_char));
                 assert_eq!(out, -123.0);
                 assert_eq!($temperature(1.4, 0.5, &mut out), RM_COMP_NO_VALUE);
                 assert_eq!(
@@ -304,7 +305,9 @@ mod tests {
         assert_eq!(r.reason[94], b'4' as c_char);
         assert_eq!(r.reason[95], 0);
         let r = error_record(&Error::NoConvergence { reason: "r" });
+        assert_eq!(r.status, RM_COMP_NO_CONVERGENCE);
         assert_eq!(r.name, [0; 28]);
+        assert_eq!(&r.reason[1..], &[0; 95]);
         assert_eq!(r.reason[0], b'r' as c_char);
         assert_eq!(
             invoke(
