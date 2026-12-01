@@ -140,8 +140,8 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
 /// # See also
 ///
 /// - [`oblique_shock_wave_angle`](crate::oblique_shock_wave_angle): invert for a selected branch.
-/// - [`oblique_shock_max_deflection`](crate::oblique_shock_max_deflection): find the attached turning limit.
-/// - [`oblique_shock_downstream_mach`](crate::oblique_shock_downstream_mach): compute downstream Mach.
+/// - [`oblique_shock_max_deflection`]: find the attached turning limit.
+/// - [`oblique_shock_downstream_mach`]: compute downstream Mach.
 pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     value(deflection_of(gamma, mach, beta))
@@ -176,8 +176,8 @@ pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<
 /// # See also
 ///
 /// - [`normal_shock_mach`](crate::normal_shock_mach): normal-shock downstream Mach.
-/// - [`oblique_shock_deflection`](crate::oblique_shock_deflection): compute flow turning.
-/// - [`oblique_shock_sonic_wave_angle`](crate::oblique_shock_sonic_wave_angle): locate downstream Mach 1.
+/// - [`oblique_shock_deflection`]: compute flow turning.
+/// - [`oblique_shock_sonic_wave_angle`]: locate downstream Mach 1.
 pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     let s = beta.sin();
@@ -213,8 +213,8 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 ///
 /// # See also
 ///
-/// - [`oblique_shock_max_deflection_wave_angle`](crate::oblique_shock_max_deflection_wave_angle): wave angle at this maximum.
-/// - [`oblique_shock_sonic_deflection`](crate::oblique_shock_sonic_deflection): turning at downstream Mach 1.
+/// - [`oblique_shock_max_deflection_wave_angle`]: wave angle at this maximum.
+/// - [`oblique_shock_sonic_deflection`]: turning at downstream Mach 1.
 pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.1)
 }
@@ -244,8 +244,8 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 ///
 /// # See also
 ///
-/// - [`oblique_shock_max_deflection`](crate::oblique_shock_max_deflection): turning at this wave angle.
-/// - [`oblique_shock_sonic_wave_angle`](crate::oblique_shock_sonic_wave_angle): wave angle at downstream Mach 1.
+/// - [`oblique_shock_max_deflection`]: turning at this wave angle.
+/// - [`oblique_shock_sonic_wave_angle`]: wave angle at downstream Mach 1.
 pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.0)
 }
@@ -275,8 +275,8 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 ///
 /// # See also
 ///
-/// - [`oblique_shock_sonic_deflection`](crate::oblique_shock_sonic_deflection): turning at the sonic point.
-/// - [`oblique_shock_downstream_mach`](crate::oblique_shock_downstream_mach): evaluate downstream Mach at any valid wave angle.
+/// - [`oblique_shock_sonic_deflection`]: turning at the sonic point.
+/// - [`oblique_shock_downstream_mach`]: evaluate downstream Mach at any valid wave angle.
 pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.0)
 }
@@ -305,8 +305,8 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 ///
 /// # See also
 ///
-/// - [`oblique_shock_sonic_wave_angle`](crate::oblique_shock_sonic_wave_angle): wave angle at the sonic point.
-/// - [`oblique_shock_max_deflection`](crate::oblique_shock_max_deflection): maximum attached turning.
+/// - [`oblique_shock_sonic_wave_angle`]: wave angle at the sonic point.
+/// - [`oblique_shock_max_deflection`]: maximum attached turning.
 pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.1)
 }

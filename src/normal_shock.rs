@@ -83,7 +83,7 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the static pressure rise across a normal shock; use
-/// [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio) for stagnation pressure loss.
+/// [`normal_shock_total_pressure_ratio`] for stagnation pressure loss.
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Do not confuse static and stagnation pressures.
@@ -104,7 +104,7 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): invert the static pressure ratio.
-/// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): stagnation pressure loss.
+/// - [`normal_shock_total_pressure_ratio`]: stagnation pressure loss.
 pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -117,7 +117,7 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// # Usage
 ///
 /// Use for the density increase across a normal shock; use
-/// [`normal_shock_temperature_ratio`](crate::normal_shock_temperature_ratio) for the temperature increase.
+/// [`normal_shock_temperature_ratio`] for the temperature increase.
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1; the large-Mach limit is `(gamma + 1) / (gamma - 1)`.
@@ -139,7 +139,7 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// # See also
 ///
 /// - [`normal_shock_mach_from_density_ratio`](crate::normal_shock_mach_from_density_ratio): invert the density ratio.
-/// - [`normal_shock_temperature_ratio`](crate::normal_shock_temperature_ratio): static temperature rise.
+/// - [`normal_shock_temperature_ratio`]: static temperature rise.
 pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -152,7 +152,7 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// # Usage
 ///
 /// Use for the static temperature rise across a normal shock; use
-/// [`normal_shock_pressure_ratio`](crate::normal_shock_pressure_ratio) for the static pressure rise.
+/// [`normal_shock_pressure_ratio`] for the static pressure rise.
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Form temperature ratios with absolute temperatures.
@@ -173,8 +173,8 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`normal_shock_mach_from_temperature_ratio`](crate::normal_shock_mach_from_temperature_ratio): invert the temperature ratio.
-/// - [`normal_shock_pressure_ratio`](crate::normal_shock_pressure_ratio): static pressure rise.
-/// - [`normal_shock_density_ratio`](crate::normal_shock_density_ratio): density rise.
+/// - [`normal_shock_pressure_ratio`]: static pressure rise.
+/// - [`normal_shock_density_ratio`]: density rise.
 pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -192,7 +192,7 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// # Usage
 ///
 /// Use for stagnation pressure loss across a normal shock; use
-/// [`normal_shock_pitot_ratio`](crate::normal_shock_pitot_ratio) for downstream stagnation over upstream static pressure.
+/// [`normal_shock_pitot_ratio`] for downstream stagnation over upstream static pressure.
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Underflow gives zero; do not invert that value.
@@ -212,7 +212,7 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// # See also
 ///
 /// - [`normal_shock_mach_from_total_pressure_ratio`](crate::normal_shock_mach_from_total_pressure_ratio): infer upstream Mach.
-/// - [`normal_shock_pitot_ratio`](crate::normal_shock_pitot_ratio): use upstream static pressure as denominator.
+/// - [`normal_shock_pitot_ratio`]: use upstream static pressure as denominator.
 pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -264,7 +264,7 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 ///
 /// # See also
 ///
-/// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): ratio of two stagnation pressures.
+/// - [`normal_shock_total_pressure_ratio`]: ratio of two stagnation pressures.
 /// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): stagnation over static pressure without a shock.
 pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
