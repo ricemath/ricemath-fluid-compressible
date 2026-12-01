@@ -49,7 +49,7 @@ const SHAPE: [(u32, u32); 50] = [
 
 #[rustfmt::skip]
 mod core_part {
-    use super::*;
+    use super::{math, Error, SHAPE, Float, regime_from_code, Regime, branch_from_code, ShockBranch, RmCompError, RefCell, error_record, RM_COMP_WASM_BAD_CALL, CStr, FUNCTION_NAMES};
 /// A failed call.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Fault {
@@ -69,8 +69,7 @@ pub fn branch_kind(function: u32) -> Option<u32> { SHAPE.get(usize::try_from(fun
 ///
 /// # Errors
 /// [`Fault::BadCall`] for a bad number, argument count or branch code; [`Fault::Core`] for a core error.
-#[rustfmt::skip]
-#[allow(clippy::wildcard_imports, clippy::too_many_lines)]
+#[cfg_attr(not(test), expect(clippy::wildcard_imports, reason = "one use per core module"))]
 pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, Fault> {
     use math::{fanno::*, fanno_inverse::*, isentropic::*, isentropic_inverse::*, normal_shock::*, normal_shock_inverse::*};
     use math::{oblique::*, oblique_wave::*, prandtl_meyer::*, rayleigh::*, rayleigh_inverse::*};
