@@ -178,5 +178,5 @@ fn f32_arguments_are_f32_values() {
             }
         }
     }
-    assert!(num("1.5") == 1.5);
+    assert_eq!(num("1.5"), 1.5);
 }

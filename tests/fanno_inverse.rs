@@ -125,7 +125,7 @@ fn outside_physical_ranges() {
         ));
     }
     assert_eq!(
-        fanno_mach_from_temperature_ratio(g, (g + 1.0) / 2.0),
+        fanno_mach_from_temperature_ratio(g, f64::midpoint(g, 1.0)),
         Ok(0.0)
     );
     assert!(matches!(
