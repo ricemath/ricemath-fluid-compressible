@@ -1,7 +1,10 @@
 //! C ABI for compressible flow, with status codes and a calling-thread error record.
 use core::ffi::c_char;
 use ricemath_fluid_compressible::{Error, Regime, ShockBranch};
-use std::{cell::Cell, panic::{catch_unwind, AssertUnwindSafe}};
+use std::{
+    cell::Cell,
+    panic::{AssertUnwindSafe, catch_unwind},
+};
 
 /// Success.
 pub const RM_COMP_OK: i32 = 0;
@@ -39,7 +42,11 @@ pub struct RmCompError {
     /// NUL-terminated explanation.
     pub reason: [c_char; 96],
 }
-const ZERO: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
+const ZERO: RmCompError = RmCompError {
+    status: 0,
+    name: [0; 28],
+    reason: [0; 96],
+};
 std::thread_local! { static LAST: Cell<RmCompError> = const { Cell::new(ZERO) }; }
 
 /// Maps a core error to a stable C status code.
@@ -53,37 +60,66 @@ pub fn error_status(e: &Error) -> i32 {
 }
 /// Copies a core error into a zero-filled, bounded C record.
 pub fn error_record(e: &Error) -> RmCompError {
-    let mut record = RmCompError { status: error_status(e), ..ZERO };
+    let mut record = RmCompError {
+        status: error_status(e),
+        ..ZERO
+    };
     let (name, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
         Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
         _ => ("", ""),
     };
-    for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) { *dst = src as c_char; }
-    for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) { *dst = src as c_char; }
+    for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) {
+        *dst = src as c_char;
+    }
+    for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) {
+        *dst = src as c_char;
+    }
     record
 }
 /// Converts a C regime code, rejecting all other values.
 pub fn regime_from_code(code: i32) -> Option<Regime> {
-    match code { RM_COMP_SUBSONIC => Some(Regime::Subsonic), RM_COMP_SUPERSONIC => Some(Regime::Supersonic), _ => None }
+    match code {
+        RM_COMP_SUBSONIC => Some(Regime::Subsonic),
+        RM_COMP_SUPERSONIC => Some(Regime::Supersonic),
+        _ => None,
+    }
 }
 /// Converts a C shock branch code, rejecting all other values.
 pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
-    match code { RM_COMP_WEAK => Some(ShockBranch::Weak), RM_COMP_STRONG => Some(ShockBranch::Strong), _ => None }
+    match code {
+        RM_COMP_WEAK => Some(ShockBranch::Weak),
+        RM_COMP_STRONG => Some(ShockBranch::Strong),
+        _ => None,
+    }
 }
 
-fn invoke<T, A>(null: bool, validate: impl FnOnce() -> Result<A, Error>, call: impl FnOnce(A) -> Result<T, Error>, write: impl FnOnce(T)) -> i32 {
+fn invoke<T, A>(
+    null: bool,
+    validate: impl FnOnce() -> Result<A, Error>,
+    call: impl FnOnce(A) -> Result<T, Error>,
+    write: impl FnOnce(T),
+) -> i32 {
     let record = if null {
-        let mut r = RmCompError { status: RM_COMP_NULL_POINTER, ..ZERO };
+        let mut r = RmCompError {
+            status: RM_COMP_NULL_POINTER,
+            ..ZERO
+        };
         r.name[..3].copy_from_slice(&[b'o' as c_char, b'u' as c_char, b't' as c_char]);
         r
     } else {
         match validate() {
             Err(e) => error_record(&e),
             Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
-                Ok(Ok(value)) => { write(value); ZERO }
+                Ok(Ok(value)) => {
+                    write(value);
+                    ZERO
+                }
                 Ok(Err(e)) => error_record(&e),
-                Err(_) => RmCompError { status: RM_COMP_PANIC, ..ZERO },
+                Err(_) => RmCompError {
+                    status: RM_COMP_PANIC,
+                    ..ZERO
+                },
             },
         }
     };
@@ -111,34 +147,43 @@ macro_rules! export {
         }
     };
 }
-export!(rm_comp_isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio, mach);
-export!(rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio, mach);
-export!(rm_comp_isentropic_density_ratio, rm_comp_isentropic_density_ratio_f32, isentropic::isentropic_density_ratio, mach);
-export!(rm_comp_isentropic_area_ratio, rm_comp_isentropic_area_ratio_f32, isentropic::isentropic_area_ratio, mach);
-export!(rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio, ratio);
-export!(rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio, ratio);
-export!(rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio, ratio);
-export!(rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio, ratio, regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)");
+export! { rm_comp_isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio, mach }
+export! { rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio, mach }
+export! { rm_comp_isentropic_density_ratio, rm_comp_isentropic_density_ratio_f32, isentropic::isentropic_density_ratio, mach }
+export! { rm_comp_isentropic_area_ratio, rm_comp_isentropic_area_ratio_f32, isentropic::isentropic_area_ratio, mach }
+export! { rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio, ratio }
+export! { rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio, ratio }
+export! { rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio, ratio }
+export! { rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio, ratio, regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
 
 /// Copies the calling thread's error without changing it, including for null out.
 /// # Safety
 /// A non-null out must point to an aligned, writable record with exclusive access.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_last_error(out: *mut RmCompError) -> i32 {
-    if out.is_null() { return RM_COMP_NULL_POINTER; }
+    if out.is_null() {
+        return RM_COMP_NULL_POINTER;
+    }
     // SAFETY: out is non-null and the caller guarantees valid exclusive storage.
-    unsafe { *out = LAST.get(); }
+    unsafe {
+        *out = LAST.get();
+    }
     RM_COMP_OK
 }
 /// Returns a static NUL-terminated status name, or "unknown" for unrecognized codes.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_status_name(status: i32) -> *const c_char {
     match status {
-        RM_COMP_OK => c"ok", RM_COMP_INVALID_INPUT => c"invalid_input",
-        RM_COMP_NO_VALUE => c"no_value", RM_COMP_NO_CONVERGENCE => c"no_convergence",
-        RM_COMP_NULL_POINTER => c"null_pointer", RM_COMP_PANIC => c"panic",
-        RM_COMP_UNKNOWN_ERROR => c"unknown_error", _ => c"unknown",
-    }.as_ptr()
+        RM_COMP_OK => c"ok",
+        RM_COMP_INVALID_INPUT => c"invalid_input",
+        RM_COMP_NO_VALUE => c"no_value",
+        RM_COMP_NO_CONVERGENCE => c"no_convergence",
+        RM_COMP_NULL_POINTER => c"null_pointer",
+        RM_COMP_PANIC => c"panic",
+        RM_COMP_UNKNOWN_ERROR => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
 }
 /// Returns the core version as a static NUL-terminated string.
 #[unsafe(no_mangle)]
@@ -147,7 +192,10 @@ pub extern "C" fn rm_comp_version() -> *const c_char {
         let source = ricemath_fluid_compressible::VERSION.as_bytes();
         let mut bytes = [0; ricemath_fluid_compressible::VERSION.len() + 1];
         let mut i = 0;
-        while i < source.len() { bytes[i] = source[i]; i += 1; }
+        while i < source.len() {
+            bytes[i] = source[i];
+            i += 1;
+        }
         bytes
     };
     VERSION.as_ptr().cast()
@@ -157,8 +205,8 @@ pub extern "C" fn rm_comp_version() -> *const c_char {
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
-    use std::ffi::CStr;
     use ricemath_fluid_compressible::{isentropic::*, isentropic_inverse::*};
+    use std::ffi::CStr;
 
     fn last() -> RmCompError {
         let mut record = ZERO;
@@ -172,7 +220,7 @@ mod tests {
             let mut out: $ty = -123.0;
             let expected = $core(1.4 as $ty, $input as $ty $(, $regime)?).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            assert_eq!(unsafe { $export(1.4, $input, $($code,)? &mut out) }, RM_COMP_OK);
+            assert_eq!(unsafe { $export(1.4, $input as $ty, $($code,)? &mut out) }, RM_COMP_OK);
             assert_eq!(out.to_bits(), expected.to_bits());
             assert_eq!(last(), ZERO);
         }};
@@ -180,24 +228,24 @@ mod tests {
 
     #[test]
     fn exact_core_bits() {
-        parity!(f64, rm_comp_isentropic_temperature_ratio, isentropic_temperature_ratio, 2.0);
-        parity!(f64, rm_comp_isentropic_pressure_ratio, isentropic_pressure_ratio, 2.0);
-        parity!(f64, rm_comp_isentropic_density_ratio, isentropic_density_ratio, 2.0);
-        parity!(f64, rm_comp_isentropic_area_ratio, isentropic_area_ratio, 2.0);
-        parity!(f64, rm_comp_isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio, 1.8);
-        parity!(f64, rm_comp_isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio, 7.824449066867263);
-        parity!(f64, rm_comp_isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio, 4.0);
-        parity!(f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic);
-        parity!(f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic);
-        parity!(f32, rm_comp_isentropic_temperature_ratio_f32, isentropic_temperature_ratio, 2.0);
-        parity!(f32, rm_comp_isentropic_pressure_ratio_f32, isentropic_pressure_ratio, 2.0);
-        parity!(f32, rm_comp_isentropic_density_ratio_f32, isentropic_density_ratio, 2.0);
-        parity!(f32, rm_comp_isentropic_area_ratio_f32, isentropic_area_ratio, 2.0);
-        parity!(f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_mach_from_temperature_ratio, 1.8);
-        parity!(f32, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_mach_from_pressure_ratio, 7.824449066867263);
-        parity!(f32, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_mach_from_density_ratio, 4.0);
-        parity!(f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic);
-        parity!(f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic);
+        parity! { f64, rm_comp_isentropic_temperature_ratio, isentropic_temperature_ratio, 2.0 }
+        parity! { f64, rm_comp_isentropic_pressure_ratio, isentropic_pressure_ratio, 2.0 }
+        parity! { f64, rm_comp_isentropic_density_ratio, isentropic_density_ratio, 2.0 }
+        parity! { f64, rm_comp_isentropic_area_ratio, isentropic_area_ratio, 2.0 }
+        parity! { f64, rm_comp_isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio, 1.8 }
+        parity! { f64, rm_comp_isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio, 7.824_449_066_867_263_f64 }
+        parity! { f64, rm_comp_isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio, 4.0 }
+        parity! { f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic }
+        parity! { f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic }
+        parity! { f32, rm_comp_isentropic_temperature_ratio_f32, isentropic_temperature_ratio, 2.0 }
+        parity! { f32, rm_comp_isentropic_pressure_ratio_f32, isentropic_pressure_ratio, 2.0 }
+        parity! { f32, rm_comp_isentropic_density_ratio_f32, isentropic_density_ratio, 2.0 }
+        parity! { f32, rm_comp_isentropic_area_ratio_f32, isentropic_area_ratio, 2.0 }
+        parity! { f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_mach_from_temperature_ratio, 1.8 }
+        parity! { f32, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_mach_from_pressure_ratio, 7.824_449_066_867_263_f64 }
+        parity! { f32, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_mach_from_density_ratio, 4.0 }
+        parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic }
+        parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic }
     }
 
     macro_rules! errors {
@@ -206,17 +254,39 @@ mod tests {
             // SAFETY: out is writable; null pointers are explicitly supported.
             unsafe {
                 assert_eq!($pressure(1.0, 2.0, &mut out), RM_COMP_INVALID_INPUT);
-                assert_eq!(last(), error_record(&isentropic_pressure_ratio(1.0 as $ty, 2.0).unwrap_err()));
+                assert_eq!(
+                    last(),
+                    error_record(&isentropic_pressure_ratio(1.0 as $ty, 2.0).unwrap_err())
+                );
+                assert_eq!(out, -123.0);
                 assert_eq!($temperature(1.4, 0.5, &mut out), RM_COMP_NO_VALUE);
-                assert_eq!(last(), error_record(&isentropic_mach_from_temperature_ratio(1.4 as $ty, 0.5).unwrap_err()));
+                assert_eq!(
+                    last(),
+                    error_record(
+                        &isentropic_mach_from_temperature_ratio(1.4 as $ty, 0.5).unwrap_err()
+                    )
+                );
+                assert_eq!(out, -123.0);
                 assert_eq!($area(1.0, 1.6875, 2, &mut out), RM_COMP_INVALID_INPUT);
-                assert_eq!(last(), error_record(&Error::InvalidInput { name: "regime", reason: "must be 0 (subsonic) or 1 (supersonic)" }));
-                assert_eq!($area(1.0, 1.6875, 2, core::ptr::null_mut()), RM_COMP_NULL_POINTER);
+                assert_eq!(
+                    last(),
+                    error_record(&Error::InvalidInput {
+                        name: "regime",
+                        reason: "must be 0 (subsonic) or 1 (supersonic)"
+                    })
+                );
+                assert_eq!(
+                    $area(1.0, 1.6875, 2, core::ptr::null_mut()),
+                    RM_COMP_NULL_POINTER
+                );
                 let record = last();
                 assert_eq!(record.status, RM_COMP_NULL_POINTER);
                 assert_eq!(&record.name[..4], &[111, 117, 116, 0]);
                 assert_eq!(record.reason, [0; 96]);
-                assert_eq!(rm_comp_last_error(core::ptr::null_mut()), RM_COMP_NULL_POINTER);
+                assert_eq!(
+                    rm_comp_last_error(core::ptr::null_mut()),
+                    RM_COMP_NULL_POINTER
+                );
                 assert_eq!(last(), record);
                 assert_eq!(out, -123.0);
                 assert_eq!($pressure(1.4, 2.0, &mut out), RM_COMP_OK);
@@ -227,21 +297,76 @@ mod tests {
 
     #[test]
     fn error_contracts() {
-        errors!(f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio);
-        errors!(f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32);
+        errors! { f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio }
+        errors! { f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32 }
+    }
+
+    #[test]
+    fn bounded_records_and_panic() {
+        let e = Error::InvalidInput {
+            name: "abcdefghijklmnopqrstuvwxyz0123456789",
+            reason: concat!(
+                "01234567890123456789012345678901234567890123456789",
+                "01234567890123456789012345678901234567890123456789"
+            ),
+        };
+        let r = error_record(&e);
+        assert_eq!(r.status, RM_COMP_INVALID_INPUT);
+        assert_eq!(r.name[26], b'0' as c_char);
+        assert_eq!(r.name[27], 0);
+        assert_eq!(r.reason[94], b'4' as c_char);
+        assert_eq!(r.reason[95], 0);
+        let r = error_record(&Error::NoConvergence { reason: "r" });
+        assert_eq!(r.name, [0; 28]);
+        assert_eq!(r.reason[0], b'r' as c_char);
+        assert_eq!(
+            invoke(
+                false,
+                || Ok(()),
+                |()| -> Result<(), Error> { panic!("test") },
+                |_| panic!("must not write")
+            ),
+            RM_COMP_PANIC
+        );
+        assert_eq!(
+            last(),
+            RmCompError {
+                status: RM_COMP_PANIC,
+                ..ZERO
+            }
+        );
     }
 
     #[test]
     fn codes_version_and_layout() {
-        for (code, name) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"), (3, c"no_convergence"), (4, c"null_pointer"), (5, c"panic"), (6, c"unknown_error"), (99, c"unknown")] {
+        for (code, name) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"no_convergence"),
+            (4, c"null_pointer"),
+            (5, c"panic"),
+            (6, c"unknown_error"),
+            (99, c"unknown"),
+        ] {
             // SAFETY: status names are static NUL-terminated strings.
             assert_eq!(unsafe { CStr::from_ptr(rm_comp_status_name(code)) }, name);
         }
         // SAFETY: the version is a static NUL-terminated string.
-        assert_eq!(unsafe { CStr::from_ptr(rm_comp_version()) }.to_bytes(), ricemath_fluid_compressible::VERSION.as_bytes());
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_comp_version()) }.to_bytes(),
+            ricemath_fluid_compressible::VERSION.as_bytes()
+        );
         assert_eq!(error_status(&Error::NoConvergence { reason: "r" }), 3);
         assert_eq!(size_of::<RmCompError>(), 128);
-        assert_eq!((offset_of!(RmCompError, status), offset_of!(RmCompError, name), offset_of!(RmCompError, reason)), (0, 4, 32));
+        assert_eq!(
+            (
+                offset_of!(RmCompError, status),
+                offset_of!(RmCompError, name),
+                offset_of!(RmCompError, reason)
+            ),
+            (0, 4, 32)
+        );
         assert_eq!(regime_from_code(0), Some(Regime::Subsonic));
         assert_eq!(regime_from_code(1), Some(Regime::Supersonic));
         assert_eq!(regime_from_code(-1), None);
