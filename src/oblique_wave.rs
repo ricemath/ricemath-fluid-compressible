@@ -52,6 +52,7 @@ fn mach_angle<T: Float>(mach: T) -> T {
 /// the maximum attached deflection. At zero turning, weak gives the Mach angle
 /// and strong gives `pi/2`. Do not pass degrees; near maximum turning prefer `f64`
 /// because the two branches meet and the wave angle is ill-conditioned.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"`, `"mach"` or `"theta"` when an input is outside its
