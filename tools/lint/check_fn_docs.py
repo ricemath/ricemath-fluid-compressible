@@ -66,7 +66,7 @@ def self_test() -> None:
     bad = "/// Doc.\npub fn f() -> Result<f64, E> {\n}\n"
     assert check_text(bad)[0][2] == ["Usage", "Errors", "Examples", "See also"]
     good = "/// # Usage\n/// # Examples\n/// # See also\n#[inline]\npub fn g() -> f64 {\n}\n"
-    assert check_text(good) == []
+    assert not check_text(good)
     multi = (
         "/// # Usage\n/// # Examples\n/// # See also\n"
         "pub fn g(\n a: f64,\n) -> Result<f64, E> {\n}\n"
