@@ -1,9 +1,7 @@
 //! The Mach number of Rayleigh flow from a ratio to the sonic state.
 //!
-//! Status: planned. Row `RAYLEIGH-FLOW-INVERSE` writes this module and its test file
-//! `tests/rayleigh_inverse.rs`, and sets `status: implemented` in
-//! `spec/rayleigh_inverse.yaml`. Nothing else is in this file yet. The row needs the
-//! functions of `src/rayleigh.rs` (row `RAYLEIGH-FLOW-RATIOS`).
+//! Status: implemented. Row `RAYLEIGH-FLOW-INVERSE`, spec
+//! `spec/rayleigh_inverse.yaml`, tests `tests/rayleigh_inverse.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -39,3 +37,288 @@
 //! `solve_monotone` is `crate::solve::solve_monotone`; it gives `Error::NoValue` when the
 //! ratio is outside the values of the bracket. Each result goes through
 //! `crate::error::value`.
+
+use crate::error::{Error, check_gamma, check_non_negative, value};
+use crate::float::Float;
+use crate::rayleigh::{rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio};
+use crate::regime::Regime;
+use crate::solve::{Grow, solve_monotone};
+
+/// The Mach number from the Rayleigh stagnation-temperature ratio `T0/T0*`.
+///
+/// Solves `ratio = 2 (gamma + 1) M^2 (1 + (gamma - 1) M^2 / 2) / (1 + gamma M^2)^2`
+/// on the chosen branch. `gamma` must be finite and greater than 1, then `ratio`
+/// finite and at least 0. The subsonic range is `[0, 1]`; the supersonic range is
+/// `((gamma^2 - 1) / gamma^2, 1]`. Both branches give exactly 1 for ratio 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
+/// [`Error::NoValue`] for a ratio outside the branch range or a nonfinite result;
+/// [`Error::NoConvergence`] if the solver reaches its step limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_compressible::Regime;
+/// assert_eq!(
+///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(
+///         1.4_f64, 1.0, Regime::Supersonic,
+///     ).unwrap(),
+///     1.0
+/// );
+/// ```
+pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error> {
+    check_gamma(gamma)?;
+    check_non_negative("ratio", ratio)?;
+    if ratio == T::ONE {
+        return value(T::ONE);
+    }
+    let limit = ((gamma - T::ONE) / gamma) * ((gamma + T::ONE) / gamma);
+    if ratio > T::ONE || (regime == Regime::Supersonic && ratio <= limit) {
+        return Err(Error::NoValue {
+            reason: "no Mach number of the branch gives the temperature ratio",
+        });
+    }
+    if regime == Regime::Subsonic && ratio == T::ZERO {
+        return value(T::ZERO);
+    }
+    let f = |mach| rayleigh_total_temperature_ratio(gamma, mach);
+    let mach = match regime {
+        Regime::Subsonic => solve_monotone(f, T::ZERO, T::ONE, Grow::No, ratio)?,
+        Regime::Supersonic => solve_monotone(f, T::ONE, T::TWO, Grow::Up, ratio)?,
+    };
+    value(mach)
+}
+
+/// The Mach number from the Rayleigh stagnation-pressure ratio `p0/p0*`.
+///
+/// Solves `ratio = p * ((2 + (gamma - 1) M^2) / (gamma + 1))^(gamma / (gamma - 1))`,
+/// where `p = (gamma + 1) / (1 + gamma M^2)`,
+/// on the chosen branch. `gamma` must be finite and greater than 1, then `ratio`
+/// finite and at least 0. The ratio must be at least 1; on the subsonic branch
+/// it must not exceed the forward ratio at Mach 0. Ratio 1 gives exactly Mach 1.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
+/// [`Error::NoValue`] for a ratio outside the branch range or a nonfinite result;
+/// [`Error::NoConvergence`] if the solver reaches its step limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_fluid_compressible::Regime;
+/// assert_eq!(
+///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(
+///         1.4_f64, 1.0, Regime::Subsonic,
+///     ).unwrap(),
+///     1.0
+/// );
+/// ```
+pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error> {
+    check_gamma(gamma)?;
+    check_non_negative("ratio", ratio)?;
+    if ratio == T::ONE {
+        return value(T::ONE);
+    }
+    if ratio < T::ONE {
+        return Err(Error::NoValue {
+            reason: "the total pressure ratio must be at least 1",
+        });
+    }
+    // The float value at Mach 0 can fall on the other side of the exact limit from the
+    // fixture row (one ulp). Compare with the exact limit, then solve.
+    if regime == Regime::Subsonic && ratio_above_mach0_total_pressure(gamma, ratio) {
+        return Err(Error::NoValue {
+            reason: "no Mach number of the branch gives the total pressure ratio",
+        });
+    }
+    let (lo, hi, grow) = match regime {
+        Regime::Subsonic => (T::ZERO, T::ONE, Grow::No),
+        Regime::Supersonic => (T::ONE, T::TWO, Grow::Up),
+    };
+    let mach = match solve_monotone(|mach| total_pressure_at(gamma, mach), lo, hi, grow, ratio) {
+        Ok(mach) => mach,
+        // f(0) can sit one ulp under the true limit. A ratio in that gap is still
+        // attainable, and its Mach is inside the fixture bound of zero.
+        Err(Error::NoValue { .. }) if regime == Regime::Subsonic => T::ZERO,
+        Err(err) => return Err(err),
+    };
+    value(mach)
+}
+
+/// The Mach number from the Rayleigh pressure ratio `p/p*`.
+///
+/// Computes `M = sqrt(((gamma + 1) / ratio - 1) / gamma)`. `gamma` must be finite
+/// and greater than 1, then `ratio` finite and at least 0. A finite Mach number
+/// exists only for `0 < ratio <= gamma + 1`; the upper endpoint gives Mach 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
+/// [`Error::NoValue`] for a ratio outside the range or a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// assert_eq!(
+///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_pressure_ratio(
+///         1.4_f64, 2.4,
+///     ).unwrap(),
+///     0.0
+/// );
+/// ```
+pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
+    check_gamma(gamma)?;
+    check_non_negative("ratio", ratio)?;
+    // `limit` is gamma + 1 rounded to the type. A negative error means it rounded up,
+    // so that float is already above the exact endpoint.
+    let (limit, limit_err) = two_sum(gamma, T::ONE);
+    if ratio == T::ZERO || ratio > limit || (ratio == limit && limit_err < T::ZERO) {
+        return Err(Error::NoValue {
+            reason: "no finite Mach number gives the pressure ratio",
+        });
+    }
+    value((((gamma + T::ONE) / ratio - T::ONE) / gamma).sqrt())
+}
+
+/// `hi + lo`, with `lo` the rounding error of `hi`.
+type Pair<T> = (T, T);
+
+fn two_sum<T: Float>(a: T, b: T) -> Pair<T> {
+    let s = a + b;
+    let v = s - a;
+    (s, (a - (s - v)) + (b - v))
+}
+
+fn two_prod<T: Float>(a: T, b: T) -> Pair<T> {
+    let p = a * b;
+    // Veltkamp split: 2^27 + 1 for f64, 2^12 + 1 for f32.
+    let factor = T::from_f64(if T::MANTISSA_DIGITS > 30 {
+        134_217_729.0
+    } else {
+        4_097.0
+    });
+    let split = |x: T| {
+        let c = factor * x;
+        let hi = c - (c - x);
+        (hi, x - hi)
+    };
+    let (ah, al) = split(a);
+    let (bh, bl) = split(b);
+    (p, ((ah * bh - p) + ah * bl + al * bh) + al * bl)
+}
+
+fn dd_add<T: Float>(x: Pair<T>, y: Pair<T>) -> Pair<T> {
+    let (s, mut e) = two_sum(x.0, y.0);
+    e = e + (x.1 + y.1);
+    two_sum(s, e)
+}
+
+fn dd_sub<T: Float>(x: Pair<T>, y: Pair<T>) -> Pair<T> {
+    dd_add(x, (-y.0, -y.1))
+}
+
+fn dd_mul<T: Float>(x: Pair<T>, y: Pair<T>) -> Pair<T> {
+    let (p, mut e) = two_prod(x.0, y.0);
+    e = e + (x.0 * y.1 + x.1 * y.0);
+    two_sum(p, e)
+}
+
+fn dd_div<T: Float>(x: Pair<T>, y: Pair<T>) -> Pair<T> {
+    let q = x.0 / y.0;
+    let r = dd_sub(x, dd_mul((q, T::ZERO), y));
+    two_sum(q, r.0 / y.0)
+}
+
+/// `ln 2 = 2 artanh(1/3)`.
+fn dd_ln2<T: Float>() -> Pair<T> {
+    let z = dd_div((T::ONE, T::ZERO), (T::from_f64(3.0), T::ZERO));
+    dd_artanh_series(z)
+}
+
+/// `ln(1 + u) = 2 artanh(u / (u + 2))`, after halving until `u` is at most 1/2.
+fn dd_ln1p<T: Float>(mut x: Pair<T>) -> Pair<T> {
+    let mut k = T::ZERO;
+    let mut steps = 0;
+    while x.0 > T::HALF {
+        x = dd_mul(dd_sub(x, (T::ONE, T::ZERO)), (T::HALF, T::ZERO));
+        k = k + T::ONE;
+        steps += 1;
+        if steps > 4096 {
+            break;
+        }
+    }
+    let z = dd_div(x, dd_add(x, (T::TWO, T::ZERO)));
+    let mut sum = dd_artanh_series(z);
+    if k != T::ZERO {
+        sum = dd_add(sum, dd_mul(dd_ln2(), (k, T::ZERO)));
+    }
+    sum
+}
+
+fn dd_artanh_series<T: Float>(z: Pair<T>) -> Pair<T> {
+    let z2 = dd_mul(z, z);
+    let mut term = z;
+    let mut sum = z;
+    let mut odd = T::ONE;
+    let stop = T::EPSILON * T::EPSILON;
+    for _ in 0..40 {
+        term = dd_mul(term, z2);
+        odd = odd + T::TWO;
+        let piece = dd_div(term, (odd, T::ZERO));
+        sum = dd_add(sum, piece);
+        if piece.0.abs() <= sum.0.abs() * stop {
+            break;
+        }
+    }
+    dd_add(sum, sum)
+}
+
+fn dd_exp<T: Float>(x: Pair<T>) -> Pair<T> {
+    let mut term = (T::ONE, T::ZERO);
+    let mut sum = term;
+    let mut n = T::ZERO;
+    let stop = T::EPSILON * T::EPSILON;
+    for _ in 0..60 {
+        n = n + T::ONE;
+        term = dd_div(dd_mul(term, x), (n, T::ZERO));
+        sum = dd_add(sum, term);
+        if term.0.abs() <= sum.0.abs() * stop {
+            break;
+        }
+    }
+    sum
+}
+
+/// True when `ratio` is strictly above the exact stagnation-pressure ratio at Mach 0,
+/// `2 exp(-ln(1 + u) / (2 u))` with `u = (gamma - 1) / 2`.
+fn ratio_above_mach0_total_pressure<T: Float>(gamma: T, ratio: T) -> bool {
+    let u = dd_mul(
+        dd_sub((gamma, T::ZERO), (T::ONE, T::ZERO)),
+        (T::HALF, T::ZERO),
+    );
+    let s = dd_div(dd_ln1p(u), dd_add(u, u));
+    let p0 = dd_mul((T::TWO, T::ZERO), dd_exp((-s.0, -s.1)));
+    ratio > p0.0 || (ratio == p0.0 && p0.1 < T::ZERO)
+}
+
+fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
+    match rayleigh_total_pressure_ratio(gamma, mach) {
+        Ok(v) => Ok(v),
+        // Past a moderate Mach number the forward formula overflows while the true ratio
+        // is still finite (f32, gamma near 1). A ceiling above every finite target keeps
+        // the supersonic bracket monotone so the solver can still land on the root.
+        Err(Error::NoValue { .. }) => Ok(T::MAX),
+        Err(err) => Err(err),
+    }
+}
