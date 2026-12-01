@@ -481,6 +481,97 @@ mod tests {
     }
     forward_contracts! { forward_contracts_f64, f64, rm_comp_rayleigh_pressure_ratio, rm_comp_fanno_friction_parameter, rm_comp_expansion_fan_mach, rm_comp_normal_shock_mach, rm_comp_oblique_shock_deflection, rm_comp_prandtl_meyer_mach, rm_comp_mach_angle, rm_comp_prandtl_meyer_max_angle }
     forward_contracts! { forward_contracts_f32, f32, rm_comp_rayleigh_pressure_ratio_f32, rm_comp_fanno_friction_parameter_f32, rm_comp_expansion_fan_mach_f32, rm_comp_normal_shock_mach_f32, rm_comp_oblique_shock_deflection_f32, rm_comp_prandtl_meyer_mach_f32, rm_comp_mach_angle_f32, rm_comp_prandtl_meyer_max_angle_f32 }
+    macro_rules! inverse_bits {
+        ($double:ident, $single:ident, $module:ident::$inverse:ident, $forward_module:ident::$forward:ident $(, $code:expr, $regime:expr, $mach:expr)?) => {{
+            macro_rules! check {
+                ($ty:ty, $export:ident) => {{
+                    let gamma: $ty = 1.4;
+                    let mach: $ty = 2.0;
+                    $(let mach: $ty = $mach;)?
+                    let input = math::$forward_module::$forward(gamma, mach).unwrap();
+                    let expected = math::$module::$inverse(gamma, input $(, $regime)?).unwrap();
+                    let mut out: $ty = -123.0;
+                    // SAFETY: out is writable and correctly aligned.
+                    let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+                    assert_success(status, out.to_bits(), expected.to_bits());
+                }};
+            }
+            check!(f64, $double);
+            check!(f32, $single);
+        }};
+    }
+    #[test]
+    fn inverse_core_bits() {
+        inverse_bits! { rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_pressure_ratio, normal_shock::normal_shock_pressure_ratio }
+        inverse_bits! { rm_comp_normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio_f32, normal_shock_inverse::normal_shock_mach_from_density_ratio, normal_shock::normal_shock_density_ratio }
+        inverse_bits! { rm_comp_normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio_f32, normal_shock_inverse::normal_shock_mach_from_temperature_ratio, normal_shock::normal_shock_temperature_ratio }
+        inverse_bits! { rm_comp_normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio, normal_shock::normal_shock_total_pressure_ratio }
+        inverse_bits! { rm_comp_normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach_f32, normal_shock_inverse::normal_shock_mach_from_downstream_mach, normal_shock::normal_shock_mach }
+        inverse_bits! { rm_comp_fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio_f32, fanno_inverse::fanno_mach_from_temperature_ratio, fanno::fanno_temperature_ratio }
+        inverse_bits! { rm_comp_fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio_f32, fanno_inverse::fanno_mach_from_pressure_ratio, fanno::fanno_pressure_ratio }
+        inverse_bits! { rm_comp_rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_pressure_ratio, rayleigh::rayleigh_pressure_ratio }
+        inverse_bits! { rm_comp_fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter, fanno::fanno_friction_parameter, 0, Regime::Subsonic, 0.5 }
+        inverse_bits! { rm_comp_fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter, fanno::fanno_friction_parameter, 1, Regime::Supersonic, 2.0 }
+        inverse_bits! { rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio, fanno::fanno_total_pressure_ratio, 0, Regime::Subsonic, 0.5 }
+        inverse_bits! { rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio, fanno::fanno_total_pressure_ratio, 1, Regime::Supersonic, 2.0 }
+        inverse_bits! { rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio, rayleigh::rayleigh_total_temperature_ratio, 0, Regime::Subsonic, 0.5 }
+        inverse_bits! { rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio, rayleigh::rayleigh_total_temperature_ratio, 1, Regime::Supersonic, 2.0 }
+        inverse_bits! { rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio, rayleigh::rayleigh_total_pressure_ratio, 0, Regime::Subsonic, 0.5 }
+        inverse_bits! { rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio, rayleigh::rayleigh_total_pressure_ratio, 1, Regime::Supersonic, 2.0 }
+    }
+    macro_rules! inverse_contracts {
+        ($test:ident, $ty:ty, $wave:ident, $pressure:ident, $friction:ident) => {
+            #[test]
+            fn $test() {
+                let mut angles = [0.0 as $ty; 2];
+                for (i, branch) in [ShockBranch::Weak, ShockBranch::Strong].into_iter().enumerate() {
+                    let expected = math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, 0.2, branch).unwrap();
+                    // SAFETY: the indexed output is writable and correctly aligned.
+                    let status = unsafe { $wave(1.4, 2.0, 0.2, i32::try_from(i).unwrap(), &mut angles[i]) };
+                    assert_success(status, angles[i].to_bits(), expected.to_bits());
+                    let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i]).unwrap();
+                    let expected = math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, theta, branch).unwrap();
+                    // SAFETY: the indexed output is writable and correctly aligned.
+                    let status = unsafe { $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i]) };
+                    assert_success(status, angles[i].to_bits(), expected.to_bits());
+                }
+                assert!(angles[0] < angles[1]);
+                let mut out: $ty = -123.0;
+                let untouched = out.to_bits();
+                let check = |status: i32, error: Error, out: $ty| {
+                    assert_eq!(status, error_status(&error));
+                    assert_failure(status, error_record(&error));
+                    assert_eq!(out.to_bits(), untouched);
+                };
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out) };
+                check(status, math::oblique_wave::oblique_shock_wave_angle::<$ty>(1.4, 2.0, 1.0, ShockBranch::Weak).unwrap_err(), out);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $pressure(1.4, 0.5, &mut out) };
+                check(status, math::normal_shock_inverse::normal_shock_mach_from_pressure_ratio::<$ty>(1.4, 0.5).unwrap_err(), out);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $friction(0.5, 0.0, 2, &mut out) };
+                check(status, Error::InvalidInput { name: "regime", reason: "must be 0 (subsonic) or 1 (supersonic)" }, out);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out) };
+                check(status, Error::InvalidInput { name: "branch", reason: "must be 0 (weak) or 1 (strong)" }, out);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $friction(0.5, 0.0, 0, &mut out) };
+                check(status, math::fanno_inverse::fanno_mach_from_friction_parameter::<$ty>(0.5, 0.0, Regime::Subsonic).unwrap_err(), out);
+                assert_eq!(&last().name[..6], &b"gamma\0".map(ch));
+                // SAFETY: null output pointers are explicitly supported.
+                let status = unsafe { $friction(0.5, 0.0, 2, core::ptr::null_mut()) };
+                assert_failure(status, RmCompError { status: RM_COMP_NULL_POINTER, name: error_record(&Error::InvalidInput { name: "out", reason: "" }).name, ..ZERO });
+                // SAFETY: null output pointers are explicitly supported.
+                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()) };
+                assert_eq!(status, RM_COMP_NULL_POINTER);
+                assert_eq!(&last().name[..4], &b"out\0".map(ch));
+                assert_eq!(out.to_bits(), untouched);
+            }
+        };
+    }
+    inverse_contracts! { inverse_contracts_f64, f64, rm_comp_oblique_shock_wave_angle, rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_fanno_mach_from_friction_parameter }
+    inverse_contracts! { inverse_contracts_f32, f32, rm_comp_oblique_shock_wave_angle_f32, rm_comp_normal_shock_mach_from_pressure_ratio_f32, rm_comp_fanno_mach_from_friction_parameter_f32 }
     #[test]
     fn bounded_records_and_panic() {
         let e = Error::InvalidInput {
