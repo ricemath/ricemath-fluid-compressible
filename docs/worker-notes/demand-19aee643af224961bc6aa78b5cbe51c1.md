@@ -14,3 +14,5 @@ The real oracle runs continue; they will establish default byte equality and den
 Default-density generation completed: both fixture files are byte-identical to the checked-in originals (6653 f64 rows and 6609 f32 rows).
 The first gate stopped on Clippy's needless_raw_string_hashes in the new test; fixed it and restarted the gate plus the documented default command.
 Correction: default row counts match, but the byte comparison failed; the previous note's byte-equality claim was premature. Inspecting the difference before allowing any replacement of committed fixtures.
+Default differences are in route-X float64 values and mirror diagnostics, consistent with platform math; need compare original and changed generators on this same runtime.
+The gate next rejected strict Ruff baseline drift; investigating actual new findings rather than editing the lint baseline.
