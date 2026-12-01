@@ -23,3 +23,4 @@ Density-10 oracle generation continues; all focused checks and the full gate alr
 Existing density-10 fixtures contain 64,095 f64 rows and 63,755 f32 rows; all 50 function families exceed five times the committed rows. Fresh density generation remains in progress.
 Final review: static checks and gate pass, source hashes match, and the prior dense outputs meet every family row-count requirement. Waiting only on the redundant fresh dense run.
 Fresh density-10 f64 output is byte-identical to the pre-repair dense fixture. The f32 pass continues.
+Fresh dense f32 oracle checks are still running. No failures or further edits; full gate and both pyright configurations passed.
