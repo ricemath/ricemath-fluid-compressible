@@ -12,7 +12,9 @@ mod tests {
             Error::NoConvergence { .. } => (3, ""),
             _ => (6, ""),
         };
-        let position = arguments.iter().position(|&argument| argument == name)
+        let position = arguments
+            .iter()
+            .position(|&argument| argument == name)
             .map_or(0, |position| 256 * (i32::try_from(position).unwrap() + 1));
         kind + position
     }

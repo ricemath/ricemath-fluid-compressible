@@ -104,7 +104,9 @@ mod tests {
             let mut value = -123.0;
             // SAFETY: value is valid exclusive scalar storage.
             unsafe { c::rm_comp_isentropic_pressure_ratio(1.4, -1.0, &mut value) }
-        }).join().unwrap();
+        })
+        .join()
+        .unwrap();
         thread::spawn(move || {
             let mut value = -123.0;
             // SAFETY: value is valid exclusive scalar storage.
@@ -112,9 +114,13 @@ mod tests {
             assert_eq!(other, 257);
             assert_eq!(c::rm_comp_error_kind(code), 1);
             // SAFETY: the returned name is static and NUL terminated.
-            assert_eq!(unsafe { std::ffi::CStr::from_ptr(c::rm_comp_error_kind_name(code)) }, c"invalid_input");
+            assert_eq!(
+                unsafe { std::ffi::CStr::from_ptr(c::rm_comp_error_kind_name(code)) },
+                c"invalid_input"
+            );
             assert_eq!((code >> 8) - 1, 1);
-        }).join().unwrap();
+        })
+        .join()
+        .unwrap();
     }
-
 }

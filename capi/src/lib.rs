@@ -53,7 +53,9 @@ pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
     }
 }
 fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
-    let position = arguments.iter().position(|&argument| argument == name)
+    let position = arguments
+        .iter()
+        .position(|&argument| argument == name)
         .and_then(|position| i32::try_from(position).ok())
         .map_or(0, |position| 256 * (position + 1));
     kind + position
@@ -76,9 +78,15 @@ fn invoke<T, A>(
         },
     };
     match result {
-        Ok(value) => { write(value); RM_COMP_OK }
+        Ok(value) => {
+            write(value);
+            RM_COMP_OK
+        }
         Err(error) => {
-            let name = match &error { Error::InvalidInput { name, .. } => *name, _ => "" };
+            let name = match &error {
+                Error::InvalidInput { name, .. } => *name,
+                _ => "",
+            };
             error_code(error_status(&error), name, arguments)
         }
     }
@@ -195,7 +203,9 @@ export! { rm_comp_oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle_f32
 /// Returns the kind carried by an error code.
 #[unsafe(no_mangle)]
 #[must_use]
-pub extern "C" fn rm_comp_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_comp_error_kind(code: i32) -> i32 {
+    code & 255
+}
 /// Returns the static name of the kind carried by an error code.
 #[unsafe(no_mangle)]
 #[must_use]
@@ -254,7 +264,10 @@ mod tests {
         assert_eq!(got, want);
     }
     fn expected_code(error: &Error, arguments: &[&str]) -> i32 {
-        let name = match error { Error::InvalidInput { name, .. } => *name, _ => "" };
+        let name = match error {
+            Error::InvalidInput { name, .. } => *name,
+            _ => "",
+        };
         error_code(error_status(error), name, arguments)
     }
     macro_rules! parity {
@@ -410,7 +423,10 @@ mod tests {
                 let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out) };
                 let error =
                     math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, 0.3).unwrap_err();
-                assert_eq!(status, expected_code(&error, &["gamma", "mach", "beta", "out"]));
+                assert_eq!(
+                    status,
+                    expected_code(&error, &["gamma", "mach", "beta", "out"])
+                );
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $inverse(1.4, 3.0, &mut out) };
                 let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
@@ -503,7 +519,10 @@ mod tests {
                 let mut out: $ty = -123.0;
                 let untouched = out.to_bits();
                 let check = |status: i32, error: Error, out: $ty| {
-                    assert_eq!(status, expected_code(&error, &["gamma", "ratio", "regime", "branch", "out"]));
+                    assert_eq!(
+                        status,
+                        expected_code(&error, &["gamma", "ratio", "regime", "branch", "out"])
+                    );
                     assert_eq!(out.to_bits(), untouched);
                 };
                 // SAFETY: out is writable and correctly aligned.
@@ -576,9 +595,13 @@ mod tests {
     fn panic_and_unmatched_names() {
         assert_eq!(error_code(1, "missing", &["gamma", "mach", "out"]), 1);
         assert_eq!(error_code(6, "", &["gamma", "out"]), 6);
-        let status = invoke(false, &["out"], || Ok(()),
+        let status = invoke(
+            false,
+            &["out"],
+            || Ok(()),
             |()| -> Result<(), Error> { panic!("test") },
-            |()| panic!("must not write"));
+            |()| panic!("must not write"),
+        );
         assert_eq!(status, RM_COMP_PANIC);
     }
     #[test]
@@ -634,19 +657,50 @@ mod stateless_tests {
             }
         };
     }
-    codes!(codes_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_oblique_shock_wave_angle, rm_comp_mach_angle);
-    codes!(codes_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32, rm_comp_oblique_shock_wave_angle_f32, rm_comp_mach_angle_f32);
+    codes!(
+        codes_f64,
+        f64,
+        rm_comp_isentropic_pressure_ratio,
+        rm_comp_isentropic_mach_from_area_ratio,
+        rm_comp_oblique_shock_wave_angle,
+        rm_comp_mach_angle
+    );
+    codes!(
+        codes_f32,
+        f32,
+        rm_comp_isentropic_pressure_ratio_f32,
+        rm_comp_isentropic_mach_from_area_ratio_f32,
+        rm_comp_oblique_shock_wave_angle_f32,
+        rm_comp_mach_angle_f32
+    );
     #[test]
     fn decode_kinds() {
         assert_eq!(rm_comp_error_kind(513), 1);
-        for (kind, name) in (0..=6).zip([c"ok", c"invalid_input", c"no_value", c"no_convergence", c"null_pointer", c"panic", c"unknown_error"]) {
+        for (kind, name) in (0..=6).zip([
+            c"ok",
+            c"invalid_input",
+            c"no_value",
+            c"no_convergence",
+            c"null_pointer",
+            c"panic",
+            c"unknown_error",
+        ]) {
             // SAFETY: names are static NUL-terminated strings.
             unsafe {
-                assert_eq!(std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind)), name);
-                assert_eq!(std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind + 256)), name);
+                assert_eq!(
+                    std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind)),
+                    name
+                );
+                assert_eq!(
+                    std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind + 256)),
+                    name
+                );
             }
         }
         // SAFETY: name is a static NUL-terminated string.
-        assert_eq!(unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) }, c"unknown");
+        assert_eq!(
+            unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) },
+            c"unknown"
+        );
     }
 }

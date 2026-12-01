@@ -106,7 +106,7 @@ entry points declared in [the header](../capi/include/ricemath_fluid_compressibl
 
 ## Regime and shock branch codes
 
-| Argument | Code | Value |
+| Argument | Kind | Value |
 |---|---|---:|
 | `regime` | `RM_COMP_SUBSONIC` | 0 |
 | `regime` | `RM_COMP_SUPERSONIC` | 1 |
@@ -114,11 +114,11 @@ entry points declared in [the header](../capi/include/ricemath_fluid_compressibl
 | `branch` | `RM_COMP_STRONG` | 1 |
 
 The caller chooses the branch; the library never guesses. Any other code gives
-`RM_COMP_INVALID_INPUT` with `name` set to `regime` or `branch`.
+`RM_COMP_INVALID_INPUT` with the position of `regime` or `branch` encoded in the return code.
 
 ## Status and output rules
 
-| Code | Value | `rm_comp_status_name` | Meaning |
+| Kind | Value | `rm_comp_status_name` | Meaning |
 |---|---:|---|---|
 | `RM_COMP_OK` | 0 | `ok` | Success |
 | `RM_COMP_INVALID_INPUT` | 1 | `invalid_input` | An input is outside its domain |
@@ -142,48 +142,49 @@ Core panics that unwind are caught at the C boundary and return `RM_COMP_PANIC`
 without writing the output. A panic configured to abort cannot be caught.
 `unsafe` is used only at the C boundary; the core Rust crate forbids unsafe code.
 
-## Error record and threads
+## Error codes and threads
 
-The header defines:
+Every computing function returns 0 on success. An error returns
+`kind + 256 * (position + 1)`, where `position` is the zero-based position among
+all C arguments, including output pointers. If no argument applies, the position
+part is zero and the code equals the kind. The kind numbers in the table above
+are unchanged. Both floating-point versions use the same encoding.
 
-```c
-typedef struct rm_comp_error {
-    int32_t status;
-    char name[28];
-    char reason[96];
-} rm_comp_error;
-```
+The core error name is matched exactly against the C argument names; there are
+no aliases. An unmatched name gives no position. No value and no convergence
+errors have no argument name. Panic returns 5 and an unknown core error returns 6.
+A null output returns kind 4 with the output pointer's position.
 
-The record is 128 bytes, with field offsets 0, 4 and 32. Texts are cut at
-27 bytes for `name` and 95 bytes for `reason`, then terminated with a zero byte.
-The remaining bytes are zero-filled.
+| Function group | Positions |
+|---|---|
+| Most functions | `gamma` 0, `mach` / `ratio` / `value` / `nu` / `mach2` 1, `out` 2 |
+| `oblique_shock_deflection`, `oblique_shock_downstream_mach` | `gamma` 0, `mach` 1, `beta` 2, `out` 3 |
+| `expansion_fan_mach` | `gamma` 0, `mach` 1, `turn` 2, `out` 3 |
+| Five functions with `regime` (listed above) | `gamma` 0, `ratio` / `value` 1, `regime` 2, `out` 3 |
+| `oblique_shock_wave_angle` | `gamma` 0, `mach` 1, `theta` 2, `branch` 3, `out` 4 |
+| `mach_angle` | `mach` 0, `out` 1 |
+| `prandtl_meyer_max_angle` | `gamma` 0, `out` 1 |
 
-`int32_t rm_comp_last_error(rm_comp_error *out)` copies the record of the last
-compute call of the calling thread. It returns `RM_COMP_OK` for a valid output
-pointer and `RM_COMP_NULL_POINTER` for null; neither case changes the record.
-A non-null record pointer must be aligned, writable, and exclusively accessible.
-Before any compute call the record is all zero. Each compute call replaces it:
+Decode a returned code with `rm_comp_error_kind(code)` (`code & 255`) and
+`rm_comp_error_kind_name(code)` (a static kind name). The position is
+`(code >> 8) - 1`; -1 means no argument. For example, code 513 means kind 1,
+`invalid_input`, at position 1. The position identifies the argument in the
+function's declaration. The code does not carry the reason text.
 
-- Success clears it to all zero, including `status`.
-- Invalid input sets `status`, `name` and `reason`.
-- Null output sets `status` and `name` (`out`), leaving `reason` empty.
-- No value or no convergence sets `status` and `reason`, leaving `name` empty.
-- Panic or unknown error sets `status`, leaving both texts empty.
+The C library stores no error state. A code can be decoded on any thread,
+after any number of later calls. Concurrent calls with separate output storage
+need no shared error-state lock.
 
-Error state is local to the calling thread; one thread's call does not change
-another thread's record. Retrieve it on the thread that made the compute call.
-Concurrent calls with separate output storage need no shared error-state lock.
-
-`const char *rm_comp_status_name(int32_t status)` returns a static,
-zero-terminated string; an unrecognized code gives `unknown`.
-`const char *rm_comp_version(void)` returns the core crate version in the same
-form. Neither changes the error record. Do not free or modify these strings.
+`const char *rm_comp_status_name(int32_t status)` still takes a kind alone.
+Both name functions return a static, zero-terminated string; an unrecognized
+kind gives `unknown`. `const char *rm_comp_version(void)` returns the core crate
+version in the same form. Do not free or modify these strings.
 
 ## Example
 
 [capi/examples/example.c](../capi/examples/example.c) calls f64 and f32
-functions, selects both regimes and shock branches, and reads an invalid-input
-record. It prints f64 with `%.17g` and f32 with `%.9g`.
+functions, selects both regimes and shock branches, and decodes an invalid-input
+code. It prints f64 with `%.17g` and f32 with `%.9g`.
 Build and run it from the repository root:
 
 ```sh
