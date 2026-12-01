@@ -41,7 +41,7 @@
 #define RM_COMP_WEAK 0
 #define RM_COMP_STRONG 1
 /* Size 128; offsets 0, 4, 32. Both texts end with a zero byte. */
-typedef struct rm_comp_error { int64_t status; char name[28]; char reason[96]; } rm_comp_error;
+typedef struct rm_comp_error { int32_t status; char name[28]; char reason[96]; } rm_comp_error;
 
 #ifdef __cplusplus
 extern "C" {
