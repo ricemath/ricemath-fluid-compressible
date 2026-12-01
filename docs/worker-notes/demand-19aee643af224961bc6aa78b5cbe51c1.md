@@ -20,3 +20,4 @@ Correction: default data match prior same-environment generator output checks, b
 Default outputs are byte-identical to both pre-edit oracle-base and oracle-default outputs in this environment. Repository fixture bytes remain unchanged. Gate now passes lint-standard checks.
 Gate completed successfully with final line GATE GREEN, including std/no_std tests, documentation, validation report, and embedded target build. Pyright remains clean. Waiting for density-10 generation to finish its independent oracle checks.
 Density-10 oracle generation continues; all focused checks and the full gate already pass. No fixture data or Rust implementation changed in this repair.
+Existing density-10 fixtures contain 64,095 f64 rows and 63,755 f32 rows; all 50 function families exceed five times the committed rows. Fresh density generation remains in progress.
