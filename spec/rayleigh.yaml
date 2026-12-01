@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rayleigh
 module: rayleigh
-status: planned
+status: implemented
 row: RAYLEIGH-FLOW-RATIOS
 functions: [rayleigh_pressure_ratio, rayleigh_temperature_ratio, rayleigh_density_ratio, rayleigh_velocity_ratio, rayleigh_total_temperature_ratio, rayleigh_total_pressure_ratio]
 signatures: |
