@@ -75,8 +75,8 @@ jobs:
           $output | ForEach-Object { Write-Host $_ }
           if ($cargoExitCode -ne 0) { exit $cargoExitCode }
           $nativeLibs = @($output | ForEach-Object {
-            if ("$_" -match "native-static-libs:\\s*(.+)$") {
-              $Matches[1] -split "\\s+"
+            if ("$_" -match "native-static-libs:\s*(.+)$") {
+              $Matches[1] -split "\s+"
             }
           })
           if ($nativeLibs.Count -eq 0) { throw "Missing native-static-libs output" }
