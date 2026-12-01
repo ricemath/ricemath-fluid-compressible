@@ -144,7 +144,8 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// The stagnation pressure ratio
 /// `p02/p01 = (rho2/rho1)^(gamma/(gamma - 1)) / (p2/p1)^(1/(gamma - 1))`.
 ///
-/// Computed with two `ln_1p` terms to preserve accuracy near `gamma = 1`.
+/// Computed with `ln_1p`; near `gamma = 1`, the logarithms are combined before
+/// division by `gamma - 1` to avoid cancellation.
 /// Inputs must be finite, with `gamma > 1` and upstream `mach >= 1`.
 ///
 /// # Errors
@@ -169,6 +170,15 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
     } else {
         T::TWO * (T::ONE - r) / (T::TWO * r + gm1)
     };
+    if gm1 < T::from_f64(0.01) && mach < T::from_f64(1e6) {
+        // Write the exponent as A + (A - B)/(g - 1), where A = ln(rho2/rho1)
+        // and B = ln(p2/p1). Combining A - B gives -ln_1p((g - 1) * q),
+        // q = 2 (M^2 - 1) (g + M^-2) / (g + 1)^2. Neither logarithm
+        // is amplified by 1/(g - 1) before their difference is formed.
+        let gp1 = gamma + T::ONE;
+        let q = T::TWO * w * (gamma + r) / (gp1 * gp1);
+        return value((av.ln_1p() - (gm1 * q).ln_1p() / gm1).exp());
+    }
     let bv = T::TWO * gamma * w / (gamma + T::ONE);
     value((gamma / gm1 * av.ln_1p() - bv.ln_1p() / gm1).exp())
 }
