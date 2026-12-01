@@ -97,8 +97,8 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 
 /// The Mach number from the Rayleigh stagnation-pressure ratio `p0/p0*`.
 ///
-/// Solves `ratio = (gamma + 1) / (1 + gamma M^2)
-/// * ((2 + (gamma - 1) M^2) / (gamma + 1))^(gamma / (gamma - 1))`
+/// Solves `ratio = p * ((2 + (gamma - 1) M^2) / (gamma + 1))^(gamma / (gamma - 1))`,
+/// where `p = (gamma + 1) / (1 + gamma M^2)`,
 /// on the chosen branch. `gamma` must be finite and greater than 1, then `ratio`
 /// finite and at least 0. The ratio must be at least 1; on the subsonic branch
 /// it must not exceed the forward ratio at Mach 0. Ratio 1 gives exactly Mach 1.
