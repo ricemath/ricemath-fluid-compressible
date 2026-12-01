@@ -1,10 +1,12 @@
-#!/usr/bin/env python3
-"""Check that every public function in src/**/*.rs has the rustdoc sections
-Usage, Examples and See also, and Errors when it returns Result.
+"""Check that every public function has Usage, Examples and See also rustdoc sections.
 
+The Errors section is also required when the function returns Result. Scans src/**/*.rs.
 Standard library only. Prints file:line and the missing sections. Exit 1 when any is missing.
 Run: python3 -I tools/lint/check_fn_docs.py [--self-test]
 """
+
+from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
@@ -14,7 +16,7 @@ HEADING_RE = re.compile(r"^\s*///\s*#\s+(.+?)\s*$")
 RESULT_RE = re.compile(r"->\s*(?:\w+::)*Result\b")
 
 
-def signature(lines, i):
+def signature(lines: list[str], i: int) -> str:
     """Text of the signature from line i up to the opening brace or semicolon."""
     text = ""
     while i < len(lines):
@@ -25,7 +27,7 @@ def signature(lines, i):
     return text.split("{")[0]
 
 
-def headings_above(lines, i):
+def headings_above(lines: list[str], i: int) -> set[str]:
     """Doc headings of the /// block directly above line i (attributes skipped)."""
     found = set()
     j = i - 1
@@ -41,7 +43,7 @@ def headings_above(lines, i):
     return found
 
 
-def check_text(text):
+def check_text(text: str) -> list[tuple[int, str, list[str]]]:
     """Return a list of (line number, function name, missing sections)."""
     lines = text.splitlines()
     problems = []
@@ -59,17 +61,22 @@ def check_text(text):
     return problems
 
 
-def self_test():
+def self_test() -> None:
+    """Run built-in checks of check_text."""
     bad = "/// Doc.\npub fn f() -> Result<f64, E> {\n}\n"
     assert check_text(bad)[0][2] == ["Usage", "Errors", "Examples", "See also"]
     good = "/// # Usage\n/// # Examples\n/// # See also\n#[inline]\npub fn g() -> f64 {\n}\n"
     assert check_text(good) == []
-    multi = "/// # Usage\n/// # Examples\n/// # See also\npub fn g(\n a: f64,\n) -> Result<f64, E> {\n}\n"
+    multi = (
+        "/// # Usage\n/// # Examples\n/// # See also\n"
+        "pub fn g(\n a: f64,\n) -> Result<f64, E> {\n}\n"
+    )
     assert check_text(multi)[0][2] == ["Errors"]
     print("self-test ok")
 
 
-def main():
+def main() -> int:
+    """Scan the crate and return the exit code."""
     if "--self-test" in sys.argv:
         self_test()
         return 0
