@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rayleigh_inverse
 module: rayleigh_inverse
-status: planned
+status: implemented
 row: RAYLEIGH-FLOW-INVERSE
 functions: [rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_pressure_ratio]
 signatures: |

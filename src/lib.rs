@@ -10,10 +10,10 @@
 //! answers (one subsonic and one supersonic, or a weak and a strong oblique shock), the
 //! caller chooses the branch with [`Regime`] or [`ShockBranch`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`isentropic`] is written. Each other function module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_fluid_compressible::isentropic::isentropic_area_ratio`.
+//! Every public function is re-exported at the crate root. The same function is also in
+//! its module: [`fanno`], [`fanno_inverse`], [`isentropic`], [`isentropic_inverse`],
+//! [`normal_shock`], [`normal_shock_inverse`], [`oblique`], [`oblique_wave`],
+//! [`prandtl_meyer`], [`rayleigh`] and [`rayleigh_inverse`].
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -25,6 +25,41 @@
 //! assert!((p0_p - 7.824_449_066_867_263).abs() < 1e-13);
 //! let a_astar = isentropic_area_ratio(1.4_f64, 2.0).unwrap();
 //! assert!((a_astar - 1.6875).abs() < 1e-14);
+//! ```
+//!
+//! ```
+//! use ricemath_fluid_compressible::{
+//!     expansion_fan_mach, fanno_friction_parameter, fanno_mach_from_friction_parameter,
+//!     isentropic_mach_from_area_ratio, mach_angle, normal_shock_mach,
+//!     normal_shock_mach_from_total_pressure_ratio, oblique_shock_deflection,
+//!     oblique_shock_wave_angle, prandtl_meyer_angle, rayleigh_mach_from_pressure_ratio,
+//!     rayleigh_total_temperature_ratio, Regime, ShockBranch,
+//! };
+//! let gamma = 1.4_f64;
+//! assert_eq!(
+//!     isentropic_mach_from_area_ratio(gamma, 1.0, Regime::Supersonic),
+//!     Ok(1.0)
+//! );
+//! assert!(normal_shock_mach(gamma, 2.0).is_ok());
+//! assert_eq!(
+//!     normal_shock_mach_from_total_pressure_ratio(gamma, 1.0),
+//!     Ok(1.0)
+//! );
+//! assert!(oblique_shock_deflection(gamma, 2.0, core::f64::consts::FRAC_PI_2).is_ok());
+//! assert_eq!(
+//!     oblique_shock_wave_angle(gamma, 2.0, 0.0, ShockBranch::Strong),
+//!     Ok(core::f64::consts::FRAC_PI_2)
+//! );
+//! assert_eq!(prandtl_meyer_angle(gamma, 1.0), Ok(0.0));
+//! assert_eq!(expansion_fan_mach(gamma, 1.0, 0.0), Ok(1.0));
+//! assert_eq!(mach_angle(1.0), Ok(core::f64::consts::FRAC_PI_2));
+//! assert!(fanno_friction_parameter(gamma, 2.0).is_ok());
+//! assert_eq!(
+//!     fanno_mach_from_friction_parameter(gamma, 0.0, Regime::Subsonic),
+//!     Ok(1.0)
+//! );
+//! assert!(rayleigh_total_temperature_ratio(gamma, 2.0).is_ok());
+//! assert_eq!(rayleigh_mach_from_pressure_ratio(gamma, 2.4), Ok(0.0));
 //! ```
 #![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -50,11 +85,49 @@ pub use error::Error;
 pub use float::Float;
 pub use regime::{Regime, ShockBranch};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of every public function, one `pub use` per module (design point C11).
+pub use fanno::{
+    fanno_density_ratio, fanno_friction_parameter, fanno_pressure_ratio, fanno_temperature_ratio,
+    fanno_total_pressure_ratio, fanno_velocity_ratio,
+};
+pub use fanno_inverse::{
+    fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
+    fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio,
+};
 pub use isentropic::{
     isentropic_area_ratio, isentropic_density_ratio, isentropic_pressure_ratio,
     isentropic_temperature_ratio,
+};
+pub use isentropic_inverse::{
+    isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,
+    isentropic_mach_from_pressure_ratio, isentropic_mach_from_temperature_ratio,
+};
+pub use normal_shock::{
+    normal_shock_density_ratio, normal_shock_mach, normal_shock_pitot_ratio,
+    normal_shock_pressure_ratio, normal_shock_temperature_ratio, normal_shock_total_pressure_ratio,
+};
+pub use normal_shock_inverse::{
+    normal_shock_mach_from_density_ratio, normal_shock_mach_from_downstream_mach,
+    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_temperature_ratio,
+    normal_shock_mach_from_total_pressure_ratio,
+};
+pub use oblique::{
+    oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection,
+    oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
+    oblique_shock_sonic_wave_angle,
+};
+pub use oblique_wave::oblique_shock_wave_angle;
+pub use prandtl_meyer::{
+    expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
+    prandtl_meyer_max_angle,
+};
+pub use rayleigh::{
+    rayleigh_density_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio,
+    rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio, rayleigh_velocity_ratio,
+};
+pub use rayleigh_inverse::{
+    rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
+    rayleigh_mach_from_total_temperature_ratio,
 };
 
 /// The crate version, from `Cargo.toml`.
