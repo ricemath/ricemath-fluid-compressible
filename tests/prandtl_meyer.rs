@@ -16,9 +16,7 @@ fn replay_all<T: Float>() {
         prandtl_meyer_max_angle(a[0])
     });
     assert_eq!((r.rows, r.error_rows), (10, 4));
-    let r = common::replay::<T, _>("prandtl_meyer_mach", |_, a| {
-        prandtl_meyer_mach(a[0], a[1])
-    });
+    let r = common::replay::<T, _>("prandtl_meyer_mach", |_, a| prandtl_meyer_mach(a[0], a[1]));
     assert_eq!((r.rows, r.error_rows), (73, 13));
     let r = common::replay::<T, _>("expansion_fan_mach", |_, a| {
         expansion_fan_mach(a[0], a[1], a[2])
@@ -75,20 +73,37 @@ fn known_mach_angles() {
 
 #[test]
 fn maximum_excludes_finite_inverse() {
-    assert!(matches!(prandtl_meyer_mach(1.4_f64, 3.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        prandtl_meyer_mach(1.4_f64, 3.0),
+        Err(Error::NoValue { .. })
+    ));
     let max = prandtl_meyer_max_angle(1.4_f64).unwrap();
-    assert!(matches!(prandtl_meyer_mach(1.4, max), Err(Error::NoValue { .. })));
-    assert!(matches!(expansion_fan_mach(1.4, 1.0, max), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        prandtl_meyer_mach(1.4, max),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        expansion_fan_mach(1.4, 1.0, max),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
 fn input_checks_follow_argument_order() {
-    assert!(matches!(expansion_fan_mach(1.0_f64, 0.0, -1.0),
-        Err(Error::InvalidInput { name: "gamma", .. })));
-    assert!(matches!(expansion_fan_mach(1.4_f64, 0.0, -1.0),
-        Err(Error::InvalidInput { name: "mach", .. })));
-    assert!(matches!(expansion_fan_mach(1.4_f64, 2.0, -1.0),
-        Err(Error::InvalidInput { name: "turn", .. })));
-    assert!(matches!(prandtl_meyer_mach(1.0_f64, -1.0),
-        Err(Error::InvalidInput { name: "gamma", .. })));
+    assert!(matches!(
+        expansion_fan_mach(1.0_f64, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "gamma", .. })
+    ));
+    assert!(matches!(
+        expansion_fan_mach(1.4_f64, 0.0, -1.0),
+        Err(Error::InvalidInput { name: "mach", .. })
+    ));
+    assert!(matches!(
+        expansion_fan_mach(1.4_f64, 2.0, -1.0),
+        Err(Error::InvalidInput { name: "turn", .. })
+    ));
+    assert!(matches!(
+        prandtl_meyer_mach(1.0_f64, -1.0),
+        Err(Error::InvalidInput { name: "gamma", .. })
+    ));
 }
