@@ -218,7 +218,7 @@ mod tests {
     fn last() -> RmCompError {
         let mut record = ZERO;
         // SAFETY: record is writable and correctly aligned.
-        let status = unsafe { rm_comp_last_error(&mut record) };
+        let status = unsafe { rm_comp_last_error(&raw mut record) };
         assert_eq!(status, RM_COMP_OK);
         record
     }
