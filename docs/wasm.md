@@ -8,8 +8,37 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | --- | --- | --- |
 | 1 | Crate `wasm/` with call exports for all 50 functions | done |
 | 2 | JavaScript wrapper `wasm/js/` with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
+
+## Tests and proof of equal bits
+
+The last step of `tools/gate.sh` builds the module for `wasm32-unknown-unknown`, copies it to
+`target/wasm/` and runs the three files below. Without `node` or without the target it prints a
+`SKIPPED:` line.
+
+| File | What it checks |
+| --- | --- |
+| `wasm/tests/check-types.mjs` | The value exports of `compressible.js` against the declarations of `compressible.d.ts`, the members of `Functions` and `Compressible` against the loaded module, and the fixed fields of `package.json` |
+| `wasm/examples/fixture_results.rs` | Native build: every fixture row meets its route O bound or its error tag; writes one line for each row |
+| `wasm/tests/replay.mjs` | The module has no import; every line gives the same status, result bits and invalid input name in the module; all 50 functions have a row; named members of the wrapper |
+
+The lines are tab-separated: `R`, `f64` or `f32`, function, branch code (-1 for none), the arguments
+as 16 hex digits of the f64 bits joined by `,`, status, result bits (`-` for an error), name of the
+invalid input (else `-`). The last line is `END <count of R lines>`.
+
+The native example checks all 13262 rows (f64 6653, f32 6609) and ends with `END 13262`.
+The scripts printed:
+
+```text
+types check: 3 exports, 7 declarations, 56 members match
+wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks
+```
+
+Both failure checks were also exercised: removing `machAngle` from `Functions` made the types
+check exit 1 and name `machAngle`; substituting the temperature ratio for `fanno_pressure_ratio`
+only in the wasm32 build made replay exit 1 and name `fanno_pressure_ratio`. The correct sources
+were restored. The complete WebAssembly gate step took 1.05 seconds with build artifacts cached.
 
 ## Module ABI
 
