@@ -2,11 +2,47 @@
 //! for `f64` and one for `f32` that serve all 50 functions.
 //!
 //! One instance is for one thread. A Rust panic is a trap (`WebAssembly.RuntimeError`).
-use core::{cell::RefCell, ffi::CStr};
-use ricemath_fluid_compressible::{self as math, Error, Float, Regime, ShockBranch};
-use ricemath_fluid_compressible_capi::{
-    RmCompError, branch_from_code, error_record, regime_from_code,
+use core::{
+    cell::RefCell,
+    ffi::{CStr, c_char},
 };
+use ricemath_fluid_compressible::{self as math, Error, Float, Regime, ShockBranch};
+use ricemath_fluid_compressible_capi::{branch_from_code, error_status, regime_from_code};
+
+/// C error record: initially all zero, then status is set. `InvalidInput` fills name
+/// and reason; `NoValue` and `NoConvergence` fill reason. Text is cut at 27 or 95
+/// bytes respectively and ends with a zero byte. Size 128; offsets 0, 4, 32.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCompError {
+    /// Status code.
+    pub status: i32,
+    /// NUL-terminated argument name.
+    pub name: [c_char; 28],
+    /// NUL-terminated explanation.
+    pub reason: [c_char; 96],
+}
+/// Copies a core error into a zero-filled, bounded C record.
+#[must_use]
+pub fn error_record(e: &Error) -> RmCompError {
+    let mut record = RmCompError {
+        status: error_status(e),
+        name: [0; 28],
+        reason: [0; 96],
+    };
+    let (name, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) {
+        *dst = c_char::from_ne_bytes([src]);
+    }
+    for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) {
+        *dst = c_char::from_ne_bytes([src]);
+    }
+    record
+}
 
 /// Status code of a bad call: unknown number, wrong argument count or bad branch code.
 pub const RM_COMP_WASM_BAD_CALL: i32 = 100;
@@ -259,6 +295,31 @@ mod tests {
         assert_eq!(rm_comp_wasm_call(13, 1, 2, 1.4, 1.6875, 0.0), 0);
         assert_eq!(rm_comp_wasm_result().to_bits(), isentropic_mach_from_area_ratio(1.4_f64, 1.6875, Regime::Supersonic).unwrap().to_bits());
         assert_eq!(last(), ZERO);
+    }
+    #[test]
+    fn record_layout_and_bounded_text() {
+        use core::ffi::c_char;
+        assert_eq!(size_of::<RmCompError>(), 128);
+        assert_eq!(core::mem::offset_of!(RmCompError, status), 0);
+        assert_eq!(core::mem::offset_of!(RmCompError, name), 4);
+        assert_eq!(core::mem::offset_of!(RmCompError, reason), 32);
+        let record = error_record(&Error::InvalidInput {
+            name: "abcdefghijklmnopqrstuvwxyz0123456789",
+            reason: concat!("01234567890123456789012345678901234567890123456789",
+                            "01234567890123456789012345678901234567890123456789"),
+        });
+        assert_eq!(record.status, 1);
+        assert_eq!(record.name[26], c_char::from_ne_bytes(*b"0"));
+        assert_eq!(record.name[27], 0);
+        assert_eq!(record.reason[94], c_char::from_ne_bytes(*b"4"));
+        assert_eq!(record.reason[95], 0);
+        for error in [Error::NoValue { reason: "r" }, Error::NoConvergence { reason: "r" }] {
+            let record = error_record(&error);
+            assert_eq!(record.status, error_status(&error));
+            assert_eq!(record.name, [0; 28]);
+            assert_eq!(record.reason[0], c_char::from_ne_bytes(*b"r"));
+            assert_eq!(&record.reason[1..], &[0; 95]);
+        }
     }
     #[test]
     fn names_and_texts() {

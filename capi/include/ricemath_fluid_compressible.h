@@ -1,7 +1,7 @@
 /*
  * C99 interface to the ricemath-fluid-compressible library.
  *
- * Status codes (each compute function returns one):
+ * Error kinds (the low 8 bits of each compute return code):
  *   RM_COMP_OK              0  success
  *   RM_COMP_INVALID_INPUT   1  an input is outside its domain
  *   RM_COMP_NO_VALUE        2  no finite value exists for the inputs
@@ -16,12 +16,19 @@
  * A non-null out must point to one aligned, writable value.
  * Order of checks: a null out first, then regime or branch, then the inputs in
  * the order of the arguments (gamma first).
- * Error record: rm_comp_last_error gives the record of the last compute call of
- * the calling thread. A successful call leaves status 0. An invalid input fills
- * name and reason; a null out fills name; no value and no convergence fill
- * reason. rm_comp_last_error does not change the record. It returns 0, or 4 for
- * a null out.
- * Threads: there is no state that two threads share.
+ * Codes: 0 is success; otherwise kind + 256 * (position + 1), where
+ * position is the zero-based argument position, including output pointers.
+ * Without a matching argument the position part is zero (code is kind alone).
+ * Names match the C argument names exactly; there are no aliases.
+ * Most calls: gamma 0, mach/ratio/value/nu/mach2 1, out 2.
+ * Three floating inputs: gamma 0, mach 1, beta/turn 2, out 3.
+ * Regime calls: gamma 0, ratio/value 1, regime 2, out 3.
+ * Wave angle: gamma 0, mach 1, theta 2, branch 3, out 4.
+ * Mach angle: mach 0, out 1. Maximum Prandtl-Meyer angle: gamma 0, out 1.
+ * Null out uses kind 4 and its position. Panic is 5; unknown core error is 6.
+ * Threads: no state; a code can be decoded on any thread, after other calls.
+ * Decode kind with rm_comp_error_kind, its name with rm_comp_error_kind_name,
+ * and position with (code >> 8) - 1 (-1 means no argument). No reason text.
  * Units: ratios have no unit; angles are in radians.
  * Returned strings are static. Do not free them.
  */
@@ -40,8 +47,6 @@
 #define RM_COMP_SUPERSONIC 1
 #define RM_COMP_WEAK 0
 #define RM_COMP_STRONG 1
-/* Size 128; offsets 0, 4, 32. Both texts end with a zero byte. */
-typedef struct rm_comp_error { int32_t status; char name[28]; char reason[96]; } rm_comp_error;
 
 #ifdef __cplusplus
 extern "C" {
@@ -160,8 +165,9 @@ int32_t rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(float gamma, float r
 /* Oblique wave angle. */
 int32_t rm_comp_oblique_shock_wave_angle(double gamma, double mach, double theta, int32_t branch, double *out);
 int32_t rm_comp_oblique_shock_wave_angle_f32(float gamma, float mach, float theta, int32_t branch, float *out);
-/* Error record and strings. */
-int32_t rm_comp_last_error(rm_comp_error *out);
+/* Error decoding and strings. */
+int32_t rm_comp_error_kind(int32_t code);
+const char *rm_comp_error_kind_name(int32_t code);
 const char *rm_comp_status_name(int32_t status);
 const char *rm_comp_version(void);
 #ifdef __cplusplus

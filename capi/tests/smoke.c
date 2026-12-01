@@ -119,14 +119,6 @@ static void check_value(int32_t status, double value, const char *name)
 CALLS(double, )
 CALLS(float, _f32)
 
-static void layout_checks(void)
-{
-    check(sizeof(rm_comp_error) == 128, "sizeof(rm_comp_error) == 128");
-    check(offsetof(rm_comp_error, status) == 0, "offset of status is 0");
-    check(offsetof(rm_comp_error, name) == 4, "offset of name is 4");
-    check(offsetof(rm_comp_error, reason) == 32, "offset of reason is 32");
-}
-
 static void exact_checks(void)
 {
     double v = 0.0;
@@ -155,34 +147,21 @@ static void exact_checks(void)
     check(status == RM_COMP_OK && fabs(v - 1.6875) <= 1e-14, "example area ratio");
 }
 
-/* The record of the last call has this status and argument name. */
-static void check_record(int32_t status, const char *name, const char *label)
-{
-    rm_comp_error e;
-    const int32_t got = rm_comp_last_error(&e);
-    check(got == RM_COMP_OK && e.status == status && strcmp(e.name, name) == 0, label);
-}
-
-static void error_checks(void)
-{
-    const double marker = -123.0;
-    double v = marker;
-    int32_t status;
-
-    status = rm_comp_isentropic_pressure_ratio(1.0, 2.0, &v);
-    check(status == RM_COMP_INVALID_INPUT && v == marker, "bad gamma: status 1, no write");
-    check_record(RM_COMP_INVALID_INPUT, "gamma", "bad gamma: record");
-    status = rm_comp_oblique_shock_wave_angle(1.4, 2.0, 1.0, RM_COMP_WEAK, &v);
-    check(status == RM_COMP_NO_VALUE && v == marker, "detached shock: status 2, no write");
-    status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, NULL);
-    check(status == RM_COMP_NULL_POINTER, "null out: status 4");
-    status = rm_comp_isentropic_mach_from_area_ratio(1.4, 1.6875, 2, &v);
-    check(status == RM_COMP_INVALID_INPUT && v == marker, "regime 2: status 1, no write");
-    check_record(RM_COMP_INVALID_INPUT, "regime", "regime 2: record");
-    status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &v);
-    check(status == RM_COMP_OK, "valid call after errors");
-    check_record(RM_COMP_OK, "", "success clears the record");
-}
+#define ERROR_CHECKS(T, S) \
+    static void error_checks##S(void) \
+    { \
+        T v = (T)-123; \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1, (T)2, &v) == 257 && v == (T)-123, "bad gamma" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)-1, &v) == 513 && v == (T)-123, "bad mach" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, NULL) == 772, "null out" #S); \
+        check(rm_comp_isentropic_mach_from_area_ratio##S((T)1.4, (T)2, 9, &v) == 769 && v == (T)-123, "bad regime" #S); \
+        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)0.1, 9, &v) == 1025 && v == (T)-123, "bad branch" #S); \
+        check(rm_comp_mach_angle##S((T)2, NULL) == 516, "null mach angle" #S); \
+        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)1, RM_COMP_WEAK, &v) == RM_COMP_NO_VALUE && v == (T)-123, "detached shock" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, &v) == RM_COMP_OK, "valid after errors" #S); \
+    }
+ERROR_CHECKS(double, )
+ERROR_CHECKS(float, _f32)
 
 static void string_checks(void)
 {
@@ -191,18 +170,22 @@ static void string_checks(void)
     int32_t code;
     for (code = 0; code <= RM_COMP_UNKNOWN_ERROR; code += 1) {
         check(strcmp(rm_comp_status_name(code), names[code]) == 0, names[code]);
+        check(strcmp(rm_comp_error_kind_name(code), names[code]) == 0, names[code]);
+        check(strcmp(rm_comp_error_kind_name(code + 256), names[code]) == 0, names[code]);
     }
     check(strcmp(rm_comp_status_name(99), "unknown") == 0, "status name of 99");
+    check(rm_comp_error_kind(513) == 1, "decode 513");
+    check(strcmp(rm_comp_error_kind_name(99), "unknown") == 0, "unknown kind");
     check(rm_comp_version()[0] != '\0', "version is not empty");
 }
 
 int main(void)
 {
-    layout_checks();
     all_calls();
     all_calls_f32();
     exact_checks();
     error_checks();
+    error_checks_f32();
     string_checks();
     printf("checks: %d\n", checks);
     return failures == 0 ? 0 : 1;
