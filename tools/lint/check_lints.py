@@ -1,12 +1,83 @@
 """Enforce lint standard v1 and its counted exception baseline."""
 
-EXPECTED_RUST = '[workspace.lints.rust]\nrust_2018_idioms = { level = "deny", priority = -1 }\nmissing_docs = "deny"\nmissing_debug_implementations = "deny"\nunreachable_pub = "deny"\ntrivial_casts = "deny"\ntrivial_numeric_casts = "deny"\nunused_qualifications = "deny"\nunsafe_op_in_unsafe_fn = "deny"\n'
-EXPECTED_CLIPPY = '[workspace.lints.clippy]\nall = { level = "deny", priority = -1 }\npedantic = { level = "deny", priority = -1 }\nmany_single_char_names = "allow"\nallow_attributes = "deny"\nallow_attributes_without_reason = "deny"\ncognitive_complexity = "deny"\ndbg_macro = "deny"\nexpect_used = "deny"\nfloat_cmp_const = "deny"\nindexing_slicing = "deny"\nlossy_float_literal = "deny"\nmultiple_unsafe_ops_per_block = "deny"\npanic = "deny"\nprint_stderr = "deny"\nprint_stdout = "deny"\nstd_instead_of_core = "deny"\ntodo = "deny"\nundocumented_unsafe_blocks = "deny"\nunimplemented = "deny"\nunreachable = "deny"\nunwrap_used = "deny"\n'
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+from collections.abc import Iterator
+from pathlib import Path
+
+EXPECTED_RUST = (
+    "[workspace.lints.rust]\n"
+    'rust_2018_idioms = { level = "deny", priority = -1 }\n'
+    'missing_docs = "deny"\n'
+    'missing_debug_implementations = "deny"\n'
+    'unreachable_pub = "deny"\n'
+    'trivial_casts = "deny"\n'
+    'trivial_numeric_casts = "deny"\n'
+    'unused_qualifications = "deny"\n'
+    'unsafe_op_in_unsafe_fn = "deny"\n'
+)
+EXPECTED_CLIPPY = (
+    "[workspace.lints.clippy]\n"
+    'all = { level = "deny", priority = -1 }\n'
+    'pedantic = { level = "deny", priority = -1 }\n'
+    'many_single_char_names = "allow"\n'
+    'allow_attributes = "deny"\n'
+    'allow_attributes_without_reason = "deny"\n'
+    'cognitive_complexity = "deny"\n'
+    'dbg_macro = "deny"\n'
+    'expect_used = "deny"\n'
+    'float_cmp_const = "deny"\n'
+    'indexing_slicing = "deny"\n'
+    'lossy_float_literal = "deny"\n'
+    'multiple_unsafe_ops_per_block = "deny"\n'
+    'panic = "deny"\n'
+    'print_stderr = "deny"\n'
+    'print_stdout = "deny"\n'
+    'std_instead_of_core = "deny"\n'
+    'todo = "deny"\n'
+    'undocumented_unsafe_blocks = "deny"\n'
+    'unimplemented = "deny"\n'
+    'unreachable = "deny"\n'
+    'unwrap_used = "deny"\n'
+)
 EXPECTED_CONFIGS = {
-    ".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n',
-    "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n",
-    "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n',
-    "tools/lint/clang-tidy.yaml": "Checks: -*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling\nWarningsAsErrors: *\nHeaderFilterRegex: capi/\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n",
+    ".cargo/config.toml": ('[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n'),
+    "tools/lint/clippy.toml": (
+        "cognitive-complexity-threshold = 20\n"
+        "too-many-lines-threshold = 80\n"
+        "too-many-arguments-threshold = 8\n"
+        "allow-unwrap-in-tests = true\n"
+        "allow-expect-in-tests = true\n"
+        "allow-panic-in-tests = true\n"
+        "allow-indexing-slicing-in-tests = true\n"
+        "allow-print-in-tests = true\n"
+    ),
+    "tools/lint/ruff.toml": (
+        "line-length = 100\n"
+        "\n"
+        "[lint]\n"
+        'select = ["ALL"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "P'
+        'LR2004", "CPY001", "INP001", "S101", "T201"]\n'
+    ),
+    "tools/lint/clang-tidy.yaml": (
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability"
+        "-*,readability-*,-bugprone-easily-swappable-parameters,-readability-iden"
+        "tifier-length,-readability-magic-numbers,-readability-math-missing-paren"
+        "theses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyz"
+        "er-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "WarningsAsErrors: '*'\n"
+        "HeaderFilterRegex: 'capi/'\n"
+        "CheckOptions:\n"
+        "  readability-function-cognitive-complexity.Threshold: 20\n"
+        "  readability-function-size.LineThreshold: 80\n"
+    ),
 }
 EXPECTED_OPTIONS = {
     "strict": True,
@@ -26,16 +97,6 @@ EXPECTED_OPTIONS = {
     "types": [],
 }
 
-import argparse
-import json
-import os
-import re
-import shutil
-import subprocess
-import tempfile
-import tomllib
-from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {
     "target",
@@ -51,7 +112,7 @@ SKIP = {
 }
 
 
-def files(root):
+def files(root: Path) -> Iterator[Path]:
     """Walk source paths without build outputs or session metadata."""
     for directory, dirs, names in os.walk(root):
         dirs[:] = sorted(name for name in dirs if name not in SKIP)
@@ -61,7 +122,7 @@ def files(root):
                 yield path
 
 
-def normalized(text):
+def normalized(text: str) -> list[str]:
     """Ignore blank lines and full-line comments in fixed configurations."""
     return [
         line.strip()
@@ -70,12 +131,12 @@ def normalized(text):
     ]
 
 
-def load_toml(path):
+def load_toml(path: Path) -> dict[str, object]:
     """Read standard-library TOML."""
     return tomllib.loads(path.read_text())
 
 
-def attributes(text):
+def attributes(text: str) -> Iterator[str]:
     """Extract balanced Rust attributes, including nested cfg_attr attributes."""
     text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
     for match in re.finditer(r"#!?\s*\[", text):
@@ -103,7 +164,7 @@ def attributes(text):
                     break
 
 
-def exception_count(text):
+def exception_count(text: str) -> int:
     """Count individual Rust lint names and foreign suppression markers."""
     count = len(re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text))
     for attribute in attributes(text):
@@ -113,7 +174,7 @@ def exception_count(text):
     return count
 
 
-def ruff_pairs(root):
+def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Return the actual legacy file/code pairs from strict Ruff."""
     paths = [
         str(path.relative_to(root))
@@ -137,11 +198,11 @@ def ruff_pairs(root):
     }
 
 
-def check(root, *, emit=True):
+def check(root: Path, *, emit: bool = True) -> list[str]:
     """Check fixed settings and exact baselines; return all faults."""
     faults = []
 
-    def fault(path, message):
+    def fault(path: str, message: str) -> None:
         faults.append(f"check_lints: {path}: {message}")
 
     try:
@@ -223,7 +284,7 @@ def check(root, *, emit=True):
             if not isinstance(codes, list) or not codes or len(set(codes)) != len(codes):
                 fault("tools/lint/ruff-baseline.toml", "each path needs unique code names")
             for code in codes:
-                if not re.fullmatch(r"[A-Z]+[0-9]{3}", code):
+                if not re.fullmatch(r"[A-Z]+[0-9]{3,4}", code):
                     fault("tools/lint/ruff-baseline.toml", "code prefixes are forbidden")
                 pairs.add((name, code))
         if shutil.which("ruff") and pairs != ruff_pairs(root):
@@ -240,7 +301,7 @@ def check(root, *, emit=True):
     return faults
 
 
-def self_test():
+def self_test() -> int:
     """Prove a clean copy passes and independent policy mutations fail."""
     with tempfile.TemporaryDirectory(prefix="lint-standard-") as directory:
         root = Path(directory) / "repo"
@@ -291,7 +352,7 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
     """Run the checker or its isolated mutation tests."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
