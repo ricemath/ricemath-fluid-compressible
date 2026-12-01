@@ -51,8 +51,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid input, [`Error::NoValue`] for
-/// a supersonic value at or above `(gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1))
-/// - 1/gamma` or a nonfinite result, and [`Error::NoConvergence`] if refinement fails.
+/// a supersonic value at or above `(gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma` or a nonfinite result, and [`Error::NoConvergence`] if refinement fails.
 ///
 /// # Example
 /// ```
