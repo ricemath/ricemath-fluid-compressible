@@ -19,3 +19,4 @@ The gate next rejected strict Ruff baseline drift; investigating actual new find
 Confirmed legacy strict lint RET504 must remain present; kept header construction unchanged and moved dense-only metadata insertion to the writer.
 Restored original generated fixtures after the documented command demonstrated platform-specific route-X differences; comparing against the unmodified generator in the same environment instead.
 Found that PATH's git wrapper compresses even redirected show output; switched to /usr/bin/git for exact source and fixture restoration. Fixture integrity passes again.
+Also restored the original MANIFEST before replacing its generator-only hash; the default command had refreshed platform-specific fixture hashes there.
