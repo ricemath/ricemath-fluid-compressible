@@ -84,9 +84,8 @@ export async function load(source) {
         }
         let code = 0;
         if (shape.kind !== 0) {
-          const labels = shape.kind === 1 ? ["subsonic", "supersonic"] : ["weak", "strong"];
-          if (branch === 0 || branch === labels[0]) code = 0;
-          else if (branch === 1 || branch === labels[1]) code = 1;
+          if (branch === 0 || branch === "subsonic" || branch === "weak") code = 0;
+          else if (branch === 1 || branch === "supersonic" || branch === "strong") code = 1;
           else badCall("an explicit valid branch is required");
         } else if (branch !== undefined) badCall("function has no branch");
         const status = invoke(shape.index, code, args.length, args[0] ?? 0, args[1] ?? 0, args[2] ?? 0);
