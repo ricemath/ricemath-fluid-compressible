@@ -42,16 +42,16 @@ fn mach_angle<T: Float>(mach: T) -> T {
 
 /// Wave angle of an attached oblique shock for a deflection `theta`, in radians.
 ///
-/// On the weak branch the angle is the root of the theta-beta-M relation between the Mach
-/// angle and the wave angle of the maximum deflection. On the strong branch it is the root
-/// between that wave angle and `pi / 2`. Both roots come from `solve_monotone` with
-/// `Grow::No`. A zero deflection is the Mach angle (`atan2(1, sqrt((M - 1) (M + 1)))` for
-/// `M <= 2`, otherwise `asin(1 / M)`) on the weak branch and `pi / 2` on the strong branch.
+/// # Usage
 ///
-/// `gamma` is finite and greater than 1, `mach` is finite and at least 1, and `theta` is
-/// finite and at least 0. `branch` selects the answer. At the maximum deflection both
-/// branches give the same wave angle.
-///
+/// Use to find the wave angle for a prescribed flow deflection; use
+/// [`oblique_shock_deflection`](crate::oblique_shock_deflection) when the wave angle is known.
+/// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless;
+/// `theta >= 0` and the result are radians. All numeric inputs must be finite.
+/// Choose [`ShockBranch::Weak`] or [`ShockBranch::Strong`]; `theta` must not exceed
+/// the maximum attached deflection. At zero turning, weak gives the Mach angle
+/// and strong gives `pi/2`. Do not pass degrees; near maximum turning prefer `f64`
+/// because the two branches meet and the wave angle is ill-conditioned.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"`, `"mach"` or `"theta"` when an input is outside its
@@ -59,17 +59,23 @@ fn mach_angle<T: Float>(mach: T) -> T {
 /// detached) or the result is not finite. [`Error::NoConvergence`] when the solver reaches
 /// its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_compressible::ShockBranch;
-/// use ricemath_fluid_compressible::oblique_wave::oblique_shock_wave_angle;
+/// use ricemath_fluid_compressible::oblique_shock_wave_angle;
 /// // Air at Mach 2 and no deflection: the weak angle is the Mach angle, pi / 6.
 /// let weak = oblique_shock_wave_angle(1.4_f64, 2.0, 0.0, ShockBranch::Weak).unwrap();
 /// assert!((weak - core::f64::consts::FRAC_PI_6).abs() <= 4.0 * f64::EPSILON);
 /// let strong = oblique_shock_wave_angle(1.4_f64, 2.0, 0.0, ShockBranch::Strong).unwrap();
 /// assert_eq!(strong, core::f64::consts::FRAC_PI_2);
 /// ```
+///
+/// # See also
+///
+/// - [`oblique_shock_deflection`](crate::oblique_shock_deflection): compute turning from the wave angle.
+/// - [`oblique_shock_max_deflection`](crate::oblique_shock_max_deflection): find the attached turning limit.
+/// - [`oblique_shock_max_deflection_wave_angle`](crate::oblique_shock_max_deflection_wave_angle): locate where the branches meet.
 pub fn oblique_shock_wave_angle<T: Float>(
     gamma: T,
     mach: T,

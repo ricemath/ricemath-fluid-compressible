@@ -52,21 +52,29 @@ fn no_value(reason: &'static str) -> Error {
 
 /// Upstream Mach number from the static pressure ratio `p2/p1`.
 ///
-/// `M = sqrt(1 + (gamma + 1) / (2 gamma) * (ratio - 1))`.
-/// `gamma` must be finite and greater than 1. `ratio` must be finite and at least 0.
-/// A ratio below 1 is not a normal shock. A ratio of 1 is no shock and gives 1.
+/// # Usage
 ///
+/// Use to infer upstream Mach from the static pressure ratio `ratio = p2/p1`;
+/// use [`normal_shock_pressure_ratio`](crate::normal_shock_pressure_ratio) for the forward calculation.
+/// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
+/// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
+/// Do not supply the stagnation pressure ratio or reverse the pressure ratio.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
 /// order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::normal_shock_inverse::normal_shock_mach_from_pressure_ratio;
+/// use ricemath_fluid_compressible::normal_shock_mach_from_pressure_ratio;
 /// assert_eq!(normal_shock_mach_from_pressure_ratio(2.0_f64, 5.0).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`normal_shock_pressure_ratio`](crate::normal_shock_pressure_ratio): compute the forward ratio.
+/// - [`normal_shock_mach_from_total_pressure_ratio`](crate::normal_shock_mach_from_total_pressure_ratio): use stagnation pressure loss.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -81,23 +89,31 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 
 /// Upstream Mach number from the density ratio `rho2/rho1`.
 ///
-/// `M = sqrt(2 * ratio / ((gamma + 1) - (gamma - 1) * ratio))`.
-/// `gamma` must be finite and greater than 1. `ratio` must be finite and at least 0.
-/// A ratio below 1, or at or above `(gamma + 1) / (gamma - 1)`, is not a normal shock.
-/// A ratio of 1 is no shock and gives 1.
+/// # Usage
 ///
+/// Use to infer upstream Mach from `ratio = rho2/rho1`; use
+/// [`normal_shock_density_ratio`](crate::normal_shock_density_ratio) for the forward calculation.
+/// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
+/// and `1 <= ratio < (gamma + 1) / (gamma - 1)`; `ratio = 1` gives Mach 1.
+/// The upper limit requires infinite Mach and is excluded; values within rounding
+/// of that limit are rejected. Prefer `f64` when resolving ratios near the limit.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
 /// order. [`Error::NoValue`] is a ratio outside `[1, (gamma + 1) / (gamma - 1))`, or a
 /// nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::normal_shock_inverse::normal_shock_mach_from_density_ratio;
+/// use ricemath_fluid_compressible::normal_shock_mach_from_density_ratio;
 /// assert_eq!(normal_shock_mach_from_density_ratio(2.0_f64, 2.0).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`normal_shock_density_ratio`](crate::normal_shock_density_ratio): compute the forward ratio.
+/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use static pressure measurements.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -121,23 +137,29 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 
 /// Upstream Mach number from the temperature ratio `T2/T1`.
 ///
-/// `M = sqrt(x)` with `x` the positive root of `2 g (g - 1) x^2 + b x - 2 (g - 1) = 0`,
-/// `g = gamma`, `nb = -b = 2 (g - 1)^2 + (ratio - 1) (g + 1)^2` (no cancellation) and
-/// `x = (nb + sqrt(nb^2 + 16 g (g - 1)^2)) / (4 g (g - 1))`.
-/// `gamma` must be finite and greater than 1. `ratio` must be finite and at least 0.
-/// A ratio below 1 is not a normal shock. A ratio of 1 is no shock and gives 1.
+/// # Usage
 ///
+/// Use to infer upstream Mach from `ratio = T2/T1`; use
+/// [`normal_shock_temperature_ratio`](crate::normal_shock_temperature_ratio) for the forward calculation.
+/// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
+/// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
+/// Form the ratio with absolute temperatures, not Celsius or Fahrenheit readings.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
 /// order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::normal_shock_inverse::normal_shock_mach_from_temperature_ratio;
+/// use ricemath_fluid_compressible::normal_shock_mach_from_temperature_ratio;
 /// assert_eq!(normal_shock_mach_from_temperature_ratio(2.0_f64, 2.5).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// - [`normal_shock_temperature_ratio`](crate::normal_shock_temperature_ratio): compute the forward ratio.
+/// - [`normal_shock_mach_from_density_ratio`](crate::normal_shock_mach_from_density_ratio): use density measurements.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -160,25 +182,33 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 
 /// Upstream Mach number from the downstream Mach number.
 ///
-/// `M = sqrt((2 + (gamma - 1) mach2^2) / (2 gamma mach2^2 - (gamma - 1)))`.
-/// `gamma` must be finite and greater than 1. `mach2` must be finite and at least 0.
-/// `mach2` above 1, or `mach2^2 <= (gamma - 1) / (2 gamma)`, is not a normal shock.
-/// `mach2` of 1 is no shock and gives 1.
+/// # Usage
 ///
+/// Use to recover upstream Mach from downstream `mach2`; use
+/// [`normal_shock_mach`](crate::normal_shock_mach) when upstream Mach is already known.
+/// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
+/// and `sqrt((gamma - 1) / (2 * gamma)) < mach2 <= 1`.
+/// `mach2 = 1` gives Mach 1. The lower limit requires infinite upstream Mach and
+/// is excluded; do not pass the upstream Mach number here.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"gamma"` or `"mach2"` outside its domain, checked in that
 /// order. [`Error::NoValue`] is a downstream Mach outside `(sqrt((gamma - 1) / (2 gamma)), 1]`,
 /// or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::normal_shock_inverse::normal_shock_mach_from_downstream_mach;
+/// use ricemath_fluid_compressible::normal_shock_mach_from_downstream_mach;
 /// // gamma = 2, mach2 = 0.75: M^2 = 41/20.
 /// let m = normal_shock_mach_from_downstream_mach(2.0_f64, 0.75).unwrap();
 /// assert!((m * m - 2.05).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`normal_shock_mach`](crate::normal_shock_mach): compute downstream Mach.
+/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use a static pressure ratio.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
     let gm1 = gamma - T::ONE;
@@ -198,28 +228,35 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 
 /// Upstream Mach number from the total pressure ratio `p02/p01`.
 ///
-/// A ratio of 1 is no shock and gives 1. Any other ratio in `(0, 1)` is the root of
-/// [`normal_shock_total_pressure_ratio`]
-/// from the bracket `[1, 2]`, grown upward.
-/// `gamma` must be finite and greater than 1. `ratio` must be finite and at least 0.
-/// A ratio of 0 or above 1 is not a normal shock.
+/// # Usage
 ///
+/// Use to infer upstream Mach from stagnation pressure loss `ratio = p02/p01`;
+/// use [`normal_shock_total_pressure_ratio`] for the forward calculation.
+/// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
+/// and `0 < ratio <= 1`; `ratio = 1` gives Mach 1 (no shock).
+/// Do not pass `p02/p1` or an underflowed zero. Near no shock the inversion is
+/// ill-conditioned; prefer `f64` to resolve small stagnation pressure losses.
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
 /// order. [`Error::NoValue`] is a ratio of 0 or above 1, or a ratio no finite Mach number
 /// gives. [`Error::NoConvergence`] is the solver step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::normal_shock::normal_shock_total_pressure_ratio;
-/// use ricemath_fluid_compressible::normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio;
+/// use ricemath_fluid_compressible::normal_shock_total_pressure_ratio;
+/// use ricemath_fluid_compressible::normal_shock_mach_from_total_pressure_ratio;
 /// assert_eq!(normal_shock_mach_from_total_pressure_ratio(1.4_f64, 1.0).unwrap(), 1.0);
 /// let ratio = normal_shock_total_pressure_ratio(1.4_f64, 2.0).unwrap();
 /// let m = normal_shock_mach_from_total_pressure_ratio(1.4, ratio).unwrap();
 /// assert!((m - 2.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): compute the forward ratio.
+/// - [`normal_shock_mach_from_pressure_ratio`](crate::normal_shock_mach_from_pressure_ratio): use static pressure rise.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
