@@ -66,14 +66,15 @@ pub fn error_record(e: &Error) -> RmCompError {
         _ => ("", ""),
     };
     for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) {
-        *dst = src as c_char;
+        *dst = c_char::from_ne_bytes([src]);
     }
     for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) {
-        *dst = src as c_char;
+        *dst = c_char::from_ne_bytes([src]);
     }
     record
 }
 /// Converts a C regime code, rejecting all other values.
+#[must_use]
 pub fn regime_from_code(code: i32) -> Option<Regime> {
     match code {
         RM_COMP_SUBSONIC => Some(Regime::Subsonic),
@@ -82,6 +83,7 @@ pub fn regime_from_code(code: i32) -> Option<Regime> {
     }
 }
 /// Converts a C shock branch code, rejecting all other values.
+#[must_use]
 pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
     match code {
         RM_COMP_WEAK => Some(ShockBranch::Weak),
@@ -100,7 +102,9 @@ fn invoke<T, A>(
             status: RM_COMP_NULL_POINTER,
             ..ZERO
         };
-        r.name[..3].copy_from_slice(&[b'o' as c_char, b'u' as c_char, b't' as c_char]);
+        for (dst, src) in r.name.iter_mut().zip(*b"out") {
+            *dst = c_char::from_ne_bytes([src]);
+        }
         r
     } else {
         match validate() {
@@ -165,6 +169,7 @@ pub unsafe extern "C" fn rm_comp_last_error(out: *mut RmCompError) -> i32 {
 }
 /// Returns a static NUL-terminated status name, or "unknown" for unrecognized codes.
 #[unsafe(no_mangle)]
+#[must_use]
 pub extern "C" fn rm_comp_status_name(status: i32) -> *const c_char {
     match status {
         RM_COMP_OK => c"ok",
@@ -180,14 +185,16 @@ pub extern "C" fn rm_comp_status_name(status: i32) -> *const c_char {
 }
 /// Returns the core version as a static NUL-terminated string.
 #[unsafe(no_mangle)]
+#[must_use]
 pub extern "C" fn rm_comp_version() -> *const c_char {
     static VERSION: [u8; math::VERSION.len() + 1] = const {
-        let source = math::VERSION.as_bytes();
         let mut bytes = [0; math::VERSION.len() + 1];
-        let mut i = 0;
-        while i < source.len() {
-            bytes[i] = source[i];
-            i += 1;
+        let mut source = math::VERSION.as_bytes();
+        let mut target: &mut [u8] = &mut bytes;
+        while let ([byte, source_rest @ ..], [slot, target_rest @ ..]) = (source, target) {
+            *slot = *byte;
+            source = source_rest;
+            target = target_rest;
         }
         bytes
     };
