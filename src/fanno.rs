@@ -56,15 +56,35 @@ use crate::isentropic::{half_gamma_minus_one_mach_squared, isentropic_area_ratio
 /// The static temperature ratio `T/T* = (gamma + 1) / (2 + (gamma - 1) M^2)`.
 /// Inputs: finite `gamma > 1` and finite `mach >= 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the static temperature ratio `T/T*` in adiabatic duct flow with friction (Fanno flow).
+/// For loss-free flow with area change, use [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: `mach` is a Mach number, not a velocity in m/s.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not >= 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_temperature_ratio;
+/// use ricemath_fluid_compressible::fanno_temperature_ratio;
+/// // Air at Mach 2.
+/// let r = fanno_temperature_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 2.0 / 3.0).abs() < 1e-14);
 /// assert_eq!(fanno_temperature_ratio(1.4_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_mach_from_temperature_ratio`](crate::fanno_mach_from_temperature_ratio): the inverse.
+/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` of the same flow.
+/// - [`rayleigh_temperature_ratio`](crate::rayleigh_temperature_ratio): `T/T*` with heat addition instead of friction.
 pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -76,15 +96,35 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// The static pressure ratio `p/p* = sqrt((gamma + 1) / (2 + (gamma - 1) M^2)) / M`.
 /// Inputs: finite `gamma > 1` and finite `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the static pressure ratio `p/p*` in adiabatic duct flow with friction (Fanno flow).
+/// For the stagnation pressure loss, use [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: Mach 0 is rejected (`p/p*` is infinite there).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not > 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_pressure_ratio;
+/// use ricemath_fluid_compressible::fanno_pressure_ratio;
+/// // Air at Mach 2.
+/// let r = fanno_pressure_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - (2.0_f64 / 3.0).sqrt() / 2.0).abs() < 1e-14);
 /// assert_eq!(fanno_pressure_ratio(1.4_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): the inverse.
+/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): total instead of static pressure.
+/// - [`rayleigh_pressure_ratio`](crate::rayleigh_pressure_ratio): `p/p*` with heat addition.
 pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -96,15 +136,35 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// The density ratio `rho/rho* = sqrt((1/M^2 + (gamma - 1)/2) / ((gamma + 1)/2))`.
 /// Inputs: finite `gamma > 1` and finite `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the density ratio `rho/rho*` in adiabatic duct flow with friction (Fanno flow).
+/// For the velocity ratio (its reciprocal), use [`fanno_velocity_ratio`](crate::fanno_velocity_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: Mach 0 is rejected (`rho/rho*` is infinite there).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not > 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_density_ratio;
+/// use ricemath_fluid_compressible::fanno_density_ratio;
+/// // Air at Mach 2.
+/// let r = fanno_density_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 0.375_f64.sqrt()).abs() < 1e-14);
 /// assert_eq!(fanno_density_ratio(1.4_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_velocity_ratio`](crate::fanno_velocity_ratio): the reciprocal, `V/V*`.
+/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` of the same flow.
+/// - [`rayleigh_density_ratio`](crate::rayleigh_density_ratio): `rho/rho*` with heat addition.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -117,15 +177,35 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// The velocity ratio `V/V* = sqrt(((gamma + 1)/2) / (1/M^2 + (gamma - 1)/2))`.
 /// Inputs: finite `gamma > 1` and finite `mach >= 0`; the ratio is zero at Mach zero.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the velocity ratio `V/V*` in adiabatic duct flow with friction (Fanno flow).
+/// For the density ratio (its reciprocal), use [`fanno_density_ratio`](crate::fanno_density_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: the result is `V/V*`, not a velocity in m/s.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not >= 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_velocity_ratio;
+/// use ricemath_fluid_compressible::fanno_velocity_ratio;
+/// // Air at Mach 2.
+/// let r = fanno_velocity_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.0 / 0.375_f64.sqrt()).abs() < 1e-14);
 /// assert_eq!(fanno_velocity_ratio(1.4_f64, 0.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_density_ratio`](crate::fanno_density_ratio): the reciprocal, `rho/rho*`.
+/// - [`fanno_temperature_ratio`](crate::fanno_temperature_ratio): `T/T*` of the same flow.
+/// - [`rayleigh_velocity_ratio`](crate::rayleigh_velocity_ratio): `V/V*` with heat addition.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -139,15 +219,36 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// with `e = (gamma + 1)/(2 (gamma - 1))`, evaluated through the isentropic area ratio.
 /// Inputs: finite `gamma > 1` and finite `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the total pressure ratio `p0/p0*` in adiabatic duct flow with friction (Fanno flow).
+/// For the static pressure, use [`fanno_pressure_ratio`](crate::fanno_pressure_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: Mach 0 is rejected (`p0/p0*` is infinite there).
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not > 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_total_pressure_ratio;
+/// use ricemath_fluid_compressible::fanno_total_pressure_ratio;
+/// // Air at Mach 2.
+/// let r = fanno_total_pressure_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.6875).abs() < 1e-14);
 /// assert_eq!(fanno_total_pressure_ratio(1.4_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the inverse.
+/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): static instead of total pressure.
+/// - [`isentropic_area_ratio`](crate::isentropic_area_ratio): the same expression, read as `A/A*`.
+/// - [`rayleigh_total_pressure_ratio`](crate::rayleigh_total_pressure_ratio): `p0/p0*` with heat addition.
 pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -174,15 +275,35 @@ fn log_remainder<T: Float>(u: T) -> T {
 /// The series of `ln(1 + u) - u` avoids cancellation near Mach one.
 /// Inputs: finite `gamma > 1` and finite `mach > 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an input outside its domain, or
-/// [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the friction parameter `4 f L* / D` (length to the sonic point) in adiabatic duct flow with friction (Fanno flow).
+/// For state ratios at a Mach number, use the other `fanno_*_ratio` functions.
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
+/// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
+/// Mistake: `f` is the Fanning factor; the Darcy factor is `4 f`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not > 0.
+/// - [`Error::NoValue`]: the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno::fanno_friction_parameter;
+/// use ricemath_fluid_compressible::fanno_friction_parameter;
+/// // Air at Mach 2.
+/// let r = fanno_friction_parameter(1.4_f64, 2.0).unwrap();
+/// assert!((r - (-3.0 / 5.6 + 2.4 / 2.8 * (8.0_f64 / 3.0).ln())).abs() < 1e-14);
 /// assert_eq!(fanno_friction_parameter(1.4_f64, 1.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_mach_from_friction_parameter`](crate::fanno_mach_from_friction_parameter): the inverse.
+/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): `p0/p0*` at the same Mach number.
+/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` at the same Mach number.
 pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
