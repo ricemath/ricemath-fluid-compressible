@@ -1,4 +1,5 @@
 //! Replay and route P tests of Prandtl-Meyer flow and Mach angles.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::prandtl_meyer::{
