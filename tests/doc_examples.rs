@@ -86,3 +86,122 @@ fn readme_rust_blocks_match_executable_examples() {
         .collect();
     assert_eq!(block, unindented.join("\n"));
 }
+
+#[test]
+fn guide_isentropic_ratios_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, Regime, isentropic_area_ratio, isentropic_mach_from_area_ratio,
+        isentropic_pressure_ratio, isentropic_temperature_ratio,
+    };
+    let gamma = 1.4_f64;
+    let mach = 2.0;
+    let t0_over_t = isentropic_temperature_ratio(gamma, mach)?;
+    let p0_over_p = isentropic_pressure_ratio(gamma, mach)?;
+    let area_ratio = isentropic_area_ratio(gamma, mach)?;
+    println!("T0/T = {t0_over_t}, p0/p = {p0_over_p}, A/A* = {area_ratio}");
+    let back = isentropic_mach_from_area_ratio(gamma, area_ratio, Regime::Supersonic)?;
+    assert!((back - mach).abs() < 1e-9);
+    assert!((t0_over_t - 1.8).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_isentropic_ratios_block_2() {
+    use ricemath_fluid_compressible::{Error, isentropic_temperature_ratio};
+    let result = isentropic_temperature_ratio(1.0_f64, 2.0);
+    println!("{result:?}");
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "gamma", .. })
+    ));
+}
+
+#[test]
+fn guide_normal_shock_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, normal_shock_mach, normal_shock_mach_from_pressure_ratio,
+        normal_shock_pressure_ratio, normal_shock_total_pressure_ratio,
+    };
+    let gamma = 1.4_f64;
+    let mach1 = 2.0;
+    let m2 = normal_shock_mach(gamma, mach1)?;
+    let p2_over_p1 = normal_shock_pressure_ratio(gamma, mach1)?;
+    let p02_over_p01 = normal_shock_total_pressure_ratio(gamma, mach1)?;
+    println!("M2 = {m2}, p2/p1 = {p2_over_p1}, p02/p01 = {p02_over_p01}");
+    let upstream = normal_shock_mach_from_pressure_ratio(gamma, p2_over_p1)?;
+    assert!((upstream - mach1).abs() < 1e-9);
+    assert!((p2_over_p1 - 4.5).abs() < 1e-12);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_normal_shock_block_2() {
+    use ricemath_fluid_compressible::{Error, normal_shock_mach};
+    let result = normal_shock_mach(1.4_f64, 0.8);
+    println!("{result:?}");
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "mach", .. })
+    ));
+}
+
+#[test]
+fn guide_oblique_shock_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, ShockBranch, oblique_shock_deflection, oblique_shock_downstream_mach,
+        oblique_shock_max_deflection, oblique_shock_wave_angle,
+    };
+    let gamma = 1.4_f64;
+    let mach = 2.0;
+    let theta = 10.0_f64.to_radians();
+    let beta = oblique_shock_wave_angle(gamma, mach, theta, ShockBranch::Weak)?;
+    let m2 = oblique_shock_downstream_mach(gamma, mach, beta)?;
+    let theta_max = oblique_shock_max_deflection(gamma, mach)?;
+    println!(
+        "beta = {} deg, M2 = {m2}, theta_max = {} deg",
+        beta.to_degrees(),
+        theta_max.to_degrees()
+    );
+    let theta_back = oblique_shock_deflection(gamma, mach, beta)?;
+    assert!((theta_back - theta).abs() < 1e-9);
+    assert!(theta < theta_max);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_oblique_shock_block_2() {
+    use ricemath_fluid_compressible::{Error, ShockBranch, oblique_shock_wave_angle};
+    let result = oblique_shock_wave_angle(1.4_f64, 2.0, 40.0_f64.to_radians(), ShockBranch::Weak);
+    println!("{result:?}");
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn guide_prandtl_meyer_block_1() -> Result<(), ricemath_fluid_compressible::Error> {
+    use ricemath_fluid_compressible::{
+        Error, expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
+    };
+    let gamma = 1.4_f64;
+    let nu = prandtl_meyer_angle(gamma, 2.0)?;
+    let turn = 10.0_f64.to_radians();
+    let m2 = expansion_fan_mach(gamma, 2.0, turn)?;
+    let mu = mach_angle(2.0_f64)?;
+    println!(
+        "nu(2) = {} deg, M2 = {m2}, mu = {} deg",
+        nu.to_degrees(),
+        mu.to_degrees()
+    );
+    let back = prandtl_meyer_mach(gamma, nu + turn)?;
+    assert!((back - m2).abs() < 1e-9);
+    assert!((mu.to_degrees() - 30.0).abs() < 1e-9);
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn guide_prandtl_meyer_block_2() {
+    use ricemath_fluid_compressible::{Error, expansion_fan_mach, prandtl_meyer_max_angle};
+    let nu_max = prandtl_meyer_max_angle(1.4_f64).unwrap();
+    let result = expansion_fan_mach(1.4_f64, 2.0, nu_max);
+    println!("{result:?}");
+    assert!(matches!(result, Err(Error::NoValue { .. })));
+}
