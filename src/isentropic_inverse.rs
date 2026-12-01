@@ -184,11 +184,19 @@ pub fn isentropic_mach_from_area_ratio<T: Float>(
         Regime::Subsonic => (T::HALF, T::ONE, Grow::Down),
         Regime::Supersonic => (T::ONE, T::TWO, Grow::Up),
     };
-    value(solve_monotone(
-        |mach| isentropic_area_ratio(gamma, mach),
+    // Doubling the supersonic end (gamma near 1, f32) steps over the root into an
+    // area ratio that is no longer finite. That value is above every finite target,
+    // so the bracket can still close; a non-finite result is not a root.
+    let mach = solve_monotone(
+        |mach| match isentropic_area_ratio(gamma, mach) {
+            Err(Error::NoValue { .. }) => Ok(T::MAX),
+            other => other,
+        },
         lo,
         hi,
         grow,
         ratio,
-    )?)
+    )?;
+    isentropic_area_ratio(gamma, mach)?;
+    value(mach)
 }
