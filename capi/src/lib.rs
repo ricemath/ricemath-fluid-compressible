@@ -1,3 +1,158 @@
+//! C ABI for compressible flow, with status codes and a calling-thread error record.
+use core::ffi::c_char;
+use ricemath_fluid_compressible::{Error, Regime, ShockBranch};
+use std::{cell::Cell, panic::{catch_unwind, AssertUnwindSafe}};
+
+/// Success.
+pub const RM_COMP_OK: i32 = 0;
+/// An input is outside its domain.
+pub const RM_COMP_INVALID_INPUT: i32 = 1;
+/// No finite value exists for the inputs.
+pub const RM_COMP_NO_VALUE: i32 = 2;
+/// The solver did not converge.
+pub const RM_COMP_NO_CONVERGENCE: i32 = 3;
+/// The output pointer is null.
+pub const RM_COMP_NULL_POINTER: i32 = 4;
+/// The core call panicked.
+pub const RM_COMP_PANIC: i32 = 5;
+/// An unrecognized core error variant.
+pub const RM_COMP_UNKNOWN_ERROR: i32 = 6;
+/// Subsonic regime.
+pub const RM_COMP_SUBSONIC: i32 = 0;
+/// Supersonic regime.
+pub const RM_COMP_SUPERSONIC: i32 = 1;
+/// Weak shock branch.
+pub const RM_COMP_WEAK: i32 = 0;
+/// Strong shock branch.
+pub const RM_COMP_STRONG: i32 = 1;
+
+/// C error record: initially all zero, then status is set. InvalidInput fills name
+/// and reason; NoValue and NoConvergence fill reason. Text is cut at 27 or 95
+/// bytes respectively and ends with a zero byte. Size 128; offsets 0, 4, 32.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCompError {
+    /// Status code.
+    pub status: i32,
+    /// NUL-terminated argument name.
+    pub name: [c_char; 28],
+    /// NUL-terminated explanation.
+    pub reason: [c_char; 96],
+}
+const ZERO: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
+std::thread_local! { static LAST: Cell<RmCompError> = const { Cell::new(ZERO) }; }
+
+/// Maps a core error to a stable C status code.
+pub fn error_status(e: &Error) -> i32 {
+    match e {
+        Error::InvalidInput { .. } => RM_COMP_INVALID_INPUT,
+        Error::NoValue { .. } => RM_COMP_NO_VALUE,
+        Error::NoConvergence { .. } => RM_COMP_NO_CONVERGENCE,
+        _ => RM_COMP_UNKNOWN_ERROR,
+    }
+}
+/// Copies a core error into a zero-filled, bounded C record.
+pub fn error_record(e: &Error) -> RmCompError {
+    let mut record = RmCompError { status: error_status(e), ..ZERO };
+    let (name, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    for (dst, src) in record.name.iter_mut().take(27).zip(name.bytes()) { *dst = src as c_char; }
+    for (dst, src) in record.reason.iter_mut().take(95).zip(reason.bytes()) { *dst = src as c_char; }
+    record
+}
+/// Converts a C regime code, rejecting all other values.
+pub fn regime_from_code(code: i32) -> Option<Regime> {
+    match code { RM_COMP_SUBSONIC => Some(Regime::Subsonic), RM_COMP_SUPERSONIC => Some(Regime::Supersonic), _ => None }
+}
+/// Converts a C shock branch code, rejecting all other values.
+pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
+    match code { RM_COMP_WEAK => Some(ShockBranch::Weak), RM_COMP_STRONG => Some(ShockBranch::Strong), _ => None }
+}
+
+fn invoke<T, A>(null: bool, validate: impl FnOnce() -> Result<A, Error>, call: impl FnOnce(A) -> Result<T, Error>, write: impl FnOnce(T)) -> i32 {
+    let record = if null {
+        let mut r = RmCompError { status: RM_COMP_NULL_POINTER, ..ZERO };
+        r.name[..3].copy_from_slice(&[b'o' as c_char, b'u' as c_char, b't' as c_char]);
+        r
+    } else {
+        match validate() {
+            Err(e) => error_record(&e),
+            Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
+                Ok(Ok(value)) => { write(value); ZERO }
+                Ok(Err(e)) => error_record(&e),
+                Err(_) => RmCompError { status: RM_COMP_PANIC, ..ZERO },
+            },
+        }
+    };
+    LAST.set(record);
+    record.status
+}
+
+macro_rules! export {
+    ($double:ident, $single:ident, $module:ident::$core:ident, $arg:ident $(, $code:ident => $convert:ident, $reason:literal)?) => {
+        export!(@one $double, f64, $module::$core, $arg $(, $code => $convert, $reason)?);
+        export!(@one $single, f32, $module::$core, $arg $(, $code => $convert, $reason)?);
+    };
+    (@one $name:ident, $float:ty, $module:ident::$core:ident, $arg:ident $(, $code:ident => $convert:ident, $reason:literal)?) => {
+        #[doc = concat!("C interface to `", stringify!($core), "`. Writes out only on success.")]
+        /// # Safety
+        /// A non-null out must point to an aligned, writable value with exclusive access.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
+            invoke(out.is_null(), || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
+                |($($code,)?)| ricemath_fluid_compressible::$module::$core(gamma, $arg $(, $code)?),
+                |value| {
+                    // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
+                    unsafe { *out = value; }
+                })
+        }
+    };
+}
+export!(rm_comp_isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio, mach);
+export!(rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio, mach);
+export!(rm_comp_isentropic_density_ratio, rm_comp_isentropic_density_ratio_f32, isentropic::isentropic_density_ratio, mach);
+export!(rm_comp_isentropic_area_ratio, rm_comp_isentropic_area_ratio_f32, isentropic::isentropic_area_ratio, mach);
+export!(rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio, ratio);
+export!(rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio, ratio);
+export!(rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio, ratio);
+export!(rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio, ratio, regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)");
+
+/// Copies the calling thread's error without changing it, including for null out.
+/// # Safety
+/// A non-null out must point to an aligned, writable record with exclusive access.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_comp_last_error(out: *mut RmCompError) -> i32 {
+    if out.is_null() { return RM_COMP_NULL_POINTER; }
+    // SAFETY: out is non-null and the caller guarantees valid exclusive storage.
+    unsafe { *out = LAST.get(); }
+    RM_COMP_OK
+}
+/// Returns a static NUL-terminated status name, or "unknown" for unrecognized codes.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_comp_status_name(status: i32) -> *const c_char {
+    match status {
+        RM_COMP_OK => c"ok", RM_COMP_INVALID_INPUT => c"invalid_input",
+        RM_COMP_NO_VALUE => c"no_value", RM_COMP_NO_CONVERGENCE => c"no_convergence",
+        RM_COMP_NULL_POINTER => c"null_pointer", RM_COMP_PANIC => c"panic",
+        RM_COMP_UNKNOWN_ERROR => c"unknown_error", _ => c"unknown",
+    }.as_ptr()
+}
+/// Returns the core version as a static NUL-terminated string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_comp_version() -> *const c_char {
+    static VERSION: [u8; ricemath_fluid_compressible::VERSION.len() + 1] = const {
+        let source = ricemath_fluid_compressible::VERSION.as_bytes();
+        let mut bytes = [0; ricemath_fluid_compressible::VERSION.len() + 1];
+        let mut i = 0;
+        while i < source.len() { bytes[i] = source[i]; i += 1; }
+        bytes
+    };
+    VERSION.as_ptr().cast()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
