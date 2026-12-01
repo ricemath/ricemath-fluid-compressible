@@ -46,6 +46,45 @@ DEFAULTS = {"gamma": 1.4, "mach": 2.0, "beta": 1.0, "theta": 0.1, "ratio": 1.5, 
             "nu": 0.5, "turn": 0.1, "mach2": 0.7}
 
 
+def density_grid(values, density, phase):
+    """One slice of a grid with density times as many points, retaining the original slice.
+
+    Extra points are spread over the original intervals; slices are paired across axes
+    rather than forming a Cartesian product of all the enlarged grids.
+    """
+    if phase == 0 or len(values) < 2:
+        return values
+    ordered = sorted(values)
+    intervals = len(ordered) - 1
+    extra = len(ordered) * (density - 1)
+    result = []
+    for i in range((phase - 1) * len(ordered), phase * len(ordered)):
+        interval = i % intervals
+        count = (extra - 1 - interval) // intervals + 1
+        fraction = (i // intervals + 1) / (count + 1)
+        lo, hi = ordered[interval:interval + 2]
+        result.append(lo + (hi - lo) * fraction)
+    return sorted(result)
+
+
+def parse_args(arguments=None):
+    p = argparse.ArgumentParser()
+    p.add_argument("--date", required=True)
+    p.add_argument("--density", type=int, default=1)
+    p.add_argument("--out", type=pathlib.Path)
+    args = p.parse_args(arguments)
+    if args.density < 1:
+        p.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        p.error("--out is required when --density is greater than 1")
+    args.out = FIX if args.out is None else args.out.resolve()
+    destination, fixtures = args.out.resolve(), FIX.resolve()
+    if args.density > 1 and (destination == fixtures or fixtures in destination.parents
+                             or destination in fixtures.parents):
+        p.error("dense output must be separate from tests/fixtures")
+    return args
+
+
 class Fn:
     """One public function of the plan."""
 
@@ -338,13 +377,18 @@ def bad_values(rule):
 
 
 class Gen:
-    def __init__(self, typ):
+    def __init__(self, typ, density=1):
         self.typ = typ
+        self.density = density
+        self.phase = 0
         self.rows = []
         self.s_diff = mp.mpf(0)
         self.mirror_err = {}
         self.dropped = 0
         self.x_dropped = 0
+
+    def grid(self, values):
+        return density_grid(values, self.density, self.phase)
 
     # ---- one row -------------------------------------------------------------------
     def add(self, fname, gamma, branch, a1, a2, error=None, o=None, scale=None, k=None, x=None, mono="-",
@@ -369,6 +413,8 @@ class Gen:
 
     def bad_rows(self, fname, has_gamma, args, branch):
         """InvalidInput rows: gamma first, then each argument in order."""
+        if self.phase:
+            return  # Invalid-input probes are fixed cases, not sampled grids.
         r = self.typ.r
         defaults = [r(DEFAULTS[a]) for a, _ in args]
         if has_gamma:
@@ -509,13 +555,13 @@ class Gen:
     def emit_inverse(self, inv):
         typ = self.typ
         nf = F.np_forward(FWD_NAME[inv.of]) if inv.of in FWD_NAME else None
-        for g in GAMMAS:
+        for g in self.grid(GAMMAS):
             gr = typ.r(g)
             gm = mp.mpf(gr)
             for br in inv.branches or [None]:
                 lim = inv.br_limits[br]
                 values = []
-                for m in inv.machs:
+                for m in self.grid(inv.machs):
                     if br == "subsonic" and m > 1 or br == "supersonic" and m < 1:
                         continue
                     if inv.name.startswith("normal_shock") and m < 1:
@@ -556,10 +602,10 @@ class Gen:
     # ---- the special grids -----------------------------------------------------------
     def emit_oblique(self):
         typ = self.typ
-        for g in GAMMAS:
+        for g in self.grid(GAMMAS):
             gr = typ.r(g)
             gm = mp.mpf(gr)
-            for m in M_OBL:
+            for m in self.grid(M_OBL):
                 mr = typ.r(m)
                 for name in ["oblique_shock_max_deflection", "oblique_shock_max_deflection_wave_angle",
                              "oblique_shock_sonic_wave_angle", "oblique_shock_sonic_deflection"]:
@@ -567,12 +613,12 @@ class Gen:
                 if m < 1.01:
                     continue
                 mu = F.mach_angle(mp.mpf(mr))
-                for f in BETA_FRACTIONS + [-0.5]:
+                for f in self.grid(BETA_FRACTIONS) + [-0.5]:
                     b = mu * (1 + f) if f < 0 else mu + f * (F.PI2 - mu)
                     for name in ["oblique_shock_deflection", "oblique_shock_downstream_mach"]:
                         self.emit_forward(FWD[name], g, [mr, float(b)], None)
                 tmax = F.obl_theta_max(gm, mp.mpf(mr))
-                for f in THETA_FRACTIONS:
+                for f in self.grid(THETA_FRACTIONS):
                     th = typ.r(float(tmax * f))
                     thm = mp.mpf(th)
                     for br in ["weak", "strong"]:
@@ -598,14 +644,14 @@ class Gen:
     def emit_expansion(self):
         typ = self.typ
         nf = F.np_forward("prandtl_meyer_angle")
-        for g in GAMMAS:
+        for g in self.grid(GAMMAS):
             gr = typ.r(g)
             gm = mp.mpf(gr)
             numax = F.pm_nu_max(gm)
-            for m1 in PM_M1:
+            for m1 in self.grid(PM_M1):
                 mr = typ.r(m1)
                 nu1 = F.pm_nu(gm, mp.mpf(mr))
-                for f in TURN_FRACTIONS:
+                for f in self.grid(TURN_FRACTIONS):
                     tr = typ.r(float((numax - nu1) * f))
                     tm = mp.mpf(tr)
                     self.emit_inverse_row(
@@ -617,25 +663,30 @@ class Gen:
 
     # ---- everything ------------------------------------------------------------------
     def run(self):
+        for phase in range(self.density):
+            self.phase = phase
+            self.run_slice()
+        self.finish()
+
+    def run_slice(self):
         typ = self.typ
         for fn in FUNCS:
             if fn.module == "oblique":
                 continue
             if fn.name == "prandtl_meyer_max_angle":
-                for g in GAMMAS:
+                for g in self.grid(GAMMAS):
                     self.emit_forward(fn, g, [], None)
                 self.bad_rows(fn.name, True, [], None)
                 continue
-            gl = GAMMAS if fn.gamma else [None]
+            gl = self.grid(GAMMAS) if fn.gamma else [None]
             for g in gl:
-                for m in MACH:
+                for m in self.grid(MACH):
                     self.emit_forward(fn, g, [m], (fn.name, g))
             self.bad_rows(fn.name, fn.gamma, fn.args, None)
         self.emit_oblique()
         for inv in INVS:
             self.emit_inverse(inv)
         self.emit_expansion()
-        self.finish()
 
     def finish(self):
         # k of the forward rows: per function and gamma, from the mirror.
@@ -699,11 +750,13 @@ def header(typ, gen, n_rows, args):
         f"# rows not written because the value is below the smallest normal value of the type: {gen.dropped}; "
         f"x values dropped: {gen.x_dropped}",
     ]
+    if args.density > 1:
+        lines.insert(2, f"# density: {args.density}; paired grid slices include all original inputs")
     return lines
 
 
 def write(typ, args):
-    gen = Gen(typ)
+    gen = Gen(typ, args.density)
     gen.run()
     out = []
     for r in gen.rows:
@@ -715,27 +768,26 @@ def write(typ, args):
             text(r["x"]), r["mono"]]))
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
     lines = header(typ, gen, len(out), args) + ["\t".join(COLUMNS)] + out
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (args.out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped {gen.dropped}; x dropped {gen.x_dropped}")
     return name, len(out)
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--date", required=True)
-    args = p.parse_args()
+    args = parse_args()
     for f in FUNCS:
         FWD_NAME[f.o] = f.name
-    FIX.mkdir(parents=True, exist_ok=True)
+    args.out.mkdir(parents=True, exist_ok=True)
     files = [write(Typ(np.float64), args), write(Typ(np.float32), args)]
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
     m = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
          "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
     for name, n in files:
-        m.append(f"{hashlib.sha256((FIX / name).read_bytes()).hexdigest()}  {n}  tests/fixtures/{name}")
+        path = f"tests/fixtures/{name}" if args.out == FIX else str(args.out / name)
+        m.append(f"{hashlib.sha256((args.out / name).read_bytes()).hexdigest()}  {n}  {path}")
     for s in sources:
         m.append(f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}")
-    (FIX / "MANIFEST").write_text("\n".join(m) + "\n", encoding="utf-8")
+    (args.out / "MANIFEST").write_text("\n".join(m) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

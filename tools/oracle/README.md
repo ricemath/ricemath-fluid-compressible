@@ -18,3 +18,6 @@ python3 -I tools/check_fixtures.py
 
 A change of `formulas.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate
 fails until the generator is run again. Function rows do not run it and do not edit this directory.
+
+Use `--density K` (a positive integer, default 1) to sample each grid K times as densely using paired slices that retain the original inputs and run the same oracle checks.
+For K greater than 1, `--out DIR` is required and must be separate from `tests/fixtures/`; for example, `nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD --density 10 --out target/dense-fixtures` writes fixtures with a density header and the same tolerance rules.
