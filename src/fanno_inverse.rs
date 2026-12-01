@@ -49,16 +49,38 @@ use crate::solve::{Grow, solve_monotone};
 /// The forward relation is bracketed below or above Mach one. Inputs must be
 /// finite, with `gamma > 1` and `value >= 0`; zero gives Mach one on both branches.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, [`Error::NoValue`] for
-/// a supersonic value at or above `(gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma` or a nonfinite result, and [`Error::NoConvergence`] if refinement fails.
+/// # Usage
 ///
-/// # Example
+/// Use to get the Mach number from the Fanno friction parameter `4 f L* / D`.
+/// With a known state ratio, use a `fanno_mach_from_*_ratio` function.
+/// Inputs (no unit): `gamma` finite and > 1; `value` finite and >= 0; supersonic values have an upper limit (see Errors).
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistakes: using a Darcy factor as `f` (the Darcy factor is `4 f`); the wrong branch.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"value"`: `value` is not finite or is negative.
+/// - [`Error::NoValue`]: supersonic `value` at or above `(gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma`, or the result is not finite.
+/// - [`Error::NoConvergence`]: the solver reaches its step limit.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno_inverse::fanno_mach_from_friction_parameter;
 /// use ricemath_fluid_compressible::Regime;
+/// use ricemath_fluid_compressible::fanno_friction_parameter;
+/// use ricemath_fluid_compressible::fanno_mach_from_friction_parameter;
+/// // Round trip for air at Mach 2.
+/// let value = fanno_friction_parameter(1.4_f64, 2.0).unwrap();
+/// let r = fanno_mach_from_friction_parameter(1.4_f64, value, Regime::Supersonic).unwrap();
+/// assert!((r - 2.0).abs() < 1e-12);
 /// assert_eq!(fanno_mach_from_friction_parameter(1.4_f64, 0.0, Regime::Subsonic), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_friction_parameter`]: the forward function.
+/// - [`fanno_mach_from_total_pressure_ratio`]: the Mach number from `p0/p0*`.
 pub fn fanno_mach_from_friction_parameter<T: Float>(
     gamma: T,
     value: T,
@@ -90,16 +112,36 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// The isentropic area ratio is bracketed below or above Mach one. Inputs must
 /// be finite, with `gamma > 1` and `ratio >= 0`; one gives Mach one on both branches.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, [`Error::NoValue`] for
-/// `ratio < 1` or a nonfinite result, and [`Error::NoConvergence`] if refinement fails.
+/// # Usage
 ///
-/// # Example
+/// Use to get the Mach number from the Fanno total pressure ratio `p0/p0*`.
+/// With a static pressure ratio, use [`fanno_mach_from_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistakes: passing `p0*/p0` (inverted, below 1); choosing the wrong branch.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is below 1, or the result is not finite.
+/// - [`Error::NoConvergence`]: the solver reaches its step limit.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno_inverse::fanno_mach_from_total_pressure_ratio;
 /// use ricemath_fluid_compressible::Regime;
-/// assert_eq!(fanno_mach_from_total_pressure_ratio(1.4_f64, 1.0, Regime::Supersonic), Ok(1.0));
+/// use ricemath_fluid_compressible::fanno_mach_from_total_pressure_ratio;
+/// let r = fanno_mach_from_total_pressure_ratio(1.4_f64, 1.6875, Regime::Supersonic).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
+/// assert_eq!(fanno_mach_from_total_pressure_ratio(1.4_f64, 1.0, Regime::Subsonic), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the forward function.
+/// - [`isentropic_mach_from_area_ratio`](crate::isentropic_mach_from_area_ratio): the same equation, read as `A/A*`.
+/// - [`fanno_mach_from_pressure_ratio`]: from the static ratio `p/p*`.
 pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -131,15 +173,34 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 ///
 /// Inputs must be finite, with `gamma > 1` and `ratio >= 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`]
-/// for `ratio == 0`, `ratio > c`, or a nonfinite result.
+/// # Usage
 ///
-/// # Example
+/// Use to get the Mach number from the Fanno temperature ratio `T/T*`.
+/// With a pressure ratio, use [`fanno_mach_from_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` > 0 and at most `(gamma + 1)/2` for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistake: pass `T/T*`, not a temperature in K or the ratio `T0/T`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is 0 or above `(gamma + 1)/2`, or the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno_inverse::fanno_mach_from_temperature_ratio;
+/// use ricemath_fluid_compressible::fanno_mach_from_temperature_ratio;
+/// let r = fanno_mach_from_temperature_ratio(1.4_f64, 2.0 / 3.0).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
 /// assert_eq!(fanno_mach_from_temperature_ratio(3.0_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_temperature_ratio`](crate::fanno_temperature_ratio): the forward function.
+/// - [`fanno_mach_from_pressure_ratio`]: from `p/p*`.
+/// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): from `T0/T` of isentropic flow.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
@@ -157,15 +218,34 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 ///
 /// Inputs must be finite, with `gamma > 1` and `ratio >= 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid input, or [`Error::NoValue`]
-/// for `ratio == 0` or a nonfinite result.
+/// # Usage
 ///
-/// # Example
+/// Use to get the Mach number from the Fanno static pressure ratio `p/p*`.
+/// With a total pressure ratio, use [`fanno_mach_from_total_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and > 0 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistake: pass `p/p*`, not a pressure in Pa or a total pressure ratio.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is 0, or the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::fanno_inverse::fanno_mach_from_pressure_ratio;
+/// use ricemath_fluid_compressible::fanno_mach_from_pressure_ratio;
+/// let r = fanno_mach_from_pressure_ratio(1.4_f64, (2.0_f64 / 3.0).sqrt() / 2.0).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
 /// assert_eq!(fanno_mach_from_pressure_ratio(3.0_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): the forward function.
+/// - [`fanno_mach_from_total_pressure_ratio`]: from `p0/p0*`, with a branch choice.
+/// - [`fanno_mach_from_temperature_ratio`]: from `T/T*`.
 pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
