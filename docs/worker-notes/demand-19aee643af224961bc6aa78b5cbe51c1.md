@@ -9,3 +9,6 @@
 - 2026-12-01T09:17:25Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 - 2026-12-01T09:18:25Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 - 2026-12-01T09:19:25Z launcher: no commit for 60 s; 570 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
+Inspect the existing density implementation and reported static type failures.
+Keep generator behavior and fixture tolerances unchanged while fixing the findings.
+Validate focused generator checks, fixture provenance, and the project gate.
