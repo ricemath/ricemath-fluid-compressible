@@ -75,7 +75,10 @@ fn round_trips() {
                 rayleigh_mach_from_total_pressure_ratio(gamma, total_pressure, regime).unwrap(),
                 rayleigh_mach_from_pressure_ratio(gamma, pressure).unwrap(),
             ] {
-                assert!((inverse - mach).abs() <= 1e-10 * mach, "{gamma} {mach}: {inverse}");
+                assert!(
+                    (inverse - mach).abs() <= 1e-10 * mach,
+                    "{gamma} {mach}: {inverse}"
+                );
             }
         }
     }
@@ -84,12 +87,27 @@ fn round_trips() {
 #[test]
 fn sonic_and_zero_endpoints() {
     for regime in [Regime::Subsonic, Regime::Supersonic] {
-        assert_eq!(rayleigh_mach_from_total_temperature_ratio(1.4_f64, 1.0, regime), Ok(1.0));
-        assert_eq!(rayleigh_mach_from_total_pressure_ratio(1.4_f64, 1.0, regime), Ok(1.0));
-        assert_eq!(rayleigh_mach_from_total_temperature_ratio(1.4_f32, 1.0, regime), Ok(1.0));
-        assert_eq!(rayleigh_mach_from_total_pressure_ratio(1.4_f32, 1.0, regime), Ok(1.0));
+        assert_eq!(
+            rayleigh_mach_from_total_temperature_ratio(1.4_f64, 1.0, regime),
+            Ok(1.0)
+        );
+        assert_eq!(
+            rayleigh_mach_from_total_pressure_ratio(1.4_f64, 1.0, regime),
+            Ok(1.0)
+        );
+        assert_eq!(
+            rayleigh_mach_from_total_temperature_ratio(1.4_f32, 1.0, regime),
+            Ok(1.0)
+        );
+        assert_eq!(
+            rayleigh_mach_from_total_pressure_ratio(1.4_f32, 1.0, regime),
+            Ok(1.0)
+        );
     }
-    assert_eq!(rayleigh_mach_from_total_temperature_ratio(1.4, 0.0, Regime::Subsonic), Ok(0.0));
+    assert_eq!(
+        rayleigh_mach_from_total_temperature_ratio(1.4, 0.0, Regime::Subsonic),
+        Ok(0.0)
+    );
     assert_eq!(rayleigh_mach_from_pressure_ratio(1.4, 2.4), Ok(0.0));
 }
 
