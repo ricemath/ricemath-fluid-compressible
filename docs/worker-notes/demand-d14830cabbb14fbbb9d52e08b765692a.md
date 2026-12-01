@@ -8,3 +8,5 @@ Package listing includes fixtures and tools; measured fixtures at 1,862,515 byte
 The full gate ended GATE GREEN, including the embedded no_std target. Metadata, all 100 README error values and the exact package list passed transient Rust checks; checking design preservation against the unabridged base next because git show returned shortened lines.
 All four focused release checks now pass: metadata, 50 table rows with 100 exact report values, package list, and protected paths/PLAN status scope. The original design comparison was replaced with a zero-context diff check because git show abbreviates long lines here.
 Offline locked cargo build also passes; checking README examples and final whitespace/scope before handing off.
+The first README doctest invocation lacked the build's separate dependency search paths; adding all built dependency directories made both examples pass without source changes.
+Final: release files complete, full gate GATE GREEN, focused Rust checks and offline locked build pass; protected paths and design points unchanged, added lines including notes below 400, no publish/push/tag or git write performed. The launcher handles commits.
