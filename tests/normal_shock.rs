@@ -29,24 +29,56 @@ fn replay_all<T: Float>() -> [(usize, usize); 6] {
     let r = common::replay::<T, _>("normal_shock_pitot_ratio", |_, a| {
         normal_shock_pitot_ratio(a[0], a[1])
     });
-    [mach, pressure, density, temperature, total, (r.rows, r.error_rows)]
+    [
+        mach,
+        pressure,
+        density,
+        temperature,
+        total,
+        (r.rows, r.error_rows),
+    ]
 }
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(122, 50), (122, 50), (122, 50), (122, 50), (113, 50), (122, 50)]);
+    assert_eq!(
+        replay_all::<f64>(),
+        [
+            (122, 50),
+            (122, 50),
+            (122, 50),
+            (122, 50),
+            (113, 50),
+            (122, 50)
+        ]
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(122, 50), (122, 56), (122, 50), (122, 54), (107, 50), (122, 56)]);
+    assert_eq!(
+        replay_all::<f32>(),
+        [
+            (122, 50),
+            (122, 56),
+            (122, 50),
+            (122, 54),
+            (107, 50),
+            (122, 56)
+        ]
+    );
 }
 
 const GAMMAS: [f64; 3] = [1.4, 1.1, 5.0 / 3.0];
 type Relation = fn(f64, f64) -> Result<f64, Error>;
-const RELATIONS: [Relation; 6] = [normal_shock_mach, normal_shock_pressure_ratio,
-    normal_shock_density_ratio, normal_shock_temperature_ratio,
-    normal_shock_total_pressure_ratio, normal_shock_pitot_ratio];
+const RELATIONS: [Relation; 6] = [
+    normal_shock_mach,
+    normal_shock_pressure_ratio,
+    normal_shock_density_ratio,
+    normal_shock_temperature_ratio,
+    normal_shock_total_pressure_ratio,
+    normal_shock_pitot_ratio,
+];
 
 #[test]
 fn sonic_state_has_no_shock() {
@@ -56,8 +88,10 @@ fn sonic_state_has_no_shock() {
         }
         // p02/p1 includes isentropic stagnation even when there is no shock.
         let expected = isentropic_pressure_ratio(g, 1.0).unwrap();
-        assert!((normal_shock_pitot_ratio(g, 1.0).unwrap() / expected - 1.0).abs()
-            <= 4.0 * f64::EPSILON);
+        assert!(
+            (normal_shock_pitot_ratio(g, 1.0).unwrap() / expected - 1.0).abs()
+                <= 4.0 * f64::EPSILON
+        );
     }
 }
 
@@ -94,7 +128,13 @@ fn shock_ratios_obey_gas_law_and_stagnation_identity() {
 #[test]
 fn rejects_subsonic_mach_and_checks_gamma_first() {
     for relation in RELATIONS {
-        assert!(matches!(relation(1.4, 0.999), Err(Error::InvalidInput { name: "mach", .. })));
-        assert!(matches!(relation(1.0, f64::NAN), Err(Error::InvalidInput { name: "gamma", .. })));
+        assert!(matches!(
+            relation(1.4, 0.999),
+            Err(Error::InvalidInput { name: "mach", .. })
+        ));
+        assert!(matches!(
+            relation(1.0, f64::NAN),
+            Err(Error::InvalidInput { name: "gamma", .. })
+        ));
     }
 }
