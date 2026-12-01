@@ -687,17 +687,13 @@ mod stateless_tests {
             c"panic",
             c"unknown_error",
         ]) {
-            // SAFETY: names are static NUL-terminated strings.
-            unsafe {
-                assert_eq!(
-                    std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind)),
-                    name
-                );
-                assert_eq!(
-                    std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind + 256)),
-                    name
-                );
-            }
+            // SAFETY: the name is a static NUL-terminated string.
+            let plain = unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind)) };
+            // SAFETY: the name is a static NUL-terminated string.
+            let positioned =
+                unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(kind + 256)) };
+            assert_eq!(plain, name);
+            assert_eq!(positioned, name);
         }
         // SAFETY: name is a static NUL-terminated string.
         let unknown = unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) };
