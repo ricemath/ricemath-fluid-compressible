@@ -6,7 +6,7 @@ addition, with dimensionless ratios and angles in radians.
 
 ## What you can compute
 
-The guide pages linked below are planned for the next documentation rows.
+The [guide index](docs/guide/index.md) maps common questions to these pages.
 
 - [Compute isentropic ratios and Mach number from nozzle area](docs/guide/isentropic-ratios-and-mach-number.md).
 - [Compute normal shock ratios and upstream Mach number](docs/guide/normal-shock-ratios-and-mach-number.md).
