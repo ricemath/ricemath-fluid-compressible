@@ -172,13 +172,22 @@ def attributes(text: str) -> Iterator[str]:
                 yield "".join(parts)
 
 
+def lint_calls(attribute: str) -> Iterator[tuple[str, str]]:
+    """Find lint calls while consuming quoted reasons as single tokens."""
+    pattern = r'"(?:\\.|[^"\\])*"|\b(?P<kind>allow|expect)\s*\((?P<body>[^)]*)\)'
+    for match in re.finditer(pattern, attribute, re.DOTALL):
+        if match["kind"]:
+            yield match["kind"], match["body"]
+
+
 def exception_count(text: str) -> int:
     """Count individual Rust lint names and foreign suppression markers."""
     count = len(re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text))
     for attribute in attributes(text):
-        for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.DOTALL):
-            names = re.split(r"\breason\s*=", match[1], maxsplit=1)[0]
-            count += len([name for name in names.split(",") if name.strip()])
+        for kind, body in lint_calls(attribute):
+            if kind == "expect":
+                names = re.split(r"\breason\s*=", body, maxsplit=1)[0]
+                count += len([name for name in names.split(",") if name.strip()])
     return count
 
 
@@ -259,10 +268,10 @@ def check(root: Path, *, emit: bool = True) -> list[str]:
             text = path.read_text()
             if path.suffix == ".rs":
                 for attribute in attributes(text):
-                    if re.search(r"\ballow\s*\(", attribute):
-                        fault(relative, "allow lint attribute is forbidden")
-                    for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.DOTALL):
-                        if not re.search(r'\breason\s*=\s*"', match[1]):
+                    for kind, body in lint_calls(attribute):
+                        if kind == "allow":
+                            fault(relative, "allow lint attribute is forbidden")
+                        elif not re.search(r'\breason\s*=\s*"', body):
                             fault(relative, "expect attribute needs a quoted reason")
             if path.suffix == ".py" and re.search(r"\x23\s*noqa\b", text):
                 fault(relative, "Python inline suppression is forbidden")
@@ -299,7 +308,7 @@ def check(root: Path, *, emit: bool = True) -> list[str]:
             fault(
                 "tools/lint/ruff-baseline.toml", "file/code pairs differ from strict Ruff findings"
             )
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         fault("configuration", str(error))
     if emit:
         for message in faults:
@@ -311,6 +320,24 @@ def check(root: Path, *, emit: bool = True) -> list[str]:
 
 def self_test() -> int:
     """Prove a clean copy passes and independent policy mutations fail."""
+    examples = [
+        ('let text = "#[allow(dead_code)]";', []),
+        ("/* #[allow(dead_code)] */", []),
+        (
+            '#[expect(dead_code, reason = "http://example.test/allow(x)")]',
+            ['expect(dead_code, reason = "http://example.test/allow(x)")'],
+        ),
+    ]
+    for source, expected in examples:
+        if list(attributes(source)) != expected:
+            print("check_lints: self-test: attribute tokenization failed")
+            return 1
+    if list(lint_calls('expect(dead_code, reason = "allow(x)")'))[0][0] != "expect":
+        print("check_lints: self-test: quoted reason treated as a lint")
+        return 1
+    if exception_count('#[expect(dead_code, clippy::panic, reason = "x")]') != 2:
+        print("check_lints: self-test: lint names must be counted individually")
+        return 1
     with tempfile.TemporaryDirectory(prefix="lint-standard-") as directory:
         root = Path(directory) / "repo"
         shutil.copytree(ROOT, root, ignore=shutil.ignore_patterns(*SKIP), symlinks=True)
@@ -345,6 +372,16 @@ def self_test() -> int:
                 "src/lib.rs",
                 lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n",
                 "missing reason",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n// NOLINTNEXTLINE(clang-diagnostic-unused)\n",
+                "unlisted foreign suppression",
+            ),
+            (
+                "tools/lint/baseline.txt",
+                lambda text: text + "src/rayleigh_inverse.rs 1\n",
+                "stale baseline entry",
             ),
         ]
         for name, mutate, label in mutations:
