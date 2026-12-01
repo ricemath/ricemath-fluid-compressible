@@ -52,15 +52,34 @@ use crate::solve::{Grow, solve_monotone};
 /// and `x = sqrt((mach - 1) * (mach + 1))`. A series avoids cancellation near Mach 1.
 /// Inputs must be finite, with `gamma > 1` and `mach >= 1`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs, checked in argument order,
-/// or [`Error::NoValue`] if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for `nu(M)`. To go from an angle to `M`, use [`prandtl_meyer_mach`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 1.
+/// The result is in radians, not degrees. Subsonic `mach` is an error, not 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::prandtl_meyer::prandtl_meyer_angle;
-/// assert_eq!(prandtl_meyer_angle(1.4_f64, 1.0), Ok(0.0));
+/// use ricemath_fluid_compressible::{prandtl_meyer_angle, prandtl_meyer_mach};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let nu = prandtl_meyer_angle(1.4_f64, 2.0)?;
+///     assert!((prandtl_meyer_mach(1.4, nu)? - 2.0).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_meyer_mach`]: the inverse, `M` from `nu`.
+/// - [`prandtl_meyer_max_angle`]: the limit of `nu` at infinite Mach number.
+/// - [`expansion_fan_mach`]: the Mach number after a turn.
 pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -93,16 +112,33 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// `pi / 2 * (sqrt((gamma + 1) / (gamma - 1)) - 1)`.
 /// `gamma` must be finite and greater than 1.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `gamma`, or [`Error::NoValue`]
-/// if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use to check that an angle is attainable before [`prandtl_meyer_mach`].
+/// `gamma`: no unit, finite, greater than 1. The result is in radians, not degrees.
+/// It is a limit: no finite Mach number gives it, and the inverse rejects it.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"gamma"` if `gamma` is not finite and greater than 1;
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::prandtl_meyer::prandtl_meyer_max_angle;
-/// let nu = prandtl_meyer_max_angle(1.4_f64).unwrap();
-/// assert!((nu - 2.276853163690696).abs() < 1e-14);
+/// use ricemath_fluid_compressible::{prandtl_meyer_angle, prandtl_meyer_max_angle};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let max = prandtl_meyer_max_angle(1.4_f64)?;
+///     assert!(prandtl_meyer_angle(1.4, 10.0)? < max);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_meyer_angle`]: `nu` at a finite Mach number.
+/// - [`prandtl_meyer_mach`]: the Mach number of an angle below this limit.
 pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     let k = (gamma + T::ONE) / (gamma - T::ONE);
@@ -113,16 +149,36 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
 /// `prandtl_meyer_angle(gamma, mach) = nu` on `mach >= 1`.
 /// Inputs must be finite, with `gamma > 1` and `nu >= 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs in argument order,
-/// [`Error::NoValue`] for `nu` at or above the limiting angle or no finite root,
-/// and [`Error::NoConvergence`] if the solver reaches its iteration limit.
+/// # Usage
 ///
-/// # Example
+/// Use when you know `nu`. For a Mach number and a turn, use [`expansion_fan_mach`].
+/// `gamma`: no unit, finite, greater than 1. `nu`: radians, finite, at least 0,
+/// below [`prandtl_meyer_max_angle`]. Do not pass degrees: convert with `to_radians`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"gamma"` or `"nu"` (checked in that order) outside its domain;
+/// [`Error::NoValue`] if `nu` is at or above the limiting angle, or there is no finite root;
+/// [`Error::NoConvergence`] if the solver reaches its iteration limit.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::prandtl_meyer::prandtl_meyer_mach;
-/// assert_eq!(prandtl_meyer_mach(1.4_f64, 0.0), Ok(1.0));
+/// use ricemath_fluid_compressible::{prandtl_meyer_angle, prandtl_meyer_mach};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let nu = 20.0_f64.to_radians();
+///     let mach = prandtl_meyer_mach(1.4, nu)?;
+///     assert!((prandtl_meyer_angle(1.4, mach)? - nu).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_meyer_angle`]: the forward function, `nu` from `M`.
+/// - [`expansion_fan_mach`]: adds a turn to the angle of an upstream Mach number.
+/// - [`prandtl_meyer_max_angle`]: the upper limit of `nu`.
 pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("nu", nu)?;
@@ -147,16 +203,38 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
 /// `nu(mach_after) = nu(mach) + turn`.
 /// Inputs must be finite, with `gamma > 1`, `mach >= 1` and `turn >= 0`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid inputs in argument order,
-/// [`Error::NoValue`] when the total angle reaches the maximum or has no finite root,
-/// and [`Error::NoConvergence`] if the inverse solver reaches its iteration limit.
+/// # Usage
 ///
-/// # Example
+/// Use for the flow after an expansion (convex) turn. For compression by a shock, use
+/// [`oblique_shock_downstream_mach`](crate::oblique_shock_downstream_mach).
+/// `gamma`: finite, greater than 1. `mach`: upstream, finite, at least 1.
+/// `turn`: radians (not degrees), finite, at least 0. A negative turn is an error.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"gamma"`, `"mach"` or `"turn"` (checked in that order) outside its domain;
+/// [`Error::NoValue`] if `nu(mach) + turn` reaches the limiting angle, or there is no finite root;
+/// [`Error::NoConvergence`] if the solver reaches its iteration limit.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::prandtl_meyer::expansion_fan_mach;
-/// assert_eq!(expansion_fan_mach(1.4_f64, 1.0, 0.0), Ok(1.0));
+/// use ricemath_fluid_compressible::{expansion_fan_mach, prandtl_meyer_angle};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let turn = 10.0_f64.to_radians();
+///     let after = expansion_fan_mach(1.4, 2.0, turn)?;
+///     let gain = prandtl_meyer_angle(1.4, after)? - prandtl_meyer_angle(1.4, 2.0)?;
+///     assert!((gain - turn).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_meyer_mach`]: the Mach number from the total angle `nu`.
+/// - [`prandtl_meyer_angle`]: `nu` of the upstream or downstream flow.
+/// - [`mach_angle`]: the angle of a Mach wave to the local flow.
 pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -171,15 +249,34 @@ pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Err
 /// `atan2(1, sqrt((mach - 1) * (mach + 1)))` for `mach <= 2`.
 /// `mach` must be finite and at least 1.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid `mach`, or [`Error::NoValue`]
-/// if the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for the angle of a Mach wave to the local flow. For a shock of finite strength, use
+/// [`oblique_shock_wave_angle`](crate::oblique_shock_wave_angle).
+/// `mach`: no unit, finite, at least 1. This function takes no `gamma`.
+/// The result is in radians, not degrees. Subsonic flow has no Mach wave: it is an error.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"mach"` if `mach` is not finite and at least 1;
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_fluid_compressible::prandtl_meyer::mach_angle;
-/// assert_eq!(mach_angle(1.0_f64), Ok(core::f64::consts::FRAC_PI_2));
+/// use ricemath_fluid_compressible::mach_angle;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let mu = mach_angle(2.0_f64)?;
+///     assert!((mu - core::f64::consts::FRAC_PI_6).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`prandtl_meyer_angle`]: the turning angle from Mach 1, not a wave angle.
+/// - [`oblique_shock_wave_angle`](crate::oblique_shock_wave_angle): the wave angle of a shock.
 pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error> {
     check_at_least_one("mach", mach)?;
     value(if mach <= T::TWO {

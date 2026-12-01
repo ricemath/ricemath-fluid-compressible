@@ -51,23 +51,37 @@ use crate::solve::{Grow, solve_monotone};
 /// finite and at least 0. The subsonic range is `[0, 1]`; the supersonic range is
 /// `((gamma^2 - 1) / gamma^2, 1]`. Both branches give exactly 1 for ratio 1.
 ///
+/// # Usage
+///
+/// Use when you know `T0/T0*`. `gamma`: finite, greater than 1. `ratio`: no unit, at least 0.
+/// Subsonic range of `ratio`: `[0, 1]`. Supersonic: `((gamma^2 - 1) / gamma^2, 1]`.
+/// Choose `regime` with care: both branches can accept one ratio. Do not pass static `T/T*`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
+/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` (checked in that order): not finite, `gamma <= 1`
+/// or `ratio < 0`;
 /// [`Error::NoValue`] for a ratio outside the branch range or a nonfinite result;
 /// [`Error::NoConvergence`] if the solver reaches its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::Regime;
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(
-///         1.4_f64, 1.0, Regime::Supersonic,
-///     ).unwrap(),
-///     1.0
-/// );
+/// use ricemath_fluid_compressible::{rayleigh_mach_from_total_temperature_ratio, Regime};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let ratio = 96.0 / 121.0;
+///     let mach = rayleigh_mach_from_total_temperature_ratio(1.4_f64, ratio, Regime::Supersonic)?;
+///     assert!((mach - 2.0).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_total_temperature_ratio`](crate::rayleigh_total_temperature_ratio): the forward function.
+/// - [`rayleigh_mach_from_total_pressure_ratio`]: `M` from `p0/p0*`.
+/// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
 pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -103,23 +117,37 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 /// finite and at least 0. The ratio must be at least 1; on the subsonic branch
 /// it must not exceed the forward ratio at Mach 0. Ratio 1 gives exactly Mach 1.
 ///
+/// # Usage
+///
+/// Use when you know `p0/p0*`. `gamma`: finite, greater than 1. `ratio`: no unit, at least 1.
+/// Subsonic: `ratio` must not exceed the forward ratio at Mach 0.
+/// Choose `regime` with care: both branches can accept one ratio. Do not pass static `p/p*`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
+/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` (checked in that order): not finite, `gamma <= 1`
+/// or `ratio < 0`;
 /// [`Error::NoValue`] for a ratio outside the branch range or a nonfinite result;
 /// [`Error::NoConvergence`] if the solver reaches its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::Regime;
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(
-///         1.4_f64, 1.0, Regime::Subsonic,
-///     ).unwrap(),
-///     1.0
-/// );
+/// use ricemath_fluid_compressible::{rayleigh_mach_from_total_pressure_ratio, rayleigh_total_pressure_ratio, Regime};
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let ratio = rayleigh_total_pressure_ratio(1.4_f64, 2.0)?;
+///     let mach = rayleigh_mach_from_total_pressure_ratio(1.4, ratio, Regime::Supersonic)?;
+///     assert!((mach - 2.0).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_total_pressure_ratio`](crate::rayleigh_total_pressure_ratio): the forward function.
+/// - [`rayleigh_mach_from_total_temperature_ratio`]: `M` from `T0/T0*`.
+/// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
 pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -162,21 +190,35 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
 /// and greater than 1, then `ratio` finite and at least 0. A finite Mach number
 /// exists only for `0 < ratio <= gamma + 1`; the upper endpoint gives Mach 0.
 ///
+/// # Usage
+///
+/// Use when you know static `p/p*`. No branch is necessary.
+/// `gamma`: finite, greater than 1. `ratio`: no unit, `0 < ratio <= gamma + 1`.
+/// `ratio = gamma + 1` gives Mach 0. Do not pass the stagnation ratio `p0/p0*`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for invalid `gamma` or `ratio`, checked in that order;
-/// [`Error::NoValue`] for a ratio outside the range or a nonfinite result.
+/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` (checked in that order): not finite, `gamma <= 1`
+/// or `ratio < 0`;
+/// [`Error::NoValue`] for a ratio of 0 or above `gamma + 1`, or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh_inverse::rayleigh_mach_from_pressure_ratio(
-///         1.4_f64, 2.4,
-///     ).unwrap(),
-///     0.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_mach_from_pressure_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let mach = rayleigh_mach_from_pressure_ratio(1.4_f64, 4.0 / 11.0)?;
+///     assert!((mach - 2.0).abs() < 1e-14);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_pressure_ratio`](crate::rayleigh_pressure_ratio): the forward function.
+/// - [`rayleigh_mach_from_total_pressure_ratio`]: `M` from `p0/p0*`, on a chosen branch.
+/// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): `M` from `p/p*` of friction flow.
 pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
