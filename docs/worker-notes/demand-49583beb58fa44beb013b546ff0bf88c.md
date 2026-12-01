@@ -8,6 +8,7 @@ Next: read AGENTS.md, PLAN.md, `src/lib.rs`, `tools/gate.sh`, and the replay hel
 Read the replay helper and the 50 `pub fn` signatures. Report order follows `pub mod` order in `src/lib.rs`, then source order in each module, f64 then f32. Closures match the test files. JSON is one array, one object per line, keys name, type, rows, error_rows, x_rows, worst with `{:.3e}`.
 Writing `src/lib.rs` re-exports, `examples/validation_report.rs`, and the `cmp` step in `tools/gate.sh`.
 The example compiled after the replay macro accepted `_` as `tt` (a macro `ident` rejects `_`). `tests/common/mod.rs` included with no change. Next: run the example to write `docs/validation-report.json`.
+First run wrote 100 JSON entries (50 functions, f64 then f32). Clippy is clean. Shortened the example so the row stays under 400 added lines. Next: confirm the short example writes the same bytes, run the doc test, try the gate `cmp` failure, then `tools/gate.sh`.
 - 2026-12-01T06:00:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
 - 2026-12-01T06:01:11Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
 - 2026-12-01T06:02:11Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-49583beb58fa44beb013b546ff0bf88c.md.
