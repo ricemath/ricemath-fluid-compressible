@@ -1,11 +1,10 @@
 //! C ABI for compressible flow, with status codes and a calling-thread error record.
 use core::ffi::c_char;
-use ricemath_fluid_compressible::{Error, Regime, ShockBranch};
+use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 use std::{
     cell::Cell,
     panic::{AssertUnwindSafe, catch_unwind},
 };
-
 /// Success.
 pub const RM_COMP_OK: i32 = 0;
 /// An input is outside its domain.
@@ -28,7 +27,6 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
-
 /// C error record: initially all zero, then status is set. InvalidInput fills name
 /// and reason; NoValue and NoConvergence fill reason. Text is cut at 27 or 95
 /// bytes respectively and ends with a zero byte. Size 128; offsets 0, 4, 32.
@@ -48,7 +46,6 @@ const ZERO: RmCompError = RmCompError {
     reason: [0; 96],
 };
 std::thread_local! { static LAST: Cell<RmCompError> = const { Cell::new(ZERO) }; }
-
 /// Maps a core error to a stable C status code.
 pub fn error_status(e: &Error) -> i32 {
     match e {
@@ -93,7 +90,6 @@ pub fn branch_from_code(code: i32) -> Option<ShockBranch> {
         _ => None,
     }
 }
-
 fn invoke<T, A>(
     null: bool,
     validate: impl FnOnce() -> Result<A, Error>,
@@ -126,7 +122,6 @@ fn invoke<T, A>(
     LAST.set(record);
     record.status
 }
-
 macro_rules! export {
     ($double:ident, $single:ident, $module:ident::$core:ident, $arg:ident $(, $code:ident => $convert:ident, $reason:literal)?) => {
         export!(@one $double, f64, $module::$core, $arg $(, $code => $convert, $reason)?);
@@ -139,7 +134,7 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
             invoke(out.is_null(), || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
-                |($($code,)?)| ricemath_fluid_compressible::$module::$core(gamma, $arg $(, $code)?),
+                |($($code,)?)| math::$module::$core(gamma, $arg $(, $code)?),
                 |value| {
                     // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                     unsafe { *out = value; }
@@ -155,7 +150,6 @@ export! { rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mac
 export! { rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio, ratio }
 export! { rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio, ratio }
 export! { rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio, ratio, regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-
 /// Copies the calling thread's error without changing it, including for null out.
 /// # Safety
 /// A non-null out must point to an aligned, writable record with exclusive access.
@@ -188,9 +182,9 @@ pub extern "C" fn rm_comp_status_name(status: i32) -> *const c_char {
 /// Returns the core version as a static NUL-terminated string.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_version() -> *const c_char {
-    static VERSION: [u8; ricemath_fluid_compressible::VERSION.len() + 1] = const {
-        let source = ricemath_fluid_compressible::VERSION.as_bytes();
-        let mut bytes = [0; ricemath_fluid_compressible::VERSION.len() + 1];
+    static VERSION: [u8; math::VERSION.len() + 1] = const {
+        let source = math::VERSION.as_bytes();
+        let mut bytes = [0; math::VERSION.len() + 1];
         let mut i = 0;
         while i < source.len() {
             bytes[i] = source[i];
@@ -200,21 +194,18 @@ pub extern "C" fn rm_comp_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use ricemath_fluid_compressible::{isentropic::*, isentropic_inverse::*};
     use std::ffi::CStr;
-
     fn last() -> RmCompError {
         let mut record = ZERO;
         // SAFETY: record is writable and correctly aligned.
         assert_eq!(unsafe { rm_comp_last_error(&mut record) }, RM_COMP_OK);
         record
     }
-
     macro_rules! parity {
         ($ty:ty, $export:ident, $core:ident, $input:expr $(, $code:expr, $regime:expr)?) => {{
             let mut out: $ty = -123.0;
@@ -225,7 +216,6 @@ mod tests {
             assert_eq!(last(), ZERO);
         }};
     }
-
     #[test]
     fn exact_core_bits() {
         parity! { f64, rm_comp_isentropic_temperature_ratio, isentropic_temperature_ratio, 2.0 }
@@ -247,7 +237,6 @@ mod tests {
         parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic }
         parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic }
     }
-
     macro_rules! errors {
         ($ty:ty, $pressure:ident, $temperature:ident, $area:ident) => {{
             let mut out: $ty = -123.0;
@@ -294,13 +283,11 @@ mod tests {
             }
         }};
     }
-
     #[test]
     fn error_contracts() {
         errors! { f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio }
         errors! { f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32 }
     }
-
     #[test]
     fn bounded_records_and_panic() {
         let e = Error::InvalidInput {
@@ -336,7 +323,6 @@ mod tests {
             }
         );
     }
-
     #[test]
     fn codes_version_and_layout() {
         for (code, name) in [
@@ -355,18 +341,13 @@ mod tests {
         // SAFETY: the version is a static NUL-terminated string.
         assert_eq!(
             unsafe { CStr::from_ptr(rm_comp_version()) }.to_bytes(),
-            ricemath_fluid_compressible::VERSION.as_bytes()
+            math::VERSION.as_bytes()
         );
         assert_eq!(error_status(&Error::NoConvergence { reason: "r" }), 3);
         assert_eq!(size_of::<RmCompError>(), 128);
-        assert_eq!(
-            (
-                offset_of!(RmCompError, status),
-                offset_of!(RmCompError, name),
-                offset_of!(RmCompError, reason)
-            ),
-            (0, 4, 32)
-        );
+        assert_eq!(offset_of!(RmCompError, status), 0);
+        assert_eq!(offset_of!(RmCompError, name), 4);
+        assert_eq!(offset_of!(RmCompError, reason), 32);
         assert_eq!(regime_from_code(0), Some(Regime::Subsonic));
         assert_eq!(regime_from_code(1), Some(Regime::Supersonic));
         assert_eq!(regime_from_code(-1), None);
