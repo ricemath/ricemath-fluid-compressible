@@ -15,3 +15,4 @@ Validate focused generator checks, fixture provenance, and the project gate.
 Reproduced all 11 pyright findings; the default interpreter lacks the four documented oracle packages. Inspecting callable and optional-value paths before editing.
 Fixed callable signatures, narrowed successful oracle results, and captured the checked route-X callable in its closure. Pyright and Ruff now pass; validating generated output next.
 Checked typing with the original dependency versions too; added the precise float-or-None cast for scipy brentq without full_output. Default and density-10 generators are running in separate target directories.
+Focused Rust density test passed in 0.10 s. Both pyright environments and Ruff pass. Regenerated default fixtures are byte-identical; only the generator source hash changes in MANIFEST. Gate is running.
