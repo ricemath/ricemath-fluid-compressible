@@ -187,6 +187,7 @@ record. It prints f64 with `%.17g` and f32 with `%.9g`.
 Build and run it from the repository root:
 
 ```sh
+mkdir -p target/capi
 cc -std=c99 -I capi/include capi/examples/example.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/capi/example
 ./target/capi/example
 ```
@@ -196,4 +197,14 @@ shared libraries, and compares each output with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+7.8244490668672642
+1.68749988
+0.57735026918962573
+0.72087386148474519
+0.37224448620275014
+2
+0.71465087852608333
+1.4426572346584614
+0.46041368208269473
+1 invalid_input gamma must be finite and greater than 1
 ```
