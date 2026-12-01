@@ -45,28 +45,34 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// (finite and at least 0). A ratio below 1 is not a stagnation temperature ratio. `gamma`
 /// is checked first.
 ///
+/// # Usage
+///
+/// Use to get the Mach number from `T0/T`.
+/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistake: passing `T/T0` (below 1) in place of `T0/T`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` for an input outside its domain;
-/// [`Error::NoValue`] when no Mach number gives `ratio`, or the result is not finite.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is below 1, or no Mach number gives it, or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // gamma = 1.5 and T0/T = 2: M = sqrt((2 - 1) * 2 / 0.5) = 2.
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_temperature_ratio(
-///         1.5_f64, 2.0
-///     ),
-///     Ok(2.0)
-/// );
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_temperature_ratio(
-///         1.4_f64, 1.0
-///     ),
-///     Ok(0.0)
-/// );
+/// use ricemath_fluid_compressible::isentropic_mach_from_temperature_ratio;
+/// let r = isentropic_mach_from_temperature_ratio(1.4_f64, 1.8).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
+/// assert_eq!(isentropic_mach_from_temperature_ratio(1.4_f64, 1.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio): the forward function.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
+/// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let q = (ratio - T::ONE) * T::TWO / (gamma - T::ONE);
@@ -81,22 +87,34 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// `ratio^((gamma - 1) / gamma) - 1` cancels). Inputs as
 /// [`isentropic_mach_from_temperature_ratio`].
 ///
+/// # Usage
+///
+/// Use to get the Mach number from `p0/p`.
+/// For a pitot probe behind a shock, see [`normal_shock_pitot_ratio`](crate::normal_shock_pitot_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistake: passing `p/p0` (below 1), or a ratio of gauge pressures.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` for an input outside its domain;
-/// [`Error::NoValue`] when no Mach number gives `ratio`, or the result is not finite.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is below 1, or no Mach number gives it, or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // p0/p = 1 is Mach 0 for every gamma.
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_pressure_ratio(
-///         1.4_f64, 1.0
-///     ),
-///     Ok(0.0)
-/// );
+/// use ricemath_fluid_compressible::isentropic_mach_from_pressure_ratio;
+/// let r = isentropic_mach_from_pressure_ratio(1.4_f64, 1.8_f64.powf(3.5)).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
+/// assert_eq!(isentropic_mach_from_pressure_ratio(1.4_f64, 1.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): the forward function.
+/// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
+/// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) / gamma * ratio.ln();
@@ -111,22 +129,34 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// The `exp_m1` form stays accurate when `gamma` is near 1 (the power
 /// `ratio^(gamma - 1) - 1` cancels). Inputs as [`isentropic_mach_from_temperature_ratio`].
 ///
+/// # Usage
+///
+/// Use to get the Mach number from `rho0/rho`.
+/// From a pressure ratio, use [`isentropic_mach_from_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistake: passing `rho/rho0` (below 1) in place of `rho0/rho`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` for an input outside its domain;
-/// [`Error::NoValue`] when no Mach number gives `ratio`, or the result is not finite.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is below 1, or no Mach number gives it, or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // rho0/rho = 1 is Mach 0 for every gamma.
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_density_ratio(
-///         1.4_f64, 1.0
-///     ),
-///     Ok(0.0)
-/// );
+/// use ricemath_fluid_compressible::isentropic_mach_from_density_ratio;
+/// let r = isentropic_mach_from_density_ratio(1.4_f64, 1.8_f64.powf(2.5)).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
+/// assert_eq!(isentropic_mach_from_density_ratio(1.4_f64, 1.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_density_ratio`](crate::isentropic_density_ratio): the forward function.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
+/// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) * ratio.ln();
@@ -143,34 +173,36 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// `gamma` is checked first, then `ratio` (finite and at least 0). A ratio below 1 is not an
 /// area ratio (`A/A*` is at least 1). The caller chooses the branch.
 ///
+/// # Usage
+///
+/// Use to get the Mach number from the area ratio `A/A*`.
+/// With `p0/p` known, use [`isentropic_mach_from_pressure_ratio`]: it needs no branch.
+/// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
+/// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
+/// Mistakes: passing `A*/A` (below 1); choosing the wrong [`Regime`] branch.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"ratio"` for an input outside its domain;
-/// [`Error::NoValue`] when no Mach number of the branch gives `ratio`, or the result is not
-/// finite; [`Error::NoConvergence`] when the solver reaches its step limit.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"ratio"`: `ratio` is not finite or is negative.
+/// - [`Error::NoValue`]: `ratio` is below 1, or no Mach number of the branch gives it, or the result is not finite.
+/// - [`Error::NoConvergence`]: the solver reaches its step limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_fluid_compressible::Regime;
-/// // A/A* = 1 is Mach 1 on both branches.
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_area_ratio(
-///         1.4_f64,
-///         1.0,
-///         Regime::Subsonic,
-///     ),
-///     Ok(1.0)
-/// );
-/// assert_eq!(
-///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_area_ratio(
-///         1.4_f64,
-///         1.0,
-///         Regime::Supersonic,
-///     ),
-///     Ok(1.0)
-/// );
+/// use ricemath_fluid_compressible::isentropic_mach_from_area_ratio;
+/// let r = isentropic_mach_from_area_ratio(1.4_f64, 1.6875, Regime::Supersonic).unwrap();
+/// assert!((r - 2.0).abs() < 1e-13);
+/// assert_eq!(isentropic_mach_from_area_ratio(1.4_f64, 1.0, Regime::Subsonic), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_area_ratio`]: the forward function.
+/// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`, with one answer.
+/// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the same equation for Fanno `p0/p0*`.
 pub fn isentropic_mach_from_area_ratio<T: Float>(
     gamma: T,
     ratio: T,

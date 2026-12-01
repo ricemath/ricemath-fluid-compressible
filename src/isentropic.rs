@@ -31,17 +31,34 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 /// `gamma` is the ratio of specific heats of a perfect gas (finite, greater than 1) and
 /// `mach` the Mach number (finite, at least 0).
 ///
+/// # Usage
+///
+/// Use for `T0/T` at a Mach number in isentropic (loss-free) flow.
+/// From a ratio to the Mach number, use [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
+/// Mistake: the result is `T0/T`, not `T/T0`; apply it to absolute temperatures (K).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not >= 0.
+/// - [`Error::NoValue`]: the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic::isentropic_temperature_ratio;
-/// assert_eq!(isentropic_temperature_ratio(1.4_f64, 1.0).unwrap(), 1.2);
+/// use ricemath_fluid_compressible::isentropic_temperature_ratio;
+/// // Air at Mach 2: T0/T = 1.8.
+/// let r = isentropic_temperature_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.8).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): the inverse.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
+/// - [`isentropic_density_ratio`]: `rho0/rho` at the same state.
 pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -53,19 +70,34 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Computed as `exp(gamma / (gamma - 1) * ln_1p(q))`. Inputs as
 /// [`isentropic_temperature_ratio`].
 ///
+/// # Usage
+///
+/// Use for `p0/p` at a Mach number in isentropic (loss-free) flow.
+/// For the total pressure loss of a shock, use [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio).
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
+/// Mistake: the result is `p0/p`, not `p/p0`; apply it to absolute, not gauge, pressures.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not >= 0.
+/// - [`Error::NoValue`]: the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic::isentropic_pressure_ratio;
-/// // The critical pressure ratio of air: p0/p* = 1.2^3.5 = 1.892929...
-/// let r = isentropic_pressure_ratio(1.4_f64, 1.0).unwrap();
-/// assert!((r - 1.892_929_158_737_854).abs() < 1e-14);
+/// use ricemath_fluid_compressible::isentropic_pressure_ratio;
+/// // Air at Mach 2: p0/p = 1.8^3.5.
+/// let r = isentropic_pressure_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.8_f64.powf(3.5)).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_mach_from_pressure_ratio`](crate::isentropic_mach_from_pressure_ratio): the inverse.
+/// - [`isentropic_density_ratio`]: `rho0/rho` at the same state.
+/// - [`normal_shock_total_pressure_ratio`](crate::normal_shock_total_pressure_ratio): the total pressure ratio across a shock.
 pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -77,19 +109,34 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 ///
 /// Computed as `exp(ln_1p(q) / (gamma - 1))`. Inputs as [`isentropic_temperature_ratio`].
 ///
+/// # Usage
+///
+/// Use for `rho0/rho` at a Mach number in isentropic (loss-free) flow.
+/// For the pressure, use [`isentropic_pressure_ratio`].
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
+/// Mistake: the result is `rho0/rho`, not `rho/rho0`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not >= 0.
+/// - [`Error::NoValue`]: the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic::isentropic_density_ratio;
-/// // gamma = 3: rho0/rho = sqrt(1 + M^2).
-/// let r = isentropic_density_ratio(3.0_f64, 1.0).unwrap();
-/// assert!((r - 2.0_f64.sqrt()).abs() < 1e-15);
+/// use ricemath_fluid_compressible::isentropic_density_ratio;
+/// // Air at Mach 2: rho0/rho = 1.8^2.5.
+/// let r = isentropic_density_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.8_f64.powf(2.5)).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_mach_from_density_ratio`](crate::isentropic_mach_from_density_ratio): the inverse.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
+/// - [`isentropic_temperature_ratio`]: `T0/T` at the same state.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -105,20 +152,35 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// and `e = (gamma + 1) / ((gamma - 1) * 2)`. It is 1 at Mach 1 and greater than 1 at every
 /// other Mach number. `mach` must be greater than 0 (`A/A*` is infinite at Mach 0).
 ///
+/// # Usage
+///
+/// Use for the area ratio `A/A*` at a Mach number in isentropic (loss-free) flow.
+/// For stagnation ratios, use [`isentropic_pressure_ratio`] and its siblings.
+/// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
+/// Prefer `f64` for large Mach: `f32` results overflow sooner.
+/// Mistake: Mach 0 is rejected (`A/A*` is infinite there).
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"`, or `"mach"` when it is not finite and greater than 0;
-/// [`Error::NoValue`] when the result is above the largest value of the type.
+/// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
+/// - [`Error::InvalidInput`] `"mach"`: `mach` is not finite or not > 0.
+/// - [`Error::NoValue`]: the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic::isentropic_area_ratio;
-/// assert_eq!(isentropic_area_ratio(1.4_f64, 1.0).unwrap(), 1.0);
-/// // gamma = 3, M = 2: A/A* = (1/2) * ((2 + 8) / 4)^1 = 1.25.
-/// let r = isentropic_area_ratio(3.0_f64, 2.0).unwrap();
-/// assert!((r - 1.25).abs() < 1e-15);
+/// use ricemath_fluid_compressible::isentropic_area_ratio;
+/// // Air at Mach 2: A/A* = 1.6875.
+/// let r = isentropic_area_ratio(1.4_f64, 2.0).unwrap();
+/// assert!((r - 1.6875).abs() < 1e-14);
+/// assert_eq!(isentropic_area_ratio(1.4_f64, 1.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// - [`isentropic_mach_from_area_ratio`](crate::isentropic_mach_from_area_ratio): the inverse, with a branch choice.
+/// - [`isentropic_pressure_ratio`]: `p0/p` at the same state.
+/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the same expression, read as Fanno `p0/p0*`.
 pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
