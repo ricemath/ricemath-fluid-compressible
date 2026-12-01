@@ -15,8 +15,8 @@ import importlib
 import pathlib
 import platform
 import sys
-from collections.abc import Callable
 from typing import Any, cast
+from collections.abc import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
