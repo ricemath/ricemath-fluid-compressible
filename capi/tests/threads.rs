@@ -1,7 +1,7 @@
-//! Concurrent fixture calls preserve results and each calling thread’s error record.
+//! Concurrent fixture calls preserve results and stateless error codes.
 #[cfg(test)]
 mod tests {
-    use ricemath_fluid_compressible_capi::{self as c, RmCompError};
+    use ricemath_fluid_compressible_capi::{self as c};
     use std::thread;
 
     #[derive(Debug)]
@@ -44,7 +44,7 @@ mod tests {
             .collect()
     }
 
-    fn call(row: &Row<'_>) -> (i32, u64, RmCompError) {
+    fn call(row: &Row<'_>) -> (i32, u64) {
         let a = &row.args;
         let code = match row.branch {
             "subsonic" | "weak" | "-" => 0,
@@ -69,14 +69,7 @@ mod tests {
             }
             other => panic!("unknown function {other}"),
         };
-        let mut record = RmCompError {
-            status: 0,
-            name: [0; 28],
-            reason: [0; 96],
-        };
-        // SAFETY: record is aligned, writable, and exclusively borrowed.
-        assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
-        (status, out.to_bits(), record)
+        (status, out.to_bits())
     }
 
     #[test]
@@ -104,5 +97,28 @@ mod tests {
                 });
             }
         });
+    }
+    #[test]
+    fn code_survives_thread_exit_and_another_failure() {
+        let code = thread::spawn(|| {
+            let mut value = -123.0;
+            // SAFETY: value is valid exclusive scalar storage.
+            unsafe { c::rm_comp_isentropic_pressure_ratio(1.4, -1.0, &raw mut value) }
+        })
+        .join()
+        .unwrap();
+        thread::spawn(move || {
+            let mut value = -123.0;
+            // SAFETY: value is valid exclusive scalar storage.
+            let other = unsafe { c::rm_comp_isentropic_pressure_ratio(1.0, 2.0, &raw mut value) };
+            assert_eq!(other, 257);
+            assert_eq!(c::rm_comp_error_kind(code), 1);
+            // SAFETY: the returned name is static and NUL terminated.
+            let name = unsafe { std::ffi::CStr::from_ptr(c::rm_comp_error_kind_name(code)) };
+            assert_eq!(name, c"invalid_input");
+            assert_eq!((code >> 8) - 1, 1);
+        })
+        .join()
+        .unwrap();
     }
 }

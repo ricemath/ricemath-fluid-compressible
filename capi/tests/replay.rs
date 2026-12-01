@@ -1,29 +1,32 @@
 //! Bit-for-bit C ABI parity with the core on every fixture input.
 #[cfg(test)]
 mod tests {
-    use ricemath_fluid_compressible::{self as math, Float, Regime, ShockBranch};
-    use ricemath_fluid_compressible_capi::{self as c, RmCompError};
+    use ricemath_fluid_compressible::{self as math, Error, Float, Regime, ShockBranch};
+    use ricemath_fluid_compressible_capi::{self as c};
     use std::collections::BTreeMap;
 
-    fn last_error() -> RmCompError {
-        let mut record = RmCompError {
-            status: 0,
-            name: [0; 28],
-            reason: [0; 96],
+    fn expected_code(error: &Error, arguments: &[&str]) -> i32 {
+        let (kind, name) = match error {
+            Error::InvalidInput { name, .. } => (1, *name),
+            Error::NoValue { .. } => (2, ""),
+            Error::NoConvergence { .. } => (3, ""),
+            _ => (6, ""),
         };
-        // SAFETY: record is aligned, writable, and exclusively borrowed.
-        assert_eq!(unsafe { c::rm_comp_last_error(&raw mut record) }, 0);
-        record
+        let position = arguments
+            .iter()
+            .position(|&argument| argument == name)
+            .map_or(0, |position| 256 * (i32::try_from(position).unwrap() + 1));
+        kind + position
     }
 
     // Each entry supplies the core path, both exports, and one argument pattern.
     // Branch conversion is independent of the C ABI conversion helpers.
     macro_rules! replay {
-($( $module:ident::$core:ident, $double:ident, $single:ident ($($i:literal),+) $(; $branch:ident)? ),+ $(,)?) => {
+($( $module:ident::$core:ident, $double:ident, $single:ident $names:tt ($($i:literal),+) $(; $branch:ident)? ),+ $(,)?) => {
     replay!(@run replay_f64, f64, "values.tsv", include_str!("../../tests/fixtures/values.tsv"), 6653;
-        $( $module::$core, $double ($($i),+) $(; $branch)? ),+);
+        $( $module::$core, $double $names ($($i),+) $(; $branch)? ),+);
     replay!(@run replay_f32, f32, "values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv"), 6609;
-        $( $module::$core, $single ($($i),+) $(; $branch)? ),+);
+        $( $module::$core, $single $names ($($i),+) $(; $branch)? ),+);
 };
 (@branch $b:expr, regime) => {
     match $b { "subsonic" => Regime::Subsonic, "supersonic" => Regime::Supersonic, _ => panic!("invalid regime") }
@@ -32,7 +35,7 @@ mod tests {
     match $b { "weak" => ShockBranch::Weak, "strong" => ShockBranch::Strong, _ => panic!("invalid shock branch") }
 };
 (@run $test:ident, $float:ty, $file:literal, $text:expr, $expected:literal;
-    $( $module:ident::$core:ident, $export:ident ($($i:literal),+) $(; $branch:ident)? ),+) => {
+    $( $module:ident::$core:ident, $export:ident $names:tt ($($i:literal),+) $(; $branch:ident)? ),+) => {
     #[test]
     fn $test() {
         let mut lines = $text.lines().filter(|line| !line.starts_with('#'));
@@ -60,27 +63,25 @@ mod tests {
                 $file, fields[col("gamma")], fields[col("a1")], fields[col("a2")]);
             let mut out: $float = -123.25;
             let marker = out.to_bits();
-            let (expected, status) = match function {
+            let (expected, status, arguments) = match function {
                 $( stringify!($core) => {
                     let expected = math::$module::$core($(args[$i],)+ $(replay!(@branch branch, $branch))?);
                     // SAFETY: out is aligned, writable, and exclusively borrowed.
                     let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out) };
-                    (expected, status)
+                    (expected, status, &$names[..])
                 }, )+
                 _ => { failures.push(format!("{context}: unknown function")); continue; }
             };
             *counts.get_mut(function).unwrap() += 1;
-            let record = last_error();
             let equal = match expected {
                 Ok(value) => status == 0 && out.to_bits() == value.to_bits(),
                 Err(error) => {
                     errors += 1;
-                    status == c::error_status(&error) && out.to_bits() == marker
-                        && record == c::error_record(&error)
+                    status == expected_code(&error, arguments) && out.to_bits() == marker
                 }
             };
             if !equal {
-                failures.push(format!("{context}: core={expected:?}, C status={status}, out={out:?}, record={record:?}"));
+                failures.push(format!("{context}: core={expected:?}, C status={status}, out={out:?}"));
             }
         }
         println!("{}: {rows} rows, {errors} error rows", $file);
@@ -93,55 +94,55 @@ mod tests {
 }
 
     replay! {
-        isentropic::isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio_f32 (0, 1),
-        isentropic::isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio_f32 (0, 1),
-        isentropic::isentropic_density_ratio, rm_comp_isentropic_density_ratio, rm_comp_isentropic_density_ratio_f32 (0, 1),
-        isentropic::isentropic_area_ratio, rm_comp_isentropic_area_ratio, rm_comp_isentropic_area_ratio_f32 (0, 1),
-        isentropic_inverse::isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio_f32 (0, 1),
-        isentropic_inverse::isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32 (0, 1),
-        isentropic_inverse::isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32 (0, 1),
-        isentropic_inverse::isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32 (0, 1); regime,
-        normal_shock::normal_shock_mach, rm_comp_normal_shock_mach, rm_comp_normal_shock_mach_f32 (0, 1),
-        normal_shock::normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio_f32 (0, 1),
-        normal_shock::normal_shock_density_ratio, rm_comp_normal_shock_density_ratio, rm_comp_normal_shock_density_ratio_f32 (0, 1),
-        normal_shock::normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio_f32 (0, 1),
-        normal_shock::normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio_f32 (0, 1),
-        normal_shock::normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio_f32 (0, 1),
-        normal_shock_inverse::normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio_f32 (0, 1),
-        normal_shock_inverse::normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio_f32 (0, 1),
-        normal_shock_inverse::normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio_f32 (0, 1),
-        normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio_f32 (0, 1),
-        normal_shock_inverse::normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach_f32 (0, 1),
-        oblique::oblique_shock_deflection, rm_comp_oblique_shock_deflection, rm_comp_oblique_shock_deflection_f32 (0, 1, 2),
-        oblique::oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach_f32 (0, 1, 2),
-        oblique::oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection_f32 (0, 1),
-        oblique::oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle_f32 (0, 1),
-        oblique::oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle_f32 (0, 1),
-        oblique::oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection_f32 (0, 1),
-        oblique_wave::oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle_f32 (0, 1, 2); shock,
-        prandtl_meyer::prandtl_meyer_angle, rm_comp_prandtl_meyer_angle, rm_comp_prandtl_meyer_angle_f32 (0, 1),
-        prandtl_meyer::prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle_f32 (0),
-        prandtl_meyer::prandtl_meyer_mach, rm_comp_prandtl_meyer_mach, rm_comp_prandtl_meyer_mach_f32 (0, 1),
-        prandtl_meyer::expansion_fan_mach, rm_comp_expansion_fan_mach, rm_comp_expansion_fan_mach_f32 (0, 1, 2),
-        prandtl_meyer::mach_angle, rm_comp_mach_angle, rm_comp_mach_angle_f32 (0),
-        fanno::fanno_temperature_ratio, rm_comp_fanno_temperature_ratio, rm_comp_fanno_temperature_ratio_f32 (0, 1),
-        fanno::fanno_pressure_ratio, rm_comp_fanno_pressure_ratio, rm_comp_fanno_pressure_ratio_f32 (0, 1),
-        fanno::fanno_density_ratio, rm_comp_fanno_density_ratio, rm_comp_fanno_density_ratio_f32 (0, 1),
-        fanno::fanno_velocity_ratio, rm_comp_fanno_velocity_ratio, rm_comp_fanno_velocity_ratio_f32 (0, 1),
-        fanno::fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio_f32 (0, 1),
-        fanno::fanno_friction_parameter, rm_comp_fanno_friction_parameter, rm_comp_fanno_friction_parameter_f32 (0, 1),
-        fanno_inverse::fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio_f32 (0, 1),
-        fanno_inverse::fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio_f32 (0, 1),
-        fanno_inverse::fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter_f32 (0, 1); regime,
-        fanno_inverse::fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio_f32 (0, 1); regime,
-        rayleigh::rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio_f32 (0, 1),
-        rayleigh::rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio_f32 (0, 1),
-        rayleigh::rayleigh_density_ratio, rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32 (0, 1),
-        rayleigh::rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32 (0, 1),
-        rayleigh::rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32 (0, 1),
-        rayleigh::rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32 (0, 1),
-        rayleigh_inverse::rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio_f32 (0, 1),
-        rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32 (0, 1); regime,
-        rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32 (0, 1); regime,
+        isentropic::isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio, rm_comp_isentropic_temperature_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        isentropic::isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        isentropic::isentropic_density_ratio, rm_comp_isentropic_density_ratio, rm_comp_isentropic_density_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        isentropic::isentropic_area_ratio, rm_comp_isentropic_area_ratio, rm_comp_isentropic_area_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        isentropic_inverse::isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_temperature_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        isentropic_inverse::isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio, rm_comp_isentropic_mach_from_pressure_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        isentropic_inverse::isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio, rm_comp_isentropic_mach_from_density_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        isentropic_inverse::isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_area_ratio_f32 ["gamma", "ratio", "regime", "out"] (0, 1); regime,
+        normal_shock::normal_shock_mach, rm_comp_normal_shock_mach, rm_comp_normal_shock_mach_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock::normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio, rm_comp_normal_shock_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock::normal_shock_density_ratio, rm_comp_normal_shock_density_ratio, rm_comp_normal_shock_density_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock::normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio, rm_comp_normal_shock_temperature_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock::normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio, rm_comp_normal_shock_total_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock::normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio, rm_comp_normal_shock_pitot_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        normal_shock_inverse::normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio, rm_comp_normal_shock_mach_from_pressure_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        normal_shock_inverse::normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio, rm_comp_normal_shock_mach_from_density_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        normal_shock_inverse::normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio, rm_comp_normal_shock_mach_from_temperature_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio, rm_comp_normal_shock_mach_from_total_pressure_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        normal_shock_inverse::normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach, rm_comp_normal_shock_mach_from_downstream_mach_f32 ["gamma", "mach2", "out"] (0, 1),
+        oblique::oblique_shock_deflection, rm_comp_oblique_shock_deflection, rm_comp_oblique_shock_deflection_f32 ["gamma", "mach", "beta", "out"] (0, 1, 2),
+        oblique::oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach, rm_comp_oblique_shock_downstream_mach_f32 ["gamma", "mach", "beta", "out"] (0, 1, 2),
+        oblique::oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection, rm_comp_oblique_shock_max_deflection_f32 ["gamma", "mach", "out"] (0, 1),
+        oblique::oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle, rm_comp_oblique_shock_max_deflection_wave_angle_f32 ["gamma", "mach", "out"] (0, 1),
+        oblique::oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle, rm_comp_oblique_shock_sonic_wave_angle_f32 ["gamma", "mach", "out"] (0, 1),
+        oblique::oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection, rm_comp_oblique_shock_sonic_deflection_f32 ["gamma", "mach", "out"] (0, 1),
+        oblique_wave::oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle, rm_comp_oblique_shock_wave_angle_f32 ["gamma", "mach", "theta", "branch", "out"] (0, 1, 2); shock,
+        prandtl_meyer::prandtl_meyer_angle, rm_comp_prandtl_meyer_angle, rm_comp_prandtl_meyer_angle_f32 ["gamma", "mach", "out"] (0, 1),
+        prandtl_meyer::prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle, rm_comp_prandtl_meyer_max_angle_f32 ["gamma", "out"] (0),
+        prandtl_meyer::prandtl_meyer_mach, rm_comp_prandtl_meyer_mach, rm_comp_prandtl_meyer_mach_f32 ["gamma", "nu", "out"] (0, 1),
+        prandtl_meyer::expansion_fan_mach, rm_comp_expansion_fan_mach, rm_comp_expansion_fan_mach_f32 ["gamma", "mach", "turn", "out"] (0, 1, 2),
+        prandtl_meyer::mach_angle, rm_comp_mach_angle, rm_comp_mach_angle_f32 ["mach", "out"] (0),
+        fanno::fanno_temperature_ratio, rm_comp_fanno_temperature_ratio, rm_comp_fanno_temperature_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno::fanno_pressure_ratio, rm_comp_fanno_pressure_ratio, rm_comp_fanno_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno::fanno_density_ratio, rm_comp_fanno_density_ratio, rm_comp_fanno_density_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno::fanno_velocity_ratio, rm_comp_fanno_velocity_ratio, rm_comp_fanno_velocity_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno::fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio, rm_comp_fanno_total_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno::fanno_friction_parameter, rm_comp_fanno_friction_parameter, rm_comp_fanno_friction_parameter_f32 ["gamma", "mach", "out"] (0, 1),
+        fanno_inverse::fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio, rm_comp_fanno_mach_from_temperature_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        fanno_inverse::fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio, rm_comp_fanno_mach_from_pressure_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        fanno_inverse::fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter, rm_comp_fanno_mach_from_friction_parameter_f32 ["gamma", "value", "regime", "out"] (0, 1); regime,
+        fanno_inverse::fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio, rm_comp_fanno_mach_from_total_pressure_ratio_f32 ["gamma", "ratio", "regime", "out"] (0, 1); regime,
+        rayleigh::rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio, rm_comp_rayleigh_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh::rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio, rm_comp_rayleigh_temperature_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh::rayleigh_density_ratio, rm_comp_rayleigh_density_ratio, rm_comp_rayleigh_density_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh::rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio, rm_comp_rayleigh_velocity_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh::rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio, rm_comp_rayleigh_total_temperature_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh::rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio, rm_comp_rayleigh_total_pressure_ratio_f32 ["gamma", "mach", "out"] (0, 1),
+        rayleigh_inverse::rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio, rm_comp_rayleigh_mach_from_pressure_ratio_f32 ["gamma", "ratio", "out"] (0, 1),
+        rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio, rm_comp_rayleigh_mach_from_total_temperature_ratio_f32 ["gamma", "ratio", "regime", "out"] (0, 1); regime,
+        rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio, rm_comp_rayleigh_mach_from_total_pressure_ratio_f32 ["gamma", "ratio", "regime", "out"] (0, 1); regime,
     }
 }
