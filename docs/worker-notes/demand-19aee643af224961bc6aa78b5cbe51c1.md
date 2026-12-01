@@ -13,3 +13,4 @@ Inspect the existing density implementation and reported static type failures.
 Keep generator behavior and fixture tolerances unchanged while fixing the findings.
 Validate focused generator checks, fixture provenance, and the project gate.
 Reproduced all 11 pyright findings; the default interpreter lacks the four documented oracle packages. Inspecting callable and optional-value paths before editing.
+Fixed callable signatures, narrowed successful oracle results, and captured the checked route-X callable in its closure. Pyright and Ruff now pass; validating generated output next.

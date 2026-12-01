@@ -641,7 +641,7 @@ class Gen:
                         lims = (float(mu), float(F.obl_beta_max(gm, mp.mpf(mr)))) if br == "weak" else \
                             (float(F.obl_beta_max(gm, mp.mpf(mr))), float(F.PI2))
                         self.emit_inverse_row("oblique_shock_wave_angle", gr, br, mr, th, chk, fw,
-                                              lambda b, mr=mr: nf(gr, mr, b), lims, secant=False)
+                                              lambda b, mr=mr, nf=nf: nf(gr, mr, b), lims, secant=False)
         for name in ["oblique_shock_max_deflection", "oblique_shock_max_deflection_wave_angle",
                      "oblique_shock_sonic_wave_angle", "oblique_shock_sonic_deflection",
                      "oblique_shock_deflection", "oblique_shock_downstream_mach"]:
