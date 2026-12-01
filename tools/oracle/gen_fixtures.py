@@ -750,8 +750,6 @@ def header(typ, gen, n_rows, args):
         f"# rows not written because the value is below the smallest normal value of the type: {gen.dropped}; "
         f"x values dropped: {gen.x_dropped}",
     ]
-    if args.density > 1:
-        lines.insert(2, f"# density: {args.density}; paired grid slices include all original inputs")
     return lines
 
 
@@ -768,6 +766,8 @@ def write(typ, args):
             text(r["x"]), r["mono"]]))
     name = "values_f32.tsv" if typ.f32 else "values.tsv"
     lines = header(typ, gen, len(out), args) + ["\t".join(COLUMNS)] + out
+    if args.density > 1:
+        lines.insert(2, f"# density: {args.density}; paired grid slices include all original inputs")
     (args.out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped {gen.dropped}; x dropped {gen.x_dropped}")
     return name, len(out)
