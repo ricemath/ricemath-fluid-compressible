@@ -6,3 +6,4 @@ Base test failed as expected on missing decoders; moved the record into Wasm and
 C and Wasm focused tests passed, including all fixture rows and cross-thread decoding; added Wasm layout and truncation tests and updated code-rule documentation.
 First gate run caught raw-pointer lint issues and a missing test import; correcting those before rerunning the gate.
 Identifier searches are empty and example output was copied from execution; fixing strict unsafe-operation lint in decoder tests, then rerunning the full gate.
+Gate passed lint and native tests; verified the header preserves every other declaration, and the baseline, fixtures, JavaScript, and Wasm integration tests match the base.

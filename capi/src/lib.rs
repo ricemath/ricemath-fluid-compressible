@@ -659,22 +659,8 @@ mod stateless_tests {
             }
         };
     }
-    codes!(
-        codes_f64,
-        f64,
-        rm_comp_isentropic_pressure_ratio,
-        rm_comp_isentropic_mach_from_area_ratio,
-        rm_comp_oblique_shock_wave_angle,
-        rm_comp_mach_angle
-    );
-    codes!(
-        codes_f32,
-        f32,
-        rm_comp_isentropic_pressure_ratio_f32,
-        rm_comp_isentropic_mach_from_area_ratio_f32,
-        rm_comp_oblique_shock_wave_angle_f32,
-        rm_comp_mach_angle_f32
-    );
+    codes! { codes_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_oblique_shock_wave_angle, rm_comp_mach_angle }
+    codes! { codes_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32, rm_comp_oblique_shock_wave_angle_f32, rm_comp_mach_angle_f32 }
     #[test]
     fn decode_kinds() {
         assert_eq!(rm_comp_error_kind(513), 1);
