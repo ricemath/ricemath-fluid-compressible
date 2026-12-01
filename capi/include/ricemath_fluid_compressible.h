@@ -29,7 +29,6 @@
 #define RICEMATH_FLUID_COMPRESSIBLE_H
 
 #include <stdint.h>
-
 #define RM_COMP_OK 0
 #define RM_COMP_INVALID_INPUT 1
 #define RM_COMP_NO_VALUE 2
@@ -41,9 +40,8 @@
 #define RM_COMP_SUPERSONIC 1
 #define RM_COMP_WEAK 0
 #define RM_COMP_STRONG 1
-
 /* Size 128; offsets 0, 4, 32. Both texts end with a zero byte. */
-typedef struct rm_comp_error { int32_t status; char name[28]; char reason[96]; } rm_comp_error;
+typedef struct rm_comp_error { int64_t status; char name[28]; char reason[96]; } rm_comp_error;
 
 #ifdef __cplusplus
 extern "C" {
@@ -166,9 +164,7 @@ int32_t rm_comp_oblique_shock_wave_angle_f32(float gamma, float mach, float thet
 int32_t rm_comp_last_error(rm_comp_error *out);
 const char *rm_comp_status_name(int32_t status);
 const char *rm_comp_version(void);
-
 #ifdef __cplusplus
 }
 #endif
-
 #endif /* RICEMATH_FLUID_COMPRESSIBLE_H */

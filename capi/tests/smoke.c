@@ -3,7 +3,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "ricemath_fluid_compressible.h"
 
 static int checks;
@@ -161,7 +160,6 @@ static void check_record(int32_t status, const char *name, const char *label)
 {
     rm_comp_error e;
     const int32_t got = rm_comp_last_error(&e);
-
     check(got == RM_COMP_OK && e.status == status && strcmp(e.name, name) == 0, label);
 }
 
@@ -191,7 +189,6 @@ static void string_checks(void)
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                         "null_pointer", "panic", "unknown_error"};
     int32_t code;
-
     for (code = 0; code <= RM_COMP_UNKNOWN_ERROR; code += 1) {
         check(strcmp(rm_comp_status_name(code), names[code]) == 0, names[code]);
     }
