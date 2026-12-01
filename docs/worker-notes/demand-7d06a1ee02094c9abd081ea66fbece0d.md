@@ -4,3 +4,5 @@ I will run focused tests, then the declared gate, and record the results here.
 Reproduced both replay failures: only the total-pressure inverse fails, for gamma near one; the four closed forms and route P tests pass.
 Added an independent isothermal-limit regression; it fails on the retained forward formula. Replaced the near-gamma-one exponent with algebraically combined logarithms, keeping the original path elsewhere.
 Focused forward and inverse suites pass (12 tests). The first gate stopped at formatting because direct rustfmt used the default edition; restored the project edition formatting and rerun the gate.
+The full standard-feature test suite and clippy pass. The gate is now running host no_std tests and documentation checks; fixture hashes and spec consistency already pass.
+All standard and host no_std tests pass. Documentation with warnings denied found an existing redundant link target in the inverse module; removed that target and rerun the gate.

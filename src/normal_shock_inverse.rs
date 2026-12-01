@@ -199,7 +199,7 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// Upstream Mach number from the total pressure ratio `p02/p01`.
 ///
 /// A ratio of 1 is no shock and gives 1. Any other ratio in `(0, 1)` is the root of
-/// [`normal_shock_total_pressure_ratio`](crate::normal_shock::normal_shock_total_pressure_ratio)
+/// [`normal_shock_total_pressure_ratio`]
 /// from the bracket `[1, 2]`, grown upward.
 /// `gamma` must be finite and greater than 1. `ratio` must be finite and at least 0.
 /// A ratio of 0 or above 1 is not a normal shock.
