@@ -63,7 +63,8 @@ def density_grid(values, density, phase):
         count = (extra - 1 - interval) // intervals + 1
         fraction = (i // intervals + 1) / (count + 1)
         lo, hi = ordered[interval:interval + 2]
-        result.append(lo + (hi - lo) * fraction)
+        value = lo * (hi / lo) ** fraction if lo > 0 and hi / lo > 100 else lo + (hi - lo) * fraction
+        result.append(value)
     return sorted(result)
 
 
