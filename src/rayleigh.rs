@@ -51,24 +51,34 @@ use crate::isentropic::half_gamma_minus_one_mach_squared;
 /// `mach` the Mach number (finite, at least 0). The ratio is 1 at Mach 1 and `gamma + 1`
 /// at Mach 0.
 ///
+/// # Usage
+///
+/// Use for static pressure with heat addition. For stagnation pressure, use
+/// [`rayleigh_total_pressure_ratio`]. With friction, use [`fanno_pressure_ratio`](crate::fanno_pressure_ratio).
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
+/// The result is `p/p*`: divide two results to get `p2/p1`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // At Mach 1 the ratio is 1. At Mach 0 it is gamma + 1.
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_pressure_ratio(1.4_f64, 1.0).unwrap(),
-///     1.0
-/// );
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_pressure_ratio(3.0_f64, 0.0).unwrap(),
-///     4.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_pressure_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let p = rayleigh_pressure_ratio(1.4_f64, 2.0)?;
+///     assert!((p - 4.0 / 11.0).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_mach_from_pressure_ratio`](crate::rayleigh_mach_from_pressure_ratio): the inverse, `M` from `p/p*`.
+/// - [`rayleigh_total_pressure_ratio`]: stagnation, not static, pressure.
 pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -80,23 +90,33 @@ pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// The ratio is 0 at Mach 0 and 1 at Mach 1. Its maximum is `(gamma + 1)^2 / (4 gamma)`,
 /// at `M = 1 / sqrt(gamma)`, not at Mach 1. Inputs as [`rayleigh_pressure_ratio`].
 ///
+/// # Usage
+///
+/// Use for static temperature. For heat added, use [`rayleigh_total_temperature_ratio`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
+/// Do not assume that the maximum is at Mach 1: two Mach numbers can give one `T/T*`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_temperature_ratio(1.4_f64, 0.0).unwrap(),
-///     0.0
-/// );
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_temperature_ratio(1.4_f64, 1.0).unwrap(),
-///     1.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_temperature_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let t = rayleigh_temperature_ratio(1.4_f64, 2.0)?;
+///     assert!((t - 64.0 / 121.0).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_total_temperature_ratio`]: stagnation temperature, the measure of heat added.
+/// - [`rayleigh_pressure_ratio`]: `p/p*` of the same state.
 pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -109,24 +129,33 @@ pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// `mach` must be greater than 0: the ratio is infinite at Mach 0. It is 1 at Mach 1.
 /// `1/M^2` stays finite where `M^2` overflows.
 ///
+/// # Usage
+///
+/// Use for static density. It is the reciprocal of [`rayleigh_velocity_ratio`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, greater than 0.
+/// Mach 0 is an error here, but not in the other Rayleigh ratios.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"`, or `"mach"` when it is not finite and greater than 0;
-/// [`Error::NoValue`] when the result is not a finite value of the type.
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
+/// [`Error::NoValue`] when the result is not a finite value of the type (very small `mach`).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // gamma = 3, M = 1/2: rho/rho* = (1/(1/4) + 3) / 4 = 1.75.
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_density_ratio(3.0_f64, 0.5).unwrap(),
-///     1.75
-/// );
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_density_ratio(1.4_f64, 1.0).unwrap(),
-///     1.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_density_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let rho = rayleigh_density_ratio(1.4_f64, 2.0)?;
+///     assert!((rho - 11.0 / 16.0).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_velocity_ratio`]: `V/V*`, the reciprocal.
+/// - [`fanno_density_ratio`](crate::fanno_density_ratio): the same ratio with friction, not heat.
 pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -139,24 +168,33 @@ pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// The ratio is 0 at Mach 0 and 1 at Mach 1. `1/M^2` stays finite where `M^2` overflows.
 /// Inputs as [`rayleigh_pressure_ratio`].
 ///
+/// # Usage
+///
+/// Use for flow velocity. It is the reciprocal of [`rayleigh_density_ratio`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
+/// `V/V*` is a velocity ratio, not a Mach number ratio.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_velocity_ratio(1.4_f64, 0.0).unwrap(),
-///     0.0
-/// );
-/// // gamma = 3, M = 1/2: V/V* = 4 / (4 + 3) = 4/7.
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_velocity_ratio(3.0_f64, 0.5).unwrap(),
-///     4.0 / 7.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_velocity_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let v = rayleigh_velocity_ratio(1.4_f64, 2.0)?;
+///     assert!((v - 16.0 / 11.0).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_density_ratio`]: `rho/rho*`, the reciprocal.
+/// - [`fanno_velocity_ratio`](crate::fanno_velocity_ratio): the same ratio with friction, not heat.
 pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -172,26 +210,35 @@ pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// The ratio is 0 at Mach 0 and has its maximum 1 at Mach 1. Inputs as
 /// [`rayleigh_pressure_ratio`].
 ///
+/// # Usage
+///
+/// Use to relate heat added to Mach number. For static temperature, use
+/// [`rayleigh_temperature_ratio`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
+/// Do not pass or expect the isentropic `T0/T`: this ratio is `T0/T0*`, at most 1.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_total_temperature_ratio(1.4_f64, 0.0)
-///         .unwrap(),
-///     0.0
-/// );
-/// // gamma = 3: at Mach 1 the ratio is 1.
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_total_temperature_ratio(3.0_f64, 1.0)
-///         .unwrap(),
-///     1.0
-/// );
+/// use ricemath_fluid_compressible::rayleigh_total_temperature_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let t0 = rayleigh_total_temperature_ratio(1.4_f64, 2.0)?;
+///     assert!((t0 - 96.0 / 121.0).abs() < 1e-15);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_mach_from_total_temperature_ratio`](crate::rayleigh_mach_from_total_temperature_ratio): the inverse, on a chosen branch.
+/// - [`rayleigh_temperature_ratio`]: static, not stagnation, temperature.
+/// - [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio): `T0/T` of one state without heat addition.
 pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -213,24 +260,36 @@ pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T
 /// Adding `ln(p)` before the exponential keeps a finite value where `exp(x)` alone
 /// overflows. The ratio is 1 at Mach 1. Inputs as [`rayleigh_pressure_ratio`].
 ///
+/// # Usage
+///
+/// Use for the stagnation-pressure change from heat addition. For static pressure, use
+/// [`rayleigh_pressure_ratio`].
+/// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
+/// Do not confuse it with the isentropic `p0/p`. A very large `mach` can overflow.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"gamma"` or `"mach"` for an input outside its domain;
+/// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
 /// [`Error::NoValue`] when the result is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_fluid_compressible::rayleigh::rayleigh_total_pressure_ratio(1.4_f64, 1.0).unwrap(),
-///     1.0
-/// );
-/// // gamma = 3, Mach 0: p0/p0* = sqrt(2).
-/// let r =
-///     ricemath_fluid_compressible::rayleigh::rayleigh_total_pressure_ratio(3.0_f64, 0.0).unwrap();
-/// let expect = 2.0_f64.sqrt();
-/// assert!((r - expect).abs() <= 16.0 * f64::EPSILON * expect);
+/// use ricemath_fluid_compressible::rayleigh_total_pressure_ratio;
+///
+/// fn main() -> Result<(), ricemath_fluid_compressible::Error> {
+///     let p0 = rayleigh_total_pressure_ratio(1.4_f64, 2.0)?;
+///     let expected = 4.0 / 11.0 * 1.5_f64.powf(3.5);
+///     assert!((p0 - expected).abs() < 1e-14);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`rayleigh_mach_from_total_pressure_ratio`](crate::rayleigh_mach_from_total_pressure_ratio): the inverse, on a chosen branch.
+/// - [`rayleigh_pressure_ratio`]: static, not stagnation, pressure.
+/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the same ratio with friction, not heat.
 pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
