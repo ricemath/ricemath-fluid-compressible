@@ -48,3 +48,8 @@ The final f64 file contains 64095 rows across 50 families, all above 5x; f32 out
 Final gate exited 0 with GATE GREEN after the expanded regression. Exact task-base comparison confirms fixture bytes unchanged and only the generator hash changed in MANIFEST; diff whitespace is clean.
 - 2026-12-01T08:35:02Z launcher: no commit for 60 s; 1900 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 No new failures or source changes; awaiting the final f32 dense fixture and manifest from the full density-10 command.
+The full density-10 command is still computing f32 inverse rows. Its f64 output and the complete f32 forward preflight already passed; the green gate remains the final code check.
+Density-10 generation exited 0: 64095 f64 rows and 63755 f32 rows. All 50 families in both files exceed 5x, preserve original input keys, state density, and retain the exact tolerance-rule headers; dense manifest hashes match.
+Finished: density option, protected separate output, two-sentence documentation, and subsecond Rust regression are complete. Default output matches the original generator on the same runtime; committed fixture bytes are unchanged; final gat <<cut 27 chars by kit>>
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3 bytes)
