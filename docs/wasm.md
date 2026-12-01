@@ -9,7 +9,7 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | 1 | Crate `wasm/` with call exports for all 50 functions | done |
 | 2 | JavaScript wrapper `wasm/js/` with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
 
 ## Tests and proof of equal bits
 
@@ -39,6 +39,23 @@ Both failure checks were also exercised: removing `machAngle` from `Functions` m
 check exit 1 and name `machAngle`; substituting the temperature ratio for `fanno_pressure_ratio`
 only in the wasm32 build made replay exit 1 and name `fanno_pressure_ratio`. The correct sources
 were restored. The complete WebAssembly gate step took 1.05 seconds with build artifacts cached.
+
+## Build
+
+Add the target once. This is an owner step: the gate does not install it.
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Then build the module from the repository root:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-fluid-compressible-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_fluid_compressible_wasm.wasm`.
+The build uses no wasm-bindgen, no wasm-pack and no npm.
 
 ## Module ABI
 
