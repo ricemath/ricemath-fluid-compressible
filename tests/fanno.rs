@@ -2,8 +2,8 @@
 mod common;
 
 use ricemath_fluid_compressible::fanno::{
-    fanno_density_ratio, fanno_friction_parameter, fanno_pressure_ratio,
-    fanno_temperature_ratio, fanno_total_pressure_ratio, fanno_velocity_ratio,
+    fanno_density_ratio, fanno_friction_parameter, fanno_pressure_ratio, fanno_temperature_ratio,
+    fanno_total_pressure_ratio, fanno_velocity_ratio,
 };
 use ricemath_fluid_compressible::{Error, Float};
 
@@ -31,25 +31,54 @@ fn replay_all<T: Float>() -> [(usize, usize); 6] {
     let r = common::replay::<T, _>("fanno_friction_parameter", |_, a| {
         fanno_friction_parameter(a[0], a[1])
     });
-    [temperature, pressure, density, velocity, total_pressure, (r.rows, r.error_rows)]
+    [
+        temperature,
+        pressure,
+        density,
+        velocity,
+        total_pressure,
+        (r.rows, r.error_rows),
+    ]
 }
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(121, 7), (122, 14), (122, 14), (121, 7), (122, 23), (122, 14)]);
+    assert_eq!(
+        replay_all::<f64>(),
+        [
+            (121, 7),
+            (122, 14),
+            (122, 14),
+            (121, 7),
+            (122, 23),
+            (122, 14)
+        ]
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(117, 7), (117, 14), (122, 14), (121, 7), (122, 29), (122, 14)]);
+    assert_eq!(
+        replay_all::<f32>(),
+        [
+            (117, 7),
+            (117, 14),
+            (122, 14),
+            (121, 7),
+            (122, 29),
+            (122, 14)
+        ]
+    );
 }
 
 #[test]
 fn sonic_state() {
     for g in [1.4_f64, 1.1, 5.0 / 3.0] {
         for ratio in [
-            fanno_temperature_ratio(g, 1.0), fanno_pressure_ratio(g, 1.0),
-            fanno_density_ratio(g, 1.0), fanno_velocity_ratio(g, 1.0),
+            fanno_temperature_ratio(g, 1.0),
+            fanno_pressure_ratio(g, 1.0),
+            fanno_density_ratio(g, 1.0),
+            fanno_velocity_ratio(g, 1.0),
             fanno_total_pressure_ratio(g, 1.0),
         ] {
             assert!(common::close(ratio.unwrap(), 1.0, 4.0));
@@ -85,6 +114,8 @@ fn friction_is_positive_and_below_supersonic_limit() {
 #[test]
 fn mach_zero_domains() {
     assert_eq!(fanno_velocity_ratio(1.4_f64, 0.0), Ok(0.0));
-    assert!(matches!(fanno_pressure_ratio(1.4_f64, 0.0),
-        Err(Error::InvalidInput { name: "mach", .. })));
+    assert!(matches!(
+        fanno_pressure_ratio(1.4_f64, 0.0),
+        Err(Error::InvalidInput { name: "mach", .. })
+    ));
 }
