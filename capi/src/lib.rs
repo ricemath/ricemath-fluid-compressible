@@ -457,8 +457,7 @@ mod tests {
                 assert_eq!(status, error_status(&error));
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $inverse(1.4, 3.0, &mut out) };
-                let error =
-                    math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
+                let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
                 assert_failure(error_status(&error), error_record(&error));
                 assert_eq!(status, error_status(&error));
                 // SAFETY: out is writable and correctly aligned.
