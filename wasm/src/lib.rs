@@ -194,10 +194,12 @@ fn status_text(status: i32) -> &'static CStr {
 
 static VERSION: [u8; math::VERSION.len() + 1] = const {
     let mut bytes = [0; math::VERSION.len() + 1];
-    let mut i = 0;
-    while i < math::VERSION.len() {
-        bytes[i] = math::VERSION.as_bytes()[i];
-        i += 1;
+    let mut source = math::VERSION.as_bytes();
+    let mut target: &mut [u8] = &mut bytes;
+    while let ([byte, source_rest @ ..], [slot, target_rest @ ..]) = (source, target) {
+        *slot = *byte;
+        source = source_rest;
+        target = target_rest;
     }
     bytes
 };
