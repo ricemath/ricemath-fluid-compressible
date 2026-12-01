@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: isentropic_inverse
 module: isentropic_inverse
-status: planned
+status: implemented
 row: ISENTROPIC-INVERSE-SOLVES
 functions: [isentropic_mach_from_temperature_ratio, isentropic_mach_from_pressure_ratio, isentropic_mach_from_density_ratio, isentropic_mach_from_area_ratio]
 signatures: |
