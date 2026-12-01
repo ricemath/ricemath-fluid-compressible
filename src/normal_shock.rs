@@ -53,10 +53,11 @@ use crate::float::Float;
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`. At Mach 1 the result is 1 (no shock).
 /// Do not pass a downstream Mach number as `mach`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result.
 ///
 /// # Examples
 ///
@@ -86,10 +87,11 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Do not confuse static and stagnation pressures.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
 ///
 /// # Examples
 ///
@@ -120,10 +122,11 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1; the large-Mach limit is `(gamma + 1) / (gamma - 1)`.
 /// Do not reverse the upstream and downstream densities.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result.
 ///
 /// # Examples
 ///
@@ -153,10 +156,11 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Form temperature ratios with absolute temperatures.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
 ///
 /// # Examples
 ///
@@ -192,10 +196,11 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Underflow gives zero; do not invert that value.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result. Underflow returns zero.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result. Underflow returns zero.
 ///
 /// # Examples
 ///
@@ -242,10 +247,11 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 this ratio exceeds 1: do not confuse it with `p02/p01`.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach"` outside its domain, checked in that
-/// order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
+/// checked in argument order. [`Error::NoValue`] indicates a nonfinite result, including overflow.
 ///
 /// # Examples
 ///

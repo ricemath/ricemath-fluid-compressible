@@ -123,12 +123,15 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
 /// all inputs must be finite. `beta` and the result are radians, with `0 < beta <= pi/2`
 /// and `mach * sin(beta) >= 1` for an attached shock.
 /// Do not pass degrees or confuse the wave angle with the deflection angle.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`;
 /// also for `beta <= 0` or `beta > pi/2`. [`Error::NoValue`] when
 /// `mach * sin(beta) < 1` (below the Mach angle) or the result is nonfinite.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_deflection;
 /// assert_eq!(oblique_shock_deflection(1.4_f64, 1.0, core::f64::consts::FRAC_PI_2), Ok(0.0));
@@ -155,12 +158,15 @@ pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<
 /// all inputs must be finite. `beta` is radians, with `0 < beta <= pi/2`
 /// and `mach * sin(beta) >= 1`; the result is dimensionless.
 /// Do not pass degrees or substitute the flow deflection for `beta`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`;
 /// also for `beta <= 0` or `beta > pi/2`. [`Error::NoValue`] when
 /// `mach * sin(beta) < 1` (below the Mach angle) or the result is nonfinite.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_downstream_mach;
 /// let m = oblique_shock_downstream_mach(1.4_f64, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
@@ -192,11 +198,14 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is zero.
 /// Do not confuse this deflection with its wave angle; larger turning detaches the shock.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
 /// [`Error::NoValue`] when the computed result is nonfinite, including overflow.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_max_deflection;
 /// assert_eq!(oblique_shock_max_deflection(1.4_f64, 1.0), Ok(0.0));
@@ -219,11 +228,14 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is `pi/2`.
 /// Do not use this wave angle as the maximum flow deflection.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
 /// [`Error::NoValue`] when the computed result is nonfinite, including overflow.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_max_deflection_wave_angle;
 /// let beta = oblique_shock_max_deflection_wave_angle(1.4_f64, 1.0).unwrap();
@@ -247,11 +259,14 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is `pi/2`.
 /// Do not confuse the sonic wave angle with the sonic flow deflection.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
 /// [`Error::NoValue`] when the computed result is nonfinite, including overflow.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_sonic_wave_angle;
 /// let beta = oblique_shock_sonic_wave_angle(1.4_f64, 1.0).unwrap();
@@ -275,11 +290,14 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is zero.
 /// Do not confuse this turning angle with the sonic wave angle.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
 /// [`Error::NoValue`] when the computed result is nonfinite, including overflow.
+///
 /// # Examples
+///
 /// ```
 /// use ricemath_fluid_compressible::oblique_shock_sonic_deflection;
 /// assert_eq!(oblique_shock_sonic_deflection(1.4_f64, 1.0), Ok(0.0));

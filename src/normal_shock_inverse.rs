@@ -59,10 +59,11 @@ fn no_value(reason: &'static str) -> Error {
 /// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
 /// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Do not supply the stagnation pressure ratio or reverse the pressure ratio.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
-/// order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
+/// checked in argument order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
 ///
 /// # Examples
 ///
@@ -97,11 +98,12 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// and `1 <= ratio < (gamma + 1) / (gamma - 1)`; `ratio = 1` gives Mach 1.
 /// The upper limit requires infinite Mach and is excluded; values within rounding
 /// of that limit are rejected. Prefer `f64` when resolving ratios near the limit.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
-/// order. [`Error::NoValue`] is a ratio outside `[1, (gamma + 1) / (gamma - 1))`, or a
-/// nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
+/// checked in argument order. [`Error::NoValue`] is a ratio outside `[1, (gamma + 1) / (gamma - 1))`, or a
+/// nonfinite result. Values within rounding of the upper density limit are also rejected.
 ///
 /// # Examples
 ///
@@ -144,10 +146,11 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 /// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
 /// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Form the ratio with absolute temperatures, not Celsius or Fahrenheit readings.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
-/// order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
+/// checked in argument order. [`Error::NoValue`] is a ratio below 1, or a nonfinite result.
 ///
 /// # Examples
 ///
@@ -190,10 +193,11 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// and `sqrt((gamma - 1) / (2 * gamma)) < mach2 <= 1`.
 /// `mach2 = 1` gives Mach 1. The lower limit requires infinite upstream Mach and
 /// is excluded; do not pass the upstream Mach number here.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"mach2"` outside its domain, checked in that
-/// order. [`Error::NoValue`] is a downstream Mach outside `(sqrt((gamma - 1) / (2 gamma)), 1]`,
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach2 < 0`,
+/// checked in argument order. [`Error::NoValue`] is a downstream Mach outside `(sqrt((gamma - 1) / (2 gamma)), 1]`,
 /// or a nonfinite result.
 ///
 /// # Examples
@@ -236,10 +240,11 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// and `0 < ratio <= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Do not pass `p02/p1` or an underflowed zero. Near no shock the inversion is
 /// ill-conditioned; prefer `f64` to resolve small stagnation pressure losses.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"gamma"` or `"ratio"` outside its domain, checked in that
-/// order. [`Error::NoValue`] is a ratio of 0 or above 1, or a ratio no finite Mach number
+/// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
+/// checked in argument order. [`Error::NoValue`] is a ratio of 0 or above 1, or a ratio no finite Mach number
 /// gives. [`Error::NoConvergence`] is the solver step limit.
 ///
 /// # Examples
