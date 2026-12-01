@@ -45,3 +45,4 @@ Final geometric-spacing f64 output is written; verified every family exceeds 5x,
 Expanded writer regression passed in 0.09 seconds; moved its embedded script into a constant to satisfy Clippy's function-length limit and restarted the gate.
 - 2026-12-01T08:33:00Z launcher: no commit for 60 s; 1779 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
 The final f64 file contains 64095 rows across 50 families, all above 5x; f32 output is still completing its inverse checks.
+Final gate exited 0 with GATE GREEN after the expanded regression. Exact task-base comparison confirms fixture bytes unchanged and only the generator hash changed in MANIFEST; diff whitespace is clean.
