@@ -643,14 +643,14 @@ mod stateless_tests {
                 let mut value: $ty = -123.0;
                 // SAFETY: scalar storage is valid and exclusive; null outputs are supported.
                 unsafe {
-                    assert_eq!($pressure(1.0, 2.0, &mut value), 257);
+                    assert_eq!($pressure(1.0, 2.0, &raw mut value), 257);
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, -1.0, &mut value), 513);
+                    assert_eq!($pressure(1.4, -1.0, &raw mut value), 513);
                     assert_eq!(value, -123.0);
                     assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut()), 772);
-                    assert_eq!($area(1.4, 2.0, 9, &mut value), 769);
+                    assert_eq!($area(1.4, 2.0, 9, &raw mut value), 769);
                     assert_eq!(value, -123.0);
-                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &mut value), 1025);
+                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &raw mut value), 1025);
                     assert_eq!(value, -123.0);
                     assert_eq!($angle(2.0, core::ptr::null_mut()), 516);
                 }
@@ -698,9 +698,7 @@ mod stateless_tests {
             }
         }
         // SAFETY: name is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) },
-            c"unknown"
-        );
+        let unknown = unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) };
+        assert_eq!(unknown, c"unknown");
     }
 }

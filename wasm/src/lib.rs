@@ -298,6 +298,7 @@ mod tests {
     }
     #[test]
     fn record_layout_and_bounded_text() {
+        use core::ffi::c_char;
         assert_eq!(size_of::<RmCompError>(), 128);
         assert_eq!(core::mem::offset_of!(RmCompError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCompError, name), 4);
