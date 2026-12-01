@@ -2,18 +2,18 @@
 
 EXPECTED_RUST = '[workspace.lints.rust]\nrust_2018_idioms = { level = "deny", priority = -1 }\nmissing_docs = "deny"\nmissing_debug_implementations = "deny"\nunreachable_pub = "deny"\ntrivial_casts = "deny"\ntrivial_numeric_casts = "deny"\nunused_qualifications = "deny"\nunsafe_op_in_unsafe_fn = "deny"\n'
 EXPECTED_CLIPPY = '[workspace.lints.clippy]\nall = { level = "deny", priority = -1 }\npedantic = { level = "deny", priority = -1 }\nmany_single_char_names = "allow"\nallow_attributes = "deny"\nallow_attributes_without_reason = "deny"\ncognitive_complexity = "deny"\ndbg_macro = "deny"\nexpect_used = "deny"\nfloat_cmp_const = "deny"\nindexing_slicing = "deny"\nlossy_float_literal = "deny"\nmultiple_unsafe_ops_per_block = "deny"\npanic = "deny"\nprint_stderr = "deny"\nprint_stdout = "deny"\nstd_instead_of_core = "deny"\ntodo = "deny"\nundocumented_unsafe_blocks = "deny"\nunimplemented = "deny"\nunreachable = "deny"\nunwrap_used = "deny"\n'
-EXPECTED_CONFIGS = {'.cargo/config.toml': '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', 'tools/lint/clippy.toml': 'cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n', 'tools/lint/ruff.toml': 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', 'tools/lint/clang-tidy.yaml': 'Checks: -*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling\nWarningsAsErrors: *\nHeaderFilterRegex: capi/\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n'}
-EXPECTED_OPTIONS = {'strict': True, 'allowJs': True, 'checkJs': True, 'noEmit': True, 'noUnusedLocals': True, 'noUnusedParameters': True, 'noImplicitReturns': True, 'noFallthroughCasesInSwitch': True, 'exactOptionalPropertyTypes': True, 'noImplicitOverride': True, 'target': 'es2022', 'lib': ['es2022', 'dom'], 'module': 'nodenext', 'moduleResolution': 'nodenext', 'types': []}
+EXPECTED_CONFIGS = {".cargo/config.toml": '[env]\nCLIPPY_CONF_DIR = { value = "tools/lint", relative = true }\n', "tools/lint/clippy.toml": "cognitive-complexity-threshold = 20\ntoo-many-lines-threshold = 80\ntoo-many-arguments-threshold = 8\nallow-unwrap-in-tests = true\nallow-expect-in-tests = true\nallow-panic-in-tests = true\nallow-indexing-slicing-in-tests = true\nallow-print-in-tests = true\n", "tools/lint/ruff.toml": 'line-length = 100\n\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n', "tools/lint/clang-tidy.yaml": "Checks: -*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling\nWarningsAsErrors: *\nHeaderFilterRegex: capi/\nCheckOptions:\n  readability-function-cognitive-complexity.Threshold: 20\n  readability-function-size.LineThreshold: 80\n"}
+EXPECTED_OPTIONS = {"strict": True, "allowJs": True, "checkJs": True, "noEmit": True, "noUnusedLocals": True, "noUnusedParameters": True, "noImplicitReturns": True, "noFallthroughCasesInSwitch": True, "exactOptionalPropertyTypes": True, "noImplicitOverride": True, "target": "es2022", "lib": ["es2022", "dom"], "module": "nodenext", "moduleResolution": "nodenext", "types": []}
 
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", ".aws", ".codex", ".agents", ".venv", "__pycache__", ".ruff_cache"}
@@ -41,7 +41,7 @@ def load_toml(path):
 
 def attributes(text):
     """Extract balanced Rust attributes, including nested cfg_attr attributes."""
-    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.DOTALL)
     for match in re.finditer(r"#!?\s*\[", text):
         start = match.end()
         depth = 1
@@ -71,7 +71,7 @@ def exception_count(text):
     """Count individual Rust lint names and foreign suppression markers."""
     count = len(re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", text))
     for attribute in attributes(text):
-        for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.S):
+        for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.DOTALL):
             names = re.split(r"\breason\s*=", match[1], maxsplit=1)[0]
             count += len([name for name in names.split(",") if name.strip()])
     return count
@@ -128,7 +128,7 @@ def check(root, *, emit=True):
                 for attribute in attributes(text):
                     if re.search(r"\ballow\s*\(", attribute):
                         fault(relative, "allow lint attribute is forbidden")
-                    for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.S):
+                    for match in re.finditer(r"\bexpect\s*\(([^)]*)\)", attribute, re.DOTALL):
                         if not re.search(r'\breason\s*=\s*"', match[1]):
                             fault(relative, "expect attribute needs a quoted reason")
             if path.suffix == ".py" and re.search(r"\x23\s*noqa\b", text):
@@ -182,8 +182,8 @@ def self_test():
             ("src/lib.rs", lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n", "allow attribute"),
             ("Cargo.toml", lambda text: text.replace('pedantic = { level = "deny", priority = -1 }', 'pedantic = "warn"'), "weakened pedantic"),
             ("src/lib.rs", lambda text: text + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n', "unlisted expect"),
-            ("src/lib.rs", lambda text: text + '\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n', "nested allow"),
-            ("src/lib.rs", lambda text: text + '\n#[expect(dead_code)]\nfn lint_probe() {}\n', "missing reason"),
+            ("src/lib.rs", lambda text: text + "\n#[cfg_attr(test, allow(dead_code))]\nfn lint_probe() {}\n", "nested allow"),
+            ("src/lib.rs", lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n", "missing reason"),
         ]
         for name, mutate, label in mutations:
             path = root / name
