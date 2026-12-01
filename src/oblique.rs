@@ -1,9 +1,8 @@
 //! The oblique shock: the deflection from the wave angle (the theta-beta-M relation), the
 //! downstream Mach number, the maximum deflection and the sonic point.
 //!
-//! Status: planned. Row `OBLIQUE-SHOCK-ANGLES` writes this module and its test file
-//! `tests/oblique.rs`, and sets `status: implemented` in `spec/oblique_shock.yaml`.
-//! Nothing else is in this file yet.
+//! Row `OBLIQUE-SHOCK-ANGLES`. Spec: `spec/oblique_shock.yaml`.
+//! Replay and property tests: `tests/oblique.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes). Angles are in radians:
@@ -58,3 +57,175 @@
 //! At Mach 1 these give `beta = pi / 2` and `theta = 0` exactly. The form
 //! `asin(sqrt(sin^2(beta)))` of the textbook loses half of the digits near Mach 1 and fails
 //! the fixture rows of `M = 1 + 2^-20`. Each result goes through `crate::error::value`.
+
+use crate::error::{Error, check_at_least_one, check_gamma, check_wave_angle, value};
+use crate::float::Float;
+
+/// The theta-beta-M deflection without domain checks.
+pub(crate) fn deflection_of<T: Float>(gamma: T, mach: T, beta: T) -> T {
+    let s = beta.sin();
+    let c = beta.cos();
+    let mn = mach * s;
+    (T::TWO * c * ((mn - T::ONE) * (mn + T::ONE)))
+        .atan2(s * (mach * mach * (gamma + (c - s) * (c + s)) + T::TWO))
+}
+
+fn check_shock<T: Float>(gamma: T, mach: T, beta: T) -> Result<(), Error> {
+    check_gamma(gamma)?;
+    check_at_least_one("mach", mach)?;
+    check_wave_angle(beta)?;
+    if mach * beta.sin() < T::ONE {
+        return Err(Error::NoValue {
+            reason: "wave angle is below the Mach angle",
+        });
+    }
+    Ok(())
+}
+
+// Return (wave angle, deflection) using cos^2(beta) without subtraction near Mach 1.
+fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Error> {
+    check_gamma(gamma)?;
+    check_at_least_one("mach", mach)?;
+    let x = mach * mach;
+    let w = (mach - T::ONE) * (mach + T::ONE);
+    let gm1 = gamma - T::ONE;
+    let gp1 = gamma + T::ONE;
+    let three = T::from_f64(3.0);
+    let four = T::from_f64(4.0);
+    let (root, a) = if sonic {
+        (
+            (gp1 * ((gp1 * x - T::TWO * (three - gamma)) * x + gamma + T::from_f64(9.0))).sqrt(),
+            (three * gamma - T::ONE) * x + (three - gamma),
+        )
+    } else {
+        (
+            (gp1 * ((gp1 * x + T::from_f64(8.0) * gm1) * x + T::from_f64(16.0))).sqrt(),
+            (three * gamma - T::ONE) * x + four,
+        )
+    };
+    let frac = T::TWO * (gm1 * x + T::TWO) / (a + root);
+    let om = w * frac / x;
+    let s2 = T::ONE - om;
+    let beta = s2.sqrt().atan2(om.sqrt());
+    let ms1 = w * (T::ONE - frac);
+    let theta = (T::TWO * om.sqrt() * ms1).atan2(s2.sqrt() * (x * (gm1 + T::TWO * om) + T::TWO));
+    Ok((beta, theta))
+}
+
+/// Flow deflection `atan2(2 cos(beta) (M² sin²(beta) - 1),
+/// sin(beta) (M² (gamma + cos(2 beta)) + 2))`, in radians.
+/// Inputs: finite `gamma > 1`, `mach >= 1`, and `0 < beta <= pi/2`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
+/// below the Mach angle or when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_deflection;
+/// assert_eq!(oblique_shock_deflection(1.4_f64, 1.0, core::f64::consts::FRAC_PI_2), Ok(0.0));
+/// ```
+pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
+    check_shock(gamma, mach, beta)?;
+    value(deflection_of(gamma, mach, beta))
+}
+
+/// Downstream Mach number `sqrt((2 rn + gamma - 1) / (2 gamma - (gamma - 1) rn))
+/// / sin(beta - theta)`, where `rn = 1 / (M sin(beta))²`.
+/// The angle difference uses `atan2` as specified in the module documentation.
+/// Inputs: finite `gamma > 1`, `mach >= 1`, and `0 < beta <= pi/2`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs, or [`Error::NoValue`]
+/// below the Mach angle or when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_downstream_mach;
+/// let m = oblique_shock_downstream_mach(1.4_f64, 1.0, core::f64::consts::FRAC_PI_2).unwrap();
+/// assert!((m - 1.0).abs() < 4.0 * f64::EPSILON);
+/// ```
+pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
+    check_shock(gamma, mach, beta)?;
+    let s = beta.sin();
+    let c = beta.cos();
+    let mn = mach * s;
+    let rn = T::ONE / (mn * mn);
+    let gm1 = gamma - T::ONE;
+    let delta = (s * (gm1 + T::TWO * rn)).atan2(c * (gamma + T::ONE));
+    value(((T::TWO * rn + gm1) / (T::TWO * gamma - gm1 * rn)).sqrt() / delta.sin())
+}
+
+/// Maximum attached shock deflection, in radians.
+/// Uses `theta = atan2(2 sqrt(om) ms1, sqrt(1 - om) (M² (gamma - 1 + 2 om) + 2))`,
+/// with the maximum closed form for `om` and `ms1` in the module documentation.
+/// Inputs: finite `gamma > 1` and finite `mach >= 1`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
+/// when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_max_deflection;
+/// assert_eq!(oblique_shock_max_deflection(1.4_f64, 1.0), Ok(0.0));
+/// ```
+pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
+    value(critical_point(gamma, mach, false)?.1)
+}
+
+/// Wave angle at maximum attached shock deflection, in radians.
+/// Uses `beta = atan2(sqrt(1 - om), sqrt(om))`,
+/// with the maximum closed form for `om` and `ms1` in the module documentation.
+/// Inputs: finite `gamma > 1` and finite `mach >= 1`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
+/// when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_max_deflection_wave_angle;
+/// let beta = oblique_shock_max_deflection_wave_angle(1.4_f64, 1.0).unwrap();
+/// assert!((beta - core::f64::consts::FRAC_PI_2).abs() < 4.0 * f64::EPSILON);
+/// ```
+pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
+    value(critical_point(gamma, mach, false)?.0)
+}
+
+/// Wave angle where the downstream Mach number is 1, in radians.
+/// Uses `beta = atan2(sqrt(1 - om), sqrt(om))`,
+/// with the sonic closed form for `om` and `ms1` in the module documentation.
+/// Inputs: finite `gamma > 1` and finite `mach >= 1`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
+/// when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_sonic_wave_angle;
+/// let beta = oblique_shock_sonic_wave_angle(1.4_f64, 1.0).unwrap();
+/// assert!((beta - core::f64::consts::FRAC_PI_2).abs() < 4.0 * f64::EPSILON);
+/// ```
+pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
+    value(critical_point(gamma, mach, true)?.0)
+}
+
+/// Deflection where the downstream Mach number is 1, in radians.
+/// Uses `theta = atan2(2 sqrt(om) ms1, sqrt(1 - om) (M² (gamma - 1 + 2 om) + 2))`,
+/// with the sonic closed form for `om` and `ms1` in the module documentation.
+/// Inputs: finite `gamma > 1` and finite `mach >= 1`.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid inputs and [`Error::NoValue`]
+/// when the computed result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_fluid_compressible::oblique::oblique_shock_sonic_deflection;
+/// assert_eq!(oblique_shock_sonic_deflection(1.4_f64, 1.0), Ok(0.0));
+/// ```
+pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
+    value(critical_point(gamma, mach, true)?.1)
+}
