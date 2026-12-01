@@ -4,6 +4,12 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
+#![expect(
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -52,36 +58,52 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
+    #[must_use]
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `exp(self) - 1`, exact also for small `self` (libm).
+    #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    #[must_use]
     fn ln_1p(self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// The tangent (libm).
+    #[must_use]
     fn tan(self) -> Self;
     /// The inverse sine (libm).
+    #[must_use]
     fn asin(self) -> Self;
     /// The inverse tangent (libm).
+    #[must_use]
     fn atan(self) -> Self;
     /// The angle of the point `(other, self)`: `atan2(self, other)` (libm).
+    #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -111,7 +133,7 @@ macro_rules! impl_float {
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -215,6 +237,10 @@ impl_float!(
 );
 
 #[cfg(test)]
+#[expect(
+    clippy::float_cmp_const,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod tests {
     use super::Float;
 

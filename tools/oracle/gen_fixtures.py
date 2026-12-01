@@ -18,13 +18,13 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
-import scipy  # noqa: E402
-import sympy  # noqa: E402
+import mpmath as mp
+import numpy as np
+import scipy
+import sympy
 
-import formulas as F  # noqa: E402
-from mirror import mirror  # noqa: E402
+import formulas as F
+from mirror import mirror
 
 VERSION = "1.0"
 ROOT = HERE.parent.parent

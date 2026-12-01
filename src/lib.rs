@@ -61,6 +61,7 @@
 //! assert!(rayleigh_total_temperature_ratio(gamma, 2.0).is_ok());
 //! assert_eq!(rayleigh_mach_from_pressure_ratio(gamma, 2.4), Ok(0.0));
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -135,6 +136,10 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 mod tests {
     #[test]
+    #[expect(
+        clippy::assert_is_empty,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn version_is_set() {
         assert!(!super::VERSION.is_empty());
     }
