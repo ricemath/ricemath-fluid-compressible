@@ -58,6 +58,46 @@ with tempfile.TemporaryDirectory(dir=root / 'target') as temporary:
             assert error.code == 2
         else:
             raise AssertionError(options)
+
+# Given the writer, when density changes, then output stays in its destination and states dense sampling.
+import contextlib
+import io
+import platform
+from types import SimpleNamespace
+
+helpers = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in {'text', 'header', 'write'}]
+constants = [node for node in tree.body if isinstance(node, ast.Assign)
+             and any(isinstance(target, ast.Name) and target.id in {'VERSION', 'K_INVERSE', 'COLUMNS'} for target in node.targets)]
+class Generator:
+    def __init__(self, typ, density):
+        self.rows = [dict(function='probe', gamma=None, branch='-', a1=None, a2=None,
+                          error='NoValue', o=None, scale=None, k=None, x=None, mono='-')]
+        self.mirror_err = {}
+        self.s_diff = self.dropped = self.x_dropped = 0
+    def run(self):
+        pass
+
+namespace.update(Gen=Generator, platform=platform)
+for name in ('mp', 'np', 'scipy', 'sympy'):
+    namespace[name] = SimpleNamespace(__version__='test', nstr=lambda value, digits: str(value))
+exec(compile(ast.Module(body=constants + helpers, type_ignores=[]), str(source), 'exec'), namespace)
+with tempfile.TemporaryDirectory(dir=root / 'target') as temporary:
+    for density in (1, 10):
+        out = pathlib.Path(temporary) / str(density)
+        out.mkdir()
+        args = parse(['--date', '2026-11-30', '--density', str(density), '--out', str(out)])
+        with contextlib.redirect_stdout(io.StringIO()):
+            name, count = namespace['write'](SimpleNamespace(f32=False), args)
+        content = (out / name).read_text()
+        assert count == 1
+        assert ('# density: 10;' in content) == (density == 10)
+        assert 'k * eps * scale' in content
+        assert len(list(out.iterdir())) == 1
+
+# Given the oracle README, when read, then it describes both command-line options.
+readme = (root / 'tools/oracle/README.md').read_text()
+assert '--density K' in readme and '--out DIR' in readme
+
 ";
     let output = Command::new("python3")
         .args(["-I", "-c", script])
