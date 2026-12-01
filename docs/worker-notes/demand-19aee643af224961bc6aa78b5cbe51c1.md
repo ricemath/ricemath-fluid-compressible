@@ -36,3 +36,6 @@ KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on di
 Added the huge-Mach interval to the subsecond grid regression and started a separate f32 forward preflight to detect any remaining mirror overflow before the long inverse checks finish.
 The gate passed again with GATE GREEN after the spacing adjustment. The final density-10 generation and f32 forward preflight continue.
 Oracle verification continues with geometric spacing over wide intervals and unchanged validation routes; no further source changes since the green gate.
+Still awaiting full density-10 oracle results; the regression test remains subsecond and all gate checks are green.
+The geometric-spacing f32 preflight completed successfully: 37226 forward rows passed all oracle and mirror checks, resolving the earlier overflow.
+Full density-10 fixture generation continues through the unchanged inverse validation routes.
