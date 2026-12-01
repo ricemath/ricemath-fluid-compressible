@@ -92,7 +92,6 @@ Recheck it after any owner changes to the package contents.
 The fixture directory occupies 1,862,515 bytes (about 1.9 MB) in this checkout.
 The task estimate was about 0.7 MB; the owner decides whether to retain fixtures in the package.
 
-
 ## Open validation points
 
 These points from PLAN.md, "Not measured or not done in the seed", remain open:
