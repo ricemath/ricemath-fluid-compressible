@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_compressible.h`, every function in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - All 50 functions are implemented for `f32` and `f64`, with root re-exports.
