@@ -17,7 +17,7 @@ int main(void)
     int32_t r;
     int32_t b;
     int32_t status;
-    rm_comp_error error;
+    int32_t kind;
 
     show(rm_comp_isentropic_pressure_ratio(1.4, 2, &v), &v);
     if (rm_comp_isentropic_area_ratio_f32(1.4F, 2, &w) != RM_COMP_OK) { return 1; }
@@ -32,8 +32,9 @@ int main(void)
     }
     show(rm_comp_prandtl_meyer_angle(1.4, 2, &v), &v);
     status = rm_comp_isentropic_pressure_ratio(1, 2, &v);
-    if (rm_comp_last_error(&error) != RM_COMP_OK) { return 1; }
-    printf("%" PRId32 " %s %s %s\n", status, rm_comp_status_name(status),
-           error.name, error.reason);
+    kind = rm_comp_error_kind(status);
+    if (kind != RM_COMP_INVALID_INPUT) { return 1; }
+    printf("%" PRId32 " %s %" PRId32 "\n", status, rm_comp_error_kind_name(status),
+           (status >> 8) - 1);
     return 0;
 }
