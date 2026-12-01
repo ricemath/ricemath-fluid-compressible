@@ -314,7 +314,10 @@ fn dd_exp<T: Float>(x: Pair<T>) -> Pair<T> {
 /// True when `ratio` is strictly above the exact stagnation-pressure ratio at Mach 0,
 /// `2 exp(-ln(1 + u) / (2 u))` with `u = (gamma - 1) / 2`.
 fn ratio_above_mach0_total_pressure<T: Float>(gamma: T, ratio: T) -> bool {
-    let u = dd_mul(dd_sub((gamma, T::ZERO), (T::ONE, T::ZERO)), (T::HALF, T::ZERO));
+    let u = dd_mul(
+        dd_sub((gamma, T::ZERO), (T::ONE, T::ZERO)),
+        (T::HALF, T::ZERO),
+    );
     let s = dd_div(dd_ln1p(u), dd_add(u, u));
     let p0 = dd_mul((T::TWO, T::ZERO), dd_exp((-s.0, -s.1)));
     ratio > p0.0 || (ratio == p0.0 && p0.1 < T::ZERO)
