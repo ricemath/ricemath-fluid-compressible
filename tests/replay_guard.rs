@@ -4,6 +4,7 @@
 //! they prove that the bounds and the properties of the fixtures hold for exact data, for
 //! every function of the plan.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashMap;
@@ -168,6 +169,11 @@ fn helpers_accept_the_f32_oracle() {
 
 /// A row of the f32 file holds f32 values: the arguments round-trip through f32.
 #[test]
+#[expect(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn f32_arguments_are_f32_values() {
     let t = Table::read::<f32>();
     for c in ["gamma", "a1", "a2"] {

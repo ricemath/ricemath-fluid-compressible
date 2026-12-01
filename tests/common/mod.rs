@@ -159,7 +159,10 @@ pub(crate) struct Report {
 /// - Route P, column `mono` (`up` or `down`): over the rows of one `gamma` in the order of
 ///   the file (rising Mach number), no step against the direction larger than
 ///   `2 * k * eps * scale` (the larger bound of the two rows).
-pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(function: &str, f: F) -> Report {
+pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
     let t = Table::read::<T>();
     let (cf, cg, cb, ca1, ca2) = (
         t.col("function"),

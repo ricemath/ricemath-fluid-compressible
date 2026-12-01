@@ -48,6 +48,10 @@ fn inside<T: Float>(a: T, b: T, target: T) -> bool {
 
 /// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
 /// The rule is in the module doc.
+#[expect(
+    clippy::too_many_lines,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
     f: F,
     lo: T,

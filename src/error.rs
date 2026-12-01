@@ -121,6 +121,10 @@ mod tests {
     };
 
     #[test]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn checks() {
         assert_eq!(check_gamma(1.4_f64), Ok(()));
         assert_eq!(check_gamma(1.0_f32 + f32::EPSILON), Ok(()));

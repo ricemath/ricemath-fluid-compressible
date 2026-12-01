@@ -94,8 +94,10 @@ pub trait Float:
     #[must_use]
     fn asin(self) -> Self;
     /// The inverse tangent (libm).
+    #[must_use]
     fn atan(self) -> Self;
     /// The angle of the point `(other, self)`: `atan2(self, other)` (libm).
+    #[must_use]
     fn atan2(self, other: Self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
@@ -103,6 +105,11 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+#[expect(
+    trivial_numeric_casts,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 macro_rules! impl_float {
     ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path,
      $sin:path, $cos:path, $tan:path, $asin:path, $atan:path, $atan2:path) => {
@@ -125,7 +132,7 @@ macro_rules! impl_float {
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -229,6 +236,10 @@ impl_float!(
 );
 
 #[cfg(test)]
+#[expect(
+    clippy::float_cmp_const,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod tests {
     use super::Float;
 
