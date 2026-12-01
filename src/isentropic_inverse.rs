@@ -53,7 +53,6 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// # Example
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_temperature_ratio;
 /// // gamma = 1.5 and T0/T = 2: M = sqrt((2 - 1) * 2 / 0.5) = 2.
 /// assert_eq!(
 ///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_temperature_ratio(
@@ -90,7 +89,6 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// # Example
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_pressure_ratio;
 /// // p0/p = 1 is Mach 0 for every gamma.
 /// assert_eq!(
 ///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_pressure_ratio(
@@ -121,7 +119,6 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// # Example
 ///
 /// ```
-/// use ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_density_ratio;
 /// // rho0/rho = 1 is Mach 0 for every gamma.
 /// assert_eq!(
 ///     ricemath_fluid_compressible::isentropic_inverse::isentropic_mach_from_density_ratio(
