@@ -44,3 +44,4 @@ Expanded the fast Rust regression to exercise the actual writer/header with orac
 Final geometric-spacing f64 output is written; verified every family exceeds 5x, original inputs remain a subset, and the density header is present.
 Expanded writer regression passed in 0.09 seconds; moved its embedded script into a constant to satisfy Clippy's function-length limit and restarted the gate.
 - 2026-12-01T08:33:00Z launcher: no commit for 60 s; 1779 s elapsed. Files changed so far: docs/worker-notes/demand-19aee643af224961bc6aa78b5cbe51c1.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
+The final f64 file contains 64095 rows across 50 families, all above 5x; f32 output is still completing its inverse checks.
