@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: normal_shock_inverse
 module: normal_shock_inverse
-status: planned
+status: implemented
 row: NORMAL-SHOCK-INVERSE
 functions: [normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_density_ratio, normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_downstream_mach, normal_shock_mach_from_total_pressure_ratio]
 signatures: |
