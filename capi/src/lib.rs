@@ -203,98 +203,123 @@ pub extern "C" fn rm_comp_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use core::mem::{offset_of, size_of};
-    use ricemath_fluid_compressible::{isentropic::*, isentropic_inverse::*};
+    use core::mem::offset_of;
+    use ricemath_fluid_compressible::{
+        isentropic::{
+            isentropic_area_ratio, isentropic_density_ratio, isentropic_pressure_ratio,
+            isentropic_temperature_ratio,
+        },
+        isentropic_inverse::{
+            isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,
+            isentropic_mach_from_pressure_ratio, isentropic_mach_from_temperature_ratio,
+        },
+    };
     use std::ffi::CStr;
     fn last() -> RmCompError {
         let mut record = ZERO;
         // SAFETY: record is writable and correctly aligned.
-        assert_eq!(unsafe { rm_comp_last_error(&mut record) }, RM_COMP_OK);
+        let status = unsafe { rm_comp_last_error(&mut record) };
+        assert_eq!(status, RM_COMP_OK);
         record
+    }
+    fn ch(byte: u8) -> c_char {
+        c_char::from_ne_bytes([byte])
+    }
+    fn assert_success<B: Copy + PartialEq + core::fmt::Debug>(status: i32, got: B, want: B) {
+        assert_eq!(status, RM_COMP_OK);
+        assert_eq!(got, want);
+        assert_eq!(last(), ZERO);
+    }
+    fn assert_failure(status: i32, want: RmCompError) {
+        assert_eq!(status, want.status);
+        assert_eq!(last(), want);
     }
     macro_rules! parity {
         ($ty:ty, $export:ident, $core:ident, $input:expr $(, $code:expr, $regime:expr)?) => {{
             let mut out: $ty = -123.0;
-            let expected = $core(1.4 as $ty, $input as $ty $(, $regime)?).unwrap();
+            let gamma: $ty = 1.4;
+            let input: $ty = $input;
+            let expected = $core(gamma, input $(, $regime)?).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            assert_eq!(unsafe { $export(1.4, $input as $ty, $($code,)? &mut out) }, RM_COMP_OK);
-            assert_eq!(out.to_bits(), expected.to_bits());
-            assert_eq!(last(), ZERO);
+            let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+            assert_success(status, out.to_bits(), expected.to_bits());
         }};
     }
     #[test]
-    fn exact_core_bits() {
+    fn exact_core_bits_f64() {
         parity! { f64, rm_comp_isentropic_temperature_ratio, isentropic_temperature_ratio, 2.0 }
         parity! { f64, rm_comp_isentropic_pressure_ratio, isentropic_pressure_ratio, 2.0 }
         parity! { f64, rm_comp_isentropic_density_ratio, isentropic_density_ratio, 2.0 }
         parity! { f64, rm_comp_isentropic_area_ratio, isentropic_area_ratio, 2.0 }
         parity! { f64, rm_comp_isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio, 1.8 }
-        parity! { f64, rm_comp_isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio, 7.824_449_066_867_263_f64 }
+        parity! { f64, rm_comp_isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio, 7.824_449 }
         parity! { f64, rm_comp_isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio, 4.0 }
         parity! { f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic }
         parity! { f64, rm_comp_isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic }
+    }
+    #[test]
+    fn exact_core_bits_f32() {
         parity! { f32, rm_comp_isentropic_temperature_ratio_f32, isentropic_temperature_ratio, 2.0 }
         parity! { f32, rm_comp_isentropic_pressure_ratio_f32, isentropic_pressure_ratio, 2.0 }
         parity! { f32, rm_comp_isentropic_density_ratio_f32, isentropic_density_ratio, 2.0 }
         parity! { f32, rm_comp_isentropic_area_ratio_f32, isentropic_area_ratio, 2.0 }
         parity! { f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, isentropic_mach_from_temperature_ratio, 1.8 }
-        parity! { f32, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_mach_from_pressure_ratio, 7.824_449_066_867_263_f64 }
+        parity! { f32, rm_comp_isentropic_mach_from_pressure_ratio_f32, isentropic_mach_from_pressure_ratio, 7.824_449 }
         parity! { f32, rm_comp_isentropic_mach_from_density_ratio_f32, isentropic_mach_from_density_ratio, 4.0 }
         parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 0, Regime::Subsonic }
         parity! { f32, rm_comp_isentropic_mach_from_area_ratio_f32, isentropic_mach_from_area_ratio, 1.6875, 1, Regime::Supersonic }
     }
     macro_rules! errors {
-        ($ty:ty, $pressure:ident, $temperature:ident, $area:ident) => {{
-            let mut out: $ty = -123.0;
-            // SAFETY: out is writable; null pointers are explicitly supported.
-            unsafe {
-                assert_eq!($pressure(1.0, 2.0, &mut out), RM_COMP_INVALID_INPUT);
-                assert_eq!(
-                    last(),
-                    error_record(&isentropic_pressure_ratio(1.0 as $ty, 2.0).unwrap_err())
-                );
-                assert_eq!(&last().name[..6], &b"gamma\0".map(|b| b as c_char));
-                assert_eq!(out, -123.0);
-                assert_eq!($temperature(1.4, 0.5, &mut out), RM_COMP_NO_VALUE);
-                assert_eq!(
-                    last(),
-                    error_record(
-                        &isentropic_mach_from_temperature_ratio(1.4 as $ty, 0.5).unwrap_err()
-                    )
-                );
-                assert_eq!(out, -123.0);
-                assert_eq!($area(1.0, 1.6875, 2, &mut out), RM_COMP_INVALID_INPUT);
-                assert_eq!(
-                    last(),
-                    error_record(&Error::InvalidInput {
-                        name: "regime",
-                        reason: "must be 0 (subsonic) or 1 (supersonic)"
-                    })
-                );
-                assert_eq!(
-                    $area(1.0, 1.6875, 2, core::ptr::null_mut()),
-                    RM_COMP_NULL_POINTER
-                );
+        ($test:ident, $ty:ty, $pressure:ident, $temperature:ident, $area:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $ty = -123.0;
+                let untouched = out.to_bits();
+                let bad_gamma: $ty = 1.0;
+                let gamma: $ty = 1.4;
+                let mach: $ty = 2.0;
+                let low: $ty = 0.5;
+                let ratio: $ty = 1.6875;
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $pressure(bad_gamma, mach, &mut out) };
+                let error = isentropic_pressure_ratio(bad_gamma, mach).unwrap_err();
+                assert_eq!(status, RM_COMP_INVALID_INPUT);
+                assert_failure(status, error_record(&error));
+                assert_eq!(&last().name[..6], &b"gamma\0".map(ch));
+                assert_eq!(out.to_bits(), untouched);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $temperature(gamma, low, &mut out) };
+                let error = isentropic_mach_from_temperature_ratio(gamma, low).unwrap_err();
+                assert_eq!(status, RM_COMP_NO_VALUE);
+                assert_failure(status, error_record(&error));
+                assert_eq!(out.to_bits(), untouched);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $area(bad_gamma, ratio, 2, &mut out) };
+                let error = Error::InvalidInput {
+                    name: "regime",
+                    reason: "must be 0 (subsonic) or 1 (supersonic)",
+                };
+                assert_failure(status, error_record(&error));
+                // SAFETY: a null out pointer is explicitly supported.
+                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut()) };
+                assert_eq!(status, RM_COMP_NULL_POINTER);
                 let record = last();
                 assert_eq!(record.status, RM_COMP_NULL_POINTER);
-                assert_eq!(&record.name[..4], &[111, 117, 116, 0]);
+                assert_eq!(&record.name[..4], &b"out\0".map(ch));
                 assert_eq!(record.reason, [0; 96]);
-                assert_eq!(
-                    rm_comp_last_error(core::ptr::null_mut()),
-                    RM_COMP_NULL_POINTER
-                );
-                assert_eq!(last(), record);
-                assert_eq!(out, -123.0);
-                assert_eq!($pressure(1.4, 2.0, &mut out), RM_COMP_OK);
+                // SAFETY: a null out pointer is explicitly supported.
+                let status = unsafe { rm_comp_last_error(core::ptr::null_mut()) };
+                assert_failure(status, record);
+                assert_eq!(out.to_bits(), untouched);
+                // SAFETY: out is writable and correctly aligned.
+                let status = unsafe { $pressure(gamma, mach, &mut out) };
+                assert_eq!(status, RM_COMP_OK);
                 assert_eq!(last(), ZERO);
             }
-        }};
+        };
     }
-    #[test]
-    fn error_contracts() {
-        errors! { f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio }
-        errors! { f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32 }
-    }
+    errors! { error_contracts_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_temperature_ratio, rm_comp_isentropic_mach_from_area_ratio }
+    errors! { error_contracts_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32 }
     #[test]
     fn bounded_records_and_panic() {
         let e = Error::InvalidInput {
@@ -306,30 +331,28 @@ mod tests {
         };
         let r = error_record(&e);
         assert_eq!(r.status, RM_COMP_INVALID_INPUT);
-        assert_eq!(r.name[26], b'0' as c_char);
+        assert_eq!(r.name[26], ch(b'0'));
         assert_eq!(r.name[27], 0);
-        assert_eq!(r.reason[94], b'4' as c_char);
+        assert_eq!(r.reason[94], ch(b'4'));
         assert_eq!(r.reason[95], 0);
         let r = error_record(&Error::NoConvergence { reason: "r" });
         assert_eq!(r.status, RM_COMP_NO_CONVERGENCE);
         assert_eq!(r.name, [0; 28]);
         assert_eq!(&r.reason[1..], &[0; 95]);
-        assert_eq!(r.reason[0], b'r' as c_char);
-        assert_eq!(
-            invoke(
-                false,
-                || Ok(()),
-                |()| -> Result<(), Error> { panic!("test") },
-                |_| panic!("must not write")
-            ),
-            RM_COMP_PANIC
+        assert_eq!(r.reason[0], ch(b'r'));
+        let status = invoke(
+            false,
+            || Ok(()),
+            |()| -> Result<(), Error> { panic!("test") },
+            |()| panic!("must not write"),
         );
-        assert_eq!(
-            last(),
+        assert_eq!(status, RM_COMP_PANIC);
+        assert_failure(
+            status,
             RmCompError {
                 status: RM_COMP_PANIC,
                 ..ZERO
-            }
+            },
         );
     }
     #[test]
@@ -345,13 +368,12 @@ mod tests {
             (99, c"unknown"),
         ] {
             // SAFETY: status names are static NUL-terminated strings.
-            assert_eq!(unsafe { CStr::from_ptr(rm_comp_status_name(code)) }, name);
+            let actual = unsafe { CStr::from_ptr(rm_comp_status_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: the version is a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_comp_version()) }.to_bytes(),
-            math::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_comp_version()) };
+        assert_eq!(version.to_bytes(), math::VERSION.as_bytes());
         assert_eq!(error_status(&Error::NoConvergence { reason: "r" }), 3);
         assert_eq!(size_of::<RmCompError>(), 128);
         assert_eq!(offset_of!(RmCompError, status), 0);
