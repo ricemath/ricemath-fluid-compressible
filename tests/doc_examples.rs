@@ -110,7 +110,10 @@ fn guide_isentropic_ratios_block_2() {
     use ricemath_fluid_compressible::{Error, isentropic_temperature_ratio};
     let result = isentropic_temperature_ratio(1.0_f64, 2.0);
     println!("{result:?}");
-    assert!(matches!(result, Err(Error::InvalidInput { name: "gamma", .. })));
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "gamma", .. })
+    ));
 }
 
 #[test]
@@ -136,7 +139,10 @@ fn guide_normal_shock_block_2() {
     use ricemath_fluid_compressible::{Error, normal_shock_mach};
     let result = normal_shock_mach(1.4_f64, 0.8);
     println!("{result:?}");
-    assert!(matches!(result, Err(Error::InvalidInput { name: "mach", .. })));
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "mach", .. })
+    ));
 }
 
 #[test]
@@ -151,7 +157,11 @@ fn guide_oblique_shock_block_1() -> Result<(), ricemath_fluid_compressible::Erro
     let beta = oblique_shock_wave_angle(gamma, mach, theta, ShockBranch::Weak)?;
     let m2 = oblique_shock_downstream_mach(gamma, mach, beta)?;
     let theta_max = oblique_shock_max_deflection(gamma, mach)?;
-    println!("beta = {} deg, M2 = {m2}, theta_max = {} deg", beta.to_degrees(), theta_max.to_degrees());
+    println!(
+        "beta = {} deg, M2 = {m2}, theta_max = {} deg",
+        beta.to_degrees(),
+        theta_max.to_degrees()
+    );
     let theta_back = oblique_shock_deflection(gamma, mach, beta)?;
     assert!((theta_back - theta).abs() < 1e-9);
     assert!(theta < theta_max);
@@ -176,7 +186,11 @@ fn guide_prandtl_meyer_block_1() -> Result<(), ricemath_fluid_compressible::Erro
     let turn = 10.0_f64.to_radians();
     let m2 = expansion_fan_mach(gamma, 2.0, turn)?;
     let mu = mach_angle(2.0_f64)?;
-    println!("nu(2) = {} deg, M2 = {m2}, mu = {} deg", nu.to_degrees(), mu.to_degrees());
+    println!(
+        "nu(2) = {} deg, M2 = {m2}, mu = {} deg",
+        nu.to_degrees(),
+        mu.to_degrees()
+    );
     let back = prandtl_meyer_mach(gamma, nu + turn)?;
     assert!((back - m2).abs() < 1e-9);
     assert!((mu.to_degrees() - 30.0).abs() < 1e-9);
