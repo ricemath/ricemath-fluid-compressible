@@ -31,19 +31,58 @@ use ricemath_fluid_compressible::{
 };
 
 fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
+    let rows = report.rows;
+    let error_rows = report.error_rows;
+    let x_rows = report.x_rows;
+    let worst = format!("{:.3e}", report.worst);
     out.push_str(&format!(
-        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}},\n",
-        report.rows, report.error_rows, report.x_rows, report.worst
+        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst}}},\n"
     ));
 }
 
 macro_rules! replay_both {
-    ($out:ident, $name:literal, |$branch:tt, $args:ident| $call:expr) => {{
-        let report_f64 = common::replay::<f64, _>($name, |$branch, $args| $call);
-        let report_f32 = common::replay::<f32, _>($name, |$branch, $args| $call);
-        push_entry(&mut $out, $name, "f64", &report_f64);
-        push_entry(&mut $out, $name, "f32", &report_f32);
+    ($out:ident, $name:ident, |$branch:tt, $args:ident| $call:expr) => {{
+        let name = stringify!($name);
+        let report_f64 = common::replay::<f64, _>(name, |$branch, $args| $call);
+        let report_f32 = common::replay::<f32, _>(name, |$branch, $args| $call);
+        push_entry(&mut $out, name, "f64", &report_f64);
+        push_entry(&mut $out, name, "f32", &report_f32);
     }};
+}
+
+macro_rules! two {
+    ($out:ident, $name:ident) => {
+        replay_both!($out, $name, |_, a| $name(a[0], a[1]));
+    };
+}
+
+macro_rules! three {
+    ($out:ident, $name:ident) => {
+        replay_both!($out, $name, |_, a| $name(a[0], a[1], a[2]));
+    };
+}
+
+macro_rules! one {
+    ($out:ident, $name:ident) => {
+        replay_both!($out, $name, |_, a| $name(a[0]));
+    };
+}
+
+macro_rules! regime {
+    ($out:ident, $name:ident) => {
+        replay_both!($out, $name, |b, a| $name(a[0], a[1], common::regime(b)));
+    };
+}
+
+macro_rules! wave {
+    ($out:ident, $name:ident) => {
+        replay_both!($out, $name, |b, a| $name(
+            a[0],
+            a[1],
+            a[2],
+            common::shock_branch(b)
+        ));
+    };
 }
 
 fn main() {
@@ -53,164 +92,62 @@ fn main() {
     });
     let mut body = String::new();
 
-    // fanno, then fanno_inverse: module order of src/lib.rs, function order of each file.
-    replay_both!(body, "fanno_temperature_ratio", |_, a| {
-        fanno_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "fanno_pressure_ratio", |_, a| fanno_pressure_ratio(
-        a[0], a[1]
-    ));
-    replay_both!(body, "fanno_density_ratio", |_, a| fanno_density_ratio(
-        a[0], a[1]
-    ));
-    replay_both!(body, "fanno_velocity_ratio", |_, a| fanno_velocity_ratio(
-        a[0], a[1]
-    ));
-    replay_both!(body, "fanno_total_pressure_ratio", |_, a| {
-        fanno_total_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "fanno_friction_parameter", |_, a| {
-        fanno_friction_parameter(a[0], a[1])
-    });
-    replay_both!(body, "fanno_mach_from_friction_parameter", |b, a| {
-        fanno_mach_from_friction_parameter(a[0], a[1], common::regime(b))
-    });
-    replay_both!(body, "fanno_mach_from_total_pressure_ratio", |b, a| {
-        fanno_mach_from_total_pressure_ratio(a[0], a[1], common::regime(b))
-    });
-    replay_both!(body, "fanno_mach_from_temperature_ratio", |_, a| {
-        fanno_mach_from_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "fanno_mach_from_pressure_ratio", |_, a| {
-        fanno_mach_from_pressure_ratio(a[0], a[1])
-    });
+    // Module order of src/lib.rs, then the order of the functions in each module.
+    two!(body, fanno_temperature_ratio);
+    two!(body, fanno_pressure_ratio);
+    two!(body, fanno_density_ratio);
+    two!(body, fanno_velocity_ratio);
+    two!(body, fanno_total_pressure_ratio);
+    two!(body, fanno_friction_parameter);
+    regime!(body, fanno_mach_from_friction_parameter);
+    regime!(body, fanno_mach_from_total_pressure_ratio);
+    two!(body, fanno_mach_from_temperature_ratio);
+    two!(body, fanno_mach_from_pressure_ratio);
 
-    replay_both!(body, "isentropic_temperature_ratio", |_, a| {
-        isentropic_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_pressure_ratio", |_, a| {
-        isentropic_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_density_ratio", |_, a| {
-        isentropic_density_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_area_ratio", |_, a| isentropic_area_ratio(
-        a[0], a[1]
-    ));
-    replay_both!(body, "isentropic_mach_from_temperature_ratio", |_, a| {
-        isentropic_mach_from_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_mach_from_pressure_ratio", |_, a| {
-        isentropic_mach_from_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_mach_from_density_ratio", |_, a| {
-        isentropic_mach_from_density_ratio(a[0], a[1])
-    });
-    replay_both!(body, "isentropic_mach_from_area_ratio", |b, a| {
-        isentropic_mach_from_area_ratio(a[0], a[1], common::regime(b))
-    });
+    two!(body, isentropic_temperature_ratio);
+    two!(body, isentropic_pressure_ratio);
+    two!(body, isentropic_density_ratio);
+    two!(body, isentropic_area_ratio);
+    two!(body, isentropic_mach_from_temperature_ratio);
+    two!(body, isentropic_mach_from_pressure_ratio);
+    two!(body, isentropic_mach_from_density_ratio);
+    regime!(body, isentropic_mach_from_area_ratio);
 
-    replay_both!(body, "normal_shock_mach", |_, a| normal_shock_mach(
-        a[0], a[1]
-    ));
-    replay_both!(body, "normal_shock_pressure_ratio", |_, a| {
-        normal_shock_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_density_ratio", |_, a| {
-        normal_shock_density_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_temperature_ratio", |_, a| {
-        normal_shock_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_total_pressure_ratio", |_, a| {
-        normal_shock_total_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_pitot_ratio", |_, a| {
-        normal_shock_pitot_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_mach_from_pressure_ratio", |_, a| {
-        normal_shock_mach_from_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_mach_from_density_ratio", |_, a| {
-        normal_shock_mach_from_density_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_mach_from_temperature_ratio", |_, a| {
-        normal_shock_mach_from_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "normal_shock_mach_from_downstream_mach", |_, a| {
-        normal_shock_mach_from_downstream_mach(a[0], a[1])
-    });
-    replay_both!(
-        body,
-        "normal_shock_mach_from_total_pressure_ratio",
-        |_, a| normal_shock_mach_from_total_pressure_ratio(a[0], a[1])
-    );
+    two!(body, normal_shock_mach);
+    two!(body, normal_shock_pressure_ratio);
+    two!(body, normal_shock_density_ratio);
+    two!(body, normal_shock_temperature_ratio);
+    two!(body, normal_shock_total_pressure_ratio);
+    two!(body, normal_shock_pitot_ratio);
+    two!(body, normal_shock_mach_from_pressure_ratio);
+    two!(body, normal_shock_mach_from_density_ratio);
+    two!(body, normal_shock_mach_from_temperature_ratio);
+    two!(body, normal_shock_mach_from_downstream_mach);
+    two!(body, normal_shock_mach_from_total_pressure_ratio);
 
-    replay_both!(body, "oblique_shock_deflection", |_, a| {
-        oblique_shock_deflection(a[0], a[1], a[2])
-    });
-    replay_both!(body, "oblique_shock_downstream_mach", |_, a| {
-        oblique_shock_downstream_mach(a[0], a[1], a[2])
-    });
-    replay_both!(body, "oblique_shock_max_deflection", |_, a| {
-        oblique_shock_max_deflection(a[0], a[1])
-    });
-    replay_both!(body, "oblique_shock_max_deflection_wave_angle", |_, a| {
-        oblique_shock_max_deflection_wave_angle(a[0], a[1])
-    });
-    replay_both!(body, "oblique_shock_sonic_wave_angle", |_, a| {
-        oblique_shock_sonic_wave_angle(a[0], a[1])
-    });
-    replay_both!(body, "oblique_shock_sonic_deflection", |_, a| {
-        oblique_shock_sonic_deflection(a[0], a[1])
-    });
-    replay_both!(body, "oblique_shock_wave_angle", |b, a| {
-        oblique_shock_wave_angle(a[0], a[1], a[2], common::shock_branch(b))
-    });
+    three!(body, oblique_shock_deflection);
+    three!(body, oblique_shock_downstream_mach);
+    two!(body, oblique_shock_max_deflection);
+    two!(body, oblique_shock_max_deflection_wave_angle);
+    two!(body, oblique_shock_sonic_wave_angle);
+    two!(body, oblique_shock_sonic_deflection);
+    wave!(body, oblique_shock_wave_angle);
 
-    replay_both!(body, "prandtl_meyer_angle", |_, a| prandtl_meyer_angle(
-        a[0], a[1]
-    ));
-    replay_both!(body, "prandtl_meyer_max_angle", |_, a| {
-        prandtl_meyer_max_angle(a[0])
-    });
-    replay_both!(body, "prandtl_meyer_mach", |_, a| prandtl_meyer_mach(
-        a[0], a[1]
-    ));
-    replay_both!(body, "expansion_fan_mach", |_, a| expansion_fan_mach(
-        a[0], a[1], a[2]
-    ));
-    replay_both!(body, "mach_angle", |_, a| mach_angle(a[0]));
+    two!(body, prandtl_meyer_angle);
+    one!(body, prandtl_meyer_max_angle);
+    two!(body, prandtl_meyer_mach);
+    three!(body, expansion_fan_mach);
+    one!(body, mach_angle);
 
-    replay_both!(body, "rayleigh_pressure_ratio", |_, a| {
-        rayleigh_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(body, "rayleigh_temperature_ratio", |_, a| {
-        rayleigh_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "rayleigh_density_ratio", |_, a| {
-        rayleigh_density_ratio(a[0], a[1])
-    });
-    replay_both!(body, "rayleigh_velocity_ratio", |_, a| {
-        rayleigh_velocity_ratio(a[0], a[1])
-    });
-    replay_both!(body, "rayleigh_total_temperature_ratio", |_, a| {
-        rayleigh_total_temperature_ratio(a[0], a[1])
-    });
-    replay_both!(body, "rayleigh_total_pressure_ratio", |_, a| {
-        rayleigh_total_pressure_ratio(a[0], a[1])
-    });
-    replay_both!(
-        body,
-        "rayleigh_mach_from_total_temperature_ratio",
-        |b, a| { rayleigh_mach_from_total_temperature_ratio(a[0], a[1], common::regime(b)) }
-    );
-    replay_both!(body, "rayleigh_mach_from_total_pressure_ratio", |b, a| {
-        rayleigh_mach_from_total_pressure_ratio(a[0], a[1], common::regime(b))
-    });
-    replay_both!(body, "rayleigh_mach_from_pressure_ratio", |_, a| {
-        rayleigh_mach_from_pressure_ratio(a[0], a[1])
-    });
+    two!(body, rayleigh_pressure_ratio);
+    two!(body, rayleigh_temperature_ratio);
+    two!(body, rayleigh_density_ratio);
+    two!(body, rayleigh_velocity_ratio);
+    two!(body, rayleigh_total_temperature_ratio);
+    two!(body, rayleigh_total_pressure_ratio);
+    regime!(body, rayleigh_mach_from_total_temperature_ratio);
+    regime!(body, rayleigh_mach_from_total_pressure_ratio);
+    two!(body, rayleigh_mach_from_pressure_ratio);
 
     assert!(body.ends_with(",\n"), "report body");
     body.truncate(body.len() - 2);
