@@ -1,10 +1,8 @@
 //! Given/When/Then checks for density grids and destination protection, without oracle dependencies.
 use std::process::Command;
 
-#[test]
-fn density_grids_and_cli_preserve_defaults_and_protect_fixtures() {
-    // Extract only the sampling and CLI helpers so the offline gate needs only Python's stdlib.
-    let script = r"
+// Extract production helpers so the offline gate needs only Python's stdlib.
+const SCRIPT: &str = r"
 import argparse
 import ast
 import pathlib
@@ -99,8 +97,11 @@ readme = (root / 'tools/oracle/README.md').read_text()
 assert '--density K' in readme and '--out DIR' in readme
 
 ";
+
+#[test]
+fn density_grids_and_cli_preserve_defaults_and_protect_fixtures() {
     let output = Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", SCRIPT])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("Python 3 is required by the repository gate");
