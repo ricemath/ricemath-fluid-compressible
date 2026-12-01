@@ -83,7 +83,7 @@ use crate::isentropic::{half_gamma_minus_one_mach_squared, isentropic_area_ratio
 /// # See also
 ///
 /// - [`fanno_mach_from_temperature_ratio`](crate::fanno_mach_from_temperature_ratio): the inverse.
-/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` of the same flow.
+/// - [`fanno_pressure_ratio`]: `p/p*` of the same flow.
 /// - [`rayleigh_temperature_ratio`](crate::rayleigh_temperature_ratio): `T/T*` with heat addition instead of friction.
 pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -99,7 +99,7 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// # Usage
 ///
 /// Use for the static pressure ratio `p/p*` in adiabatic duct flow with friction (Fanno flow).
-/// For the stagnation pressure loss, use [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio).
+/// For the stagnation pressure loss, use [`fanno_total_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`p/p*` is infinite there).
@@ -123,7 +123,7 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): the inverse.
-/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): total instead of static pressure.
+/// - [`fanno_total_pressure_ratio`]: total instead of static pressure.
 /// - [`rayleigh_pressure_ratio`](crate::rayleigh_pressure_ratio): `p/p*` with heat addition.
 pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -139,7 +139,7 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the density ratio `rho/rho*` in adiabatic duct flow with friction (Fanno flow).
-/// For the velocity ratio (its reciprocal), use [`fanno_velocity_ratio`](crate::fanno_velocity_ratio).
+/// For the velocity ratio (its reciprocal), use [`fanno_velocity_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`rho/rho*` is infinite there).
@@ -162,8 +162,8 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`fanno_velocity_ratio`](crate::fanno_velocity_ratio): the reciprocal, `V/V*`.
-/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` of the same flow.
+/// - [`fanno_velocity_ratio`]: the reciprocal, `V/V*`.
+/// - [`fanno_pressure_ratio`]: `p/p*` of the same flow.
 /// - [`rayleigh_density_ratio`](crate::rayleigh_density_ratio): `rho/rho*` with heat addition.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -180,7 +180,7 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the velocity ratio `V/V*` in adiabatic duct flow with friction (Fanno flow).
-/// For the density ratio (its reciprocal), use [`fanno_density_ratio`](crate::fanno_density_ratio).
+/// For the density ratio (its reciprocal), use [`fanno_density_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: the result is `V/V*`, not a velocity in m/s.
@@ -203,8 +203,8 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`fanno_density_ratio`](crate::fanno_density_ratio): the reciprocal, `rho/rho*`.
-/// - [`fanno_temperature_ratio`](crate::fanno_temperature_ratio): `T/T*` of the same flow.
+/// - [`fanno_density_ratio`]: the reciprocal, `rho/rho*`.
+/// - [`fanno_temperature_ratio`]: `T/T*` of the same flow.
 /// - [`rayleigh_velocity_ratio`](crate::rayleigh_velocity_ratio): `V/V*` with heat addition.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -222,7 +222,7 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Use for the total pressure ratio `p0/p0*` in adiabatic duct flow with friction (Fanno flow).
-/// For the static pressure, use [`fanno_pressure_ratio`](crate::fanno_pressure_ratio).
+/// For the static pressure, use [`fanno_pressure_ratio`].
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`p0/p0*` is infinite there).
@@ -246,8 +246,8 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the inverse.
-/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): static instead of total pressure.
-/// - [`isentropic_area_ratio`](crate::isentropic_area_ratio): the same expression, read as `A/A*`.
+/// - [`fanno_pressure_ratio`]: static instead of total pressure.
+/// - [`isentropic_area_ratio`]: the same expression, read as `A/A*`.
 /// - [`rayleigh_total_pressure_ratio`](crate::rayleigh_total_pressure_ratio): `p0/p0*` with heat addition.
 pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -302,8 +302,8 @@ fn log_remainder<T: Float>(u: T) -> T {
 /// # See also
 ///
 /// - [`fanno_mach_from_friction_parameter`](crate::fanno_mach_from_friction_parameter): the inverse.
-/// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): `p0/p0*` at the same Mach number.
-/// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): `p/p*` at the same Mach number.
+/// - [`fanno_total_pressure_ratio`]: `p0/p0*` at the same Mach number.
+/// - [`fanno_pressure_ratio`]: `p/p*` at the same Mach number.
 pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
