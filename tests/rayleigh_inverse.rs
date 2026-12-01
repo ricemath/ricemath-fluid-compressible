@@ -8,54 +8,31 @@ use ricemath_fluid_compressible::rayleigh_inverse::{
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio,
 };
-use ricemath_fluid_compressible::{Error, Regime};
+use ricemath_fluid_compressible::{Error, Float, Regime};
 
-#[test]
-fn temperature_replay_f64() {
-    let r = common::replay::<f64, _>("rayleigh_mach_from_total_temperature_ratio", |b, a| {
+fn replay<T: Float>(total_pressure_rows: usize) {
+    let r = common::replay::<T, _>("rayleigh_mach_from_total_temperature_ratio", |b, a| {
         rayleigh_mach_from_total_temperature_ratio(a[0], a[1], common::regime(b))
     });
     assert_eq!((r.rows, r.error_rows), (133, 25));
-}
-
-#[test]
-fn temperature_replay_f32() {
-    let r = common::replay::<f32, _>("rayleigh_mach_from_total_temperature_ratio", |b, a| {
-        rayleigh_mach_from_total_temperature_ratio(a[0], a[1], common::regime(b))
-    });
-    assert_eq!((r.rows, r.error_rows), (133, 25));
-}
-
-#[test]
-fn total_pressure_replay_f64() {
-    let r = common::replay::<f64, _>("rayleigh_mach_from_total_pressure_ratio", |b, a| {
+    let r = common::replay::<T, _>("rayleigh_mach_from_total_pressure_ratio", |b, a| {
         rayleigh_mach_from_total_pressure_ratio(a[0], a[1], common::regime(b))
     });
-    assert_eq!((r.rows, r.error_rows), (139, 29));
-}
-
-#[test]
-fn total_pressure_replay_f32() {
-    let r = common::replay::<f32, _>("rayleigh_mach_from_total_pressure_ratio", |b, a| {
-        rayleigh_mach_from_total_pressure_ratio(a[0], a[1], common::regime(b))
-    });
-    assert_eq!((r.rows, r.error_rows), (136, 29));
-}
-
-#[test]
-fn pressure_replay_f64() {
-    let r = common::replay::<f64, _>("rayleigh_mach_from_pressure_ratio", |_, a| {
+    assert_eq!((r.rows, r.error_rows), (total_pressure_rows, 29));
+    let r = common::replay::<T, _>("rayleigh_mach_from_pressure_ratio", |_, a| {
         rayleigh_mach_from_pressure_ratio(a[0], a[1])
     });
     assert_eq!((r.rows, r.error_rows), (127, 20));
 }
 
 #[test]
-fn pressure_replay_f32() {
-    let r = common::replay::<f32, _>("rayleigh_mach_from_pressure_ratio", |_, a| {
-        rayleigh_mach_from_pressure_ratio(a[0], a[1])
-    });
-    assert_eq!((r.rows, r.error_rows), (127, 20));
+fn replay_f64() {
+    replay::<f64>(139);
+}
+
+#[test]
+fn replay_f32() {
+    replay::<f32>(136);
 }
 
 #[test]
