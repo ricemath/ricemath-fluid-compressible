@@ -9,50 +9,22 @@ package fluidcompressiblecgo
 // Returning a result by value keeps output and detail storage local to each C call.
 typedef struct { double value; int32_t code; rm_comp_error_detail detail; const char *names; } rm_go_result64;
 typedef struct { float value; int32_t code; rm_comp_error_detail detail; const char *names; } rm_go_result32;
-#define RM_WRAP(id, name, type, bits, suffix, params, args, fields) \
- static inline rm_go_result##bits go_##id##suffix params { \
- rm_go_result##bits r = {0}; r.names = fields; \
- r.code = rm_comp_##name##suffix args; return r; }
-#define RM_SHAPE0(id,name,a0,a1) \
- RM_WRAP(id,name,double,64,,(double a0, double a1),(a0, a1, &r.value, &r.detail),#a0 " " #a1) \
- RM_WRAP(id,name,float,32,_f32,(float a0, float a1),(a0, a1, &r.value, &r.detail),#a0 " " #a1)
-#define RM_SHAPE1(id,name,a0,a1,a2) \
- RM_WRAP(id,name,double,64,,(double a0, double a1, int32_t a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2) \
- RM_WRAP(id,name,float,32,_f32,(float a0, float a1, int32_t a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)
-#define RM_SHAPE2(id,name,a0,a1,a2) \
- RM_WRAP(id,name,double,64,,(double a0, double a1, double a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2) \
- RM_WRAP(id,name,float,32,_f32,(float a0, float a1, float a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)
-#define RM_SHAPE3(id,name,a0) \
- RM_WRAP(id,name,double,64,,(double a0),(a0, &r.value, &r.detail),#a0) \
- RM_WRAP(id,name,float,32,_f32,(float a0),(a0, &r.value, &r.detail),#a0)
-#define RM_SHAPE4(id,name,a0,a1,a2,a3) \
- RM_WRAP(id,name,double,64,,(double a0, double a1, double a2, int32_t a3),(a0, a1, a2, a3, &r.value, &r.detail),#a0 " " #a1 " " #a2 " " #a3) \
- RM_WRAP(id,name,float,32,_f32,(float a0, float a1, float a2, int32_t a3),(a0, a1, a2, a3, &r.value, &r.detail),#a0 " " #a1 " " #a2 " " #a3)
-RM_SHAPE0(fn0, isentropic_temperature_ratio, gamma, mach) RM_SHAPE0(fn1, isentropic_pressure_ratio, gamma, mach)
-RM_SHAPE0(fn2, isentropic_density_ratio, gamma, mach) RM_SHAPE0(fn3, isentropic_area_ratio, gamma, mach)
-RM_SHAPE0(fn4, isentropic_mach_from_temperature_ratio, gamma, ratio) RM_SHAPE0(fn5, isentropic_mach_from_pressure_ratio, gamma, ratio)
-RM_SHAPE0(fn6, isentropic_mach_from_density_ratio, gamma, ratio) RM_SHAPE1(fn7, isentropic_mach_from_area_ratio, gamma, ratio, regime)
-RM_SHAPE0(fn8, normal_shock_mach, gamma, mach) RM_SHAPE0(fn9, normal_shock_pressure_ratio, gamma, mach)
-RM_SHAPE0(fn10, normal_shock_density_ratio, gamma, mach) RM_SHAPE0(fn11, normal_shock_temperature_ratio, gamma, mach)
-RM_SHAPE0(fn12, normal_shock_total_pressure_ratio, gamma, mach) RM_SHAPE0(fn13, normal_shock_pitot_ratio, gamma, mach)
-RM_SHAPE2(fn14, oblique_shock_deflection, gamma, mach, beta) RM_SHAPE2(fn15, oblique_shock_downstream_mach, gamma, mach, beta)
-RM_SHAPE0(fn16, oblique_shock_max_deflection, gamma, mach) RM_SHAPE0(fn17, oblique_shock_max_deflection_wave_angle, gamma, mach)
-RM_SHAPE0(fn18, oblique_shock_sonic_wave_angle, gamma, mach) RM_SHAPE0(fn19, oblique_shock_sonic_deflection, gamma, mach)
-RM_SHAPE0(fn20, prandtl_meyer_angle, gamma, mach) RM_SHAPE3(fn21, prandtl_meyer_max_angle, gamma)
-RM_SHAPE0(fn22, prandtl_meyer_mach, gamma, nu) RM_SHAPE2(fn23, expansion_fan_mach, gamma, mach, turn)
-RM_SHAPE3(fn24, mach_angle, mach) RM_SHAPE0(fn25, fanno_temperature_ratio, gamma, mach)
-RM_SHAPE0(fn26, fanno_pressure_ratio, gamma, mach) RM_SHAPE0(fn27, fanno_density_ratio, gamma, mach)
-RM_SHAPE0(fn28, fanno_velocity_ratio, gamma, mach) RM_SHAPE0(fn29, fanno_total_pressure_ratio, gamma, mach)
-RM_SHAPE0(fn30, fanno_friction_parameter, gamma, mach) RM_SHAPE0(fn31, rayleigh_pressure_ratio, gamma, mach)
-RM_SHAPE0(fn32, rayleigh_temperature_ratio, gamma, mach) RM_SHAPE0(fn33, rayleigh_density_ratio, gamma, mach)
-RM_SHAPE0(fn34, rayleigh_velocity_ratio, gamma, mach) RM_SHAPE0(fn35, rayleigh_total_temperature_ratio, gamma, mach)
-RM_SHAPE0(fn36, rayleigh_total_pressure_ratio, gamma, mach) RM_SHAPE0(fn37, normal_shock_mach_from_pressure_ratio, gamma, ratio)
-RM_SHAPE0(fn38, normal_shock_mach_from_density_ratio, gamma, ratio) RM_SHAPE0(fn39, normal_shock_mach_from_temperature_ratio, gamma, ratio)
-RM_SHAPE0(fn40, normal_shock_mach_from_total_pressure_ratio, gamma, ratio) RM_SHAPE0(fn41, normal_shock_mach_from_downstream_mach, gamma, mach2)
-RM_SHAPE0(fn42, fanno_mach_from_temperature_ratio, gamma, ratio) RM_SHAPE0(fn43, fanno_mach_from_pressure_ratio, gamma, ratio)
-RM_SHAPE0(fn44, rayleigh_mach_from_pressure_ratio, gamma, ratio) RM_SHAPE1(fn45, fanno_mach_from_friction_parameter, gamma, value, regime)
-RM_SHAPE1(fn46, fanno_mach_from_total_pressure_ratio, gamma, ratio, regime) RM_SHAPE1(fn47, rayleigh_mach_from_total_temperature_ratio, gamma, ratio, regime)
-RM_SHAPE1(fn48, rayleigh_mach_from_total_pressure_ratio, gamma, ratio, regime) RM_SHAPE4(fn49, oblique_shock_wave_angle, gamma, mach, theta, branch)
+#define RM_WRAP(id, name, type, bits, suffix, params, args, fields)  static inline rm_go_result##bits go_##id##suffix params {  rm_go_result##bits r = {0}; r.names = fields;  r.code = rm_comp_##name##suffix args; return r; }
+#define RM_SHAPE0(id,name,a0,a1)  RM_WRAP(id,name,double,64,,(double a0, double a1),(a0, a1, &r.value, &r.detail),#a0 " " #a1)  RM_WRAP(id,name,float,32,_f32,(float a0, float a1),(a0, a1, &r.value, &r.detail),#a0 " " #a1)
+#define RM_SHAPE1(id,name,a0,a1,a2)  RM_WRAP(id,name,double,64,,(double a0, double a1, int32_t a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)  RM_WRAP(id,name,float,32,_f32,(float a0, float a1, int32_t a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)
+#define RM_SHAPE2(id,name,a0,a1,a2)  RM_WRAP(id,name,double,64,,(double a0, double a1, double a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)  RM_WRAP(id,name,float,32,_f32,(float a0, float a1, float a2),(a0, a1, a2, &r.value, &r.detail),#a0 " " #a1 " " #a2)
+#define RM_SHAPE3(id,name,a0)  RM_WRAP(id,name,double,64,,(double a0),(a0, &r.value, &r.detail),#a0)  RM_WRAP(id,name,float,32,_f32,(float a0),(a0, &r.value, &r.detail),#a0)
+#define RM_SHAPE4(id,name,a0,a1,a2,a3)  RM_WRAP(id,name,double,64,,(double a0, double a1, double a2, int32_t a3),(a0, a1, a2, a3, &r.value, &r.detail),#a0 " " #a1 " " #a2 " " #a3)  RM_WRAP(id,name,float,32,_f32,(float a0, float a1, float a2, int32_t a3),(a0, a1, a2, a3, &r.value, &r.detail),#a0 " " #a1 " " #a2 " " #a3)
+RM_SHAPE0(fn0, isentropic_temperature_ratio, gamma, mach) RM_SHAPE0(fn1, isentropic_pressure_ratio, gamma, mach) RM_SHAPE0(fn2, isentropic_density_ratio, gamma, mach) RM_SHAPE0(fn3, isentropic_area_ratio, gamma, mach) RM_SHAPE0(fn4, isentropic_mach_from_temperature_ratio, gamma, ratio)
+RM_SHAPE0(fn5, isentropic_mach_from_pressure_ratio, gamma, ratio) RM_SHAPE0(fn6, isentropic_mach_from_density_ratio, gamma, ratio) RM_SHAPE1(fn7, isentropic_mach_from_area_ratio, gamma, ratio, regime) RM_SHAPE0(fn8, normal_shock_mach, gamma, mach) RM_SHAPE0(fn9, normal_shock_pressure_ratio, gamma, mach)
+RM_SHAPE0(fn10, normal_shock_density_ratio, gamma, mach) RM_SHAPE0(fn11, normal_shock_temperature_ratio, gamma, mach) RM_SHAPE0(fn12, normal_shock_total_pressure_ratio, gamma, mach) RM_SHAPE0(fn13, normal_shock_pitot_ratio, gamma, mach) RM_SHAPE2(fn14, oblique_shock_deflection, gamma, mach, beta)
+RM_SHAPE2(fn15, oblique_shock_downstream_mach, gamma, mach, beta) RM_SHAPE0(fn16, oblique_shock_max_deflection, gamma, mach) RM_SHAPE0(fn17, oblique_shock_max_deflection_wave_angle, gamma, mach) RM_SHAPE0(fn18, oblique_shock_sonic_wave_angle, gamma, mach) RM_SHAPE0(fn19, oblique_shock_sonic_deflection, gamma, mach)
+RM_SHAPE0(fn20, prandtl_meyer_angle, gamma, mach) RM_SHAPE3(fn21, prandtl_meyer_max_angle, gamma) RM_SHAPE0(fn22, prandtl_meyer_mach, gamma, nu) RM_SHAPE2(fn23, expansion_fan_mach, gamma, mach, turn) RM_SHAPE3(fn24, mach_angle, mach)
+RM_SHAPE0(fn25, fanno_temperature_ratio, gamma, mach) RM_SHAPE0(fn26, fanno_pressure_ratio, gamma, mach) RM_SHAPE0(fn27, fanno_density_ratio, gamma, mach) RM_SHAPE0(fn28, fanno_velocity_ratio, gamma, mach) RM_SHAPE0(fn29, fanno_total_pressure_ratio, gamma, mach)
+RM_SHAPE0(fn30, fanno_friction_parameter, gamma, mach) RM_SHAPE0(fn31, rayleigh_pressure_ratio, gamma, mach) RM_SHAPE0(fn32, rayleigh_temperature_ratio, gamma, mach) RM_SHAPE0(fn33, rayleigh_density_ratio, gamma, mach) RM_SHAPE0(fn34, rayleigh_velocity_ratio, gamma, mach)
+RM_SHAPE0(fn35, rayleigh_total_temperature_ratio, gamma, mach) RM_SHAPE0(fn36, rayleigh_total_pressure_ratio, gamma, mach) RM_SHAPE0(fn37, normal_shock_mach_from_pressure_ratio, gamma, ratio) RM_SHAPE0(fn38, normal_shock_mach_from_density_ratio, gamma, ratio) RM_SHAPE0(fn39, normal_shock_mach_from_temperature_ratio, gamma, ratio)
+RM_SHAPE0(fn40, normal_shock_mach_from_total_pressure_ratio, gamma, ratio) RM_SHAPE0(fn41, normal_shock_mach_from_downstream_mach, gamma, mach2) RM_SHAPE0(fn42, fanno_mach_from_temperature_ratio, gamma, ratio) RM_SHAPE0(fn43, fanno_mach_from_pressure_ratio, gamma, ratio) RM_SHAPE0(fn44, rayleigh_mach_from_pressure_ratio, gamma, ratio)
+RM_SHAPE1(fn45, fanno_mach_from_friction_parameter, gamma, value, regime) RM_SHAPE1(fn46, fanno_mach_from_total_pressure_ratio, gamma, ratio, regime) RM_SHAPE1(fn47, rayleigh_mach_from_total_temperature_ratio, gamma, ratio, regime) RM_SHAPE1(fn48, rayleigh_mach_from_total_pressure_ratio, gamma, ratio, regime) RM_SHAPE4(fn49, oblique_shock_wave_angle, gamma, mach, theta, branch)
 */
 import "C"
 
