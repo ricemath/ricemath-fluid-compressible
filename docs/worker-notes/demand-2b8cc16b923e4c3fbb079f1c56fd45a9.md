@@ -8,3 +8,4 @@ Both precision replays pass: 485 rows each, including expected error kinds and n
 Full gate launched; Go tests pass. Lint reports two redundant negations; correcting those while sharing validation without changing calculation order.
 Gate found lint exception baseline is zero. Removed all exceptions and used Go names expM1, ln1p, closeEnough; replay now accepts typed function values for every numeric signature through one generic adapter.
 Gate passes the zero-new-exception check. Focused replay and property tests rerun after refactoring shared validation and replay signature dispatch; no tolerance changes.
+The gate reached Go staticcheck after Rust/C/WebAssembly passed, then hit a read-only cache path. Rerunning with tool caches under /tmp; task files remain limited to six Go files plus this required note.

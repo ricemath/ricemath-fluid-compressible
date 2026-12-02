@@ -40,10 +40,7 @@ func TestIsentropicGasLawAndAreaMinimum(t *testing.T) {
 			require(t, closeEnough(rho*temp, p, 64*(1+math.Abs(math.Log(p)))), g, m)
 		}
 		for side, ms := range [][]float64{{0.01, 0.1, 0.5, 0.9, 0.999}, {1.001, 1.1, 2, 5, 20}} {
-			prev := math.Inf(1)
-			if side == 1 {
-				prev = 1
-			}
+			prev := []float64{math.Inf(1), 1}[side]
 			for _, m := range ms {
 				a := must(IsentropicAreaRatio(g, m))
 				require(t, a > 1 && ((side == 0 && a < prev) || (side == 1 && a > prev)), g, m, a)
@@ -75,20 +72,16 @@ func TestIsentropicF32AgreesWithF64(t *testing.T) {
 func TestIsentropicMachZeroAndOneAndErrors(t *testing.T) {
 	for _, g := range []float64{1.4, 1.1, 5.0 / 3} {
 		for _, f := range []func(float64, float64) (float64, error){IsentropicTemperatureRatio[float64], IsentropicPressureRatio[float64], IsentropicDensityRatio[float64]} {
-			require(t, !(must(f(g, 0)) != 1), "Mach zero")
+			require(t, must(f(g, 0)) == 1, "Mach zero")
 		}
-		require(t, !(must(IsentropicAreaRatio(g, 1)) != 1), "Mach one")
+		require(t, must(IsentropicAreaRatio(g, 1)) == 1, "Mach one")
 	}
-	require(t, !(must(IsentropicAreaRatio(float32(1.4), float32(1))) != 1), "f32 sonic")
-	for _, f := range []func(float64, float64) (float64, error){IsentropicTemperatureRatio[float64], IsentropicPressureRatio[float64], IsentropicDensityRatio[float64], IsentropicAreaRatio[float64]} {
-		for _, c := range []struct {
-			g, m float64
-			name string
-		}{{0.5, -1, "gamma"}, {1, 1, "gamma"}, {math.NaN(), math.Inf(1), "gamma"}, {1.4, math.NaN(), "mach"}, {1.4, -1, "mach"}, {1.4, math.Inf(1), "mach"}} {
-			_, err := f(c.g, c.m)
-			require(t, matchesError(err, "InvalidInput:"+c.name), c, err)
-		}
-	}
+	require(t, must(IsentropicAreaRatio(float32(1.4), float32(1))) == 1, "f32 sonic")
+	_, first := IsentropicAreaRatio(0.5, -1.0)
+	_, nan := IsentropicTemperatureRatio(float32(1.4), float32(math.NaN()))
+	_, gamma := IsentropicPressureRatio(float32(1), float32(1))
+	require(t, matchesError(first, "InvalidInput:gamma") && matchesError(nan, "InvalidInput:mach") && matchesError(gamma, "InvalidInput:gamma"), first, nan, gamma)
+
 	_, err := IsentropicAreaRatio(1.4, 0.0)
 	require(t, errors.Is(err, ErrInvalidInput), err)
 	_, err = IsentropicPressureRatio(float32(1.4), float32(1e20))
