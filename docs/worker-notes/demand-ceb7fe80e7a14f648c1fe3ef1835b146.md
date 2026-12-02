@@ -14,3 +14,4 @@ The displayed main program now compiles and produces exactly the document output
 - 2026-12-02T22:00:27Z launcher: no commit for 61 s; 466 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-ceb7fe80e7a14f648c1fe3ef1835b146.md, go/docs_test.go, go/example_test.go.
 Gate still running; no new code changes, keeping final sources stable while remaining checks finish.
 Gate still running; no new code changes, keeping final sources stable while remaining checks finish.
+Full gate passed Rust, no_std, C and WebAssembly checks, then staticcheck failed to write its read-only default cache. Rerun uses XDG_CACHE_HOME in /tmp and the temporary golangci-lint cache; no code or gate changes needed.
