@@ -11,3 +11,4 @@ Inverse replays pass for both types. Corrected a new endpoint test: float32 gamm
 Focused race tests pass: 1126 float64 and 1111 float32 fixture rows, all Rust property-test ports, validation order, endpoint edges, and the 50-function API map. Full gate remains in progress.
 The first gate passed Rust, no_std, C and WebAssembly checks, then staticcheck could not write its read-only home cache. Rerunning unchanged gate with temporary cache environment variables.
 Review confirms only four assigned Go files plus this required progress note differ from the dependency head; whitespace checks pass, with 570 Go lines added.
+Completed: all nine functions and all requested Rust test ports are present; 2237 fixture rows and the 50-function API map pass. The full gate exits zero with final line GATE GREEN using writable temporary caches. No tests omitted.
