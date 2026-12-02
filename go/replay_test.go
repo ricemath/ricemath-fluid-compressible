@@ -66,9 +66,9 @@ func finish(t *testing.T, file string, failures []string) {
 
 // replay accepts every numeric argument shape; adapters below accept typed function values.
 // O: |y-o|<=k*eps*scale; X adds |x-o|; P allows 2*max(adjacent bounds).
-func replay[T Float](t *testing.T, name string, f func(string, []T) (T, error)) report {
+func replay[T Float](t *testing.T, name string, f any) report {
 	t.Helper()
-	r, failures := replayRows(name, f)
+	r, failures := replayRows(name, func(b string, a []T) (T, error) { return invoke(f, b, a) })
 	finish(t, name, failures)
 	t.Logf("%s: %+v", name, r)
 	return r
@@ -130,26 +130,6 @@ func matchesError(e error, want string) bool {
 	return errors.Is(e, ErrNoValue)
 }
 
-func replay1[T Float](t *testing.T, n string, f func(T) (T, error)) report {
-	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0]) })
-}
-
-func replay2[T Float](t *testing.T, n string, f func(T, T) (T, error)) report {
-	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
-}
-
-func replay3[T Float](t *testing.T, n string, f func(T, T, T) (T, error)) report {
-	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
-}
-
-func replayRegime[T Float](t *testing.T, n string, f func(T, T, Regime) (T, error)) report {
-	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], regime(b)) })
-}
-
-func replayShock[T Float](t *testing.T, n string, f func(T, T, T, ShockBranch) (T, error)) report {
-	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], a[2], shockBranch(b)) })
-}
-
 func monotonic(r *report, last map[string][2]float64, g, d, at string, y, bound float64) []string {
 	if d == "-" {
 		return nil
@@ -178,10 +158,21 @@ func (f *failureSet) check(ok bool, message string) {
 	}
 }
 
-// Compile-check the reusable replay signatures before their function rows arrive.
-var (
-	_ = replay1[float64]
-	_ = replay3[float64]
-	_ = replayRegime[float64]
-	_ = replayShock[float64]
-)
+// invoke adapts each numeric signature used by the public API to fixture arguments.
+func invoke[T Float](f any, b string, a []T) (T, error) {
+	switch f := f.(type) {
+	case func(T) (T, error):
+		return f(a[0])
+	case func(T, T) (T, error):
+		return f(a[0], a[1])
+	case func(T, T, T) (T, error):
+		return f(a[0], a[1], a[2])
+	case func(T, T, Regime) (T, error):
+		return f(a[0], a[1], regime(b))
+	case func(T, T, T, ShockBranch) (T, error):
+		return f(a[0], a[1], a[2], shockBranch(b))
+	case func(string, []T) (T, error):
+		return f(b, a)
+	}
+	panic("unsupported replay signature")
+}
