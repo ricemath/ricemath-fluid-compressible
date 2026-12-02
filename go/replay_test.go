@@ -17,7 +17,6 @@ type report struct {
 }
 
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -26,7 +25,6 @@ func opt(s string) (float64, bool) {
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
-
 func closeEnough[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
@@ -42,7 +40,6 @@ func branch(s, first, second string) int {
 }
 func regime(s string) Regime           { return Regime(branch(s, "subsonic", "supersonic")) }
 func shockBranch(s string) ShockBranch { return ShockBranch(branch(s, "weak", "strong")) }
-
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 3)
 	for _, c := range []string{"gamma", "a1", "a2"} {
@@ -116,7 +113,6 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 			failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+": route X")
 		}
 		failures = append(failures, monotonic(&r, last, get("gamma"), get("mono"), at, y, bound)...)
-
 	}
 	failures.check(r.rows > 0, "no rows of "+name)
 	return r, failures
