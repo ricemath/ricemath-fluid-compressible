@@ -1,6 +1,6 @@
 package fluidcompressible
 
-func fannoInverseNoValue() error {
+func fannoNoValue() error {
 	return &NoValueError{Reason: "no finite Mach number of the branch gives the value"}
 }
 
@@ -26,7 +26,7 @@ func FannoMachFromFrictionParameter[T Float](gamma T, v T, regime Regime) (T, er
 	if regime == RegimeSupersonic {
 		limit := T((gamma+1)/(2*gamma)*ln((gamma+1)/(gamma-1))) - 1/gamma
 		if v >= limit {
-			return 0, fannoInverseNoValue()
+			return 0, fannoNoValue()
 		}
 	}
 	lo, hi, grow := inverseBranch[T](regime)
@@ -40,7 +40,7 @@ func FannoMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime) (
 		return 0, err
 	}
 	if ratio < 1 {
-		return 0, fannoInverseNoValue()
+		return 0, fannoNoValue()
 	}
 	if ratio == 1 {
 		return value(T(1))
@@ -56,7 +56,7 @@ func FannoMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 	}
 	c := (gamma + 1) * 0.5
 	if ratio == 0 || (ratio > 1 && (ratio-1)*2 > gamma-1) {
-		return 0, fannoInverseNoValue()
+		return 0, fannoNoValue()
 	}
 	return value(sqrt((c/ratio - 1) * 2 / (gamma - 1)))
 }
@@ -69,7 +69,7 @@ func FannoMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 		return 0, err
 	}
 	if ratio == 0 {
-		return 0, fannoInverseNoValue()
+		return 0, fannoNoValue()
 	}
 	c, squared := (gamma+1)*0.5, ratio*ratio
 	return value(sqrt(2 * c / (squared * (1 + sqrt(1+2*(gamma-1)*c/squared)))))

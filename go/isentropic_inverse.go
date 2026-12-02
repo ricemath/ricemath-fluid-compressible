@@ -75,5 +75,5 @@ func solveAreaInverse[T Float](gamma, ratio T, regime Regime, fanno bool) (T, er
 	if err == nil && !fanno {
 		_, err = IsentropicAreaRatio(gamma, mach)
 	}
-	return mach, err
+	return choose(err == nil, mach, T(0)), err
 }
