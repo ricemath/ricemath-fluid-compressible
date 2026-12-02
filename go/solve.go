@@ -120,3 +120,11 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 	}
 	return 0, &NoConvergenceError{Reason: "the bracketing solver reached its step limit"}
 }
+
+func finiteSolve[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (T, error) {
+	mach, err := solveMonotone(f, lo, hi, grow, target)
+	if err != nil {
+		return 0, err
+	}
+	return value(mach)
+}
