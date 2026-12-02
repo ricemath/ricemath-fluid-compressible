@@ -65,12 +65,15 @@ func obliqueInvalid[T Float](t *testing.T) {
 			g, m, b float64
 			name    string
 		}{
-			{1, 0, -1, "gamma"}, {math.NaN(), 0, 0, "gamma"},
+			{1, 0, -1, "gamma"},
+			{math.NaN(), 0, 0, "gamma"},
 			{math.Inf(1), 0, 0, "gamma"},
 			{1.4, 0, -1, "mach"},
 			{1.4, math.NaN(), -1, "mach"},
 			{1.4, math.Inf(1), -1, "mach"},
-			{1.4, 2, 0, "beta"}, {1.4, 2, -1, "beta"}, {1.4, 2, 2, "beta"},
+			{1.4, 2, 0, "beta"},
+			{1.4, 2, -1, "beta"},
+			{1.4, 2, 2, "beta"},
 			{1.4, 2, math.NaN(), "beta"},
 			{1.4, 2, math.Inf(1), "beta"},
 		} {
