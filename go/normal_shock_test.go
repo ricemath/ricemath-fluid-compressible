@@ -96,10 +96,15 @@ func checkNormalShockInvalid[T Float](t *testing.T) {
 			g, m float64
 			name string
 		}{
-			{1.4, 0.999, "mach"}, {1.4, -1, "mach"}, {1.4, math.NaN(), "mach"},
-			{1.4, math.Inf(1), "mach"}, {1.4, math.Inf(-1), "mach"},
-			{1, math.NaN(), "gamma"}, {math.NaN(), 0, "gamma"},
-			{math.Inf(1), 0, "gamma"}, {math.Inf(-1), 0, "gamma"},
+			{1.4, 0.999, "mach"},
+			{1.4, -1, "mach"},
+			{1.4, math.NaN(), "mach"},
+			{1.4, math.Inf(1), "mach"},
+			{1.4, math.Inf(-1), "mach"},
+			{1, math.NaN(), "gamma"},
+			{math.NaN(), 0, "gamma"},
+			{math.Inf(1), 0, "gamma"},
+			{math.Inf(-1), 0, "gamma"},
 		} {
 			_, err := tc.fn(T(input.g), T(input.m))
 			var invalid *InvalidInputError
