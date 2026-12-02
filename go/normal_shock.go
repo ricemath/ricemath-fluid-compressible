@@ -16,7 +16,7 @@ func NormalShockMach[T Float](gamma T, mach T) (T, error) {
 	}
 	gm1 := gamma - 1
 	r := 1 / (mach * mach)
-	return value(sqrt(T(T(2*r)+gm1) / (2*gamma - T(gm1*r))))
+	return value(sqrt((T(2*r) + gm1) / (T(2*gamma) - T(gm1*r))))
 }
 
 // NormalShockPressureRatio returns p2/p1 = 1+2*gamma/(gamma+1)*(M-1)*(M+1), dimensionless.
@@ -38,7 +38,7 @@ func NormalShockDensityRatio[T Float](gamma T, mach T) (T, error) {
 		return 0, err
 	}
 	r := 1 / (mach * mach)
-	return value((gamma + 1) / T((gamma-1)+T(2*r)))
+	return value((gamma + 1) / ((gamma - 1) + T(2*r)))
 }
 
 // NormalShockTemperatureRatio returns T2/T1 = (p2/p1)/(rho2/rho1), dimensionless.
@@ -51,7 +51,7 @@ func NormalShockTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 	gm1, gp1 := gamma-1, gamma+1
 	r := 1 / (mach * mach)
 	a := T(2*gamma*mach) - gm1/mach
-	b := T(gm1+T(2*r)) / (gp1 * gp1)
+	b := (gm1 + T(2*r)) / (gp1 * gp1)
 	return value((a * b) * mach)
 }
 
@@ -67,9 +67,9 @@ func NormalShockTotalPressureRatio[T Float](gamma T, mach T) (T, error) {
 	r := 1 / (mach * mach)
 	var av T
 	if mach < fromF64[T](1e6) {
-		av = 2 * w / T(2+T(gm1*mach*mach))
+		av = 2 * w / (2 + T(gm1*mach*mach))
 	} else {
-		av = 2 * (1 - r) / T(T(2*r)+gm1)
+		av = 2 * (1 - r) / (T(2*r) + gm1)
 	}
 	if gm1 < fromF64[T](0.01) && mach < fromF64[T](1e6) {
 		// Combining the logarithms before dividing avoids cancellation near gamma = 1.
@@ -90,7 +90,7 @@ func NormalShockPitotRatio[T Float](gamma T, mach T) (T, error) {
 	}
 	gm1 := gamma - 1
 	r := 1 / (mach * mach)
-	qq := T(gm1+T(2*r)) / (4*gamma - T(2*gm1*r))
+	qq := (gm1 + T(2*r)) / (T(4*gamma) - T(2*gm1*r))
 	f := (T(2*gamma*mach*mach) - gm1) / (gamma + 1)
 	return value(exp(gamma/gm1*ln1p(gm1*qq)) * f)
 }
