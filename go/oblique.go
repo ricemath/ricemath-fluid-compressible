@@ -3,8 +3,7 @@ package fluidcompressible
 // deflectionOf evaluates the theta-beta-M relation without domain checks.
 func deflectionOf[T Float](gamma, mach, beta T) T {
 	s, c := sin(beta), cos(beta)
-	mn := mach * s
-	x := mach * mach
+	mn, x := mach*s, mach*mach
 	angular := gamma + T((c-s)*(c+s))
 	return atan2(T(2*c)*((mn-1)*(mn+1)), s*(T(x*angular)+2))
 }
@@ -41,20 +40,17 @@ func ObliqueShockDownstreamMach[T Float](gamma T, mach T, beta T) (T, error) {
 	}
 	s, c := sin(beta), cos(beta)
 	mn := mach * s
-	rn := 1 / T(mn*mn)
-	gm1 := gamma - 1
+	rn, gm1 := 1/T(mn*mn), gamma-1
 	delta := atan2(s*(gm1+T(2*rn)), c*(gamma+1))
 	return value(sqrt((T(2*rn)+gm1)/(T(2*gamma)-T(gm1*rn))) / sin(delta))
 }
 
-// criticalPoint returns the wave angle and deflection using a rationalized
-// cos²(beta), preserving the sonic limit without cancellation.
-func criticalPoint[T Float](gamma, mach T, sonic bool) (T, T, error) {
+// criticalValue uses rationalized cos²(beta) to preserve the sonic limit.
+func criticalValue[T Float](gamma, mach T, sonic, wave bool) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
-	x := mach * mach
-	w := (mach - 1) * (mach + 1)
+	x, w := mach*mach, (mach-1)*(mach+1)
 	gm1, gp1 := gamma-1, gamma+1
 	var root, a T
 	if sonic {
@@ -69,17 +65,8 @@ func criticalPoint[T Float](gamma, mach T, sonic bool) (T, T, error) {
 	frac := 2 * (T(gm1*x) + 2) / (a + root)
 	om := T(w*frac) / x
 	s2 := 1 - om
-	beta := atan2(sqrt(s2), sqrt(om))
-	ms1 := w * (1 - frac)
+	beta, ms1 := atan2(sqrt(s2), sqrt(om)), w*(1-frac)
 	theta := atan2(T(2*sqrt(om))*ms1, sqrt(s2)*(T(x*(gm1+T(2*om)))+2))
-	return beta, theta, nil
-}
-
-func criticalValue[T Float](gamma, mach T, sonic, wave bool) (T, error) {
-	beta, theta, err := criticalPoint(gamma, mach, sonic)
-	if err != nil {
-		return 0, err
-	}
 	return value(choose(wave, beta, theta))
 }
 

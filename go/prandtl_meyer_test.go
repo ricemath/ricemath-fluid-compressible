@@ -11,8 +11,7 @@ func TestPrandtlMeyerAngleSonicMaximumAndInverseRoundTrip(t *testing.T) {
 		require(t, must(PrandtlMeyerAngle(g, 1)) == 0, g)
 		require(t, must(PrandtlMeyerMach(g, 0)) == 1, g)
 		for _, m := range []float64{1.01, 1.5, 3, 20} {
-			nu := must(PrandtlMeyerAngle(g, m))
-			actual := must(PrandtlMeyerMach(g, nu))
+			actual := must(PrandtlMeyerMach(g, must(PrandtlMeyerAngle(g, m))))
 			require(t, math.Abs(actual-m) <= 1e-10*m, g, m, actual)
 		}
 	}

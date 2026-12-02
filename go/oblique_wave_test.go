@@ -9,12 +9,10 @@ import (
 func TestObliqueShockWaveAngleRoundTripBranchesAndDetached(t *testing.T) {
 	for _, g := range []float64{1.4, 5.0 / 3} {
 		for _, m := range []float64{1.5, 2, 5} {
-			tm := must(ObliqueShockMaxDeflection(g, m))
-			bm := must(ObliqueShockMaxDeflectionWaveAngle(g, m))
+			tm, bm := must(ObliqueShockMaxDeflection(g, m)), must(ObliqueShockMaxDeflectionWaveAngle(g, m))
 			for _, f := range []float64{0.1, 0.5, 0.9} {
 				theta := f * tm
-				weak := must(ObliqueShockWaveAngle(g, m, theta, ShockBranchWeak))
-				strong := must(ObliqueShockWaveAngle(g, m, theta, ShockBranchStrong))
+				weak, strong := must(ObliqueShockWaveAngle(g, m, theta, ShockBranchWeak)), must(ObliqueShockWaveAngle(g, m, theta, ShockBranchStrong))
 				require(t, weak < bm && strong > bm, g, m, f, weak, strong, bm)
 				for _, b := range []float64{weak, strong} {
 					back := must(ObliqueShockDeflection(g, m, b))
