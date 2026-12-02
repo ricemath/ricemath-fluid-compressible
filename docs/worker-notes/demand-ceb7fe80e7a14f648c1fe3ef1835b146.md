@@ -10,3 +10,4 @@ Lint passed with zero issues. Found that the docs:end marker must be separated f
 All five executable examples and both document tests pass; mutation check reported docs/go.md:276 and the changed first output line. Renamed the error example local so both documented snippets can be pasted together into main.
 Correction: the mutation diagnostic named docs/go.md:277. The original document is restored, README diff contains only the requested paragraph, and the full gate has passed fixture, formatting, lint and C checks and reached Rust tests.
 Checked all required sections and absence of TODO; compiled the two displayed snippets together as a Go main program in the module and verified their exact documented output. Full gate remains in Rust compilation/tests.
+The displayed main program now compiles and produces exactly the document output. Rust workspace tests passed; the gate continues through validation reports, no_std and platform checks.
