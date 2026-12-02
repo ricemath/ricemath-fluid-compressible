@@ -6,13 +6,6 @@ import (
 	"testing"
 )
 
-func TestObliqueShockWaveAngleReplay(t *testing.T) {
-	r := replay[float64](t, "oblique_shock_wave_angle", ObliqueShockWaveAngle[float64])
-	require(t, r.rows == 779 && r.errorRows == 107, r)
-	r = replay[float32](t, "oblique_shock_wave_angle", ObliqueShockWaveAngle[float32])
-	require(t, r.rows == 779 && r.errorRows == 107, r)
-}
-
 func TestObliqueShockWaveAngleRoundTripBranchesAndDetached(t *testing.T) {
 	for _, g := range []float64{1.4, 5.0 / 3} {
 		for _, m := range []float64{1.5, 2, 5} {

@@ -2,16 +2,11 @@ package fluidcompressible
 
 import "math"
 
-// ObliqueShockWaveAngle solves theta(beta)=theta on the selected shock branch,
-// returning beta in radians. gamma > 1, mach >= 1, and theta >= 0 (radians) must
-// be finite; InvalidInputError identifies the first invalid argument in order.
-// NoValueError reports detachment or a nonfinite result. NoConvergenceError
-// reports a solver iteration limit. branch must be ShockBranchWeak or ShockBranchStrong.
+// ObliqueShockWaveAngle solves theta(beta)=theta on the selected shock branch, returning beta in radians. gamma > 1, mach >= 1, and theta >= 0 (radians)
+// must be finite; InvalidInputError identifies the first invalid argument in order. NoValueError reports detachment or a nonfinite result.
+// NoConvergenceError reports a solver iteration limit. branch must be ShockBranchWeak or ShockBranchStrong.
 func ObliqueShockWaveAngle[T Float](gamma T, mach T, theta T, branch ShockBranch) (T, error) {
-	if err := checkGamma(gamma); err != nil {
-		return 0, err
-	}
-	if err := checkAtLeastOne("mach", mach); err != nil {
+	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
 	if err := checkNonNegative("theta", theta); err != nil {

@@ -6,13 +6,19 @@ import (
 	"testing"
 )
 
-func replayOblique[T Float](t *testing.T) {
+func replayAngles[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
 		name         string
 		fn           any
 		rows, errors int
 	}{
+		{"prandtl_meyer_angle", PrandtlMeyerAngle[T], 122, 50},
+		{"prandtl_meyer_max_angle", PrandtlMeyerMaxAngle[T], 10, 4},
+		{"prandtl_meyer_mach", PrandtlMeyerMach[T], 73, 13},
+		{"expansion_fan_mach", ExpansionFanMach[T], 191, 41},
+		{"mach_angle", MachAngle[T], 23, 11},
+		{"oblique_shock_wave_angle", ObliqueShockWaveAngle[T], 779, 107},
 		{"oblique_shock_deflection", ObliqueShockDeflection[T], 397, 61},
 		{"oblique_shock_downstream_mach", ObliqueShockDownstreamMach[T], 397, 61},
 		{"oblique_shock_max_deflection", ObliqueShockMaxDeflection[T], 68, 8},
@@ -28,8 +34,8 @@ func replayOblique[T Float](t *testing.T) {
 }
 
 func TestObliqueShockDeflectionReplay(t *testing.T) {
-	t.Run("f64", replayOblique[float64])
-	t.Run("f32", replayOblique[float32])
+	t.Run("f64", replayAngles[float64])
+	t.Run("f32", replayAngles[float32])
 }
 
 func TestObliqueShockMaxDeflectionAndSonicProperties(t *testing.T) {
@@ -59,15 +65,12 @@ func obliqueInvalid[T Float](t *testing.T) {
 			g, m, b float64
 			name    string
 		}{
-			{1, 0, -1, "gamma"},
-			{math.NaN(), 0, 0, "gamma"},
+			{1, 0, -1, "gamma"}, {math.NaN(), 0, 0, "gamma"},
 			{math.Inf(1), 0, 0, "gamma"},
 			{1.4, 0, -1, "mach"},
 			{1.4, math.NaN(), -1, "mach"},
 			{1.4, math.Inf(1), -1, "mach"},
-			{1.4, 2, 0, "beta"},
-			{1.4, 2, -1, "beta"},
-			{1.4, 2, 2, "beta"},
+			{1.4, 2, 0, "beta"}, {1.4, 2, -1, "beta"}, {1.4, 2, 2, "beta"},
 			{1.4, 2, math.NaN(), "beta"},
 			{1.4, 2, math.Inf(1), "beta"},
 		} {
