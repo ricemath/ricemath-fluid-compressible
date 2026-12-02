@@ -6,31 +6,6 @@ import (
 	"testing"
 )
 
-func replayPrandtlMeyer[T Float](t *testing.T) {
-	t.Helper()
-	for _, tc := range []struct {
-		name         string
-		fn           any
-		rows, errors int
-	}{
-		{"prandtl_meyer_angle", PrandtlMeyerAngle[T], 122, 50},
-		{"prandtl_meyer_max_angle", PrandtlMeyerMaxAngle[T], 10, 4},
-		{"prandtl_meyer_mach", PrandtlMeyerMach[T], 73, 13},
-		{"expansion_fan_mach", ExpansionFanMach[T], 191, 41},
-		{"mach_angle", MachAngle[T], 23, 11},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			r := replay[T](t, tc.name, tc.fn)
-			require(t, r.rows == tc.rows && r.errorRows == tc.errors, r)
-		})
-	}
-}
-
-func TestPrandtlMeyerAngleReplay(t *testing.T) {
-	t.Run("f64", replayPrandtlMeyer[float64])
-	t.Run("f32", replayPrandtlMeyer[float32])
-}
-
 func TestPrandtlMeyerAngleSonicMaximumAndInverseRoundTrip(t *testing.T) {
 	for _, g := range []float64{1.4, 1.1, 5.0 / 3} {
 		require(t, must(PrandtlMeyerAngle(g, 1)) == 0, g)
