@@ -8,8 +8,7 @@ func checkNormalShockInverse[T Float](gamma T, name string, v T) error {
 }
 
 // NormalShockMachFromPressureRatio returns sqrt(1+(gamma+1)/(2*gamma)*(ratio-1)) from p2/p1, dimensionless.
-// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order.
-// NoValueError reports ratio < 1 or a nonfinite result.
+// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1 or a nonfinite result.
 func NormalShockMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
@@ -25,8 +24,7 @@ func NormalShockMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 }
 
 // NormalShockMachFromDensityRatio returns sqrt(2*ratio/(gamma+1-(gamma-1)*ratio)) from rho2/rho1, dimensionless.
-// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order.
-// NoValueError reports ratio < 1, a ratio at or within rounding of the upper limit (gamma+1)/(gamma-1), or a nonfinite result.
+// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1, a ratio at or within rounding of the upper limit (gamma+1)/(gamma-1), or a nonfinite result.
 func NormalShockMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
@@ -47,8 +45,7 @@ func NormalShockMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 
 // NormalShockMachFromTemperatureRatio returns sqrt((nb+sqrt(nb^2+16*gamma*(gamma-1)^2))/(4*gamma*(gamma-1))),
 // where nb = 2*(gamma-1)^2+(ratio-1)*(gamma+1)^2, from T2/T1 (dimensionless).
-// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order.
-// NoValueError reports ratio < 1 or a nonfinite result.
+// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1 or a nonfinite result.
 func NormalShockMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
@@ -67,8 +64,7 @@ func NormalShockMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 }
 
 // NormalShockMachFromDownstreamMach returns sqrt((2+(gamma-1)*mach2^2)/(2*gamma*mach2^2-(gamma-1))), dimensionless.
-// InvalidInputError reports nonfinite inputs, gamma <= 1, or mach2 < 0, in argument order.
-// NoValueError reports mach2 outside (sqrt((gamma-1)/(2*gamma)),1] or a nonfinite result.
+// InvalidInputError reports nonfinite inputs, gamma <= 1, or mach2 < 0, in argument order. NoValueError reports mach2 outside (sqrt((gamma-1)/(2*gamma)),1] or a nonfinite result.
 func NormalShockMachFromDownstreamMach[T Float](gamma T, mach2 T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "mach2", mach2); err != nil {
 		return 0, err
@@ -81,15 +77,12 @@ func NormalShockMachFromDownstreamMach[T Float](gamma T, mach2 T) (T, error) {
 		return value(T(1))
 	}
 	m2 := mach2 * mach2
-	numer := 2 + T(gm1*m2)
-	denom := T(2*gamma*m2) - gm1
+	numer, denom := 2+T(gm1*m2), T(2*gamma*m2)-gm1
 	return value(sqrt(numer / denom))
 }
 
-// NormalShockMachFromTotalPressureRatio solves p02/p01 = ratio for upstream Mach (dimensionless).
-// The relation is (rho2/rho1)^(gamma/(gamma-1))/(p2/p1)^(1/(gamma-1)).
-// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order.
-// NoValueError reports ratio outside (0,1], no finite root, or a nonfinite result.
+// NormalShockMachFromTotalPressureRatio solves p02/p01 = ratio for upstream Mach (dimensionless): (rho2/rho1)^(gamma/(gamma-1))/(p2/p1)^(1/(gamma-1)).
+// InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio outside (0,1], no finite root, or a nonfinite result.
 // NoConvergenceError reports the solver step limit.
 func NormalShockMachFromTotalPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
