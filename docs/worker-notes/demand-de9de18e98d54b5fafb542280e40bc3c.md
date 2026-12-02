@@ -3,3 +3,4 @@ Preserve all nine public ports, fixture replays, error checks, and public API co
 Use table-driven tests and existing helpers; change only the four Rayleigh Go files plus this required note.
 Run focused Go race tests and tools/gate.sh before handing back.
 Initial count: 570 lines. CodeGraph index has no Go symbols; inspected current files directly. Next: reuse validation helpers and simplify endpoint arithmetic without losing fixture behavior.
+Reused checkFannoInverse for ordered gamma/argument validation; focused race tests started. Preserve the compensated endpoint math; consolidate redundant property/error tests next.
