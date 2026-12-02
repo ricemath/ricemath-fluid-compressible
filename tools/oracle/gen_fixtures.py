@@ -1387,63 +1387,67 @@ def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[st
             worst[name] = (e, g)
     return [
         (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}; sympy {sympy.__version__}; date {args.date}"
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python "
+            f"{platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}; sympy "
+            f"{sympy.__version__}; date {args.date}"
         ),
-        f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the plan; {n_rows} rows",
+        f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the "
+        f"plan; {n_rows} rows""
         (
-            ("# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file "
-            "are rounded to f32 and the oracle is ")
-            ("computed at the rounded inputs; an oracle value is the nearest binary64 "
-            "value; route O: mpmath 1.3.0 at 70 digits")
+            "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file "
+            "are rounded to f32 and the oracle is "
+            "computed at the rounded inputs; an oracle value is the nearest binary64 "
+            "value; route O: mpmath 1.3.0 at 70 digits"
         ),
         (
-            ("# columns: function gamma branch a1 a2: the arguments in the order of the "
-            "signature after gamma ('-': none; ")
+            "# columns: function gamma branch a1 a2: the arguments in the order of the "
+            "signature after gamma ('-': none; "
             "gamma '-' for mach_angle); branch: subsonic, supersonic, weak, strong or '-'"
         ),
         (
-            ("# error: '-' (a value), NoValue (the function must return Error::NoValue) "
-            "or InvalidInput:<name> (Error::InvalidInput ")
+            "# error: '-' (a value), NoValue (the function must return Error::NoValue) "
+            "or InvalidInput:<name> (Error::InvalidInput "
             "with that name); o: the oracle value ('-' for an error row); o_dec: 30 digits"
         ),
         (
-            ("# route O check: |y - o| <= k * eps * scale. scale: |o| for most "
-            "functions; |o| * max(1, sum of the sizes of the ")
-            ("terms of the exponent) for the functions computed as exp(...) "
-            "(isentropic_pressure_ratio, isentropic_density_ratio, ")
-            ("isentropic_area_ratio, fanno_total_pressure_ratio, "
-            "normal_shock_total_pressure_ratio, normal_shock_pitot_ratio, ")
-            ("rayleigh_total_pressure_ratio); |o| + sum of |a * d o / d a| over the "
-            "arguments a (and (gamma - 1) for gamma) for ")
-            ("oblique_shock_deflection and oblique_shock_downstream_mach; for an "
-            "inverse function (a root) |o| + min(|v / v'|, ")
-            ("sqrt(2 |v| / (eps |v''|))) with v the value and v', v'' the derivatives "
-            "of the forward function at o (|o| when v = 0)")
+            "# route O check: |y - o| <= k * eps * scale. scale: |o| for most "
+            "functions; |o| * max(1, sum of the sizes of the "
+            "terms of the exponent) for the functions computed as exp(...) "
+            "(isentropic_pressure_ratio, isentropic_density_ratio, "
+            "isentropic_area_ratio, fanno_total_pressure_ratio, "
+            "normal_shock_total_pressure_ratio, normal_shock_pitot_ratio, "
+            "rayleigh_total_pressure_ratio); |o| + sum of |a * d o / d a| over the "
+            "arguments a (and (gamma - 1) for gamma) for "
+            "oblique_shock_deflection and oblique_shock_downstream_mach; for an "
+            "inverse function (a root) |o| + min(|v / v'|, "
+            "sqrt(2 |v| / (eps |v''|))) with v the value and v', v'' the derivatives "
+            "of the forward function at o (|o| when v = 0)"
         ),
         (
-            ("# k: forward functions: the smallest power of two >= 4 * (largest error "
-            "of the float mirror of the stated method ")
-            ("in this type, tools/oracle/mirror.py, in units of eps * scale) per "
-            "function and gamma, at least 16; inverse ")
+            "# k: forward functions: the smallest power of two >= 4 * (largest error "
+            "of the float mirror of the stated method "
+            "in this type, tools/oracle/mirror.py, in units of eps * scale) per "
+            "function and gamma, at least 16; inverse "
             f"functions: {K_INVERSE} (not measured)"
         ),
         (
-            ("# x (route X): numpy float64 of the textbook form (forward), or "
-            "scipy.optimize.brentq in float64 on that form ")
-            ("(inverse); '-': none, or dropped (farther than 1e-6 * scale from o); "
-            "check |y - x| <= k * eps * scale + |x - o|")
+            "# x (route X): numpy float64 of the textbook form (forward), or "
+            "scipy.optimize.brentq in float64 on that form "
+            "(inverse); '-': none, or dropped (farther than 1e-6 * scale from o); "
+            "check |y - x| <= k * eps * scale + |x - o|"
         ),
         (
-            ("# mono (route P): up or down when the oracle rises or falls strictly with "
-            "the Mach number over the value rows of the ")
+            "# mono (route P): up or down when the oracle rises or falls strictly with "
+            "the Mach number over the value rows of the "
             "function and gamma; check: no step against it larger than 2 * k * eps * scale"
         ),
         f"# largest relative difference of routes O and S: {mp.nstr(gen.s_diff, 3)}",
         "# largest error of the float mirror per function (units of eps * scale; gamma): "
         + ", ".join(f"{n} {e:.1f} ({g})" for n, (e, g) in sorted(worst.items())),
         (
-            f"# rows not written because the value is below the smallest normal value of the type: {gen.dropped}; "
+            f"# rows not written because the value is below the smallest normal "
+            f"value of the type: {gen.dropped}; "
             f"x values dropped: {gen.x_dropped}"
         ),
     ]
@@ -1482,7 +1486,8 @@ def write(typ: Typ, args: argparse.Namespace) -> tuple[str, int]:
         )
     (args.out / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
-        f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped {gen.dropped}; x dropped {gen.x_dropped}"
+        f"{name}: {len(out)} rows; O-S {mp.nstr(gen.s_diff, 3)}; dropped "
+        f"{gen.dropped}; x dropped {gen.x_dropped}"
     )
     return name, len(out)
 
@@ -1497,8 +1502,8 @@ def main() -> None:
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
     m = [
         (
-            ("# sha256 of each fixture file and of the generator sources; rows = data "
-            "rows (0 for a source file). ")
+            "# sha256 of each fixture file and of the generator sources; rows = data "
+            "rows (0 for a source file). "
             "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
         )
     ]
