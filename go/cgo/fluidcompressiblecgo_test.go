@@ -229,6 +229,17 @@ func invalidInputs[T fc.Float](t *testing.T, f32 bool) {
 	}
 }
 
+// Invalid branch integers must never truncate into a valid C branch code.
+func TestInvalidBranchCodes(t *testing.T) {
+	for _, code := range []int{-1, 2, int(^uint(0) >> 1)} {
+		_, regimeErr := IsentropicMachFromAreaRatio(1.4, 2, fc.Regime(code))
+		_, branchErr := ObliqueShockWaveAngle(1.4, 2, 0, fc.ShockBranch(code))
+		if errorKind(regimeErr) != "InvalidInput:regime" || errorKind(branchErr) != "InvalidInput:branch" {
+			t.Errorf("code %d: %v, %v", code, regimeErr, branchErr)
+		}
+	}
+}
+
 // Given eight concurrent callers, each receives its own value or error record.
 func TestConcurrentCalls(t *testing.T) {
 	var wg sync.WaitGroup
