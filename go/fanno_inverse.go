@@ -11,10 +11,10 @@ func checkFannoInverse[T Float](gamma, v T, name string) error {
 	return checkNonNegative(name, v)
 }
 
-// FannoMachFromFrictionParameter solves 4*f*L*/D = value for Mach on the chosen branch (no unit).
-// Errors: InvalidInputError (gamma finite > 1, then value finite >= 0);
-// NoValueError (supersonic value >= (gamma+1)/(2*gamma)*log((gamma+1)/(gamma-1))-1/gamma,
-// no finite root); NoConvergenceError (solver step limit). Zero gives Mach one.
+// FannoMachFromFrictionParameter solves 4*f*L*/D=value on the chosen branch (no unit).
+// InvalidInputError: gamma finite >1, then value finite >=0. NoValueError: no finite root,
+// including supersonic value >= (gamma+1)/(2*gamma)*log((gamma+1)/(gamma-1))-1/gamma.
+// NoConvergenceError: solver step limit. Zero gives Mach one.
 func FannoMachFromFrictionParameter[T Float](gamma T, v T, regime Regime) (T, error) {
 	if err := checkFannoInverse(gamma, v, "value"); err != nil {
 		return 0, err
