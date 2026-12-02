@@ -18,3 +18,4 @@ Full gate passed Rust, no_std, C and WebAssembly checks, then staticcheck failed
 Cache-adjusted full gate still running; requested sources and tests are complete and unchanged.
 Cache-adjusted full gate still running; requested sources and tests are complete and unchanged.
 - 2026-12-02T22:04:20Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-ceb7fe80e7a14f648c1fe3ef1835b146.md, go/docs_test.go, go/example_test.go.
+Finished: cache-adjusted tools/gate.sh exited 0 with final line GATE GREEN; Go lint had zero issues, full race tests and all five cross builds passed. All requested documentation/examples/checks are complete, drift detection was demonstrated, and no publish or git write was performed.
