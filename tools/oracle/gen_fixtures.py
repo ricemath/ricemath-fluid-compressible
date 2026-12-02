@@ -12,12 +12,13 @@ from the oracle on whether a value exists, or when a row cannot be computed.
 import argparse
 import hashlib
 import importlib
+import itertools
 import pathlib
 import platform
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import cast
-import itertools
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -125,53 +126,21 @@ def parse_args(arguments: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
+@dataclass
 class Fn:
     """One public function of the plan."""
 
-    def __init__(
-        self,
-        name: str,
-        module: str,
-        args: list[tuple[str, str]],
-        o: Callable[..., mp.mpf],
-        *,
-        s: Callable[..., mp.mpf] | None = None,
-        x: Callable[..., float] | None = None,
-        kind: str = "fwd",
-        scale: str = "rel",
-        terms: Callable[..., list[mp.mpf]] | None = None,
-        branch: str | None = None,
-        gamma: bool = True,
-    ) -> None:
-        """Initialize the descriptor and its validation parameters."""
-        self.name, self.module, self.args = name, module, args  # args: [(name, rule)] after gamma
-        self.o, self.s, self.x = o, s, x
-        self.kind, self.scale, self.terms = kind, scale, terms
-        self.branch, self.gamma = branch, gamma
-
-
-def fwd(
-    name: str,
-    module: str,
-    o: Callable[..., mp.mpf],
-    s: Callable[..., mp.mpf] | None,
-    *,
-    rule: str = "ge0",
-    scale: str = "rel",
-    terms: Callable[..., list[mp.mpf]] | None = None,
-) -> Fn:
-    """Describe a one-argument forward relation and its validation routes."""
-    return Fn(
-        name,
-        module,
-        [("mach", rule)],
-        o,
-        s=s,
-        x=F.np_forward(name),
-        kind="fwd",
-        scale=scale,
-        terms=terms,
-    )
+    name: str
+    module: str
+    args: list[tuple[str, str]]
+    o: Callable[..., mp.mpf]
+    s: Callable[..., mp.mpf] | None = None
+    x: Callable[..., float] | None = None
+    kind: str = "fwd"
+    scale: str = "rel"
+    terms: Callable[..., list[mp.mpf]] | None = None
+    branch: str | None = None
+    gamma: bool = True
 
 
 # Exponent terms of the functions computed as exp(sum of terms): scale = |o| max(1, sum |t|).
@@ -210,44 +179,93 @@ def t_ray_p0(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
 
 
 FUNCS = [
-    fwd("isentropic_temperature_ratio", "isentropic", F.iso_t, F.iso_t_s),
-    fwd("isentropic_pressure_ratio", "isentropic", F.iso_p, F.iso_p_s, scale="exp", terms=t_iso_p),
-    fwd(
+    Fn(
+        "isentropic_temperature_ratio",
+        "isentropic",
+        [("mach", "ge0")],
+        F.iso_t,
+        s=F.iso_t_s,
+        x=F.np_forward("isentropic_temperature_ratio"),
+    ),
+    Fn(
+        "isentropic_pressure_ratio",
+        "isentropic",
+        [("mach", "ge0")],
+        F.iso_p,
+        s=F.iso_p_s,
+        x=F.np_forward("isentropic_pressure_ratio"),
+        scale="exp",
+        terms=t_iso_p,
+    ),
+    Fn(
         "isentropic_density_ratio",
         "isentropic",
+        [("mach", "ge0")],
         F.iso_rho,
-        F.iso_rho_s,
+        s=F.iso_rho_s,
+        x=F.np_forward("isentropic_density_ratio"),
         scale="exp",
         terms=t_iso_rho,
     ),
-    fwd(
+    Fn(
         "isentropic_area_ratio",
         "isentropic",
+        [("mach", "gt0")],
         F.iso_a,
-        F.iso_a_s,
-        rule="gt0",
+        s=F.iso_a_s,
+        x=F.np_forward("isentropic_area_ratio"),
         scale="exp",
         terms=t_iso_a,
     ),
-    fwd("normal_shock_mach", "normal_shock", F.ns_m2, F.ns_m2_s, rule="ge1"),
-    fwd("normal_shock_pressure_ratio", "normal_shock", F.ns_p, F.ns_p_s, rule="ge1"),
-    fwd("normal_shock_density_ratio", "normal_shock", F.ns_rho, F.ns_rho_s, rule="ge1"),
-    fwd("normal_shock_temperature_ratio", "normal_shock", F.ns_t, F.ns_t_s, rule="ge1"),
-    fwd(
+    Fn(
+        "normal_shock_mach",
+        "normal_shock",
+        [("mach", "ge1")],
+        F.ns_m2,
+        s=F.ns_m2_s,
+        x=F.np_forward("normal_shock_mach"),
+    ),
+    Fn(
+        "normal_shock_pressure_ratio",
+        "normal_shock",
+        [("mach", "ge1")],
+        F.ns_p,
+        s=F.ns_p_s,
+        x=F.np_forward("normal_shock_pressure_ratio"),
+    ),
+    Fn(
+        "normal_shock_density_ratio",
+        "normal_shock",
+        [("mach", "ge1")],
+        F.ns_rho,
+        s=F.ns_rho_s,
+        x=F.np_forward("normal_shock_density_ratio"),
+    ),
+    Fn(
+        "normal_shock_temperature_ratio",
+        "normal_shock",
+        [("mach", "ge1")],
+        F.ns_t,
+        s=F.ns_t_s,
+        x=F.np_forward("normal_shock_temperature_ratio"),
+    ),
+    Fn(
         "normal_shock_total_pressure_ratio",
         "normal_shock",
+        [("mach", "ge1")],
         F.ns_p0,
-        F.ns_p0_s,
-        rule="ge1",
+        s=F.ns_p0_s,
+        x=F.np_forward("normal_shock_total_pressure_ratio"),
         scale="exp",
         terms=t_ns_p0,
     ),
-    fwd(
+    Fn(
         "normal_shock_pitot_ratio",
         "normal_shock",
+        [("mach", "ge1")],
         F.ns_pitot,
-        F.ns_pitot_s,
-        rule="ge1",
+        s=F.ns_pitot_s,
+        x=F.np_forward("normal_shock_pitot_ratio"),
         scale="exp",
         terms=t_pitot,
     ),
@@ -301,7 +319,14 @@ FUNCS = [
         s=F.obl_theta_sonic_s,
         x=F.np_forward("oblique_shock_sonic_deflection"),
     ),
-    fwd("prandtl_meyer_angle", "prandtl_meyer", F.pm_nu, F.pm_nu_s, rule="ge1"),
+    Fn(
+        "prandtl_meyer_angle",
+        "prandtl_meyer",
+        [("mach", "ge1")],
+        F.pm_nu,
+        s=F.pm_nu_s,
+        x=F.np_forward("prandtl_meyer_angle"),
+    ),
     Fn(
         "prandtl_meyer_max_angle",
         "prandtl_meyer",
@@ -319,30 +344,103 @@ FUNCS = [
         x=F.np_forward("mach_angle"),
         gamma=False,
     ),
-    fwd("fanno_temperature_ratio", "fanno", F.fanno_t, F.fanno_t_s),
-    fwd("fanno_pressure_ratio", "fanno", F.fanno_p, F.fanno_p_s, rule="gt0"),
-    fwd("fanno_density_ratio", "fanno", F.fanno_rho, F.fanno_rho_s, rule="gt0"),
-    fwd("fanno_velocity_ratio", "fanno", F.fanno_v, F.fanno_v_s),
-    fwd(
+    Fn(
+        "fanno_temperature_ratio",
+        "fanno",
+        [("mach", "ge0")],
+        F.fanno_t,
+        s=F.fanno_t_s,
+        x=F.np_forward("fanno_temperature_ratio"),
+    ),
+    Fn(
+        "fanno_pressure_ratio",
+        "fanno",
+        [("mach", "gt0")],
+        F.fanno_p,
+        s=F.fanno_p_s,
+        x=F.np_forward("fanno_pressure_ratio"),
+    ),
+    Fn(
+        "fanno_density_ratio",
+        "fanno",
+        [("mach", "gt0")],
+        F.fanno_rho,
+        s=F.fanno_rho_s,
+        x=F.np_forward("fanno_density_ratio"),
+    ),
+    Fn(
+        "fanno_velocity_ratio",
+        "fanno",
+        [("mach", "ge0")],
+        F.fanno_v,
+        s=F.fanno_v_s,
+        x=F.np_forward("fanno_velocity_ratio"),
+    ),
+    Fn(
         "fanno_total_pressure_ratio",
         "fanno",
+        [("mach", "gt0")],
         F.fanno_p0,
-        F.fanno_p0_s,
-        rule="gt0",
+        s=F.fanno_p0_s,
+        x=F.np_forward("fanno_total_pressure_ratio"),
         scale="exp",
         terms=t_iso_a,
     ),
-    fwd("fanno_friction_parameter", "fanno", F.fanno_fl, F.fanno_fl_s, rule="gt0"),
-    fwd("rayleigh_pressure_ratio", "rayleigh", F.ray_p, F.ray_p_s),
-    fwd("rayleigh_temperature_ratio", "rayleigh", F.ray_t, F.ray_t_s),
-    fwd("rayleigh_density_ratio", "rayleigh", F.ray_rho, F.ray_rho_s, rule="gt0"),
-    fwd("rayleigh_velocity_ratio", "rayleigh", F.ray_v, F.ray_v_s),
-    fwd("rayleigh_total_temperature_ratio", "rayleigh", F.ray_t0, F.ray_t0_s),
-    fwd(
+    Fn(
+        "fanno_friction_parameter",
+        "fanno",
+        [("mach", "gt0")],
+        F.fanno_fl,
+        s=F.fanno_fl_s,
+        x=F.np_forward("fanno_friction_parameter"),
+    ),
+    Fn(
+        "rayleigh_pressure_ratio",
+        "rayleigh",
+        [("mach", "ge0")],
+        F.ray_p,
+        s=F.ray_p_s,
+        x=F.np_forward("rayleigh_pressure_ratio"),
+    ),
+    Fn(
+        "rayleigh_temperature_ratio",
+        "rayleigh",
+        [("mach", "ge0")],
+        F.ray_t,
+        s=F.ray_t_s,
+        x=F.np_forward("rayleigh_temperature_ratio"),
+    ),
+    Fn(
+        "rayleigh_density_ratio",
+        "rayleigh",
+        [("mach", "gt0")],
+        F.ray_rho,
+        s=F.ray_rho_s,
+        x=F.np_forward("rayleigh_density_ratio"),
+    ),
+    Fn(
+        "rayleigh_velocity_ratio",
+        "rayleigh",
+        [("mach", "ge0")],
+        F.ray_v,
+        s=F.ray_v_s,
+        x=F.np_forward("rayleigh_velocity_ratio"),
+    ),
+    Fn(
+        "rayleigh_total_temperature_ratio",
+        "rayleigh",
+        [("mach", "ge0")],
+        F.ray_t0,
+        s=F.ray_t0_s,
+        x=F.np_forward("rayleigh_total_temperature_ratio"),
+    ),
+    Fn(
         "rayleigh_total_pressure_ratio",
         "rayleigh",
+        [("mach", "ge0")],
         F.ray_p0,
-        F.ray_p0_s,
+        s=F.ray_p0_s,
+        x=F.np_forward("rayleigh_total_pressure_ratio"),
         scale="exp",
         terms=t_ray_p0,
     ),
@@ -350,26 +448,21 @@ FUNCS = [
 FWD = {f.name: f for f in FUNCS}
 
 
+@dataclass
 class Inv:
     """An inverse function: the Mach number (or wave angle) at which `of` has the value."""
 
-    def __init__(
-        self,
-        name: str,
-        module: str,
-        arg: str,
-        of: Callable[..., mp.mpf],
-        *,
-        o: Callable[..., mp.mpf],
-        branches: list[str] | None,
-        machs: list[float],
-        extra: list[float | str],
-        br_limits: dict[str | None, tuple[float, float]],
-    ) -> None:
-        """Initialize the descriptor and its validation parameters."""
-        self.name, self.module, self.arg, self.of = name, module, arg, of
-        self.o, self.branches, self.machs, self.extra = o, branches, machs, extra
-        self.br_limits = br_limits  # branch -> (lo, hi) limits of the root, for route X
+    name: str
+    module: str
+    arg: str
+    of: Callable[..., mp.mpf]
+    o: Callable[..., mp.mpf]
+    branches: list[str] | None
+    machs: list[float]
+    extra: list[float | str]
+    br_limits: dict[
+        str | None, tuple[float, float]
+    ]  # branch -> (lo, hi) limits of the root, for route X
 
 
 def iso_m_from_t(g: mp.mpf, r: mp.mpf) -> mp.mpf:
@@ -737,7 +830,7 @@ class Typ:
         self.half_pi = float(D(np.pi / 2))
 
     def r(self, v: float) -> float:
-        """The input rounded to the type, as an exact float64."""
+        """Round the input to the type, returning an exact float64."""
         return float(self.D(v))
 
 
@@ -773,6 +866,42 @@ def bad_values(rule: str) -> list[float]:
     return vals
 
 
+@dataclass
+class Inputs:
+    """Rounded inputs in public signature order."""
+
+    name: str
+    gamma: float | None
+    branch: str | None
+    a1: float | None
+    a2: float | None
+
+
+@dataclass
+class RowResult:
+    """Oracle value and replay metadata, or an expected error."""
+
+    error: str | None = None
+    o: mp.mpf | None = None
+    scale: mp.mpf | None = None
+    k: int | None = None
+    x: float | None = None
+    mono: str = "-"
+    group: tuple[str, float | None] | None = None
+
+
+@dataclass
+class InverseRoutes:
+    """Independent inverse validation routes and their search limits."""
+
+    solve: Callable[[], mp.mpf]
+    fwdf: tuple[Callable[[mp.mpf], mp.mpf], mp.mpf] | None
+    x_fwd: Callable[[float], float] | None
+    limits: tuple[float, float]
+    x_target: float | None = None
+    secant: bool = True
+
+
 class Gen:
     """Generate independent oracle rows and their validation metadata."""
 
@@ -792,37 +921,22 @@ class Gen:
         return density_grid(values, self.density, self.phase)
 
     # ---- one row -------------------------------------------------------------------
-    def add(
-        self,
-        fname: str,
-        gamma: float | None,
-        branch: str | None,
-        a1: float | None,
-        *,
-        a2: float | None,
-        error: str | None = None,
-        o: mp.mpf | None = None,
-        scale: mp.mpf | None = None,
-        k: int | None = None,
-        x: float | None = None,
-        mono: str = "-",
-        group: tuple[str, float | None] | None = None,
-    ) -> None:
+    def add(self, inputs: Inputs, result: RowResult) -> None:
         """Append a fixture row in signature argument order."""
         self.rows.append(
             {
-                "function": fname,
-                "gamma": gamma,
-                "branch": branch or "-",
-                "a1": a1,
-                "a2": a2,
-                "error": error or "-",
-                "o": o,
-                "scale": scale,
-                "k": k,
-                "x": x,
-                "mono": mono,
-                "group": group,
+                "function": inputs.name,
+                "gamma": inputs.gamma,
+                "branch": inputs.branch or "-",
+                "a1": inputs.a1,
+                "a2": inputs.a2,
+                "error": result.error or "-",
+                "o": result.o,
+                "scale": result.scale,
+                "k": result.k,
+                "x": result.x,
+                "mono": result.mono,
+                "group": result.group,
             }
         )
 
@@ -853,19 +967,17 @@ class Gen:
         if has_gamma:
             for bg in [1.0, 0.5, float("nan"), float("inf")]:
                 a = defaults + [None] * (2 - len(defaults))
-                self.add(fname, bg, branch, a[0], a2=a[1], error="InvalidInput:gamma")
+                self.add(
+                    Inputs(fname, bg, branch, a[0], a[1]), RowResult(error="InvalidInput:gamma")
+                )
         for i, (an, rule) in enumerate(args):
             for bv in bad_values(rule):
                 a = list(defaults)
                 a[i] = bv
                 a += [None] * (2 - len(a))
                 self.add(
-                    fname,
-                    r(1.4) if has_gamma else None,
-                    branch,
-                    a[0],
-                    a2=a[1],
-                    error=f"InvalidInput:{an}",
+                    Inputs(fname, r(1.4) if has_gamma else None, branch, a[0], a[1]),
+                    RowResult(error=f"InvalidInput:{an}"),
                 )
 
     # ---- forward functions -----------------------------------------------------------
@@ -887,6 +999,7 @@ class Gen:
         return (None, o)
 
     def scale_of(self, fn: Fn, g: float | None, args: list[float], o: mp.mpf) -> mp.mpf:
+        """Compute the conditioning scale using the stated relation method."""
         if fn.scale == "rel":
             return abs(o)
         if fn.scale == "exp":
@@ -922,7 +1035,7 @@ class Gen:
         err, o = self.forward(fn, gr, ar)
         a = ar + [None] * (2 - len(ar))
         if err:
-            self.add(fn.name, gr, None, a[0], a2=a[1], error=err)
+            self.add(Inputs(fn.name, gr, None, a[0], a[1]), RowResult(error=err))
             return
         assert o is not None
         vo = self.value_or_error(o)
@@ -930,7 +1043,7 @@ class Gen:
             self.dropped += 1
             return
         if vo == "NoValue":
-            self.add(fn.name, gr, None, a[0], a2=a[1], error="NoValue")
+            self.add(Inputs(fn.name, gr, None, a[0], a[1]), RowResult(error="NoValue"))
             return
         gm = mp.mpf(gr) if gr is not None else None
         call = ([gm] if fn.gamma else []) + [mp.mpf(v) for v in ar]
@@ -957,7 +1070,9 @@ class Gen:
                 x = xv
             else:
                 self.x_dropped += 1
-        self.add(fn.name, gr, None, a[0], a2=a[1], o=o, scale=scale, x=x, group=group)
+        self.add(
+            Inputs(fn.name, gr, None, a[0], a[1]), RowResult(o=o, scale=scale, x=x, group=group)
+        )
 
     # ---- inverse functions -----------------------------------------------------------
     def inv_scale(self, fwdf: Callable[[mp.mpf], mp.mpf], o: mp.mpf, v: mp.mpf) -> mp.mpf:
@@ -975,26 +1090,15 @@ class Gen:
             cond = c2 if cond is None else min(cond, c2)
         return abs(o) + (cond if cond is not None else 0)
 
-    def emit_inverse_row(
-        self,
-        name: str,
-        g: float | None,
-        branch: str | None,
-        a1: float | None,
-        *,
-        a2: float | None,
-        solve: Callable[[], mp.mpf],
-        fwdf: tuple[Callable[[mp.mpf], mp.mpf], mp.mpf] | None,
-        x_fwd: Callable[[float], float] | None,
-        limits: tuple[float, float],
-        x_target: float | None = None,
-        secant: bool = True,
-    ) -> None:
-        """a1/a2 already rounded; solve(mp args) -> root; fwdf(m) the forward function."""
+    def emit_inverse_row(self, inputs: Inputs, routes: InverseRoutes) -> None:
+        """Solve an inverse at rounded inputs and check its independent routes."""
+        name, g, branch, a1, a2 = (inputs.name, inputs.gamma, inputs.branch, inputs.a1, inputs.a2)
+        solve, fwdf, x_fwd = routes.solve, routes.fwdf, routes.x_fwd
+        limits, x_target, secant = routes.limits, routes.x_target, routes.secant
         try:
             o = solve()
         except F.NoValue:
-            self.add(name, g, branch, a1, a2=a2, error="NoValue")
+            self.add(Inputs(name, g, branch, a1, a2), RowResult(error="NoValue"))
             return
         v = x_target if x_target is not None else (a2 if a2 is not None else a1)
         scale = abs(o) if fwdf is None else self.inv_scale(fwdf[0], o, fwdf[1])
@@ -1011,7 +1115,7 @@ class Gen:
                     s = F.secant_from(f, vv, o * (1 + mp.mpf(10) ** -8))
                 except (ValueError, ZeroDivisionError) as e:
                     msg = f"{name}: route S failed at {g} {a1} {a2}: {e}"
-                    raise SystemExit(msg)
+                    raise SystemExit(msg) from e
                 self.s_check(name, o, s, scale)
         x = None
         if x_fwd is not None:
@@ -1022,7 +1126,7 @@ class Gen:
                 x = xv
             else:
                 self.x_dropped += 1
-        self.add(name, g, branch, a1, a2=a2, o=o, scale=scale, k=K_INVERSE, x=x)
+        self.add(Inputs(name, g, branch, a1, a2), RowResult(o=o, scale=scale, k=K_INVERSE, x=x))
 
     def emit_inverse(self, inv: Inv) -> None:
         """Generate inverse rows and fixed invalid-input probes."""
@@ -1080,15 +1184,13 @@ class Gen:
                 for v in values:
                     vm = mp.mpf(v)
                     self.emit_inverse_row(
-                        inv.name,
-                        gr,
-                        br,
-                        v,
-                        a2=None,
-                        solve=lambda: inv.o(gm, vm, br) if inv.branches else inv.o(gm, vm),
-                        fwdf=(lambda m: inv.of(gm, m), vm),
-                        x_fwd=(lambda m: nf(gr, m)) if nf else None,
-                        limits=lim,
+                        Inputs(inv.name, gr, br, v, None),
+                        InverseRoutes(
+                            solve=lambda: inv.o(gm, vm, br) if inv.branches else inv.o(gm, vm),
+                            fwdf=(lambda m: inv.of(gm, m), vm),
+                            x_fwd=(lambda m: nf(gr, m)) if nf else None,
+                            limits=lim,
+                        ),
                     )
         self.bad_rows(
             inv.name,
@@ -1152,16 +1254,14 @@ class Gen:
                             else (float(F.obl_beta_max(gm, mp.mpf(mr))), float(F.PI2))
                         )
                         self.emit_inverse_row(
-                            "oblique_shock_wave_angle",
-                            gr,
-                            br,
-                            mr,
-                            a2=th,
-                            solve=chk,
-                            fwdf=fw,
-                            x_fwd=lambda b, mr=mr, nf=nf: nf(gr, mr, b),
-                            limits=lims,
-                            secant=False,
+                            Inputs("oblique_shock_wave_angle", gr, br, mr, th),
+                            InverseRoutes(
+                                solve=chk,
+                                fwdf=fw,
+                                x_fwd=lambda b, mr=mr, nf=nf: nf(gr, mr, b),
+                                limits=lims,
+                                secant=False,
+                            ),
                         )
         for name in [
             "oblique_shock_max_deflection",
@@ -1195,16 +1295,14 @@ class Gen:
                     tr = typ.r(float((numax - nu1) * f))
                     tm = mp.mpf(tr)
                     self.emit_inverse_row(
-                        "expansion_fan_mach",
-                        gr,
-                        None,
-                        mr,
-                        a2=tr,
-                        solve=lambda mr=mr, tm=tm: F.expansion_mach(gm, mp.mpf(mr), tm),
-                        fwdf=(lambda m: F.pm_nu(gm, m), nu1 + tm),
-                        x_fwd=lambda m: nf(gr, m),
-                        limits=(1.0, float("inf")),
-                        x_target=float(nu1 + tm),
+                        Inputs("expansion_fan_mach", gr, None, mr, tr),
+                        InverseRoutes(
+                            solve=lambda mr=mr, tm=tm: F.expansion_mach(gm, mp.mpf(mr), tm),
+                            fwdf=(lambda m: F.pm_nu(gm, m), nu1 + tm),
+                            x_fwd=lambda m: nf(gr, m),
+                            limits=(1.0, float("inf")),
+                            x_target=float(nu1 + tm),
+                        ),
                     )
         self.bad_rows(
             "expansion_fan_mach",
@@ -1241,8 +1339,8 @@ class Gen:
             self.emit_inverse(inv)
         self.emit_expansion()
 
-    def finish(self):
-        # k of the forward rows -> None: per function and gamma, from the mirror.
+    def finish(self) -> None:
+        # k of the forward rows: per function and gamma, from the mirror.
         """Assign mirror bounds and monotonicity markers."""
         for r in self.rows:
             if r["o"] is not None and r["k"] is None:
