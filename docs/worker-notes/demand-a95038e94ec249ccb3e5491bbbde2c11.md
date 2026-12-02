@@ -3,3 +3,4 @@ Write fixture replay and property tests first, then preserve validation order, e
 Limit implementation changes to the four assigned Go files; this required notes file records progress.
 Run focused Go tests and the declared project gate before finishing; do not write git metadata.
 Read the Rust relations, inverse methods, tests, and fixture header; wrote table-driven Go replays and every requested Rust property-test port before implementation. Running the expected failing build next.
+The tests failed on missing exported functions as expected. Implemented all eleven functions with Rust validation order and explicit Go rounding at products feeding sums; focused race tests are now running.
