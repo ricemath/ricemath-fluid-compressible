@@ -22,6 +22,7 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
@@ -30,9 +31,12 @@ func opt(s string) (float64, bool) {
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
+
+//nolint:revive // Retains the Rust property helper name.
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
+
 func regime(s string) Regime {
 	switch s {
 	case "subsonic":
@@ -42,6 +46,7 @@ func regime(s string) Regime {
 	}
 	panic("not a regime: " + s)
 }
+
 func shockBranch(s string) ShockBranch {
 	switch s {
 	case "weak":
@@ -51,6 +56,7 @@ func shockBranch(s string) ShockBranch {
 	}
 	panic("not a shock branch: " + s)
 }
+
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 3)
 	for _, c := range []string{"gamma", "a1", "a2"} {
@@ -60,9 +66,11 @@ func args[T Float](table *fixture.Table, row []string) []T {
 	}
 	return a
 }
+
 func failureMessage(file string, failures []string) string {
 	return fmt.Sprintf("failed rows: %s: %d\n%s", file, len(failures), strings.Join(failures, "\n"))
 }
+
 func finish(t *testing.T, file string, failures []string) {
 	t.Helper()
 	if len(failures) > 0 {
@@ -79,6 +87,7 @@ func replay[T Float](t *testing.T, name string, f func(string, []T) (T, error)) 
 	t.Logf("%s: %+v", name, r)
 	return r
 }
+
 func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, []string) {
 	file := "values.tsv"
 	if is32[T]() {
@@ -126,25 +135,15 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 				failures = append(failures, at+": route X")
 			}
 		}
-		if direction := get("mono"); direction != "-" {
-			if prev, ok := last[get("gamma")]; ok {
-				r.monoSteps++
-				step := y - prev[0]
-				if direction != "up" {
-					step = -step
-				}
-				if !within(-step, 2*math.Max(bound, prev[1])) {
-					failures = append(failures, at+": route P: not "+direction)
-				}
-			}
-			last[get("gamma")] = [2]float64{y, bound}
-		}
+		failures = append(failures, monotonic(&r, last, get("gamma"), get("mono"), at, y, bound)...)
+
 	}
 	if r.rows == 0 {
 		failures = append(failures, "no rows of "+name)
 	}
 	return r, failures
 }
+
 func matchesError(e error, want string) bool {
 	if name, ok := strings.CutPrefix(want, "InvalidInput:"); ok {
 		var invalid *InvalidInputError
@@ -152,23 +151,48 @@ func matchesError(e error, want string) bool {
 	}
 	return errors.Is(e, ErrNoValue)
 }
+
 func replay1[T Float](t *testing.T, n string, f func(T) (T, error)) report {
 	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
+
 func replay2[T Float](t *testing.T, n string, f func(T, T) (T, error)) report {
 	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
 }
+
 func replay3[T Float](t *testing.T, n string, f func(T, T, T) (T, error)) report {
 	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
 }
+
 func replayRegime[T Float](t *testing.T, n string, f func(T, T, Regime) (T, error)) report {
 	t.Helper()
 	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], regime(b)) })
 }
+
 func replayShock[T Float](t *testing.T, n string, f func(T, T, T, ShockBranch) (T, error)) report {
 	t.Helper()
 	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], a[2], shockBranch(b)) })
+}
+
+func monotonic(r *report, last map[string][2]float64, g, d, at string, y, bound float64) []string {
+	if d == "-" {
+		return nil
+	}
+	prev, ok := last[g]
+	last[g] = [2]float64{y, bound}
+	if !ok {
+		return nil
+	}
+	r.monoSteps++
+	step := y - prev[0]
+	if d != "up" {
+		step = -step
+	}
+	if !within(-step, 2*math.Max(bound, prev[1])) {
+		return []string{at + ": route P: not " + d}
+	}
+	return nil
 }
