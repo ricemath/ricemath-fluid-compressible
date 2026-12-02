@@ -263,13 +263,13 @@ fmt.Printf("T0/T: %.10g\n", ratio)
 ```
 
 ```go
-_, err := fluidcompressible.IsentropicTemperatureRatio(1.0, 2.0)
-fmt.Printf("invalid input: %t\n", errors.Is(err, fluidcompressible.ErrInvalidInput))
+_, inputErr := fluidcompressible.IsentropicTemperatureRatio(1.0, 2.0)
+fmt.Printf("invalid input: %t\n", errors.Is(inputErr, fluidcompressible.ErrInvalidInput))
 var detail *fluidcompressible.InvalidInputError
-if errors.As(err, &detail) {
+if errors.As(inputErr, &detail) {
 	fmt.Printf("argument: %s; reason: %s\n", detail.Name, detail.Reason)
 }
-fmt.Printf("error: %v\n", err)
+fmt.Printf("error: %v\n", inputErr)
 ```
 
 <!-- expected output of go/example_test.go -->
