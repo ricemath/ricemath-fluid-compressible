@@ -20,13 +20,27 @@ mod tests {
     }
 
     const ZERO: c::RmCompErrorDetail = c::RmCompErrorDetail {
-        code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
     };
     fn dirty() -> c::RmCompErrorDetail {
         c::RmCompErrorDetail {
-            code: -1, set: 31, expected: 7, found: 7, index: 7,
-            expected_value: 7.0, found_value: 7.0, field: [7; 32], reason: [7; 128],
+            code: -1,
+            set: 31,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [7; 32],
+            reason: [7; 128],
         }
     }
 
