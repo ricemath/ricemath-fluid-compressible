@@ -10,3 +10,5 @@ The gate remains in the initial Rust workspace test build with no reported failu
 Rust workspace tests and the generated validation-report comparison passed. The gate is now building and testing no_std mode; no fixture or shared-helper changes were needed.
 The no_std tests are passing. Remaining gate stages cover documentation, C/WASM integration, Go formatting and lint, race tests, benchmarks, and cross builds; implementation and requested tests are complete.
 The gate passed Rust, no_std, C, and WASM checks, then found a gofumpt formatting difference in the table-driven forward tests. Applied the declared formatter and rerunning the complete gate; no behavior change was needed.
+The formatted rerun has repeated the Rust and integration checks successfully so far; waiting for the Go lint, race, and cross-build stages to finish.
+Go formatting and builds passed, but staticcheck could not write its default cache in the read-only home cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to task-local temporary directories.
