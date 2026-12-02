@@ -36,7 +36,7 @@ is not made yet. The core Rust crate supports `no_std`.
 An f64 entry point is named `rm_comp_<function>` and uses C `double`.
 Its f32 partner ends in `_f32` and uses C `float` for every floating input and
 for `*out`. Both return `int32_t`. Arguments follow the Rust function's order,
-then the output pointer `out`; regime and shock branch codes are `int32_t`
+then the output pointer `out` and `rm_comp_error_detail *detail`; regime and shock branch codes are `int32_t`
 in both versions. `mach_angle` has no `gamma` argument.
 
 Ratios have no unit. All angles (`beta`, `theta`, `nu`, `turn`, and angle
@@ -50,6 +50,7 @@ For **each row**, the `_f32` function takes the same arguments in the same order
 with every `double` replaced by `float` (including `double *out` to `float *out`);
 the integer arguments stay `int32_t`. Thus the table describes all 100 compute
 entry points declared in [the header](../capi/include/ricemath_fluid_compressible.h).
+Append `rm_comp_error_detail *detail` to every argument list in the table.
 
 | Module | f64 C function (append `_f32` for f32) | C arguments (f64) |
 |---|---|---|
@@ -169,7 +170,7 @@ Decode a returned code with `rm_comp_error_kind(code)` (`code & 255`) and
 `rm_comp_error_kind_name(code)` (a static kind name). The position is
 `(code >> 8) - 1`; -1 means no argument. For example, code 513 means kind 1,
 `invalid_input`, at position 1. The position identifies the argument in the
-function's declaration. The code does not carry the reason text.
+function's declaration. The caller-owned detail struct supplies the reason text alongside the code.
 
 The C library stores no error state. A code can be decoded on any thread,
 after any number of later calls. Concurrent calls with separate output storage
@@ -179,6 +180,43 @@ need no shared error-state lock.
 Both name functions return a static, zero-terminated string; an unrecognized
 kind gives `unknown`. `const char *rm_comp_version(void)` returns the core crate
 version in the same form. Do not free or modify these strings.
+
+## Error details
+
+All 100 computing functions take `rm_comp_error_detail *detail` last.
+A null `detail` is allowed and never changes the return code.
+The four functions `rm_comp_status_name`, `rm_comp_error_kind`,
+`rm_comp_error_kind_name` and `rm_comp_version` have no detail argument.
+
+The C struct has size 208 bytes and this layout:
+
+| Type | Field | Offset (bytes) |
+|---|---|---:|
+| `int32_t` | `code` | 0 |
+| `uint32_t` | `set` | 4 |
+| `uint64_t` | `expected` | 8 |
+| `uint64_t` | `found` | 16 |
+| `uint64_t` | `index` | 24 |
+| `double` | `expected_value` | 32 |
+| `double` | `found_value` | 40 |
+| `char[32]` | `field` | 48 |
+| `char[128]` | `reason` | 80 |
+
+`set` uses `RM_COMP_DETAIL_EXPECTED` (1), `RM_COMP_DETAIL_FOUND` (2),
+`RM_COMP_DETAIL_INDEX` (4), `RM_COMP_DETAIL_EXPECTED_VALUE` (8) and
+`RM_COMP_DETAIL_FOUND_VALUE` (16) to mark valid number fields.
+No core error of this library has a number: `set` and all number fields are 0.
+`code` equals the return code. Its position identifies the C argument;
+`field` gives the core error name, even if it does not match a C argument.
+A null `out` gives field `out` and reason `the pointer is null`.
+A caught panic gives an empty field and reason `the library had an internal error`.
+The text arrays hold NUL-terminated UTF-8, cut at character boundaries if needed.
+
+Every outcome writes a non-null detail struct; success makes every byte zero.
+On success the output is written before the detail struct; on failure the output
+is unchanged. Use one aligned, writable struct with exclusive access for each
+call in progress. It must not overlap another argument. The library keeps no
+stored state or copy of the struct; the caller owns the details after return.
 
 ## Example
 
@@ -207,5 +245,5 @@ shared libraries, and compares each output with the block below.
 0.71465087852608333
 1.4426572346584614
 0.46041368208269473
-257 invalid_input 0
+257 invalid_input 0 gamma: must be finite and greater than 1
 ```

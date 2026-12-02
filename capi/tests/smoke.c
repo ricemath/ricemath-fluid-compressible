@@ -179,6 +179,32 @@ static void string_checks(void)
     check(rm_comp_version()[0] != '\0', "version is not empty");
 }
 
+static void detail_checks(void)
+{
+    rm_comp_error_detail d;
+    rm_comp_error_detail zero;
+    double v = 0.0;
+    memset(&zero, 0, sizeof(zero));
+    check(sizeof(rm_comp_error_detail) == 208, "detail size");
+    check(offsetof(rm_comp_error_detail, code) == 0, "detail code offset");
+    check(offsetof(rm_comp_error_detail, set) == 4, "detail set offset");
+    check(offsetof(rm_comp_error_detail, expected) == 8, "detail expected offset");
+    check(offsetof(rm_comp_error_detail, found) == 16, "detail found offset");
+    check(offsetof(rm_comp_error_detail, index) == 24, "detail index offset");
+    check(offsetof(rm_comp_error_detail, expected_value) == 32, "detail expected value offset");
+    check(offsetof(rm_comp_error_detail, found_value) == 40, "detail found value offset");
+    check(offsetof(rm_comp_error_detail, field) == 48, "detail field offset");
+    check(offsetof(rm_comp_error_detail, reason) == 80, "detail reason offset");
+    memset(&d, 7, sizeof(d));
+    check(rm_comp_isentropic_pressure_ratio(1, 2, &v, &d) == 257, "detail error status");
+    check(d.code == 257 && strcmp(d.field, "gamma") == 0, "detail field");
+    check(strcmp(d.reason, "must be finite and greater than 1") == 0, "detail reason");
+    check(rm_comp_isentropic_pressure_ratio(1.4, 2, &v, &d) == 0, "detail success status");
+    /* Success guarantees zero bytes, including the floating-point fields. */
+    check(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0,
+          "detail cleared on success");
+}
+
 int main(void)
 {
     all_calls();
@@ -187,6 +213,7 @@ int main(void)
     error_checks();
     error_checks_f32();
     string_checks();
+    detail_checks();
     printf("checks: %d\n", checks);
     return failures == 0 ? 0 : 1;
 }
