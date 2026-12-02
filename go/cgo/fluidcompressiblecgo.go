@@ -35,11 +35,6 @@ import (
 	fc "github.com/ricemath/ricemath-fluid-compressible-rust/go"
 )
 
-type (
-	double = C.double
-	single = C.float
-)
-
 // C scalar aliases keep the precision conversions explicit at each boundary.
 type (
 	d = C.double
