@@ -18,6 +18,7 @@ int main(void)
     int32_t b;
     int32_t status;
     int32_t kind;
+    rm_comp_error_detail d;
 
     show(rm_comp_isentropic_pressure_ratio(1.4, 2, &v, NULL), &v);
     if (rm_comp_isentropic_area_ratio_f32(1.4F, 2, &w, NULL) != RM_COMP_OK) { return 1; }
@@ -31,10 +32,10 @@ int main(void)
         show(rm_comp_oblique_shock_wave_angle(1.4, 2, 0.2, b, &v, NULL), &v);
     }
     show(rm_comp_prandtl_meyer_angle(1.4, 2, &v, NULL), &v);
-    status = rm_comp_isentropic_pressure_ratio(1, 2, &v, NULL);
+    status = rm_comp_isentropic_pressure_ratio(1, 2, &v, &d);
     kind = rm_comp_error_kind(status);
     if (kind != RM_COMP_INVALID_INPUT) { return 1; }
-    printf("%" PRId32 " %s %" PRId32 "\n", status, rm_comp_error_kind_name(status),
-           (status >> 8) - 1);
+    printf("%" PRId32 " %s %" PRId32 " %s: %s\n", status, rm_comp_error_kind_name(status),
+           (status >> 8) - 1, d.field, d.reason);
     return 0;
 }

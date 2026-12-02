@@ -13,8 +13,15 @@ mod tests {
 
     fn dirty() -> c::RmCompErrorDetail {
         c::RmCompErrorDetail {
-            code: -1, set: 31, expected: 7, found: 7, index: 7,
-            expected_value: 7.0, found_value: 7.0, field: [7; 32], reason: [7; 128],
+            code: -1,
+            set: 31,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [7; 32],
+            reason: [7; 128],
         }
     }
     fn text(bytes: &[core::ffi::c_char]) -> String {
@@ -139,12 +146,7 @@ mod tests {
             let mut detail = dirty();
             // SAFETY: value and detail are valid, exclusive and distinct.
             let code = unsafe {
-                c::rm_comp_isentropic_pressure_ratio(
-                    1.4,
-                    -1.0,
-                    &raw mut value,
-                    &raw mut detail,
-                )
+                c::rm_comp_isentropic_pressure_ratio(1.4, -1.0, &raw mut value, &raw mut detail)
             };
             (code, detail)
         })
@@ -165,7 +167,10 @@ mod tests {
             assert_eq!(other, 257);
             assert_eq!(other_detail.code, 257);
             assert_eq!(text(&other_detail.field), "gamma");
-            assert_eq!(text(&other_detail.reason), "must be finite and greater than 1");
+            assert_eq!(
+                text(&other_detail.reason),
+                "must be finite and greater than 1"
+            );
             assert_eq!(detail.code, code);
             assert_eq!(text(&detail.field), "mach");
             assert_eq!(text(&detail.reason), "must be finite and at least 0");
