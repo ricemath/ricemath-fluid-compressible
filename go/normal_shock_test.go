@@ -37,11 +37,8 @@ func replayNormalShock[T Float](t *testing.T, cases []normalShockCase[T], want i
 	require(t, total == want, total, want)
 }
 
-func TestNormalShockMachReplayF64(t *testing.T) {
+func TestNormalShockMachReplay(t *testing.T) {
 	replayNormalShock(t, normalShockCases[float64](), 723)
-}
-
-func TestNormalShockMachReplayF32(t *testing.T) {
 	replayNormalShock(t, normalShockCases[float32](), 717)
 }
 
@@ -58,16 +55,12 @@ func TestNormalShockMachSonicStateHasNoShock(t *testing.T) {
 }
 
 func TestNormalShockDensityRatioAirAtMachTwo(t *testing.T) {
-	for _, tc := range []struct {
-		fn   func(float64, float64) (float64, error)
-		want float64
-	}{
-		{NormalShockPressureRatio[float64], 4.5},
-		{NormalShockDensityRatio[float64], 8.0 / 3},
-		{NormalShockMach[float64], 1 / math.Sqrt(3)},
+	for _, tc := range [][2]float64{
+		{must(NormalShockPressureRatio(1.4, 2.0)), 4.5},
+		{must(NormalShockDensityRatio(1.4, 2.0)), 8.0 / 3},
+		{must(NormalShockMach(1.4, 2.0)), 1 / math.Sqrt(3)},
 	} {
-		got := must(tc.fn(1.4, 2))
-		require(t, math.Abs(got/tc.want-1) <= 8*eps[float64](), got, tc.want)
+		require(t, math.Abs(tc[0]/tc[1]-1) <= 8*eps[float64](), tc)
 	}
 }
 

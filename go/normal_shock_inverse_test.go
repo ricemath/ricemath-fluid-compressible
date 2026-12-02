@@ -16,11 +16,8 @@ func normalShockInverseCases[T Float]() []normalShockCase[T] {
 	}
 }
 
-func TestNormalShockMachFromPressureRatioReplayF64(t *testing.T) {
+func TestNormalShockMachFromPressureRatioReplay(t *testing.T) {
 	replayNormalShock(t, normalShockInverseCases[float64](), 375)
-}
-
-func TestNormalShockMachFromPressureRatioReplayF32(t *testing.T) {
 	replayNormalShock(t, normalShockInverseCases[float32](), 375)
 }
 
