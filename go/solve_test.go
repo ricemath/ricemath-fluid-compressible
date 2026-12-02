@@ -58,7 +58,7 @@ func TestSolveErrorsPassThrough(t *testing.T) {
 		}
 		return x, nil
 	}, 0, 1, growNo, 0.25)
-	require(t, err == expected, err)
+	require(t, errors.Is(err, expected), err)
 }
 
 func TestSolveAStepFunctionStopsAtTheJump(t *testing.T) {
