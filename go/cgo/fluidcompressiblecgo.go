@@ -368,14 +368,10 @@ func ExpansionFanMachF32(gamma float32, mach float32, turn float32) (float32, er
 }
 
 // MachAngle calls the f64 Rust mach_angle relation through C.
-func MachAngle(mach float64) (float64, error) {
-	return result64(C.go_mach_angle(C.double(mach)))
-}
+func MachAngle(mach float64) (float64, error) { return result64(C.go_mach_angle(C.double(mach))) }
 
 // MachAngleF32 calls the f32 Rust mach_angle relation through C.
-func MachAngleF32(mach float32) (float32, error) {
-	return result32(C.go_mach_angle_f32(C.float(mach)))
-}
+func MachAngleF32(mach float32) (float32, error) { return result32(C.go_mach_angle_f32(C.float(mach))) }
 
 // FannoTemperatureRatio calls the f64 Rust fanno_temperature_ratio relation through C.
 func FannoTemperatureRatio(gamma float64, mach float64) (float64, error) {
