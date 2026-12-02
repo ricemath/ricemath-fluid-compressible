@@ -4,7 +4,9 @@ package fluidcompressible
 func deflectionOf[T Float](gamma, mach, beta T) T {
 	s, c := sin(beta), cos(beta)
 	mn := mach * s
-	return atan2(T(T(2*c)*T((mn-1)*(mn+1))), s*T(T(T(mach*mach)*T(gamma+T((c-s)*(c+s))))+2))
+	x := mach * mach
+	angular := gamma + T((c-s)*(c+s))
+	return atan2(T(2*c)*((mn-1)*(mn+1)), s*(T(x*angular)+2))
 }
 
 func checkShock[T Float](gamma, mach, beta T) error {
@@ -46,8 +48,8 @@ func ObliqueShockDownstreamMach[T Float](gamma T, mach T, beta T) (T, error) {
 	mn := mach * s
 	rn := 1 / T(mn*mn)
 	gm1 := gamma - 1
-	delta := atan2(s*T(gm1+T(2*rn)), c*T(gamma+1))
-	return value(sqrt(T(T(2*rn)+gm1)/T(T(2*gamma)-T(gm1*rn))) / sin(delta))
+	delta := atan2(s*(gm1+T(2*rn)), c*(gamma+1))
+	return value(sqrt((T(2*rn)+gm1)/(T(2*gamma)-T(gm1*rn))) / sin(delta))
 }
 
 // criticalPoint returns the wave angle and deflection using a rationalized
@@ -64,18 +66,20 @@ func criticalPoint[T Float](gamma, mach T, sonic bool) (T, T, error) {
 	gm1, gp1 := gamma-1, gamma+1
 	var root, a T
 	if sonic {
-		root = sqrt(gp1 * T(T(T(T(gp1*x)-T(2*T(3-gamma)))*x)+gamma+9))
-		a = T(T(T(3*gamma)-1)*x) + (3 - gamma)
+		inner := T(gp1*x) - T(2*(3-gamma))
+		root = sqrt(gp1 * (T(inner*x) + gamma + 9))
+		a = T((T(3*gamma)-1)*x) + (3 - gamma)
 	} else {
-		root = sqrt(gp1 * T(T(T(T(gp1*x)+T(8*gm1))*x)+16))
-		a = T(T(T(3*gamma)-1)*x) + 4
+		inner := T(gp1*x) + T(8*gm1)
+		root = sqrt(gp1 * (T(inner*x) + 16))
+		a = T((T(3*gamma)-1)*x) + 4
 	}
-	frac := 2 * T(T(gm1*x)+2) / (a + root)
+	frac := 2 * (T(gm1*x) + 2) / (a + root)
 	om := T(w*frac) / x
 	s2 := 1 - om
 	beta := atan2(sqrt(s2), sqrt(om))
 	ms1 := w * (1 - frac)
-	theta := atan2(T(2*sqrt(om))*ms1, sqrt(s2)*T(T(x*T(gm1+T(2*om)))+2))
+	theta := atan2(T(2*sqrt(om))*ms1, sqrt(s2)*(T(x*(gm1+T(2*om)))+2))
 	return beta, theta, nil
 }
 
