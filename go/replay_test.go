@@ -131,21 +131,15 @@ func matchesError(e error, want string) bool {
 }
 
 func monotonic(r *report, last map[string][2]float64, g, d, at string, y, bound float64) []string {
-	if d == "-" {
-		return nil
-	}
-	prev, ok := last[g]
-	last[g] = [2]float64{y, bound}
-	if !ok {
-		return nil
-	}
-	r.monoSteps++
-	step := y - prev[0]
-	if d != "up" {
-		step = -step
-	}
-	if !within(-step, 2*math.Max(bound, prev[1])) {
-		return []string{at + ": route P: not " + d}
+	if d != "-" {
+		if prev, ok := last[g]; ok {
+			r.monoSteps++
+			step := (y - prev[0]) * map[string]float64{"up": 1, "down": -1}[d]
+			if !within(-step, 2*math.Max(bound, prev[1])) {
+				return []string{at + ": route P: not " + d}
+			}
+		}
+		last[g] = [2]float64{y, bound}
 	}
 	return nil
 }
