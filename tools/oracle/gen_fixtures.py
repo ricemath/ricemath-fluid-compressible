@@ -1129,6 +1129,34 @@ class Gen:
                 self.x_dropped += 1
         self.add(Inputs(name, g, branch, a1, a2), RowResult(o=o, scale=scale, k=K_INVERSE, x=x))
 
+    def _inverse_extra(self, inv: Inv, gm: mp.mpf) -> list[float]:
+        """Round fixed probes beyond an inverse relation domain."""
+        typ = self.typ
+        values = []
+        for e in inv.extra:
+            if e == "limit":
+                lims = {
+                    "normal_shock_mach_from_density_ratio": (gm + 1) / (gm - 1),
+                    "fanno_mach_from_friction_parameter": (gm + 1)
+                    / (2 * gm)
+                    * mp.log((gm + 1) / (gm - 1))
+                    - 1 / gm,
+                    "rayleigh_mach_from_total_temperature_ratio": (gm * gm - 1) / (gm * gm),
+                }
+                values.append(
+                    typ.r(
+                        float(lims[inv.name])
+                        * (1 - 1e-3 if "temperature" in inv.name else 1 + 1e-3)
+                    )
+                )
+            elif e == "numax":
+                values.append(typ.r(float(F.pm_nu_max(gm)) * 1.001))
+            elif e == "p0max":
+                values.append(typ.r(float(F.ray_p0(gm, mp.mpf(0))) * 1.001))
+            else:
+                values.append(typ.r(e))
+        return values
+
     def _inverse_values(self, inv: Inv, gm: mp.mpf, br: str | None) -> list[float]:
         """Build rounded inverse targets and fixed out-of-range probes."""
         typ = self.typ
@@ -1154,28 +1182,7 @@ class Gen:
             if abs(fv) > typ.max or (fv != 0 and abs(fv) < typ.tiny):
                 continue
             values.append(typ.r(float(fv)))
-        for e in inv.extra:
-            if e == "limit":
-                lims = {
-                    "normal_shock_mach_from_density_ratio": (gm + 1) / (gm - 1),
-                    "fanno_mach_from_friction_parameter": (gm + 1)
-                    / (2 * gm)
-                    * mp.log((gm + 1) / (gm - 1))
-                    - 1 / gm,
-                    "rayleigh_mach_from_total_temperature_ratio": (gm * gm - 1) / (gm * gm),
-                }
-                values.append(
-                    typ.r(
-                        float(lims[inv.name])
-                        * (1 - 1e-3 if "temperature" in inv.name else 1 + 1e-3)
-                    )
-                )
-            elif e == "numax":
-                values.append(typ.r(float(F.pm_nu_max(gm)) * 1.001))
-            elif e == "p0max":
-                values.append(typ.r(float(F.ray_p0(gm, mp.mpf(0))) * 1.001))
-            else:
-                values.append(typ.r(e))
+        values.extend(self._inverse_extra(inv, gm))
         return values
 
     def emit_inverse(self, inv: Inv) -> None:
