@@ -18,11 +18,9 @@ func PrandtlMeyerAngle[T Float](gamma T, mach T) (T, error) {
 }
 
 func prandtlMeyerSeries[T Float](k, x T) T {
-	invK := 1 / k
-	kPower := invK
+	invK, kPower := 1/k, 1/k
 	xSquared := x * x
-	xPower := xSquared * x
-	sum := T(0)
+	xPower, sum := xSquared*x, T(0)
 	for n := 0; n < 80; n++ {
 		term := T((1-kPower)*xPower) / T(2*n+3)
 		sum += term
@@ -35,8 +33,7 @@ func prandtlMeyerSeries[T Float](k, x T) T {
 	return sum
 }
 
-// PrandtlMeyerMaxAngle returns pi/2*(sqrt((gamma+1)/(gamma-1))-1), in radians. InvalidInputError reports nonfinite gamma or gamma <= 1. NoValueError
-// reports a nonfinite result.
+// PrandtlMeyerMaxAngle returns pi/2*(sqrt((gamma+1)/(gamma-1))-1) radians. Errors: InvalidInputError for gamma <= 1 or nonfinite; NoValueError for overflow.
 func PrandtlMeyerMaxAngle[T Float](gamma T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -81,8 +78,7 @@ func ExpansionFanMach[T Float](gamma T, mach T, turn T) (T, error) {
 	return PrandtlMeyerMach(gamma, nu+turn)
 }
 
-// MachAngle returns asin(1/mach), in radians, using atan2 near Mach 1. InvalidInputError reports nonfinite mach or mach < 1. NoValueError reports a
-// nonfinite result.
+// MachAngle returns asin(1/mach) radians, using atan2 near Mach 1. Errors: InvalidInputError for mach < 1 or nonfinite; NoValueError for nonfinite output.
 func MachAngle[T Float](mach T) (T, error) {
 	if err := checkAtLeastOne("mach", mach); err != nil {
 		return 0, err
