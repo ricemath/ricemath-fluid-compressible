@@ -24,6 +24,52 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
+/// The value of `set` bit: `expected` is valid.
+pub const RM_COMP_DETAIL_EXPECTED: u32 = 1;
+/// The value of `set` bit: `found` is valid.
+pub const RM_COMP_DETAIL_FOUND: u32 = 2;
+/// The value of `set` bit: `index` is valid.
+pub const RM_COMP_DETAIL_INDEX: u32 = 4;
+/// The value of `set` bit: `expected_value` is valid.
+pub const RM_COMP_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The value of `set` bit: `found_value` is valid.
+pub const RM_COMP_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details; the library keeps no copy.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCompErrorDetail {
+    /// The status code that the function returned.
+    pub code: i32,
+    /// Bits `RM_COMP_DETAIL_*`: which numbers are valid.
+    pub set: u32,
+    /// An expected count, valid if its bit is set.
+    pub expected: u64,
+    /// A found count, valid if its bit is set.
+    pub found: u64,
+    /// An index, valid if its bit is set.
+    pub index: u64,
+    /// An expected value, valid if its bit is set.
+    pub expected_value: f64,
+    /// A found value, valid if its bit is set.
+    pub found_value: f64,
+    /// The NUL-terminated name of the argument, or empty.
+    pub field: [c_char; 32],
+    /// The NUL-terminated reason text, or empty.
+    pub reason: [c_char; 128],
+}
+impl RmCompErrorDetail {
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+}
 /// Maps a core error to a stable error kind.
 #[must_use]
 pub fn error_status(e: &Error) -> i32 {
@@ -60,35 +106,93 @@ fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
         .map_or(0, |position| 256 * (position + 1));
     kind + position
 }
+/// One error as plain text, without a buffer.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Builds the fault of a core error: the code of `error_code` and the texts of the error.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (name, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", "", *reason),
+        _ => ("", "", ""),
+    };
+    let kind = error_status(e);
+    Fault {
+        code: error_code(kind, name, inputs),
+        field,
+        reason,
+    }
+}
+fn copy_text(target: &mut [c_char], text: &str) {
+    let mut end = text.len().min(target.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    let bytes = text.as_bytes().get(..end).unwrap_or_default();
+    for (slot, byte) in target.iter_mut().zip(bytes) {
+        *slot = c_char::from_ne_bytes([*byte]);
+    }
+}
+impl Fault {
+    /// Builds the detail struct of this fault; every byte after a text is zero.
+    #[must_use]
+    pub fn detail(&self) -> RmCompErrorDetail {
+        let mut detail = RmCompErrorDetail::ZERO;
+        detail.code = self.code;
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmCompErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_COMP_OK, RmCompErrorDetail::ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees that a non-null detail is aligned and valid for one write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
 fn invoke<T, A>(
     null: bool,
     arguments: &[&str],
     validate: impl FnOnce() -> Result<A, Error>,
     call: impl FnOnce(A) -> Result<T, Error>,
     write: impl FnOnce(T),
-) -> i32 {
+) -> Result<(), Fault> {
     if null {
-        return error_code(RM_COMP_NULL_POINTER, "out", arguments);
+        return Err(Fault {
+            code: error_code(RM_COMP_NULL_POINTER, "out", arguments),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     let result = match validate() {
         Err(error) => Err(error),
         Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
             Ok(result) => result,
-            Err(_) => return RM_COMP_PANIC,
+            Err(_) => {
+                return Err(Fault {
+                    code: RM_COMP_PANIC,
+                    field: "",
+                    reason: "the library had an internal error",
+                });
+            }
         },
     };
     match result {
         Ok(value) => {
             write(value);
-            RM_COMP_OK
+            Ok(())
         }
-        Err(error) => {
-            let name = match &error {
-                Error::InvalidInput { name, .. } => *name,
-                _ => "",
-            };
-            error_code(error_status(&error), name, arguments)
-        }
+        Err(error) => Err(fault_of(&error, arguments)),
     }
 }
 macro_rules! export {
@@ -102,14 +206,16 @@ macro_rules! export {
         /// Writes `out` only on success and returns the status code.
         /// # Safety
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), stringify!(out)], || $convert($code).ok_or(Error::InvalidInput {
+        pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), stringify!(out)], || $convert($code).ok_or(Error::InvalidInput {
                 name: stringify!($code), reason: $reason,
             }), |code| math::$module::$core($($arg,)+ code), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
-            })
+            }), detail)
         }
     };
 
@@ -127,26 +233,30 @@ macro_rules! export {
         /// Writes `out` only on success and returns the status code.
         /// # Safety
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!(out)], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
+        pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!(out)], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
-            })
+            }), detail)
         }
     };
     (@one $name:ident, $float:ty, $module:ident::$core:ident, $arg:ident$(, $code:ident => $convert:ident, $reason:literal)?) => {
         #[doc = concat!("C interface to `", stringify!($core), "`. Writes out only on success.")]
         /// # Safety
         /// A non-null out must point to an aligned, writable value with exclusive access.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[stringify!(gamma), stringify!($arg), $(stringify!($code),)? stringify!(out)], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
+        pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[stringify!(gamma), stringify!($arg), $(stringify!($code),)? stringify!(out)], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
                 |($($code,)?)| math::$module::$core(gamma, $arg $(, $code)?),
                 |value| {
                     // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                     unsafe { *out = value; }
-                })
+                }), detail)
         }
     };
 }
