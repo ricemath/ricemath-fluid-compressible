@@ -3,6 +3,7 @@ package fluidcompressible
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -83,8 +84,7 @@ func TestFixtureTables(t *testing.T) {
 		if len(table.Rows) != count {
 			t.Fatalf("%s: got %d rows", name, len(table.Rows))
 		}
-		//nolint:gosec // The path is selected from the two repository fixtures above.
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("../tests/fixtures"), name)
 		if err != nil {
 			t.Fatal(err)
 		}
