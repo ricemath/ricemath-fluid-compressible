@@ -23,6 +23,19 @@ func TestVersion(t *testing.T) {
 	}
 }
 
+func TestModule(t *testing.T) {
+	data, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "module github.com/ricemath/ricemath-fluid-compressible-rust/go\n\ngo 1.24\n" {
+		t.Fatal("module must use Go 1.24 and the standard library only")
+	}
+	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("go.sum must not exist")
+	}
+}
+
 func TestErrors(t *testing.T) {
 	invalid := &InvalidInputError{Name: "gamma", Reason: "must be finite and greater than 1"}
 	noValue := &NoValueError{Reason: "outside range"}
@@ -41,7 +54,7 @@ func TestErrors(t *testing.T) {
 			t.Fatalf("got %q, want %q", tc.err, tc.text)
 		}
 		for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence, errors.New("other")} {
-			if errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel) {
+			if errors.Is(wrapped, sentinel) != errors.Is(sentinel, tc.sentinel) {
 				t.Fatalf("wrong error kind: %v", wrapped)
 			}
 		}
@@ -70,6 +83,7 @@ func TestFixtureTables(t *testing.T) {
 		if len(table.Rows) != count {
 			t.Fatalf("%s: got %d rows", name, len(table.Rows))
 		}
+		//nolint:gosec // The path is selected from the two repository fixtures above.
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -140,6 +154,9 @@ func TestFixtureNumbers(t *testing.T) {
 	if _, _, err := fixture.Float("bad"); err == nil {
 		t.Fatal("bad number accepted")
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1;-2;3", ";")
 	if err != nil || !reflect.DeepEqual(values, []float64{1, -2, 3}) {
 		t.Fatalf("list: %v, %v", values, err)

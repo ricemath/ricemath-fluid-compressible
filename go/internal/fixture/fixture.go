@@ -18,6 +18,7 @@ type Table struct {
 
 // Read skips comment lines and rejects missing headers and inconsistent rows.
 func Read(path string) (*Table, error) {
+	//nolint:gosec // Callers select the local oracle fixture to read.
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
