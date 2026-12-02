@@ -6,10 +6,7 @@ import (
 )
 
 func checkedInverseRatio[T Float](gamma, ratio T) error {
-	if err := checkGamma(gamma); err != nil {
-		return err
-	}
-	if err := checkNonNegative("ratio", ratio); err != nil {
+	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return err
 	}
 	if ratio < 1 {
@@ -67,20 +64,24 @@ func IsentropicMachFromAreaRatio[T Float](gamma T, ratio T, regime Regime) (T, e
 	if ratio == 1 {
 		return 1, nil
 	}
+	return solveAreaInverse(gamma, ratio, regime, false)
+}
+
+func solveAreaInverse[T Float](gamma, ratio T, regime Regime, fanno bool) (T, error) {
 	lo, hi, grow := inverseBranch[T](regime)
 	f := func(m T) (T, error) {
 		v, err := IsentropicAreaRatio(gamma, m)
 		if errors.Is(err, ErrNoValue) {
+			if fanno {
+				return T(math.Inf(1)), nil
+			}
 			return choose(is32[T](), fromF64[T](math.MaxFloat32), fromF64[T](math.MaxFloat64)), nil
 		}
 		return v, err
 	}
-	mach, err := solveMonotone(f, lo, hi, grow, ratio)
-	if err != nil {
-		return 0, err
+	mach, err := finiteSolve(f, lo, hi, grow, ratio)
+	if err == nil && !fanno {
+		_, err = IsentropicAreaRatio(gamma, mach)
 	}
-	if _, err = IsentropicAreaRatio(gamma, mach); err != nil {
-		return 0, err
-	}
-	return value(mach)
+	return mach, err
 }

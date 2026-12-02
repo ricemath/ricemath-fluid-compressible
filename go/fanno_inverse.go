@@ -1,10 +1,5 @@
 package fluidcompressible
 
-import (
-	"errors"
-	"math"
-)
-
 func fannoInverseNoValue() error {
 	return &NoValueError{Reason: "no finite Mach number of the branch gives the value"}
 }
@@ -28,21 +23,14 @@ func FannoMachFromFrictionParameter[T Float](gamma T, v T, regime Regime) (T, er
 		return value(T(1))
 	}
 	f := func(m T) (T, error) { return FannoFrictionParameter(gamma, m) }
-	var mach T
-	var err error
-	if regime == RegimeSubsonic {
-		mach, err = solveMonotone(f, T(0.5), T(1), growDown, v)
-	} else {
+	if regime == RegimeSupersonic {
 		limit := T((gamma+1)/(2*gamma)*ln((gamma+1)/(gamma-1))) - 1/gamma
 		if v >= limit {
 			return 0, fannoInverseNoValue()
 		}
-		mach, err = solveMonotone(f, T(1), T(2), growUp, v)
 	}
-	if err != nil {
-		return 0, err
-	}
-	return value(mach)
+	lo, hi, grow := inverseBranch[T](regime)
+	return finiteSolve(f, lo, hi, grow, v)
 }
 
 // FannoMachFromTotalPressureRatio solves p0/p0* = A/A* for Mach on the chosen branch (no unit).
@@ -58,19 +46,7 @@ func FannoMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime) (
 	if ratio == 1 {
 		return value(T(1))
 	}
-	f := func(m T) (T, error) {
-		v, err := IsentropicAreaRatio(gamma, m)
-		if errors.Is(err, ErrNoValue) {
-			return T(math.Inf(1)), nil
-		}
-		return v, err
-	}
-	lo, hi, grow := inverseBranch[T](regime)
-	mach, err := solveMonotone(f, lo, hi, grow, ratio)
-	if err != nil {
-		return 0, err
-	}
-	return value(mach)
+	return solveAreaInverse(gamma, ratio, regime, true)
 }
 
 // FannoMachFromTemperatureRatio returns sqrt((c/ratio-1)*2/(gamma-1)), c=(gamma+1)/2 (no unit).
