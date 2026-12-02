@@ -5,13 +5,6 @@ import (
 	"math"
 )
 
-func checkRayleighInverse[T Float](gamma, ratio T) error {
-	if err := checkGamma(gamma); err != nil {
-		return err
-	}
-	return checkNonNegative("ratio", ratio)
-}
-
 func rayleighBracket[T Float](regime Regime) (T, T, growth) {
 	if regime == RegimeSubsonic {
 		return 0, 1, growNo
@@ -25,7 +18,7 @@ func rayleighBracket[T Float](regime Regime) (T, T, growth) {
 // NoValueError outside [0,1] (subsonic) or ((gamma^2-1)/gamma^2,1] (supersonic),
 // or a nonfinite result; NoConvergenceError at the solver step limit.
 func RayleighMachFromTotalTemperatureRatio[T Float](gamma T, ratio T, regime Regime) (T, error) {
-	if err := checkRayleighInverse(gamma, ratio); err != nil {
+	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
 	if ratio == 1 {
@@ -49,7 +42,7 @@ func RayleighMachFromTotalTemperatureRatio[T Float](gamma T, ratio T, regime Reg
 // NoValueError for ratio<1, above the Mach-zero limit on the subsonic branch,
 // or a nonfinite root; NoConvergenceError at the solver step limit.
 func RayleighMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime) (T, error) {
-	if err := checkRayleighInverse(gamma, ratio); err != nil {
+	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
 	if ratio == 1 {
@@ -78,7 +71,7 @@ func RayleighMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime
 // Errors: InvalidInputError for gamma not finite or <=1, then ratio not finite or <0;
 // NoValueError for ratio zero, above the exact gamma+1 endpoint, or a nonfinite result.
 func RayleighMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
-	if err := checkRayleighInverse(gamma, ratio); err != nil {
+	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
 	limit := rayleighTwoSum(gamma, T(1))
