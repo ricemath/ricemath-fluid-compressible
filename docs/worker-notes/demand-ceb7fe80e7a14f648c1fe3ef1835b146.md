@@ -16,3 +16,5 @@ Gate still running; no new code changes, keeping final sources stable while rema
 Gate still running; no new code changes, keeping final sources stable while remaining checks finish.
 Full gate passed Rust, no_std, C and WebAssembly checks, then staticcheck failed to write its read-only default cache. Rerun uses XDG_CACHE_HOME in /tmp and the temporary golangci-lint cache; no code or gate changes needed.
 Cache-adjusted full gate still running; requested sources and tests are complete and unchanged.
+Cache-adjusted full gate still running; requested sources and tests are complete and unchanged.
+- 2026-12-02T22:04:20Z launcher: no commit for 60 s; 699 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-ceb7fe80e7a14f648c1fe3ef1835b146.md, go/docs_test.go, go/example_test.go.
