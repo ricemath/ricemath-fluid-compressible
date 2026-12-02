@@ -9,3 +9,5 @@ First gate failed after editing the running shell script; bash syntax itself pas
 Final full gate exit 1; total 0.89 seconds.
 Repository lint gate rejects new exceptions; replaced direct variable-path reads with directory-scoped fs.ReadFile, removing both exceptions without changing baseline.
 Final gate passes lint and race tests and is cross-building five targets. Missing-Go simulation skips all five steps and ends GATE GREEN.
+Full gate exit 0; total 56.76 seconds. Go steps added 42.01 seconds with all lint tools installed; include in launcher commit message.
+Complete: full gate exits 0 with GATE GREEN; all five cross builds and s390x vet pass. Only six Go files, the two authorized edits, and required worker notes changed. Launcher owns commits.
