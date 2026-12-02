@@ -3,3 +3,4 @@ Read the plan and existing APIs first, then write document checks before the doc
 Verify example outputs against generated fixtures, exercise drift detection, and run the project gate.
 Keep implementation and fixture files unchanged; record validation and any blockers here.
 Read the plan, provenance, Go implementation, and first generated fixture rows; documentation will reuse the existing 50-function replay map.
+Added document checks first and started their expected missing-document failure; generated example arguments and numeric Output lines directly from values.tsv.
