@@ -132,498 +132,398 @@ func result32(r C.rm_go_result32) (float32, error) {
 	return float32(r.value), statusError(r.code, &r.detail, r.names)
 }
 
-// IsentropicTemperatureRatio calls the f64 Rust isentropic_temperature_ratio relation through C.
 func IsentropicTemperatureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_isentropic_temperature_ratio(double(gamma), double(mach)))
 }
 
-// IsentropicTemperatureRatioF32 calls the f32 Rust isentropic_temperature_ratio relation through C.
 func IsentropicTemperatureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_isentropic_temperature_ratio_f32(single(gamma), single(mach)))
 }
 
-// IsentropicPressureRatio calls the f64 Rust isentropic_pressure_ratio relation through C.
 func IsentropicPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_isentropic_pressure_ratio(double(gamma), double(mach)))
 }
 
-// IsentropicPressureRatioF32 calls the f32 Rust isentropic_pressure_ratio relation through C.
 func IsentropicPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_isentropic_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// IsentropicDensityRatio calls the f64 Rust isentropic_density_ratio relation through C.
 func IsentropicDensityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_isentropic_density_ratio(double(gamma), double(mach)))
 }
 
-// IsentropicDensityRatioF32 calls the f32 Rust isentropic_density_ratio relation through C.
 func IsentropicDensityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_isentropic_density_ratio_f32(single(gamma), single(mach)))
 }
 
-// IsentropicAreaRatio calls the f64 Rust isentropic_area_ratio relation through C.
 func IsentropicAreaRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_isentropic_area_ratio(double(gamma), double(mach)))
 }
 
-// IsentropicAreaRatioF32 calls the f32 Rust isentropic_area_ratio relation through C.
 func IsentropicAreaRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_isentropic_area_ratio_f32(single(gamma), single(mach)))
 }
 
-// IsentropicMachFromTemperatureRatio calls the f64 Rust isentropic_mach_from_temperature_ratio relation through C.
 func IsentropicMachFromTemperatureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_isentropic_mach_from_temperature_ratio(double(gamma), double(ratio)))
 }
 
-// IsentropicMachFromTemperatureRatioF32 calls the f32 Rust isentropic_mach_from_temperature_ratio relation through C.
 func IsentropicMachFromTemperatureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_isentropic_mach_from_temperature_ratio_f32(single(gamma), single(ratio)))
 }
 
-// IsentropicMachFromPressureRatio calls the f64 Rust isentropic_mach_from_pressure_ratio relation through C.
 func IsentropicMachFromPressureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_isentropic_mach_from_pressure_ratio(double(gamma), double(ratio)))
 }
 
-// IsentropicMachFromPressureRatioF32 calls the f32 Rust isentropic_mach_from_pressure_ratio relation through C.
 func IsentropicMachFromPressureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_isentropic_mach_from_pressure_ratio_f32(single(gamma), single(ratio)))
 }
 
-// IsentropicMachFromDensityRatio calls the f64 Rust isentropic_mach_from_density_ratio relation through C.
 func IsentropicMachFromDensityRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_isentropic_mach_from_density_ratio(double(gamma), double(ratio)))
 }
 
-// IsentropicMachFromDensityRatioF32 calls the f32 Rust isentropic_mach_from_density_ratio relation through C.
 func IsentropicMachFromDensityRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_isentropic_mach_from_density_ratio_f32(single(gamma), single(ratio)))
 }
 
-// IsentropicMachFromAreaRatio calls the f64 Rust isentropic_mach_from_area_ratio relation through C.
 func IsentropicMachFromAreaRatio(gamma, ratio float64, regime fc.Regime) (float64, error) {
 	return result64(C.go_isentropic_mach_from_area_ratio(double(gamma), double(ratio), branchCode(int(regime))))
 }
 
-// IsentropicMachFromAreaRatioF32 calls the f32 Rust isentropic_mach_from_area_ratio relation through C.
 func IsentropicMachFromAreaRatioF32(gamma, ratio float32, regime fc.Regime) (float32, error) {
 	return result32(C.go_isentropic_mach_from_area_ratio_f32(single(gamma), single(ratio), branchCode(int(regime))))
 }
 
-// NormalShockMach calls the f64 Rust normal_shock_mach relation through C.
 func NormalShockMach(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_mach(double(gamma), double(mach)))
 }
 
-// NormalShockMachF32 calls the f32 Rust normal_shock_mach relation through C.
 func NormalShockMachF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_f32(single(gamma), single(mach)))
 }
 
-// NormalShockPressureRatio calls the f64 Rust normal_shock_pressure_ratio relation through C.
 func NormalShockPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_pressure_ratio(double(gamma), double(mach)))
 }
 
-// NormalShockPressureRatioF32 calls the f32 Rust normal_shock_pressure_ratio relation through C.
 func NormalShockPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// NormalShockDensityRatio calls the f64 Rust normal_shock_density_ratio relation through C.
 func NormalShockDensityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_density_ratio(double(gamma), double(mach)))
 }
 
-// NormalShockDensityRatioF32 calls the f32 Rust normal_shock_density_ratio relation through C.
 func NormalShockDensityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_density_ratio_f32(single(gamma), single(mach)))
 }
 
-// NormalShockTemperatureRatio calls the f64 Rust normal_shock_temperature_ratio relation through C.
 func NormalShockTemperatureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_temperature_ratio(double(gamma), double(mach)))
 }
 
-// NormalShockTemperatureRatioF32 calls the f32 Rust normal_shock_temperature_ratio relation through C.
 func NormalShockTemperatureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_temperature_ratio_f32(single(gamma), single(mach)))
 }
 
-// NormalShockTotalPressureRatio calls the f64 Rust normal_shock_total_pressure_ratio relation through C.
 func NormalShockTotalPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_total_pressure_ratio(double(gamma), double(mach)))
 }
 
-// NormalShockTotalPressureRatioF32 calls the f32 Rust normal_shock_total_pressure_ratio relation through C.
 func NormalShockTotalPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_total_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// NormalShockPitotRatio calls the f64 Rust normal_shock_pitot_ratio relation through C.
 func NormalShockPitotRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_normal_shock_pitot_ratio(double(gamma), double(mach)))
 }
 
-// NormalShockPitotRatioF32 calls the f32 Rust normal_shock_pitot_ratio relation through C.
 func NormalShockPitotRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_normal_shock_pitot_ratio_f32(single(gamma), single(mach)))
 }
 
-// ObliqueShockDeflection calls the f64 Rust oblique_shock_deflection relation through C.
 func ObliqueShockDeflection(gamma, mach, beta float64) (float64, error) {
 	return result64(C.go_oblique_shock_deflection(double(gamma), double(mach), double(beta)))
 }
 
-// ObliqueShockDeflectionF32 calls the f32 Rust oblique_shock_deflection relation through C.
 func ObliqueShockDeflectionF32(gamma, mach, beta float32) (float32, error) {
 	return result32(C.go_oblique_shock_deflection_f32(single(gamma), single(mach), single(beta)))
 }
 
-// ObliqueShockDownstreamMach calls the f64 Rust oblique_shock_downstream_mach relation through C.
 func ObliqueShockDownstreamMach(gamma, mach, beta float64) (float64, error) {
 	return result64(C.go_oblique_shock_downstream_mach(double(gamma), double(mach), double(beta)))
 }
 
-// ObliqueShockDownstreamMachF32 calls the f32 Rust oblique_shock_downstream_mach relation through C.
 func ObliqueShockDownstreamMachF32(gamma, mach, beta float32) (float32, error) {
 	return result32(C.go_oblique_shock_downstream_mach_f32(single(gamma), single(mach), single(beta)))
 }
 
-// ObliqueShockMaxDeflection calls the f64 Rust oblique_shock_max_deflection relation through C.
 func ObliqueShockMaxDeflection(gamma, mach float64) (float64, error) {
 	return result64(C.go_oblique_shock_max_deflection(double(gamma), double(mach)))
 }
 
-// ObliqueShockMaxDeflectionF32 calls the f32 Rust oblique_shock_max_deflection relation through C.
 func ObliqueShockMaxDeflectionF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_oblique_shock_max_deflection_f32(single(gamma), single(mach)))
 }
 
-// ObliqueShockMaxDeflectionWaveAngle calls the f64 Rust oblique_shock_max_deflection_wave_angle relation through C.
 func ObliqueShockMaxDeflectionWaveAngle(gamma, mach float64) (float64, error) {
 	return result64(C.go_oblique_shock_max_deflection_wave_angle(double(gamma), double(mach)))
 }
 
-// ObliqueShockMaxDeflectionWaveAngleF32 calls the f32 Rust oblique_shock_max_deflection_wave_angle relation through C.
 func ObliqueShockMaxDeflectionWaveAngleF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_oblique_shock_max_deflection_wave_angle_f32(single(gamma), single(mach)))
 }
 
-// ObliqueShockSonicWaveAngle calls the f64 Rust oblique_shock_sonic_wave_angle relation through C.
 func ObliqueShockSonicWaveAngle(gamma, mach float64) (float64, error) {
 	return result64(C.go_oblique_shock_sonic_wave_angle(double(gamma), double(mach)))
 }
 
-// ObliqueShockSonicWaveAngleF32 calls the f32 Rust oblique_shock_sonic_wave_angle relation through C.
 func ObliqueShockSonicWaveAngleF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_oblique_shock_sonic_wave_angle_f32(single(gamma), single(mach)))
 }
 
-// ObliqueShockSonicDeflection calls the f64 Rust oblique_shock_sonic_deflection relation through C.
 func ObliqueShockSonicDeflection(gamma, mach float64) (float64, error) {
 	return result64(C.go_oblique_shock_sonic_deflection(double(gamma), double(mach)))
 }
 
-// ObliqueShockSonicDeflectionF32 calls the f32 Rust oblique_shock_sonic_deflection relation through C.
 func ObliqueShockSonicDeflectionF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_oblique_shock_sonic_deflection_f32(single(gamma), single(mach)))
 }
 
-// PrandtlMeyerAngle calls the f64 Rust prandtl_meyer_angle relation through C.
 func PrandtlMeyerAngle(gamma, mach float64) (float64, error) {
 	return result64(C.go_prandtl_meyer_angle(double(gamma), double(mach)))
 }
 
-// PrandtlMeyerAngleF32 calls the f32 Rust prandtl_meyer_angle relation through C.
 func PrandtlMeyerAngleF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_prandtl_meyer_angle_f32(single(gamma), single(mach)))
 }
 
-// PrandtlMeyerMaxAngle calls the f64 Rust prandtl_meyer_max_angle relation through C.
 func PrandtlMeyerMaxAngle(gamma float64) (float64, error) {
 	return result64(C.go_prandtl_meyer_max_angle(double(gamma)))
 }
 
-// PrandtlMeyerMaxAngleF32 calls the f32 Rust prandtl_meyer_max_angle relation through C.
 func PrandtlMeyerMaxAngleF32(gamma float32) (float32, error) {
 	return result32(C.go_prandtl_meyer_max_angle_f32(single(gamma)))
 }
 
-// PrandtlMeyerMach calls the f64 Rust prandtl_meyer_mach relation through C.
 func PrandtlMeyerMach(gamma, nu float64) (float64, error) {
 	return result64(C.go_prandtl_meyer_mach(double(gamma), double(nu)))
 }
 
-// PrandtlMeyerMachF32 calls the f32 Rust prandtl_meyer_mach relation through C.
 func PrandtlMeyerMachF32(gamma, nu float32) (float32, error) {
 	return result32(C.go_prandtl_meyer_mach_f32(single(gamma), single(nu)))
 }
 
-// ExpansionFanMach calls the f64 Rust expansion_fan_mach relation through C.
 func ExpansionFanMach(gamma, mach, turn float64) (float64, error) {
 	return result64(C.go_expansion_fan_mach(double(gamma), double(mach), double(turn)))
 }
 
-// ExpansionFanMachF32 calls the f32 Rust expansion_fan_mach relation through C.
 func ExpansionFanMachF32(gamma, mach, turn float32) (float32, error) {
 	return result32(C.go_expansion_fan_mach_f32(single(gamma), single(mach), single(turn)))
 }
 
-// MachAngle calls the f64 Rust mach_angle relation through C.
 func MachAngle(mach float64) (float64, error) { return result64(C.go_mach_angle(double(mach))) }
 
-// MachAngleF32 calls the f32 Rust mach_angle relation through C.
 func MachAngleF32(mach float32) (float32, error) { return result32(C.go_mach_angle_f32(single(mach))) }
 
-// FannoTemperatureRatio calls the f64 Rust fanno_temperature_ratio relation through C.
 func FannoTemperatureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_temperature_ratio(double(gamma), double(mach)))
 }
 
-// FannoTemperatureRatioF32 calls the f32 Rust fanno_temperature_ratio relation through C.
 func FannoTemperatureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_temperature_ratio_f32(single(gamma), single(mach)))
 }
 
-// FannoPressureRatio calls the f64 Rust fanno_pressure_ratio relation through C.
 func FannoPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_pressure_ratio(double(gamma), double(mach)))
 }
 
-// FannoPressureRatioF32 calls the f32 Rust fanno_pressure_ratio relation through C.
 func FannoPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// FannoDensityRatio calls the f64 Rust fanno_density_ratio relation through C.
 func FannoDensityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_density_ratio(double(gamma), double(mach)))
 }
 
-// FannoDensityRatioF32 calls the f32 Rust fanno_density_ratio relation through C.
 func FannoDensityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_density_ratio_f32(single(gamma), single(mach)))
 }
 
-// FannoVelocityRatio calls the f64 Rust fanno_velocity_ratio relation through C.
 func FannoVelocityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_velocity_ratio(double(gamma), double(mach)))
 }
 
-// FannoVelocityRatioF32 calls the f32 Rust fanno_velocity_ratio relation through C.
 func FannoVelocityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_velocity_ratio_f32(single(gamma), single(mach)))
 }
 
-// FannoTotalPressureRatio calls the f64 Rust fanno_total_pressure_ratio relation through C.
 func FannoTotalPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_total_pressure_ratio(double(gamma), double(mach)))
 }
 
-// FannoTotalPressureRatioF32 calls the f32 Rust fanno_total_pressure_ratio relation through C.
 func FannoTotalPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_total_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// FannoFrictionParameter calls the f64 Rust fanno_friction_parameter relation through C.
 func FannoFrictionParameter(gamma, mach float64) (float64, error) {
 	return result64(C.go_fanno_friction_parameter(double(gamma), double(mach)))
 }
 
-// FannoFrictionParameterF32 calls the f32 Rust fanno_friction_parameter relation through C.
 func FannoFrictionParameterF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_fanno_friction_parameter_f32(single(gamma), single(mach)))
 }
 
-// RayleighPressureRatio calls the f64 Rust rayleigh_pressure_ratio relation through C.
 func RayleighPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_pressure_ratio(double(gamma), double(mach)))
 }
 
-// RayleighPressureRatioF32 calls the f32 Rust rayleigh_pressure_ratio relation through C.
 func RayleighPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// RayleighTemperatureRatio calls the f64 Rust rayleigh_temperature_ratio relation through C.
 func RayleighTemperatureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_temperature_ratio(double(gamma), double(mach)))
 }
 
-// RayleighTemperatureRatioF32 calls the f32 Rust rayleigh_temperature_ratio relation through C.
 func RayleighTemperatureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_temperature_ratio_f32(single(gamma), single(mach)))
 }
 
-// RayleighDensityRatio calls the f64 Rust rayleigh_density_ratio relation through C.
 func RayleighDensityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_density_ratio(double(gamma), double(mach)))
 }
 
-// RayleighDensityRatioF32 calls the f32 Rust rayleigh_density_ratio relation through C.
 func RayleighDensityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_density_ratio_f32(single(gamma), single(mach)))
 }
 
-// RayleighVelocityRatio calls the f64 Rust rayleigh_velocity_ratio relation through C.
 func RayleighVelocityRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_velocity_ratio(double(gamma), double(mach)))
 }
 
-// RayleighVelocityRatioF32 calls the f32 Rust rayleigh_velocity_ratio relation through C.
 func RayleighVelocityRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_velocity_ratio_f32(single(gamma), single(mach)))
 }
 
-// RayleighTotalTemperatureRatio calls the f64 Rust rayleigh_total_temperature_ratio relation through C.
 func RayleighTotalTemperatureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_total_temperature_ratio(double(gamma), double(mach)))
 }
 
-// RayleighTotalTemperatureRatioF32 calls the f32 Rust rayleigh_total_temperature_ratio relation through C.
 func RayleighTotalTemperatureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_total_temperature_ratio_f32(single(gamma), single(mach)))
 }
 
-// RayleighTotalPressureRatio calls the f64 Rust rayleigh_total_pressure_ratio relation through C.
 func RayleighTotalPressureRatio(gamma, mach float64) (float64, error) {
 	return result64(C.go_rayleigh_total_pressure_ratio(double(gamma), double(mach)))
 }
 
-// RayleighTotalPressureRatioF32 calls the f32 Rust rayleigh_total_pressure_ratio relation through C.
 func RayleighTotalPressureRatioF32(gamma, mach float32) (float32, error) {
 	return result32(C.go_rayleigh_total_pressure_ratio_f32(single(gamma), single(mach)))
 }
 
-// NormalShockMachFromPressureRatio calls the f64 Rust normal_shock_mach_from_pressure_ratio relation through C.
 func NormalShockMachFromPressureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_normal_shock_mach_from_pressure_ratio(double(gamma), double(ratio)))
 }
 
-// NormalShockMachFromPressureRatioF32 calls the f32 Rust normal_shock_mach_from_pressure_ratio relation through C.
 func NormalShockMachFromPressureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_from_pressure_ratio_f32(single(gamma), single(ratio)))
 }
 
-// NormalShockMachFromDensityRatio calls the f64 Rust normal_shock_mach_from_density_ratio relation through C.
 func NormalShockMachFromDensityRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_normal_shock_mach_from_density_ratio(double(gamma), double(ratio)))
 }
 
-// NormalShockMachFromDensityRatioF32 calls the f32 Rust normal_shock_mach_from_density_ratio relation through C.
 func NormalShockMachFromDensityRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_from_density_ratio_f32(single(gamma), single(ratio)))
 }
 
-// NormalShockMachFromTemperatureRatio calls the f64 Rust normal_shock_mach_from_temperature_ratio relation through C.
 func NormalShockMachFromTemperatureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_normal_shock_mach_from_temperature_ratio(double(gamma), double(ratio)))
 }
 
-// NormalShockMachFromTemperatureRatioF32 calls the f32 Rust normal_shock_mach_from_temperature_ratio relation through C.
 func NormalShockMachFromTemperatureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_from_temperature_ratio_f32(single(gamma), single(ratio)))
 }
 
-// NormalShockMachFromTotalPressureRatio calls the f64 Rust normal_shock_mach_from_total_pressure_ratio relation through C.
 func NormalShockMachFromTotalPressureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_normal_shock_mach_from_total_pressure_ratio(double(gamma), double(ratio)))
 }
 
-// NormalShockMachFromTotalPressureRatioF32 calls the f32 Rust normal_shock_mach_from_total_pressure_ratio relation through C.
 func NormalShockMachFromTotalPressureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_from_total_pressure_ratio_f32(single(gamma), single(ratio)))
 }
 
-// NormalShockMachFromDownstreamMach calls the f64 Rust normal_shock_mach_from_downstream_mach relation through C.
 func NormalShockMachFromDownstreamMach(gamma float64, mach2 float64) (float64, error) {
 	return result64(C.go_normal_shock_mach_from_downstream_mach(double(gamma), double(mach2)))
 }
 
-// NormalShockMachFromDownstreamMachF32 calls the f32 Rust normal_shock_mach_from_downstream_mach relation through C.
 func NormalShockMachFromDownstreamMachF32(gamma float32, mach2 float32) (float32, error) {
 	return result32(C.go_normal_shock_mach_from_downstream_mach_f32(single(gamma), single(mach2)))
 }
 
-// FannoMachFromTemperatureRatio calls the f64 Rust fanno_mach_from_temperature_ratio relation through C.
 func FannoMachFromTemperatureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_fanno_mach_from_temperature_ratio(double(gamma), double(ratio)))
 }
 
-// FannoMachFromTemperatureRatioF32 calls the f32 Rust fanno_mach_from_temperature_ratio relation through C.
 func FannoMachFromTemperatureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_fanno_mach_from_temperature_ratio_f32(single(gamma), single(ratio)))
 }
 
-// FannoMachFromPressureRatio calls the f64 Rust fanno_mach_from_pressure_ratio relation through C.
 func FannoMachFromPressureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_fanno_mach_from_pressure_ratio(double(gamma), double(ratio)))
 }
 
-// FannoMachFromPressureRatioF32 calls the f32 Rust fanno_mach_from_pressure_ratio relation through C.
 func FannoMachFromPressureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_fanno_mach_from_pressure_ratio_f32(single(gamma), single(ratio)))
 }
 
-// RayleighMachFromPressureRatio calls the f64 Rust rayleigh_mach_from_pressure_ratio relation through C.
 func RayleighMachFromPressureRatio(gamma, ratio float64) (float64, error) {
 	return result64(C.go_rayleigh_mach_from_pressure_ratio(double(gamma), double(ratio)))
 }
 
-// RayleighMachFromPressureRatioF32 calls the f32 Rust rayleigh_mach_from_pressure_ratio relation through C.
 func RayleighMachFromPressureRatioF32(gamma, ratio float32) (float32, error) {
 	return result32(C.go_rayleigh_mach_from_pressure_ratio_f32(single(gamma), single(ratio)))
 }
 
-// FannoMachFromFrictionParameter calls the f64 Rust fanno_mach_from_friction_parameter relation through C.
 func FannoMachFromFrictionParameter(gamma, value float64, regime fc.Regime) (float64, error) {
 	return result64(C.go_fanno_mach_from_friction_parameter(double(gamma), double(value), branchCode(int(regime))))
 }
 
-// FannoMachFromFrictionParameterF32 calls the f32 Rust fanno_mach_from_friction_parameter relation through C.
 func FannoMachFromFrictionParameterF32(gamma, value float32, regime fc.Regime) (float32, error) {
 	return result32(C.go_fanno_mach_from_friction_parameter_f32(single(gamma), single(value), branchCode(int(regime))))
 }
 
-// FannoMachFromTotalPressureRatio calls the f64 Rust fanno_mach_from_total_pressure_ratio relation through C.
 func FannoMachFromTotalPressureRatio(gamma, ratio float64, regime fc.Regime) (float64, error) {
 	return result64(C.go_fanno_mach_from_total_pressure_ratio(double(gamma), double(ratio), branchCode(int(regime))))
 }
 
-// FannoMachFromTotalPressureRatioF32 calls the f32 Rust fanno_mach_from_total_pressure_ratio relation through C.
 func FannoMachFromTotalPressureRatioF32(gamma, ratio float32, regime fc.Regime) (float32, error) {
 	return result32(C.go_fanno_mach_from_total_pressure_ratio_f32(single(gamma), single(ratio), branchCode(int(regime))))
 }
 
-// RayleighMachFromTotalTemperatureRatio calls the f64 Rust rayleigh_mach_from_total_temperature_ratio relation through C.
 func RayleighMachFromTotalTemperatureRatio(gamma, ratio float64, regime fc.Regime) (float64, error) {
 	return result64(C.go_rayleigh_mach_from_total_temperature_ratio(double(gamma), double(ratio), branchCode(int(regime))))
 }
 
-// RayleighMachFromTotalTemperatureRatioF32 calls the f32 Rust rayleigh_mach_from_total_temperature_ratio relation through C.
 func RayleighMachFromTotalTemperatureRatioF32(gamma, ratio float32, regime fc.Regime) (float32, error) {
 	return result32(C.go_rayleigh_mach_from_total_temperature_ratio_f32(single(gamma), single(ratio), branchCode(int(regime))))
 }
 
-// RayleighMachFromTotalPressureRatio calls the f64 Rust rayleigh_mach_from_total_pressure_ratio relation through C.
 func RayleighMachFromTotalPressureRatio(gamma, ratio float64, regime fc.Regime) (float64, error) {
 	return result64(C.go_rayleigh_mach_from_total_pressure_ratio(double(gamma), double(ratio), branchCode(int(regime))))
 }
 
-// RayleighMachFromTotalPressureRatioF32 calls the f32 Rust rayleigh_mach_from_total_pressure_ratio relation through C.
 func RayleighMachFromTotalPressureRatioF32(gamma, ratio float32, regime fc.Regime) (float32, error) {
 	return result32(C.go_rayleigh_mach_from_total_pressure_ratio_f32(single(gamma), single(ratio), branchCode(int(regime))))
 }
 
-// ObliqueShockWaveAngle calls the f64 Rust oblique_shock_wave_angle relation through C.
 func ObliqueShockWaveAngle(gamma, mach, theta float64, branch fc.ShockBranch) (float64, error) {
 	return result64(C.go_oblique_shock_wave_angle(double(gamma), double(mach), double(theta), branchCode(int(branch))))
 }
 
-// ObliqueShockWaveAngleF32 calls the f32 Rust oblique_shock_wave_angle relation through C.
 func ObliqueShockWaveAngleF32(gamma, mach, theta float32, branch fc.ShockBranch) (float32, error) {
 	return result32(C.go_oblique_shock_wave_angle_f32(single(gamma), single(mach), single(theta), branchCode(int(branch))))
 }
