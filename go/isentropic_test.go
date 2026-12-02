@@ -12,7 +12,7 @@ func replayAll[T Float](t *testing.T, counts []int) {
 	functions := []func(T, T) (T, error){IsentropicTemperatureRatio[T], IsentropicPressureRatio[T], IsentropicDensityRatio[T], IsentropicAreaRatio[T]}
 	for i, name := range []string{"temperature", "pressure", "density", "area"} {
 		r := replay2(t, "isentropic_"+name+"_ratio", functions[i])
-		require(t, !(r.rows != 121+i/3 || r.errorRows != counts[i]), "%s: %+v", name, r)
+		require(t, !(r.rows != 121+i/3 || r.errorRows != counts[i]), name, r)
 	}
 }
 func TestReplayF64(t *testing.T) { replayAll[float64](t, []int{7, 16, 16, 23}) }
@@ -23,30 +23,32 @@ func must[T Float](v T, err error) T {
 	}
 	return v
 }
+
 func require(t *testing.T, ok bool, context ...any) {
 	t.Helper()
 	if !ok {
 		t.Fatal(context...)
 	}
 }
+
 func TestIsentropicGasLawAndAreaMinimum(t *testing.T) {
 	for _, g := range []float64{1.4, 1.1, 5.0 / 3, 1 + 1.0/1048576} {
 		for _, m := range []float64{0.01, 0.3, 1, 2.5, 7} {
 			temp := must(IsentropicTemperatureRatio(g, m))
 			p := must(IsentropicPressureRatio(g, m))
 			rho := must(IsentropicDensityRatio(g, m))
-			require(t, !(!close(rho*temp, p, 64*(1+math.Abs(math.Log(p))))), "gas law g=%g m=%g", g, m)
+			require(t, close(rho*temp, p, 64*(1+math.Abs(math.Log(p)))), g, m)
 		}
 		prev := math.Inf(1)
 		for _, m := range []float64{0.01, 0.1, 0.5, 0.9, 0.999} {
 			a := must(IsentropicAreaRatio(g, m))
-			require(t, !(!(a > 1 && a < prev)), g, m, a)
+			require(t, a > 1 && a < prev, g, m, a)
 			prev = a
 		}
 		prev = 1
 		for _, m := range []float64{1.001, 1.1, 2, 5, 20} {
 			a := must(IsentropicAreaRatio(g, m))
-			require(t, !(!(a > prev)), g, m, a)
+			require(t, a > prev, g, m, a)
 			prev = a
 		}
 	}
@@ -87,13 +89,13 @@ func TestIsentropicMachZeroAndOneAndErrors(t *testing.T) {
 			if !(pair[0] > 1) {
 				name = "gamma"
 			}
-			require(t, !(!errors.As(err, &invalid) || invalid.Name != name), "%v: %v", pair, err)
+			require(t, errors.As(err, &invalid) && invalid.Name == name, pair, err)
 		}
 	}
 	_, err := IsentropicAreaRatio(1.4, 0.0)
-	require(t, !(!errors.Is(err, ErrInvalidInput)), err)
+	require(t, errors.Is(err, ErrInvalidInput), err)
 	_, err = IsentropicPressureRatio(float32(1.4), float32(1e20))
-	require(t, !(!errors.Is(err, ErrNoValue)), err)
+	require(t, errors.Is(err, ErrNoValue), err)
 	require(t, !(math.Abs(must(IsentropicTemperatureRatio(1.4, 1e10))/2e19-1) >= 4*float64(epsilon[float64]())), "large Mach")
 }
 

@@ -10,15 +10,9 @@ const (
 	RegimeSupersonic
 )
 
-// String returns the dimensionless branch name, or "unknown" for an invalid value.
+// String returns the dimensionless branch name, or an empty string for an invalid value.
 func (r Regime) String() string {
-	switch r {
-	case RegimeSubsonic:
-		return "subsonic"
-	case RegimeSupersonic:
-		return "supersonic"
-	}
-	return "unknown"
+	return map[Regime]string{RegimeSubsonic: "subsonic", RegimeSupersonic: "supersonic"}[r]
 }
 
 // ShockBranch selects the smaller or larger attached wave angle in radians; no errors.
@@ -31,13 +25,7 @@ const (
 	ShockBranchStrong
 )
 
-// String returns the wave-angle branch name, or "unknown" for an invalid value.
+// String returns the wave-angle branch name, or an empty string for an invalid value.
 func (b ShockBranch) String() string {
-	switch b {
-	case ShockBranchWeak:
-		return "weak"
-	case ShockBranchStrong:
-		return "strong"
-	}
-	return "unknown"
+	return map[ShockBranch]string{ShockBranchWeak: "weak", ShockBranchStrong: "strong"}[b]
 }

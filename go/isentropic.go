@@ -15,8 +15,7 @@ func checkIsentropic[T Float](gamma, mach T, positive bool) error {
 }
 
 // IsentropicTemperatureRatio returns T0/T = 1 + (gamma-1)*mach^2/2 (no unit).
-// InvalidInputError checks gamma finite > 1, then mach finite >= 0;
-// NoValueError reports a nonfinite result.
+// Errors: InvalidInputError (gamma finite > 1, then mach finite >= 0); NoValueError (nonfinite result).
 func IsentropicTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkIsentropic(gamma, mach, false); err != nil {
 		return 0, err

@@ -1,9 +1,11 @@
+//nolint:unused // Replay adapters support the argument shapes used by later Go rows.
 package fluidcompressible
 
 import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -15,13 +17,7 @@ type report struct {
 	worst                             float64
 }
 
-func num(s string) float64 {
-	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		panic("bad number: " + s)
-	}
-	return v
-}
+func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 
 func opt(s string) (float64, bool) {
 	if s == "-" {
@@ -37,25 +33,17 @@ func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-func regime(s string) Regime {
-	switch s {
-	case "subsonic":
-		return RegimeSubsonic
-	case "supersonic":
-		return RegimeSupersonic
+func branch(s, first, second string) int {
+	if s == first {
+		return 0
 	}
-	panic("not a regime: " + s)
-}
-
-func shockBranch(s string) ShockBranch {
-	switch s {
-	case "weak":
-		return ShockBranchWeak
-	case "strong":
-		return ShockBranchStrong
+	if s == second {
+		return 1
 	}
-	panic("not a shock branch: " + s)
+	panic("invalid branch: " + s)
 }
+func regime(s string) Regime           { return Regime(branch(s, "subsonic", "supersonic")) }
+func shockBranch(s string) ShockBranch { return ShockBranch(branch(s, "weak", "strong")) }
 
 func args[T Float](table *fixture.Table, row []string) []T {
 	a := make([]T, 0, 3)
@@ -98,7 +86,7 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 		panic(err)
 	}
 	var r report
-	var failures []string
+	var failures failureSet
 	last := make(map[string][2]float64)
 	for _, row := range table.Rows {
 		get := func(c string) string { return row[table.Col(c)] }
@@ -110,9 +98,7 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 		v, e := f(get("branch"), args[T](table, row))
 		if want := get("error"); want != "-" {
 			r.errorRows++
-			if !matchesError(e, want) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, want, e))
-			}
+			failures.check(matchesError(e, want), fmt.Sprintf("%s: expected %s, got %v", at, want, e))
 			continue
 		}
 		o := num(get("o"))
@@ -126,21 +112,15 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 		if unit > 0 {
 			r.worst = math.Max(r.worst, math.Abs(y-o)/unit)
 		}
-		if !within(math.Abs(y-o), bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
-		}
+		failures.check(within(math.Abs(y-o), bound), fmt.Sprintf("%s: route O: got %g oracle %g bound %g", at, y, o, bound))
 		if x, ok := opt(get("x")); ok {
 			r.xRows++
-			if !within(math.Abs(y-x), bound+math.Abs(x-o)) {
-				failures = append(failures, at+": route X")
-			}
+			failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+": route X")
 		}
 		failures = append(failures, monotonic(&r, last, get("gamma"), get("mono"), at, y, bound)...)
 
 	}
-	if r.rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
+	failures.check(r.rows > 0, "no rows of "+name)
 	return r, failures
 }
 
@@ -153,27 +133,22 @@ func matchesError(e error, want string) bool {
 }
 
 func replay1[T Float](t *testing.T, n string, f func(T) (T, error)) report {
-	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0]) })
 }
 
 func replay2[T Float](t *testing.T, n string, f func(T, T) (T, error)) report {
-	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1]) })
 }
 
 func replay3[T Float](t *testing.T, n string, f func(T, T, T) (T, error)) report {
-	t.Helper()
 	return replay(t, n, func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) })
 }
 
 func replayRegime[T Float](t *testing.T, n string, f func(T, T, Regime) (T, error)) report {
-	t.Helper()
 	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], regime(b)) })
 }
 
 func replayShock[T Float](t *testing.T, n string, f func(T, T, T, ShockBranch) (T, error)) report {
-	t.Helper()
 	return replay(t, n, func(b string, a []T) (T, error) { return f(a[0], a[1], a[2], shockBranch(b)) })
 }
 
@@ -195,4 +170,12 @@ func monotonic(r *report, last map[string][2]float64, g, d, at string, y, bound 
 		return []string{at + ": route P: not " + d}
 	}
 	return nil
+}
+
+type failureSet []string
+
+func (f *failureSet) check(ok bool, message string) {
+	if !ok {
+		*f = append(*f, message)
+	}
 }
