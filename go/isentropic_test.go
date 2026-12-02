@@ -39,17 +39,16 @@ func TestIsentropicGasLawAndAreaMinimum(t *testing.T) {
 			rho := must(IsentropicDensityRatio(g, m))
 			require(t, closeEnough(rho*temp, p, 64*(1+math.Abs(math.Log(p)))), g, m)
 		}
-		prev := math.Inf(1)
-		for _, m := range []float64{0.01, 0.1, 0.5, 0.9, 0.999} {
-			a := must(IsentropicAreaRatio(g, m))
-			require(t, a > 1 && a < prev, g, m, a)
-			prev = a
-		}
-		prev = 1
-		for _, m := range []float64{1.001, 1.1, 2, 5, 20} {
-			a := must(IsentropicAreaRatio(g, m))
-			require(t, a > prev, g, m, a)
-			prev = a
+		for side, ms := range [][]float64{{0.01, 0.1, 0.5, 0.9, 0.999}, {1.001, 1.1, 2, 5, 20}} {
+			prev := math.Inf(1)
+			if side == 1 {
+				prev = 1
+			}
+			for _, m := range ms {
+				a := must(IsentropicAreaRatio(g, m))
+				require(t, a > 1 && ((side == 0 && a < prev) || (side == 1 && a > prev)), g, m, a)
+				prev = a
+			}
 		}
 	}
 }
@@ -82,14 +81,12 @@ func TestIsentropicMachZeroAndOneAndErrors(t *testing.T) {
 	}
 	require(t, !(must(IsentropicAreaRatio(float32(1.4), float32(1))) != 1), "f32 sonic")
 	for _, f := range []func(float64, float64) (float64, error){IsentropicTemperatureRatio[float64], IsentropicPressureRatio[float64], IsentropicDensityRatio[float64], IsentropicAreaRatio[float64]} {
-		for _, pair := range [][2]float64{{0.5, -1}, {1, 1}, {math.NaN(), math.Inf(1)}, {1.4, math.NaN()}, {1.4, -1}, {1.4, math.Inf(1)}} {
-			_, err := f(pair[0], pair[1])
-			var invalid *InvalidInputError
-			name := "mach"
-			if !(pair[0] > 1) {
-				name = "gamma"
-			}
-			require(t, errors.As(err, &invalid) && invalid.Name == name, pair, err)
+		for _, c := range []struct {
+			g, m float64
+			name string
+		}{{0.5, -1, "gamma"}, {1, 1, "gamma"}, {math.NaN(), math.Inf(1), "gamma"}, {1.4, math.NaN(), "mach"}, {1.4, -1, "mach"}, {1.4, math.Inf(1), "mach"}} {
+			_, err := f(c.g, c.m)
+			require(t, matchesError(err, "InvalidInput:"+c.name), c, err)
 		}
 	}
 	_, err := IsentropicAreaRatio(1.4, 0.0)

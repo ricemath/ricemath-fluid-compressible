@@ -7,3 +7,4 @@ Focused race tests launched; replay matches Rust O/X/P formulas and typed error 
 Both precision replays pass: 485 rows each, including expected error kinds and names. Mutation factors 1+1e-6 and 1+2^-40 are rejected; reducing replay duplication and adding float edge checks.
 Full gate launched; Go tests pass. Lint reports two redundant negations; correcting those while sharing validation without changing calculation order.
 Gate found lint exception baseline is zero. Removed all exceptions and used Go names expM1, ln1p, closeEnough; replay now accepts typed function values for every numeric signature through one generic adapter.
+Gate passes the zero-new-exception check. Focused replay and property tests rerun after refactoring shared validation and replay signature dispatch; no tolerance changes.

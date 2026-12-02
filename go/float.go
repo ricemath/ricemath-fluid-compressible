@@ -32,38 +32,36 @@ func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T        { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T         { return T(math.Exp(float64(x))) }
-
-func expM1[T Float](x T) T { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T    { return T(math.Log(float64(x))) }
-
-func ln1p[T Float](x T) T     { return T(math.Log1p(float64(x))) }
-func sin[T Float](x T) T      { return T(math.Sin(float64(x))) }
-func cos[T Float](x T) T      { return T(math.Cos(float64(x))) }
-func tan[T Float](x T) T      { return T(math.Tan(float64(x))) }
-func asin[T Float](x T) T     { return T(math.Asin(float64(x))) }
-func atan[T Float](x T) T     { return T(math.Atan(float64(x))) }
-func atan2[T Float](x, y T) T { return T(math.Atan2(float64(x), float64(y))) }
+func expM1[T Float](x T) T       { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T          { return T(math.Log(float64(x))) }
+func ln1p[T Float](x T) T        { return T(math.Log1p(float64(x))) }
+func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
+func tan[T Float](x T) T         { return T(math.Tan(float64(x))) }
+func asin[T Float](x T) T        { return T(math.Asin(float64(x))) }
+func atan[T Float](x T) T        { return T(math.Atan(float64(x))) }
+func atan2[T Float](x, y T) T    { return T(math.Atan2(float64(x), float64(y))) }
 func checkGamma[T Float](g T) error {
-	return checkInput("gamma", "must be finite and greater than 1", isFinite(g) && g > 1)
+	return check("gamma", "must be finite and greater than 1", isFinite(g) && g > 1)
 }
 
 func checkNonNegative[T Float](name string, v T) error {
-	return checkInput(name, "must be finite and at least 0", isFinite(v) && v >= 0)
+	return check(name, "must be finite and at least 0", isFinite(v) && v >= 0)
 }
 
 func checkPositive[T Float](name string, v T) error {
-	return checkInput(name, "must be finite and greater than 0", isFinite(v) && v > 0)
+	return check(name, "must be finite and greater than 0", isFinite(v) && v > 0)
 }
 
 func checkAtLeastOne[T Float](name string, v T) error {
-	return checkInput(name, "must be finite and at least 1", isFinite(v) && v >= 1)
+	return check(name, "must be finite and at least 1", isFinite(v) && v >= 1)
 }
 
 func checkWaveAngle[T Float](v T) error {
-	return checkInput("beta", "must be finite, greater than 0 and at most pi / 2", isFinite(v) && v > 0 && v <= fromF64[T](math.Pi/2))
+	return check("beta", "must be finite, greater than 0 and at most pi / 2", isFinite(v) && v > 0 && v <= fromF64[T](math.Pi/2))
 }
 
-func checkInput(name, reason string, ok bool) error {
+func check(name, reason string, ok bool) error {
 	if !ok {
 		return &InvalidInputError{Name: name, Reason: reason}
 	}
