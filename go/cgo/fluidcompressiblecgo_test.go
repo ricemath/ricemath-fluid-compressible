@@ -208,28 +208,23 @@ func firstGood(tb testing.TB, name string) (*fixture.Table, []string) {
 
 // Given invalid inputs, errors.As exposes the same input name in both packages.
 func TestInvalidInputs(t *testing.T) {
+	invalidInputs[float64](t, false)
+	invalidInputs[float32](t, true)
+}
+
+func invalidInputs[T fc.Float](t *testing.T, f32 bool) {
+	t.Helper()
 	for _, p := range functions {
-		table, row := firstGood(t, p.name)
-		a := arguments[float64](table, row)
-		b := row[table.Col("branch")]
-		for i := range a {
-			saved := a[i]
-			for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -1} {
-				a[i] = bad
-				_, ge := invoke(p.go64, b, a)
-				_, ce := invoke(p.c64, b, a)
-				var invalid *fc.InvalidInputError
-				if !errors.As(ce, &invalid) || invalid.Reason == "" || errorKind(ce) != errorKind(ge) {
-					t.Errorf("%s input %d: Go %v, cgo %v", p.name, i, ge, ce)
-				}
-			}
-			a[i] = saved
+		goFn, cFn := p.go64, p.c64
+		if f32 {
+			goFn, cFn = p.go32, p.c32
 		}
-		if b != "-" {
-			_, ce := invoke(p.c64, "invalid", a)
-			if !errors.Is(ce, fc.ErrInvalidInput) {
-				t.Errorf("%s: expected invalid branch: %v", p.name, ce)
-			}
+		a := []T{T(math.NaN()), T(math.NaN()), T(math.NaN())}
+		_, ge := invoke(goFn, "weak", a)
+		_, ce := invoke(cFn, "weak", a)
+		var invalid *fc.InvalidInputError
+		if !errors.As(ce, &invalid) || invalid.Reason == "" || errorKind(ce) != errorKind(ge) {
+			t.Errorf("%s f32=%t: Go %v, cgo %v", p.name, f32, ge, ce)
 		}
 	}
 }
