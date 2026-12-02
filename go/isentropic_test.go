@@ -17,7 +17,7 @@ func replayAll[T Float](t *testing.T, counts []int) {
 }
 func TestReplayF64(t *testing.T) { replayAll[float64](t, []int{7, 16, 16, 23}) }
 func TestReplayF32(t *testing.T) { replayAll[float32](t, []int{11, 24, 22, 29}) }
-func must[T Float](v T, err error) T {
+func must[T any](v T, err error) T {
 	if err != nil {
 		panic(err)
 	}

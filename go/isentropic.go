@@ -8,10 +8,7 @@ func isentropic[T Float](g, m T, positive bool, f func(T, T) T) (T, error) {
 	if err := checkGamma(g); err != nil {
 		return 0, err
 	}
-	check := checkNonNegative[T]
-	if positive {
-		check = checkPositive[T]
-	}
+	check := choose(positive, checkPositive[T], checkNonNegative[T])
 	if err := check("mach", m); err != nil {
 		return 0, err
 	}

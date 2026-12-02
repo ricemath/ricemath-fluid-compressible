@@ -1,3 +1,4 @@
 Repair attempt: reduce the Go helper row to its 400-line budget.
 Inspect existing changes and preserve formulas, replay tolerances, and test coverage.
 Run focused Go tests and tools/gate.sh; leave git writes to the launcher.
+Focused race tests pass, including both mutation factors; reducing helper duplication while preserving coverage.
