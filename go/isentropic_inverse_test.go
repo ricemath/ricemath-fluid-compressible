@@ -10,12 +10,15 @@ func isentropicInverseCases[T Float]() []inverseCase {
 		{"area_ratio", IsentropicAreaRatio[T], IsentropicMachFromAreaRatio[T], [4]int{121, 19, 118, 19}},
 	}
 }
+
 func TestIsentropicMachFromAreaRatioReplayAndRoundTripsF64(t *testing.T) {
 	checkInverses[float64](t, "isentropic", isentropicInverseCases[float64]())
 }
+
 func TestIsentropicMachFromAreaRatioReplayAndRoundTripsF32(t *testing.T) {
 	checkInverses[float32](t, "isentropic", isentropicInverseCases[float32]())
 }
+
 func TestIsentropicMachFromTemperatureRatioBoundaries(t *testing.T) {
 	for _, branch := range []string{"subsonic", "supersonic"} {
 		for i, tc := range isentropicInverseCases[float64]() {
