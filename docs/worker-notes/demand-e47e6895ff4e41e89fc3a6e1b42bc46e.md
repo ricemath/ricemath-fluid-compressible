@@ -5,3 +5,4 @@ The six Go files total 543 lines; shared test tables and branch solving can remo
 Shared fixture and round-trip tables now cover both float types; solver cases are table-driven and refinement tracks paired endpoints.
 All fixture replays pass. Removed duplicated invalid-input checks because replay already checks error types and names; tightening remaining shared code to the hard budget.
 Focused race tests pass with all requested Rust property ports retained and 1,886 fixture rows replayed. Running the project gate.
+The gate reached Go lint; staticcheck failed because its default cache is read-only. Rerunning with writable temporary caches.
