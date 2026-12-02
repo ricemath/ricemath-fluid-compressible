@@ -5,3 +5,4 @@ Run focused Go race tests and tools/gate.sh before handing back.
 Initial count: 570 lines. CodeGraph index has no Go symbols; inspected current files directly. Next: reuse validation helpers and simplify endpoint arithmetic without losing fixture behavior.
 Reused checkFannoInverse for ordered gamma/argument validation; focused race tests started. Preserve the compensated endpoint math; consolidate redundant property/error tests next.
 Four Rayleigh files now below 400 lines. Kept all replays, inverse round trips, sonic/zero checks, and compensated endpoints; omitted standalone temperature-maximum, mass-flux, and Mach-zero total-pressure property ports to fit. Running required focused tests and full gate.
+Required focused race tests passed: 1126 float64 and 1111 float32 fixture rows, inverse round trips, sonic/zero endpoints, and the exact 50-function export set. Full gate progressing through Rust and binding checks.
