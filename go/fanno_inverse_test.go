@@ -81,8 +81,13 @@ func fannoInverseValidation[T Float](t *testing.T) {
 		g, v T
 		name string
 	}{
-		{1, -1, "gamma"}, {T(math.NaN()), -1, "gamma"}, {T(math.Inf(1)), -1, "gamma"},
-		{1.4, -1, "value"}, {1.4, T(math.NaN()), "value"}, {1.4, T(math.Inf(1)), "value"}, {1.4, T(math.Inf(-1)), "value"},
+		{1, -1, "gamma"},
+		{T(math.NaN()), -1, "gamma"},
+		{T(math.Inf(1)), -1, "gamma"},
+		{1.4, -1, "value"},
+		{1.4, T(math.NaN()), "value"},
+		{1.4, T(math.Inf(1)), "value"},
+		{1.4, T(math.Inf(-1)), "value"},
 	} {
 		for _, branch := range []Regime{RegimeSubsonic, RegimeSupersonic} {
 			_, err := FannoMachFromFrictionParameter(tc.g, tc.v, branch)

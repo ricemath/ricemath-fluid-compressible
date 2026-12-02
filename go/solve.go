@@ -83,7 +83,7 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 			break
 		}
 		x := hi - T(wHi*(width/(wHi-wLo)))
-		if !(x > lo && x < hi) || width > T(0.5)*widths[0] {
+		if x <= lo || x >= hi || isNaN(x) || width > T(0.5)*widths[0] {
 			x = lo + T(width*0.5)
 		}
 		widths = [2]T{widths[1], width}
