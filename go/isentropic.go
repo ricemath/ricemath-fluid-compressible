@@ -3,6 +3,7 @@ package fluidcompressible
 func halfGammaMinusOneMachSquared[T Float](gamma, mach T) T {
 	return (gamma - 1) * mach * mach * fromF64[T](0.5)
 }
+
 func checkIsentropic[T Float](gamma, mach T, positive bool) error {
 	if err := checkGamma(gamma); err != nil {
 		return err
