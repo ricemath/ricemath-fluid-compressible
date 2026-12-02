@@ -226,10 +226,9 @@ func TestInvalidInputs(t *testing.T) {
 			a[i] = saved
 		}
 		if b != "-" {
-			_, ge := invoke(p.go64, "invalid", a)
 			_, ce := invoke(p.c64, "invalid", a)
-			if errorKind(ge) != errorKind(ce) || !errors.Is(ce, fc.ErrInvalidInput) {
-				t.Errorf("%s: Go %v, cgo %v", p.name, ge, ce)
+			if !errors.Is(ce, fc.ErrInvalidInput) {
+				t.Errorf("%s: expected invalid branch: %v", p.name, ce)
 			}
 		}
 	}

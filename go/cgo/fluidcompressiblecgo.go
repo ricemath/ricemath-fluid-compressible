@@ -6,7 +6,6 @@ package fluidcompressiblecgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm
 #include "ricemath_fluid_compressible.h"
-
 // Returning a result by value keeps output and detail storage local to each C call.
 typedef struct { double value; int32_t code; rm_comp_error_detail detail; const char *names; } rm_go_result64;
 typedef struct { float value; int32_t code; rm_comp_error_detail detail; const char *names; } rm_go_result32;
@@ -112,6 +111,14 @@ func statusError(code C.int32_t, detail *C.rm_comp_error_detail, names *C.char) 
 	}
 }
 
+// branchCode avoids truncating a large invalid Go int into a valid C code.
+func branchCode(code int) C.int32_t {
+	if code != 0 && code != 1 {
+		return -1
+	}
+	return C.int32_t(code)
+}
+
 func result64(r C.rm_go_result64) (float64, error) {
 	return float64(r.value), statusError(r.code, &r.detail, r.names)
 }
@@ -192,18 +199,12 @@ func IsentropicMachFromDensityRatioF32(gamma float32, ratio float32) (float32, e
 
 // IsentropicMachFromAreaRatio calls the f64 Rust isentropic_mach_from_area_ratio relation through C.
 func IsentropicMachFromAreaRatio(gamma float64, ratio float64, regime fc.Regime) (float64, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result64(C.go_isentropic_mach_from_area_ratio(C.double(gamma), C.double(ratio), C.int32_t(regime)))
+	return result64(C.go_isentropic_mach_from_area_ratio(C.double(gamma), C.double(ratio), branchCode(int(regime))))
 }
 
 // IsentropicMachFromAreaRatioF32 calls the f32 Rust isentropic_mach_from_area_ratio relation through C.
 func IsentropicMachFromAreaRatioF32(gamma float32, ratio float32, regime fc.Regime) (float32, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result32(C.go_isentropic_mach_from_area_ratio_f32(C.float(gamma), C.float(ratio), C.int32_t(regime)))
+	return result32(C.go_isentropic_mach_from_area_ratio_f32(C.float(gamma), C.float(ratio), branchCode(int(regime))))
 }
 
 // NormalShockMach calls the f64 Rust normal_shock_mach relation through C.
@@ -578,80 +579,50 @@ func RayleighMachFromPressureRatioF32(gamma float32, ratio float32) (float32, er
 
 // FannoMachFromFrictionParameter calls the f64 Rust fanno_mach_from_friction_parameter relation through C.
 func FannoMachFromFrictionParameter(gamma float64, value float64, regime fc.Regime) (float64, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result64(C.go_fanno_mach_from_friction_parameter(C.double(gamma), C.double(value), C.int32_t(regime)))
+	return result64(C.go_fanno_mach_from_friction_parameter(C.double(gamma), C.double(value), branchCode(int(regime))))
 }
 
 // FannoMachFromFrictionParameterF32 calls the f32 Rust fanno_mach_from_friction_parameter relation through C.
 func FannoMachFromFrictionParameterF32(gamma float32, value float32, regime fc.Regime) (float32, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result32(C.go_fanno_mach_from_friction_parameter_f32(C.float(gamma), C.float(value), C.int32_t(regime)))
+	return result32(C.go_fanno_mach_from_friction_parameter_f32(C.float(gamma), C.float(value), branchCode(int(regime))))
 }
 
 // FannoMachFromTotalPressureRatio calls the f64 Rust fanno_mach_from_total_pressure_ratio relation through C.
 func FannoMachFromTotalPressureRatio(gamma float64, ratio float64, regime fc.Regime) (float64, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result64(C.go_fanno_mach_from_total_pressure_ratio(C.double(gamma), C.double(ratio), C.int32_t(regime)))
+	return result64(C.go_fanno_mach_from_total_pressure_ratio(C.double(gamma), C.double(ratio), branchCode(int(regime))))
 }
 
 // FannoMachFromTotalPressureRatioF32 calls the f32 Rust fanno_mach_from_total_pressure_ratio relation through C.
 func FannoMachFromTotalPressureRatioF32(gamma float32, ratio float32, regime fc.Regime) (float32, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result32(C.go_fanno_mach_from_total_pressure_ratio_f32(C.float(gamma), C.float(ratio), C.int32_t(regime)))
+	return result32(C.go_fanno_mach_from_total_pressure_ratio_f32(C.float(gamma), C.float(ratio), branchCode(int(regime))))
 }
 
 // RayleighMachFromTotalTemperatureRatio calls the f64 Rust rayleigh_mach_from_total_temperature_ratio relation through C.
 func RayleighMachFromTotalTemperatureRatio(gamma float64, ratio float64, regime fc.Regime) (float64, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result64(C.go_rayleigh_mach_from_total_temperature_ratio(C.double(gamma), C.double(ratio), C.int32_t(regime)))
+	return result64(C.go_rayleigh_mach_from_total_temperature_ratio(C.double(gamma), C.double(ratio), branchCode(int(regime))))
 }
 
 // RayleighMachFromTotalTemperatureRatioF32 calls the f32 Rust rayleigh_mach_from_total_temperature_ratio relation through C.
 func RayleighMachFromTotalTemperatureRatioF32(gamma float32, ratio float32, regime fc.Regime) (float32, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result32(C.go_rayleigh_mach_from_total_temperature_ratio_f32(C.float(gamma), C.float(ratio), C.int32_t(regime)))
+	return result32(C.go_rayleigh_mach_from_total_temperature_ratio_f32(C.float(gamma), C.float(ratio), branchCode(int(regime))))
 }
 
 // RayleighMachFromTotalPressureRatio calls the f64 Rust rayleigh_mach_from_total_pressure_ratio relation through C.
 func RayleighMachFromTotalPressureRatio(gamma float64, ratio float64, regime fc.Regime) (float64, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result64(C.go_rayleigh_mach_from_total_pressure_ratio(C.double(gamma), C.double(ratio), C.int32_t(regime)))
+	return result64(C.go_rayleigh_mach_from_total_pressure_ratio(C.double(gamma), C.double(ratio), branchCode(int(regime))))
 }
 
 // RayleighMachFromTotalPressureRatioF32 calls the f32 Rust rayleigh_mach_from_total_pressure_ratio relation through C.
 func RayleighMachFromTotalPressureRatioF32(gamma float32, ratio float32, regime fc.Regime) (float32, error) {
-	if regime != 0 && regime != 1 {
-		return 0, &fc.InvalidInputError{Name: "regime", Reason: "must select a valid regime"}
-	}
-	return result32(C.go_rayleigh_mach_from_total_pressure_ratio_f32(C.float(gamma), C.float(ratio), C.int32_t(regime)))
+	return result32(C.go_rayleigh_mach_from_total_pressure_ratio_f32(C.float(gamma), C.float(ratio), branchCode(int(regime))))
 }
 
 // ObliqueShockWaveAngle calls the f64 Rust oblique_shock_wave_angle relation through C.
 func ObliqueShockWaveAngle(gamma float64, mach float64, theta float64, branch fc.ShockBranch) (float64, error) {
-	if branch != 0 && branch != 1 {
-		return 0, &fc.InvalidInputError{Name: "branch", Reason: "must select a valid branch"}
-	}
-	return result64(C.go_oblique_shock_wave_angle(C.double(gamma), C.double(mach), C.double(theta), C.int32_t(branch)))
+	return result64(C.go_oblique_shock_wave_angle(C.double(gamma), C.double(mach), C.double(theta), branchCode(int(branch))))
 }
 
 // ObliqueShockWaveAngleF32 calls the f32 Rust oblique_shock_wave_angle relation through C.
 func ObliqueShockWaveAngleF32(gamma float32, mach float32, theta float32, branch fc.ShockBranch) (float32, error) {
-	if branch != 0 && branch != 1 {
-		return 0, &fc.InvalidInputError{Name: "branch", Reason: "must select a valid branch"}
-	}
-	return result32(C.go_oblique_shock_wave_angle_f32(C.float(gamma), C.float(mach), C.float(theta), C.int32_t(branch)))
+	return result32(C.go_oblique_shock_wave_angle_f32(C.float(gamma), C.float(mach), C.float(theta), branchCode(int(branch))))
 }
