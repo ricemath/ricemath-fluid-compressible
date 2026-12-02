@@ -387,7 +387,7 @@ mod tests {
             let input: $ty = $input;
             let expected = $core(gamma, input $(, $regime)?).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+            let status = unsafe { $export(gamma, input, $($code,)? &mut out, core::ptr::null_mut()) };
             assert_success(status, out.to_bits(), expected.to_bits());
         }};
     }
@@ -427,22 +427,22 @@ mod tests {
                 let low: $ty = 0.5;
                 let ratio: $ty = 1.6875;
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(bad_gamma, mach, &mut out) };
+                let status = unsafe { $pressure(bad_gamma, mach, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $temperature(gamma, low, &mut out) };
+                let status = unsafe { $temperature(gamma, low, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_COMP_NO_VALUE);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $area(bad_gamma, ratio, 2, &mut out) };
+                let status = unsafe { $area(bad_gamma, ratio, 2, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 769);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: null output is supported and takes precedence over invalid inputs.
-                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut()) };
+                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut(), core::ptr::null_mut()) };
                 assert_eq!(status, 1028);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(gamma, mach, &mut out) };
+                let status = unsafe { $pressure(gamma, mach, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_COMP_OK);
             }
         };
@@ -454,7 +454,7 @@ mod tests {
             let mut out: $ty = -123.0;
             let expected = math::$module::$core::<$ty>($($input),+).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            let status = unsafe { $export($($input,)+ &mut out) };
+            let status = unsafe { $export($($input,)+ &mut out, core::ptr::null_mut()) };
             assert_success(status, out.to_bits(), expected.to_bits());
         }};
     }
@@ -514,23 +514,23 @@ mod tests {
             fn $test() {
                 let mut out: $ty = -123.0;
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $rayleigh(3.0, 0.0, &mut out) };
+                let status = unsafe { $rayleigh(3.0, 0.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(4.0));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $fanno(1.4, 1.0, &mut out) };
+                let status = unsafe { $fanno(1.4, 1.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(0.0));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $fan(1.4, 1.0, 0.0, &mut out) };
+                let status = unsafe { $fan(1.4, 1.0, 0.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(1.0));
 
                 out = -123.0;
                 let untouched = out.to_bits();
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $shock(1.4, 0.5, &mut out) };
+                let status = unsafe { $shock(1.4, 0.5, &mut out, core::ptr::null_mut()) };
                 let error = math::normal_shock::normal_shock_mach::<$ty>(1.4, 0.5).unwrap_err();
                 assert_eq!(status, expected_code(&error, &["gamma", "mach", "out"]));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out) };
+                let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out, core::ptr::null_mut()) };
                 let error =
                     math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, 0.3).unwrap_err();
                 assert_eq!(
@@ -538,19 +538,19 @@ mod tests {
                     expected_code(&error, &["gamma", "mach", "beta", "out"])
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $inverse(1.4, 3.0, &mut out) };
+                let status = unsafe { $inverse(1.4, 3.0, &mut out, core::ptr::null_mut()) };
                 let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
                 assert_eq!(status, expected_code(&error, &["gamma", "nu", "out"]));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $angle(0.5, &mut out) };
+                let status = unsafe { $angle(0.5, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
 
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
-                    assert_eq!($max(1.4, core::ptr::null_mut()), 516);
-                    assert_eq!($shock(1.4, 2.0, core::ptr::null_mut()), 772);
-                    assert_eq!($fan(1.4, 2.0, 0.1, core::ptr::null_mut()), 1028);
+                    assert_eq!($max(1.4, core::ptr::null_mut(), core::ptr::null_mut()), 516);
+                    assert_eq!($shock(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                    assert_eq!($fan(1.4, 2.0, 0.1, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
                 }
             }
         };
@@ -567,7 +567,7 @@ mod tests {
                     let expected = math::$module::$inverse(gamma, input $(, $regime)?).unwrap();
                     let mut out: $ty = -123.0;
                     // SAFETY: out is writable and correctly aligned.
-                    let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+                    let status = unsafe { $export(gamma, input, $($code,)? &mut out, core::ptr::null_mut()) };
                     assert_success(status, out.to_bits(), expected.to_bits());
                 }};
             }
@@ -608,7 +608,7 @@ mod tests {
                             .unwrap();
                     let code = i32::try_from(i).unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
-                    let status = unsafe { $wave(1.4, 2.0, 0.2, code, &mut angles[i]) };
+                    let status = unsafe { $wave(1.4, 2.0, 0.2, code, &mut angles[i], core::ptr::null_mut()) };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                     let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i])
                         .unwrap();
@@ -618,7 +618,7 @@ mod tests {
                     .unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
                     let status = unsafe {
-                        $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i])
+                        $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i], core::ptr::null_mut())
                     };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                 }
@@ -633,7 +633,7 @@ mod tests {
                     assert_eq!(out.to_bits(), untouched);
                 };
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out) };
+                let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::oblique_wave::oblique_shock_wave_angle::<$ty>(
@@ -647,7 +647,7 @@ mod tests {
                     &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(1.4, 0.5, &mut out) };
+                let status = unsafe { $pressure(1.4, 0.5, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::normal_shock_inverse::normal_shock_mach_from_pressure_ratio::<$ty>(
@@ -658,7 +658,7 @@ mod tests {
                     &["gamma", "ratio", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $friction(0.5, 0.0, 2, &mut out) };
+                let status = unsafe { $friction(0.5, 0.0, 2, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     Error::InvalidInput {
@@ -669,7 +669,7 @@ mod tests {
                     &["gamma", "value", "regime", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out) };
+                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     Error::InvalidInput {
@@ -680,7 +680,7 @@ mod tests {
                     &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $friction(0.5, 0.0, 0, &mut out) };
+                let status = unsafe { $friction(0.5, 0.0, 0, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::fanno_inverse::fanno_mach_from_friction_parameter::<$ty>(
@@ -694,8 +694,8 @@ mod tests {
                 );
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
-                    assert_eq!($friction(0.5, 0.0, 2, core::ptr::null_mut()), 1028);
-                    assert_eq!($wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()), 1284);
+                    assert_eq!($friction(0.5, 0.0, 2, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
+                    assert_eq!($wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut(), core::ptr::null_mut()), 1284);
                 }
                 assert_eq!(out.to_bits(), untouched);
             }
@@ -714,7 +714,7 @@ mod tests {
             |()| -> Result<(), Error> { panic!("test") },
             |()| panic!("must not write"),
         );
-        assert_eq!(status, RM_COMP_PANIC);
+        assert_eq!(status.unwrap_err().code, RM_COMP_PANIC);
     }
     #[test]
     fn kinds_version_and_conversions() {
@@ -755,16 +755,16 @@ mod stateless_tests {
                 let mut value: $ty = -123.0;
                 // SAFETY: scalar storage is valid and exclusive; null outputs are supported.
                 unsafe {
-                    assert_eq!($pressure(1.0, 2.0, &raw mut value), 257);
+                    assert_eq!($pressure(1.0, 2.0, &raw mut value, core::ptr::null_mut()), 257);
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, -1.0, &raw mut value), 513);
+                    assert_eq!($pressure(1.4, -1.0, &raw mut value, core::ptr::null_mut()), 513);
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut()), 772);
-                    assert_eq!($area(1.4, 2.0, 9, &raw mut value), 769);
+                    assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                    assert_eq!($area(1.4, 2.0, 9, &raw mut value, core::ptr::null_mut()), 769);
                     assert_eq!(value, -123.0);
-                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &raw mut value), 1025);
+                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &raw mut value, core::ptr::null_mut()), 1025);
                     assert_eq!(value, -123.0);
-                    assert_eq!($angle(2.0, core::ptr::null_mut()), 516);
+                    assert_eq!($angle(2.0, core::ptr::null_mut(), core::ptr::null_mut()), 516);
                 }
             }
         };

@@ -56,16 +56,16 @@ mod tests {
             "isentropic_mach_from_area_ratio" => {
                 // SAFETY: out is aligned, writable, and exclusively borrowed.
                 unsafe {
-                    c::rm_comp_isentropic_mach_from_area_ratio(a[0], a[1], code, &raw mut out)
+                    c::rm_comp_isentropic_mach_from_area_ratio(a[0], a[1], code, &raw mut out, core::ptr::null_mut())
                 }
             }
             "oblique_shock_wave_angle" => {
                 // SAFETY: out is aligned, writable, and exclusively borrowed.
-                unsafe { c::rm_comp_oblique_shock_wave_angle(a[0], a[1], a[2], code, &raw mut out) }
+                unsafe { c::rm_comp_oblique_shock_wave_angle(a[0], a[1], a[2], code, &raw mut out, core::ptr::null_mut()) }
             }
             "normal_shock_pressure_ratio" => {
                 // SAFETY: out is aligned, writable, and exclusively borrowed.
-                unsafe { c::rm_comp_normal_shock_pressure_ratio(a[0], a[1], &raw mut out) }
+                unsafe { c::rm_comp_normal_shock_pressure_ratio(a[0], a[1], &raw mut out, core::ptr::null_mut()) }
             }
             other => panic!("unknown function {other}"),
         };
@@ -103,14 +103,14 @@ mod tests {
         let code = thread::spawn(|| {
             let mut value = -123.0;
             // SAFETY: value is valid exclusive scalar storage.
-            unsafe { c::rm_comp_isentropic_pressure_ratio(1.4, -1.0, &raw mut value) }
+            unsafe { c::rm_comp_isentropic_pressure_ratio(1.4, -1.0, &raw mut value, core::ptr::null_mut()) }
         })
         .join()
         .unwrap();
         thread::spawn(move || {
             let mut value = -123.0;
             // SAFETY: value is valid exclusive scalar storage.
-            let other = unsafe { c::rm_comp_isentropic_pressure_ratio(1.0, 2.0, &raw mut value) };
+            let other = unsafe { c::rm_comp_isentropic_pressure_ratio(1.0, 2.0, &raw mut value, core::ptr::null_mut()) };
             assert_eq!(other, 257);
             assert_eq!(c::rm_comp_error_kind(code), 1);
             // SAFETY: the returned name is static and NUL terminated.
