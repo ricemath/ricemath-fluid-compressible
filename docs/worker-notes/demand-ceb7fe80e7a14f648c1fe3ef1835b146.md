@@ -15,3 +15,4 @@ The displayed main program now compiles and produces exactly the document output
 Gate still running; no new code changes, keeping final sources stable while remaining checks finish.
 Gate still running; no new code changes, keeping final sources stable while remaining checks finish.
 Full gate passed Rust, no_std, C and WebAssembly checks, then staticcheck failed to write its read-only default cache. Rerun uses XDG_CACHE_HOME in /tmp and the temporary golangci-lint cache; no code or gate changes needed.
+Cache-adjusted full gate still running; requested sources and tests are complete and unchanged.
