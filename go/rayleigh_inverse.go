@@ -53,8 +53,7 @@ func RayleighMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime
 	lo, hi, grow := rayleighBracket[T](regime)
 	f := func(m T) (T, error) { return rayleighTotalPressureAt(gamma, m) }
 	mach, err := solveMonotone(f, lo, hi, grow, ratio)
-	var noValue *NoValueError
-	if errors.As(err, &noValue) && regime == RegimeSubsonic {
+	if errors.Is(err, ErrNoValue) && regime == RegimeSubsonic {
 		return value(T(0))
 	}
 	if err != nil {
@@ -101,8 +100,7 @@ func rayleighTwoProd[T Float](a, b T) rayleighPair[T] {
 
 func rayleighAdd[T Float](x, y rayleighPair[T]) rayleighPair[T] {
 	s := rayleighTwoSum(x.hi, y.hi)
-	e := s.lo + (x.lo + y.lo)
-	return rayleighTwoSum(s.hi, e)
+	return rayleighTwoSum(s.hi, s.lo+(x.lo+y.lo))
 }
 
 func rayleighSub[T Float](x, y rayleighPair[T]) rayleighPair[T] {
@@ -111,8 +109,7 @@ func rayleighSub[T Float](x, y rayleighPair[T]) rayleighPair[T] {
 
 func rayleighMul[T Float](x, y rayleighPair[T]) rayleighPair[T] {
 	p := rayleighTwoProd(x.hi, y.hi)
-	e := p.lo + (T(x.hi*y.lo) + T(x.lo*y.hi))
-	return rayleighTwoSum(p.hi, e)
+	return rayleighTwoSum(p.hi, p.lo+(T(x.hi*y.lo)+T(x.lo*y.hi)))
 }
 
 func rayleighDiv[T Float](x, y rayleighPair[T]) rayleighPair[T] {
@@ -183,8 +180,7 @@ func rayleighAboveMachZero[T Float](gamma, ratio T) bool {
 
 func rayleighTotalPressureAt[T Float](gamma, mach T) (T, error) {
 	v, err := RayleighTotalPressureRatio(gamma, mach)
-	var noValue *NoValueError
-	if errors.As(err, &noValue) {
+	if errors.Is(err, ErrNoValue) {
 		return choose(is32[T](), T(math.MaxFloat32), fromF64[T](math.MaxFloat64)), nil
 	}
 	return v, err

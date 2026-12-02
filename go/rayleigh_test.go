@@ -2,10 +2,6 @@ package fluidcompressible
 
 import "testing"
 
-func rayleighFunctions[T Float]() []func(T, T) (T, error) {
-	return []func(T, T) (T, error){RayleighPressureRatio[T], RayleighTemperatureRatio[T], RayleighDensityRatio[T], RayleighVelocityRatio[T], RayleighTotalTemperatureRatio[T], RayleighTotalPressureRatio[T]}
-}
-
 func replayRayleigh[T Float](t *testing.T) {
 	t.Helper()
 	names := []string{"pressure_ratio", "temperature_ratio", "density_ratio", "velocity_ratio", "total_temperature_ratio", "total_pressure_ratio"}
@@ -13,7 +9,7 @@ func replayRayleigh[T Float](t *testing.T) {
 	if is32[T]() {
 		counts = [6][2]int{{115, 7}, {115, 7}, {122, 14}, {121, 7}, {121, 7}, {121, 22}}
 	}
-	for i, f := range rayleighFunctions[T]() {
+	for i, f := range []func(T, T) (T, error){RayleighPressureRatio[T], RayleighTemperatureRatio[T], RayleighDensityRatio[T], RayleighVelocityRatio[T], RayleighTotalTemperatureRatio[T], RayleighTotalPressureRatio[T]} {
 		r := replay[T](t, "rayleigh_"+names[i], f)
 		require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], names[i], r)
 		for _, g := range []T{1.4, 1.1, 5.0 / 3} {
