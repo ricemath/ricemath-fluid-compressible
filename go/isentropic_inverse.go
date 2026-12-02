@@ -29,8 +29,8 @@ func IsentropicMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 	return value(sqrt((ratio - 1) * 2 / (gamma - 1)))
 }
 
-// IsentropicMachFromPressureRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)/gamma*log(ratio)))
-// p0/p (no unit). InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
+// IsentropicMachFromPressureRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)/gamma*log(ratio))) from p0/p (no unit).
+// InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
 func IsentropicMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
@@ -38,8 +38,8 @@ func IsentropicMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	return value(sqrt(2 / (gamma - 1) * expM1((gamma-1)/gamma*ln(ratio))))
 }
 
-// IsentropicMachFromDensityRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)*log(ratio)))
-// rho0/rho (no unit). InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
+// IsentropicMachFromDensityRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)*log(ratio))) from rho0/rho (no unit).
+// InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
 func IsentropicMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
