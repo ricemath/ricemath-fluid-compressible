@@ -12,7 +12,7 @@ func replayAll[T Float](t *testing.T, counts []int) {
 	functions := []func(T, T) (T, error){IsentropicTemperatureRatio[T], IsentropicPressureRatio[T], IsentropicDensityRatio[T], IsentropicAreaRatio[T]}
 	for i, name := range []string{"temperature", "pressure", "density", "area"} {
 		r := replay2(t, "isentropic_"+name+"_ratio", functions[i])
-		require(t, !(r.rows != 121+i/3 || r.errorRows != counts[i]), name, r)
+		require(t, r.rows == 121+i/3 && r.errorRows == counts[i], name, r)
 	}
 }
 func TestReplayF64(t *testing.T) { replayAll[float64](t, []int{7, 16, 16, 23}) }
@@ -105,6 +105,6 @@ func TestReplayRejectsMutation(t *testing.T) {
 			v, e := IsentropicTemperatureRatio(a[0], a[1])
 			return v * factor, e
 		})
-		require(t, !(len(failures) == 0 || !strings.HasPrefix(failureMessage("fixture", failures), "failed rows")), "mutation accepted")
+		require(t, len(failures) > 0 && strings.HasPrefix(failureMessage("fixture", failures), "failed rows"), "mutation accepted")
 	}
 }
