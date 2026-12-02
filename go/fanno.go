@@ -1,8 +1,8 @@
 package fluidcompressible
 
 // FannoTemperatureRatio returns T/T* = (gamma+1)/(2+(gamma-1)*mach^2)
-// (no unit). Errors: InvalidInputError for gamma not finite > 1, then mach
-// not finite >= 0; NoValueError for a nonfinite result.
+// (no unit). Errors: InvalidInputError for nonfinite gamma or gamma <= 1, then
+// nonfinite mach or mach < 0; NoValueError for a nonfinite result.
 func FannoTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -16,8 +16,8 @@ func FannoTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 }
 
 // FannoPressureRatio returns p/p* = sqrt((gamma+1)/(2+(gamma-1)*mach^2))/mach
-// (no unit). Errors: InvalidInputError for gamma not finite > 1, then mach
-// not finite > 0; NoValueError for a nonfinite result.
+// (no unit). Errors: InvalidInputError for nonfinite gamma or gamma <= 1, then
+// nonfinite mach or mach <= 0; NoValueError for a nonfinite result.
 func FannoPressureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -31,8 +31,8 @@ func FannoPressureRatio[T Float](gamma T, mach T) (T, error) {
 }
 
 // FannoDensityRatio returns rho/rho* = sqrt((1/mach^2+(gamma-1)/2)/((gamma+1)/2))
-// (no unit). Errors: InvalidInputError for gamma not finite > 1, then mach
-// not finite > 0; NoValueError for a nonfinite result.
+// (no unit). Errors: InvalidInputError for nonfinite gamma or gamma <= 1, then
+// nonfinite mach or mach <= 0; NoValueError for a nonfinite result.
 func FannoDensityRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -47,8 +47,8 @@ func FannoDensityRatio[T Float](gamma T, mach T) (T, error) {
 }
 
 // FannoVelocityRatio returns V/V* = sqrt(((gamma+1)/2)/(1/mach^2+(gamma-1)/2))
-// (no unit), zero at Mach zero. Errors: InvalidInputError for gamma not finite
-// > 1, then mach not finite >= 0; NoValueError for a nonfinite result.
+// (no unit), zero at Mach zero. Errors: InvalidInputError for nonfinite
+// gamma or gamma <= 1, then nonfinite mach or mach < 0; NoValueError for a nonfinite result.
 func FannoVelocityRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -64,7 +64,7 @@ func FannoVelocityRatio[T Float](gamma T, mach T) (T, error) {
 
 // FannoTotalPressureRatio returns p0/p0* = ((2+(gamma-1)*mach^2)/(gamma+1))^e/mach,
 // e=(gamma+1)/(2*(gamma-1)) (no unit), through IsentropicAreaRatio.
-// Errors: InvalidInputError for gamma not finite > 1, then mach not finite > 0;
+// Errors: InvalidInputError for nonfinite gamma or gamma <= 1, then nonfinite mach or mach <= 0;
 // NoValueError for a nonfinite result.
 func FannoTotalPressureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
@@ -98,8 +98,8 @@ func fannoLogRemainder[T Float](u T) T {
 // FannoFrictionParameter returns 4*f*L*/D = (1-mach^2)/(gamma*mach^2)
 // + (gamma+1)/(2*gamma)*log((gamma+1)*mach^2/(2+(gamma-1)*mach^2))
 // (no unit), where f is the Fanning friction factor. A series avoids cancellation
-// near Mach one. Errors: InvalidInputError for gamma not finite > 1, then mach
-// not finite > 0; NoValueError for a nonfinite result.
+// near Mach one. Errors: InvalidInputError for nonfinite gamma or gamma <= 1, then
+// nonfinite mach or mach <= 0; NoValueError for a nonfinite result.
 func FannoFrictionParameter[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
