@@ -7,3 +7,4 @@ Added table-driven replay, property, validation-order, endpoint, and public API 
 - 2026-12-02T21:00:48Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-de9de18e98d54b5fafb542280e40bc3c.md, go/rayleigh_inverse_test.go, go/rayleigh_test.go.
 Implemented all nine functions and compensated endpoint helpers; focused race tests now running after the expected missing-symbol failure.
 All Go linters report zero issues; the full gate is running. Implementation and tests total 544 lines, below the 800-line limit.
+Inverse replays pass for both types. Corrected a new endpoint test: float32 gamma=1.4 has a rounded-up gamma+1 that Rust rejects; added explicit coverage.

@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -25,7 +24,7 @@ func TestRayleighMachFromTotalTemperatureRatioReplayAndRoundTrips(t *testing.T) 
 func rayleighInverseEndpoints[T Float](t *testing.T) {
 	t.Helper()
 	require(t, must(RayleighMachFromTotalTemperatureRatio(T(1.4), T(0), RegimeSubsonic)) == 0, "zero temperature")
-	require(t, must(RayleighMachFromPressureRatio(T(1.4), T(2.4))) == 0, "zero Mach")
+	require(t, must(RayleighMachFromPressureRatio(T(1.5), T(2.5))) == 0, "zero Mach")
 	for _, tc := range []struct {
 		ratio  T
 		regime Regime
@@ -77,7 +76,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, ports[name] != nil, "missing Go port", name)
 	}
 	for name := range ports {
-		require(t, rust[name], "extra Go port", strings.TrimSpace(name))
+		require(t, rust[name], "extra Go port", name)
 	}
 }
 
@@ -134,4 +133,31 @@ func rayleighPublicPorts() map[string]any {
 		"rayleigh_mach_from_total_pressure_ratio":     RayleighMachFromTotalPressureRatio[float64],
 		"rayleigh_mach_from_total_temperature_ratio":  RayleighMachFromTotalTemperatureRatio[float64],
 	}
+}
+
+// The float32 sum rounds above the exact endpoint; the float64 sum is exact.
+func TestRayleighMachFromPressureRatioRoundedEndpoint(t *testing.T) {
+	require(t, must(RayleighMachFromPressureRatio(1.4, 2.4)) == 0, "float64 endpoint")
+	_, err := RayleighMachFromPressureRatio(float32(1.4), float32(2.4))
+	var noValue *NoValueError
+	require(t, errors.As(err, &noValue), "rounded-up float32 endpoint", err)
+}
+
+func TestRayleighMachFromTotalTemperatureRatioSupersonicLimit(t *testing.T) {
+	g := 1.4
+	limit := ((g - 1) / g) * ((g + 1) / g)
+	for _, ratio := range []float64{0, limit, math.Nextafter(limit, 0)} {
+		_, err := RayleighMachFromTotalTemperatureRatio(g, ratio, RegimeSupersonic)
+		var noValue *NoValueError
+		require(t, errors.As(err, &noValue), ratio, err)
+	}
+}
+
+func TestRayleighMachFromTotalPressureRatioSubsonicLimit(t *testing.T) {
+	g := 1.4
+	ratio := must(RayleighTotalPressureRatio(g, 0.0)) * 1.01
+	_, err := RayleighMachFromTotalPressureRatio(g, ratio, RegimeSubsonic)
+	var noValue *NoValueError
+	require(t, errors.As(err, &noValue), ratio, err)
+	require(t, must(RayleighMachFromTotalPressureRatio(g, ratio, RegimeSupersonic)) > 1, ratio)
 }
