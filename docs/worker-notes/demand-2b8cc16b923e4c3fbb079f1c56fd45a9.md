@@ -4,3 +4,4 @@ Replay both fixture precisions without widening tolerance; verify mutation detec
 Run the focused race tests and the project gate; leave git writes to the launcher.
 Tests written before production code; initial build checks missing symbols. Porting Rust arithmetic and input checks, then adding generic replay adapters.
 Focused race tests launched; replay matches Rust O/X/P formulas and typed error checks. Reviewing lint and reducing the six Go files to the row line limit.
+Both precision replays pass: 485 rows each, including expected error kinds and names. Mutation factors 1+1e-6 and 1+2^-40 are rejected; reducing replay duplication and adding float edge checks.
