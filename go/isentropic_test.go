@@ -48,16 +48,12 @@ func TestIsentropicGasLawAndAreaMinimum(t *testing.T) {
 			}
 		}
 	}
-}
 
-func TestIsentropicPressureRatioNearGammaOne(t *testing.T) {
 	for _, m := range []float64{0.1, 1, 3} {
 		p := must(IsentropicPressureRatio(1+1.0/1048576, m))
 		require(t, !(math.Abs(p/math.Exp(m*m/2)-1) >= 1e-5*(1+m*m*m*m)), m, p)
 	}
-}
 
-func TestIsentropicF32AgreesWithF64(t *testing.T) {
 	for _, g := range []float32{1.4, 1.3, 5.0 / 3} {
 		for _, m := range []float32{0, 0.5, 1, 2, 10} {
 			a := []float32{must(IsentropicTemperatureRatio(g, m)), must(IsentropicPressureRatio(g, m)), must(IsentropicDensityRatio(g, m))}

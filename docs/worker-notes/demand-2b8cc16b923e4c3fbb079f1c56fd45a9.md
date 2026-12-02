@@ -9,3 +9,4 @@ Full gate launched; Go tests pass. Lint reports two redundant negations; correct
 Gate found lint exception baseline is zero. Removed all exceptions and used Go names expM1, ln1p, closeEnough; replay now accepts typed function values for every numeric signature through one generic adapter.
 Gate passes the zero-new-exception check. Focused replay and property tests rerun after refactoring shared validation and replay signature dispatch; no tolerance changes.
 The gate reached Go staticcheck after Rust/C/WebAssembly passed, then hit a read-only cache path. Rerunning with tool caches under /tmp; task files remain limited to six Go files plus this required note.
+Full gate exits zero with final line GATE GREEN, including all Go cross builds. Final compacting pass retains the property checks and both mutation rejection checks.
