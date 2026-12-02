@@ -13,3 +13,4 @@ The gate passed Rust, no_std, C, and WASM checks, then found a gofumpt formattin
 The formatted rerun has repeated the Rust and integration checks successfully so far; waiting for the Go lint, race, and cross-build stages to finish.
 Go formatting and builds passed, but staticcheck could not write its default cache in the read-only home cache. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to task-local temporary directories.
 - 2026-12-02T20:06:19Z launcher: no commit for 63 s; 567 s elapsed. Files changed so far: docs/worker-notes/demand-a95038e94ec249ccb3e5491bbbde2c11.md, go/normal_shock.go, go/normal_shock_inverse.go, go/normal_shock_inverse_test.go, go/normal_shock_test.go.
+The cache-directed gate rerun has again passed the Rust checks; waiting on the final integration and Go checks, with no implementation changes since formatting.
