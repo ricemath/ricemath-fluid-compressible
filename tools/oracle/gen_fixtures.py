@@ -1,4 +1,4 @@
-"""Writes the fixtures of ricemath-fluid-compressible and their MANIFEST.
+"""Write the fixtures of ricemath-fluid-compressible and their MANIFEST.
 
 Run from the repository root (about 1 to 2 minutes):
 
@@ -16,7 +16,7 @@ import pathlib
 import platform
 import sys
 from collections.abc import Callable
-from typing import Any, cast
+from typing import cast
 import itertools
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -79,7 +79,7 @@ DEFAULTS = {
 }
 
 
-def density_grid(values, density, phase):
+def density_grid(values: list[float], density: int, phase: int) -> list[float]:
     """One slice of a grid with density times as many points, retaining the original slice.
 
     Extra points are spread over the original intervals; slices are paired across axes
@@ -103,7 +103,8 @@ def density_grid(values, density, phase):
     return sorted(result)
 
 
-def parse_args(arguments=None):
+def parse_args(arguments: list[str] | None = None) -> argparse.Namespace:
+    """Parse and validate the fixture destination and grid density."""
     p = argparse.ArgumentParser()
     p.add_argument("--date", required=True)
     p.add_argument("--density", type=int, default=1)
@@ -129,26 +130,37 @@ class Fn:
 
     def __init__(
         self,
-        name,
-        module,
-        args,
-        o: Callable[..., Any],
+        name: str,
+        module: str,
+        args: list[tuple[str, str]],
+        o: Callable[..., mp.mpf],
         *,
-        s=None,
-        x=None,
-        kind="fwd",
-        scale="rel",
-        terms=None,
-        branch=None,
-        gamma=True,
-    ):
+        s: Callable[..., mp.mpf] | None = None,
+        x: Callable[..., float] | None = None,
+        kind: str = "fwd",
+        scale: str = "rel",
+        terms: Callable[..., list[mp.mpf]] | None = None,
+        branch: str | None = None,
+        gamma: bool = True,
+    ) -> None:
+        """Initialize the descriptor and its validation parameters."""
         self.name, self.module, self.args = name, module, args  # args: [(name, rule)] after gamma
         self.o, self.s, self.x = o, s, x
         self.kind, self.scale, self.terms = kind, scale, terms
         self.branch, self.gamma = branch, gamma
 
 
-def fwd(name, module, o, s, *, rule="ge0", scale="rel", terms=None):
+def fwd(
+    name: str,
+    module: str,
+    o: Callable[..., mp.mpf],
+    s: Callable[..., mp.mpf] | None,
+    *,
+    rule: str = "ge0",
+    scale: str = "rel",
+    terms: Callable[..., list[mp.mpf]] | None = None,
+) -> Fn:
+    """Describe a one-argument forward relation and its validation routes."""
     return Fn(
         name,
         module,
@@ -163,31 +175,37 @@ def fwd(name, module, o, s, *, rule="ge0", scale="rel", terms=None):
 
 
 # Exponent terms of the functions computed as exp(sum of terms): scale = |o| max(1, sum |t|).
-def t_iso_p(g, m):
+def t_iso_p(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the isentropic pressure ratio."""
     return [g / (g - 1) * mp.log1p((g - 1) / 2 * m * m)]
 
 
-def t_iso_rho(g, m):
+def t_iso_rho(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the isentropic density ratio."""
     return [mp.log1p((g - 1) / 2 * m * m) / (g - 1)]
 
 
-def t_iso_a(g, m):
+def t_iso_a(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the area ratio."""
     d = (g - 1) * (m * m - 1) / (g + 1)
     return [(g + 1) / (2 * (g - 1)) * mp.log1p(d), mp.log(m)]
 
 
-def t_ns_p0(g, m):
+def t_ns_p0(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the shock total pressure ratio."""
     a = 2 * (m * m - 1) / (2 + (g - 1) * m * m)
     b = 2 * g * (m * m - 1) / (g + 1)
     return [g / (g - 1) * mp.log1p(a), mp.log1p(b) / (g - 1)]
 
 
-def t_pitot(g, m):
+def t_pitot(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the pitot ratio."""
     qq = ((g - 1) * m * m + 2) / (4 * g * m * m - 2 * (g - 1))
     return [g / (g - 1) * mp.log1p((g - 1) * qq), mp.log((2 * g * m * m - (g - 1)) / (g + 1))]
 
 
-def t_ray_p0(g, m):
+def t_ray_p0(g: mp.mpf, m: mp.mpf) -> list[mp.mpf]:
+    """Return the exponent terms of the Rayleigh total pressure ratio."""
     return [g / (g - 1) * mp.log1p((g - 1) * (m * m - 1) / (g + 1)), mp.log(F.ray_p(g, m))]
 
 
@@ -335,20 +353,35 @@ FWD = {f.name: f for f in FUNCS}
 class Inv:
     """An inverse function: the Mach number (or wave angle) at which `of` has the value."""
 
-    def __init__(self, name, module, arg, of, *, o, branches, machs, extra, br_limits, wrt=None):
+    def __init__(
+        self,
+        name: str,
+        module: str,
+        arg: str,
+        of: Callable[..., mp.mpf],
+        *,
+        o: Callable[..., mp.mpf],
+        branches: list[str] | None,
+        machs: list[float],
+        extra: list[float | str],
+        br_limits: dict[str | None, tuple[float, float]],
+    ) -> None:
+        """Initialize the descriptor and its validation parameters."""
         self.name, self.module, self.arg, self.of = name, module, arg, of
         self.o, self.branches, self.machs, self.extra = o, branches, machs, extra
         self.br_limits = br_limits  # branch -> (lo, hi) limits of the root, for route X
 
 
-def iso_m_from_t(g, r):
+def iso_m_from_t(g: mp.mpf, r: mp.mpf) -> mp.mpf:
+    """Invert the isentropic temperature ratio."""
     if r < 1:
         msg = "ratio below 1"
         raise F.NoValue(msg)
     return mp.sqrt(2 * (r - 1) / (g - 1))
 
 
-def area_inverse(g, r, branch):
+def area_inverse(g: mp.mpf, r: mp.mpf, branch: str | None) -> mp.mpf:
+    """Invert the area ratio on the requested branch."""
     if r < 1:
         msg = "ratio below 1"
         raise F.NoValue(msg)
@@ -359,8 +392,14 @@ def area_inverse(g, r, branch):
     return F.invert(lambda m: F.iso_a(g, m), r, mp.mpf(1), mp.mpf(2), grow="up")
 
 
-def ns_from(fn, lo_value, hi_value=None):
-    def o(g, r, branch=None):
+def ns_from(
+    fn: Fn,
+    lo_value: int | Callable[[mp.mpf], mp.mpf],
+    hi_value: Callable[[mp.mpf], mp.mpf] | None = None,
+) -> Callable[..., mp.mpf]:
+    """Build a normal-shock inverse with the given range limits."""
+
+    def o(g: mp.mpf, r: mp.mpf, _branch: str | None = None) -> mp.mpf:
         lo_v = lo_value(g) if callable(lo_value) else lo_value
         if r < lo_v:
             msg = "ratio below the range"
@@ -375,7 +414,8 @@ def ns_from(fn, lo_value, hi_value=None):
     return o
 
 
-def ns_from_m2(g, m2, branch=None):
+def ns_from_m2(g: mp.mpf, m2: mp.mpf, _branch: str | None = None) -> mp.mpf:
+    """Invert the downstream normal-shock Mach number."""
     lim = mp.sqrt((g - 1) / (2 * g))
     if m2 > 1 or m2 <= lim:
         msg = "downstream Mach outside its range"
@@ -383,7 +423,8 @@ def ns_from_m2(g, m2, branch=None):
     return mp.sqrt((2 + (g - 1) * m2 * m2) / (2 * g * m2 * m2 - (g - 1)))
 
 
-def ns_from_p0(g, r, branch=None):
+def ns_from_p0(g: mp.mpf, r: mp.mpf, _branch: str | None = None) -> mp.mpf:
+    """Invert the normal-shock total pressure ratio."""
     if r > 1 or r == 0:
         msg = "ratio outside (0, 1]"
         raise F.NoValue(msg)
@@ -392,7 +433,8 @@ def ns_from_p0(g, r, branch=None):
     return F.invert(lambda m: F.ns_p0(g, m), r, mp.mpf(1), mp.mpf(2), grow="up")
 
 
-def fanno_fl_inverse(g, v, branch):
+def fanno_fl_inverse(g: mp.mpf, v: mp.mpf, branch: str | None) -> mp.mpf:
+    """Invert the Fanno friction parameter on the requested branch."""
     if v == 0:
         return mp.mpf(1)
     if branch == "subsonic":
@@ -404,7 +446,8 @@ def fanno_fl_inverse(g, v, branch):
     return F.invert(lambda m: F.fanno_fl(g, m), v, mp.mpf(1), mp.mpf(2), grow="up")
 
 
-def fanno_from_t(g, r, branch=None):
+def fanno_from_t(g: mp.mpf, r: mp.mpf, _branch: str | None = None) -> mp.mpf:
+    """Invert the Fanno temperature ratio."""
     c = (g + 1) / 2
     if r == 0 or r > c:
         msg = "ratio outside (0, (gamma + 1) / 2]"
@@ -412,7 +455,8 @@ def fanno_from_t(g, r, branch=None):
     return mp.sqrt(2 * (c / r - 1) / (g - 1))
 
 
-def fanno_from_p(g, r, branch=None):
+def fanno_from_p(g: mp.mpf, r: mp.mpf, _branch: str | None = None) -> mp.mpf:
+    """Invert the Fanno pressure ratio."""
     if r == 0:
         msg = "ratio 0"
         raise F.NoValue(msg)
@@ -421,7 +465,8 @@ def fanno_from_p(g, r, branch=None):
     return mp.sqrt(x)
 
 
-def ray_t0_inverse(g, r, branch):
+def ray_t0_inverse(g: mp.mpf, r: mp.mpf, branch: str | None) -> mp.mpf:
+    """Invert the Rayleigh total temperature ratio on the requested branch."""
     if r > 1:
         msg = "ratio above 1"
         raise F.NoValue(msg)
@@ -437,7 +482,8 @@ def ray_t0_inverse(g, r, branch):
     return F.invert(lambda m: F.ray_t0(g, m), r, mp.mpf(1), mp.mpf(2), grow="up")
 
 
-def ray_p0_inverse(g, r, branch):
+def ray_p0_inverse(g: mp.mpf, r: mp.mpf, branch: str | None) -> mp.mpf:
+    """Invert the Rayleigh total pressure ratio on the requested branch."""
     if r < 1:
         msg = "ratio below 1"
         raise F.NoValue(msg)
@@ -451,7 +497,8 @@ def ray_p0_inverse(g, r, branch):
     return F.invert(lambda m: F.ray_p0(g, m), r, mp.mpf(1), mp.mpf(2), grow="up")
 
 
-def ray_from_p(g, r, branch=None):
+def ray_from_p(g: mp.mpf, r: mp.mpf, _branch: str | None = None) -> mp.mpf:
+    """Invert the Rayleigh pressure ratio."""
     if r == 0 or r > g + 1:
         msg = "ratio outside (0, gamma + 1]"
         raise F.NoValue(msg)
@@ -467,7 +514,7 @@ INVS = [
         "isentropic_inverse",
         "ratio",
         F.iso_t,
-        o=lambda g, r, b=None: iso_m_from_t(g, r),
+        o=lambda g, r, _b=None: iso_m_from_t(g, r),
         branches=None,
         machs=INV_MACH_WIDE,
         extra=[0.5],
@@ -478,7 +525,7 @@ INVS = [
         "isentropic_inverse",
         "ratio",
         F.iso_p,
-        o=lambda g, r, b=None: (
+        o=lambda g, r, _b=None: (
             iso_m_from_t(g, r ** ((g - 1) / g)) if r >= 1 else iso_m_from_t(g, r)
         ),
         branches=None,
@@ -491,7 +538,7 @@ INVS = [
         "isentropic_inverse",
         "ratio",
         F.iso_rho,
-        o=lambda g, r, b=None: iso_m_from_t(g, r ** (g - 1)) if r >= 1 else iso_m_from_t(g, r),
+        o=lambda g, r, _b=None: iso_m_from_t(g, r ** (g - 1)) if r >= 1 else iso_m_from_t(g, r),
         branches=None,
         machs=INV_MACH_WIDE,
         extra=[0.5],
@@ -568,7 +615,7 @@ INVS = [
         "prandtl_meyer",
         "nu",
         F.pm_nu,
-        o=lambda g, v, b=None: F.pm_mach(g, v),
+        o=lambda g, v, _b=None: F.pm_mach(g, v),
         branches=None,
         machs=[m for m in MACH if m <= 1e4],
         extra=["numax"],
@@ -678,7 +725,10 @@ COLUMNS = [
 
 
 class Typ:
-    def __init__(self, D):
+    """Rounding and range parameters for one floating-point precision."""
+
+    def __init__(self, D: Callable[..., float]) -> None:
+        """Initialize the descriptor and its validation parameters."""
         self.D = D
         self.eps = float(np.finfo(D).eps)
         self.max = float(np.finfo(D).max)
@@ -686,16 +736,18 @@ class Typ:
         self.f32 = D is np.float32
         self.half_pi = float(D(np.pi / 2))
 
-    def r(self, v):
+    def r(self, v: float) -> float:
         """The input rounded to the type, as an exact float64."""
         return float(self.D(v))
 
 
-def text(v):
+def text(v: float | mp.mpf | None) -> str:
+    """Format a rounded value or the missing-value marker."""
     return "-" if v is None else repr(float(v))
 
 
-def check_rule(rule, v, typ):
+def check_rule(rule: str, v: float, typ: Typ) -> bool:
+    """Check one rounded input against its domain rule."""
     if not np.isfinite(v):
         return False
     if rule == "ge0":
@@ -709,7 +761,8 @@ def check_rule(rule, v, typ):
     raise KeyError(rule)
 
 
-def bad_values(rule):
+def bad_values(rule: str) -> list[float]:
+    """Return fixed invalid probes for one domain rule."""
     vals = [-1.0, float("nan"), float("inf")]
     if rule == "gt0":
         vals.append(0.0)
@@ -721,7 +774,10 @@ def bad_values(rule):
 
 
 class Gen:
-    def __init__(self, typ, density=1):
+    """Generate independent oracle rows and their validation metadata."""
+
+    def __init__(self, typ: Typ, density: int = 1) -> None:
+        """Initialize the descriptor and its validation parameters."""
         self.typ = typ
         self.density = density
         self.phase = 0
@@ -731,26 +787,28 @@ class Gen:
         self.dropped = 0
         self.x_dropped = 0
 
-    def grid(self, values):
+    def grid(self, values: list[float]) -> list[float]:
+        """Return the current slice of an input grid."""
         return density_grid(values, self.density, self.phase)
 
     # ---- one row -------------------------------------------------------------------
     def add(
         self,
-        fname,
-        gamma,
-        branch,
-        a1,
+        fname: str,
+        gamma: float | None,
+        branch: str | None,
+        a1: float | None,
         *,
-        a2,
-        error=None,
-        o=None,
-        scale=None,
-        k=None,
-        x=None,
-        mono="-",
-        group=None,
-    ):
+        a2: float | None,
+        error: str | None = None,
+        o: mp.mpf | None = None,
+        scale: mp.mpf | None = None,
+        k: int | None = None,
+        x: float | None = None,
+        mono: str = "-",
+        group: tuple[str, float | None] | None = None,
+    ) -> None:
+        """Append a fixture row in signature argument order."""
         self.rows.append(
             {
                 "function": fname,
@@ -768,7 +826,7 @@ class Gen:
             }
         )
 
-    def value_or_error(self, o):
+    def value_or_error(self, o: mp.mpf) -> mp.mpf | str | None:
         """None (drop), 'NoValue' (outside the type) or the oracle value."""
         if o != 0 and abs(o) < self.typ.tiny:
             return None
@@ -776,14 +834,17 @@ class Gen:
             return "NoValue"
         return o
 
-    def s_check(self, name, o, s, scale):
+    def s_check(self, name: str, o: mp.mpf, s: mp.mpf, scale: mp.mpf) -> None:
+        """Require agreement between independent arbitrary-precision routes."""
         d = abs(o - s) / max(abs(o), abs(scale), mp.mpf(10) ** -300)
         if d > S_TOL:
             msg = f"{name}: routes O and S differ: {o} {s}"
             raise SystemExit(msg)
         self.s_diff = max(self.s_diff, d)
 
-    def bad_rows(self, fname, *, has_gamma, args, branch):
+    def bad_rows(
+        self, fname: str, *, has_gamma: bool, args: list[tuple[str, str]], branch: str | None
+    ) -> None:
         """InvalidInput rows: gamma first, then each argument in order."""
         if self.phase:
             return  # Invalid-input probes are fixed cases, not sampled grids.
@@ -808,7 +869,9 @@ class Gen:
                 )
 
     # ---- forward functions -----------------------------------------------------------
-    def forward(self, fn, g, args):
+    def forward(
+        self, fn: Fn, g: float | None, args: list[float]
+    ) -> tuple[str | None, mp.mpf | None]:
         """One forward row at rounded inputs (g may be None)."""
         typ = self.typ
         for (an, rule), v in zip(fn.args, args, strict=False):
@@ -823,7 +886,7 @@ class Gen:
             return ("NoValue", None)
         return (None, o)
 
-    def scale_of(self, fn, g, args, o):
+    def scale_of(self, fn: Fn, g: float | None, args: list[float], o: mp.mpf) -> mp.mpf:
         if fn.scale == "rel":
             return abs(o)
         if fn.scale == "exp":
@@ -835,13 +898,13 @@ class Gen:
             s = abs(o)
             for i in range(len(am)):
 
-                def fi(t, i=i):
+                def fi(t: mp.mpf, i: int = i) -> mp.mpf:
                     aa = list(am)
                     aa[i] = t
                     return (
                         fn.o(gm, *aa)
                         if fn.name != "oblique_shock_deflection"
-                        else F.obl_defl(gm, aa[0], aa[1], False)
+                        else F.obl_defl(gm, aa[0], aa[1], strict=False)
                     )
 
                 s += abs(am[i] * mp.diff(fi, am[i]))
@@ -849,7 +912,10 @@ class Gen:
             return s
         raise KeyError(fn.scale)
 
-    def emit_forward(self, fn, g, args, group):
+    def emit_forward(
+        self, fn: Fn, g: float | None, args: list[float], group: tuple[str, float | None] | None
+    ) -> None:
+        """Validate and append a forward relation at rounded inputs."""
         typ = self.typ
         gr = typ.r(g) if g is not None else None
         ar = [typ.r(v) for v in args]
@@ -894,7 +960,8 @@ class Gen:
         self.add(fn.name, gr, None, a[0], a2=a[1], o=o, scale=scale, x=x, group=group)
 
     # ---- inverse functions -----------------------------------------------------------
-    def inv_scale(self, fwdf, o, v):
+    def inv_scale(self, fwdf: Callable[[mp.mpf], mp.mpf], o: mp.mpf, v: mp.mpf) -> mp.mpf:
+        """Compute the inverse conditioning scale from forward derivatives."""
         v = mp.mpf(v)
         if v == 0:
             return abs(o)
@@ -909,8 +976,20 @@ class Gen:
         return abs(o) + (cond if cond is not None else 0)
 
     def emit_inverse_row(
-        self, name, g, branch, a1, *, a2, solve, fwdf, x_fwd, limits, x_target=None, secant=True
-    ):
+        self,
+        name: str,
+        g: float | None,
+        branch: str | None,
+        a1: float | None,
+        *,
+        a2: float | None,
+        solve: Callable[[], mp.mpf],
+        fwdf: tuple[Callable[[mp.mpf], mp.mpf], mp.mpf] | None,
+        x_fwd: Callable[[float], float] | None,
+        limits: tuple[float, float],
+        x_target: float | None = None,
+        secant: bool = True,
+    ) -> None:
         """a1/a2 already rounded; solve(mp args) -> root; fwdf(m) the forward function."""
         try:
             o = solve()
@@ -945,7 +1024,8 @@ class Gen:
                 self.x_dropped += 1
         self.add(name, g, branch, a1, a2=a2, o=o, scale=scale, k=K_INVERSE, x=x)
 
-    def emit_inverse(self, inv):
+    def emit_inverse(self, inv: Inv) -> None:
+        """Generate inverse rows and fixed invalid-input probes."""
         typ = self.typ
         nf = F.np_forward(FWD_NAME[inv.of]) if inv.of in FWD_NAME else None
         for g in self.grid(GAMMAS):
@@ -1018,7 +1098,8 @@ class Gen:
         )
 
     # ---- the special grids -----------------------------------------------------------
-    def emit_oblique(self):
+    def emit_oblique(self) -> None:
+        """Generate the special oblique-shock grids and branch probes."""
         typ = self.typ
         for g in self.grid(GAMMAS):
             gr = typ.r(g)
@@ -1045,10 +1126,12 @@ class Gen:
                     thm = mp.mpf(th)
                     for br in ["weak", "strong"]:
 
-                        def solve(br=br, thm=thm, mm=mp.mpf(mr)):
+                        def solve(
+                            br: str = br, thm: mp.mpf = thm, mm: mp.mpf = mp.mpf(mr)
+                        ) -> mp.mpf:
                             return F.obl_wave(gm, mm, thm, br)
 
-                        def chk(br=br, thm=thm, mm=mp.mpf(mr)):
+                        def chk(br: str = br, thm: mp.mpf = thm, mm: mp.mpf = mp.mpf(mr)) -> mp.mpf:
                             o = F.obl_wave(gm, mm, thm, br)
                             if thm != 0:
                                 self.s_check(
@@ -1057,7 +1140,7 @@ class Gen:
                             return o
 
                         fw = (
-                            (lambda b, mm=mp.mpf(mr): F.obl_defl(gm, mm, b, False), thm)
+                            (lambda b, mm=mp.mpf(mr): F.obl_defl(gm, mm, b, strict=False), thm)
                             if th != 0
                             else None
                         )
@@ -1096,7 +1179,8 @@ class Gen:
             branch="weak",
         )
 
-    def emit_expansion(self):
+    def emit_expansion(self) -> None:
+        """Generate expansion fan rows from turn fractions."""
         typ = self.typ
         nf = F.np_forward("prandtl_meyer_angle")
         assert nf is not None
@@ -1130,13 +1214,15 @@ class Gen:
         )
 
     # ---- everything ------------------------------------------------------------------
-    def run(self):
+    def run(self) -> None:
+        """Generate all grid slices and finish their bounds."""
         for phase in range(self.density):
             self.phase = phase
             self.run_slice()
         self.finish()
 
-    def run_slice(self):
+    def run_slice(self) -> None:
+        """Generate one paired slice of every relation."""
         for fn in FUNCS:
             if fn.module == "oblique":
                 continue
@@ -1156,7 +1242,8 @@ class Gen:
         self.emit_expansion()
 
     def finish(self):
-        # k of the forward rows: per function and gamma, from the mirror.
+        # k of the forward rows -> None: per function and gamma, from the mirror.
+        """Assign mirror bounds and monotonicity markers."""
         for r in self.rows:
             if r["o"] is not None and r["k"] is None:
                 e = self.mirror_err[(r["function"], r["gamma"])]
@@ -1183,7 +1270,8 @@ class Gen:
 FWD_NAME = {}
 
 
-def header(typ, gen, n_rows, args):
+def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[str]:
+    """Build the reproducibility and tolerance documentation."""
     worst = {}
     for (name, g), e in gen.mirror_err.items():
         if e > worst.get(name, (0, None))[0]:
@@ -1237,7 +1325,8 @@ def header(typ, gen, n_rows, args):
     ]
 
 
-def write(typ, args):
+def write(typ: Typ, args: argparse.Namespace) -> tuple[str, int]:
+    """Generate and write one precision of fixture rows."""
     gen = Gen(typ, args.density)
     gen.run()
     out = []
@@ -1274,7 +1363,8 @@ def write(typ, args):
     return name, len(out)
 
 
-def main():
+def main() -> None:
+    """Write both precisions and their source checksum manifest."""
     args = parse_args()
     for f in FUNCS:
         FWD_NAME[f.o] = f.name
@@ -1290,8 +1380,7 @@ def main():
     for name, n in files:
         path = f"tests/fixtures/{name}" if args.out == FIX else str(args.out / name)
         m.append(f"{hashlib.sha256((args.out / name).read_bytes()).hexdigest()}  {n}  {path}")
-    for s in sources:
-        m.append(f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}")
+    m.extend(f"{hashlib.sha256((ROOT / s).read_bytes()).hexdigest()}  0  {s}" for s in sources)
     (args.out / "MANIFEST").write_text("\n".join(m) + "\n", encoding="utf-8")
 
 
