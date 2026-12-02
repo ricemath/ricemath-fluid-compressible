@@ -115,10 +115,10 @@ func TestFannoTemperatureRatioMachZeroDomainsAndValidationOrder(t *testing.T) {
 	fannoDomains[float32](t)
 }
 
-// Negative zero follows the same nonnegative and positive domains as positive zero.
-func TestFannoVelocityRatioNegativeZeroDomains(t *testing.T) {
-	for i, f := range fannoFunctions[float64]() {
-		v, err := f(1.4, math.Copysign(0, -1))
+func fannoNegativeZeroDomains[T Float](t *testing.T) {
+	t.Helper()
+	for i, f := range fannoFunctions[T]() {
+		v, err := f(1.4, T(math.Copysign(0, -1)))
 		if i == 0 || i == 3 {
 			require(t, err == nil, i, err)
 			if i == 3 {
@@ -129,4 +129,10 @@ func TestFannoVelocityRatioNegativeZeroDomains(t *testing.T) {
 			require(t, errors.As(err, &invalid) && invalid.Name == "mach", i, err)
 		}
 	}
+}
+
+// Negative zero follows the same nonnegative and positive domains as positive zero.
+func TestFannoVelocityRatioNegativeZeroDomains(t *testing.T) {
+	fannoNegativeZeroDomains[float64](t)
+	fannoNegativeZeroDomains[float32](t)
 }
