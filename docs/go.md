@@ -14,7 +14,7 @@
 | 6 | Fanno ratios and inverse functions | done |
 | 7 | Rayleigh ratios and inverse functions; all public functions ported | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -209,3 +209,59 @@ error: invalid input gamma: must be finite and greater than 1
 ```
 
 Run the examples and document checks from `go/`: `go test -race -run 'Example|Docs' -v ./...`.
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-fluid-compressible-rust/go/cgo`
+returns the Rust results through the C library. Build the static library from the
+repository root before building a cgo consumer:
+
+```sh
+cargo build --release -p ricemath-fluid-compressible-capi
+```
+
+It requires cgo and a C compiler. The package links the release static library in
+`target/release/` and the system libraries `dl`, `pthread`, and `m` with the supplied
+Linux linker flags. Keep the repository layout when using a local module replacement.
+
+```go
+import (
+    fluidcompressible "github.com/ricemath/ricemath-fluid-compressible-rust/go"
+    fluidcompressiblecgo "github.com/ricemath/ricemath-fluid-compressible-rust/go/cgo"
+)
+
+// All 50 computing functions have float64 and float32 entry points.
+y, err := fluidcompressiblecgo.IsentropicTemperatureRatio(1.4, 2)
+y32, err32 := fluidcompressiblecgo.IsentropicTemperatureRatioF32(1.4, 2)
+_ = fluidcompressible.RegimeSubsonic // Branch types and typed errors use the pure Go package.
+```
+
+Functions use the pure Go names for `float64`; the `F32` suffix selects `float32`.
+Use `fluidcompressible.Regime` and `fluidcompressible.ShockBranch` with branch
+functions, and `errors.As` or `errors.Is` with the pure Go error types and sentinels.
+Every C call has its own output and error record, including concurrent calls.
+Invalid branch codes are rejected by the C API before numeric inputs are checked;
+the pure Go API requires callers to supply a valid branch constant.
+With `CGO_ENABLED=0`, the package contains only its package documentation and
+exports no computing functions. The pure Go package supports the cross builds.
+
+One run on CPU model **Intel(R) Xeon(R) CPU @ 2.80GHz**, using the first successful
+fixture row for each function:
+
+```sh
+cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+| Benchmark | ns/op |
+| --- | ---: |
+| RayleighPressureRatioGo | 2682 |
+| RayleighPressureRatioCgo | 23516 |
+| IsentropicTemperatureRatioGo | 3298 |
+| IsentropicTemperatureRatioCgo | 24383 |
+
+These single-iteration measurements include cold-call overhead and are not steady
+state throughput estimates. Use the pure Go package by default for easy deployment,
+cross builds, and lower call overhead. Choose cgo when the exact Rust result bits
+for the same precision and inputs are required. Agreement tests replay both
+precision fixture files against the oracle; equal bits are not required between
+the two implementations.
