@@ -25,7 +25,7 @@ static void check_value(int32_t status, double value, const char *name)
 /* Calls name##S once; the output goes to v. */
 #define CALL(S, name, ...) \
     do { \
-        const int32_t status = name##S(__VA_ARGS__, &v); \
+        const int32_t status = name##S(__VA_ARGS__, &v, NULL); \
         check_value(status, (double)v, #name #S); \
     } while (0)
 
@@ -125,25 +125,25 @@ static void exact_checks(void)
     float w = 0.0F;
     int32_t status;
 
-    status = rm_comp_isentropic_temperature_ratio(1.4, 1.0, &v);
+    status = rm_comp_isentropic_temperature_ratio(1.4, 1.0, &v, NULL);
     check(status == RM_COMP_OK && v == 1.2, "exact isentropic temperature ratio");
-    status = rm_comp_isentropic_area_ratio(1.4, 1.0, &v);
+    status = rm_comp_isentropic_area_ratio(1.4, 1.0, &v, NULL);
     check(status == RM_COMP_OK && v == 1.0, "exact isentropic area ratio");
-    status = rm_comp_rayleigh_pressure_ratio(3.0, 0.0, &v);
+    status = rm_comp_rayleigh_pressure_ratio(3.0, 0.0, &v, NULL);
     check(status == RM_COMP_OK && v == 4.0, "exact rayleigh pressure ratio");
-    status = rm_comp_rayleigh_density_ratio(3.0, 0.5, &v);
+    status = rm_comp_rayleigh_density_ratio(3.0, 0.5, &v, NULL);
     check(status == RM_COMP_OK && v == 1.75, "exact rayleigh density ratio");
-    status = rm_comp_fanno_friction_parameter(1.4, 1.0, &v);
+    status = rm_comp_fanno_friction_parameter(1.4, 1.0, &v, NULL);
     check(status == RM_COMP_OK && v == 0.0, "exact fanno friction parameter");
-    status = rm_comp_prandtl_meyer_angle(1.4, 1.0, &v);
+    status = rm_comp_prandtl_meyer_angle(1.4, 1.0, &v, NULL);
     check(status == RM_COMP_OK && v == 0.0, "exact prandtl-meyer angle");
-    status = rm_comp_expansion_fan_mach(1.4, 1.0, 0.0, &v);
+    status = rm_comp_expansion_fan_mach(1.4, 1.0, 0.0, &v, NULL);
     check(status == RM_COMP_OK && v == 1.0, "exact expansion fan mach");
-    status = rm_comp_rayleigh_pressure_ratio_f32(3.0F, 0.0F, &w);
+    status = rm_comp_rayleigh_pressure_ratio_f32(3.0F, 0.0F, &w, NULL);
     check(status == RM_COMP_OK && w == 4.0F, "exact rayleigh pressure ratio f32");
-    status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &v);
+    status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &v, NULL);
     check(status == RM_COMP_OK && fabs(v - 7.824449066867263) <= 1e-13, "example pressure ratio");
-    status = rm_comp_isentropic_area_ratio(1.4, 2.0, &v);
+    status = rm_comp_isentropic_area_ratio(1.4, 2.0, &v, NULL);
     check(status == RM_COMP_OK && fabs(v - 1.6875) <= 1e-14, "example area ratio");
 }
 
@@ -151,14 +151,14 @@ static void exact_checks(void)
     static void error_checks##S(void) \
     { \
         T v = (T)-123; \
-        check(rm_comp_isentropic_pressure_ratio##S((T)1, (T)2, &v) == 257 && v == (T)-123, "bad gamma" #S); \
-        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)-1, &v) == 513 && v == (T)-123, "bad mach" #S); \
-        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, NULL) == 772, "null out" #S); \
-        check(rm_comp_isentropic_mach_from_area_ratio##S((T)1.4, (T)2, 9, &v) == 769 && v == (T)-123, "bad regime" #S); \
-        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)0.1, 9, &v) == 1025 && v == (T)-123, "bad branch" #S); \
-        check(rm_comp_mach_angle##S((T)2, NULL) == 516, "null mach angle" #S); \
-        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)1, RM_COMP_WEAK, &v) == RM_COMP_NO_VALUE && v == (T)-123, "detached shock" #S); \
-        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, &v) == RM_COMP_OK, "valid after errors" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1, (T)2, &v, NULL) == 257 && v == (T)-123, "bad gamma" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)-1, &v, NULL) == 513 && v == (T)-123, "bad mach" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, NULL, NULL) == 772, "null out" #S); \
+        check(rm_comp_isentropic_mach_from_area_ratio##S((T)1.4, (T)2, 9, &v, NULL) == 769 && v == (T)-123, "bad regime" #S); \
+        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)0.1, 9, &v, NULL) == 1025 && v == (T)-123, "bad branch" #S); \
+        check(rm_comp_mach_angle##S((T)2, NULL, NULL) == 516, "null mach angle" #S); \
+        check(rm_comp_oblique_shock_wave_angle##S((T)1.4, (T)2, (T)1, RM_COMP_WEAK, &v, NULL) == RM_COMP_NO_VALUE && v == (T)-123, "detached shock" #S); \
+        check(rm_comp_isentropic_pressure_ratio##S((T)1.4, (T)2, &v, NULL) == RM_COMP_OK, "valid after errors" #S); \
     }
 ERROR_CHECKS(double, )
 ERROR_CHECKS(float, _f32)

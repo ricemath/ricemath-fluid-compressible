@@ -19,19 +19,19 @@ int main(void)
     int32_t status;
     int32_t kind;
 
-    show(rm_comp_isentropic_pressure_ratio(1.4, 2, &v), &v);
-    if (rm_comp_isentropic_area_ratio_f32(1.4F, 2, &w) != RM_COMP_OK) { return 1; }
+    show(rm_comp_isentropic_pressure_ratio(1.4, 2, &v, NULL), &v);
+    if (rm_comp_isentropic_area_ratio_f32(1.4F, 2, &w, NULL) != RM_COMP_OK) { return 1; }
     printf("%.9g\n", (double)w);
-    show(rm_comp_normal_shock_mach(1.4, 2, &v), &v);
-    show(rm_comp_normal_shock_total_pressure_ratio(1.4, 2, &v), &v);
+    show(rm_comp_normal_shock_mach(1.4, 2, &v, NULL), &v);
+    show(rm_comp_normal_shock_total_pressure_ratio(1.4, 2, &v, NULL), &v);
     for (r = RM_COMP_SUBSONIC; r <= RM_COMP_SUPERSONIC; r += 1) {
-        show(rm_comp_isentropic_mach_from_area_ratio(1.4, 1.6875, r, &v), &v);
+        show(rm_comp_isentropic_mach_from_area_ratio(1.4, 1.6875, r, &v, NULL), &v);
     }
     for (b = RM_COMP_WEAK; b <= RM_COMP_STRONG; b += 1) {
-        show(rm_comp_oblique_shock_wave_angle(1.4, 2, 0.2, b, &v), &v);
+        show(rm_comp_oblique_shock_wave_angle(1.4, 2, 0.2, b, &v, NULL), &v);
     }
-    show(rm_comp_prandtl_meyer_angle(1.4, 2, &v), &v);
-    status = rm_comp_isentropic_pressure_ratio(1, 2, &v);
+    show(rm_comp_prandtl_meyer_angle(1.4, 2, &v, NULL), &v);
+    status = rm_comp_isentropic_pressure_ratio(1, 2, &v, NULL);
     kind = rm_comp_error_kind(status);
     if (kind != RM_COMP_INVALID_INPUT) { return 1; }
     printf("%" PRId32 " %s %" PRId32 "\n", status, rm_comp_error_kind_name(status),

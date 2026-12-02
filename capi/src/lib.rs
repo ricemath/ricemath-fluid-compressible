@@ -24,6 +24,52 @@ pub const RM_COMP_SUPERSONIC: i32 = 1;
 pub const RM_COMP_WEAK: i32 = 0;
 /// Strong shock branch.
 pub const RM_COMP_STRONG: i32 = 1;
+/// The value of `set` bit: `expected` is valid.
+pub const RM_COMP_DETAIL_EXPECTED: u32 = 1;
+/// The value of `set` bit: `found` is valid.
+pub const RM_COMP_DETAIL_FOUND: u32 = 2;
+/// The value of `set` bit: `index` is valid.
+pub const RM_COMP_DETAIL_INDEX: u32 = 4;
+/// The value of `set` bit: `expected_value` is valid.
+pub const RM_COMP_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The value of `set` bit: `found_value` is valid.
+pub const RM_COMP_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details; the library keeps no copy.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCompErrorDetail {
+    /// The status code that the function returned.
+    pub code: i32,
+    /// Bits `RM_COMP_DETAIL_*`: which numbers are valid.
+    pub set: u32,
+    /// An expected count, valid if its bit is set.
+    pub expected: u64,
+    /// A found count, valid if its bit is set.
+    pub found: u64,
+    /// An index, valid if its bit is set.
+    pub index: u64,
+    /// An expected value, valid if its bit is set.
+    pub expected_value: f64,
+    /// A found value, valid if its bit is set.
+    pub found_value: f64,
+    /// The NUL-terminated name of the argument, or empty.
+    pub field: [c_char; 32],
+    /// The NUL-terminated reason text, or empty.
+    pub reason: [c_char; 128],
+}
+impl RmCompErrorDetail {
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+}
 /// Maps a core error to a stable error kind.
 #[must_use]
 pub fn error_status(e: &Error) -> i32 {
@@ -60,35 +106,93 @@ fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
         .map_or(0, |position| 256 * (position + 1));
     kind + position
 }
+/// One error as plain text, without a buffer.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+/// Builds the fault of a core error: the code of `error_code` and the texts of the error.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (name, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", "", *reason),
+        _ => ("", "", ""),
+    };
+    let kind = error_status(e);
+    Fault {
+        code: error_code(kind, name, inputs),
+        field,
+        reason,
+    }
+}
+fn copy_text(target: &mut [c_char], text: &str) {
+    let mut end = text.len().min(target.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    let bytes = text.as_bytes().get(..end).unwrap_or_default();
+    for (slot, byte) in target.iter_mut().zip(bytes) {
+        *slot = c_char::from_ne_bytes([*byte]);
+    }
+}
+impl Fault {
+    /// Builds the detail struct of this fault; every byte after a text is zero.
+    #[must_use]
+    pub fn detail(&self) -> RmCompErrorDetail {
+        let mut detail = RmCompErrorDetail::ZERO;
+        detail.code = self.code;
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmCompErrorDetail) -> i32 {
+    let (code, value) = match result {
+        Ok(()) => (RM_COMP_OK, RmCompErrorDetail::ZERO),
+        Err(fault) => (fault.code, fault.detail()),
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller guarantees that a non-null detail is aligned and valid for one write.
+        unsafe { detail.write(value) };
+    }
+    code
+}
 fn invoke<T, A>(
     null: bool,
     arguments: &[&str],
     validate: impl FnOnce() -> Result<A, Error>,
     call: impl FnOnce(A) -> Result<T, Error>,
     write: impl FnOnce(T),
-) -> i32 {
+) -> Result<(), Fault> {
     if null {
-        return error_code(RM_COMP_NULL_POINTER, "out", arguments);
+        return Err(Fault {
+            code: error_code(RM_COMP_NULL_POINTER, "out", arguments),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     let result = match validate() {
         Err(error) => Err(error),
         Ok(args) => match catch_unwind(AssertUnwindSafe(|| call(args))) {
             Ok(result) => result,
-            Err(_) => return RM_COMP_PANIC,
+            Err(_) => {
+                return Err(Fault {
+                    code: RM_COMP_PANIC,
+                    field: "",
+                    reason: "the library had an internal error",
+                });
+            }
         },
     };
     match result {
         Ok(value) => {
             write(value);
-            RM_COMP_OK
+            Ok(())
         }
-        Err(error) => {
-            let name = match &error {
-                Error::InvalidInput { name, .. } => *name,
-                _ => "",
-            };
-            error_code(error_status(&error), name, arguments)
-        }
+        Err(error) => Err(fault_of(&error, arguments)),
     }
 }
 macro_rules! export {
@@ -102,14 +206,16 @@ macro_rules! export {
         /// Writes `out` only on success and returns the status code.
         /// # Safety
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), stringify!(out)], || $convert($code).ok_or(Error::InvalidInput {
+        pub unsafe extern "C" fn $name($($arg: $float,)+ $code: i32, out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!($code), stringify!(out)], || $convert($code).ok_or(Error::InvalidInput {
                 name: stringify!($code), reason: $reason,
             }), |code| math::$module::$core($($arg,)+ code), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
-            })
+            }), detail)
         }
     };
 
@@ -127,26 +233,30 @@ macro_rules! export {
         /// Writes `out` only on success and returns the status code.
         /// # Safety
         /// `out` must point to one writable value (aligned, exclusive access), or be null.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!(out)], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
+        pub unsafe extern "C" fn $name($($arg: $float,)+ out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[$(stringify!($arg),)+ stringify!(out)], || Ok(()), |()| math::$module::$core($($arg),+), |value| {
                 // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                 unsafe { *out = value; }
-            })
+            }), detail)
         }
     };
     (@one $name:ident, $float:ty, $module:ident::$core:ident, $arg:ident$(, $code:ident => $convert:ident, $reason:literal)?) => {
         #[doc = concat!("C interface to `", stringify!($core), "`. Writes out only on success.")]
         /// # Safety
         /// A non-null out must point to an aligned, writable value with exclusive access.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another
+        /// argument (the library does not check this). A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float) -> i32 {
-            invoke(out.is_null(), &[stringify!(gamma), stringify!($arg), $(stringify!($code),)? stringify!(out)], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
+        pub unsafe extern "C" fn $name(gamma: $float, $arg: $float, $($code: i32,)? out: *mut $float, detail: *mut RmCompErrorDetail) -> i32 {
+            finish(invoke(out.is_null(), &[stringify!(gamma), stringify!($arg), $(stringify!($code),)? stringify!(out)], || Ok(($($convert($code).ok_or(Error::InvalidInput { name: stringify!($code), reason: $reason })?,)?)),
                 |($($code,)?)| math::$module::$core(gamma, $arg $(, $code)?),
                 |value| {
                     // SAFETY: invoke checked non-null; the caller guarantees valid exclusive storage.
                     unsafe { *out = value; }
-                })
+                }), detail)
         }
     };
 }
@@ -277,7 +387,7 @@ mod tests {
             let input: $ty = $input;
             let expected = $core(gamma, input $(, $regime)?).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+            let status = unsafe { $export(gamma, input, $($code,)? &mut out, core::ptr::null_mut()) };
             assert_success(status, out.to_bits(), expected.to_bits());
         }};
     }
@@ -317,22 +427,30 @@ mod tests {
                 let low: $ty = 0.5;
                 let ratio: $ty = 1.6875;
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(bad_gamma, mach, &mut out) };
+                let status = unsafe { $pressure(bad_gamma, mach, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $temperature(gamma, low, &mut out) };
+                let status = unsafe { $temperature(gamma, low, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_COMP_NO_VALUE);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $area(bad_gamma, ratio, 2, &mut out) };
+                let status = unsafe { $area(bad_gamma, ratio, 2, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 769);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: null output is supported and takes precedence over invalid inputs.
-                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut()) };
+                let status = unsafe {
+                    $area(
+                        bad_gamma,
+                        ratio,
+                        2,
+                        core::ptr::null_mut(),
+                        core::ptr::null_mut(),
+                    )
+                };
                 assert_eq!(status, 1028);
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(gamma, mach, &mut out) };
+                let status = unsafe { $pressure(gamma, mach, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_COMP_OK);
             }
         };
@@ -344,7 +462,7 @@ mod tests {
             let mut out: $ty = -123.0;
             let expected = math::$module::$core::<$ty>($($input),+).unwrap();
             // SAFETY: out is writable and correctly aligned.
-            let status = unsafe { $export($($input,)+ &mut out) };
+            let status = unsafe { $export($($input,)+ &mut out, core::ptr::null_mut()) };
             assert_success(status, out.to_bits(), expected.to_bits());
         }};
     }
@@ -404,23 +522,23 @@ mod tests {
             fn $test() {
                 let mut out: $ty = -123.0;
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $rayleigh(3.0, 0.0, &mut out) };
+                let status = unsafe { $rayleigh(3.0, 0.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(4.0));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $fanno(1.4, 1.0, &mut out) };
+                let status = unsafe { $fanno(1.4, 1.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(0.0));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $fan(1.4, 1.0, 0.0, &mut out) };
+                let status = unsafe { $fan(1.4, 1.0, 0.0, &mut out, core::ptr::null_mut()) };
                 assert_success(status, out.to_bits(), <$ty>::to_bits(1.0));
 
                 out = -123.0;
                 let untouched = out.to_bits();
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $shock(1.4, 0.5, &mut out) };
+                let status = unsafe { $shock(1.4, 0.5, &mut out, core::ptr::null_mut()) };
                 let error = math::normal_shock::normal_shock_mach::<$ty>(1.4, 0.5).unwrap_err();
                 assert_eq!(status, expected_code(&error, &["gamma", "mach", "out"]));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out) };
+                let status = unsafe { $deflection(1.4, 2.0, 0.3, &mut out, core::ptr::null_mut()) };
                 let error =
                     math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, 0.3).unwrap_err();
                 assert_eq!(
@@ -428,19 +546,25 @@ mod tests {
                     expected_code(&error, &["gamma", "mach", "beta", "out"])
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $inverse(1.4, 3.0, &mut out) };
+                let status = unsafe { $inverse(1.4, 3.0, &mut out, core::ptr::null_mut()) };
                 let error = math::prandtl_meyer::prandtl_meyer_mach::<$ty>(1.4, 3.0).unwrap_err();
                 assert_eq!(status, expected_code(&error, &["gamma", "nu", "out"]));
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $angle(0.5, &mut out) };
+                let status = unsafe { $angle(0.5, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, 257);
                 assert_eq!(out.to_bits(), untouched);
 
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
-                    assert_eq!($max(1.4, core::ptr::null_mut()), 516);
-                    assert_eq!($shock(1.4, 2.0, core::ptr::null_mut()), 772);
-                    assert_eq!($fan(1.4, 2.0, 0.1, core::ptr::null_mut()), 1028);
+                    assert_eq!($max(1.4, core::ptr::null_mut(), core::ptr::null_mut()), 516);
+                    assert_eq!(
+                        $shock(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        772
+                    );
+                    assert_eq!(
+                        $fan(1.4, 2.0, 0.1, core::ptr::null_mut(), core::ptr::null_mut()),
+                        1028
+                    );
                 }
             }
         };
@@ -457,7 +581,7 @@ mod tests {
                     let expected = math::$module::$inverse(gamma, input $(, $regime)?).unwrap();
                     let mut out: $ty = -123.0;
                     // SAFETY: out is writable and correctly aligned.
-                    let status = unsafe { $export(gamma, input, $($code,)? &mut out) };
+                    let status = unsafe { $export(gamma, input, $($code,)? &mut out, core::ptr::null_mut()) };
                     assert_success(status, out.to_bits(), expected.to_bits());
                 }};
             }
@@ -498,7 +622,9 @@ mod tests {
                             .unwrap();
                     let code = i32::try_from(i).unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
-                    let status = unsafe { $wave(1.4, 2.0, 0.2, code, &mut angles[i]) };
+                    let status = unsafe {
+                        $wave(1.4, 2.0, 0.2, code, &mut angles[i], core::ptr::null_mut())
+                    };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                     let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i])
                         .unwrap();
@@ -508,7 +634,14 @@ mod tests {
                     .unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
                     let status = unsafe {
-                        $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i])
+                        $wave(
+                            1.4,
+                            2.0,
+                            theta,
+                            i32::try_from(i).unwrap(),
+                            &mut angles[i],
+                            core::ptr::null_mut(),
+                        )
                     };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                 }
@@ -523,7 +656,7 @@ mod tests {
                     assert_eq!(out.to_bits(), untouched);
                 };
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out) };
+                let status = unsafe { $wave(1.4, 2.0, 1.0, 0, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::oblique_wave::oblique_shock_wave_angle::<$ty>(
@@ -537,7 +670,7 @@ mod tests {
                     &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $pressure(1.4, 0.5, &mut out) };
+                let status = unsafe { $pressure(1.4, 0.5, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::normal_shock_inverse::normal_shock_mach_from_pressure_ratio::<$ty>(
@@ -548,7 +681,7 @@ mod tests {
                     &["gamma", "ratio", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $friction(0.5, 0.0, 2, &mut out) };
+                let status = unsafe { $friction(0.5, 0.0, 2, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     Error::InvalidInput {
@@ -559,7 +692,7 @@ mod tests {
                     &["gamma", "value", "regime", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out) };
+                let status = unsafe { $wave(0.5, 2.0, 0.2, -1, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     Error::InvalidInput {
@@ -570,7 +703,7 @@ mod tests {
                     &["gamma", "mach", "theta", "branch", "out"],
                 );
                 // SAFETY: out is writable and correctly aligned.
-                let status = unsafe { $friction(0.5, 0.0, 0, &mut out) };
+                let status = unsafe { $friction(0.5, 0.0, 0, &mut out, core::ptr::null_mut()) };
                 check(
                     status,
                     math::fanno_inverse::fanno_mach_from_friction_parameter::<$ty>(
@@ -584,8 +717,21 @@ mod tests {
                 );
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
-                    assert_eq!($friction(0.5, 0.0, 2, core::ptr::null_mut()), 1028);
-                    assert_eq!($wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut()), 1284);
+                    assert_eq!(
+                        $friction(0.5, 0.0, 2, core::ptr::null_mut(), core::ptr::null_mut()),
+                        1028
+                    );
+                    assert_eq!(
+                        $wave(
+                            0.5,
+                            2.0,
+                            0.2,
+                            -1,
+                            core::ptr::null_mut(),
+                            core::ptr::null_mut()
+                        ),
+                        1284
+                    );
                 }
                 assert_eq!(out.to_bits(), untouched);
             }
@@ -604,7 +750,7 @@ mod tests {
             |()| -> Result<(), Error> { panic!("test") },
             |()| panic!("must not write"),
         );
-        assert_eq!(status, RM_COMP_PANIC);
+        assert_eq!(status.unwrap_err().code, RM_COMP_PANIC);
     }
     #[test]
     fn kinds_version_and_conversions() {
@@ -645,16 +791,34 @@ mod stateless_tests {
                 let mut value: $ty = -123.0;
                 // SAFETY: scalar storage is valid and exclusive; null outputs are supported.
                 unsafe {
-                    assert_eq!($pressure(1.0, 2.0, &raw mut value), 257);
+                    assert_eq!(
+                        $pressure(1.0, 2.0, &raw mut value, core::ptr::null_mut()),
+                        257
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, -1.0, &raw mut value), 513);
+                    assert_eq!(
+                        $pressure(1.4, -1.0, &raw mut value, core::ptr::null_mut()),
+                        513
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut()), 772);
-                    assert_eq!($area(1.4, 2.0, 9, &raw mut value), 769);
+                    assert_eq!(
+                        $pressure(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        772
+                    );
+                    assert_eq!(
+                        $area(1.4, 2.0, 9, &raw mut value, core::ptr::null_mut()),
+                        769
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &raw mut value), 1025);
+                    assert_eq!(
+                        $wave(1.4, 2.0, 0.1, 9, &raw mut value, core::ptr::null_mut()),
+                        1025
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($angle(2.0, core::ptr::null_mut()), 516);
+                    assert_eq!(
+                        $angle(2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        516
+                    );
                 }
             }
         };
@@ -684,5 +848,122 @@ mod stateless_tests {
         // SAFETY: name is a static NUL-terminated string.
         let unknown = unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) };
         assert_eq!(unknown, c"unknown");
+    }
+}
+
+#[cfg(test)]
+mod detail_tests {
+    use super::*;
+    use core::mem::{offset_of, size_of};
+    fn dirty() -> RmCompErrorDetail {
+        RmCompErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn text(bytes: &[c_char]) -> (String, bool) {
+        let end = bytes.iter().position(|&b| b == 0).unwrap();
+        let tail = bytes.get(end..).unwrap().iter().all(|&b| b == 0);
+        let raw: Vec<u8> = bytes
+            .get(..end)
+            .unwrap()
+            .iter()
+            .map(|&b| b.to_ne_bytes()[0])
+            .collect();
+        (String::from_utf8(raw).unwrap(), tail)
+    }
+    fn check(d: &RmCompErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set), (code, 0));
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(text(&d.field), (field.to_string(), true));
+        assert_eq!(text(&d.reason), (reason.to_string(), true));
+    }
+    #[test]
+    fn layout() {
+        assert_eq!(size_of::<RmCompErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmCompErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmCompErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmCompErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmCompErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmCompErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmCompErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmCompErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmCompErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmCompErrorDetail, reason), 80);
+    }
+    macro_rules! details {
+        ($test:ident, $ty:ty, $pressure:ident, $area:ident, $temperature:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $ty = -123.0;
+                let marker = out.to_bits();
+                let mut d = dirty();
+                // SAFETY: out and d are valid, aligned and distinct.
+                let s = unsafe { $pressure(1.0, 2.0, &raw mut out, &raw mut d) };
+                assert_eq!(s, 257);
+                check(&d, 257, "gamma", "must be finite and greater than 1");
+                // SAFETY: as above; a null detail is allowed.
+                let s = unsafe { $pressure(1.0, 2.0, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!((s, out.to_bits()), (257, marker));
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $area(1.0, 1.6875, 2, &raw mut out, &raw mut d) };
+                assert_eq!(s, 769);
+                check(&d, 769, "regime", "must be 0 (subsonic) or 1 (supersonic)");
+                d = dirty();
+                // SAFETY: a null out is allowed; d is valid.
+                let s = unsafe { $area(1.0, 1.6875, 2, core::ptr::null_mut(), &raw mut d) };
+                assert_eq!(s, 1028);
+                check(&d, 1028, "out", "the pointer is null");
+                let null = core::ptr::null_mut();
+                // SAFETY: a null out and a null detail are allowed.
+                let s = unsafe { $area(1.0, 1.6875, 2, null, core::ptr::null_mut()) };
+                assert_eq!(s, 1028);
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $temperature(1.4, 0.5, &raw mut out, &raw mut d) };
+                assert_eq!(s, 2);
+                check(&d, 2, "", "no Mach number gives a ratio below 1");
+                // SAFETY: as above.
+                let s = unsafe { $temperature(1.4, 0.5, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!((s, out.to_bits()), (2, marker));
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $pressure(1.4, 2.0, &raw mut out, &raw mut d) };
+                assert_eq!(s, 0);
+                assert_eq!(d, RmCompErrorDetail::ZERO);
+            }
+        };
+    }
+    details! { details_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_temperature_ratio }
+    details! { details_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32 }
+    #[test]
+    fn faults() {
+        let reason = "the bracketing solver reached its step limit";
+        let f = fault_of(
+            &Error::NoConvergence { reason },
+            &["gamma", "ratio", "regime", "out"],
+        );
+        assert_eq!((f.code, f.field, f.reason), (3, "", reason));
+        let e = Error::InvalidInput {
+            name: "theta",
+            reason: "r",
+        };
+        let f = fault_of(&e, &["gamma", "mach", "theta", "branch", "out"]);
+        assert_eq!((f.code, f.field), (769, "theta"));
+        let long = Fault {
+            code: 1,
+            field: "é",
+            reason: "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        };
+        let d = long.detail();
+        assert_eq!(text(&d.reason).0.len(), 126);
     }
 }
