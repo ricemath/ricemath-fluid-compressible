@@ -10,3 +10,4 @@ Gate found lint exception baseline is zero. Removed all exceptions and used Go n
 Gate passes the zero-new-exception check. Focused replay and property tests rerun after refactoring shared validation and replay signature dispatch; no tolerance changes.
 The gate reached Go staticcheck after Rust/C/WebAssembly passed, then hit a read-only cache path. Rerunning with tool caches under /tmp; task files remain limited to six Go files plus this required note.
 Full gate exits zero with final line GATE GREEN, including all Go cross builds. Final compacting pass retains the property checks and both mutation rejection checks.
+Final: six Go files implement the port and tests; gate exits 0 with GATE GREEN, focused race replay passes 485 rows per precision, both mutation factors are rejected. No git writes performed; launcher owns commits. Remaining constraint: six Go files total 429 physical lines, exceeding the 400-line cap; report partial rather than claim the cap is met.
