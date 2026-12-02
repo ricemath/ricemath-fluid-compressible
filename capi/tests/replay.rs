@@ -19,6 +19,17 @@ mod tests {
         kind + position
     }
 
+    const ZERO: c::RmCompErrorDetail = c::RmCompErrorDetail {
+        code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+    };
+    fn dirty() -> c::RmCompErrorDetail {
+        c::RmCompErrorDetail {
+            code: -1, set: 31, expected: 7, found: 7, index: 7,
+            expected_value: 7.0, found_value: 7.0, field: [7; 32], reason: [7; 128],
+        }
+    }
+
     // Each entry supplies the core path, both exports, and one argument pattern.
     // Branch conversion is independent of the C ABI conversion helpers.
     macro_rules! replay {
@@ -63,15 +74,27 @@ mod tests {
                 $file, fields[col("gamma")], fields[col("a1")], fields[col("a2")]);
             let mut out: $float = -123.25;
             let marker = out.to_bits();
-            let (expected, status, arguments) = match function {
+            let mut detail = dirty();
+            let (expected, status, null_status, arguments) = match function {
                 $( stringify!($core) => {
                     let expected = math::$module::$core($(args[$i],)+ $(replay!(@branch branch, $branch))?);
-                    // SAFETY: out is aligned, writable, and exclusively borrowed.
-                    let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out, core::ptr::null_mut()) };
-                    (expected, status, &$names[..])
+                    // SAFETY: out and detail are aligned, writable, exclusive and distinct.
+                    let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out, &raw mut detail) };
+                    let first_bits = out.to_bits();
+                    out = -123.25;
+                    // SAFETY: out is valid exclusive storage; null detail is supported.
+                    let null_status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out, core::ptr::null_mut()) };
+                    assert_eq!(out.to_bits(), first_bits, "{context}: null detail output");
+                    (expected, status, null_status, &$names[..])
                 }, )+
                 _ => { failures.push(format!("{context}: unknown function")); continue; }
             };
+            assert_eq!(null_status, status, "{context}: null detail status");
+            let expected_detail = match &expected {
+                Ok(_) => ZERO,
+                Err(error) => c::fault_of(error, arguments).detail(),
+            };
+            assert_eq!(detail, expected_detail, "{context}: detail");
             *counts.get_mut(function).unwrap() += 1;
             let equal = match expected {
                 Ok(value) => status == 0 && out.to_bits() == value.to_bits(),
