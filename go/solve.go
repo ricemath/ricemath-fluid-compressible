@@ -46,9 +46,7 @@ func growBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T)
 	return b, nil
 }
 
-func bracketSmall[T Float](lo, hi T) bool {
-	return hi-lo <= 2*epsilon[T]()*fmax(abs(lo), abs(hi))
-}
+func bracketSmall[T Float](lo, hi T) bool { return hi-lo <= 2*epsilon[T]()*fmax(abs(lo), abs(hi)) }
 
 // solveMonotone grows a bracket, then uses safeguarded Illinois refinement.
 func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (T, error) {
