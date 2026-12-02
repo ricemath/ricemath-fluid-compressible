@@ -15,6 +15,7 @@ func ExampleIsentropicTemperatureRatio() {
 	}
 	fmt.Printf("T0/T: %.10g\n", ratio)
 	// docs:end
+
 	// Output:
 	// T0/T: 1
 }
@@ -59,6 +60,7 @@ func Example_errors() {
 	}
 	fmt.Printf("error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// argument: gamma; reason: must be finite and greater than 1
