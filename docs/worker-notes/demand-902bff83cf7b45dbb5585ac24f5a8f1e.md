@@ -4,3 +4,4 @@ Write Go tests first; verify focused tests, lint and full gate.
 Launcher owns commits; record Go gate duration here for its commit message.
 Tests first failed because no Go module existed; implementation and five gate steps now written. Focused race tests are running.
 Focused race tests pass; full gate is running. Optional lint binaries are present after PATH expansion; checking them directly.
+Full gate exit 2; elapsed 57.86 seconds. Go steps added 16.22 seconds (optional lint tools absent).
