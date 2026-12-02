@@ -16,41 +16,32 @@ func inside[T Float](a, b, target T) bool {
 
 func solverNoValue() error { return &NoValueError{Reason: "no value of the branch gives the target"} }
 
-type bracket[T Float] struct{ lo, hi, fLo, fHi T }
+type bracket[T Float] struct{ x, y [2]T }
 
 func growBracket[T Float](f func(T) (T, error), lo, hi T, grow growth, target T) (bracket[T], error) {
-	b := bracket[T]{lo: lo, hi: hi}
-	var err error
-	b.fLo, err = f(lo)
-	if err != nil {
-		return b, err
-	}
-	b.fHi, err = f(hi)
-	if err != nil {
-		return b, err
-	}
-	for steps := 1; !inside(b.fLo, b.fHi, target); steps++ {
-		if grow == growNo || steps > growthSteps {
-			return b, solverNoValue()
-		}
-		if grow == growUp {
-			b.lo, b.fLo = b.hi, b.fHi
-			b.hi *= 2
-			if !isFinite(b.hi) {
-				return b, solverNoValue()
-			}
-			b.fHi, err = f(b.hi)
-		} else {
-			b.hi, b.fHi = b.lo, b.fLo
-			b.lo *= 0.5
-			if b.lo == 0 {
-				return b, solverNoValue()
-			}
-			b.fLo, err = f(b.lo)
-		}
+	b := bracket[T]{x: [2]T{lo, hi}}
+	for i := range b.x {
+		y, err := f(b.x[i])
 		if err != nil {
 			return b, err
 		}
+		b.y[i] = y
+	}
+	side := choose(grow == growUp, 1, 0)
+	for steps := 1; !inside(b.y[0], b.y[1], target); steps++ {
+		if grow == growNo || steps > growthSteps {
+			return b, solverNoValue()
+		}
+		b.x[1-side], b.y[1-side] = b.x[side], b.y[side]
+		b.x[side] *= choose(grow == growUp, T(2), T(0.5))
+		if !isFinite(b.x[side]) || b.x[side] == 0 {
+			return b, solverNoValue()
+		}
+		y, err := f(b.x[side])
+		if err != nil {
+			return b, err
+		}
+		b.y[side] = y
 	}
 	return b, nil
 }
@@ -65,24 +56,24 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 	if err != nil {
 		return 0, err
 	}
-	lo, hi = b.lo, b.hi
-	if b.fLo == target {
+	lo, hi = b.x[0], b.x[1]
+	if b.y[0] == target {
 		return lo, nil
 	}
-	if b.fHi == target {
+	if b.y[1] == target {
 		return hi, nil
 	}
-	gLo, gHi := b.fLo-target, b.fHi-target
-	wLo, wHi := gLo, gHi
-	loNegative := gLo < 0
-	lastEnd := 0
+	g := [2]T{b.y[0] - target, b.y[1] - target}
+	w := g
+	loNegative := g[0] < 0
+	lastEnd := -1
 	widths := [2]T{hi - lo, hi - lo}
 	for step := 0; step < refineSteps; step++ {
 		width := hi - lo
 		if bracketSmall(lo, hi) {
 			break
 		}
-		x := hi - T(wHi*(width/(wHi-wLo)))
+		x := hi - T(w[1]*(width/(w[1]-w[0])))
 		if x <= lo || x >= hi || isNaN(x) || width > T(0.5)*widths[0] {
 			x = lo + T(width*0.5)
 		}
@@ -98,25 +89,23 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 			return x, nil
 		}
 		gx := fx - target
-		if (gx < 0) == loNegative {
-			lo, gLo, wLo = x, gx, gx
-			if lastEnd == -1 {
-				wHi *= 0.5
-			}
-			lastEnd = -1
+		side := choose((gx < 0) == loNegative, 0, 1)
+		if side == 0 {
+			lo = x
 		} else {
-			hi, gHi, wHi = x, gx, gx
-			if lastEnd == 1 {
-				wLo *= 0.5
-			}
-			lastEnd = 1
+			hi = x
 		}
+		g[side], w[side] = gx, gx
+		if lastEnd == side {
+			w[1-side] *= 0.5
+		}
+		lastEnd = side
 		if bracketSmall(lo, hi) {
-			return choose(abs(gLo) <= abs(gHi), lo, hi), nil
+			return choose(abs(g[0]) <= abs(g[1]), lo, hi), nil
 		}
 	}
 	if bracketSmall(lo, hi) || lo+T((hi-lo)*0.5) <= lo {
-		return choose(abs(gLo) <= abs(gHi), lo, hi), nil
+		return choose(abs(g[0]) <= abs(g[1]), lo, hi), nil
 	}
 	return 0, &NoConvergenceError{Reason: "the bracketing solver reached its step limit"}
 }
