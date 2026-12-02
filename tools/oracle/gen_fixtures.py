@@ -1193,7 +1193,9 @@ class Gen:
                     self.emit_inverse_row(
                         Inputs(inv.name, gr, br, v, None),
                         InverseRoutes(
-                            solve=partial(inv.o, gm, vm, br) if inv.branches else partial(inv.o, gm, vm),
+                            solve=partial(inv.o, gm, vm, br)
+                            if inv.branches
+                            else partial(inv.o, gm, vm),
                             fwdf=(partial(inv.of, gm), vm),
                             x_fwd=partial(nf, gr) if nf else None,
                             limits=lim,
@@ -1228,9 +1230,7 @@ class Gen:
                     return o
 
                 fw = (
-                    (lambda b, mm=mm: F.obl_defl(gm, mm, b, strict=False), thm)
-                    if th != 0
-                    else None
+                    (lambda b, mm=mm: F.obl_defl(gm, mm, b, strict=False), thm) if th != 0 else None
                 )
                 nf = F.np_forward("oblique_shock_deflection")
                 assert nf is not None
@@ -1392,8 +1392,10 @@ def header(typ: Typ, gen: Gen, n_rows: int, args: argparse.Namespace) -> list[st
             f"numpy {np.__version__}; scipy {scipy.__version__}; sympy "
             f"{sympy.__version__}; date {args.date}"
         ),
-        f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the "
-        f"plan; {n_rows} rows""
+        (
+            f"# file: {'f32' if typ.f32 else 'f64'} values of every function of the "
+            f"plan; {n_rows} rows"
+        ),
         (
             "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file "
             "are rounded to f32 and the oracle is "
