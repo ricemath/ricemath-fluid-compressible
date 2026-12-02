@@ -439,7 +439,15 @@ mod tests {
                 assert_eq!(status, 769);
                 assert_eq!(out.to_bits(), untouched);
                 // SAFETY: null output is supported and takes precedence over invalid inputs.
-                let status = unsafe { $area(bad_gamma, ratio, 2, core::ptr::null_mut(), core::ptr::null_mut()) };
+                let status = unsafe {
+                    $area(
+                        bad_gamma,
+                        ratio,
+                        2,
+                        core::ptr::null_mut(),
+                        core::ptr::null_mut(),
+                    )
+                };
                 assert_eq!(status, 1028);
                 // SAFETY: out is writable and correctly aligned.
                 let status = unsafe { $pressure(gamma, mach, &mut out, core::ptr::null_mut()) };
@@ -549,8 +557,14 @@ mod tests {
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
                     assert_eq!($max(1.4, core::ptr::null_mut(), core::ptr::null_mut()), 516);
-                    assert_eq!($shock(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
-                    assert_eq!($fan(1.4, 2.0, 0.1, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
+                    assert_eq!(
+                        $shock(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        772
+                    );
+                    assert_eq!(
+                        $fan(1.4, 2.0, 0.1, core::ptr::null_mut(), core::ptr::null_mut()),
+                        1028
+                    );
                 }
             }
         };
@@ -608,7 +622,9 @@ mod tests {
                             .unwrap();
                     let code = i32::try_from(i).unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
-                    let status = unsafe { $wave(1.4, 2.0, 0.2, code, &mut angles[i], core::ptr::null_mut()) };
+                    let status = unsafe {
+                        $wave(1.4, 2.0, 0.2, code, &mut angles[i], core::ptr::null_mut())
+                    };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                     let theta = math::oblique::oblique_shock_deflection::<$ty>(1.4, 2.0, angles[i])
                         .unwrap();
@@ -618,7 +634,14 @@ mod tests {
                     .unwrap();
                     // SAFETY: the indexed output is writable and correctly aligned.
                     let status = unsafe {
-                        $wave(1.4, 2.0, theta, i32::try_from(i).unwrap(), &mut angles[i], core::ptr::null_mut())
+                        $wave(
+                            1.4,
+                            2.0,
+                            theta,
+                            i32::try_from(i).unwrap(),
+                            &mut angles[i],
+                            core::ptr::null_mut(),
+                        )
                     };
                     assert_success(status, angles[i].to_bits(), expected.to_bits());
                 }
@@ -694,8 +717,21 @@ mod tests {
                 );
                 // SAFETY: null output pointers are explicitly supported.
                 unsafe {
-                    assert_eq!($friction(0.5, 0.0, 2, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
-                    assert_eq!($wave(0.5, 2.0, 0.2, -1, core::ptr::null_mut(), core::ptr::null_mut()), 1284);
+                    assert_eq!(
+                        $friction(0.5, 0.0, 2, core::ptr::null_mut(), core::ptr::null_mut()),
+                        1028
+                    );
+                    assert_eq!(
+                        $wave(
+                            0.5,
+                            2.0,
+                            0.2,
+                            -1,
+                            core::ptr::null_mut(),
+                            core::ptr::null_mut()
+                        ),
+                        1284
+                    );
                 }
                 assert_eq!(out.to_bits(), untouched);
             }
@@ -755,16 +791,34 @@ mod stateless_tests {
                 let mut value: $ty = -123.0;
                 // SAFETY: scalar storage is valid and exclusive; null outputs are supported.
                 unsafe {
-                    assert_eq!($pressure(1.0, 2.0, &raw mut value, core::ptr::null_mut()), 257);
+                    assert_eq!(
+                        $pressure(1.0, 2.0, &raw mut value, core::ptr::null_mut()),
+                        257
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, -1.0, &raw mut value, core::ptr::null_mut()), 513);
+                    assert_eq!(
+                        $pressure(1.4, -1.0, &raw mut value, core::ptr::null_mut()),
+                        513
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($pressure(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
-                    assert_eq!($area(1.4, 2.0, 9, &raw mut value, core::ptr::null_mut()), 769);
+                    assert_eq!(
+                        $pressure(1.4, 2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        772
+                    );
+                    assert_eq!(
+                        $area(1.4, 2.0, 9, &raw mut value, core::ptr::null_mut()),
+                        769
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($wave(1.4, 2.0, 0.1, 9, &raw mut value, core::ptr::null_mut()), 1025);
+                    assert_eq!(
+                        $wave(1.4, 2.0, 0.1, 9, &raw mut value, core::ptr::null_mut()),
+                        1025
+                    );
                     assert_eq!(value, -123.0);
-                    assert_eq!($angle(2.0, core::ptr::null_mut(), core::ptr::null_mut()), 516);
+                    assert_eq!(
+                        $angle(2.0, core::ptr::null_mut(), core::ptr::null_mut()),
+                        516
+                    );
                 }
             }
         };
@@ -794,5 +848,122 @@ mod stateless_tests {
         // SAFETY: name is a static NUL-terminated string.
         let unknown = unsafe { std::ffi::CStr::from_ptr(rm_comp_error_kind_name(99)) };
         assert_eq!(unknown, c"unknown");
+    }
+}
+
+#[cfg(test)]
+mod detail_tests {
+    use super::*;
+    use core::mem::{offset_of, size_of};
+    fn dirty() -> RmCompErrorDetail {
+        RmCompErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 7,
+            found: 7,
+            index: 7,
+            expected_value: 7.0,
+            found_value: 7.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+    fn text(bytes: &[c_char]) -> (String, bool) {
+        let end = bytes.iter().position(|&b| b == 0).unwrap();
+        let tail = bytes.get(end..).unwrap().iter().all(|&b| b == 0);
+        let raw: Vec<u8> = bytes
+            .get(..end)
+            .unwrap()
+            .iter()
+            .map(|&b| b.to_ne_bytes()[0])
+            .collect();
+        (String::from_utf8(raw).unwrap(), tail)
+    }
+    fn check(d: &RmCompErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set), (code, 0));
+        assert_eq!((d.expected, d.found, d.index), (0, 0, 0));
+        assert_eq!(text(&d.field), (field.to_string(), true));
+        assert_eq!(text(&d.reason), (reason.to_string(), true));
+    }
+    #[test]
+    fn layout() {
+        assert_eq!(size_of::<RmCompErrorDetail>(), 208);
+        assert_eq!(offset_of!(RmCompErrorDetail, code), 0);
+        assert_eq!(offset_of!(RmCompErrorDetail, set), 4);
+        assert_eq!(offset_of!(RmCompErrorDetail, expected), 8);
+        assert_eq!(offset_of!(RmCompErrorDetail, found), 16);
+        assert_eq!(offset_of!(RmCompErrorDetail, index), 24);
+        assert_eq!(offset_of!(RmCompErrorDetail, expected_value), 32);
+        assert_eq!(offset_of!(RmCompErrorDetail, found_value), 40);
+        assert_eq!(offset_of!(RmCompErrorDetail, field), 48);
+        assert_eq!(offset_of!(RmCompErrorDetail, reason), 80);
+    }
+    macro_rules! details {
+        ($test:ident, $ty:ty, $pressure:ident, $area:ident, $temperature:ident) => {
+            #[test]
+            fn $test() {
+                let mut out: $ty = -123.0;
+                let marker = out.to_bits();
+                let mut d = dirty();
+                // SAFETY: out and d are valid, aligned and distinct.
+                let s = unsafe { $pressure(1.0, 2.0, &raw mut out, &raw mut d) };
+                assert_eq!(s, 257);
+                check(&d, 257, "gamma", "must be finite and greater than 1");
+                // SAFETY: as above; a null detail is allowed.
+                let s = unsafe { $pressure(1.0, 2.0, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!((s, out.to_bits()), (257, marker));
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $area(1.0, 1.6875, 2, &raw mut out, &raw mut d) };
+                assert_eq!(s, 769);
+                check(&d, 769, "regime", "must be 0 (subsonic) or 1 (supersonic)");
+                d = dirty();
+                // SAFETY: a null out is allowed; d is valid.
+                let s = unsafe { $area(1.0, 1.6875, 2, core::ptr::null_mut(), &raw mut d) };
+                assert_eq!(s, 1028);
+                check(&d, 1028, "out", "the pointer is null");
+                let null = core::ptr::null_mut();
+                // SAFETY: a null out and a null detail are allowed.
+                let s = unsafe { $area(1.0, 1.6875, 2, null, core::ptr::null_mut()) };
+                assert_eq!(s, 1028);
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $temperature(1.4, 0.5, &raw mut out, &raw mut d) };
+                assert_eq!(s, 2);
+                check(&d, 2, "", "no Mach number gives a ratio below 1");
+                // SAFETY: as above.
+                let s = unsafe { $temperature(1.4, 0.5, &raw mut out, core::ptr::null_mut()) };
+                assert_eq!((s, out.to_bits()), (2, marker));
+                d = dirty();
+                // SAFETY: as above.
+                let s = unsafe { $pressure(1.4, 2.0, &raw mut out, &raw mut d) };
+                assert_eq!(s, 0);
+                assert_eq!(d, RmCompErrorDetail::ZERO);
+            }
+        };
+    }
+    details! { details_f64, f64, rm_comp_isentropic_pressure_ratio, rm_comp_isentropic_mach_from_area_ratio, rm_comp_isentropic_mach_from_temperature_ratio }
+    details! { details_f32, f32, rm_comp_isentropic_pressure_ratio_f32, rm_comp_isentropic_mach_from_area_ratio_f32, rm_comp_isentropic_mach_from_temperature_ratio_f32 }
+    #[test]
+    fn faults() {
+        let reason = "the bracketing solver reached its step limit";
+        let f = fault_of(
+            &Error::NoConvergence { reason },
+            &["gamma", "ratio", "regime", "out"],
+        );
+        assert_eq!((f.code, f.field, f.reason), (3, "", reason));
+        let e = Error::InvalidInput {
+            name: "theta",
+            reason: "r",
+        };
+        let f = fault_of(&e, &["gamma", "mach", "theta", "branch", "out"]);
+        assert_eq!((f.code, f.field), (769, "theta"));
+        let long = Fault {
+            code: 1,
+            field: "é",
+            reason: "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+        };
+        let d = long.detail();
+        assert_eq!(text(&d.reason).0.len(), 126);
     }
 }
