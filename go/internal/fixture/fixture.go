@@ -4,7 +4,9 @@ package fixture
 import (
 	"bufio"
 	"fmt"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,8 +20,7 @@ type Table struct {
 
 // Read skips comment lines and rejects missing headers and inconsistent rows.
 func Read(path string) (*Table, error) {
-	//nolint:gosec // Callers select the local oracle fixture to read.
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(filepath.Dir(path)), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
