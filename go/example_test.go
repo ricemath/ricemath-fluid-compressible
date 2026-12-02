@@ -3,6 +3,8 @@ package fluidcompressible_test
 import (
 	"errors"
 	"fmt"
+
+	fluidcompressible "github.com/ricemath/ricemath-fluid-compressible-rust/go"
 )
 
 func ExampleIsentropicTemperatureRatio() {
