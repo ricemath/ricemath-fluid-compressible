@@ -369,6 +369,79 @@ mod tests {
         },
     };
     use std::ffi::CStr;
+    fn detail_text(bytes: &[c_char]) -> String {
+        let end = bytes.iter().position(|&b| b == 0).unwrap();
+        assert!(bytes[end..].iter().all(|&b| b == 0));
+        String::from_utf8(bytes[..end].iter().map(|b| b.to_ne_bytes()[0]).collect()).unwrap()
+    }
+    #[test]
+    fn detail_text_cuts_at_utf8_boundaries() {
+        for name in ["a".repeat(31), "b".repeat(32), "c".repeat(40)] {
+            let name = Box::leak(name.into_boxed_str());
+            let fault = fault_of(&Error::InvalidInput { name, reason: "reason" }, &[name]);
+            let d = fault.detail();
+            assert_eq!(detail_text(&d.field), name[..31]);
+            assert_eq!(detail_text(&d.reason), "reason");
+        }
+        let reason = Box::leak(format!("{}é", "r".repeat(126)).into_boxed_str());
+        let d = fault_of(&Error::InvalidInput { name: "field", reason }, &["field"]).detail();
+        assert_eq!(detail_text(&d.reason), "r".repeat(126));
+        assert_eq!(detail_text(&d.field), "field");
+    }
+    #[test]
+    fn panic_finishes_with_detail() {
+        let result = invoke(false, &["out"], || Ok(()), |()| -> Result<(), Error> {
+            panic!("test panic");
+        }, |()| panic!("must not write"));
+        let mut d = RmCompErrorDetail::ZERO;
+        assert_eq!(finish(result, &raw mut d), 5);
+        assert_eq!(d.code, 5);
+        assert_eq!(detail_text(&d.field), "");
+        assert_eq!(detail_text(&d.reason), "the library had an internal error");
+    }
+    #[test]
+    fn four_threads_keep_their_own_error_details() {
+        let start = std::sync::Barrier::new(4);
+        std::thread::scope(|scope| {
+            for worker in 0..4 {
+                let start = &start;
+                scope.spawn(move || {
+                    let mut d = RmCompErrorDetail::ZERO;
+                    let mut out = -123.0;
+                    start.wait();
+                    for _ in 0..20 {
+                        let (code, field, reason) = match worker {
+                            0 => {
+                                // SAFETY: out and d are valid exclusive, distinct storage.
+                                let code = unsafe { rm_comp_isentropic_pressure_ratio(1.0, 2.0, &raw mut out, &raw mut d) };
+                                (code, "gamma", "must be finite and greater than 1")
+                            }
+                            1 => {
+                                // SAFETY: out and d are valid exclusive, distinct storage.
+                                let code = unsafe { rm_comp_isentropic_pressure_ratio(1.4, -1.0, &raw mut out, &raw mut d) };
+                                (code, "mach", "must be finite and at least 0")
+                            }
+                            2 => {
+                                // SAFETY: out and d are valid exclusive, distinct storage.
+                                let code = unsafe { rm_comp_oblique_shock_wave_angle(1.4, 2.0, 0.1, 9, &raw mut out, &raw mut d) };
+                                (code, "branch", "must be 0 (weak) or 1 (strong)")
+                            }
+                            _ => {
+                                // SAFETY: out and d are valid exclusive, distinct storage.
+                                let code = unsafe { rm_comp_isentropic_mach_from_temperature_ratio(1.4, 0.5, &raw mut out, &raw mut d) };
+                                (code, "", "no Mach number gives a ratio below 1")
+                            }
+                        };
+                        assert_eq!(code, [257, 513, 1025, 2][worker]);
+                        assert_eq!(d.code, code);
+                        assert_eq!(detail_text(&d.field), field);
+                        assert_eq!(detail_text(&d.reason), reason);
+                        assert_eq!(out, -123.0);
+                    }
+                });
+            }
+        });
+    }
     fn assert_success<B: Copy + PartialEq + core::fmt::Debug>(status: i32, got: B, want: B) {
         assert_eq!(status, RM_COMP_OK);
         assert_eq!(got, want);
