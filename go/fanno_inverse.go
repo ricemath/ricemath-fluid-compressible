@@ -12,9 +12,8 @@ func checkFannoInverse[T Float](gamma, v T, name string) error {
 }
 
 // FannoMachFromFrictionParameter solves 4*f*L*/D=value on the chosen branch (no unit).
-// InvalidInputError: gamma finite >1, then value finite >=0. NoValueError: no finite root,
-// including supersonic value >= (gamma+1)/(2*gamma)*log((gamma+1)/(gamma-1))-1/gamma.
-// NoConvergenceError: solver step limit. Zero gives Mach one.
+// InvalidInputError: gamma finite >1, then value finite >=0. NoConvergenceError: solver step limit.
+// NoValueError: no finite root, including supersonic value >= (gamma+1)/(2*gamma)*log((gamma+1)/(gamma-1))-1/gamma. Zero gives Mach one.
 func FannoMachFromFrictionParameter[T Float](gamma T, v T, regime Regime) (T, error) {
 	if err := checkFannoInverse(gamma, v, "value"); err != nil {
 		return 0, err
@@ -62,8 +61,7 @@ func FannoMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 }
 
 // FannoMachFromPressureRatio returns sqrt(2*c/(r*r*(1+sqrt(1+2*(gamma-1)*c/(r*r))))),
-// c=(gamma+1)/2 and r=ratio (no unit). Errors: InvalidInputError (gamma finite > 1,
-// then ratio finite >= 0); NoValueError (ratio zero or nonfinite result).
+// c=(gamma+1)/2, r=ratio (no unit). InvalidInputError: gamma finite >1, then ratio finite >=0; NoValueError: zero ratio or nonfinite result.
 func FannoMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
