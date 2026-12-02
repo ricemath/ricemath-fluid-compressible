@@ -16,10 +16,8 @@ func checkedInverseRatio[T Float](gamma, ratio T) error {
 }
 
 func inverseBranch[T Float](regime Regime) (T, T, growth) {
-	if regime == RegimeSubsonic {
-		return 0.5, 1, growDown
-	}
-	return 1, 2, growUp
+	sub := regime == RegimeSubsonic
+	return choose(sub, T(0.5), T(1)), choose(sub, T(1), T(2)), choose(sub, growDown, growUp)
 }
 
 // IsentropicMachFromTemperatureRatio returns sqrt((ratio-1)*2/(gamma-1)) from T0/T (no unit).
@@ -37,8 +35,7 @@ func IsentropicMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
-	exponent := (gamma - 1) / gamma * ln(ratio)
-	return value(sqrt(2 / (gamma - 1) * expM1(exponent)))
+	return value(sqrt(2 / (gamma - 1) * expM1((gamma-1)/gamma*ln(ratio))))
 }
 
 // IsentropicMachFromDensityRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)*log(ratio)))
@@ -47,8 +44,7 @@ func IsentropicMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
-	exponent := (gamma - 1) * ln(ratio)
-	return value(sqrt(2 / (gamma - 1) * expM1(exponent)))
+	return value(sqrt(2 / (gamma - 1) * expM1((gamma-1)*ln(ratio))))
 }
 
 // IsentropicMachFromAreaRatio solves A/A* = ratio for Mach on the chosen branch (no unit).
