@@ -67,7 +67,7 @@ mod tests {
                 $( stringify!($core) => {
                     let expected = math::$module::$core($(args[$i],)+ $(replay!(@branch branch, $branch))?);
                     // SAFETY: out is aligned, writable, and exclusively borrowed.
-                    let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out) };
+                    let status = unsafe { c::$export($(args[$i],)+ $( { let _ = stringify!($branch); code },)? &raw mut out, core::ptr::null_mut()) };
                     (expected, status, &$names[..])
                 }, )+
                 _ => { failures.push(format!("{context}: unknown function")); continue; }
