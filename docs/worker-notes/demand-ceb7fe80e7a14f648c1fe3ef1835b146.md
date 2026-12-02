@@ -4,3 +4,4 @@ Verify example outputs against generated fixtures, exercise drift detection, and
 Keep implementation and fixture files unchanged; record validation and any blockers here.
 Read the plan, provenance, Go implementation, and first generated fixture rows; documentation will reuse the existing 50-function replay map.
 Added document checks first and started their expected missing-document failure; generated example arguments and numeric Output lines directly from values.tsv.
+The initial document test failed on the missing document as required. Added all requested document sections, 50 API mappings, five examples, and exactly the README paragraph; focused race tests and lint are running.
