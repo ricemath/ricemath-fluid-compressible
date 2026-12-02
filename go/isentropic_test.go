@@ -37,7 +37,7 @@ func TestIsentropicGasLawAndAreaMinimum(t *testing.T) {
 			temp := must(IsentropicTemperatureRatio(g, m))
 			p := must(IsentropicPressureRatio(g, m))
 			rho := must(IsentropicDensityRatio(g, m))
-			require(t, close(rho*temp, p, 64*(1+math.Abs(math.Log(p)))), g, m)
+			require(t, closeEnough(rho*temp, p, 64*(1+math.Abs(math.Log(p)))), g, m)
 		}
 		prev := math.Inf(1)
 		for _, m := range []float64{0.01, 0.1, 0.5, 0.9, 0.999} {

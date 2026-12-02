@@ -11,7 +11,7 @@ func TestRegimeAndShockBranch(t *testing.T) {
 }
 
 func TestRegimeFloatHelpers(t *testing.T) {
-	for _, p := range [][2]float64{{abs(-2.0), 2}, {sqrt(9.0), 3}, {exp_m1(0.0), 0}, {ln(1.0), 0}, {sin(0.0), 0}, {cos(0.0), 1}, {tan(0.0), 0}, {asin(0.0), 0}, {atan(0.0), 0}, {atan2(0.0, 1.0), 0}} {
+	for _, p := range [][2]float64{{abs(-2.0), 2}, {sqrt(9.0), 3}, {expM1(0.0), 0}, {ln(1.0), 0}, {sin(0.0), 0}, {cos(0.0), 1}, {tan(0.0), 0}, {asin(0.0), 0}, {atan(0.0), 0}, {atan2(0.0, 1.0), 0}} {
 		require(t, p[0] == p[1], p)
 	}
 	nan := math.NaN()

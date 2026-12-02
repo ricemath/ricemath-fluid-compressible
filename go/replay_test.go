@@ -1,4 +1,3 @@
-//nolint:unused // Replay adapters support the argument shapes used by later Go rows.
 package fluidcompressible
 
 import (
@@ -28,8 +27,7 @@ func opt(s string) (float64, bool) {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-//nolint:revive // Retains the Rust property helper name.
-func close[T Float](a, b T, k float64) bool {
+func closeEnough[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
@@ -179,3 +177,11 @@ func (f *failureSet) check(ok bool, message string) {
 		*f = append(*f, message)
 	}
 }
+
+// Compile-check the reusable replay signatures before their function rows arrive.
+var (
+	_ = replay1[float64]
+	_ = replay3[float64]
+	_ = replayRegime[float64]
+	_ = replayShock[float64]
+)
