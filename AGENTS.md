@@ -90,3 +90,12 @@
 | `tools/oracle/` | The oracle formulas (mpmath, sympy), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+All computing functions take `rm_comp_error_detail *detail` last; null is allowed.
+`rm_comp_status_name`, `rm_comp_error_kind`, `rm_comp_error_kind_name` and `rm_comp_version` have no detail argument.
+Carry errors as `Fault`; call `finish` once for every outcome, including success.
+Write `out` on success first, then write `detail`; errors leave `out` unchanged.
+The code position gives the C argument; `field` gives the core name, or `out` for null output.
+Keep no stored state; use one distinct, non-overlapping detail struct per call in progress.
