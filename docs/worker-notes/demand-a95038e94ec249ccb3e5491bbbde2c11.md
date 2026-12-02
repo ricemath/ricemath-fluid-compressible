@@ -19,3 +19,4 @@ The final cross-build stage failed because the compiler ran out of disk space. A
 The shared /tmp filesystem is full while the checkout filesystem has ample space. Redirecting TMPDIR, GOCACHE, XDG_CACHE_HOME, and GOLANGCI_LINT_CACHE to ignored task-specific target directories for the unchanged gate; no files are deleted and no persistent configuration is edited.
 - 2026-12-02T20:08:51Z launcher: no commit for 60 s; 719 s elapsed. Files changed so far: docs/worker-notes/demand-a95038e94ec249ccb3e5491bbbde2c11.md, go/normal_shock.go, go/normal_shock_inverse.go, go/normal_shock_inverse_test.go, go/normal_shock_test.go.
 The workspace-cache rerun has passed every Rust, C, and WASM stage and reached Go builds; fresh Go caches require recompilation, with no errors reported.
+Go lint checks passed again with zero issues using workspace caches. The gate is rebuilding race-test support and will then complete the cross-platform builds on the filesystem with available space.
