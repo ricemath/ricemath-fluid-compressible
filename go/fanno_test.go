@@ -91,10 +91,14 @@ func fannoDomains[T Float](t *testing.T) {
 		g, m T
 		name string
 	}{
-		{1, -1, "gamma"}, {0, 0, "gamma"},
-		{T(math.NaN()), T(math.NaN()), "gamma"}, {T(math.Inf(1)), 0, "gamma"},
-		{1.4, -1, "mach"}, {1.4, T(math.NaN()), "mach"},
-		{1.4, T(math.Inf(1)), "mach"}, {1.4, T(math.Inf(-1)), "mach"},
+		{1, -1, "gamma"},
+		{0, 0, "gamma"},
+		{T(math.NaN()), T(math.NaN()), "gamma"},
+		{T(math.Inf(1)), 0, "gamma"},
+		{1.4, -1, "mach"},
+		{1.4, T(math.NaN()), "mach"},
+		{1.4, T(math.Inf(1)), "mach"},
+		{1.4, T(math.Inf(-1)), "mach"},
 	} {
 		for _, f := range fannoFunctions[T]() {
 			_, err := f(tc.g, tc.m)
