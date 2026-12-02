@@ -8,3 +8,4 @@ Added table-driven replay, property, validation-order, endpoint, and public API 
 Implemented all nine functions and compensated endpoint helpers; focused race tests now running after the expected missing-symbol failure.
 All Go linters report zero issues; the full gate is running. Implementation and tests total 544 lines, below the 800-line limit.
 Inverse replays pass for both types. Corrected a new endpoint test: float32 gamma=1.4 has a rounded-up gamma+1 that Rust rejects; added explicit coverage.
+Focused race tests pass: 1126 float64 and 1111 float32 fixture rows, all Rust property-test ports, validation order, endpoint edges, and the 50-function API map. Full gate remains in progress.
