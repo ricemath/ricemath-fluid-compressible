@@ -11,11 +11,8 @@ func isentropicInverseCases[T Float]() []inverseCase {
 	}
 }
 
-func TestIsentropicMachFromAreaRatioReplayAndRoundTripsF64(t *testing.T) {
+func TestIsentropicMachFromAreaRatioReplayAndRoundTrips(t *testing.T) {
 	checkInverses[float64](t, "isentropic", isentropicInverseCases[float64]())
-}
-
-func TestIsentropicMachFromAreaRatioReplayAndRoundTripsF32(t *testing.T) {
 	checkInverses[float32](t, "isentropic", isentropicInverseCases[float32]())
 }
 

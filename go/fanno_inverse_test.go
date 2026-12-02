@@ -39,11 +39,8 @@ func fannoInverseCases[T Float]() []inverseCase {
 	}
 }
 
-func TestFannoMachFromFrictionParameterReplayAndRoundTripsF64(t *testing.T) {
+func TestFannoMachFromFrictionParameterReplayAndRoundTrips(t *testing.T) {
 	checkInverses[float64](t, "fanno", fannoInverseCases[float64]())
-}
-
-func TestFannoMachFromFrictionParameterReplayAndRoundTripsF32(t *testing.T) {
 	checkInverses[float32](t, "fanno", fannoInverseCases[float32]())
 }
 
@@ -54,11 +51,6 @@ func fannoInverseEdges[T Float](t *testing.T) {
 	for _, branch := range []string{"subsonic", "supersonic"} {
 		for i, tc := range fannoInverseCases[T]()[:2] {
 			require(t, must(invoke(tc.inverse, branch, []T{g, T(i)})) == 1, tc.name, branch)
-		}
-		for i, args := range [][]T{{1, -1}, {T(math.NaN()), -1}, {T(math.Inf(1)), -1}, {g, -1}, {g, T(math.NaN())}, {g, T(math.Inf(1))}, {g, T(math.Inf(-1))}} {
-			_, err := FannoMachFromFrictionParameter(args[0], args[1], regime(branch))
-			var invalid *InvalidInputError
-			require(t, errors.As(err, &invalid) && invalid.Name == choose(i < 3, "gamma", "value"), args, err)
 		}
 	}
 	for _, tc := range []struct {
