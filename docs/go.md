@@ -1,8 +1,6 @@
 # Pure Go package
 
-`go/` ports all 50 public functions of the Rust crate to package `fluidcompressible`.
-It computes one-dimensional flow of a perfect gas with constant `gamma`.
-The Go module is not published.
+`go/` ports all 50 public functions of the Rust crate to package `fluidcompressible`. It computes one-dimensional flow of a perfect gas with constant `gamma`. The Go module is not published.
 
 ## Status
 
@@ -20,13 +18,9 @@ The Go module is not published.
 
 ## Use
 
-Use Go 1.24 or newer. The module path is
-`github.com/ricemath/ricemath-fluid-compressible-rust/go`; the package name is
-`fluidcompressible`. It uses the standard library only, with no third-party module.
-The pure Go package needs no Rust toolchain or C compiler.
+Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-fluid-compressible-rust/go`; the package name is `fluidcompressible`. It uses the standard library only, with no third-party module. The pure Go package needs no Rust toolchain or C compiler.
 
-Until publication, use a clone. In your application's `go.mod`, use a local
-`replace` line (replace the path with your clone's `go/` directory):
+Until publication, use a clone. In your application's `go.mod`, use a local `replace` line (replace the path with your clone's `go/` directory):
 
 ```go
 require github.com/ricemath/ricemath-fluid-compressible-rust/go v0.0.0
@@ -42,24 +36,11 @@ import "github.com/ricemath/ricemath-fluid-compressible-rust/go"
 
 ## API
 
-Each computing function returns `(T, error)`, where `T` satisfies the type set
-`Float`: `~float32 | ~float64`. Both built-in types and named types with those
-underlying types work. Floating arguments and the result use the same type.
-Untyped decimal arguments infer `float64`; use `[float32]` or typed inputs for
-`float32` calculations.
+Each computing function returns `(T, error)`, where `T` satisfies the type set `Float`: `~float32 | ~float64`. Both built-in types and named types with those underlying types work. Floating arguments and the result use the same type. Untyped decimal arguments infer `float64`; use `[float32]` or typed inputs for `float32` calculations.
 
-Arguments follow the Rust order: `gamma` first where present, then the numeric
-arguments, then the caller's `Regime` or `ShockBranch` where required.
-`MachAngle` takes only `mach`; `PrandtlMeyerMaxAngle` takes only `gamma`.
-The branch is explicit; pass one of the named constants below.
+Arguments follow the Rust order: `gamma` first where present, then the numeric arguments, then the caller's `Regime` or `ShockBranch` where required. `MachAngle` takes only `mach`; `PrandtlMeyerMaxAngle` takes only `gamma`. The branch is explicit; pass one of the named constants below.
 
-Ratios, Mach numbers and `gamma` have no unit. Angles (`beta`, `theta`, `nu`,
-`turn` and angle results) are in radians. The Fanno parameter `4 f L* / D`
-uses the Fanning friction factor `f`; the Darcy factor is `4 f`.
-A star denotes the sonic state of the same Fanno or Rayleigh flow; for
-isentropic area, `A*` is the critical area. Index `0` denotes stagnation,
-`1` upstream and `2` downstream. See the [Rust function index](../README.md#function-index)
-and [specs](../spec/) for each quantity, argument and domain.
+Ratios, Mach numbers and `gamma` have no unit. Angles (`beta`, `theta`, `nu`, `turn` and angle results) are in radians. The Fanno parameter `4 f L* / D` uses the Fanning friction factor `f`; the Darcy factor is `4 f`. A star denotes the sonic state of the same Fanno or Rayleigh flow; for isentropic area, `A*` is the critical area. Index `0` denotes stagnation, `1` upstream and `2` downstream. See the [Rust function index](../README.md#function-index) and [specs](../spec/) for each quantity, argument and domain.
 
 | Rust function | Go function |
 | --- | --- |
@@ -129,16 +110,11 @@ and [specs](../spec/) for each quantity, argument and domain.
 | `Error::NoConvergence { reason }` | `*NoConvergenceError` with `Reason`; `ErrNoConvergence` |
 | Crate version | `Version` |
 
-`Regime.String()` returns `subsonic` or `supersonic`; `ShockBranch.String()`
-returns `weak` or `strong`. Use only the named branch constants: these methods
-panic for an invalid integer value.
+`Regime.String()` returns `subsonic` or `supersonic`; `ShockBranch.String()` returns `weak` or `strong`. Use only the named branch constants: these methods panic for an invalid integer value.
 
 ## Errors
 
-A successful call returns a value and `nil`. An error returns zero and an error;
-check the error before using the numeric result. Inputs must be finite, and
-`gamma` must exceed 1. Checks run in argument order, with `gamma` first.
-Each function's Go comment gives its additional domain restrictions.
+A successful call returns a value and `nil`. An error returns zero and an error; check the error before using the numeric result. Inputs must be finite, and `gamma` must exceed 1. Checks run in argument order, with `gamma` first. Each function's Go comment gives its additional domain restrictions.
 
 | Sentinel for `errors.Is` | Concrete type for `errors.As` | Meaning |
 | --- | --- | --- |
@@ -146,10 +122,7 @@ Each function's Go comment gives its additional domain restrictions.
 | `ErrNoValue` | `*NoValueError` | Valid inputs have no finite result on the chosen branch; `Reason` explains why |
 | `ErrNoConvergence` | `*NoConvergenceError` | The solver reached its step limit; `Reason` identifies the iteration |
 
-Use `errors.Is(err, fluidcompressible.ErrInvalidInput)` to test the kind,
-including through a wrapping error. Use `var detail *fluidcompressible.InvalidInputError`
-and `errors.As(err, &detail)` to read its fields. The same pattern works for
-the other two types. The [example](#example) demonstrates both operations.
+Use `errors.Is(err, fluidcompressible.ErrInvalidInput)` to test the kind, including through a wrapping error. Use `var detail *fluidcompressible.InvalidInputError` and `errors.As(err, &detail)` to read its fields. The same pattern works for the other two types. The [example](#example) demonstrates both operations.
 
 The concrete types' `Error()` texts match Rust `Display`:
 
@@ -159,34 +132,19 @@ no value: {reason}
 no convergence: {reason}
 ```
 
-The braces stand for the fields' text. The sentinels themselves have the texts
-`invalid input`, `no value` and `no convergence`.
+The braces stand for the fields' text. The sentinels themselves have the texts `invalid input`, `no value` and `no convergence`.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go's `math` transcendental
-functions use different algorithms from Rust's `libm`, and Go computes the
-`float32` transcendental operations in `float64` before rounding to `float32`.
-Go results can therefore differ from Rust results in the last bits: they are
-not guaranteed to be bit-identical to Rust.
+The Go functions take the steps of the Rust code. Go's `math` transcendental functions use different algorithms from Rust's `libm`, and Go computes the `float32` transcendental operations in `float64` before rounding to `float32`. Go results can therefore differ from Rust results in the last bits: they are not guaranteed to be bit-identical to Rust.
 
-The Go tests hold every result within the tolerance of its generated fixture
-row, using the same bounds as the Rust tests: `|result - oracle| <= k * eps * scale`.
-Here `eps` is `2^-52` for `float64` and `2^-23` for `float32`; the row supplies
-`k` and `scale`. These are fixture tolerances, not a promise of identical bits.
+The Go tests hold every result within the tolerance of its generated fixture row, using the same bounds as the Rust tests: `|result - oracle| <= k * eps * scale`. Here `eps` is `2^-52` for `float64` and `2^-23` for `float32`; the row supplies `k` and `scale`. These are fixture tolerances, not a promise of identical bits.
 
-Products that feed a sum are written `T(x*y) + z`, with an explicit conversion
-that rounds the product before addition. This prevents any architecture from
-fusing the operations into an FMA (fused multiply-add).
+Products that feed a sum are written `T(x*y) + z`, with an explicit conversion that rounds the product before addition. This prevents any architecture from fusing the operations into an FMA (fused multiply-add).
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` (6653 `float64` rows) and
-`tests/fixtures/values_f32.tsv` (6609 `float32` rows). They check oracle bounds,
-error kinds and argument names, the independent float64 comparison where
-present, monotonicity, identities and inverse round trips. These fixtures are
-shared with Rust and generated by `tools/oracle/gen_fixtures.py`; Go tests need
-no Python packages.
+The Go tests replay `tests/fixtures/values.tsv` (6653 `float64` rows) and `tests/fixtures/values_f32.tsv` (6609 `float32` rows). They check oracle bounds, error kinds and argument names, the independent float64 comparison where present, monotonicity, identities and inverse round trips. These fixtures are shared with Rust and generated by `tools/oracle/gen_fixtures.py`; Go tests need no Python packages.
 
 Run the project gate from the repository root:
 
@@ -194,8 +152,7 @@ Run the project gate from the repository root:
 nice -n 10 tools/gate.sh
 ```
 
-The Go steps use the following commands (`go/` is the working directory for
-Go commands; the formatter commands below run from the repository root):
+The Go steps use the following commands (`go/` is the working directory for Go commands; the formatter commands below run from the repository root):
 
 ```sh
 gofumpt -l go
@@ -213,9 +170,7 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-`golangci-lint` uses `go/.golangci.yml`. The gate skips unavailable optional
-tools with a `SKIPPED:` line. Without a C compiler it runs tests and benchmarks
-with `CGO_ENABLED=0` and reports that the race detector is skipped.
+`golangci-lint` uses `go/.golangci.yml`. The gate skips unavailable optional tools with a `SKIPPED:` line. Without a C compiler it runs tests and benchmarks with `CGO_ENABLED=0` and reports that the race detector is skipped.
 
 The gate also cross builds with `CGO_ENABLED=0`:
 
@@ -227,16 +182,11 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-`linux/s390x` checks the big-endian target. Cross builds check compilation;
-they do not execute tests on those targets. The Go steps use `GOTOOLCHAIN=local`,
-`GOPROXY=off` and `GOWORK=off`. A successful full gate ends with `GATE GREEN`.
+`linux/s390x` checks the big-endian target. Cross builds check compilation; they do not execute tests on those targets. The Go steps use `GOTOOLCHAIN=local`, `GOPROXY=off` and `GOWORK=off`. A successful full gate ends with `GATE GREEN`.
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples.
-Their inputs come from the first successful row of each function in `values.tsv`;
-the error example uses its first error row. Each `Output` block is checked by
-`go test`, with numeric values printed to 10 significant digits.
+[go/example_test.go](../go/example_test.go) contains five executable examples. Their inputs come from the first successful row of each function in `values.tsv`; the error example uses its first error row. Each `Output` block is checked by `go test`, with numeric values printed to 10 significant digits.
 
 For a small program, put these imports before `func main()`:
 
@@ -249,10 +199,7 @@ import (
 )
 ```
 
-Put the following two snippets in `main`. They are the marked code of
-`ExampleIsentropicTemperatureRatio` and `Example_errors`, respectively.
-`TestDocsGoHoldsTheExample` checks both snippets and their combined output;
-`TestDocsGoNamesEveryFunction` checks every function name in the API table.
+Put the following two snippets in `main`. They are the marked code of `ExampleIsentropicTemperatureRatio` and `Example_errors`, respectively. `TestDocsGoHoldsTheExample` checks both snippets and their combined output; `TestDocsGoNamesEveryFunction` checks every function name in the API table.
 
 ```go
 ratio, err := fluidcompressible.IsentropicTemperatureRatio(1.4, 0.0)
