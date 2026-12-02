@@ -30,13 +30,10 @@ func closeEnough[T Float](a, b T, k float64) bool {
 }
 
 func branch(s, first, second string) int {
-	if s == first {
-		return 0
+	if s != first && s != second {
+		panic("invalid branch: " + s)
 	}
-	if s == second {
-		return 1
-	}
-	panic("invalid branch: " + s)
+	return choose(s == first, 0, 1)
 }
 func regime(s string) Regime           { return Regime(branch(s, "subsonic", "supersonic")) }
 func shockBranch(s string) ShockBranch { return ShockBranch(branch(s, "weak", "strong")) }
@@ -72,14 +69,8 @@ func replay[T Float](t *testing.T, name string, f any) report {
 }
 
 func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, []string) {
-	file := "values.tsv"
-	if is32[T]() {
-		file = "values_f32.tsv"
-	}
-	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		panic(err)
-	}
+	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
+	table := must(fixture.Read("../tests/fixtures/" + file))
 	var r report
 	var failures failureSet
 	last := make(map[string][2]float64)
@@ -112,7 +103,7 @@ func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, [
 			r.xRows++
 			failures.check(within(math.Abs(y-x), bound+math.Abs(x-o)), at+": route X")
 		}
-		failures = append(failures, monotonic(&r, last, get("gamma"), get("mono"), at, y, bound)...)
+		monotonic(&r, &failures, last, get("gamma"), get("mono"), at, y, bound)
 	}
 	failures.check(r.rows > 0, "no rows of "+name)
 	return r, failures
@@ -126,18 +117,15 @@ func matchesError(e error, want string) bool {
 	return errors.Is(e, ErrNoValue)
 }
 
-func monotonic(r *report, last map[string][2]float64, g, d, at string, y, bound float64) []string {
+func monotonic(r *report, failures *failureSet, last map[string][2]float64, g, d, at string, y, bound float64) {
 	if d != "-" {
 		if prev, ok := last[g]; ok {
 			r.monoSteps++
 			step := (y - prev[0]) * map[string]float64{"up": 1, "down": -1}[d]
-			if !within(-step, 2*math.Max(bound, prev[1])) {
-				return []string{at + ": route P: not " + d}
-			}
+			failures.check(within(-step, 2*math.Max(bound, prev[1])), at+": route P: not "+d)
 		}
 		last[g] = [2]float64{y, bound}
 	}
-	return nil
 }
 
 type failureSet []string
@@ -161,8 +149,6 @@ func invoke[T Float](f any, b string, a []T) (T, error) {
 		return f(a[0], a[1], regime(b))
 	case func(T, T, T, ShockBranch) (T, error):
 		return f(a[0], a[1], a[2], shockBranch(b))
-	case func(string, []T) (T, error):
-		return f(b, a)
 	}
 	panic("unsupported replay signature")
 }
