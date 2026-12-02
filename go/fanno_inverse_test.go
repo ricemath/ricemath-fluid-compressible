@@ -6,98 +6,78 @@ import (
 	"testing"
 )
 
-func replayFannoInverse[T Float](t *testing.T) {
-	t.Helper()
-	names := []string{"friction_parameter", "total_pressure_ratio", "temperature_ratio", "pressure_ratio"}
-	functions := []any{FannoMachFromFrictionParameter[T], FannoMachFromTotalPressureRatio[T], FannoMachFromTemperatureRatio[T], FannoMachFromPressureRatio[T]}
-	counts := [4][2]int{{115, 13}, {121, 19}, {127, 20}, {115, 13}}
-	if is32[T]() {
-		counts = [4][2]int{{115, 13}, {118, 19}, {127, 21}, {115, 13}}
-	}
-	for i, f := range functions {
-		r := replay[T](t, "fanno_mach_from_"+names[i], f)
-		t.Logf("%s: %+v", names[i], r)
-		require(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], names[i], r)
-	}
+type inverseCase struct {
+	name             string
+	forward, inverse any
+	counts           [4]int // f64 rows/errors, then f32 rows/errors.
 }
 
-func TestFannoMachFromFrictionParameterReplayF64(t *testing.T) { replayFannoInverse[float64](t) }
-func TestFannoMachFromFrictionParameterReplayF32(t *testing.T) { replayFannoInverse[float32](t) }
-
-func TestFannoMachFromPressureRatioRoundTrips(t *testing.T) {
-	for _, g := range []float64{1.4, 1.1, 5.0 / 3} {
-		for _, m := range []float64{0.05, 0.5, 2, 8} {
-			branch := choose(m < 1, RegimeSubsonic, RegimeSupersonic)
-			results := []float64{
-				must(FannoMachFromFrictionParameter(g, must(FannoFrictionParameter(g, m)), branch)),
-				must(FannoMachFromTotalPressureRatio(g, must(FannoTotalPressureRatio(g, m)), branch)),
-				must(FannoMachFromTemperatureRatio(g, must(FannoTemperatureRatio(g, m)))),
-				must(FannoMachFromPressureRatio(g, must(FannoPressureRatio(g, m)))),
-			}
-			for _, got := range results {
-				require(t, math.Abs(got-m) <= 1e-10*m, g, m, got)
+func checkInverses[T Float](t *testing.T, prefix string, cases []inverseCase) {
+	t.Helper()
+	for _, tc := range cases {
+		r := replay[T](t, prefix+"_mach_from_"+tc.name, tc.inverse)
+		offset := choose(is32[T](), 2, 0)
+		require(t, r.rows == tc.counts[offset] && r.errorRows == tc.counts[offset+1], tc.name, r)
+		for _, g := range []T{1.4, 1.1, 5.0 / 3} {
+			for _, m := range []T{0.05, 0.5, 2, 8} {
+				branch := choose(m < 1, "subsonic", "supersonic")
+				ratio := must(invoke(tc.forward, branch, []T{g, m}))
+				got := must(invoke(tc.inverse, branch, []T{g, ratio}))
+				tolerance := choose(is32[T](), 1e-3, 1e-10)
+				require(t, math.Abs(float64(got-m)) <= tolerance*float64(m), tc.name, g, m, got)
 			}
 		}
 	}
 }
 
-func fannoInverseSonic[T Float](t *testing.T) {
+func fannoInverseCases[T Float]() []inverseCase {
+	return []inverseCase{
+		{"friction_parameter", FannoFrictionParameter[T], FannoMachFromFrictionParameter[T], [4]int{115, 13, 115, 13}},
+		{"total_pressure_ratio", FannoTotalPressureRatio[T], FannoMachFromTotalPressureRatio[T], [4]int{121, 19, 118, 19}},
+		{"temperature_ratio", FannoTemperatureRatio[T], FannoMachFromTemperatureRatio[T], [4]int{127, 20, 127, 21}},
+		{"pressure_ratio", FannoPressureRatio[T], FannoMachFromPressureRatio[T], [4]int{115, 13, 115, 13}},
+	}
+}
+func TestFannoMachFromFrictionParameterReplayAndRoundTripsF64(t *testing.T) {
+	checkInverses[float64](t, "fanno", fannoInverseCases[float64]())
+}
+func TestFannoMachFromFrictionParameterReplayAndRoundTripsF32(t *testing.T) {
+	checkInverses[float32](t, "fanno", fannoInverseCases[float32]())
+}
+
+func fannoInverseEdges[T Float](t *testing.T) {
 	t.Helper()
-	for _, branch := range []Regime{RegimeSubsonic, RegimeSupersonic} {
-		require(t, must(FannoMachFromFrictionParameter(T(1.4), T(0), branch)) == 1, branch)
-		require(t, must(FannoMachFromTotalPressureRatio(T(1.4), T(1), branch)) == 1, branch)
+	g := T(1.4)
+	limit := T((g+1)/(2*g)*ln((g+1)/(g-1))) - 1/g
+	for _, branch := range []string{"subsonic", "supersonic"} {
+		for i, tc := range fannoInverseCases[T]() {
+			sonic := choose(i == 0, T(0), T(1))
+			require(t, must(invoke(tc.inverse, branch, []T{g, sonic})) == 1, tc.name, branch)
+			bad := [][]T{{1, -1}, {T(math.NaN()), -1}, {T(math.Inf(1)), -1}, {g, -1}, {g, T(math.NaN())}, {g, T(math.Inf(1))}, {g, T(math.Inf(-1))}}
+			for j, args := range bad {
+				_, err := invoke(tc.inverse, branch, args)
+				var invalid *InvalidInputError
+				name := choose(i == 0, "value", "ratio")
+				require(t, errors.As(err, &invalid) && invalid.Name == choose(j < 3, "gamma", name), tc.name, args, err)
+			}
+		}
 	}
-}
-
-func TestFannoMachFromTotalPressureRatioBranchesMeetAtSonicState(t *testing.T) {
-	fannoInverseSonic[float64](t)
-	fannoInverseSonic[float32](t)
-}
-
-func TestFannoMachFromTemperatureRatioOutsidePhysicalRanges(t *testing.T) {
-	g := 1.4
-	limit := (g+1)/(2*g)*math.Log((g+1)/(g-1)) - 1/g
-	for _, v := range []float64{1, limit} {
-		_, err := FannoMachFromFrictionParameter(g, v, RegimeSupersonic)
+	for _, tc := range []struct {
+		f      any
+		v      T
+		branch string
+	}{
+		{FannoMachFromFrictionParameter[T], 1, "supersonic"}, {FannoMachFromFrictionParameter[T], limit, "supersonic"},
+		{FannoMachFromTemperatureRatio[T], 0, ""}, {FannoMachFromTemperatureRatio[T], 1.3, ""}, {FannoMachFromPressureRatio[T], 0, ""},
+		{FannoMachFromTotalPressureRatio[T], 0.5, "subsonic"}, {FannoMachFromTotalPressureRatio[T], 0.5, "supersonic"},
+	} {
+		_, err := invoke(tc.f, tc.branch, []T{g, tc.v})
 		var noValue *NoValueError
-		require(t, errors.As(err, &noValue), v, err)
-	}
-	for _, v := range []float64{0, 1.3} {
-		_, err := FannoMachFromTemperatureRatio(g, v)
-		require(t, errors.Is(err, ErrNoValue), v, err)
+		require(t, errors.As(err, &noValue), tc, err)
 	}
 	require(t, must(FannoMachFromTemperatureRatio(g, (g+1)/2)) == 0, "upper temperature limit")
-	_, err := FannoMachFromPressureRatio(g, 0)
-	require(t, errors.Is(err, ErrNoValue), err)
-	for _, branch := range []Regime{RegimeSubsonic, RegimeSupersonic} {
-		_, err = FannoMachFromTotalPressureRatio(g, 0.5, branch)
-		require(t, errors.Is(err, ErrNoValue), branch, err)
-	}
 }
-
-func fannoInverseValidation[T Float](t *testing.T) {
-	t.Helper()
-	for _, tc := range []struct {
-		g, v T
-		name string
-	}{
-		{1, -1, "gamma"},
-		{T(math.NaN()), -1, "gamma"},
-		{T(math.Inf(1)), -1, "gamma"},
-		{1.4, -1, "value"},
-		{1.4, T(math.NaN()), "value"},
-		{1.4, T(math.Inf(1)), "value"},
-		{1.4, T(math.Inf(-1)), "value"},
-	} {
-		for _, branch := range []Regime{RegimeSubsonic, RegimeSupersonic} {
-			_, err := FannoMachFromFrictionParameter(tc.g, tc.v, branch)
-			var invalid *InvalidInputError
-			require(t, errors.As(err, &invalid) && invalid.Name == tc.name, tc, err)
-		}
-	}
-}
-
-func TestFannoMachFromFrictionParameterValidationOrder(t *testing.T) {
-	fannoInverseValidation[float64](t)
-	fannoInverseValidation[float32](t)
+func TestFannoMachFromTemperatureRatioEdges(t *testing.T) {
+	fannoInverseEdges[float64](t)
+	fannoInverseEdges[float32](t)
 }
