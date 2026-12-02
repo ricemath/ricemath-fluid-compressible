@@ -3,3 +3,4 @@ Write failing Go tests first, then preserve Rust validation and operation order.
 Replay both fixture precisions without widening tolerance; verify mutation detection.
 Run the focused race tests and the project gate; leave git writes to the launcher.
 Tests written before production code; initial build checks missing symbols. Porting Rust arithmetic and input checks, then adding generic replay adapters.
+Focused race tests launched; replay matches Rust O/X/P formulas and typed error checks. Reviewing lint and reducing the six Go files to the row line limit.
