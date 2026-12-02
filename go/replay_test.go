@@ -18,10 +18,8 @@ type report struct {
 
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
-	}
-	return num(s), true
+	v, ok, err := fixture.Float(s)
+	return must(v, err), ok
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
