@@ -56,29 +56,29 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 	if err != nil {
 		return 0, err
 	}
-	lo, hi = b.x[0], b.x[1]
+	xEnds := b.x
 	if b.y[0] == target {
-		return lo, nil
+		return xEnds[0], nil
 	}
 	if b.y[1] == target {
-		return hi, nil
+		return xEnds[1], nil
 	}
 	g := [2]T{b.y[0] - target, b.y[1] - target}
 	w := g
 	loNegative := g[0] < 0
 	lastEnd := -1
-	widths := [2]T{hi - lo, hi - lo}
+	widths := [2]T{xEnds[1] - xEnds[0], xEnds[1] - xEnds[0]}
 	for step := 0; step < refineSteps; step++ {
-		width := hi - lo
-		if bracketSmall(lo, hi) {
+		width := xEnds[1] - xEnds[0]
+		if bracketSmall(xEnds[0], xEnds[1]) {
 			break
 		}
-		x := hi - T(w[1]*(width/(w[1]-w[0])))
-		if x <= lo || x >= hi || isNaN(x) || width > T(0.5)*widths[0] {
-			x = lo + T(width*0.5)
+		x := xEnds[1] - T(w[1]*(width/(w[1]-w[0])))
+		if x <= xEnds[0] || x >= xEnds[1] || isNaN(x) || width > T(0.5)*widths[0] {
+			x = xEnds[0] + T(width*0.5)
 		}
 		widths = [2]T{widths[1], width}
-		if x <= lo || x >= hi {
+		if x <= xEnds[0] || x >= xEnds[1] {
 			break
 		}
 		fx, e := f(x)
@@ -90,22 +90,15 @@ func solveMonotone[T Float](f func(T) (T, error), lo, hi T, grow growth, target 
 		}
 		gx := fx - target
 		side := choose((gx < 0) == loNegative, 0, 1)
-		if side == 0 {
-			lo = x
-		} else {
-			hi = x
-		}
+		xEnds[side] = x
 		g[side], w[side] = gx, gx
 		if lastEnd == side {
 			w[1-side] *= 0.5
 		}
 		lastEnd = side
-		if bracketSmall(lo, hi) {
-			return choose(abs(g[0]) <= abs(g[1]), lo, hi), nil
-		}
 	}
-	if bracketSmall(lo, hi) || lo+T((hi-lo)*0.5) <= lo {
-		return choose(abs(g[0]) <= abs(g[1]), lo, hi), nil
+	if bracketSmall(xEnds[0], xEnds[1]) || xEnds[0]+T((xEnds[1]-xEnds[0])*0.5) <= xEnds[0] {
+		return choose(abs(g[0]) <= abs(g[1]), xEnds[0], xEnds[1]), nil
 	}
 	return 0, &NoConvergenceError{Reason: "the bracketing solver reached its step limit"}
 }
