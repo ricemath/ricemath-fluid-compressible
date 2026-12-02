@@ -200,7 +200,9 @@ static void detail_checks(void)
     check(d.code == 257 && strcmp(d.field, "gamma") == 0, "detail field");
     check(strcmp(d.reason, "must be finite and greater than 1") == 0, "detail reason");
     check(rm_comp_isentropic_pressure_ratio(1.4, 2, &v, &d) == 0, "detail success status");
-    check(memcmp(&d, &zero, sizeof(d)) == 0, "detail cleared on success");
+    /* Success guarantees zero bytes, including the floating-point fields. */
+    check(memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof(d)) == 0,
+          "detail cleared on success");
 }
 
 int main(void)
