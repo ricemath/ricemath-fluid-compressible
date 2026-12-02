@@ -7,22 +7,12 @@ import "math"
 // float32 inputs in float64 before rounding. Fixture tolerances cover the difference.
 func is32[T Float]() bool { return T(1+1.0/16777216) == 1 }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return fromF64[T](0x1p-23)
-	}
-	return fromF64[T](0x1p-52)
-}
+func epsilon[T Float]() T          { return choose(is32[T](), fromF64[T](0x1p-23), fromF64[T](0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
-func fmin[T Float](x, y T) T {
-	if x < y {
-		return x
-	}
-	return y
-}
-
-func fmax[T Float](x, y T) T {
-	if x > y {
+func fmin[T Float](x, y T) T       { return choose(x < y, x, y) }
+func fmax[T Float](x, y T) T       { return choose(x > y, x, y) }
+func choose[T Float](ok bool, x, y T) T {
+	if ok {
 		return x
 	}
 	return y

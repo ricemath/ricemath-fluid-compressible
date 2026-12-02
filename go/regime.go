@@ -10,10 +10,8 @@ const (
 	RegimeSupersonic
 )
 
-// String returns the dimensionless branch name, or an empty string for an invalid value.
-func (r Regime) String() string {
-	return map[Regime]string{RegimeSubsonic: "subsonic", RegimeSupersonic: "supersonic"}[r]
-}
+// String returns the dimensionless branch name, and panics for an invalid value.
+func (r Regime) String() string { return [...]string{"subsonic", "supersonic"}[r] }
 
 // ShockBranch selects the smaller or larger attached wave angle in radians; no errors.
 type ShockBranch int
@@ -25,7 +23,5 @@ const (
 	ShockBranchStrong
 )
 
-// String returns the wave-angle branch name, or an empty string for an invalid value.
-func (b ShockBranch) String() string {
-	return map[ShockBranch]string{ShockBranchWeak: "weak", ShockBranchStrong: "strong"}[b]
-}
+// String returns the wave-angle branch name, and panics for an invalid value.
+func (b ShockBranch) String() string { return [...]string{"weak", "strong"}[b] }
