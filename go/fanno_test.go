@@ -93,8 +93,10 @@ func fannoDomains[T Float](t *testing.T) {
 	}{
 		{1, -1, "gamma"},
 		{0, 0, "gamma"},
+		{-1, 1, "gamma"},
 		{T(math.NaN()), T(math.NaN()), "gamma"},
 		{T(math.Inf(1)), 0, "gamma"},
+		{T(math.Inf(-1)), 1, "gamma"},
 		{1.4, -1, "mach"},
 		{1.4, T(math.NaN()), "mach"},
 		{1.4, T(math.Inf(1)), "mach"},
@@ -111,4 +113,20 @@ func fannoDomains[T Float](t *testing.T) {
 func TestFannoTemperatureRatioMachZeroDomainsAndValidationOrder(t *testing.T) {
 	fannoDomains[float64](t)
 	fannoDomains[float32](t)
+}
+
+// Negative zero follows the same nonnegative and positive domains as positive zero.
+func TestFannoVelocityRatioNegativeZeroDomains(t *testing.T) {
+	for i, f := range fannoFunctions[float64]() {
+		v, err := f(1.4, math.Copysign(0, -1))
+		if i == 0 || i == 3 {
+			require(t, err == nil, i, err)
+			if i == 3 {
+				require(t, v == 0, v)
+			}
+		} else {
+			var invalid *InvalidInputError
+			require(t, errors.As(err, &invalid) && invalid.Name == "mach", i, err)
+		}
+	}
 }
