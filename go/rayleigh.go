@@ -1,8 +1,7 @@
 package fluidcompressible
 
 // RayleighPressureRatio returns p/p* = (gamma+1)/(1+gamma*mach^2) (no unit).
-// Errors: InvalidInputError for gamma not finite or <=1, then mach not finite or <0;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >=0); NoValueError (nonfinite result).
 func RayleighPressureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkFannoInverse(gamma, mach, "mach"); err != nil {
 		return 0, err
@@ -12,8 +11,7 @@ func RayleighPressureRatio[T Float](gamma T, mach T) (T, error) {
 
 // RayleighTemperatureRatio returns T/T* = ((gamma+1)/(1/mach+gamma*mach))^2 (no unit).
 // It is zero at Mach zero and maximal at 1/sqrt(gamma).
-// Errors: InvalidInputError for gamma not finite or <=1, then mach not finite or <0;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >=0); NoValueError (nonfinite result).
 func RayleighTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkFannoInverse(gamma, mach, "mach"); err != nil {
 		return 0, err
@@ -23,8 +21,7 @@ func RayleighTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 }
 
 // RayleighDensityRatio returns rho/rho* = (1/mach^2+gamma)/(gamma+1) (no unit).
-// Errors: InvalidInputError for gamma not finite or <=1, then mach not finite or <=0;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >0); NoValueError (nonfinite result).
 func RayleighDensityRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkGamma(gamma); err != nil {
 		return 0, err
@@ -37,8 +34,7 @@ func RayleighDensityRatio[T Float](gamma T, mach T) (T, error) {
 }
 
 // RayleighVelocityRatio returns V/V* = (gamma+1)/(1/mach^2+gamma) (no unit).
-// It is zero at Mach zero. Errors: InvalidInputError for gamma not finite or <=1,
-// then mach not finite or <0; NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >=0); NoValueError (nonfinite result).
 func RayleighVelocityRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkFannoInverse(gamma, mach, "mach"); err != nil {
 		return 0, err
@@ -49,9 +45,7 @@ func RayleighVelocityRatio[T Float](gamma T, mach T) (T, error) {
 
 // RayleighTotalTemperatureRatio returns T0/T0* = 2*(gamma+1)*mach^2*
 // (1+(gamma-1)*mach^2/2)/(1+gamma*mach^2)^2 (no unit).
-// An inverse-square form avoids overflow above Mach one.
-// Errors: InvalidInputError for gamma not finite or <=1, then mach not finite or <0;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >=0); NoValueError (nonfinite result).
 func RayleighTotalTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkFannoInverse(gamma, mach, "mach"); err != nil {
 		return 0, err
@@ -68,8 +62,7 @@ func RayleighTotalTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 
 // RayleighTotalPressureRatio returns p0/p0* = exp(x+log(p)), p=p/p*,
 // x=gamma/(gamma-1)*log1p((gamma-1)*(mach-1)*(mach+1)/(gamma+1)) (no unit).
-// Errors: InvalidInputError for gamma not finite or <=1, then mach not finite or <0;
-// NoValueError for a nonfinite result.
+// Errors: InvalidInputError (gamma finite >1, then mach finite >=0); NoValueError (nonfinite result).
 func RayleighTotalPressureRatio[T Float](gamma T, mach T) (T, error) {
 	if err := checkFannoInverse(gamma, mach, "mach"); err != nil {
 		return 0, err
