@@ -149,6 +149,8 @@ No comparison with printed NACA Report 1135 tables or another gas-dynamics packa
 The WebAssembly module `wasm/` and the JavaScript wrapper `wasm/js/` give every function to JavaScript in
 f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md).
 
+A pure Go port of every function is in `go/` (package `fluidcompressible`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 - [C library](docs/c-api.md): [capi/](capi/) exposes the functions in f64 and f32.
 - [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
   JavaScript wrapper and type declarations.
