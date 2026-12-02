@@ -4,3 +4,4 @@ Verify the complete public API mapping and run the declared project gate.
 Keep implementation changes within the four assigned Go files; this required note records progress.
 Rust inverse code uses compensated arithmetic for endpoint decisions; preserve it rather than simplifying the limits.
 Added table-driven replay, property, validation-order, endpoint, and public API coverage tests before implementation; running the expected compile failure.
+- 2026-12-02T21:00:48Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-de9de18e98d54b5fafb542280e40bc3c.md, go/rayleigh_inverse_test.go, go/rayleigh_test.go.
