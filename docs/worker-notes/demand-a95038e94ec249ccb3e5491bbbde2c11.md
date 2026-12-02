@@ -9,3 +9,4 @@ The full gate has passed fixture, spec, documentation, lint, and initial C check
 The gate remains in the initial Rust workspace test build with no reported failures; waiting for the declared checks to complete before handoff.
 Rust workspace tests and the generated validation-report comparison passed. The gate is now building and testing no_std mode; no fixture or shared-helper changes were needed.
 The no_std tests are passing. Remaining gate stages cover documentation, C/WASM integration, Go formatting and lint, race tests, benchmarks, and cross builds; implementation and requested tests are complete.
+The gate passed Rust, no_std, C, and WASM checks, then found a gofumpt formatting difference in the table-driven forward tests. Applied the declared formatter and rerunning the complete gate; no behavior change was needed.
