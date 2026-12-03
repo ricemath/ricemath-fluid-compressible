@@ -1,6 +1,7 @@
 package Math::RiceMath::FluidCompressible;
 use strict;
 use warnings;
+use feature 'state';
 use Carp qw(croak);
 use Math::RiceMath::FluidCompressible::Error;
 use Math::RiceMath::FluidCompressible::FFI;
@@ -46,7 +47,9 @@ sub _text {
 
 sub _throw {
     my ( $code, $d ) = @_;
-    my $kind  = $FFI_CLASS->can('error_kind')->($code);
+    my $kind = $code & 255;
+    state $kind_name
+        = $FFI_CLASS->can('ffi')->()->function( rm_comp_error_kind_name => ['sint32'] => 'string' );
     my $class = $Math::RiceMath::FluidCompressible::Error::KIND_CLASS{$kind}
         || 'Math::RiceMath::FluidCompressible::Error::UnknownError';
     my $flags = $d->set;
@@ -59,7 +62,7 @@ sub _throw {
     return $class->throw(
         status    => $code,
         kind      => $kind,
-        kind_name => $FFI_CLASS->can('error_kind_name')->($code),
+        kind_name => $kind_name->call($code),
         field     => _text( $d->field ),
         reason    => _text( $d->reason ),
         position  => ( $code >> 8 ) - 1,
@@ -70,8 +73,12 @@ sub _throw {
 sub _make {
     my ( $name, $args, $float ) = @_;
     my @types = map { $_ eq 'regime' ? 'sint32' : $float } @{$args};
-    my $c     = $FFI_CLASS->can('make_function')
-        ->( "rm_comp_$name" . ( $float eq 'float' ? '_f32' : q{} ), \@types, $float );
+    my $c
+        = $FFI_CLASS->can('ffi')->()
+        ->function( "rm_comp_$name"
+            . ( $float eq 'float' ? '_f32' : q{} )                                           =>
+            [ @types, "$float*", 'record(Math::RiceMath::FluidCompressible::FFI::Detail)*' ] =>
+            'sint32' );
     my $count = scalar @{$args};
     return sub {
         croak "$name needs $count arguments" if @_ != $count;
@@ -110,57 +117,32 @@ C<regime> argument is C<0>, C<1>, C<'subsonic'> or C<'supersonic'>.
 
 =head1 FUNCTIONS
 
-=over 4
+The two names on each line take the arguments in parentheses, in order.
 
-=item isentropic_temperature_ratio, isentropic_temperature_ratio_f32 (gamma, mach.)
-
-=item isentropic_pressure_ratio, isentropic_pressure_ratio_f32 (gamma, mach.)
-
-=item isentropic_density_ratio, isentropic_density_ratio_f32 (gamma, mach.)
-
-=item isentropic_area_ratio, isentropic_area_ratio_f32 (gamma, mach.)
-
-=item fanno_temperature_ratio, fanno_temperature_ratio_f32 (gamma, mach.)
-
-=item fanno_pressure_ratio, fanno_pressure_ratio_f32 (gamma, mach.)
-
-=item fanno_density_ratio, fanno_density_ratio_f32 (gamma, mach.)
-
-=item fanno_velocity_ratio, fanno_velocity_ratio_f32 (gamma, mach.)
-
-=item fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32 (gamma, mach.)
-
-=item fanno_friction_parameter, fanno_friction_parameter_f32 (gamma, mach.)
-
-=item fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32 (gamma, value, regime.)
-
-=item fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32 (gamma, ratio, regime.)
-
-=item fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32 (gamma, ratio.)
-
-=item fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32 (gamma, ratio.)
-
-=item isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32 (gamma, ratio.)
-
-=item isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32 (gamma, ratio.)
-
-=item isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32 (gamma, ratio.)
-
-=item isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32 (gamma, ratio, regime.)
-
-=item normal_shock_mach, normal_shock_mach_f32 (gamma, mach.)
-
-=item normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32 (gamma, mach.)
-
-=item normal_shock_density_ratio, normal_shock_density_ratio_f32 (gamma, mach.)
-
-=item normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32 (gamma, mach.)
-
-=item normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32 (gamma, mach.)
-
-=item normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32 (gamma, mach.)
-
-=back
+    isentropic_temperature_ratio, isentropic_temperature_ratio_f32 (gamma, mach)
+    isentropic_pressure_ratio, isentropic_pressure_ratio_f32 (gamma, mach)
+    isentropic_density_ratio, isentropic_density_ratio_f32 (gamma, mach)
+    isentropic_area_ratio, isentropic_area_ratio_f32 (gamma, mach)
+    fanno_temperature_ratio, fanno_temperature_ratio_f32 (gamma, mach)
+    fanno_pressure_ratio, fanno_pressure_ratio_f32 (gamma, mach)
+    fanno_density_ratio, fanno_density_ratio_f32 (gamma, mach)
+    fanno_velocity_ratio, fanno_velocity_ratio_f32 (gamma, mach)
+    fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32 (gamma, mach)
+    fanno_friction_parameter, fanno_friction_parameter_f32 (gamma, mach)
+    fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32 (gamma, value, regime)
+    fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32 (gamma, ratio, regime)
+    fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32 (gamma, ratio)
+    fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32 (gamma, ratio)
+    isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32 (gamma, ratio)
+    isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32 (gamma, ratio)
+    isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32 (gamma, ratio)
+    isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32 (gamma, ratio, regime)
+    normal_shock_mach, normal_shock_mach_f32 (gamma, mach)
+    normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32 (gamma, mach)
+    normal_shock_density_ratio, normal_shock_density_ratio_f32 (gamma, mach)
+    normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32 (gamma, mach)
+    normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32 (gamma, mach)
+    normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32 (gamma, mach)
 
 The C<_f32> twin of each function uses single precision. Arguments are listed in order.
 
