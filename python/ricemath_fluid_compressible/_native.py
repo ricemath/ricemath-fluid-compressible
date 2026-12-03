@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Loader and ctypes mirrors of the C library `ricemath_fluid_compressible_capi`."""
 
 import ctypes
