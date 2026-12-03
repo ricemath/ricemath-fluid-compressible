@@ -7,3 +7,6 @@ MANIFEST
 .perltidyrc
 t/00-dist.t
 t/02-part2.t
+lib/Math/RiceMath/FluidCompressible/Error.pm
+lib/Math/RiceMath/FluidCompressible/FFI.pm
+t/02-part2.t
