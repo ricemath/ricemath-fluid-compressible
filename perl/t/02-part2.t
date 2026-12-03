@@ -91,7 +91,7 @@ my $pod = do {
     local $/ = undef;
     my $text = <$fh>;
     close $fh or croak "close pod: $!";
-    $text;
+    ( split /__END__/msx, $text, 2 )[1];
 };
 my @missing
     = grep { $pod !~ m{^\s{4}[^\n]*\b\Q$_\E\b}msx } @Math::RiceMath::FluidCompressible::EXPORT_OK;
