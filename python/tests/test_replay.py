@@ -88,12 +88,12 @@ class Line(NamedTuple):
 
 
 def bits(value: float) -> str:
-    """The 16 hex digits of the f64 bit pattern of `value`."""
+    """Return the 16 hex digits of the f64 bit pattern of `value`."""
     return struct.pack(">d", value).hex()
 
 
 def results_path() -> Path:
-    """The file of the Rust results; fail (not skip) when the variable is unset."""
+    """Return the file of the Rust results; fail (not skip) when the variable is unset."""
     value = os.environ.get(VARIABLE)
     if not value:
         pytest.fail(f"the environment variable {VARIABLE} is not set")
@@ -120,7 +120,7 @@ def read_lines(path: Path) -> tuple[list[Line], int]:
 
 
 def call_arguments(line: Line) -> list[float]:
-    """The arguments of the package call: the floats, with the branch code at its places."""
+    """Return the package arguments: the floats, with the branch code at its places."""
     full = list(line.args)
     for position in TABLE[line.function]:
         full.insert(position, line.code)
