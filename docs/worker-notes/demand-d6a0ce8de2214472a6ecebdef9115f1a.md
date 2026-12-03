@@ -5,3 +5,4 @@ Run focused Perl checks and the complete project gate; record results here.
 The retained table has all 26 functions but no part-3 test; found formatting drift and missing named shock-branch conversion. The gate is running to reproduce its first failure.
 Added part-3 tests before changing implementation: two native Rust replay inputs per function and precision, C-detail error comparisons for six modules, named branch checks, and POD coverage.
 Focused tests first reproduced the named strong-branch failure in both precisions. Added weak/strong conversion, corrected the test's C kind-name expectation, formatted the table, and replaced the part-2 export-count check with per-name checks.
+All 536 Perl tests pass in one second. Perlcritic found complexity and filehandle-lifetime issues in the new test; extracted the replay check and closed the input before processing, then reran lint and tests. Full gate has passed Rust, C, WebAssembly and reached Go lint.

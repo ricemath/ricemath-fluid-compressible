@@ -37,31 +37,37 @@ sub fn { my ($name) = @_; return $PKG->can($name) }
 
 # Expected bits come from one native Rust core run by the gate's fixture_results
 # example. Select two distinct valid inputs for each function and precision.
-my $results = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // 'target/perl/fixture_results.tsv';
-open my $fh, '<', $results or croak "Rust results: $!";
-my %wanted = map { $_ => 1 } @NAMES;
-my %seen;
-while ( my $line = <$fh> ) {
-    chomp $line;
-    my ( $tag, $type, $name, $branch, $inputs, $status, $bits ) = split /\t/msx, $line;
-    next if $tag ne 'R' || !$wanted{$name} || $status;
-    my $key = "$name $type";
-    next if scalar keys %{ $seen{$key} // {} } >= 2;
-    next if $seen{$key}{ $inputs . $branch }++;
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $inputs;
-    push @args, $branch if $branch >= 0;
-    my $suffix   = $type eq 'f32' ? '_f32' : q{};
-    my $got      = fn( $name . $suffix )->(@args);
-    my $expected = unpack 'd>', pack 'H*', $bits;
-    my $format   = $type eq 'f32' ? 'f' : 'd';
-    is( pack( $format, $got ), pack( $format, $expected ), "$key Rust bits ($inputs,$branch)" );
-}
-close $fh or croak "close Rust results: $!";
-for my $name (@NAMES) {
-    for my $type (qw(f64 f32)) {
-        is( scalar keys %{ $seen{"$name $type"} // {} }, 2, "$name $type has two inputs" );
+sub check_results {
+    my $results = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // 'target/perl/fixture_results.tsv';
+    open my $fh, '<', $results or croak "Rust results: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close Rust results: $!";
+    my %wanted = map { $_ => 1 } @NAMES;
+    my %seen;
+    for my $line (@lines) {
+        chomp $line;
+        my ( $tag, $type, $name, $branch, $inputs, $status, $bits ) = split /\t/msx, $line;
+        next if $tag ne 'R' || !$wanted{$name} || $status;
+        my $key = "$name $type";
+        next if scalar keys %{ $seen{$key} // {} } >= 2;
+        next if $seen{$key}{ $inputs . $branch }++;
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $inputs;
+        push @args, $branch if $branch >= 0;
+        my $suffix   = $type eq 'f32' ? '_f32' : q{};
+        my $got      = fn( $name . $suffix )->(@args);
+        my $expected = unpack 'd>', pack 'H*', $bits;
+        my $format   = $type eq 'f32' ? 'f' : 'd';
+        is( pack( $format, $got ), pack( $format, $expected ), "$key Rust bits ($inputs,$branch)" );
     }
+    for my $name (@NAMES) {
+        for my $type (qw(f64 f32)) {
+            is( scalar keys %{ $seen{"$name $type"} // {} }, 2, "$name $type has two inputs" );
+        }
+    }
+
+    return;
 }
+check_results();
 
 # One error per module, checked against the detail returned by its C entry point.
 my @ERRORS = (
