@@ -2,10 +2,8 @@ package main;
 use strict;
 use warnings;
 
-BEGIN {
-    die "RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set\n"
-        if !length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{} );
-}
+die "RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set\n"
+    if !length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{} );
 
 use Test2::V0;
 use FindBin ();
