@@ -143,7 +143,8 @@ for my $case (@ERRORS) {
     ok( length $err->kind_name, "$name kind_name" );
 }
 
-like( dies { fn('isentropic_pressure_ratio')->(1.4) }, qr/needs 2 arguments/msx, 'argument count' );
+like( dies { fn('isentropic_pressure_ratio')->(1.4) },
+    qr/needs\s2\sarguments/msx, 'argument count' );
 is( fn('fanno_mach_from_friction_parameter')->( 1.4, 0.3, 'supersonic' ),
     fn('fanno_mach_from_friction_parameter')->( 1.4, 0.3, 1 ),
     'regime by name'
@@ -155,7 +156,8 @@ my $pod = do {
     local $/ = undef;
     <$fh>;
 };
-my @missing = grep { $pod !~ m{^=head2 \Q$_\E\s*\n}msx } @Math::RiceMath::FluidCompressible::EXPORT_OK;
+my @missing
+    = grep { $pod !~ m{^=item\s[^\n]*\b\Q$_\E\b}msx } @Math::RiceMath::FluidCompressible::EXPORT_OK;
 is( \@missing,                                            [], 'every name of @EXPORT_OK has POD' );
 is( scalar @Math::RiceMath::FluidCompressible::EXPORT_OK, 48, '24 functions and 24 twins' );
 
