@@ -119,9 +119,101 @@ C<regime> argument is C<0>, C<1>, C<'subsonic'> or C<'supersonic'>.
 
 =over 4
 
+=item isentropic_temperature_ratio, isentropic_temperature_ratio_f32
+
+Arguments: gamma, mach.
+
+=item isentropic_pressure_ratio, isentropic_pressure_ratio_f32
+
+Arguments: gamma, mach.
+
+=item isentropic_density_ratio, isentropic_density_ratio_f32
+
+Arguments: gamma, mach.
+
+=item isentropic_area_ratio, isentropic_area_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_temperature_ratio, fanno_temperature_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_pressure_ratio, fanno_pressure_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_density_ratio, fanno_density_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_velocity_ratio, fanno_velocity_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32
+
+Arguments: gamma, mach.
+
+=item fanno_friction_parameter, fanno_friction_parameter_f32
+
+Arguments: gamma, mach.
+
+=item fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32
+
+Arguments: gamma, value, regime.
+
+=item fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32
+
+Arguments: gamma, ratio, regime.
+
+=item fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32
+
+Arguments: gamma, ratio.
+
+=item fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32
+
+Arguments: gamma, ratio.
+
 =item isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32
 
 Arguments: gamma, ratio.
+
+=item isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32
+
+Arguments: gamma, ratio.
+
+=item isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32
+
+Arguments: gamma, ratio.
+
+=item isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32
+
+Arguments: gamma, ratio, regime.
+
+=item normal_shock_mach, normal_shock_mach_f32
+
+Arguments: gamma, mach.
+
+=item normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32
+
+Arguments: gamma, mach.
+
+=item normal_shock_density_ratio, normal_shock_density_ratio_f32
+
+Arguments: gamma, mach.
+
+=item normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32
+
+Arguments: gamma, mach.
+
+=item normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32
+
+Arguments: gamma, mach.
+
+=item normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32
+
+Arguments: gamma, mach.
 
 =back
 
