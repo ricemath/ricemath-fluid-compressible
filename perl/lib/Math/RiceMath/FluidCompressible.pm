@@ -35,6 +35,32 @@ my @TABLE = (
     [ normal_shock_temperature_ratio         => qw(gamma mach) ],
     [ normal_shock_total_pressure_ratio      => qw(gamma mach) ],
     [ normal_shock_pitot_ratio               => qw(gamma mach) ],
+    [ normal_shock_mach_from_pressure_ratio      => qw(gamma ratio) ],
+    [ normal_shock_mach_from_density_ratio       => qw(gamma ratio) ],
+    [ normal_shock_mach_from_temperature_ratio   => qw(gamma ratio) ],
+    [ normal_shock_mach_from_downstream_mach     => qw(gamma mach2) ],
+    [ normal_shock_mach_from_total_pressure_ratio => qw(gamma ratio) ],
+    [ oblique_shock_deflection                   => qw(gamma mach beta) ],
+    [ oblique_shock_downstream_mach              => qw(gamma mach beta) ],
+    [ oblique_shock_max_deflection               => qw(gamma mach) ],
+    [ oblique_shock_max_deflection_wave_angle    => qw(gamma mach) ],
+    [ oblique_shock_sonic_wave_angle             => qw(gamma mach) ],
+    [ oblique_shock_sonic_deflection             => qw(gamma mach) ],
+    [ oblique_shock_wave_angle                   => qw(gamma mach theta branch) ],
+    [ prandtl_meyer_angle                        => qw(gamma mach) ],
+    [ prandtl_meyer_max_angle                    => qw(gamma) ],
+    [ prandtl_meyer_mach                         => qw(gamma nu) ],
+    [ expansion_fan_mach                         => qw(gamma mach turn) ],
+    [ mach_angle                                 => qw(mach) ],
+    [ rayleigh_pressure_ratio                    => qw(gamma mach) ],
+    [ rayleigh_temperature_ratio                 => qw(gamma mach) ],
+    [ rayleigh_density_ratio                     => qw(gamma mach) ],
+    [ rayleigh_velocity_ratio                    => qw(gamma mach) ],
+    [ rayleigh_total_temperature_ratio           => qw(gamma mach) ],
+    [ rayleigh_total_pressure_ratio              => qw(gamma mach) ],
+    [ rayleigh_mach_from_total_temperature_ratio => qw(gamma ratio regime) ],
+    [ rayleigh_mach_from_total_pressure_ratio    => qw(gamma ratio regime) ],
+    [ rayleigh_mach_from_pressure_ratio          => qw(gamma ratio) ],
 );
 my %REGIME    = ( subsonic => 0, supersonic => 1 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
@@ -66,7 +92,7 @@ sub _throw {
 
 sub _make {
     my ( $name, $args, $float ) = @_;
-    my @types = map { $_ eq 'regime' ? 'sint32' : $float } @{$args};
+    my @types = map { ( $_ eq 'regime' || $_ eq 'branch' ) ? 'sint32' : $float } @{$args};
     my $c
         = $FFI_CLASS->can('ffi')->()
         ->function( "rm_comp_$name"
@@ -107,7 +133,7 @@ Math::RiceMath::FluidCompressible - compressible flow relations over the C libra
 
 This module binds the C library of the ricemath-fluid-compressible crate with
 L<FFI::Platypus>. Each function returns a number, or throws an error object. The
-C<regime> argument is C<0>, C<1>, C<'subsonic'> or C<'supersonic'>.
+C<regime> argument is C<0>, C<1>, C<'subsonic'> or C<'supersonic'>. The C<branch> argument is C<0>, C<1>, C<'weak'> or C<'strong'>.
 
 =head1 FUNCTIONS
 
@@ -137,6 +163,32 @@ The two names on each line take the arguments in parentheses, in order.
     normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32 (gamma, mach)
     normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32 (gamma, mach)
     normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32 (gamma, mach)
+    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_pressure_ratio_f32 (gamma, ratio)
+    normal_shock_mach_from_density_ratio, normal_shock_mach_from_density_ratio_f32 (gamma, ratio)
+    normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_temperature_ratio_f32 (gamma, ratio)
+    normal_shock_mach_from_downstream_mach, normal_shock_mach_from_downstream_mach_f32 (gamma, mach2)
+    normal_shock_mach_from_total_pressure_ratio, normal_shock_mach_from_total_pressure_ratio_f32 (gamma, ratio)
+    oblique_shock_deflection, oblique_shock_deflection_f32 (gamma, mach, beta)
+    oblique_shock_downstream_mach, oblique_shock_downstream_mach_f32 (gamma, mach, beta)
+    oblique_shock_max_deflection, oblique_shock_max_deflection_f32 (gamma, mach)
+    oblique_shock_max_deflection_wave_angle, oblique_shock_max_deflection_wave_angle_f32 (gamma, mach)
+    oblique_shock_sonic_wave_angle, oblique_shock_sonic_wave_angle_f32 (gamma, mach)
+    oblique_shock_sonic_deflection, oblique_shock_sonic_deflection_f32 (gamma, mach)
+    oblique_shock_wave_angle, oblique_shock_wave_angle_f32 (gamma, mach, theta, branch)
+    prandtl_meyer_angle, prandtl_meyer_angle_f32 (gamma, mach)
+    prandtl_meyer_max_angle, prandtl_meyer_max_angle_f32 (gamma)
+    prandtl_meyer_mach, prandtl_meyer_mach_f32 (gamma, nu)
+    expansion_fan_mach, expansion_fan_mach_f32 (gamma, mach, turn)
+    mach_angle, mach_angle_f32 (mach)
+    rayleigh_pressure_ratio, rayleigh_pressure_ratio_f32 (gamma, mach)
+    rayleigh_temperature_ratio, rayleigh_temperature_ratio_f32 (gamma, mach)
+    rayleigh_density_ratio, rayleigh_density_ratio_f32 (gamma, mach)
+    rayleigh_velocity_ratio, rayleigh_velocity_ratio_f32 (gamma, mach)
+    rayleigh_total_temperature_ratio, rayleigh_total_temperature_ratio_f32 (gamma, mach)
+    rayleigh_total_pressure_ratio, rayleigh_total_pressure_ratio_f32 (gamma, mach)
+    rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_temperature_ratio_f32 (gamma, ratio, regime)
+    rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_pressure_ratio_f32 (gamma, ratio, regime)
+    rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_pressure_ratio_f32 (gamma, ratio)
 
 The C<_f32> twin uses single precision.
 
