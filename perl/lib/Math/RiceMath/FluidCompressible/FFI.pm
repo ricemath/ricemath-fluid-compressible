@@ -14,7 +14,7 @@ use Math::RiceMath::FluidCompressible::Error;
 # Layout of rm_comp_error_detail in the header (field order and types).
 {
 
-    package Math::RiceMath::FluidCompressible::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- internal ABI record stays with its loader
+    package Math::RiceMath::FluidCompressible::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- internal ABI record stays with its loader
     use FFI::Platypus::Record;
     record_layout_1(
         sint32        => 'code',
