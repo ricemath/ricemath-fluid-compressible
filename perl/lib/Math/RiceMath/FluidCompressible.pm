@@ -53,11 +53,11 @@ sub _throw {
     my $kind  = $FFI_CLASS->can('error_kind')->($code);
     my $class = $Math::RiceMath::FluidCompressible::Error::KIND_CLASS{$kind}
         || 'Math::RiceMath::FluidCompressible::Error::UnknownError';
-    my $set = $d->set;
+    my $flags = $d->set;
     my %num;
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
-        $num{$name} = $d->$name if $set & $bit;
+        $num{$name} = $d->$name if $flags & $bit;
         $bit <<= 1;
     }
     return $class->throw(
