@@ -49,4 +49,4 @@ def test_api_table_covers_all_exports() -> None:
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = re.findall(r"^\| `([a-zA-Z_][a-zA-Z_0-9]*)`(?:\([^|]*\))? \|", api, re.MULTILINE)
     assert len(names) == len(set(names))
-    assert set(names) == set(package.__all__)
+    assert set(names) == set(vars(package)["__all__"])
