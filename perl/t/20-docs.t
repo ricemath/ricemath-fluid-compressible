@@ -1,0 +1,48 @@
+package main;
+
+use strict;
+use warnings;
+use Carp qw(croak);
+use Test2::V0;
+use File::Spec                        ();
+use FindBin                           ();
+use Math::RiceMath::FluidCompressible ();
+
+my $root   = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
+
+sub read_text {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "open $path: $!";
+    local $/ = undef;
+    my $text = <$fh>;
+    close $fh or croak "close $path: $!";
+    return $text;
+}
+
+my $text = read_text($doc);
+my ($source) = $text =~ m{^```perl\n(.*?)^```$}gmsx;
+is( $source, read_text($script), 'document Perl block equals example script' );
+my ($expected) = $text =~ m{
+    ^<!--\ expected\ output\ of\ perl/examples/example[.]pl\ -->\n
+    \s*```text\n(.*?)^```$
+}gmsx;
+ok( defined $expected && length $expected, 'expected output block exists' );
+
+open my $example, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script
+    or croak "run example: $!";
+my @actual = <$example>;
+ok( close($example), 'example exits successfully' );
+my @expected = split /\n/msx, $expected // q{};
+is( scalar @actual, scalar @expected, 'output line count' );
+for my $index ( 0 .. $#expected ) {
+    chomp $actual[$index] if defined $actual[$index];
+    is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
+}
+for my $name (@Math::RiceMath::FluidCompressible::EXPORT_OK) {
+    like( $text, qr/`\Q$name\E`/msx, "$name is documented" );
+}
+
+done_testing;
+1;

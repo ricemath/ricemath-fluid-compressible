@@ -152,6 +152,7 @@ f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wa
 A pure Go port of every function is in `go/` (package `fluidcompressible`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 - [C library](docs/c-api.md): [capi/](capi/) exposes the functions in f64 and f32.
+- Perl bindings use FFI::Platypus with the C library in f64 and f32; see [docs/perl.md](docs/perl.md).
 - [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
   JavaScript wrapper and type declarations.
 
