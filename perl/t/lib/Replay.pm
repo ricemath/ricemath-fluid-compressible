@@ -156,6 +156,7 @@ sub compare {
         $got = '0 ' . bits($value) . ' -';
     }
     elsif ( ref $error && eval { $error->isa('Math::RiceMath::FluidCompressible::Error') } ) {
+
         # The Rust replay stores the error kind; the C status also encodes argument position.
         $got = ( $error->status & 255 ) . q{ } . ( length $error->field ? $error->field : q{-} );
     }
