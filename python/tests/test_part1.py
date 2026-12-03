@@ -5,7 +5,7 @@ import inspect
 import os
 import re
 import struct
-import subprocess  # noqa-free: fixed command, no shell
+import subprocess
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -108,7 +108,7 @@ def test_error_has_the_status_name_reason_and_position(row: Row) -> None:
     assert error.name == row.invalid
     assert error.position == (row.status >> 8) - 1
     assert error.reason
-    assert error.kind_name == "invalid input"
+    assert error.kind_name == "invalid_input"
 
 
 def test_all_is_in_the_stub_with_the_same_parameter_names() -> None:
@@ -140,7 +140,7 @@ def test_missing_library_fails_the_import() -> None:
     """A missing library file makes the import fail with `LibraryNotFoundError`."""
     env = {**os.environ, "RICEMATH_FLUID_COMPRESSIBLE_LIB": str(ROOT / "target" / "none.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
-    run = subprocess.run(  # noqa-free: fixed arguments
+    run = subprocess.run(
         [sys.executable, "-c", "import ricemath_fluid_compressible"],
         env=env,
         capture_output=True,
