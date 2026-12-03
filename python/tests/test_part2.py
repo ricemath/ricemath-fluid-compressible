@@ -9,6 +9,7 @@ import pytest
 import ricemath_fluid_compressible as package
 
 from .test_part1 import Row, _bits, _call, expect
+from .test_replay import expected_status
 
 RESULTS = os.environ.get("RICEMATH_FLUID_COMPRESSIBLE_RESULTS")
 VALID_INPUTS_PER_FUNCTION = 2
@@ -102,9 +103,10 @@ def test_error_has_the_status_name_reason_and_position(row: Row) -> None:
     with pytest.raises(package.InvalidInputError) as caught:
         _call(row)
     error = caught.value
-    expect(ok=error.status == row.status, message=f"status {error.status}")
+    status = expected_status(row.function, row.status, row.invalid)
+    expect(ok=error.status == status, message=f"status {error.status}")
     expect(ok=error.name == row.invalid, message=f"name {error.name}")
-    expect(ok=error.position == (row.status >> 8) - 1, message=f"position {error.position}")
+    expect(ok=error.position == (status >> 8) - 1, message=f"position {error.position}")
     expect(ok=bool(error.reason), message="empty reason")
 
 

@@ -30,6 +30,7 @@ fn readme_sections_follow_the_requested_order() {
             "## Errors and input rules",
             "## Accuracy and validation",
             "## Other languages",
+            "## Python",
             "## Citations and licence",
         ]
     );

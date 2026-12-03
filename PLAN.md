@@ -119,6 +119,7 @@ used. The owner then decides on a new generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -6 | C library `capi/`: C functions for all 50 functions in f64 and f32, header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -4 | WebAssembly module `wasm/` with a plain C ABI, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -6 |
+| PYTHON-1 to -4 | Python ctypes bindings in `python/`, all functions in f64 and f32, equal-bit fixture replay, thread checks, checked example, docs/python.md (not published) | C-LIBRARY-1 to -6 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the six
 rows without a dependency run in parallel without conflicts.

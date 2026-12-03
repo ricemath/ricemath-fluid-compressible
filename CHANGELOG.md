@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_fluid_compressible` (ctypes, f64 and f32, equal-bit fixture and thread checks, checked example, not published); see [docs/python.md](docs/python.md).
 - C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_compressible.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/fluid-compressible`, private, not published); every fixture row replays under Node with the bits of the native build.
 
