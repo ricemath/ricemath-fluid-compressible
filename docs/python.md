@@ -1,0 +1,249 @@
+# Python bindings
+
+## Status
+
+The package `ricemath_fluid_compressible` lives in [python/](../python/).
+It is not published, and no wheel is provided. It exposes all 50 perfect-gas
+compressible-flow functions in f64 and f32 through the C library. Runtime code
+uses only the Python standard library; the checks use pytest and ruff.
+
+## Why ctypes
+
+`ctypes` calls the existing C ABI from Python without a Python extension build
+or an additional runtime dependency. The Rust core supplies the mathematics and
+uses `libm` for transcendental operations. Python does no independent numerical
+calculation. See [the C API](c-api.md) for ABI and error detail rules.
+
+## Setup
+
+From the repository root, build the C shared library, then expose the package:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-compressible-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+By default, import loads the library from `target/release/` in this checkout:
+`libricemath_fluid_compressible_capi.so` on Linux,
+`libricemath_fluid_compressible_capi.dylib` on macOS, or
+`ricemath_fluid_compressible_capi.dll` on Windows. To use a different build,
+set `RICEMATH_FLUID_COMPRESSIBLE_LIB` to the shared library's full path before
+importing the package; keep `PYTHONPATH` pointed at this checkout's `python/`:
+
+```sh
+export PYTHONPATH="$PWD/python"
+export RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
+python3 python/examples/example.py
+```
+
+An explicit library path replaces the default. The library is loaded once and
+cached; changing the environment after import does not select another library.
+The loaded core version is available as `ricemath_fluid_compressible.__version__`.
+
+## API
+
+Every public export in `__all__` appears in the tables below. Numerical functions
+accept positional or keyword arguments in the order shown. Unsuffixed functions
+call the f64 C entry point and return a Python `float`. `_f32` functions round
+all floating inputs to f32, compute in f32, and return the f32 result widened
+exactly to a Python `float`. C output and detail pointers are supplied internally.
+Ratios, Mach numbers and `gamma` are dimensionless; angles are in radians.
+The [README function index](../README.md#function-index) describes each result
+and its domain. For `regime`, pass `Regime.SUBSONIC` (0) or
+`Regime.SUPERSONIC` (1); for the oblique shock `branch`, pass 0 (weak) or 1
+(strong). The caller selects the branch explicitly.
+
+| Python function | C function | Arguments → result |
+|---|---|---|
+| `isentropic_temperature_ratio` | `rm_comp_isentropic_temperature_ratio` | `(gamma, mach) -> float` |
+| `isentropic_temperature_ratio_f32` | `rm_comp_isentropic_temperature_ratio_f32` | `(gamma, mach) -> float` |
+| `isentropic_pressure_ratio` | `rm_comp_isentropic_pressure_ratio` | `(gamma, mach) -> float` |
+| `isentropic_pressure_ratio_f32` | `rm_comp_isentropic_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `isentropic_density_ratio` | `rm_comp_isentropic_density_ratio` | `(gamma, mach) -> float` |
+| `isentropic_density_ratio_f32` | `rm_comp_isentropic_density_ratio_f32` | `(gamma, mach) -> float` |
+| `isentropic_area_ratio` | `rm_comp_isentropic_area_ratio` | `(gamma, mach) -> float` |
+| `isentropic_area_ratio_f32` | `rm_comp_isentropic_area_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_temperature_ratio` | `rm_comp_fanno_temperature_ratio` | `(gamma, mach) -> float` |
+| `fanno_temperature_ratio_f32` | `rm_comp_fanno_temperature_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_pressure_ratio` | `rm_comp_fanno_pressure_ratio` | `(gamma, mach) -> float` |
+| `fanno_pressure_ratio_f32` | `rm_comp_fanno_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_density_ratio` | `rm_comp_fanno_density_ratio` | `(gamma, mach) -> float` |
+| `fanno_density_ratio_f32` | `rm_comp_fanno_density_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_velocity_ratio` | `rm_comp_fanno_velocity_ratio` | `(gamma, mach) -> float` |
+| `fanno_velocity_ratio_f32` | `rm_comp_fanno_velocity_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_total_pressure_ratio` | `rm_comp_fanno_total_pressure_ratio` | `(gamma, mach) -> float` |
+| `fanno_total_pressure_ratio_f32` | `rm_comp_fanno_total_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `fanno_friction_parameter` | `rm_comp_fanno_friction_parameter` | `(gamma, mach) -> float` |
+| `fanno_friction_parameter_f32` | `rm_comp_fanno_friction_parameter_f32` | `(gamma, mach) -> float` |
+| `fanno_mach_from_friction_parameter` | `rm_comp_fanno_mach_from_friction_parameter` | `(gamma, value, regime) -> float` |
+| `fanno_mach_from_friction_parameter_f32` | `rm_comp_fanno_mach_from_friction_parameter_f32` | `(gamma, value, regime) -> float` |
+| `fanno_mach_from_total_pressure_ratio` | `rm_comp_fanno_mach_from_total_pressure_ratio` | `(gamma, ratio, regime) -> float` |
+| `fanno_mach_from_total_pressure_ratio_f32` | `rm_comp_fanno_mach_from_total_pressure_ratio_f32` | `(gamma, ratio, regime) -> float` |
+| `fanno_mach_from_temperature_ratio` | `rm_comp_fanno_mach_from_temperature_ratio` | `(gamma, ratio) -> float` |
+| `fanno_mach_from_temperature_ratio_f32` | `rm_comp_fanno_mach_from_temperature_ratio_f32` | `(gamma, ratio) -> float` |
+| `fanno_mach_from_pressure_ratio` | `rm_comp_fanno_mach_from_pressure_ratio` | `(gamma, ratio) -> float` |
+| `fanno_mach_from_pressure_ratio_f32` | `rm_comp_fanno_mach_from_pressure_ratio_f32` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_temperature_ratio` | `rm_comp_isentropic_mach_from_temperature_ratio` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_temperature_ratio_f32` | `rm_comp_isentropic_mach_from_temperature_ratio_f32` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_pressure_ratio` | `rm_comp_isentropic_mach_from_pressure_ratio` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_pressure_ratio_f32` | `rm_comp_isentropic_mach_from_pressure_ratio_f32` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_density_ratio` | `rm_comp_isentropic_mach_from_density_ratio` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_density_ratio_f32` | `rm_comp_isentropic_mach_from_density_ratio_f32` | `(gamma, ratio) -> float` |
+| `isentropic_mach_from_area_ratio` | `rm_comp_isentropic_mach_from_area_ratio` | `(gamma, ratio, regime) -> float` |
+| `isentropic_mach_from_area_ratio_f32` | `rm_comp_isentropic_mach_from_area_ratio_f32` | `(gamma, ratio, regime) -> float` |
+| `normal_shock_mach` | `rm_comp_normal_shock_mach` | `(gamma, mach) -> float` |
+| `normal_shock_mach_f32` | `rm_comp_normal_shock_mach_f32` | `(gamma, mach) -> float` |
+| `normal_shock_pressure_ratio` | `rm_comp_normal_shock_pressure_ratio` | `(gamma, mach) -> float` |
+| `normal_shock_pressure_ratio_f32` | `rm_comp_normal_shock_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `normal_shock_density_ratio` | `rm_comp_normal_shock_density_ratio` | `(gamma, mach) -> float` |
+| `normal_shock_density_ratio_f32` | `rm_comp_normal_shock_density_ratio_f32` | `(gamma, mach) -> float` |
+| `normal_shock_temperature_ratio` | `rm_comp_normal_shock_temperature_ratio` | `(gamma, mach) -> float` |
+| `normal_shock_temperature_ratio_f32` | `rm_comp_normal_shock_temperature_ratio_f32` | `(gamma, mach) -> float` |
+| `normal_shock_total_pressure_ratio` | `rm_comp_normal_shock_total_pressure_ratio` | `(gamma, mach) -> float` |
+| `normal_shock_total_pressure_ratio_f32` | `rm_comp_normal_shock_total_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `normal_shock_pitot_ratio` | `rm_comp_normal_shock_pitot_ratio` | `(gamma, mach) -> float` |
+| `normal_shock_pitot_ratio_f32` | `rm_comp_normal_shock_pitot_ratio_f32` | `(gamma, mach) -> float` |
+| `normal_shock_mach_from_pressure_ratio` | `rm_comp_normal_shock_mach_from_pressure_ratio` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_pressure_ratio_f32` | `rm_comp_normal_shock_mach_from_pressure_ratio_f32` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_density_ratio` | `rm_comp_normal_shock_mach_from_density_ratio` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_density_ratio_f32` | `rm_comp_normal_shock_mach_from_density_ratio_f32` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_temperature_ratio` | `rm_comp_normal_shock_mach_from_temperature_ratio` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_temperature_ratio_f32` | `rm_comp_normal_shock_mach_from_temperature_ratio_f32` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_downstream_mach` | `rm_comp_normal_shock_mach_from_downstream_mach` | `(gamma, mach2) -> float` |
+| `normal_shock_mach_from_downstream_mach_f32` | `rm_comp_normal_shock_mach_from_downstream_mach_f32` | `(gamma, mach2) -> float` |
+| `normal_shock_mach_from_total_pressure_ratio` | `rm_comp_normal_shock_mach_from_total_pressure_ratio` | `(gamma, ratio) -> float` |
+| `normal_shock_mach_from_total_pressure_ratio_f32` | `rm_comp_normal_shock_mach_from_total_pressure_ratio_f32` | `(gamma, ratio) -> float` |
+| `oblique_shock_deflection` | `rm_comp_oblique_shock_deflection` | `(gamma, mach, beta) -> float` |
+| `oblique_shock_deflection_f32` | `rm_comp_oblique_shock_deflection_f32` | `(gamma, mach, beta) -> float` |
+| `oblique_shock_downstream_mach` | `rm_comp_oblique_shock_downstream_mach` | `(gamma, mach, beta) -> float` |
+| `oblique_shock_downstream_mach_f32` | `rm_comp_oblique_shock_downstream_mach_f32` | `(gamma, mach, beta) -> float` |
+| `oblique_shock_max_deflection` | `rm_comp_oblique_shock_max_deflection` | `(gamma, mach) -> float` |
+| `oblique_shock_max_deflection_f32` | `rm_comp_oblique_shock_max_deflection_f32` | `(gamma, mach) -> float` |
+| `oblique_shock_max_deflection_wave_angle` | `rm_comp_oblique_shock_max_deflection_wave_angle` | `(gamma, mach) -> float` |
+| `oblique_shock_max_deflection_wave_angle_f32` | `rm_comp_oblique_shock_max_deflection_wave_angle_f32` | `(gamma, mach) -> float` |
+| `oblique_shock_sonic_wave_angle` | `rm_comp_oblique_shock_sonic_wave_angle` | `(gamma, mach) -> float` |
+| `oblique_shock_sonic_wave_angle_f32` | `rm_comp_oblique_shock_sonic_wave_angle_f32` | `(gamma, mach) -> float` |
+| `oblique_shock_sonic_deflection` | `rm_comp_oblique_shock_sonic_deflection` | `(gamma, mach) -> float` |
+| `oblique_shock_sonic_deflection_f32` | `rm_comp_oblique_shock_sonic_deflection_f32` | `(gamma, mach) -> float` |
+| `oblique_shock_wave_angle` | `rm_comp_oblique_shock_wave_angle` | `(gamma, mach, theta, branch) -> float` |
+| `oblique_shock_wave_angle_f32` | `rm_comp_oblique_shock_wave_angle_f32` | `(gamma, mach, theta, branch) -> float` |
+| `prandtl_meyer_angle` | `rm_comp_prandtl_meyer_angle` | `(gamma, mach) -> float` |
+| `prandtl_meyer_angle_f32` | `rm_comp_prandtl_meyer_angle_f32` | `(gamma, mach) -> float` |
+| `prandtl_meyer_max_angle` | `rm_comp_prandtl_meyer_max_angle` | `(gamma) -> float` |
+| `prandtl_meyer_max_angle_f32` | `rm_comp_prandtl_meyer_max_angle_f32` | `(gamma) -> float` |
+| `prandtl_meyer_mach` | `rm_comp_prandtl_meyer_mach` | `(gamma, nu) -> float` |
+| `prandtl_meyer_mach_f32` | `rm_comp_prandtl_meyer_mach_f32` | `(gamma, nu) -> float` |
+| `expansion_fan_mach` | `rm_comp_expansion_fan_mach` | `(gamma, mach, turn) -> float` |
+| `expansion_fan_mach_f32` | `rm_comp_expansion_fan_mach_f32` | `(gamma, mach, turn) -> float` |
+| `mach_angle` | `rm_comp_mach_angle` | `(mach) -> float` |
+| `mach_angle_f32` | `rm_comp_mach_angle_f32` | `(mach) -> float` |
+| `rayleigh_pressure_ratio` | `rm_comp_rayleigh_pressure_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_pressure_ratio_f32` | `rm_comp_rayleigh_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_temperature_ratio` | `rm_comp_rayleigh_temperature_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_temperature_ratio_f32` | `rm_comp_rayleigh_temperature_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_density_ratio` | `rm_comp_rayleigh_density_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_density_ratio_f32` | `rm_comp_rayleigh_density_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_velocity_ratio` | `rm_comp_rayleigh_velocity_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_velocity_ratio_f32` | `rm_comp_rayleigh_velocity_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_total_temperature_ratio` | `rm_comp_rayleigh_total_temperature_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_total_temperature_ratio_f32` | `rm_comp_rayleigh_total_temperature_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_total_pressure_ratio` | `rm_comp_rayleigh_total_pressure_ratio` | `(gamma, mach) -> float` |
+| `rayleigh_total_pressure_ratio_f32` | `rm_comp_rayleigh_total_pressure_ratio_f32` | `(gamma, mach) -> float` |
+| `rayleigh_mach_from_total_temperature_ratio` | `rm_comp_rayleigh_mach_from_total_temperature_ratio` | `(gamma, ratio, regime) -> float` |
+| `rayleigh_mach_from_total_temperature_ratio_f32` | `rm_comp_rayleigh_mach_from_total_temperature_ratio_f32` | `(gamma, ratio, regime) -> float` |
+| `rayleigh_mach_from_total_pressure_ratio` | `rm_comp_rayleigh_mach_from_total_pressure_ratio` | `(gamma, ratio, regime) -> float` |
+| `rayleigh_mach_from_total_pressure_ratio_f32` | `rm_comp_rayleigh_mach_from_total_pressure_ratio_f32` | `(gamma, ratio, regime) -> float` |
+| `rayleigh_mach_from_pressure_ratio` | `rm_comp_rayleigh_mach_from_pressure_ratio` | `(gamma, ratio) -> float` |
+| `rayleigh_mach_from_pressure_ratio_f32` | `rm_comp_rayleigh_mach_from_pressure_ratio_f32` | `(gamma, ratio) -> float` |
+
+All computing functions raise a `FluidCompressibleError` subclass when C returns
+a nonzero status. Argument binding errors raise Python `TypeError`.
+
+| Python export | C counterpart | Type or meaning |
+|---|---|---|
+| `Regime` | `RM_COMP_SUBSONIC`, `RM_COMP_SUPERSONIC` | `IntEnum`: `SUBSONIC = 0`, `SUPERSONIC = 1` |
+| `FluidCompressibleError` | nonzero compute status and `rm_comp_error_detail` | Base exception for computing errors |
+| `InvalidInputError` | `RM_COMP_INVALID_INPUT` (1) | Also a `ValueError`; input outside its domain |
+| `NoValueError` | `RM_COMP_NO_VALUE` (2) | Also an `ArithmeticError`; no finite answer |
+| `NoConvergenceError` | `RM_COMP_NO_CONVERGENCE` (3) | Also an `ArithmeticError`; solver limit reached |
+| `NullPointerError` | `RM_COMP_NULL_POINTER` (4) | Output pointer is null |
+| `CorePanicError` | `RM_COMP_PANIC` (5) | An unwinding core panic was caught |
+| `UnknownCoreError` | `RM_COMP_UNKNOWN_ERROR` (6), other error kinds | Unrecognized core error |
+| `LibraryNotFoundError` | no C call | `OSError`; shared library file is missing |
+
+Every `FluidCompressibleError` copies the detail fields into Python values before
+raising. A later call cannot overwrite these attributes:
+
+| Attribute | Python type | Meaning |
+|---|---|---|
+| `status` | `int` | Complete encoded C error code |
+| `kind` | `int` | Low byte of the status |
+| `kind_name` | `str` | C error kind name, such as `invalid_input` |
+| `position` | `int` or `None` | Zero-based C argument position, or no applicable argument |
+| `name` | `str` | Core field name, or an empty string when absent |
+| `reason` | `str` | Reason from the C detail struct |
+| `expected`, `found`, `index` | `int` or `None` | Optional integer details, according to the C set flags |
+| `expected_value`, `found_value` | `float` or `None` | Optional numerical details, according to the C set flags |
+
+The status is `kind + 256 * (position + 1)` when an argument applies, and just
+`kind` otherwise. For example, invalid `gamma` at position 0 returns status 257.
+Nonfinite inputs are rejected, `gamma` must exceed 1, and each function has its
+own domain. Valid inputs without an attainable finite result raise `NoValueError`.
+
+## Threads
+
+The C library has no stored error state. Each Python call creates a separate
+output value and detail struct. `ctypes.CDLL` releases the interpreter lock during
+native calls, so calls can run concurrently without sharing output or error
+storage. Exception attributes belong to the call that raised them.
+
+[test_threads.py](../python/tests/test_threads.py) uses eight workers to run every
+Rust result row four times. It compares each returned bit pattern, or exception
+class, status and name, with a serial run, with a total time limit of 20 seconds.
+
+## Equal bits
+
+The Python binding delegates to the same Rust core as C. Fixture replay compares
+all generated f64 and f32 rows with native Rust results: result bits, status
+codes and invalid-input names. For f32 rows both sides widen the f32 value to
+f64 before comparing its bits; no numerical tolerance is introduced.
+Coverage includes success and error rows, inverse branches and limiting inputs.
+
+Run the checks from the repository root after building the C library:
+
+```sh
+mkdir -p target/python
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/python/fixture_results.tsv
+ruff check --config tools/lint/ruff.toml python
+ruff format --check python
+PYTHONPATH=python RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
+```
+
+The result table comes from Rust and the existing fixture generators; it is not
+handwritten. The project gate is `nice -n 10 tools/gate.sh`; run the Python checks
+above separately because the current gate does not include a Python test step.
+
+## Example
+
+[python/examples/example.py](../python/examples/example.py) imports only the
+package and `sys`. It prints the same lines as
+[capi/examples/example.c](../capi/examples/example.c): f64 with `.17g`, f32 with
+`.9g`, both regimes, both shock branches, and an invalid-input detail.
+Run it with `PYTHONPATH=python python3 python/examples/example.py`.
+[test_example.py](../python/tests/test_example.py) runs it in a subprocess and
+compares its output with the block below and with the C document's example block.
+It also checks the document sections and every name of `__all__` in the API tables.
+
+<!-- expected output of python/examples/example.py -->
+```text
+7.8244490668672642
+1.68749988
+0.57735026918962573
+0.72087386148474519
+0.37224448620275014
+2
+0.71465087852608333
+1.4426572346584614
+0.46041368208269473
+257 invalid_input 0 gamma: must be finite and greater than 1
+```

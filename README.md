@@ -155,6 +155,11 @@ A pure Go port of every function is in `go/` (package `fluidcompressible`, stand
 - [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
   JavaScript wrapper and type declarations.
 
+## Python
+
+The package `ricemath_fluid_compressible` in `python/` uses ctypes to call the C library
+in f64 and f32. It is not published; see [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the perfect-gas conservation and isentropic relations and
