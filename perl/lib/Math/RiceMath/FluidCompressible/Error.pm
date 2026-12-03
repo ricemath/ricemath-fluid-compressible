@@ -50,19 +50,15 @@ Math::RiceMath::FluidCompressible::Error - exceptions of the compressible flow f
 
 =head1 DESCRIPTION
 
-Each non-zero code of the C library is thrown as an object of one subclass:
-C<::InvalidInput>, C<::NoValue>, C<::NoConvergence>, C<::NullPointer>, C<::Panic> and
-C<::UnknownError>. C<::LibraryNotFound> is thrown when the shared library is missing.
-The object stringifies to its message.
+Subclasses: C<::InvalidInput>, C<::NoValue>, C<::NoConvergence>, C<::NullPointer>,
+C<::Panic>, C<::UnknownError>, and C<::LibraryNotFound> for a missing library.
 
 =head1 METHODS
 
-C<new> builds an object from key/value pairs; C<throw> dies with that object.
-C<message> returns its string representation. C<status> is the C return code;
-C<kind> is its low eight bits, C<kind_name> its C name. C<field> names the input,
-C<reason> explains the error, and C<position> is the zero-based argument index
-(or -1 when none applies). C<expected>, C<found>, C<index>, C<expected_value>,
-and C<found_value> return numbers only when the C detail marks them as set;
-otherwise they return undef.
+C<new> builds from key/value pairs; C<throw> dies with the object.
+C<message> is its string representation. Accessors: C<status> (C code), C<kind>
+(low eight bits), C<kind_name>, C<field>, C<reason>, C<position> (argument index,
+or -1). C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>
+return numbers marked as set by the C detail, otherwise undef.
 
 =cut

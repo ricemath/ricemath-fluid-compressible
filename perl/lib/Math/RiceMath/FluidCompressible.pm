@@ -39,12 +39,6 @@ my @TABLE = (
 my %REGIME    = ( subsonic => 0, supersonic => 1 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
 
-sub _text {
-    my ($text) = @_;
-    $text =~ s{[\s\0]+\z}{}msx;
-    return $text;
-}
-
 sub _throw {
     my ( $code, $d ) = @_;
     my $kind = $code & 255;
@@ -63,8 +57,8 @@ sub _throw {
         status    => $code,
         kind      => $kind,
         kind_name => $kind_name->call($code),
-        field     => _text( $d->field ),
-        reason    => _text( $d->reason ),
+        field     => ( split /\0/msx, $d->field )[0]  // q{},
+        reason    => ( split /\0/msx, $d->reason )[0] // q{},
         position  => ( $code >> 8 ) - 1,
         %num
     );
@@ -144,7 +138,7 @@ The two names on each line take the arguments in parentheses, in order.
     normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32 (gamma, mach)
     normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32 (gamma, mach)
 
-The C<_f32> twin of each function uses single precision. Arguments are listed in order.
+The C<_f32> twin uses single precision.
 
 =head1 ERRORS
 

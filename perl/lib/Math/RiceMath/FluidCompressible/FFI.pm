@@ -29,11 +29,8 @@ my $FFI;
 
 sub library_path {
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $root
-        = File::Spec->catdir(
-        File::Basename::dirname( $INC{'Math/RiceMath/FluidCompressible/FFI.pm'} ),
-        ( File::Spec->updir ) x 5 );
-    my $built = File::Spec->catfile( $root, 'target', 'release',
+    my $root   = File::Spec->catdir( File::Basename::dirname(__FILE__), ( File::Spec->updir ) x 5 );
+    my $built  = File::Spec->catfile( $root, 'target', 'release',
         "libricemath_fluid_compressible_capi.$suffix" );
     my $env = $ENV{$LIB_VAR};
     return $env if defined $env && length $env && -f $env;
@@ -46,9 +43,7 @@ sub library_path {
 }
 
 sub ffi {
-    return $FFI if $FFI;
-    $FFI = FFI::Platypus->new( api => 2, lib => library_path() );
-    return $FFI;
+    return $FFI ||= FFI::Platypus->new( api => 2, lib => library_path() );
 }
 
 1;
