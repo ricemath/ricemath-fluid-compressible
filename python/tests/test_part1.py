@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Package tests of part 1: the ctypes package over the C library."""
 
 import ast
@@ -11,22 +12,37 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-
 import ricemath_fluid_compressible as package
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = os.environ.get("RICEMATH_FLUID_COMPRESSIBLE_RESULTS")
-PART1 = (
-    "isentropic_temperature_ratio isentropic_pressure_ratio isentropic_density_ratio "
-    "isentropic_area_ratio fanno_temperature_ratio fanno_pressure_ratio fanno_density_ratio "
-    "fanno_velocity_ratio fanno_total_pressure_ratio fanno_friction_parameter "
-    "fanno_mach_from_friction_parameter fanno_mach_from_total_pressure_ratio "
-    "fanno_mach_from_temperature_ratio fanno_mach_from_pressure_ratio "
-    "isentropic_mach_from_temperature_ratio isentropic_mach_from_pressure_ratio "
-    "isentropic_mach_from_density_ratio isentropic_mach_from_area_ratio normal_shock_mach "
-    "normal_shock_pressure_ratio normal_shock_density_ratio normal_shock_temperature_ratio "
-    "normal_shock_total_pressure_ratio normal_shock_pitot_ratio"
-).split()
+VALID_INPUTS_PER_FUNCTION = 2
+PART1 = [
+    "isentropic_temperature_ratio",
+    "isentropic_pressure_ratio",
+    "isentropic_density_ratio",
+    "isentropic_area_ratio",
+    "fanno_temperature_ratio",
+    "fanno_pressure_ratio",
+    "fanno_density_ratio",
+    "fanno_velocity_ratio",
+    "fanno_total_pressure_ratio",
+    "fanno_friction_parameter",
+    "fanno_mach_from_friction_parameter",
+    "fanno_mach_from_total_pressure_ratio",
+    "fanno_mach_from_temperature_ratio",
+    "fanno_mach_from_pressure_ratio",
+    "isentropic_mach_from_temperature_ratio",
+    "isentropic_mach_from_pressure_ratio",
+    "isentropic_mach_from_density_ratio",
+    "isentropic_mach_from_area_ratio",
+    "normal_shock_mach",
+    "normal_shock_pressure_ratio",
+    "normal_shock_density_ratio",
+    "normal_shock_temperature_ratio",
+    "normal_shock_total_pressure_ratio",
+    "normal_shock_pitot_ratio",
+]
 
 
 class Row(NamedTuple):
@@ -39,6 +55,12 @@ class Row(NamedTuple):
     status: int
     result: str
     invalid: str
+
+
+def expect(*, ok: bool, message: str) -> None:
+    """Fail the test with `message` unless `ok`."""
+    if not ok:
+        pytest.fail(message)
 
 
 def _rows() -> list[Row]:
@@ -55,10 +77,10 @@ def _rows() -> list[Row]:
     return rows
 
 
-def _call(row: Row) -> object:
+def _call(row: Row) -> float:
     name = row.function + ("_f32" if row.kind == "f32" else "")
     args = [*row.args, row.code] if row.code >= 0 else row.args
-    return getattr(package, name)(*args)
+    return float(getattr(package, name)(*args))
 
 
 def _bits(value: float) -> str:
@@ -70,7 +92,7 @@ def _value_cases() -> list[pytest.ParameterSet]:
     cases = []
     for row in _rows():
         key = (row.kind, row.function)
-        if row.status == 0 and seen.get(key, 0) < 2:  # two valid inputs for each function
+        if row.status == 0 and seen.get(key, 0) < VALID_INPUTS_PER_FUNCTION:
             seen[key] = seen.get(key, 0) + 1
             cases.append(pytest.param(row, id=f"{row.kind}-{row.function}-{seen[key]}"))
     return cases
@@ -80,7 +102,7 @@ def _module(function: str) -> str:
     for prefix in ("fanno_mach_from", "isentropic_mach_from"):
         if function.startswith(prefix):
             return f"{prefix}_inverse"
-    return function.split("_")[0] + ("_shock" if function.startswith("normal") else "")
+    return function.split("_", maxsplit=1)[0] + ("_shock" if function.startswith("normal") else "")
 
 
 def _error_cases() -> list[pytest.ParameterSet]:
@@ -94,7 +116,7 @@ def _error_cases() -> list[pytest.ParameterSet]:
 @pytest.mark.parametrize("row", _value_cases())
 def test_value_has_the_bits_of_the_rust_core(row: Row) -> None:
     """Each function and its `_f32` twin return the bits of the Rust core."""
-    assert _bits(_call(row)) == row.result  # type: ignore[arg-type]
+    expect(ok=_bits(_call(row)) == row.result, message=f"bits differ for {row}")
 
 
 @pytest.mark.parametrize("row", _error_cases())
@@ -103,12 +125,12 @@ def test_error_has_the_status_name_reason_and_position(row: Row) -> None:
     with pytest.raises(package.InvalidInputError) as caught:
         _call(row)
     error = caught.value
-    assert isinstance(error, ValueError)
-    assert error.status == row.status
-    assert error.name == row.invalid
-    assert error.position == (row.status >> 8) - 1
-    assert error.reason
-    assert error.kind_name == "invalid_input"
+    expect(ok=isinstance(error, ValueError), message="not a ValueError")
+    expect(ok=error.status == row.status, message=f"status {error.status}")
+    expect(ok=error.name == row.invalid, message=f"name {error.name}")
+    expect(ok=error.position == (row.status >> 8) - 1, message=f"position {error.position}")
+    expect(ok=bool(error.reason), message="empty reason")
+    expect(ok=error.kind_name == "invalid_input", message=f"kind name {error.kind_name}")
 
 
 def test_all_is_in_the_stub_with_the_same_parameter_names() -> None:
@@ -121,19 +143,20 @@ def test_all_is_in_the_stub_with_the_same_parameter_names() -> None:
     }
     declared.update({node.name: [] for node in stub.body if isinstance(node, ast.ClassDef)})
     for name in package.__all__:
-        assert name in declared
+        expect(ok=name in declared, message=f"{name} is not in the stub")
         item = getattr(package, name)
         if inspect.isfunction(item):
-            assert list(inspect.signature(item).parameters) == declared[name]
-    assert set(PART1) <= set(package.__all__)
+            names = list(inspect.signature(item).parameters)
+            expect(ok=names == declared[name], message=f"{name}: {names} != {declared[name]}")
+    expect(ok=set(PART1) <= set(package.__all__), message="a function of part 1 is missing")
 
 
 def test_version_is_the_cargo_version() -> None:
     """`__version__` equals the version of `Cargo.toml`."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     match = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
-    assert match
-    assert package.__version__ == match.group(1)
+    expect(ok=match is not None, message="no version in Cargo.toml")
+    expect(ok=match is not None and package.__version__ == match.group(1), message="version")
 
 
 def test_missing_library_fails_the_import() -> None:
@@ -147,5 +170,5 @@ def test_missing_library_fails_the_import() -> None:
         text=True,
         check=False,
     )
-    assert run.returncode != 0
-    assert "LibraryNotFoundError" in run.stderr
+    expect(ok=run.returncode != 0, message="the import worked")
+    expect(ok="LibraryNotFoundError" in run.stderr, message=run.stderr)
