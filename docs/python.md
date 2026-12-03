@@ -215,7 +215,7 @@ Run the checks from the repository root after building the C library:
 mkdir -p target/python
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/python/fixture_results.tsv
 ruff check --config tools/lint/ruff.toml python
-ruff format --check python
+ruff format --config tools/lint/ruff.toml --check python
 PYTHONPATH=python RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q python/tests
 ```
 

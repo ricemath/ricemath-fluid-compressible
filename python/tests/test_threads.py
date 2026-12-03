@@ -25,7 +25,8 @@ def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when every row runs four times, then serial bits match."""
     started = monotonic()
     lines, end = read_lines(results_path())
-    assert lines and len(lines) == end
+    assert lines
+    assert len(lines) == end
     assert {line.function for line in lines} == TABLE.keys()
     assert {line.kind for line in lines} == {"f64", "f32"}
     assert any(line.status == 0 for line in lines)

@@ -18,7 +18,8 @@ def expected_output(document: str, example: str) -> str:
     following = document.split(marker, 1)[1].lstrip()
     assert following.startswith("```text\n")
     output, closing, _ = following.removeprefix("```text\n").partition("```")
-    assert closing and output.strip()
+    assert closing
+    assert output.strip()
     return output
 
 
@@ -29,7 +30,7 @@ def test_example_matches_python_and_c_documents() -> None:
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
     assert expected == expected_output(c_document, "capi/examples/example.c")
     process = subprocess.run(
-        args=[sys.executable, str(ROOT / "python/examples/example.py")],
+        (sys.executable, "python/examples/example.py"),
         cwd=ROOT,
         capture_output=True,
         text=True,
