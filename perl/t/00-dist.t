@@ -1,9 +1,12 @@
+package main;
+
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Find ();
 use File::Spec ();
-use FindBin ();
+use FindBin    ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -22,14 +25,14 @@ File::Find::find(
     $perl_dir
 );
 
-open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or die "MANIFEST: $!";
+open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFEST: $!";
 my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
     $listed{$line} = 1;
 }
-close $fh or die "close: $!";
+close $fh or croak "close: $!";
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-f File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
@@ -37,15 +40,17 @@ is( [ grep { !-f File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
 
 # $VERSION equals the version of Cargo.toml.
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or die "Cargo.toml: $!";
+open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
 my $cargo_version;
 while ( my $line = <$cfh> ) {
     if ( $line =~ m{\A version \s* = \s* "([^"]+)"}msx ) { $cargo_version = $1; last; }
 }
-close $cfh or die "close: $!";
+close $cfh or croak "close: $!";
 
 require Math::RiceMath::FluidCompressible;
 is( $Math::RiceMath::FluidCompressible::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 ok( Math::RiceMath::FluidCompressible->can('import'), 'the module loads' );
 
 done_testing;
+
+1;
