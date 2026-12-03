@@ -1,7 +1,6 @@
 package Math::RiceMath::FluidCompressible::FFI;
 use strict;
 use warnings;
-use feature 'state';
 our $VERSION = '0.1.0';
 use File::Basename ();
 use File::Spec     ();
@@ -52,30 +51,6 @@ sub ffi {
     return $FFI;
 }
 
-# Make a sub for one C function. $types: argument types before the out pointer and detail.
-sub make_function {
-    my ( $c_name, $arg_types, $float ) = @_;
-    my $f = ffi()->function(
-        $c_name => [
-            @{$arg_types},
-            ( $float eq 'float' ? 'float*' : 'double*' ),
-            'record(Math::RiceMath::FluidCompressible::FFI::Detail)*'
-        ] => 'sint32'
-    );
-    return $f;
-}
-
-sub error_kind_name {
-    my ($code) = @_;
-    state $f = ffi()->function( rm_comp_error_kind_name => ['sint32'] => 'string' );
-    return $f->call($code);
-}
-
-sub error_kind {
-    my ($code) = @_;
-    state $f = ffi()->function( rm_comp_error_kind => ['sint32'] => 'sint32' );
-    return $f->call($code);
-}
 1;
 __END__
 
