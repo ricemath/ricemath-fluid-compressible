@@ -1,6 +1,9 @@
-.perlcriticrc
-.perltidyrc
+lib/Math/RiceMath/FluidCompressible/Error.pm
+lib/Math/RiceMath/FluidCompressible/FFI.pm
 lib/Math/RiceMath/FluidCompressible.pm
 Makefile.PL
 MANIFEST
+.perlcriticrc
+.perltidyrc
 t/00-dist.t
+t/02-part2.t
