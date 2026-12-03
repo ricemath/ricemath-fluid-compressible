@@ -26,4 +26,4 @@ __all__ = [
     "Regime",
     "UnknownCoreError",
 ]
-__all__ += list(FUNCTIONS)  # the 48 functions of the table and their `_f32` twins
+__all__ += list(FUNCTIONS)  # the 50 functions of the table and their `_f32` twins
