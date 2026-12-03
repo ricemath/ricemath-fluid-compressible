@@ -208,6 +208,8 @@ else
   for f in $(perl_files); do
     if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
       echo "SKIPPED: Perl module Test2::V0 is not installed; perl -c $f"
+    elif [[ "$f" != *Makefile.PL ]] && ! perl -MFFI::Platypus -e1 >/dev/null 2>&1; then
+      echo "SKIPPED: Perl module FFI::Platypus is not installed; perl -c $f"
     else
       perl -Iperl/lib -c "$f"
     fi
