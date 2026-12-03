@@ -148,7 +148,7 @@ sub compare {
     my ( $value, $error );
     my $ok = eval { $value = $entry->{$kind}->(@args); 1 };
     $error = $@ if !$ok;
-    my $want = $row->{status} ? "$row->{status} $row->{field}" : "0 $row->{result} -";
+    my $want = $row->{status} ? "$row->{status} $row->{field}" : "0 $row->{result} $row->{field}";
     my $got;
     if ($ok) {
 
