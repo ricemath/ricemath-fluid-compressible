@@ -4,7 +4,7 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::FluidCompressible ();
-my $PKG = 'Math::RiceMath::FluidCompressible';
+my $PKG   = 'Math::RiceMath::FluidCompressible';
 my @NAMES = qw(
     normal_shock_mach_from_pressure_ratio
     normal_shock_mach_from_density_ratio
@@ -37,8 +37,7 @@ sub fn { my ($name) = @_; return $PKG->can($name) }
 
 # Expected bits come from one native Rust core run by the gate's fixture_results
 # example. Select two distinct valid inputs for each function and precision.
-my $results = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS}
-    // 'target/perl/fixture_results.tsv';
+my $results = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // 'target/perl/fixture_results.tsv';
 open my $fh, '<', $results or croak "Rust results: $!";
 my %wanted = map { $_ => 1 } @NAMES;
 my %seen;
@@ -48,13 +47,13 @@ while ( my $line = <$fh> ) {
     next if $tag ne 'R' || !$wanted{$name} || $status;
     my $key = "$name $type";
     next if scalar keys %{ $seen{$key} // {} } >= 2;
-    next if $seen{$key}{$inputs . $branch}++;
+    next if $seen{$key}{ $inputs . $branch }++;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/msx, $inputs;
     push @args, $branch if $branch >= 0;
-    my $suffix = $type eq 'f32' ? '_f32' : q{};
-    my $got = fn( $name . $suffix )->(@args);
+    my $suffix   = $type eq 'f32' ? '_f32' : q{};
+    my $got      = fn( $name . $suffix )->(@args);
     my $expected = unpack 'd>', pack 'H*', $bits;
-    my $format = $type eq 'f32' ? 'f' : 'd';
+    my $format   = $type eq 'f32' ? 'f' : 'd';
     is( pack( $format, $got ), pack( $format, $expected ), "$key Rust bits ($inputs,$branch)" );
 }
 close $fh or croak "close Rust results: $!";
@@ -68,28 +67,37 @@ for my $name (@NAMES) {
 my @ERRORS = (
     [ normal_shock_mach_from_pressure_ratio => [ 0.5, 2 ], [qw(gamma ratio)], 'InvalidInput' ],
     [ oblique_shock_deflection => [ 1.4, 0.5, 1 ], [qw(gamma mach beta)], 'InvalidInput' ],
-    [ oblique_shock_wave_angle => [ 1.4, 2, 0.1, 7 ], [qw(gamma mach theta branch)], 'InvalidInput' ],
-    [ prandtl_meyer_mach => [ 1.4, 100 ], [qw(gamma nu)], 'NoValue' ],
-    [ rayleigh_density_ratio => [ 1.4, 0 ], [qw(gamma mach)], 'InvalidInput' ],
-    [ rayleigh_mach_from_total_temperature_ratio => [ 1.4, 0.5, 7 ], [qw(gamma ratio regime)], 'InvalidInput' ],
+    [   oblique_shock_wave_angle => [ 1.4, 2, 0.1, 7 ],
+        [qw(gamma mach theta branch)], 'InvalidInput'
+    ],
+    [ prandtl_meyer_mach     => [ 1.4, 100 ], [qw(gamma nu)],   'NoValue' ],
+    [ rayleigh_density_ratio => [ 1.4, 0 ],   [qw(gamma mach)], 'InvalidInput' ],
+    [   rayleigh_mach_from_total_temperature_ratio => [ 1.4, 0.5, 7 ],
+        [qw(gamma ratio regime)], 'InvalidInput'
+    ],
 );
+
 sub check_error {
     my ( $case, $float ) = @_;
     my ( $name, $args, $fields, $class ) = @{$case};
     my $suffix = $float eq 'float' ? '_f32' : q{};
-    my @types = map { /\A(?:branch|regime)\z/msx ? 'sint32' : $float } @{$fields};
-    my $ffi = Math::RiceMath::FluidCompressible::FFI::ffi();
-    my $c = $ffi->function( "rm_comp_$name$suffix" =>
-        [ @types, "$float*", 'record(Math::RiceMath::FluidCompressible::FFI::Detail)*' ] => 'sint32' );
+    my @types  = map { /\A(?:branch|regime)\z/msx ? 'sint32' : $float } @{$fields};
+    my $ffi    = Math::RiceMath::FluidCompressible::FFI::ffi();
+    my $c
+        = $ffi->function( "rm_comp_$name$suffix" =>
+            [ @types, "$float*", 'record(Math::RiceMath::FluidCompressible::FFI::Detail)*' ] =>
+            'sint32' );
     my $detail = Math::RiceMath::FluidCompressible::FFI::Detail->new;
-    my $out = 0;
+    my $out    = 0;
     my $status = $c->call( @{$args}, \$out, $detail );
-    my $err = dies { fn( $name . $suffix )->( @{$args} ) };
+    my $err    = dies { fn( $name . $suffix )->( @{$args} ) };
     isa_ok( $err, ["Math::RiceMath::FluidCompressible::Error::$class"], "$name$suffix class" );
-    is( $err->status, $status, "$name$suffix status" );
-    is( $err->kind, $status & 255, "$name$suffix kind" );
-    is( $err->kind_name, $class, "$name$suffix kind name" );
-    is( $err->position, ( $status >> 8 ) - 1, "$name$suffix position" );
+    is( $err->status, $status,       "$name$suffix status" );
+    is( $err->kind,   $status & 255, "$name$suffix kind" );
+    my $kind_name = $ffi->function( rm_comp_error_kind_name => ['sint32'] => 'string' );
+    is( $err->kind_name, $kind_name->call($status), "$name$suffix kind name" );
+    is( $err->position,  ( $status >> 8 ) - 1,      "$name$suffix position" );
+
     for my $field (qw(field reason)) {
         my $value = ( split /\0/msx, $detail->$field )[0] // q{};
         is( $err->$field, $value, "$name$suffix $field" );
@@ -110,7 +118,8 @@ for my $suffix ( q{}, '_f32' ) {
     for my $branch ( [ weak => 0 ], [ strong => 1 ] ) {
         is( fn("oblique_shock_wave_angle$suffix")->( 1.4, 2, 0.1, $branch->[0] ),
             fn("oblique_shock_wave_angle$suffix")->( 1.4, 2, 0.1, $branch->[1] ),
-            "$branch->[0]$suffix branch by name" );
+            "$branch->[0]$suffix branch by name"
+        );
     }
 }
 
@@ -126,8 +135,8 @@ my %exported = map { $_ => 1 } @Math::RiceMath::FluidCompressible::EXPORT_OK;
 for my $name (@NAMES) {
     ok( $exported{$name} && $exported{ $name . '_f32' }, "$name and f32 twin exported" );
 }
-my @missing = grep { $pod !~ m{^\s{4}[^\n]*\b\Q$_\E\b}msx }
-    @Math::RiceMath::FluidCompressible::EXPORT_OK;
+my @missing
+    = grep { $pod !~ m{^\s{4}[^\n]*\b\Q$_\E\b}msx } @Math::RiceMath::FluidCompressible::EXPORT_OK;
 is( \@missing, [], 'every export has POD' );
 done_testing;
 1;
