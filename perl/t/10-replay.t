@@ -65,6 +65,9 @@ ok( defined Replay::compare( \%changed, $table ), 'changed result bits are rejec
 %changed = %{$success};
 $changed{status} = 1;
 ok( defined Replay::compare( \%changed, $table ), 'changed status is rejected' );
+%changed = %{$success};
+$changed{field} = 'wrong_field';
+ok( defined Replay::compare( \%changed, $table ), 'changed success detail field is rejected' );
 %changed = %{$invalid};
 $changed{field} = 'wrong_field';
 ok( defined Replay::compare( \%changed, $table ), 'changed detail field is rejected' );
