@@ -6,6 +6,7 @@ bits of the arguments, status, result bits and invalid input name (tab-separated
 `END <count>`. The helpers below are imported by the thread test of the next part.
 """
 
+import inspect
 import os
 import struct
 from pathlib import Path
@@ -127,11 +128,20 @@ def call_arguments(line: Line) -> list[float]:
     return full
 
 
+def expected_status(function: str, kind: int, invalid: str) -> int:
+    """Encode the C argument position; the native Rust table contains only the kind."""
+    if kind != 1:
+        return kind
+    parameters = list(inspect.signature(getattr(package, function)).parameters)
+    return kind + 256 * (parameters.index(invalid) + 1)
+
+
 def compare(line: Line) -> str | None:
     """Call the package for `line`; return the difference as text, or None when equal."""
     name = line.function + ("_f32" if line.kind == "f32" else "")
     at = f"{line.kind} {line.function}{tuple(line.args)} code {line.code}"
-    want = f"0 {line.result}" if line.status == 0 else f"{line.status} {line.invalid}"
+    status = expected_status(name, line.status, line.invalid)
+    want = f"0 {line.result}" if status == 0 else f"{status} {line.invalid}"
     try:
         got = f"0 {bits(float(getattr(package, name)(*call_arguments(line))))}"
     except FluidCompressibleError as error:
