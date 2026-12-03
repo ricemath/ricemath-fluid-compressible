@@ -2,6 +2,7 @@ package Math::RiceMath::FluidCompressible::FFI;
 
 use strict;
 use warnings;
+use feature 'state';
 
 our $VERSION = '0.1.0';
 
@@ -16,13 +17,13 @@ use Math::RiceMath::FluidCompressible::Error;
     package Math::RiceMath::FluidCompressible::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        int32       => 'code',
-        uint32      => 'set',
-        uint64      => 'expected',
-        uint64      => 'found',
-        uint64      => 'index',
-        double      => 'expected_value',
-        double      => 'found_value',
+        sint32 => 'code',
+        uint32        => 'set',
+        uint64        => 'expected',
+        uint64        => 'found',
+        uint64        => 'index',
+        double        => 'expected_value',
+        double        => 'found_value',
         'string(32)'  => 'field',
         'string(128)' => 'reason',
     );
@@ -33,20 +34,18 @@ my $FFI;
 
 sub library_path {
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $root =
-        File::Spec->catdir( File::Basename::dirname( $INC{'Math/RiceMath/FluidCompressible/FFI.pm'} ),
+    my $root
+        = File::Spec->catdir(
+        File::Basename::dirname( $INC{'Math/RiceMath/FluidCompressible/FFI.pm'} ),
         ( File::Spec->updir ) x 5 );
-    my $built =
-        File::Spec->catfile( $root, 'target', 'release',
+    my $built = File::Spec->catfile( $root, 'target', 'release',
         "libricemath_fluid_compressible_capi.$suffix" );
     my $env = $ENV{$LIB_VAR};
     return $env if defined $env && length $env && -f $env;
     return $built if !( defined $env && length $env ) && -f $built;
     Math::RiceMath::FluidCompressible::Error::LibraryNotFound->throw(
         kind_name => 'LibraryNotFound',
-        reason    => "library not found: \$$LIB_VAR ("
-            . ( $env // 'unset' )
-            . ") and $built",
+        reason    => "library not found: \$$LIB_VAR (" . ( $env // 'unset' ) . ") and $built",
     );
     return;
 }
@@ -62,22 +61,23 @@ sub make_function {
     my ( $c_name, $arg_types, $float ) = @_;
     my $f = ffi()->function(
         $c_name => [
-            @{$arg_types}, ( $float eq 'float' ? 'float*' : 'double*' ),
+            @{$arg_types},
+            ( $float eq 'float' ? 'float*' : 'double*' ),
             'record(Math::RiceMath::FluidCompressible::FFI::Detail)*'
-        ] => 'int32'
+        ] => 'sint32'
     );
     return $f;
 }
 
 sub error_kind_name {
     my ($code) = @_;
-    state $f = ffi()->function( rm_comp_error_kind_name => ['int32'] => 'string' );
+    state $f = ffi()->function( rm_comp_error_kind_name => ['sint32'] => 'string' );
     return $f->call($code);
 }
 
 sub error_kind {
     my ($code) = @_;
-    state $f = ffi()->function( rm_comp_error_kind => ['int32'] => 'int32' );
+    state $f = ffi()->function( rm_comp_error_kind => ['sint32'] => 'sint32' );
     return $f->call($code);
 }
 
