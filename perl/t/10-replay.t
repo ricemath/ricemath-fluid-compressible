@@ -39,12 +39,12 @@ for my $kind (qw(f64 f32)) {
     );
 }
 my @public = sort @Math::RiceMath::FluidCompressible::EXPORT_OK;
-my @mapped = sort map { $_, "${_}_f32" } keys %{$table};
+my @mapped = sort map { ( $_, "${_}_f32" ) } keys %{$table};
 is( \@mapped, \@public, 'table covers every public export' );
 
 # Given an unset variable, reading results fails and names that variable.
 {
-    local $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS};
+    local $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} = undef;
     delete $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS};
     like(
         dies { Replay::read_results() },

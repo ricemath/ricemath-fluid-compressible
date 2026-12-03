@@ -114,9 +114,11 @@ sub read_results {
     my $path = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS};
     croak 'RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set' if !defined $path || !length $path;
     open my $fh, '<', $path or croak "open Rust results $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close Rust results $path: $!";
     my @rows;
     my $end;
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         if ( $line =~ /\AR\t/msx ) {
             croak 'R line after END' if defined $end;
             push @rows, decode($line);
@@ -129,7 +131,6 @@ sub read_results {
             croak "invalid Rust results line: $line";
         }
     }
-    close $fh or croak "close Rust results $path: $!";
     croak 'Rust results missing END' if !defined $end;
     return ( \@rows, $end );
 }
@@ -155,7 +156,8 @@ sub compare {
         $got = '0 ' . bits($value) . ' -';
     }
     elsif ( ref $error && eval { $error->isa('Math::RiceMath::FluidCompressible::Error') } ) {
-        $got = $error->status . q{ } . ( length $error->field ? $error->field : q{-} );
+        # The Rust replay stores the error kind; the C status also encodes argument position.
+        $got = ( $error->status & 255 ) . q{ } . ( length $error->field ? $error->field : q{-} );
     }
     else {
         $got = "unexpected exception: $error";
