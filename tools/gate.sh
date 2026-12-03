@@ -205,7 +205,13 @@ step "Perl: perl -c and podchecker (perl/)"
 if ! command -v perl >/dev/null 2>&1; then
   echo "SKIPPED: perl is not installed; perl -c and podchecker"
 else
-  for f in $(perl_files); do perl -Iperl/lib -c "$f"; done
+  for f in $(perl_files); do
+    if [[ "$f" == *.t ]] && ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+      echo "SKIPPED: Perl module Test2::V0 is not installed; perl -c $f"
+    else
+      perl -Iperl/lib -c "$f"
+    fi
+  done
   if command -v podchecker >/dev/null 2>&1; then
     for f in $(perl_files | grep '\.pm$'); do
       out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
