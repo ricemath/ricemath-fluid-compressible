@@ -9,3 +9,4 @@ All 536 Perl tests pass in one second. Perlcritic found complexity and filehandl
 Perlcritic and all 536 Perl tests now pass; formatting and POD checks are running. The first full gate stopped because staticcheck tried to write its read-only home cache; rerun with cache directories inside target, without changing gate code.
 Formatting and POD checks passed. The complete gate rerun uses writable caches; no gate source change was needed. Changes remain within Perl paths plus this required worker record, totaling fewer than 400 added lines.
 The gate rerun passed Go staticcheck and golangci-lint with zero issues using writable caches. It is now running Go race tests and cross builds before its final Perl checks; no source edits remain pending.
+Go race tests and benchmarks passed. Cross builds are still running; the Perl implementation, tests, lint and formatting are complete and unchanged while the gate finishes.
