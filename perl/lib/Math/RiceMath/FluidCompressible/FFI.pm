@@ -17,7 +17,7 @@ use Math::RiceMath::FluidCompressible::Error;
     package Math::RiceMath::FluidCompressible::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        sint32 => 'code',
+        sint32        => 'code',
         uint32        => 'set',
         uint64        => 'expected',
         uint64        => 'found',
