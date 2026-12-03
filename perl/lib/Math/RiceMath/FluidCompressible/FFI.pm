@@ -95,26 +95,4 @@ Internal. Finds the shared library (C<RICEMATH_FLUID_COMPRESSIBLE_LIB>, else
 C<target/release/libricemath_fluid_compressible_capi.so> under the repository root),
 makes the L<FFI::Platypus> object and the record of the error detail.
 
-=head1 FUNCTIONS
-
-=head2 library_path
-
-The path of the library. Dies with C<::Error::LibraryNotFound> when it is missing.
-
-=head2 ffi
-
-The L<FFI::Platypus> object, made once.
-
-=head2 make_function
-
-Binds one C function: name, argument types, C<float> or C<double>.
-
-=head2 error_kind_name
-
-The name of the kind of a code, from the C library.
-
-=head2 error_kind
-
-The kind of a code, from the C library.
-
 =cut
