@@ -168,3 +168,15 @@ sub compare {
 }
 
 1;
+__END__
+
+=head1 NAME
+
+Replay - compare Perl binding calls with native Rust fixture results
+
+=head1 DESCRIPTION
+
+Reads the C<RICEMATH_FLUID_COMPRESSIBLE_RESULTS> file and dispatches its rows
+through the public Perl subs. Compares result bits, error kinds and input fields.
+
+=cut
