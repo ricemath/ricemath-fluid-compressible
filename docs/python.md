@@ -171,6 +171,8 @@ a nonzero status. Argument binding errors raise Python `TypeError`.
 | `UnknownCoreError` | `RM_COMP_UNKNOWN_ERROR` (6), other error kinds | Unrecognized core error |
 | `LibraryNotFoundError` | no C call | `OSError`; shared library file is missing |
 
+## Error fields
+
 Every `FluidCompressibleError` copies the detail fields into Python values before
 raising. A later call cannot overwrite these attributes:
 
