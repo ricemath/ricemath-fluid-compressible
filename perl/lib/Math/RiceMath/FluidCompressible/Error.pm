@@ -1,22 +1,18 @@
 package Math::RiceMath::FluidCompressible::Error;
-
 use strict;
 use warnings;
 use Carp qw(croak);
-
 our $VERSION = '0.1.0';
-
 use overload
     q{""}    => \&message,
     q{bool}  => sub { return 1 },
     fallback => 1;
-
 my @FIELDS = qw(status kind kind_name field reason position
     expected found index expected_value found_value message);
 
 sub new {
     my ( $class, %arg ) = @_;
-    my $self = bless { %arg }, $class;
+    my $self = bless {%arg}, $class;
     if ( !defined $self->{message} ) {
         $self->{message} = join q{: }, grep { defined && length } $self->{kind_name},
             $self->{field}, $self->{reason};
@@ -28,7 +24,6 @@ sub throw {
     my ( $class, %arg ) = @_;
     croak $class->new(%arg);
 }
-
 for my $name (@FIELDS) {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- accessors from one list
     *{$name} = sub { return $_[0]{$name} };
@@ -37,16 +32,16 @@ for my $name (@FIELDS) {
 # One subclass for each kind of the C library (the kind code is the number).
 our %KIND_CLASS;
 my $kind = 0;
-for my $short (qw(LibraryNotFound InvalidInput NoValue NoConvergence NullPointer Panic UnknownError)) {
+for my $short (
+    qw(LibraryNotFound InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))
+{
     my $class = __PACKAGE__ . "::$short";
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclasses from one list
     @{"${class}::ISA"} = (__PACKAGE__);
     $KIND_CLASS{$kind} = $class;
     ++$kind;
 }
-
 1;
-
 __END__
 
 =head1 NAME

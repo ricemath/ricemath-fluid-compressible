@@ -1,11 +1,8 @@
 package Math::RiceMath::FluidCompressible::FFI;
-
 use strict;
 use warnings;
 use feature 'state';
-
 our $VERSION = '0.1.0';
-
 use File::Basename ();
 use File::Spec     ();
 use FFI::Platypus 2.00;
@@ -28,7 +25,6 @@ use Math::RiceMath::FluidCompressible::Error;
         'string(128)' => 'reason',
     );
 }
-
 my $LIB_VAR = 'RICEMATH_FLUID_COMPRESSIBLE_LIB';
 my $FFI;
 
@@ -80,9 +76,7 @@ sub error_kind {
     state $f = ffi()->function( rm_comp_error_kind => ['sint32'] => 'sint32' );
     return $f->call($code);
 }
-
 1;
-
 __END__
 
 =head1 NAME
