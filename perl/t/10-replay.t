@@ -29,12 +29,14 @@ for my $row ( @{$rows} ) {
 note $_ for @differences;
 note sprintf 'Replayed %d rows (f64 %d, f32 %d); %d differences',
     scalar @{$rows}, $counts{f64} // 0, $counts{f32} // 0, $different;
-is( $different, 0, 'every R line has equal status, result bits and detail field' );
+is( $different,      0,    'every R line has equal status, result bits and detail field' );
 is( scalar @{$rows}, $end, 'R count equals END' );
-is( \%counts, { f64 => 6653, f32 => 6609 }, 'both fixture files are complete' );
+is( \%counts,        { f64 => 6653, f32 => 6609 }, 'both fixture files are complete' );
 for my $kind (qw(f64 f32)) {
-    is( [ sort keys %{ $seen{$kind} // {} } ], [ sort keys %{$table} ],
-        "$kind covers every function" );
+    is( [ sort keys %{ $seen{$kind} // {} } ],
+        [ sort keys %{$table} ],
+        "$kind covers every function"
+    );
 }
 my @public = sort @Math::RiceMath::FluidCompressible::EXPORT_OK;
 my @mapped = sort map { $_, "${_}_f32" } keys %{$table};
@@ -44,15 +46,19 @@ is( \@mapped, \@public, 'table covers every public export' );
 {
     local $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS};
     delete $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS};
-    like( dies { Replay::read_results() }, qr/RICEMATH_FLUID_COMPRESSIBLE_RESULTS/msx,
-        'missing results variable fails explicitly' );
+    like(
+        dies { Replay::read_results() },
+        qr/RICEMATH_FLUID_COMPRESSIBLE_RESULTS/msx,
+        'missing results variable fails explicitly'
+    );
 }
 
 # Mutate expectations from generated rows to prove each comparison detects a mismatch.
 my ($success) = grep { !$_->{status} } @{$rows};
 my ($invalid) = grep { $_->{field} ne q{-} } @{$rows};
-my %changed = %{$success};
-$changed{result} = $changed{result} eq '0000000000000000'
+my %changed   = %{$success};
+$changed{result}
+    = $changed{result} eq '0000000000000000'
     ? '8000000000000000'
     : '0000000000000000';
 ok( defined Replay::compare( \%changed, $table ), 'changed result bits are rejected' );
@@ -62,10 +68,9 @@ ok( defined Replay::compare( \%changed, $table ), 'changed status is rejected' )
 %changed = %{$invalid};
 $changed{field} = 'wrong_field';
 ok( defined Replay::compare( \%changed, $table ), 'changed detail field is rejected' );
-for my $kind (qw(f64 f32)) {
-    my $negative_zero = Replay::from_bits('8000000000000000');
-    is( Replay::bits( $negative_zero, $kind ), '8000000000000000', "$kind keeps negative zero" );
-}
+my $negative_zero = Replay::from_bits('8000000000000000');
+is( Replay::bits($negative_zero),        '8000000000000000', 'f64 keeps negative zero' );
+is( Replay::single_bits($negative_zero), '80000000',         'f32 keeps negative zero' );
 
 done_testing;
 1;
