@@ -4,10 +4,11 @@
 import os
 import struct
 from pathlib import Path
-from typing import NamedTuple
 
 import pytest
 import ricemath_fluid_compressible as package
+
+from .test_part1 import Row, _bits, _call, expect
 
 RESULTS = os.environ.get("RICEMATH_FLUID_COMPRESSIBLE_RESULTS")
 VALID_INPUTS_PER_FUNCTION = 2
@@ -41,24 +42,6 @@ PART2 = [
 ]
 
 
-class Row(NamedTuple):
-    """One line `R` of the table that the Rust core made (`fixture_results` example)."""
-
-    kind: str
-    function: str
-    code: int
-    args: list[float]
-    status: int
-    result: str
-    invalid: str
-
-
-def expect(*, ok: bool, message: str) -> None:
-    """Fail the test with `message` unless `ok`."""
-    if not ok:
-        pytest.fail(message)
-
-
 def _rows() -> list[Row]:
     # The bits come from one run of the Rust core in the gate step (hex of the f64 bit
     # pattern; the f32 values are widened first, as `struct.pack("<f", v)` would round
@@ -75,16 +58,6 @@ def _rows() -> list[Row]:
     return rows
 
 
-def _call(row: Row) -> float:
-    name = row.function + ("_f32" if row.kind == "f32" else "")
-    args = [*row.args, row.code] if row.code >= 0 else row.args
-    return float(getattr(package, name)(*args))
-
-
-def _bits(value: float) -> str:
-    return struct.pack(">d", value).hex()
-
-
 def _module(function: str) -> str:
     if function.startswith("normal_shock"):
         return "normal_shock_inverse"
@@ -99,22 +72,21 @@ def _module(function: str) -> str:
     return "prandtl_meyer"
 
 
-def _value_cases() -> list[pytest.ParameterSet]:
-    seen: dict[tuple[str, str], int] = {}
-    cases = []
+def _value_cases() -> list[object]:
+    groups: dict[tuple[str, str], list[Row]] = {}
     for row in _rows():
-        key = (row.kind, row.function)
-        if row.status == 0 and seen.get(key, 0) < VALID_INPUTS_PER_FUNCTION:
-            seen[key] = seen.get(key, 0) + 1
-            cases.append(pytest.param(row, id=f"{row.kind}-{row.function}-{seen[key]}"))
-    return cases
+        if row.status == 0:
+            groups.setdefault((row.kind, row.function), []).append(row)
+    return [
+        pytest.param(row, id=f"{kind}-{function}-{index}")
+        for (kind, function), rows in groups.items()
+        for index, row in enumerate(rows[:VALID_INPUTS_PER_FUNCTION], start=1)
+    ]
 
 
-def _error_cases() -> list[pytest.ParameterSet]:
-    first: dict[str, Row] = {}
-    for row in _rows():
-        if row.kind == "f64" and row.status != 0 and row.invalid != "-":
-            first.setdefault(_module(row.function), row)
+def _error_cases() -> list[object]:
+    bad = [r for r in _rows() if r.kind == "f64" and r.status != 0 and r.invalid != "-"]
+    first = {_module(r.function): r for r in reversed(bad)}
     return [pytest.param(row, id=module) for module, row in first.items()]
 
 
@@ -138,7 +110,8 @@ def test_error_has_the_status_name_reason_and_position(row: Row) -> None:
 
 def test_every_function_of_the_row_is_exported_with_its_twin() -> None:
     """Each name of this row and its `_f32` twin is in `__all__` and callable."""
+    exported = vars(package)["__all__"]
     for name in PART2:
-        expect(ok=name in package.__all__, message=f"{name} missing")
-        expect(ok=f"{name}_f32" in package.__all__, message=f"{name}_f32 missing")
+        expect(ok=name in exported, message=f"{name} missing")
+        expect(ok=f"{name}_f32" in exported, message=f"{name}_f32 missing")
         expect(ok=callable(getattr(package, name)), message=f"{name} not callable")
