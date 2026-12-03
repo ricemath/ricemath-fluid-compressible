@@ -198,4 +198,59 @@ if have_go "cross builds"; then
   done
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+
+step "Perl: perl -c and podchecker (perl/)"
+if ! command -v perl >/dev/null 2>&1; then
+  echo "SKIPPED: perl is not installed; perl -c and podchecker"
+else
+  for f in $(perl_files); do perl -Iperl/lib -c "$f"; done
+  if command -v podchecker >/dev/null 2>&1; then
+    for f in $(perl_files | grep '\.pm$'); do
+      out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+      case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
+    done
+  else
+    echo "SKIPPED: podchecker is not installed; podchecker"
+  fi
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if command -v perl >/dev/null 2>&1; then
+  # A lint exception names a policy and a reason, in every case.
+  if find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 |
+    xargs -0 -r grep -nE '##[[:space:]]*no[[:space:]]+critic' |
+    grep -vE '##[[:space:]]*no[[:space:]]+critic[[:space:]]*\([A-Za-z:]+\)[[:space:]]+--[[:space:]]+[^[:space:]]'; then
+    echo "a '## no critic' line needs a named policy and ' -- ' reason"
+    exit 1
+  fi
+fi
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc $(perl_files)
+else
+  echo "SKIPPED: perlcritic is not installed; perlcritic"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+else
+  echo "SKIPPED: perltidy is not installed; perltidy"
+fi
+
+step "Perl: tests under prove"
+if ! command -v perl >/dev/null 2>&1; then
+  echo "SKIPPED: perl is not installed; prove"
+elif ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Perl module FFI::Platypus 2.00 is not installed; prove"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Perl module Test2::V0 is not installed; prove"
+else
+  cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'

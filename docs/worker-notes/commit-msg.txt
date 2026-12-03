@@ -1,0 +1,9 @@
+COMPRESSIBLE-PERL-1: Perl dist perl/, lint configs and Perl gate steps
+
+Adds the dist perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc,
+FluidCompressible.pm, t/00-dist.t), four Perl steps in tools/gate.sh before
+GATE GREEN, and a new last item in AGENTS.md section 5.
+No signature, error or behaviour of a named function changed: no function is bound yet.
+The gate and the Perl tests were not run in this session (the shell refused the commands).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
