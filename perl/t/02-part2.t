@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::FluidCompressible ();
 
@@ -152,9 +153,11 @@ is( fn('fanno_mach_from_friction_parameter')->( 1.4, 0.3, 'supersonic' ),
 
 # Every name of @EXPORT_OK has POD.
 my $pod = do {
-    open my $fh, '<', $INC{'Math/RiceMath/FluidCompressible.pm'} or die "pod: $!";
+    open my $fh, '<', $INC{'Math/RiceMath/FluidCompressible.pm'} or croak "pod: $!";
     local $/ = undef;
-    <$fh>;
+    my $text = <$fh>;
+    close $fh or croak "close pod: $!";
+    $text;
 };
 my @missing
     = grep { $pod !~ m{^=item\s[^\n]*\b\Q$_\E\b}msx } @Math::RiceMath::FluidCompressible::EXPORT_OK;
