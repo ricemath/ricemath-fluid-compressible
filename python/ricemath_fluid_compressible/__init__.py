@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings of the ricemath-fluid-compressible C library."""
 
 from ._errors import (
@@ -14,15 +15,17 @@ from ._native import LibraryNotFoundError, load
 
 globals().update(FUNCTIONS)
 __version__ = load().rm_comp_version().decode()
-__all__ = [
-    "CorePanicError",
-    "FluidCompressibleError",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "NoConvergenceError",
-    "NoValueError",
-    "NullPointerError",
-    "Regime",
-    "UnknownCoreError",
-    *FUNCTIONS,
-]
+__all__ = sorted(
+    {
+        "CorePanicError",
+        "FluidCompressibleError",
+        "InvalidInputError",
+        "LibraryNotFoundError",
+        "NoConvergenceError",
+        "NoValueError",
+        "NullPointerError",
+        "Regime",
+        "UnknownCoreError",
+        *FUNCTIONS,
+    }
+)

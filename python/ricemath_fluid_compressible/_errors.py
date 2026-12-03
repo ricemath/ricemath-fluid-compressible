@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Errors of the C library: one class per error kind, and the `check` helper."""
 
 from ._native import (
