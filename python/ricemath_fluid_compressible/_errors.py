@@ -26,18 +26,14 @@ class FluidCompressibleError(Exception):
         self.kind_name: str = lib.rm_comp_error_kind_name(status).decode()
         self.name: str = detail.field.decode()
         self.reason: str = detail.reason.decode()
-        self.position: int | None = (
-            (status >> 8) - 1 if status >= FIRST_POSITION_CODE else None
-        )
+        self.position: int | None = (status >> 8) - 1 if status >= FIRST_POSITION_CODE else None
         self.expected: int | None = detail.expected if flags & DETAIL_EXPECTED else None
         self.found: int | None = detail.found if flags & DETAIL_FOUND else None
         self.index: int | None = detail.index if flags & DETAIL_INDEX else None
         self.expected_value: float | None = (
             detail.expected_value if flags & DETAIL_EXPECTED_VALUE else None
         )
-        self.found_value: float | None = (
-            detail.found_value if flags & DETAIL_FOUND_VALUE else None
-        )
+        self.found_value: float | None = detail.found_value if flags & DETAIL_FOUND_VALUE else None
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 

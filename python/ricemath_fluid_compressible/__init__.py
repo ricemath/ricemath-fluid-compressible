@@ -15,17 +15,15 @@ from ._native import LibraryNotFoundError, load
 
 globals().update(FUNCTIONS)
 __version__ = load().rm_comp_version().decode()
-__all__ = sorted(
-    {
-        "CorePanicError",
-        "FluidCompressibleError",
-        "InvalidInputError",
-        "LibraryNotFoundError",
-        "NoConvergenceError",
-        "NoValueError",
-        "NullPointerError",
-        "Regime",
-        "UnknownCoreError",
-        *FUNCTIONS,
-    }
-)
+__all__ = [
+    "CorePanicError",
+    "FluidCompressibleError",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoConvergenceError",
+    "NoValueError",
+    "NullPointerError",
+    "Regime",
+    "UnknownCoreError",
+]
+__all__.extend(FUNCTIONS)  # the 48 functions of the table and their `_f32` twins
