@@ -1,13 +1,10 @@
 package Math::RiceMath::FluidCompressible;
-
 use strict;
 use warnings;
 use Carp qw(croak);
 use Math::RiceMath::FluidCompressible::Error;
 use Math::RiceMath::FluidCompressible::FFI;
-
 our $VERSION = '0.1.0';
-
 use Exporter 'import';
 our @EXPORT_OK;
 
@@ -38,7 +35,6 @@ my @TABLE = (
     [ normal_shock_total_pressure_ratio      => qw(gamma mach) ],
     [ normal_shock_pitot_ratio               => qw(gamma mach) ],
 );
-
 my %REGIME    = ( subsonic => 0, supersonic => 1 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
 
@@ -87,7 +83,6 @@ sub _make {
         return $out;
     };
 }
-
 for my $row (@TABLE) {
     my ( $name, @args ) = @{$row};
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs from one table
@@ -95,9 +90,7 @@ for my $row (@TABLE) {
     *{ $name . '_f32' } = _make( $name, \@args, 'float' );
     push @EXPORT_OK, $name, $name . '_f32';
 }
-
 1;
-
 __END__
 
 =head1 NAME

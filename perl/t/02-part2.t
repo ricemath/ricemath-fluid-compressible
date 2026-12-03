@@ -1,11 +1,9 @@
 package main;
-
 use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::FluidCompressible ();
-
 my $PKG = 'Math::RiceMath::FluidCompressible';
 
 # Expected bits: one run of the Rust core through the C library, two inputs for each function:
@@ -36,14 +34,12 @@ normal_shock_temperature_ratio 1.4,2 3ffaffffffffffff 3fd7ffff 1.3,1.5 3ff3f507e
 normal_shock_total_pressure_ratio 1.4,2 3fe711660f73c86a 3f388b34 1.3,1.5 3feda29cd9d230b6 3f6d14e6
 normal_shock_pitot_ratio 1.4,2 40168fcfb7686634 40b47e7e 1.3,1.5 400a1f750ad2b5f9 4050fba8
 END_CASES
-
 sub fn { my ($name) = @_; return $PKG->can($name) }
-
 for my $row ( split /\n/msx, $CASES ) {
     my ( $name, @cases ) = split /\s+/msx, $row;
     while (@cases) {
         my ( $input, $d64, $d32 ) = splice @cases, 0, 3;
-        my $args = [ split /,/msx, $input ];
+        my $args  = [ split /,/msx, $input ];
         my $label = "$name(@{$args})";
         is( sprintf( '%016x', unpack 'Q', pack 'd', fn($name)->( @{$args} ) ), $d64, "$label f64" );
         is( sprintf( '%08x',  unpack 'L', pack 'f', fn( $name . '_f32' )->( @{$args} ) ),
@@ -62,9 +58,9 @@ my @ERRORS = (
 );
 for my $case (@ERRORS) {
     my ( $name, $args, $class, $kind, $position, $field ) = @{$case};
-    my $err = dies { fn($name)->( @{$args} ) };
+    my $err   = dies { fn($name)->( @{$args} ) };
     my $err32 = dies { fn( $name . '_f32' )->( @{$args} ) };
-    is( ref $err32, ref $err, "$name f32 class" );
+    is( ref $err32,     ref $err,     "$name f32 class" );
     is( $err32->status, $err->status, "$name f32 status" );
     for my $number (qw(expected found index expected_value found_value)) {
         is( $err->$number, undef, "$name unset $number" ) if $field ne 'regime';
@@ -79,17 +75,16 @@ for my $case (@ERRORS) {
     is( "$err", $err->message, "$name stringifies" );
     ok( length $err->kind_name, "$name kind_name" );
 }
-
 like( dies { fn('isentropic_pressure_ratio')->(1.4) },
     qr/needs\s2\sarguments/msx, 'argument count' );
 is( fn('fanno_mach_from_friction_parameter')->( 1.4, 0.3, 'supersonic' ),
     fn('fanno_mach_from_friction_parameter')->( 1.4, 0.3, 1 ),
     'regime by name'
 );
-
 my $before = dies { fn('fanno_pressure_ratio')->( 1.4, -1 ) };
 fn('fanno_pressure_ratio')->( 1.4, 2 );
 is( $before->field, 'mach', 'a later successful call preserves the previous detail' );
+
 # Every name of @EXPORT_OK has POD.
 my $pod = do {
     open my $fh, '<', $INC{'Math/RiceMath/FluidCompressible.pm'} or croak "pod: $!";
@@ -110,7 +105,5 @@ is( scalar @Math::RiceMath::FluidCompressible::EXPORT_OK, 48, '24 functions and 
     isa_ok( $err, ["${E}::LibraryNotFound"], 'LibraryNotFound' );
     like( "$err", qr{/nonexistent/lib[.]so}msx, 'names the variable path' );
 }
-
 done_testing;
-
 1;
