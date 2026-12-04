@@ -95,6 +95,7 @@ static void test_manager(HMODULE module) {
     invalid = info(NULL);
     check(invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager null action");
 }
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate compiles only the harness translation unit.
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles only the harness translation unit.
 static void test_udfs(HMODULE module) {
 #define TEST_BB(name) test_udf(module, "xll_" #name, rm_comp_##name);
@@ -121,7 +122,7 @@ int main(int argc, char **argv) {
         check(open() == 1, "xlAutoOpen");
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
         check(freed == 1, "module name freed"); test_udfs(module); test_manager(module);
-        check_coverage(); replay(module, argc > 2 ? argv[2] : NULL);
+        test_docs(module); check_coverage(); replay(module, argc > 2 ? argv[2] : NULL);
         reject_registration = 1; check(open() == 0, "failed registration rejected");
         check(freed == 2, "module name freed on failure"); check(close() == 1, "xlAutoClose");
     }
