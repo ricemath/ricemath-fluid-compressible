@@ -8,9 +8,9 @@
 #define BAD_ARG(msg) mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument", "%s", (msg))
 #define RUN_LOOP(T, CALL, ENTRY, PRHS, K, RES) \
     do { \
-        const mwSize n_ = mxGetNumberOfElements(RES); \
+        const size_t n_ = mxGetNumberOfElements(RES); \
         T *out_ = (T *)mxGetData(RES); \
-        for (mwSize i_ = 0; i_ < n_; i_++) { \
+        for (size_t i_ = 0; i_ < n_; i_++) { \
             T a_[RMX_MAX_ARGS] = {0}; \
             for (int j_ = 0; j_ < (ENTRY)->nfloat; j_++) { \
                 a_[j_] = ((const T *)mxGetData((PRHS)[1 + j_]))[i_]; \
@@ -19,13 +19,13 @@
             raise_status((ENTRY)->CALL(a_, (K), &out_[i_], &detail_), &detail_, i_); \
         } \
     } while (0)
-static void raise_status(int32_t code, const rm_comp_error_detail *detail, mwSize index)
+static void raise_status(int32_t code, const rm_comp_error_detail *detail, size_t index)
 {
     if (code != 0) {
         char id[NAME_LEN];
         (void)snprintf(id, sizeof id, "ricemath:fluidcompressible:%s", rm_comp_error_kind_name(code));
-        mexErrMsgIdAndTxt(id, "%s: %s (element %ld)", detail->field, detail->reason,
-                          (long)(index + 1));
+        mexErrMsgIdAndTxt(id, "%s: %s (element %zu)", detail->field, detail->reason,
+                          index + 1);
     }
 }
 static int32_t read_code(const mxArray *p)
