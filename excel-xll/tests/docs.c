@@ -37,17 +37,15 @@ static void compare_doc_line(FILE *file, const char *expected, unsigned number) 
     }
 }
 static void document_id(const char *line, unsigned *documented) {
-if (strncmp(line, "| `COMPRESSIBLE.", strlen("| `COMPRESSIBLE.")) == 0) {
-            size_t i = 0;
-            for (; i < sizeof rows / sizeof rows[0]; ++i) {
-                size_t length = strlen(rows[i].id);
-                if (strncmp(line + 3, rows[i].id, length) == 0 &&
-                    strncmp(line + 3 + length, "` |", 3) == 0) {
-                    ++documented[i]; break;
-                }
-            }
-            check(i < sizeof rows / sizeof rows[0], "unknown documented Excel ID");
+    if (strncmp(line, "| `COMPRESSIBLE.", strlen("| `COMPRESSIBLE.")) != 0) { return; }
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        size_t length = strlen(rows[i].id);
+        if (strncmp(line + 3, rows[i].id, length) == 0 &&
+            strncmp(line + 3 + length, "` |", 3) == 0) {
+            ++documented[i]; return;
         }
+    }
+    check(0, "unknown documented Excel ID");
 }
 static void test_docs(HMODULE module) {
     char example[4][512];
