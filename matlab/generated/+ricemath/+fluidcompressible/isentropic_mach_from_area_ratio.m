@@ -7,8 +7,7 @@ function [out, err] = isentropic_mach_from_area_ratio(gamma, ratio, regime)
 %     RATIO: ratio (no unit)
 %     REGIME: regime code, scalar: 0 subsonic, 1 supersonic
 %   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).
-%   [OUT, ERR] returns [] and error details on a C error; ERR is [] on success.
-%   Errors: ricemath:fluidcompressible:<kind>, one of
+%   [OUT, ERR]: ERR is [] on success; one output throws ricemath:fluidcompressible:<kind>:
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice

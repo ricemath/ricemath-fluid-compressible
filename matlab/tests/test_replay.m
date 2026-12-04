@@ -4,27 +4,34 @@ function test_replay()
     path = getenv('RICEMATH_FLUID_COMPRESSIBLE_RESULTS');
     assert(~isempty(path), 'RICEMATH_FLUID_COMPRESSIBLE_RESULTS must name the native replay');
     lines = strsplit(fileread(path), sprintf('\n'));
+    ending = lines(strncmp(lines, 'END ', 4));
+    assert(numel(ending), 1);
+    ending = str2double(ending{1}(5:end));
+    selected = find(strncmp(lines, sprintf('R\t'), 2));
+    rows = textscan(sprintf('%s\n', lines{selected}), repmat('%s', 1, 8), ...
+                    'Delimiter', sprintf('\t'));
     names = ricemath_fluidcompressible_mex('functions');
-    functions = cellfun(@(n) str2func(['ricemath.fluidcompressible.' n]), ...
-                        names, 'UniformOutput', false);
-    counts = [0 0];
-    ending = -1;
-    seen = {};
+    counts = [sum(strcmp(rows{2}, 'f64')) sum(strcmp(rows{2}, 'f32'))];
     differences = {};
-    for i = 1:numel(lines)
-        if strncmp(lines{i}, 'END ', 4)
-            ending = str2double(lines{i}(5:end));
-        elseif strncmp(lines{i}, sprintf('R\t'), 2)
-            row = strsplit(lines{i}, sprintf('\t'));
-            assert(numel(row), 8);
-            assert(any(strcmp(row{2}, {'f64', 'f32'})));
-            slot = 1 + strcmp(row{2}, 'f32');
-            counts(slot) = counts(slot) + 1;
-            seen{end + 1} = row{3};
+    for n = 1:numel(names)
+        fn = str2func(['ricemath.fluidcompressible.' names{n}]);
+        for kind = {'f64', 'f32'}
+            indices = find(strcmp(rows{3}, names{n}) & strcmp(rows{2}, kind{1}));
+            assert(~isempty(indices), ['no replay line for ' names{n}]);
+            good = indices(strcmp(rows{6}(indices), '0'));
             try
-                check_row(row, functions{find(strcmp(names, row{3}), 1)});
+                check_success(rows, good, fn, kind{1});
             catch err
-                differences{end + 1} = sprintf('line %d %s: %s', i, row{3}, err.message);
+                differences{end + 1} = sprintf('line %d %s: %s', ...
+                                              selected(good(1)), names{n}, err.message);
+            end
+            for i = indices(~strcmp(rows{6}(indices), '0')).'
+                try
+                    check_row(cellfun(@(c) c{i}, rows, 'UniformOutput', false), fn);
+                catch err
+                    differences{end + 1} = sprintf('line %d %s: %s', ...
+                                                  selected(i), names{n}, err.message);
+                end
             end
         end
     end
@@ -37,7 +44,33 @@ function test_replay()
     assert(sum(counts), ending);
     assert(counts, [6653 6609]);
     assert(numel(names), 50);
-    assert(all(ismember(names, seen)), 'a bound function has no replay line');
+    assert(all(ismember(rows{3}, names)), 'unknown replay function');
+end
+
+function check_success(rows, indices, fn, kind)
+    % CHECK_SUCCESS  Batch independent successful rows through an array wrapper call.
+    packed = char(strrep(rows{5}(indices), ',', ''));
+    args = {};
+    for j = 1:16:size(packed, 2)
+        values = hex2num(packed(:, j:j + 15));
+        if strcmp(kind, 'f32')
+            values = single(values);
+        end
+        args{end + 1} = values;
+    end
+    codes = str2double(rows{4}(indices));
+    % Branch codes remain scalar; replay each branch in its own batch.
+    for code = unique(codes).'
+        mask = codes == code;
+        inputs = cellfun(@(a) a(mask), args, 'UniformOutput', false);
+        if code ~= -1
+            inputs{end + 1} = code;
+        end
+        [result, err] = fn(inputs{:});
+        assert(isempty(err));
+        expected = typecast(hex2num(char(rows{7}(indices(mask)))), 'uint64');
+        assert(typecast(double(result), 'uint64'), expected);
+    end
 end
 
 function check_row(row, fn)
@@ -52,11 +85,6 @@ function check_row(row, fn)
     end
     [result, err] = fn(args{:});
     status = str2double(row{6});
-    if status == 0
-        assert(isempty(err));
-        assert(typecast(double(result), 'uint64'), hex_bits(row{7}));
-        return
-    end
     assert(strcmp(row{7}, '-'), 'error result must be absent');
     assert(isempty(result));
     assert(err.status, status);
@@ -69,12 +97,6 @@ function check_row(row, fn)
     assert(err.set, 0);
     assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
                                         'position'; 'field'; 'reason'; 'set'}));
-end
-
-function bits = hex_bits(text)
-    % HEX_BITS  Decode the stored bits directly, including NaN payloads.
-    assert(~strcmp(text, '-'), 'an absent field is not a hexadecimal number');
-    bits = typecast(hex2num(text), 'uint64');
 end
 
 %!test
