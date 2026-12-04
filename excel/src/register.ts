@@ -15,7 +15,7 @@ export const registrations = Object.fromEntries(
 
 export async function register(): Promise<void> {
   const response = await fetch(new URL("ricemath_fluid_compressible_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Cannot load wasm: ${response.status}`);
+  if (!response.ok) throw new Error(`Cannot load wasm: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
