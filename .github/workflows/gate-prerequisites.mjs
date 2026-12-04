@@ -82,8 +82,10 @@ test('complete prerequisites reach the build', () => {
 function checkPins(lines) {
   let result;
   sandbox((root) => {
-    mkdirSync(join(root, '.github/workflows'), { recursive: true });
-    if (lines !== null) writeFileSync(join(root, '.github/workflows/test.yml'), lines);
+    if (lines !== null) {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
+      writeFileSync(join(root, '.github/workflows/test.yml'), lines);
+    }
     const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
     assert.notEqual(start, -1);
     const end = gate.indexOf('\nstep ', start + 1);
@@ -98,6 +100,8 @@ function checkPins(lines) {
 for (const [name, lines, status] of [
   ['unpinned action', '      - uses: actions/checkout@v4\n', 1],
   ['pinned action', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
+  ['pinned action subpath', '        uses: owner/repo/path@11bd71901bbe5b1630ceea73d27597364c9af683 # v1\n', 0],
+  ['short hash', '      - uses: actions/checkout@11bd719 # v4.2.2\n', 1],
   ['missing tag comment', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n', 1],
   ['no workflows', null, 0],
 ]) test(name, () => assert.equal(checkPins(lines).status, status));
@@ -107,4 +111,11 @@ test('only repository-file skips remain', () => {
     assert.match(line, /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
+});
+
+test('repository workflows pass the gate pin check', () => {
+  const workflow = readFileSync(new URL('./release-ci.yml', import.meta.url), 'utf8');
+  assert.equal(checkPins(workflow).status, 0);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/);
+  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
 });
