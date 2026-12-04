@@ -153,6 +153,7 @@ A pure Go port of every function is in `go/` (package `fluidcompressible`, stand
 
 - [C library](docs/c-api.md): [capi/](capi/) exposes the functions in f64 and f32.
 - Perl bindings use FFI::Platypus with the C library in f64 and f32; see [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions call the C library in double and single; see [docs/matlab.md](docs/matlab.md).
 - [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
   JavaScript wrapper and type declarations.
 
