@@ -15,8 +15,8 @@ _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "E
 typedef XLOPER12 *(WINAPI *Udf)(double, double);
 typedef int (WINAPI *AutoOpen)(void);
 typedef XLOPER12 *(WINAPI *ManagerInfo)(const XLOPER12 *);
-typedef struct { const char *symbol; const char *id; const char *help; unsigned seen; } Row;
-#define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, 0},
+typedef struct { const char *symbol; const char *id; const char *help; const char *shape; unsigned seen; } Row;
+#define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, #shape, 0},
 static Row rows[] = {
 #include "udf_list.h"
 };
@@ -45,15 +45,18 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     if (function == xlFree) { check(count == 1, "xlFree argument count"); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count != 12) { check(0, "unexpected callback"); return 1; }
+    if (function != xlfRegister || count < 11 || count > 14) { check(0, "unexpected callback"); return 1; }
     check(equals(args[0], "test.xll"), "module name");
-    check(equals(args[2], "QBB$"), "thread safe type text");
-    check(equals(args[4], "gamma,mach"), "argument names");
     check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function");
     check(equals(args[6], "ricemath compressible"), "category");
     size_t i = 0;
     while (i < sizeof rows / sizeof rows[0] && !equals(args[1], rows[i].symbol)) { ++i; }
     if (i < sizeof rows / sizeof rows[0]) {
+        size_t arity = strlen(rows[i].shape);
+        char types[] = "QBBBB$"; types[arity + 1] = '$'; types[arity + 2] = '\0';
+        check(count == 10 + (int)arity, "registration arity");
+        check(equals(args[2], types), "thread safe type text");
+        check(args[4]->xltype == xltypeStr && args[4]->val.str[0] != 0, "argument names");
         check(equals(args[3], rows[i].id), "Excel function name");
         check(equals(args[9], rows[i].help), "function help"); ++rows[i].seen;
     } else { check(0, "unknown registration"); }
@@ -76,7 +79,7 @@ static void test_udf(HMODULE module, const char *symbol, Binary function) {
         const XLOPER12 *actual = call(inputs[j][0], inputs[j][1]);
         if (status == RM_COMP_OK) {
             check(actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected), symbol);
-        } else { check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, symbol); }
+        } else { check(actual->xltype == xltypeErr && actual->val.err == (rm_comp_error_kind(status) <= RM_COMP_NO_VALUE ? xlerrNum : xlerrValue), symbol); }
     }
 }
 static void test_manager(HMODULE module) {
@@ -94,7 +97,12 @@ static void test_manager(HMODULE module) {
 }
 #include "replay.c"
 static void test_udfs(HMODULE module) {
-#define UDF(name, id, shape, help) test_udf(module, "xll_" #name, rm_comp_##name);
+#define TEST_BB(name) test_udf(module, "xll_" #name, rm_comp_##name);
+#define TEST_B(name)
+#define TEST_BBB(name)
+#define TEST_BBI(name)
+#define TEST_BBBI(name)
+#define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 }

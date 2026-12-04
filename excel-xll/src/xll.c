@@ -6,12 +6,9 @@
 #include <stdint.h>
 #include <stddef.h>
 
-typedef int32_t (*Binary)(double, double, double *, rm_comp_error_detail *);
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
-static XLOPER12 *binary(Binary function, double gamma, double mach) {
-    double value = 0;
-    int32_t code = function(gamma, mach, &value, NULL);
+static XLOPER12 *finish(int32_t code, double value) {
     if (code == RM_COMP_OK) { result.xltype = xltypeNum; result.val.num = value; }
     else {
         int32_t kind = rm_comp_error_kind(code);
@@ -20,14 +17,40 @@ static XLOPER12 *binary(Binary function, double gamma, double mach) {
     }
     return &result;
 }
-#define XLL_CALL WINAPI
-#define UDF_BB(name) \
-    __declspec(dllexport) XLOPER12 *XLL_CALL xll_##name(double gamma, double mach); \
-    __declspec(dllexport) XLOPER12 *XLL_CALL xll_##name(double gamma, double mach) { return binary(rm_comp_##name, gamma, mach); }
+/* Branch arguments are doubles in Excel; validate before the integer cast. */
+static int branch_code(double value, int32_t *code) {
+    if (value != 0 && value != 1) { return 0; }
+    *code = (int32_t)value; return 1;
+}
+#define HELPER(shape, signature, ...) \
+    typedef int32_t (*Core_##shape) signature; \
+    static XLOPER12 *call_##shape(Core_##shape function, double a, double b, double c) { \
+        double value = 0; (void)b; (void)c; \
+        int32_t status = function(__VA_ARGS__, &value, NULL); return finish(status, value); }
+HELPER(B, (double, double *, rm_comp_error_detail *), a)
+HELPER(BB, (double, double, double *, rm_comp_error_detail *), a, b)
+HELPER(BBB, (double, double, double, double *, rm_comp_error_detail *), a, b, c)
+#undef HELPER
+#define BRANCHED(shape, signature, ...) \
+    typedef int32_t (*Core_##shape) signature; \
+    static XLOPER12 *call_##shape(Core_##shape function, double a, double b, double c, double branch) { \
+        double value = 0; int32_t code = 0; (void)c; \
+        if (!branch_code(branch, &code)) { return finish(RM_COMP_INVALID_INPUT, 0); } \
+        int32_t status = function(__VA_ARGS__, code, &value, NULL); return finish(status, value); }
+BRANCHED(BBI, (double, double, int32_t, double *, rm_comp_error_detail *), a, b)
+BRANCHED(BBBI, (double, double, double, int32_t, double *, rm_comp_error_detail *), a, b, c)
+#undef BRANCHED
+#define WRAP(name, shape, signature, ...) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature; \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature { return call_##shape(rm_comp_##name, __VA_ARGS__); }
+#define UDF_B(name) WRAP(name, B, (double a), a, 0, 0)
+#define UDF_BB(name) WRAP(name, BB, (double a, double b), a, b, 0)
+#define UDF_BBB(name) WRAP(name, BBB, (double a, double b, double c), a, b, c)
+#define UDF_BBI(name) WRAP(name, BBI, (double a, double b, double branch), a, b, 0, branch)
+#define UDF_BBBI(name) WRAP(name, BBBI, (double a, double b, double c, double branch), a, b, c, branch)
 #define UDF(name, id, shape, help) UDF_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#undef UDF_BB
 static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *source) {
     size_t length = strlen(source);
     if (length > 32767 || length + 1 > capacity) { return 0; }
@@ -35,17 +58,25 @@ static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *so
     for (size_t i = 0; i < length; ++i) { storage[i + 1] = (XCHAR)(unsigned char)source[i]; }
     value->xltype = xltypeStr; value->val.str = storage; return 1;
 }
-static int register_udf(XLOPER12 *module, const char *symbol, const char *id, const char *help) {
-    const char *strings[] = {symbol, "QBB$", id, "gamma,mach", "", "ricemath compressible", "", "", help,
-        "Ratio of specific heats (no unit), finite and greater than 1.", "Mach number (no unit), finite and at least 0; area requires greater than 0."};
-    XLOPER12 values[11] = {0}; XLOPER12 *args[12] = {module}; XCHAR storage[11][256];
-    for (size_t i = 0; i < 11; ++i) {
+static int register_udf(XLOPER12 *module, const char *symbol, const char *id, const char *shape, const char *help) {
+    int arity = (int)strlen(shape);
+    int branched = shape[arity - 1] == 'I';
+    const char *names = arity == 1 ? "value" : arity == 2 ? "gamma,value" :
+        (branched && arity == 3 ? "gamma,value,regime" : arity == 3 ? "gamma,mach,angle" : "gamma,mach,theta,branch");
+    char types[] = "QBBBB$"; types[arity + 1] = '$'; types[arity + 2] = '\0';
+    const char *strings[] = {symbol, types, id, names, "", "ricemath compressible", "", "", help,
+        "First input (no unit); gamma > 1, or Mach for MACH_ANGLE.",
+        "Mach, ratio or friction parameter (no unit), or Prandtl-Meyer angle (radians).",
+        branched && arity == 3 ? "Regime: 0 subsonic, 1 supersonic (no unit)." : "Angle (radians).",
+        "Shock branch: 0 weak, 1 strong (no unit)."};
+    XLOPER12 values[13] = {0}; XLOPER12 *args[14] = {module}; XCHAR storage[13][256];
+    for (int i = 0; i < 9 + arity; ++i) {
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
         else if (!text(&values[i], storage[i], 256, strings[i])) { return 0; }
         args[i + 1] = &values[i];
     }
     XLOPER12 registered = {0};
-    return callback(xlfRegister, 12, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+    return callback(xlfRegister, 10 + arity, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
@@ -58,7 +89,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) if (ok) { ok = register_udf(&module, "xll_" #name, "COMPRESSIBLE." #id, help); }
+#define UDF(name, id, shape, help) if (ok) { ok = register_udf(&module, "xll_" #name, "COMPRESSIBLE." #id, #shape, help); }
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *args[] = {&module};
