@@ -410,6 +410,12 @@ mod tests {
         for x in [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] {
             close_pair(dd_exp(dd_ln1p((x, 0.0))), 1.0 + x);
         }
+        // At the reduction boundary, the exact exp(log(3/2)) is 3/2.
+        let boundary = dd_exp(dd_ln1p((0.5_f64, 0.0)));
+        assert!(
+            Float::abs((boundary.0 - 1.5) + boundary.1) <= f64::EPSILON * f64::EPSILON,
+            "{boundary:?}"
+        );
         // 2 artanh(1/3) = ln 2; the low part of 1/3 is obtained by division.
         let third = super::dd_div((1.0, 0.0), (3.0, 0.0));
         close_pair(dd_exp(dd_artanh_series(third)), 2.0);
