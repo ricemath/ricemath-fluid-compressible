@@ -323,9 +323,9 @@ mod tests {
             for (target, expected) in [(0.25, lo), (0.5, lo), (0.75, hi)] {
                 let calls = Cell::new(0);
                 let result = solve_monotone(
-                    |x| {
+                    |x: f64| {
                         calls.set(calls.get() + 1);
-                        Ok(if x == lo { 0.0 } else { 1.0 })
+                        Ok(if x.to_bits() == lo.to_bits() { 0.0 } else { 1.0 })
                     },
                     lo,
                     hi,
@@ -337,5 +337,83 @@ mod tests {
                 assert_eq!(calls.get(), 2);
             }
         }
+    }
+
+    #[test]
+    fn mutation_subnormal_midpoint_cannot_advance() {
+        use core::cell::Cell;
+        for lo in [f64::from_bits(1), -f64::from_bits(2)] {
+            let hi = lo + f64::from_bits(1);
+            for (target, expected) in [(0.25, lo), (0.5, lo), (0.75, hi)] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x.to_bits() == lo.to_bits() { 0.0 } else { 1.0 })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_selects_closer_endpoint_and_breaks_ties_low() {
+        use core::cell::Cell;
+        let lo = 1.0;
+        let mid = lo + 2.0 * f64::EPSILON;
+        let hi = lo + 4.0 * f64::EPSILON;
+        for jump in [mid, hi] {
+            for target in [0.25, 0.5, 0.75] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x < jump { 0.0 } else { 1.0 })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                let expected: f64 = match (jump.to_bits() == mid.to_bits(), target <= 0.5) {
+                    (true, true) => lo,
+                    (false, false) => hi,
+                    _ => mid,
+                };
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 3);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_limit_is_an_error() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_monotone(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                Ok(if x < f64::MIN_POSITIVE { 0.0 } else { 1.0 })
+            },
+            0.0,
+            1.0,
+            Grow::No,
+            0.5,
+        );
+        assert_eq!(
+            result,
+            Err(Error::NoConvergence {
+                reason: "the bracketing solver reached its step limit"
+            })
+        );
+        assert_eq!(calls.get(), 202);
     }
 }
