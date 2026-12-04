@@ -35,19 +35,16 @@ end
 %!    assert(typecast(double(got), 'uint64'), hex_bits(r{7}));
 %!  end
 %!endfunction
-
 %!test
 %! check_both('isentropic_temperature_ratio');
 %! check_both('normal_shock_mach');
 %! check_both('prandtl_meyer_angle');
-
 %!test
 %! r = first_row('f64', 'isentropic_temperature_ratio');
 %! a = hex_args(r{5});
 %! got = ricemath.fluidcompressible.isentropic_temperature_ratio([a(1), a(1)], [a(2); a(2); a(2)]);
 %! assert(size(got), [3 2]);
 %! assert(typecast(got(3, 2), 'uint64'), hex_bits(r{7}));
-
 %!test
 %! try
 %!   ricemath.fluidcompressible.isentropic_temperature_ratio(0.5, 2);
@@ -56,7 +53,6 @@ end
 %!   id = err.identifier;
 %! end
 %! assert(id, 'ricemath:fluidcompressible:invalid_input');
-
 %!test
 %! here = fileparts(which('test_part1'));
 %! text = fileread(fullfile(here, '..', '..', 'Cargo.toml'));
