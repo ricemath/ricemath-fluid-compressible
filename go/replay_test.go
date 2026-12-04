@@ -66,7 +66,7 @@ func replay[T Float](t *testing.T, name string, f any) report {
 	return r
 }
 
-func replayRows[T Float](name string, f func(string, []T) (T, error)) (report, []string) {
+func replayRows[T Float](name string, f func(string, []T) (T, error)) (summary report, failedRows []string) {
 	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
 	table := must(fixture.Read("../tests/fixtures/" + file))
 	var r report
