@@ -3,3 +3,4 @@ I will first add isolated Node regression tests, then update only the authorized
 I will preserve repository-file guards, pin workflow actions, and run focused tests and the full gate.
 Added isolated prerequisite and action-pin regression tests; confirmed they fail against the original gate before implementation.
 All 47 focused regression cases pass after adding fail-fast prerequisites and removing tool/target skip paths. CI now installs prerequisites and invokes the gate directly; repository-file guards remain.
+The full gate fails correctly at preflight because x86_64-pc-windows-gnu is absent. No tools or targets were installed outside the checkout; reviewing the remaining diff and strengthening workflow checks next.
