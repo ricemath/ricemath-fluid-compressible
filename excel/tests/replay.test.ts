@@ -35,10 +35,9 @@ await test("Given the f64 wrapper, when checked, then every member has one custo
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   const available = { ...bindings };
   delete available.oblique_shock_wave_angle;
-  assert.throws(
-    (): void => checkCoverage(available),
-    /Missing custom function for obliqueShockWaveAngle/,
-  );
+  assert.throws((): void => {
+    checkCoverage(available);
+  }, /Missing custom function for obliqueShockWaveAngle/);
 });
 
 await test("Given fixtures, when replayed, then every f64 row has equal bits or Excel error", async (): Promise<void> => {
