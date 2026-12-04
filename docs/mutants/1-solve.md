@@ -22,3 +22,4 @@ The locations above use the current source; the supplied list used lines 96 and
 | Given adjacent subnormals, when a midpoint cannot advance, then the nearer endpoint is returned without another evaluation. | `mutation_subnormal_midpoint_cannot_advance` |
 | Given a bracket that reaches tolerance after refinement, when residuals differ or tie, then the nearer endpoint and low-end tie break use exactly three evaluations. | `mutation_refinement_selects_closer_endpoint_and_breaks_ties_low` |
 | Given a jump requiring more than 200 bisections, when the refinement budget is exhausted on either side of zero, then `NoConvergence` follows exactly 202 evaluations. | `mutation_refinement_limit_is_an_error` |
+| Given a secant rounded to either endpoint, when the point is rejected, then bisection continues to the next interior point and preserves the callback error. | `mutation_rounded_secant_uses_midpoint_instead_of_stopping` |
