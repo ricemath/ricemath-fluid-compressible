@@ -44,7 +44,7 @@ for (const [name, ...inputs] of cases) {
     const fn = bindings[name];
     assert.ok(fn, name);
     const camel = name.replace(/_([a-z])/g, (_, letter: string): string => letter.toUpperCase());
-    const member = wasm.f64[camel as keyof Omit<Functions, "call">] as (
+    const member = wasm.f64[camel as keyof Omit<Functions, "call">].bind(wasm.f64) as (
       ...args: number[]
     ) => number;
     for (const args of inputs) assert.equal(toBits(fn(...args)), toBits(member(...args)), name);
