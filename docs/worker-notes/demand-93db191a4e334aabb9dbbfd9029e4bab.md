@@ -2,3 +2,5 @@ Continue the existing CI gate implementation and preserve its acceptance criteri
 Read PLAN.md and the repository rules before changing the gate.
 Resolve the retained XLL clang-tidy finding within the authorized gate/workflow paths.
 Run prerequisite regression tests and the complete project gate; record the results.
+Prerequisite regression tests: 50 passed. Investigating the XLL cross-target clang-tidy invocation and retained include-cleaner finding.
+Reproduced the retained failure: only corecrt.h is unused in each XLL translation unit. Removed those two redundant includes under the instruction to make source changes needed to resolve retained findings; kept lint checks intact.
