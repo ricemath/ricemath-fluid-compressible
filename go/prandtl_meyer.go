@@ -4,7 +4,7 @@ import "math"
 
 // PrandtlMeyerAngle returns sqrt(k) atan(sqrt((M²-1)/k))-atan(sqrt(M²-1)), k=(gamma+1)/(gamma-1), in radians, using a series near Mach 1.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in order. NoValueError reports a nonfinite result.
-func PrandtlMeyerAngle[T Float](gamma T, mach T) (T, error) {
+func PrandtlMeyerAngle[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -44,7 +44,7 @@ func PrandtlMeyerMaxAngle[T Float](gamma T) (T, error) {
 
 // PrandtlMeyerMach solves nu(M)=nu, returning dimensionless Mach >= 1. nu is radians. InvalidInputError reports nonfinite inputs, gamma <= 1, or nu < 0,
 // in argument order. NoValueError reports nu at or above the maximum or no finite root. NoConvergenceError reports a solver iteration limit.
-func PrandtlMeyerMach[T Float](gamma T, nu T) (T, error) {
+func PrandtlMeyerMach[T Float](gamma, nu T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "nu", nu); err != nil {
 		return 0, err
 	}
@@ -64,7 +64,7 @@ func PrandtlMeyerMach[T Float](gamma T, nu T) (T, error) {
 // ExpansionFanMach solves nu(M_after)=nu(mach)+turn for dimensionless Mach. turn is radians. InvalidInputError reports nonfinite inputs, gamma <= 1,
 // mach < 1, or turn < 0, in argument order. NoValueError reports an unattainable angle or nonfinite result. NoConvergenceError reports a solver
 // iteration limit.
-func ExpansionFanMach[T Float](gamma T, mach T, turn T) (T, error) {
+func ExpansionFanMach[T Float](gamma, mach, turn T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
