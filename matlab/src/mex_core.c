@@ -6,19 +6,6 @@
 #include "ricemath_fluidcompressible_mex_table.h"
 #define NAME_LEN 96
 #define BAD_ARG(msg) mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument", "%s", (msg))
-#define RUN_LOOP(T, CALL, ENTRY, PRHS, K, RES) \
-    do { \
-        const size_t n_ = mxGetNumberOfElements(RES); \
-        T *out_ = (T *)mxGetData(RES); \
-        for (size_t i_ = 0; i_ < n_; i_++) { \
-            T a_[RMX_MAX_ARGS] = {0}; \
-            for (int j_ = 0; j_ < (ENTRY)->nfloat; j_++) { \
-                a_[j_] = ((const T *)mxGetData((PRHS)[1 + j_]))[i_]; \
-            } \
-            rm_comp_error_detail detail_ = {0}; \
-            raise_status((ENTRY)->CALL(a_, (K), &out_[i_], &detail_), &detail_, i_); \
-        } \
-    } while (0)
 static void raise_status(int32_t code, const rm_comp_error_detail *detail, size_t index)
 {
     if (code != 0) {
@@ -28,6 +15,24 @@ static void raise_status(int32_t code, const rm_comp_error_detail *detail, size_
                           index + 1);
     }
 }
+typedef float rmx_value32;
+typedef double rmx_value64;
+#define DEFINE_LOOP(BITS) \
+    static void loop##BITS(const rmx_entry *entry, const mxArray *prhs[], int32_t k, mxArray *res) \
+    { \
+        const size_t n = mxGetNumberOfElements(res); \
+        rmx_value##BITS *out = (rmx_value##BITS *)mxGetData(res); \
+        for (size_t i = 0; i < n; i++) { \
+            rmx_value##BITS a[RMX_MAX_ARGS] = {0}; \
+            for (int j = 0; j < entry->nfloat; j++) { \
+                a[j] = ((const rmx_value##BITS *)mxGetData(prhs[1 + j]))[i]; \
+            } \
+            rm_comp_error_detail detail = {0}; \
+            raise_status(entry->call##BITS(a, k, &out[i], &detail), &detail, i); \
+        } \
+    }
+DEFINE_LOOP(32)
+DEFINE_LOOP(64)
 static int32_t read_code(const mxArray *p)
 {
     if (!mxIsDouble(p) || mxIsComplex(p) || mxGetNumberOfElements(p) != 1) {
@@ -56,9 +61,9 @@ static void compute(const rmx_entry *entry, int nrhs, const mxArray *prhs[], mxA
     mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
                                         mxGetDimensions(prhs[1]), cls, mxREAL);
     if (cls == mxSINGLE_CLASS) {
-        RUN_LOOP(float, call32, entry, prhs, k, res);
+        loop32(entry, prhs, k, res);
     } else {
-        RUN_LOOP(double, call64, entry, prhs, k, res);
+        loop64(entry, prhs, k, res);
     }
     plhs[0] = res;
 }
