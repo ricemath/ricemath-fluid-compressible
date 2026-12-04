@@ -59,8 +59,7 @@ In the table, `fc` abbreviates `ricemath.fluidcompressible`; it is not an alias.
 export. The gateway handles output/detail pointers; results are numeric arrays `out`. Mach, gamma, and ratios are
 dimensionless; angles are radians. Real floating arrays broadcast by singleton expansion. Any `single` input selects f32
 and `single` output; otherwise output is `double`. Integer and complex arrays are rejected. Scalar double integer codes
-`regime` and `branch` select 0 (subsonic/weak) or 1 (supersonic/strong). See [the function index](../README.md#function-
-index) and [specifications](../spec/) for domains.
+`regime` and `branch` select 0 (subsonic/weak) or 1 (supersonic/strong). See [the function index](../README.md#function-index) and [specifications](../spec/) for domains.
 
 | C export (also `_f32`) | MATLAB call | Arguments in order | Result fields / value |
 |---|---|---|---|
@@ -144,17 +143,12 @@ before the call. Example `%.12g` is display formatting; see [measured bounds](va
 
 ## Lint and tests
 
-Run `nice -n 10 tools/gate.sh`; its last line must be `GATE GREEN`. It runs `python3 -I tools/matlab/gen_mex.py
---check`, miss_hit `mh_style`, `mh_lint`, and `mh_metric --ci` on `matlab/`, plus gateway GCC and available clang-
-tidy/cppcheck. Generated files are checked by regeneration. Lint exceptions require `% mh:ignore_style -- <reason>` or
+Run `nice -n 10 tools/gate.sh`; its last line must be `GATE GREEN`. Checks include:
+`python3 -I tools/matlab/gen_mex.py --check`, miss_hit `mh_style`, `mh_lint`, and `mh_metric --ci` on `matlab/`,
+plus gateway GCC and available clang-tidy/cppcheck. Generated files are checked by regeneration. Lint exceptions require `% mh:ignore_style -- <reason>` or
 `%| pragma Justify(mh_metric, "<metric>", "<reason>");`.
 
-The gate builds the MEX and native Rust fixture replay, sets `RICEMATH_FLUID_COMPRESSIBLE_RESULTS` to the generated
-replay TSV, and runs:
-
-```sh
-RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
+The gate builds the MEX and native Rust replay, then sets `RICEMATH_FLUID_COMPRESSIBLE_RESULTS` to its TSV.
 
 `matlab/tests/run_tests.m` runs every `test_*.m` via Octave `%!test` blocks. `test_docs.m` checks the script, all
 `--list` functions, and each output line; a mutation test verifies rejection with a line number. `test_pkg.m` builds,
@@ -162,8 +156,6 @@ installs, loads, calls, and uninstalls with temporary settings in a child proces
 before loading, then cleans up. New tests finish in under one minute.
 
 ## Example
-
-The checked script is [matlab/examples/example.m](../matlab/examples/example.m):
 
 ```matlab
 % Perfect-gas flow through the C library. Angles are in radians.
