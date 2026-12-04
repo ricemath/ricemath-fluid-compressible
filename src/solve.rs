@@ -228,4 +228,239 @@ mod tests {
         let x = solve_monotone(f, 0.0, 1.0, Grow::No, 0.5).unwrap();
         assert!(close(x, 1.0 / 3.0, 4.0 * f64::EPSILON), "{x}");
     }
+
+    #[test]
+    fn mutation_growth_limit_and_no_growth_counts() {
+        use core::cell::Cell;
+        for (grow, expected) in [(Grow::Up, 2202), (Grow::No, 2)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |_: f64| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 2202);
+                    Ok(0.0)
+                },
+                -1.0,
+                0.0,
+                grow,
+                1.0,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls.get(), expected);
+        }
+    }
+
+    #[test]
+    fn mutation_interpolation_and_safeguard_trace() {
+        use core::cell::Cell;
+        // A jump at 2: the first bisection is followed by two secants,
+        // then bisection when the width has not halved in two steps.
+        for shift in [-4.0, 0.0, 4.0] {
+            let points: [f64; 7] = [0.0, 8.0, 4.0, 1.0, 1.75, 2.875, 2.03125];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "trace complete",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    assert_eq!(x.to_bits(), (points[index] + shift).to_bits());
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    Ok(if x < 2.0 + shift { 0.0 } else { 4.0 })
+                },
+                shift,
+                8.0 + shift,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
+    }
+
+    #[test]
+    fn mutation_illinois_repeated_endpoint_weights() {
+        use core::cell::Cell;
+        // The plateau has residuals -1 and 3. Two high-end moves halve
+        // the low weight: the next secants intersect at 1/7 and 1/91.
+        for reflect in [false, true] {
+            let points = [0.0, 8.0, 4.0, 1.0, 1.0 / 7.0, 1.0 / 91.0];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "weights checked",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    let expected = if reflect && index >= 2 {
+                        8.0 - points[index]
+                    } else {
+                        points[index]
+                    };
+                    assert!(Float::abs(x - expected) <= 2.0 * f64::EPSILON);
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    let coordinate = if reflect { 8.0 - x } else { x };
+                    Ok(if coordinate < 0.1 { 0.0 } else { 4.0 })
+                },
+                0.0,
+                8.0,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
+    }
+
+    #[test]
+    fn mutation_tolerance_and_residual_ties() {
+        use core::cell::Cell;
+        for lo in [-1.0_f64, 1.0] {
+            let hi = lo + 2.0 * f64::EPSILON;
+            for (target, expected) in [(0.25, lo), (0.5, lo), (0.75, hi)] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x.to_bits() == lo.to_bits() {
+                            0.0
+                        } else {
+                            1.0
+                        })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_subnormal_midpoint_cannot_advance() {
+        use core::cell::Cell;
+        for lo in [f64::from_bits(1), -f64::from_bits(2)] {
+            let hi = lo + f64::from_bits(1);
+            for (target, expected) in [(0.25, lo), (0.5, lo), (0.75, hi)] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x.to_bits() == lo.to_bits() {
+                            0.0
+                        } else {
+                            1.0
+                        })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_selects_closer_endpoint_and_breaks_ties_low() {
+        use core::cell::Cell;
+        let lo = 1.0;
+        let mid = lo + 2.0 * f64::EPSILON;
+        let hi = lo + 4.0 * f64::EPSILON;
+        for jump in [mid, hi] {
+            for target in [0.25, 0.5, 0.75] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x: f64| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x < jump { 0.0 } else { 1.0 })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                let expected: f64 = match (jump.to_bits() == mid.to_bits(), target <= 0.5) {
+                    (true, true) => lo,
+                    (false, false) => hi,
+                    _ => mid,
+                };
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 3);
+            }
+        }
+    }
+
+    #[test]
+    fn mutation_refinement_limit_is_an_error() {
+        use core::cell::Cell;
+        for reflect in [false, true] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    let coordinate = if reflect { -x } else { x };
+                    Ok(if coordinate < f64::MIN_POSITIVE {
+                        -f64::MIN_POSITIVE
+                    } else {
+                        f64::MAX
+                    })
+                },
+                if reflect { -1.0 } else { 0.0 },
+                if reflect { 0.0 } else { 1.0 },
+                Grow::No,
+                0.0,
+            );
+            assert_eq!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "the bracketing solver reached its step limit"
+                })
+            );
+            assert_eq!(calls.get(), 202);
+        }
+    }
+
+    #[test]
+    fn mutation_rounded_secant_uses_midpoint_instead_of_stopping() {
+        use core::cell::Cell;
+        for reflect in [false, true] {
+            let points = [0.0_f64, 1.0, 0.5, if reflect { 0.75 } else { 0.25 }];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "rounded secant checked",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    assert_eq!(x.to_bits(), points[index].to_bits());
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    Ok(if reflect { 1.0 - x } else { x })
+                },
+                0.0,
+                1.0,
+                Grow::No,
+                f64::from_bits(1),
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
+    }
 }
