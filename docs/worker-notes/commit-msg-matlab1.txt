@@ -1,0 +1,11 @@
+COMPRESSIBLE-MATLAB-1-MEX-GATEWAY-GENERATOR-LINT-AND-GATE: MEX gateway generator, wrappers, tests, gate steps
+
+Adds tools/matlab/gen_mex.py (--check, --list), matlab/src/mex_core.c, the call function,
+miss_hit.cfg, run_tests.m, test_part1.m, the generated gateway table and 50 wrappers (plus
+version), four MATLAB steps in tools/gate.sh and AGENTS.md item 9.
+
+The 50 functions of the header at d274e317b6d5 are bound; none changed. No function returns a
+struct, so the gateway has no struct result path yet. Seconds of the MATLAB steps: not measured;
+this host has no cargo, octave or mkoctfile, so steps (c) and (d) and the Octave tests did not run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
