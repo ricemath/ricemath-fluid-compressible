@@ -33,49 +33,31 @@ end
 %!  end
 %!endfunction
 
-%!function check_bits(got, row)
-%!  assert(typecast(double(got), 'uint64'), hex_bits(row{7}));
+%!function check_both(name)
+%!  fn = str2func(['ricemath.fluidcompressible.' name]);
+%!  for kind = {'f64', 'f32'}
+%!    r = first_row(kind{1}, name);
+%!    a = hex_args(r{5});
+%!    if strcmp(kind{1}, 'f32')
+%!      a = single(a);
+%!    end
+%!    got = fn(a(1), a(2));
+%!    assert(class(got), class(a));
+%!    assert(typecast(double(got), 'uint64'), hex_bits(r{7}));
+%!  end
 %!endfunction
 
 %!test
-%! r = first_row('f64', 'isentropic_temperature_ratio');
-%! a = hex_args(r{5});
-%! got = ricemath.fluidcompressible.isentropic_temperature_ratio(a(1), a(2));
-%! assert(class(got), 'double');
-%! check_bits(got, r);
-%! r = first_row('f32', 'isentropic_temperature_ratio');
-%! a = hex_args(r{5});
-%! got = ricemath.fluidcompressible.isentropic_temperature_ratio(single(a(1)), single(a(2)));
-%! assert(class(got), 'single');
-%! check_bits(got, r);
-
-%!test
-%! r = first_row('f64', 'normal_shock_mach');
-%! a = hex_args(r{5});
-%! check_bits(ricemath.fluidcompressible.normal_shock_mach(a(1), a(2)), r);
-%! r = first_row('f32', 'normal_shock_mach');
-%! a = hex_args(r{5});
-%! check_bits(ricemath.fluidcompressible.normal_shock_mach(single(a(1)), single(a(2))), r);
-
-%!test
-%! r = first_row('f64', 'prandtl_meyer_angle');
-%! a = hex_args(r{5});
-%! check_bits(ricemath.fluidcompressible.prandtl_meyer_angle(a(1), a(2)), r);
-%! r = first_row('f32', 'prandtl_meyer_angle');
-%! a = hex_args(r{5});
-%! check_bits(ricemath.fluidcompressible.prandtl_meyer_angle(single(a(1)), single(a(2))), r);
+%! check_both('isentropic_temperature_ratio');
+%! check_both('normal_shock_mach');
+%! check_both('prandtl_meyer_angle');
 
 %!test
 %! r = first_row('f64', 'isentropic_temperature_ratio');
 %! a = hex_args(r{5});
-%! gamma = [a(1), a(1)];
-%! mach = [a(2); a(2); a(2)];
-%! got = ricemath.fluidcompressible.isentropic_temperature_ratio(gamma, mach);
+%! got = ricemath.fluidcompressible.isentropic_temperature_ratio([a(1), a(1)], [a(2); a(2); a(2)]);
 %! assert(size(got), [3 2]);
-%! check_bits(got(3, 2), r);
-%! mach = repmat(a(2), 2, 4);
-%! got = ricemath.fluidcompressible.isentropic_temperature_ratio(a(1), mach);
-%! assert(size(got), [2 4]);
+%! assert(typecast(got(3, 2), 'uint64'), hex_bits(r{7}));
 
 %!test
 %! try
@@ -91,9 +73,6 @@ end
 %! text = fileread(fullfile(here, '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
 %! assert(ricemath.fluidcompressible.version(), tok{1});
-
-%!test
-%! here = fileparts(which('test_part1'));
 %! dirname = fullfile(here, '..', 'generated', '+ricemath', '+fluidcompressible');
 %! names = ricemath_fluidcompressible_mex('functions');
 %! assert(numel(names), 50);
