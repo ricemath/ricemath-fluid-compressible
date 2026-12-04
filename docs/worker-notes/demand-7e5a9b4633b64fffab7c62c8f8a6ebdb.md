@@ -1,0 +1,3 @@
+I will make the gate fail immediately for missing prerequisites and make CI run that gate.
+I will first add isolated Node regression tests, then update only the authorized gate and workflow paths.
+I will preserve repository-file guards, pin workflow actions, and run focused tests and the full gate.
