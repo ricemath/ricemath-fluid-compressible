@@ -56,5 +56,9 @@ A focused sweep uses the same package and source filter, with two workers and
 The first complete focused sweep found 128 caught, 50 unviable, 12 missed,
 and no timeouts among 190 mutations. Expanding the exact integer comparisons
 to 512-bit products then caught the original low-part sign deletion at line 311,
-column 54 (current 353:54). Final sweep results follow below. Standard and no_std
+column 54 (current 353:54). The next full sweep found 129 caught, 50 unviable,
+and 11 missed. After adding the independent logarithm bound, an incremental
+rerun excluded the 179 caught/unviable mutations and checked all 11 survivors:
+one caught, ten missed, no timeouts. Combined final results are 130 caught,
+50 unviable, ten missed (nine equivalent and one unresolved). Standard and no_std
 checks pass; each new test completes in less than one second.
