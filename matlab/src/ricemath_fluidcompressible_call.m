@@ -3,6 +3,7 @@ function [out, err] = ricemath_fluidcompressible_call(outputs, name, nint, varar
     %   [OUT, ERR] = ricemath_fluidcompressible_call(OUTPUTS, NAME, NINT, A1, ..., AN)
     %   broadcasts the real inputs, keeps their shape, and calls the gateway.
     %   OUTPUTS is the public caller output count; one output raises a C error.
+    %   With two outputs, a C error returns OUT = [] and ERR details; success has ERR = [].
     %   NINT is 1 when the last input is a scalar integer code, else 0.
     %   A single input gives the f32 export and a single result; else the result is double.
     %   Errors: ricemath:fluidcompressible:invalid_argument for a bad input, and the kind of
