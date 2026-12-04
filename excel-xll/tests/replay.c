@@ -91,7 +91,7 @@ static void test_branch_inputs(HMODULE module, const ReplayRow *row, const doubl
 static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     char type[8]; char name[128]; char encoded[128]; char expected[32]; char field[64];
     char branch_text[16]; char status_text[16]; int branch = -1; int status = -1;
-    if (sscanf(line, "R\t%7s\t%127s\t%15s\t%127s\t%15s\t%31s\t%63s", type, name, branch_text, encoded, status_text, expected, field) != 8) { return 0; }
+    if (sscanf(line, "R\t%7s\t%127s\t%15s\t%127s\t%15s\t%31s\t%63s", type, name, branch_text, encoded, status_text, expected, field) != 7) { return 0; }
     if (strcmp(type, "f32") == 0) { return 1; }
     if (strcmp(type, "f64") != 0) { return 0; }
     ReplayRow *row = find_row(name);
