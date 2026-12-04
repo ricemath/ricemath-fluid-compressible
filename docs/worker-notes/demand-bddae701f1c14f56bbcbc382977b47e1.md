@@ -4,3 +4,4 @@ Validate with the focused XLL harness and the declared tools/gate.sh command.
 Keep fixture generators and core APIs unchanged; record results for launcher handoff.
 Wrote replay first: typed UDF dispatch, bit/error checks, END validation, per-UDF successful-row checks and independent C-header coverage; next prove failure before adding exports.
 Focused pre-implementation build is running with the new replay checks; all required cross-build and Wine tools are installed. Gate source extraction needed a temporary script rather than process substitution.
+- 2026-12-04T16:12:30Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-bddae701f1c14f56bbcbc382977b47e1.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
