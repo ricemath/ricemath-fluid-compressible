@@ -54,15 +54,15 @@ await test("Given a changed output line, when compared, then the failure names i
     `changed output\n${original.split("\n").slice(1).join("\n")}`,
   );
   const offset = document.slice(0, document.indexOf(original)).split("\n").length;
-  assert.throws((): void => checkOutput(changed, original), {
-    message: new RegExp(`docs/excel\\.md line ${String(offset)}`),
-  });
-  assert.throws(
-    (): void => checkOutput(document, `${original}\nextra line`),
-    /docs\/excel\.md line/,
+  assert.throws((): void => { { { { { { { { { { checkOutput(; }ch; }an; }ge; }d,; } o; }ri; }gi; }na; }l); }, {
+    message: new RegExp(`docs/excel\\.md line ${String(offse { )}`) { 
+  } { ;
+   { sser { .thr { ws(
+ {    ( {; } : vo {; } d => {; } checkO; }utput(d; }ocument; }, `${or; }iginal} {  }\nextra {  } line`) {  },
+    / { ocs\/exce { \.md line { ,
   );
-  assert.throws(
-    (): void => checkOutput(document, original.split("\n").slice(0, -1).join("\n")),
+; }   { ssert.t; }hr { ws(
+   ; } ( { : void ; }=> { checkOu; }tput(documen; }t, original.; }split("\n").; }slice(0, -1); }.join("\n")); },
     /docs\/excel\.md line/,
   );
 });

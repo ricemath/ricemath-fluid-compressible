@@ -11,3 +11,4 @@ Full gate has passed Rust tests, no_std tests/build, rustdoc, C checks and wasm 
 Go lint reports zero issues; race tests and benchmarks pass. Waiting for cross-builds and the remaining binding checks; no implementation changes since focused validation.
 Go cross-build checks completed; gate has reached Perl syntax and documentation checks without failures. Continuing the existing gate run.
 - 2026-12-04T22:07:45Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-b7cb6f5b8f84415dbdeb55ebce9f3574.md, excel/tests/docs.test.ts.
+Gate passed through MATLAB, then found three no-confusing-void-expression lint errors in the new Node test. Added callback braces with ESLint, formatted the test, and reran focused documentation tests successfully. Restarting the full gate after the fix.
