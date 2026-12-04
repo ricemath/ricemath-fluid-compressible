@@ -2,10 +2,12 @@
 #include "ricemath_fluid_compressible.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
 #include <math.h>
 
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
-typedef XLOPER12 *(WINAPI *Udf)(double, double);
+typedef XLOPER12 *(WINAPI *Udf)(double, double); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
 typedef int (WINAPI *AutoOpen)(void);
 typedef struct { const char *symbol; const char *id; const char *help; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, 0},
@@ -21,7 +23,7 @@ static void check(int condition, const char *message) {
 }
 static int equals(const XLOPER12 *value, const char *text) {
     if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
-    size_t length = strlen(text);
+    size_t length = strlen(text); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     if ((size_t)value->val.str[0] != length) { return 0; }
     for (size_t i = 0; i < length; ++i) {
         if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
@@ -56,8 +58,8 @@ typedef int32_t (*Binary)(double, double, double *, rm_comp_error_detail *);
 static uint64_t bits(double value) {
     uint64_t output = 0; memcpy(&output, &value, sizeof output); return output;
 }
-static void test_udf(HMODULE module, const char *symbol, Binary function) {
-    Udf call; FARPROC address = GetProcAddress(module, symbol);
+static void test_udf(HMODULE module, const char *symbol, Binary function) { // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
+    Udf call; FARPROC address = GetProcAddress(module, symbol); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     memcpy((void *)&call, (const void *)&address, sizeof call);
     check(call != NULL, symbol);
     if (call == NULL) { return; }
@@ -78,13 +80,13 @@ static void test_udfs(HMODULE module) {
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
-    WCHAR path[32768];
-    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; }
+    WCHAR path[32768]; // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; } // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     HMODULE module = LoadLibraryW(path);
     check(module != NULL, "LoadLibrary");
     if (module == NULL) { return 1; }
     AutoOpen open; AutoOpen close;
-    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof open);
+    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy((void *)&open, (const void *)&address, sizeof open); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     address = GetProcAddress(module, "xlAutoClose"); memcpy((void *)&close, (const void *)&address, sizeof close);
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL && close != NULL) {
@@ -94,7 +96,7 @@ int main(int argc, char **argv) {
         reject_registration = 1; check(open() == 0, "failed registration rejected");
         check(freed == 2, "module name freed on failure"); check(close() == 1, "xlAutoClose");
     }
-    check(FreeLibrary(module) != 0, "FreeLibrary");
+    check(FreeLibrary(module) != 0, "FreeLibrary"); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     (void)printf("XLL: %zu UDFs checked, %u failures\n", sizeof rows / sizeof rows[0], failures);
     return failures == 0 ? 0 : 1;
 }
