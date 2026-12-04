@@ -53,3 +53,35 @@ fn pressure_endpoint_straddles_exact_sqrt_two() {
         })
     );
 }
+
+#[test]
+fn exact_endpoints_preserve_bits_for_both_float_types() {
+    // Given sonic ratios and the closed static-pressure endpoint, inversion
+    // returns the exact endpoint, including the sign bit of zero.
+    for regime in [Regime::Subsonic, Regime::Supersonic] {
+        assert_eq!(
+            rayleigh_mach_from_total_temperature_ratio(2.0_f32, 1.0, regime)
+                .unwrap()
+                .to_bits(),
+            1.0_f32.to_bits()
+        );
+        assert_eq!(
+            rayleigh_mach_from_total_pressure_ratio(2.0_f64, 1.0, regime)
+                .unwrap()
+                .to_bits(),
+            1.0_f64.to_bits()
+        );
+    }
+    assert_eq!(
+        rayleigh_mach_from_pressure_ratio(2.0_f32, 3.0)
+            .unwrap()
+            .to_bits(),
+        0.0_f32.to_bits()
+    );
+    assert_eq!(
+        rayleigh_mach_from_total_temperature_ratio(2.0_f64, 0.0, Regime::Subsonic)
+            .unwrap()
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+}
