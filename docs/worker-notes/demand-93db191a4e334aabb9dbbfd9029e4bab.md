@@ -10,3 +10,4 @@ Full gate passed prerequisites, workflow pin checks, fixture/spec/doc checks, Ru
 Full gate passed Rust workspace tests, no-default-features tests, rustdoc, embedded-target build, and native C smoke/header/example checks; continuing binding checks.
 Gate reached Go staticcheck after passing wasm replay (13,262 rows). Staticcheck tried to write outside the sandbox; rerunning with XDG_CACHE_HOME in target/gate-cache, preserving all gate checks.
 Full gate rerun uses the CI Rust toolchain and a writable cache path; no source changes beyond the two redundant XLL includes.
+Go staticcheck and golangci-lint passed with writable XDG cache; full gate continues through runtime and cross-build checks.
