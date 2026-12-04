@@ -54,7 +54,7 @@ function check_row(row)
     if status == 0
         assert(isempty(err));
         assert(typecast(double(result), 'uint64'), hex_bits(row{7}));
-        return;
+        return
     end
     assert(strcmp(row{7}, '-'), 'error result must be absent');
     assert(isempty(result));
@@ -67,7 +67,7 @@ function check_row(row)
     assert(err.field, field);
     assert(err.set, 0);
     assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
-                                      'position'; 'field'; 'reason'; 'set'}));
+                                        'position'; 'field'; 'reason'; 'set'}));
 end
 
 function bits = hex_bits(text)

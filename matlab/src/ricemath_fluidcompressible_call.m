@@ -24,7 +24,7 @@ function [out, err] = ricemath_fluidcompressible_call(outputs, name, nint, varar
     end
     floats = cellfun(@(x) cast(x, cls) .* ones(size(shape), cls), floats, 'UniformOutput', false);
     [out, err] = ricemath_fluidcompressible_mex(name, floats{:}, ...
-                                               varargin{numel(floats) + 1:end});
+                                                varargin{numel(floats) + 1:end});
     if ~isempty(err) && outputs < 2
         error(['ricemath:fluidcompressible:' err.kind_name], '%s', err.message);
     end
