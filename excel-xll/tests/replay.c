@@ -54,7 +54,7 @@ static XLOPER12 *replay_call(HMODULE module, const ReplayRow *row, const double 
     check(0, "unknown UDF shape"); return NULL;
 }
 static int decimal(const char *text, int *value) {
-    char *end = NULL; errno = 0; long parsed = strtol(text, &end, 10);
+    char *end = NULL; errno = 0; long long parsed = strtoll(text, &end, 10);
     if (errno != 0 || end == text || (*end != '\0' && *end != '\n') || parsed < INT_MIN || parsed > INT_MAX) { return 0; }
     *value = (int)parsed; return 1;
 }
@@ -80,6 +80,14 @@ static int same_result(const XLOPER12 *actual, int status, const char *expected)
     int32_t error = kind == RM_COMP_INVALID_INPUT || kind == RM_COMP_NO_VALUE ? xlerrNum : xlerrValue;
     return actual->xltype == xltypeErr && actual->val.err == error;
 }
+static void test_branch_inputs(HMODULE module, const ReplayRow *row, const double *args) {
+    if (strchr(row->shape, 'I') == NULL) { return; }
+    const double invalid[] = {-1, 2, 0.5, NAN, INFINITY, 1e300};
+    for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
+        const XLOPER12 *actual = replay_call(module, row, args, invalid[i]);
+        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "checked Excel branch input");
+    }
+}
 static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     char type[8]; char name[128]; char encoded[128]; char expected[32]; char field[64];
     char branch_text[16]; char status_text[16]; int branch = -1; int status = -1;
@@ -93,7 +101,10 @@ static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     if (!arguments(encoded, row, args)) { return 0; }
     const XLOPER12 *actual = replay_call(module, row, args, (double)branch);
     int same = same_result(actual, status, expected);
-    if (same && status == RM_COMP_OK) { ++row->valid; }
+    if (same && status == RM_COMP_OK) {
+        if (row->valid == 0) { test_branch_inputs(module, row, args); }
+        ++row->valid;
+    }
     return same;
 }
 static void replay(HMODULE module, const char *path) {
