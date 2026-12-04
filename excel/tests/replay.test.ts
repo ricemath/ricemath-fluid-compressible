@@ -14,9 +14,10 @@ setEngine(wasm);
 const bindings: Record<string, ((...args: number[]) => number) | undefined> = functions;
 
 await test("Given part 2, when exports load, then all 27 custom functions exist", (): void => {
-  const required = wasm.functionNames.filter((name): boolean =>
-    /^(fanno_|isentropic_|normal_shock_)/.test(name) &&
-    !/normal_shock_mach_from_(downstream_mach|total_pressure_ratio)$/.test(name),
+  const required = wasm.functionNames.filter(
+    (name): boolean =>
+      /^(fanno_|isentropic_|normal_shock_)/.test(name) &&
+      !/normal_shock_mach_from_(downstream_mach|total_pressure_ratio)$/.test(name),
   );
   assert.equal(required.length, 27);
   for (const name of required) assert.equal(typeof bindings[name], "function", name);
@@ -49,17 +50,26 @@ await test("Given fixtures, when replayed, then every bound f64 row has equal bi
       assert.equal(toBits(fn(...values)), bits, `${name} row ${i}`);
     } else {
       assert.equal(fromBits(bits), undefined);
-      const code = Number(status) === STATUS.INVALID_INPUT || Number(status) === STATUS.NO_VALUE
-        ? "#NUM!" : "#VALUE!";
-      assert.throws((): number => fn(...values), (error: unknown): boolean =>
-        error instanceof Error && error.message.startsWith(`${code}:`) &&
-        (input === "-" || error.message.includes(input)), `${name} row ${i}`);
+      const code =
+        Number(status) === STATUS.INVALID_INPUT || Number(status) === STATUS.NO_VALUE
+          ? "#NUM!"
+          : "#VALUE!";
+      assert.throws(
+        (): number => fn(...values),
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(`${code}:`) &&
+          (input === "-" || error.message.includes(input)),
+        `${name} row ${i}`,
+      );
     }
     replayed++;
   }
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} f64 lines; ${native.rows.length - replayed} unbound`,
-    Object.fromEntries(unbound));
+  console.log(
+    `Excel replay: ${replayed} f64 lines; ${native.rows.length - replayed} unbound`,
+    Object.fromEntries(unbound),
+  );
 });
 
 await test("Given absent result bits, when decoded, then no hex conversion occurs", (): void => {

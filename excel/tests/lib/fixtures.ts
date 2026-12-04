@@ -17,7 +17,10 @@ export function toBits(value: number): string {
 
 export async function fixtures(name: string): Promise<Record<string, string>[]> {
   const text = await readFile(new URL(`../../../tests/fixtures/${name}`, import.meta.url), "utf8");
-  const lines = text.trim().split(/\r?\n/).filter((line): boolean => !line.startsWith("#"));
+  const lines = text
+    .trim()
+    .split(/\r?\n/)
+    .filter((line): boolean => !line.startsWith("#"));
   const header = lines.shift()?.split("\t");
   assert.ok(header);
   return lines.map((line): Record<string, string> => {
