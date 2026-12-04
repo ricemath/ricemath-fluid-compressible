@@ -16,15 +16,12 @@ end
 %!    end
 %!  end
 %!endfunction
-
 %!function u = hex_bits(s)
 %!  u = bitor(bitshift(uint64(hex2dec(s(1:8))), 32), uint64(hex2dec(s(9:16))));
 %!endfunction
-
 %!function a = hex_args(s)
 %!  a = cellfun(@(h) typecast(hex_bits(h), 'double'), strsplit(s, ','));
 %!endfunction
-
 %!function check_both(name)
 %!  fn = str2func(['ricemath.fluidcompressible.' name]);
 %!  for kind = {'f64', 'f32'}

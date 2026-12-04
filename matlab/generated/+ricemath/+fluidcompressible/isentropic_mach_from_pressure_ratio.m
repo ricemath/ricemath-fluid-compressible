@@ -1,14 +1,11 @@
 function out = isentropic_mach_from_pressure_ratio(gamma, ratio)
 %ISENTROPIC_MACH_FROM_PRESSURE_RATIO  Isentropic flow, inverse: isentropic mach from pressure ratio.
 %   OUT = ricemath.fluidcompressible.isentropic_mach_from_pressure_ratio(GAMMA, RATIO)
-%   calls the C library through the MEX gateway.
 %
 %   Inputs (real arrays, broadcast to one size; scalars expand):
 %     GAMMA: ratio of specific heats (no unit)
 %     RATIO: ratio (no unit)
-%   Output:
-%     OUT: the result, with the broadcast shape of the inputs.
-%     A single input gives a single result.
+%   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).
 %   Errors: ricemath:fluidcompressible:<kind>, one of
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
