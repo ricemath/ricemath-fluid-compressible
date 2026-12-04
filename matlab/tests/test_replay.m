@@ -27,14 +27,14 @@ function test_replay()
                 check_success(rows, good, fn, kind{1});
             catch err
                 differences{end + 1} = sprintf('line %d %s: %s', ...
-                                              selected(good(1)), names{n}, err.message);
+                                               selected(good(1)), names{n}, err.message);
             end
             for i = indices(~strcmp(rows{6}(indices), '0')).'
                 try
                     check_row(cellfun(@(c) c{i}, rows, 'UniformOutput', false), fn, parameters);
                 catch err
                     differences{end + 1} = sprintf('line %d %s: %s', ...
-                                                  selected(i), names{n}, err.message);
+                                                   selected(i), names{n}, err.message);
                 end
             end
         end
