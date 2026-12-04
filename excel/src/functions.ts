@@ -295,3 +295,235 @@ export function normal_shock_mach_from_density_ratio(gamma: number, ratio: numbe
 export function normal_shock_mach_from_temperature_ratio(gamma: number, ratio: number): number {
   return call((): number => engine().f64.normalShockMachFromTemperatureRatio(gamma, ratio));
 }
+
+/** Upstream Mach number from downstream Mach.
+ * @customfunction NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach2 Downstream Mach (no unit), finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1.
+ * @returns Upstream Mach number (no unit).
+ */
+export function normal_shock_mach_from_downstream_mach(gamma: number, mach2: number): number {
+  return call((): number => engine().f64.normalShockMachFromDownstreamMach(gamma, mach2));
+}
+/** Upstream Mach number from normal shock total pressure loss.
+ * @customfunction NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param ratio Total pressure ratio p02/p01 (no unit), finite, 0 < ratio <= 1.
+ * @returns Upstream Mach number (no unit).
+ */
+export function normal_shock_mach_from_total_pressure_ratio(gamma: number, ratio: number): number {
+  return call((): number => engine().f64.normalShockMachFromTotalPressureRatio(gamma, ratio));
+}
+/** Flow deflection from an oblique shock wave angle.
+ * @customfunction OBLIQUE_SHOCK_DEFLECTION
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @param beta Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.
+ * @returns Deflection (radians).
+ */
+export function oblique_shock_deflection(gamma: number, mach: number, beta: number): number {
+  return call((): number => engine().f64.obliqueShockDeflection(gamma, mach, beta));
+}
+/** Downstream Mach number from an oblique shock wave angle.
+ * @customfunction OBLIQUE_SHOCK_DOWNSTREAM_MACH
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @param beta Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.
+ * @returns Downstream Mach number (no unit).
+ */
+export function oblique_shock_downstream_mach(gamma: number, mach: number, beta: number): number {
+  return call((): number => engine().f64.obliqueShockDownstreamMach(gamma, mach, beta));
+}
+/** Maximum attached oblique shock deflection.
+ * @customfunction OBLIQUE_SHOCK_MAX_DEFLECTION
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Deflection (radians).
+ */
+export function oblique_shock_max_deflection(gamma: number, mach: number): number {
+  return call((): number => engine().f64.obliqueShockMaxDeflection(gamma, mach));
+}
+/** Wave angle at maximum attached oblique shock deflection.
+ * @customfunction OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Wave angle (radians).
+ */
+export function oblique_shock_max_deflection_wave_angle(gamma: number, mach: number): number {
+  return call((): number => engine().f64.obliqueShockMaxDeflectionWaveAngle(gamma, mach));
+}
+/** Oblique shock wave angle where downstream Mach is 1.
+ * @customfunction OBLIQUE_SHOCK_SONIC_WAVE_ANGLE
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Wave angle (radians).
+ */
+export function oblique_shock_sonic_wave_angle(gamma: number, mach: number): number {
+  return call((): number => engine().f64.obliqueShockSonicWaveAngle(gamma, mach));
+}
+/** Oblique shock deflection where downstream Mach is 1.
+ * @customfunction OBLIQUE_SHOCK_SONIC_DEFLECTION
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Deflection (radians).
+ */
+export function oblique_shock_sonic_deflection(gamma: number, mach: number): number {
+  return call((): number => engine().f64.obliqueShockSonicDeflection(gamma, mach));
+}
+/** Wave angle for an attached oblique shock on the chosen branch.
+ * @customfunction OBLIQUE_SHOCK_WAVE_ANGLE
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @param theta Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.
+ * @param branch Shock branch (no unit): 0 weak, 1 strong; finite whole number.
+ * @returns Wave angle (radians).
+ */
+export function oblique_shock_wave_angle(
+  gamma: number,
+  mach: number,
+  theta: number,
+  branch: number,
+): number {
+  return call((): number =>
+    engine().f64.obliqueShockWaveAngle(gamma, mach, theta, branch as 0 | 1),
+  );
+}
+/** Prandtl-Meyer angle from Mach number.
+ * @customfunction PRANDTL_MEYER_ANGLE
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Prandtl-Meyer angle (radians).
+ */
+export function prandtl_meyer_angle(gamma: number, mach: number): number {
+  return call((): number => engine().f64.prandtlMeyerAngle(gamma, mach));
+}
+/** Limiting Prandtl-Meyer angle at infinite Mach number.
+ * @customfunction PRANDTL_MEYER_MAX_ANGLE
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @returns Limiting angle (radians).
+ */
+export function prandtl_meyer_max_angle(gamma: number): number {
+  return call((): number => engine().f64.prandtlMeyerMaxAngle(gamma));
+}
+/** Mach number from the Prandtl-Meyer angle.
+ * @customfunction PRANDTL_MEYER_MACH
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param nu Angle (radians), finite, at least 0 and below prandtl_meyer_max_angle.
+ * @returns Mach number (no unit).
+ */
+export function prandtl_meyer_mach(gamma: number, nu: number): number {
+  return call((): number => engine().f64.prandtlMeyerMach(gamma, nu));
+}
+/** Mach number after an expansion turn.
+ * @customfunction EXPANSION_FAN_MACH
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @param turn Turn (radians), finite, at least 0; prandtl_meyer_angle + turn below its limit.
+ * @returns Mach number after expansion (no unit).
+ */
+export function expansion_fan_mach(gamma: number, mach: number, turn: number): number {
+  return call((): number => engine().f64.expansionFanMach(gamma, mach, turn));
+}
+/** Mach wave angle to the local flow.
+ * @customfunction MACH_ANGLE
+ * @param mach Mach number (no unit), finite and at least 1.
+ * @returns Mach angle (radians).
+ */
+export function mach_angle(mach: number): number {
+  return call((): number => engine().f64.machAngle(mach));
+}
+/** Static pressure p/p* in Rayleigh flow.
+ * @customfunction RAYLEIGH_PRESSURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 0.
+ * @returns Static pressure p/p* (no unit).
+ */
+export function rayleigh_pressure_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighPressureRatio(gamma, mach));
+}
+/** Static temperature T/T* in Rayleigh flow.
+ * @customfunction RAYLEIGH_TEMPERATURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 0.
+ * @returns Static temperature T/T* (no unit).
+ */
+export function rayleigh_temperature_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighTemperatureRatio(gamma, mach));
+}
+/** Density rho/rho* in Rayleigh flow.
+ * @customfunction RAYLEIGH_DENSITY_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and greater than 0.
+ * @returns Density rho/rho* (no unit).
+ */
+export function rayleigh_density_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighDensityRatio(gamma, mach));
+}
+/** Velocity V/V* in Rayleigh flow.
+ * @customfunction RAYLEIGH_VELOCITY_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 0.
+ * @returns Velocity V/V* (no unit).
+ */
+export function rayleigh_velocity_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighVelocityRatio(gamma, mach));
+}
+/** Stagnation temperature T0/T0* in Rayleigh flow.
+ * @customfunction RAYLEIGH_TOTAL_TEMPERATURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 0.
+ * @returns Stagnation temperature T0/T0* (no unit).
+ */
+export function rayleigh_total_temperature_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighTotalTemperatureRatio(gamma, mach));
+}
+/** Stagnation pressure p0/p0* in Rayleigh flow.
+ * @customfunction RAYLEIGH_TOTAL_PRESSURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param mach Mach number (no unit), finite and at least 0.
+ * @returns Stagnation pressure p0/p0* (no unit).
+ */
+export function rayleigh_total_pressure_ratio(gamma: number, mach: number): number {
+  return call((): number => engine().f64.rayleighTotalPressureRatio(gamma, mach));
+}
+/** Mach number from Rayleigh stagnation temperature on the chosen branch.
+ * @customfunction RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param ratio T0/T0* (no unit), finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1].
+ * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
+ * @returns Mach number (no unit).
+ */
+export function rayleigh_mach_from_total_temperature_ratio(
+  gamma: number,
+  ratio: number,
+  regime: number,
+): number {
+  return call((): number =>
+    engine().f64.rayleighMachFromTotalTemperatureRatio(gamma, ratio, regime as 0 | 1),
+  );
+}
+/** Mach number from Rayleigh stagnation pressure on the chosen branch.
+ * @customfunction RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param ratio p0/p0* (no unit), finite, at least 1; subsonic: at most the ratio at Mach 0.
+ * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
+ * @returns Mach number (no unit).
+ */
+export function rayleigh_mach_from_total_pressure_ratio(
+  gamma: number,
+  ratio: number,
+  regime: number,
+): number {
+  return call((): number =>
+    engine().f64.rayleighMachFromTotalPressureRatio(gamma, ratio, regime as 0 | 1),
+  );
+}
+/** Mach number from Rayleigh static pressure.
+ * @customfunction RAYLEIGH_MACH_FROM_PRESSURE_RATIO
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param ratio p/p* (no unit), finite, 0 < ratio <= gamma + 1.
+ * @returns Mach number (no unit).
+ */
+export function rayleigh_mach_from_pressure_ratio(gamma: number, ratio: number): number {
+  return call((): number => engine().f64.rayleighMachFromPressureRatio(gamma, ratio));
+}

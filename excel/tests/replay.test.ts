@@ -14,7 +14,9 @@ setEngine(wasm);
 const bindings: Record<string, ((...args: number[]) => number) | undefined> = functions;
 
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)].map((match): string => match[1] ?? "");
+const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)].map(
+  (match): string => match[1] ?? "",
+);
 
 function checkCoverage(available: typeof bindings): void {
   for (const member of Object.keys(wasm.f64).filter((name): boolean => name !== "call")) {
@@ -33,7 +35,10 @@ await test("Given the f64 wrapper, when checked, then every member has one custo
 await test("Given a missing custom function, when checked, then failure names the member", (): void => {
   const available = { ...bindings };
   delete available.oblique_shock_wave_angle;
-  assert.throws((): void => checkCoverage(available), /Missing custom function for obliqueShockWaveAngle/);
+  assert.throws(
+    (): void => checkCoverage(available),
+    /Missing custom function for obliqueShockWaveAngle/,
+  );
 });
 
 await test("Given fixtures, when replayed, then every f64 row has equal bits or Excel error", async (): Promise<void> => {
@@ -85,8 +90,10 @@ await test("Given absent result bits, when decoded, then no hex conversion occur
 
 await test("Given invalid regimes, when called, then branched functions map BAD_CALL to VALUE", (): void => {
   for (const name of [
-    "fanno_mach_from_friction_parameter", "fanno_mach_from_total_pressure_ratio",
-    "isentropic_mach_from_area_ratio", "rayleigh_mach_from_total_temperature_ratio",
+    "fanno_mach_from_friction_parameter",
+    "fanno_mach_from_total_pressure_ratio",
+    "isentropic_mach_from_area_ratio",
+    "rayleigh_mach_from_total_temperature_ratio",
     "rayleigh_mach_from_total_pressure_ratio",
   ]) {
     const fn = bindings[name];
