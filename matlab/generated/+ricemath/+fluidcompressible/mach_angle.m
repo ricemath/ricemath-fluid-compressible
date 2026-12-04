@@ -1,4 +1,4 @@
-function out = mach_angle(mach)
+function [out, err] = mach_angle(mach)
 %MACH_ANGLE  Prandtl-Meyer: mach angle.
 %   OUT = ricemath.fluidcompressible.mach_angle(MACH)
 %
@@ -9,5 +9,5 @@ function out = mach_angle(mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('mach_angle', 0, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'mach_angle', 0, mach);
 end

@@ -82,7 +82,7 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
     params = floats + ([int_name] if int_name else [])
     use = ", ".join(p.upper() for p in params)
     lines = [
-        f"function out = {name}({', '.join(params)})",
+        f"function [out, err] = {name}({', '.join(params)})",
         f"%{name.upper()}  {section}: {name.replace('_', ' ')}.",
         f"%   OUT = ricemath.fluidcompressible.{name}({use})",
         "%",
@@ -92,7 +92,7 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
          "(single in, single out)."),
         "%   Errors: ricemath:fluidcompressible:<kind>, one of",
         f"%     {ERRORS}.", "%", CR,
-        "    out = ricemath_fluidcompressible_call("
+        "    [out, err] = ricemath_fluidcompressible_call(nargout, "
         + ", ".join([f"'{name}'", str(int(bool(int_name))), *params]) + ");",
         "end", "",
     ]
