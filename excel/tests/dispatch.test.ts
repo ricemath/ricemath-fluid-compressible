@@ -41,13 +41,26 @@ await test("Given invalid inputs or overflow, when called, then NUM names the in
 
 await test("Given other failures, when called, then VALUE or the original exception escapes", (): void => {
   for (const status of [STATUS.NO_CONVERGENCE, STATUS.BAD_CALL, STATUS.PANIC]) {
-    assert.throws((): never => call((): never => {
-      throw new CompressibleError(status, "failure", "gamma", "reason");
-    }), /#VALUE!.*gamma.*reason/);
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw new CompressibleError(status, "failure", "gamma", "reason");
+        }),
+      /#VALUE!.*gamma.*reason/,
+    );
   }
   const original = new Error("original");
-  assert.throws((): never => call((): never => { throw original; }), (error: unknown): boolean => error === original);
-  assert.equal(call((): number => 42), 42);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
 
 await test("Given an Excel error factory, when called, then its error is thrown", (): void => {
