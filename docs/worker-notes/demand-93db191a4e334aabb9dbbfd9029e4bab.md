@@ -6,3 +6,4 @@ Prerequisite regression tests: 50 passed. Investigating the XLL cross-target cla
 Reproduced the retained failure: only corecrt.h is unused in each XLL translation unit. Removed those two redundant includes under the instruction to make source changes needed to resolve retained findings; kept lint checks intact.
 The default stable toolchain lacks the required embedded target, so the full gate correctly failed in prerequisites. Checking the already-installed pinned CI toolchain before rerunning; no prerequisite bypass.
 Focused XLL clang-tidy now passes without disabling a lint. Full gate is running with the existing CI-pinned RUSTUP_TOOLCHAIN=1.100.1, which has all three required targets installed.
+Full gate passed prerequisites, workflow pin checks, fixture/spec/doc checks, Rust formatting/clippy, C lint, JavaScript lint, Python lint, and shell syntax; proceeding through runtime checks.
