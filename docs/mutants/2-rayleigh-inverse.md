@@ -62,3 +62,5 @@ rerun excluded the 179 caught/unviable mutations and checked all 11 survivors:
 one caught, ten missed, no timeouts. Combined final results are 130 caught,
 50 unviable, ten missed (nine equivalent and one unresolved). Standard and no_std
 checks pass; each new test completes in less than one second.
+Workspace Rust tests and doctests also pass with only
+`density_grids_and_cli_preserve_defaults_and_protect_fixtures` skipped.
