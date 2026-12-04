@@ -9,6 +9,7 @@
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
 typedef XLOPER12 *(WINAPI *Udf)(double, double); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
 typedef int (WINAPI *AutoOpen)(void);
+typedef XLOPER12 *(WINAPI *ManagerInfo)(const XLOPER12 *);
 typedef struct { const char *symbol; const char *id; const char *help; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, 0},
 static Row rows[] = {
@@ -73,6 +74,19 @@ static void test_udf(HMODULE module, const char *symbol, Binary function) { // N
         } else { check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, symbol); }
     }
 }
+static void test_manager(HMODULE module) {
+    ManagerInfo info; FARPROC address = GetProcAddress(module, "xlAddInManagerInfo12"); // NOLINT(misc-include-cleaner): MinGW declarations come from windows.h.
+    memcpy((void *)&info, (const void *)&address, sizeof info);
+    check(info != NULL, "manager info export");
+    if (info == NULL) { return; }
+    XLOPER12 action = {0}; action.xltype = xltypeNum; action.val.num = 1;
+    check(equals(info(&action), "ricemath compressible"), "manager description");
+    action.val.num = 2;
+    const XLOPER12 *invalid = info(&action);
+    check(invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager invalid action");
+    invalid = info(NULL);
+    check(invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager null action");
+}
 static void test_udfs(HMODULE module) {
 #define UDF(name, id, shape, help) test_udf(module, "xll_" #name, rm_comp_##name);
 #include "udf_list.h"
@@ -82,7 +96,7 @@ int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[32768]; // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 32768) == 0) { return 2; } // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
-    HMODULE module = LoadLibraryW(path);
+    HMODULE module = LoadLibraryW(path); // NOLINT(misc-include-cleaner): MinGW declarations come from the included umbrella headers.
     check(module != NULL, "LoadLibrary");
     if (module == NULL) { return 1; }
     AutoOpen open; AutoOpen close;
@@ -92,7 +106,7 @@ int main(int argc, char **argv) {
     if (open != NULL && close != NULL) {
         check(open() == 1, "xlAutoOpen");
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1, "registered once"); }
-        check(freed == 1, "module name freed"); test_udfs(module);
+        check(freed == 1, "module name freed"); test_udfs(module); test_manager(module);
         reject_registration = 1; check(open() == 0, "failed registration rejected");
         check(freed == 2, "module name freed on failure"); check(close() == 1, "xlAutoClose");
     }
