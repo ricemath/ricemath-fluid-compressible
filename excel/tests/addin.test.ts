@@ -23,7 +23,9 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
 await test("Given metadata, when checked, then all 50 functions match", (): void => {
   sandbox((root): void => {
     assert.equal(run(root, "functions-json", "--check").status, 0);
-    const metadata = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
+    const metadata = JSON.parse(
+      readFileSync(join(root, "excel/generated/functions.json"), "utf8"),
+    ) as {
       functions: { id: string }[];
     };
     assert.equal(metadata.functions.length, 50);
@@ -41,7 +43,10 @@ await test("Given changed param text, when checked, then the function and line a
       writeFileSync(path, source.replace(/@param gamma[^\n]*/, replacement));
       assert.notEqual(run(root, "functions-json").status, 0);
     }
-    writeFileSync(path, source.replace("Stagnation temperature ratio T0/T in isentropic flow.", ""));
+    writeFileSync(
+      path,
+      source.replace("Stagnation temperature ratio T0/T in isentropic flow.", ""),
+    );
     assert.match(String(run(root, "functions-json").stderr), /ISENTROPIC_TEMPERATURE_RATIO/);
   });
 });
@@ -66,5 +71,8 @@ await test("Given registration, when readied in Node, then exactly the metadata 
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   const { registrations } = await import("../src/register.ts");
-  assert.deepEqual(Object.keys(registrations).sort(), metadata.functions.map((f): string => f.id).sort());
+  assert.deepEqual(
+    Object.keys(registrations).sort(),
+    metadata.functions.map((f): string => f.id).sort(),
+  );
 });
