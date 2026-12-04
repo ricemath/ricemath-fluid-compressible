@@ -13,32 +13,41 @@ const wasm = await load(await readFile(path));
 setEngine(wasm);
 const bindings: Record<string, ((...args: number[]) => number) | undefined> = functions;
 
-await test("Given part 2, when exports load, then all 27 custom functions exist", (): void => {
-  const required = wasm.functionNames.filter(
-    (name): boolean =>
-      /^(fanno_|isentropic_|normal_shock_)/.test(name) &&
-      !/normal_shock_mach_from_(downstream_mach|total_pressure_ratio)$/.test(name),
-  );
-  assert.equal(required.length, 27);
-  for (const name of required) assert.equal(typeof bindings[name], "function", name);
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)].map((match): string => match[1] ?? "");
+
+function checkCoverage(available: typeof bindings): void {
+  for (const member of Object.keys(wasm.f64).filter((name): boolean => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+    assert.equal(typeof available[name], "function", `Missing custom function for ${member}`);
+    assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, member);
+  }
+  assert.deepEqual(Object.keys(available).sort(), [...wasm.functionNames].sort());
+  assert.equal(ids.length, wasm.functionNames.length);
+}
+
+await test("Given the f64 wrapper, when checked, then every member has one custom function", (): void => {
+  checkCoverage(bindings);
 });
 
-await test("Given fixtures, when replayed, then every bound f64 row has equal bits or Excel error", async (): Promise<void> => {
+await test("Given a missing custom function, when checked, then failure names the member", (): void => {
+  const available = { ...bindings };
+  delete available.oblique_shock_wave_angle;
+  assert.throws((): void => checkCoverage(available), /Missing custom function for obliqueShockWaveAngle/);
+});
+
+await test("Given fixtures, when replayed, then every f64 row has equal bits or Excel error", async (): Promise<void> => {
   const [f64, f32] = await Promise.all([fixtures("values.tsv"), fixtures("values_f32.tsv")]);
   assert.equal(native.rows.length, f64.length);
   assert.equal(native.total, f64.length + f32.length);
   let replayed = 0;
-  const unbound = new Map<string, number>();
   setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   for (const [i, row] of native.rows.entries()) {
     const [, , name, branch, args, status, bits, input] = row;
     assert.ok(name && branch && args && status && bits && input);
     assert.equal(name, f64[i]?.function);
     const fn = bindings[name];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `Missing custom function for ${name}`);
     const values = args.split(",").map((hex): number => {
       const value = fromBits(hex);
       assert.ok(value !== undefined);
@@ -65,11 +74,8 @@ await test("Given fixtures, when replayed, then every bound f64 row has equal bi
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
-  console.log(
-    `Excel replay: ${String(replayed)} f64 lines; ${String(native.rows.length - replayed)} unbound`,
-    Object.fromEntries(unbound),
-  );
+  assert.equal(replayed, native.rows.length);
+  console.log(`Excel replay: ${String(replayed)} f64 lines; 0 unbound`);
 });
 
 await test("Given absent result bits, when decoded, then no hex conversion occurs", (): void => {
@@ -78,7 +84,13 @@ await test("Given absent result bits, when decoded, then no hex conversion occur
 });
 
 await test("Given invalid regimes, when called, then branched functions map BAD_CALL to VALUE", (): void => {
-  for (const fn of Object.values(functions).filter((fn): boolean => fn.length === 3)) {
+  for (const name of [
+    "fanno_mach_from_friction_parameter", "fanno_mach_from_total_pressure_ratio",
+    "isentropic_mach_from_area_ratio", "rayleigh_mach_from_total_temperature_ratio",
+    "rayleigh_mach_from_total_pressure_ratio",
+  ]) {
+    const fn = bindings[name];
+    assert.ok(fn, name);
     for (const regime of [-1, 2, 0.5, NaN, Infinity]) {
       assert.throws((): number => fn(1.4, 1, regime), /#VALUE!.*branch/);
     }
