@@ -53,3 +53,6 @@ end
 %! assert(err.status, 769);
 %! assert(err.position, 2);
 %! assert(err.field, 'regime');
+%!test
+%! fail("ricemath_fluidcompressible_mex('isentropic_temperature_ratio', 0.5, 2)", ...
+%!      'invalid input gamma: must be finite and greater than 1');

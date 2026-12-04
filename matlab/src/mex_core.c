@@ -23,8 +23,9 @@ static mxArray *error_detail(int32_t code, const rm_comp_error_detail *detail)
     if (tag == RM_COMP_INVALID_INPUT) {
         (void)snprintf(message, sizeof message, "invalid input %s: %s", detail->field, detail->reason);
     } else {
-        const char *prefix = tag == RM_COMP_NO_VALUE ? "no value" :
-                             tag == RM_COMP_NO_CONVERGENCE ? "no convergence" : kind;
+        const char *prefix = kind;
+        if (tag == RM_COMP_NO_VALUE) { prefix = "no value"; }
+        if (tag == RM_COMP_NO_CONVERGENCE) { prefix = "no convergence"; }
         (void)snprintf(message, sizeof message, "%s: %s", prefix, detail->reason);
     }
     mxSetField(err, 0, "status", mxCreateDoubleScalar((double)code));
@@ -110,6 +111,7 @@ static void compute(const rmx_entry *entry, int nlhs, int nrhs, const mxArray *p
             mxDestroyArray(err);
             mxDestroyArray(res);
             mexErrMsgIdAndTxt(id, "%s", message);
+            return;
         }
     }
     plhs[0] = res;
