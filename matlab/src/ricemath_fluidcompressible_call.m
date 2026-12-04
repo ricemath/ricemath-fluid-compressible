@@ -8,27 +8,19 @@ function out = ricemath_fluidcompressible_call(name, nint, varargin)
 %   the C status (for example ricemath:fluidcompressible:invalid_input) for a C error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    nfloat = numel(varargin) - nint;
-    floats = varargin(1:nfloat);
-    for i = 1:nfloat
-        if ~isfloat(floats{i}) || ~isreal(floats{i})
-            error('ricemath:fluidcompressible:invalid_argument', ...
-                  'input %d must be a real floating-point array', i);
-        end
+    floats = varargin(1:numel(varargin) - nint);
+    if ~all(cellfun(@(x) isfloat(x) && isreal(x), floats))
+        error('ricemath:fluidcompressible:invalid_argument', ...
+              'inputs must be real floating-point arrays');
     end
     cls = 'double';
     if any(cellfun(@issingle, floats))
         cls = 'single';
     end
     shape = zeros(size(floats{1}), cls);
-    for i = 2:nfloat
+    for i = 2:numel(floats)
         shape = shape + zeros(size(floats{i}), cls);
     end
-    for i = 1:nfloat
-        floats{i} = cast(floats{i}, cls);
-        if ~isequal(size(floats{i}), size(shape))
-            floats{i} = floats{i} .* ones(size(shape), cls);
-        end
-    end
-    out = ricemath_fluidcompressible_mex(name, floats{:}, varargin{nfloat + 1:end});
+    floats = cellfun(@(x) cast(x, cls) .* ones(size(shape), cls), floats, 'UniformOutput', false);
+    out = ricemath_fluidcompressible_mex(name, floats{:}, varargin{numel(floats) + 1:end});
 end

@@ -1,9 +1,4 @@
-"""Generate matlab/generated/ from the C header (standard library only).
-
-Writes the MEX gateway table and one wrapper per public function of the namespace
-ricemath.fluidcompressible. Options: --check (fail with a diff when a file is changed or stale),
---list (print the bound functions).
-"""
+"""Write matlab/generated/ from the C header. Options: --check (diff on stale files), --list."""
 
 import difflib
 import re

@@ -7,18 +7,14 @@ function test_part1()
 end
 
 %!function row = first_row(kind, name)
-%!  fid = fopen(getenv('RICEMATH_FLUID_COMPRESSIBLE_RESULTS'));
-%!  row = {};
-%!  line = fgetl(fid);
-%!  while ischar(line) && isempty(row)
-%!    f = strsplit(line, "\t");
-%!    if numel(f) == 8 && strcmp(f{1}, 'R') && strcmp(f{2}, kind) && ...
-%!       strcmp(f{3}, name) && strcmp(f{6}, '0')
-%!      row = f;
+%!  lines = strsplit(fileread(getenv('RICEMATH_FLUID_COMPRESSIBLE_RESULTS')), "\n");
+%!  for i = 1:numel(lines)
+%!    row = strsplit(lines{i}, "\t");
+%!    if numel(row) == 8 && strcmp(row{1}, 'R') && strcmp(row{2}, kind) && ...
+%!       strcmp(row{3}, name) && strcmp(row{6}, '0')
+%!      return;
 %!    end
-%!    line = fgetl(fid);
 %!  end
-%!  fclose(fid);
 %!endfunction
 
 %!function u = hex_bits(s)
@@ -26,11 +22,7 @@ end
 %!endfunction
 
 %!function a = hex_args(s)
-%!  parts = strsplit(s, ',');
-%!  a = zeros(1, numel(parts));
-%!  for i = 1:numel(parts)
-%!    a(i) = typecast(hex_bits(parts{i}), 'double');
-%!  end
+%!  a = cellfun(@(h) typecast(hex_bits(h), 'double'), strsplit(s, ','));
 %!endfunction
 
 %!function check_both(name)
