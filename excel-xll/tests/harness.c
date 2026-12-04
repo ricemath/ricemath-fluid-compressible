@@ -5,6 +5,7 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include "ricemath_fluid_compressible.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
