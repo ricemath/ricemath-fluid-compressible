@@ -14,7 +14,7 @@ function test_docs(document)
     assert(numel(tail), 2, 'expected exactly one example output marker');
     block = regexp(tail{2}, '^\s*```text\n(.*?)```', 'tokens', 'once');
     assert(~isempty(block), 'missing example output block');
-    actual = evalc('run(fullfile(root, ''matlab'', ''examples'', ''example.m''))');
+    actual = evalc(script);
     expected = strsplit(block{1}, sprintf('\n'));
     actual = strsplit(actual, sprintf('\n'));
     for i = 1:max(numel(expected), numel(actual))
@@ -27,7 +27,7 @@ function test_docs(document)
     assert(status, 0);
     names = strsplit(strtrim(names), sprintf('\n'));
     for i = 1:numel(names)
-        assert(~isempty(strfind(document, ['`' names{i} '`'])), ...
+        assert(~isempty(strfind(document, ['fc.' names{i} '('])), ...
                ['missing documented function ' names{i}]);
     end
 end
