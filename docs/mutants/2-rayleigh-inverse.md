@@ -1,4 +1,4 @@
-Previously uncaught: 29; killed by this row: 18; equivalent: 9; unresolved: 2.
+Previously uncaught: 29; killed by this row: 19; equivalent: 9; unresolved: 1.
 
 The locations below use the packet's original line numbers; functions and
 expressions identify the locations after documentation moved the lines.
@@ -30,12 +30,17 @@ the endpoint test uses integer inequalities rather than the logarithm algorithm.
 
 | Original location (current location) | Mutation | Remaining proof obligation |
 |---|---|---|
-| `dd_ln1p`, 253 (295) | `>` to `>=` | At high component 1/2 the extra reduction uses ln(3/4) + ln(2) = ln(3/2), but this identity alone does not prove identical rounded pairs or endpoint decisions. |
 | `ratio_above_mach0_total_pressure`, 312 (354) | `<` to `<=` | The predicates differ when ratio equals p0.0 and p0.1 is zero; no valid input reaching that computed equality or proof excluding it has been established. |
 
-The original 29 comprise 18 caught mutations, the nine control-flow equivalences
-above, and these two unresolved comparisons. The row is incomplete while these
-proof obligations remain. No production defect has been established.
+The original 29 comprise 19 caught mutations, the nine control-flow equivalences
+above, and this unresolved comparison. The row is incomplete while these
+proof obligation remains. No production defect has been established.
+
+The logarithm boundary test inverts an independent Q124 integer exponential
+series. Forty downward-rounded terms and a 256-unit error bound enclose the
+exact logarithm; the returned pair must be within one ulp of its residual.
+This catches the extra range reduction at x = 1/2 without a typed reference
+constant or a copy of the logarithm's artanh series.
 
 ## Validation
 
