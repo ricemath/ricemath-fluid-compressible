@@ -16,10 +16,10 @@ setEngine(wasm);
 
 await test("Given wasm, when four custom functions run, then f64 bits match", (): void => {
   const pairs = [
-    [functions.isentropic_temperature_ratio, wasm.f64.isentropicTemperatureRatio],
-    [functions.isentropic_pressure_ratio, wasm.f64.isentropicPressureRatio],
-    [functions.isentropic_density_ratio, wasm.f64.isentropicDensityRatio],
-    [functions.isentropic_area_ratio, wasm.f64.isentropicAreaRatio],
+    [functions.isentropic_temperature_ratio, wasm.f64.isentropicTemperatureRatio.bind(wasm.f64)],
+    [functions.isentropic_pressure_ratio, wasm.f64.isentropicPressureRatio.bind(wasm.f64)],
+    [functions.isentropic_density_ratio, wasm.f64.isentropicDensityRatio.bind(wasm.f64)],
+    [functions.isentropic_area_ratio, wasm.f64.isentropicAreaRatio.bind(wasm.f64)],
   ] as const;
   for (const [excel, direct] of pairs) {
     for (const gamma of [1 + 2 ** -20, 1.4, 5 / 3]) {
