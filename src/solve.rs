@@ -237,6 +237,7 @@ mod tests {
             let result = solve_monotone(
                 |_: f64| {
                     calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 2202);
                     Ok(0.0)
                 },
                 -1.0,
