@@ -33,7 +33,7 @@ for original in ([1.4, 1.3, 1.1, 5 / 3, 1.001], [0., 1., 2., 100.], [1., 1. + 2*
 # Given the normal command, when parsed, then density and destination retain their defaults.
 args = parse(['--date', '2026-11-30'])
 assert args.density == 1 and args.out == root / 'tests/fixtures'
-with tempfile.TemporaryDirectory(dir=root / 'target') as temporary:
+with tempfile.TemporaryDirectory() as temporary:
     out = pathlib.Path(temporary) / 'dense'
     args = parse(['--date', '2026-11-30', '--density', '10', '--out', str(out)])
     assert args.density == 10 and args.out == out
@@ -79,7 +79,7 @@ namespace.update(Gen=Generator, platform=platform)
 for name in ('mp', 'np', 'scipy', 'sympy'):
     namespace[name] = SimpleNamespace(__version__='test', nstr=lambda value, digits: str(value))
 exec(compile(ast.Module(body=constants + helpers, type_ignores=[]), str(source), 'exec'), namespace)
-with tempfile.TemporaryDirectory(dir=root / 'target') as temporary:
+with tempfile.TemporaryDirectory() as temporary:
     for density in (1, 10):
         out = pathlib.Path(temporary) / str(density)
         out.mkdir()
