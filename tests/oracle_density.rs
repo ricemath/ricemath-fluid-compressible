@@ -3,6 +3,7 @@ use std::process::Command;
 
 // Extract production helpers so the offline gate needs only Python's stdlib.
 const SCRIPT: &str = r"
+import __future__
 import argparse
 import ast
 import pathlib
@@ -78,7 +79,9 @@ class Generator:
 namespace.update(Gen=Generator, platform=platform)
 for name in ('mp', 'np', 'scipy', 'sympy'):
     namespace[name] = SimpleNamespace(__version__='test', nstr=lambda value, digits: str(value))
-exec(compile(ast.Module(body=constants + helpers, type_ignores=[]), str(source), 'exec'), namespace)
+# Preserve the generator's deferred annotations when compiling extracted helpers.
+exec(compile(ast.Module(body=constants + helpers, type_ignores=[]), str(source), 'exec',
+             flags=__future__.annotations.compiler_flag), namespace)
 with tempfile.TemporaryDirectory() as temporary:
     for density in (1, 10):
         out = pathlib.Path(temporary) / str(density)
