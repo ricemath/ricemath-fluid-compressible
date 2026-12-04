@@ -15,3 +15,4 @@ Go race tests and benchmarks passed; cross builds are running. The only code del
 All Go cross builds passed. Perl syntax and perlcritic passed; formatting and runtime checks are underway.
 Perl: 683 tests passed. MATLAB lint/MEX/Octave passed; replay: 13,262 rows, zero differences. Gate is checking Excel and XLL.
 Full gate passed Excel and the XLL cross build, clang-tidy, and cppcheck. Wine could not create runtime state under read-only /run/user/1000; rerunning with writable XDG_RUNTIME_DIR as well.
+Final gate rerun uses writable XDG cache and runtime directories, with the existing CI-pinned Rust toolchain; no checks bypassed.
