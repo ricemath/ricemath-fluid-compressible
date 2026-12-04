@@ -194,8 +194,8 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"; cd go && staticcheck ./...)
+(export GOLANGCI_LINT_CACHE="$PWD/target/golangci-cache"; cd go && golangci-lint run ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
