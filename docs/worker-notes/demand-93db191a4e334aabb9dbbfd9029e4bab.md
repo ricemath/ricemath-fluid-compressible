@@ -12,3 +12,4 @@ Gate reached Go staticcheck after passing wasm replay (13,262 rows). Staticcheck
 Full gate rerun uses the CI Rust toolchain and a writable cache path; no source changes beyond the two redundant XLL includes.
 Go staticcheck and golangci-lint passed with writable XDG cache; full gate continues through runtime and cross-build checks.
 Go race tests and benchmarks passed; cross builds are running. The only code delta remains removal of unused corecrt.h includes.
+All Go cross builds passed. Perl syntax and perlcritic passed; formatting and runtime checks are underway.
