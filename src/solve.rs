@@ -254,7 +254,7 @@ mod tests {
         use core::cell::Cell;
         // A jump at 2: the first bisection is followed by two secants,
         // then bisection when the width has not halved in two steps.
-        let points = [0.0, 8.0, 4.0, 1.0, 2.5, 1.375, 1.65625];
+        let points: [f64; 7] = [0.0, 8.0, 4.0, 1.0, 1.75, 2.875, 2.03125];
         let calls = Cell::new(0);
         let stop = Error::NoConvergence {
             reason: "trace complete",
@@ -283,7 +283,7 @@ mod tests {
         use core::cell::Cell;
         // The plateau has residuals -1 and 3. Two high-end moves halve
         // the low weight: the next secants intersect at 1/7 and 1/91.
-        for direction in [-1.0, 1.0] {
+        for reflect in [false, true] {
             let points = [0.0, 8.0, 4.0, 1.0, 1.0 / 7.0, 1.0 / 91.0];
             let calls = Cell::new(0);
             let stop = Error::NoConvergence {
@@ -292,18 +292,23 @@ mod tests {
             let result = solve_monotone(
                 |x: f64| {
                     let index = calls.get();
-                    let expected = points[index];
+                    let expected = if reflect && index >= 2 {
+                        8.0 - points[index]
+                    } else {
+                        points[index]
+                    };
                     assert!(Float::abs(x - expected) <= 2.0 * f64::EPSILON);
                     calls.set(index + 1);
                     if index == points.len() - 1 {
                         return Err(stop);
                     }
-                    Ok(direction * if x < 0.1 { 0.0 } else { 4.0 })
+                    let coordinate = if reflect { 8.0 - x } else { x };
+                    Ok(if coordinate < 0.1 { 0.0 } else { 4.0 })
                 },
                 0.0,
                 8.0,
                 Grow::No,
-                direction,
+                1.0,
             );
             assert_eq!(result, Err(stop));
             assert_eq!(calls.get(), points.len());
