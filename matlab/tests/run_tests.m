@@ -1,7 +1,6 @@
 function failures = run_tests()
 %RUN_TESTS  Run test() on every test_*.m file beside this file.
 %   FAILURES = run_tests() returns the number of failed %!test blocks.
-%   Use exit(run_tests()) in a batch run.
 %
 %   Copyright (c) 2026 Kevin J. Rice
     here = fileparts(mfilename('fullpath'));
