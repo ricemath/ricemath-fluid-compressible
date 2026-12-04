@@ -376,14 +376,18 @@ mod tests {
     fn split_product_preserves_the_rounding_residual() {
         // (1 + 2^-27)^2 = 1 + 2^-26 + 2^-54, exactly.
         let a = 1.0 + libm::scalbn(1.0, -27);
-        let (hi, lo) = two_prod(a, a);
-        assert_eq!(hi, 1.0 + libm::scalbn(1.0, -26));
-        assert_eq!(lo, libm::scalbn(1.0, -54));
+        for exponent in [0, 100, -100] {
+            let (hi, lo) = two_prod(libm::scalbn(a, exponent), libm::scalbn(a, -exponent));
+            assert_eq!(hi, 1.0 + libm::scalbn(1.0, -26));
+            assert_eq!(lo, libm::scalbn(1.0, -54));
+        }
         // The f32 split must preserve the corresponding 2^-26 residual.
         let a = 1.0_f32 + libm::scalbnf(1.0, -13);
-        let (hi, lo) = two_prod(a, a);
-        assert_eq!(hi, 1.0 + libm::scalbnf(1.0, -12));
-        assert_eq!(lo, libm::scalbnf(1.0, -26));
+        for exponent in [0, 20, -20] {
+            let (hi, lo) = two_prod(libm::scalbnf(a, exponent), libm::scalbnf(a, -exponent));
+            assert_eq!(hi, 1.0 + libm::scalbnf(1.0, -12));
+            assert_eq!(lo, libm::scalbnf(1.0, -26));
+        }
     }
 
     #[test]
