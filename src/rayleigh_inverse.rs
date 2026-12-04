@@ -364,3 +364,67 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
         Err(err) => Err(err),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{dd_artanh_series, dd_exp, dd_ln1p, dd_mul, ratio_above_mach0_total_pressure, two_prod};
+    use crate::float::Float;
+
+    #[test]
+    fn split_product_preserves_the_rounding_residual() {
+        // (1 + 2^-27)^2 = 1 + 2^-26 + 2^-54, exactly.
+        let a = 1.0 + libm::scalbn(1.0, -27);
+        let (hi, lo) = two_prod(a, a);
+        assert_eq!(hi, 1.0 + libm::scalbn(1.0, -26));
+        assert_eq!(lo, libm::scalbn(1.0, -54));
+        // The f32 split must preserve the corresponding 2^-26 residual.
+        let a = 1.0_f32 + libm::scalbnf(1.0, -13);
+        let (hi, lo) = two_prod(a, a);
+        assert_eq!(hi, 1.0 + libm::scalbnf(1.0, -12));
+        assert_eq!(lo, libm::scalbnf(1.0, -26));
+    }
+
+    #[test]
+    fn multiplication_keeps_both_cross_terms() {
+        let tiny = libm::scalbn(1.0, -54);
+        let result = dd_mul((1.0, tiny), (1.0, tiny * 2.0));
+        assert_eq!(result, (1.0 + tiny * 4.0, -tiny));
+    }
+
+    fn close_pair(actual: (f64, f64), expected: f64) {
+        assert!(Float::abs((actual.0 - expected) + actual.1) < 1e-29, "{actual:?}");
+    }
+
+    #[test]
+    fn logarithm_reduction_and_series_keep_double_precision() {
+        // exp(ln(1 + x)) = 1 + x, including the reduction boundary x = 1/2.
+        for x in [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] {
+            close_pair(dd_exp(dd_ln1p((x, 0.0))), 1.0 + x);
+        }
+        // 2 artanh(1/3) = ln 2; the low part of 1/3 is obtained by division.
+        let third = super::dd_div((1.0, 0.0), (3.0, 0.0));
+        close_pair(dd_exp(dd_artanh_series(third)), 2.0);
+    }
+
+    #[test]
+    fn exponential_reciprocals_keep_the_low_part() {
+        let positive = dd_exp((0.5_f64, 0.0));
+        let negative = dd_exp((-0.5_f64, 0.0));
+        close_pair(dd_mul(positive, negative), 1.0);
+    }
+
+    #[test]
+    fn mach_zero_pressure_limit_has_an_exact_side() {
+        // gamma = 3 gives u = 1 and p0/p0* = sqrt(2).
+        // Squaring the adjacent f64/f32 floats as exact integers places the
+        // lower float below sqrt(2), and the next float above it.
+        let lower = f64::from_bits(0x3ff6_a09e_667f_3bcc);
+        let upper = f64::from_bits(lower.to_bits() + 1);
+        assert!(!ratio_above_mach0_total_pressure(3.0, lower));
+        assert!(ratio_above_mach0_total_pressure(3.0, upper));
+        let lower = f32::from_bits(0x3fb5_04f3);
+        let upper = f32::from_bits(lower.to_bits() + 1);
+        assert!(!ratio_above_mach0_total_pressure(3.0_f32, lower));
+        assert!(ratio_above_mach0_total_pressure(3.0_f32, upper));
+    }
+}
