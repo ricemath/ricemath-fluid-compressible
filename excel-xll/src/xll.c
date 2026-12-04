@@ -1,9 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_fluid_compressible.h"
 #include <string.h>
-#include <windows.h>
-#include <stddef.h>
-#include <stdint.h>
 
 typedef int32_t (*Binary)(double, double, double *, rm_comp_error_detail *);
 static ExcelCallback callback;
