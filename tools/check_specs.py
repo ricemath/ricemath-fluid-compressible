@@ -100,6 +100,7 @@ def _check_status(
     fns: dict[str, str],
     tests: list[str],
     where: pathlib.Path,
+    *,
     errors: list[str],
 ) -> None:
     """Check the spec status fields and append diagnostics in order."""
@@ -133,6 +134,32 @@ def _functions(errors: list[str]) -> dict[str, str]:
     return fns
 
 
+def _check_functions(
+    spec: pathlib.Path,
+    text: str,
+    top: dict[str, str],
+    owner: dict[str, pathlib.Path],
+    errors: list[str],
+) -> list[str]:
+    """Check the function list, signatures and unique spec ownership."""
+    where = spec.relative_to(ROOT)
+    name, mod = top["name"], top["module"]
+    if spec.stem != name:
+        errors.append(f"{where}: file name differs from name {name}")
+    if mod not in MODULES:
+        errors.append(f"{where}: module {mod} is not a function module")
+    listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
+    if not listed:
+        errors.append(f"{where}: functions list is empty")
+    for f in listed:
+        if f in owner:
+            errors.append(f"{where}: {f} is also in {owner[f]}")
+        owner[f] = where
+        if f"pub fn {f}<" not in text:
+            errors.append(f"{where}: signatures do not name pub fn {f}")
+    return listed
+
+
 def main() -> None:
     """Check that specs, fixtures and implemented functions agree."""
     errors = []
@@ -148,23 +175,10 @@ def main() -> None:
         if missing:
             errors.append(f"{where}: missing keys {missing}")
             continue
-        name, mod, status = top["name"], top["module"], top["status"]
-        if spec.stem != name:
-            errors.append(f"{where}: file name differs from name {name}")
-        if mod not in MODULES:
-            errors.append(f"{where}: module {mod} is not a function module")
-        listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
-        if not listed:
-            errors.append(f"{where}: functions list is empty")
-        for f in listed:
-            if f in owner:
-                errors.append(f"{where}: {f} is also in {owner[f]}")
-            owner[f] = where
-            if f"pub fn {f}<" not in text:
-                errors.append(f"{where}: signatures do not name pub fn {f}")
+        listed = _check_functions(spec, text, top, owner, errors)
         _check_fixture(top, listed, where, fixture_functions, errors)
         tests = _check_validation(text, where, errors)
-        _check_status(top, listed, fns, tests, where, errors)
+        _check_status(top, listed, fns, tests, where, errors=errors)
     errors += [
         f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
     ]
@@ -178,7 +192,8 @@ def main() -> None:
     if errors:
         sys.exit(1)
     print(
-        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent"
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, "
+        f"{len(fns)} implemented, all consistent"
     )
 
 
