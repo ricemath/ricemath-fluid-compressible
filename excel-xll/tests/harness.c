@@ -2,9 +2,6 @@
 #include "ricemath_fluid_compressible.h"
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
-#include <stddef.h>
-#include <stdint.h>
 #include <math.h>
 
 typedef XLOPER12 *(WINAPI *Udf)(double, double);
