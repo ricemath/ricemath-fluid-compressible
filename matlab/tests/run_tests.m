@@ -7,9 +7,8 @@ function failures = run_tests()
     files = dir(fullfile(here, 'test_*.m'));
     failures = 0;
     for i = 1:numel(files)
-        [~, name] = fileparts(files(i).name);
-        [passed, total] = test(name, 'quiet', stdout);
-        printf('%s: %d of %d passed\n', name, passed, total);
+        [passed, total] = test(fullfile(here, files(i).name), 'quiet', stdout);
+        printf('%s: %d of %d passed\n', files(i).name, passed, total);
         failures = failures + (total - passed);
     end
 end

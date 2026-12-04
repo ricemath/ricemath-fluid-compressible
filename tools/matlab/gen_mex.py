@@ -24,7 +24,7 @@ DOC = {
 ERRORS = "invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error"
 def parse() -> list[tuple]:
     """Return (name, section, float names, int name or None) in header order."""
-    rows, section = {}, ""
+    rows, section = [], ""
     for line in HEADER.read_text().splitlines():
         found = SECTION.match(line)
         section = found.group(1) if found else section
@@ -35,8 +35,8 @@ def parse() -> list[tuple]:
         args = [(m.group(1), m.group(2)) for m in args if m and m.group(2) != "out"]
         ints = [n for t, n in args if t == "int32_t"]
         floats = [n for t, n in args if t == "double"]
-        rows[proto.group(1)] = (section, floats, ints[0] if ints else None)
-    return [(name, *rest) for name, rest in rows.items()]
+        rows.append((proto.group(1), section, floats, ints[0] if ints else None))
+    return rows
 
 
 def adapter(name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str) -> list[str]:
@@ -112,10 +112,9 @@ end
 def files() -> dict[Path, str]:
     """Return every generated file as a dict path -> text."""
     rows = parse()
-    result = {OUT / "ricemath_fluidcompressible_mex_table.h": table(rows),
-              OUT / "miss_hit.cfg": "enable: false\n", PKG / "version.m": VERSION}
-    result.update({PKG / f"{r[0]}.m": wrapper(*r) for r in rows})
-    return result
+    return {OUT / "ricemath_fluidcompressible_mex_table.h": table(rows),
+            OUT / "miss_hit.cfg": "enable: false\n", PKG / "version.m": VERSION,
+            **{PKG / f"{r[0]}.m": wrapper(*r) for r in rows}}
 
 
 def check() -> int:
