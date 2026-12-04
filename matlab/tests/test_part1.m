@@ -1,9 +1,9 @@
 function test_part1()
-%TEST_PART1  Octave %!test blocks for the MEX gateway and the wrappers (part 1).
-%   Run with run_tests. The expected bits come from one run of the native Rust replay
-%   (the file named by RICEMATH_FLUID_COMPRESSIBLE_RESULTS), not from typed values.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1  Octave %!test blocks for the MEX gateway and the wrappers (part 1).
+    %   Run with run_tests. The expected bits come from one run of the native Rust replay
+    %   (the file named by RICEMATH_FLUID_COMPRESSIBLE_RESULTS), not from typed values.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function row = first_row(kind, name)
