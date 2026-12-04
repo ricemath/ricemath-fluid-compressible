@@ -163,3 +163,77 @@ test("repository workflows pass the gate pin check", () => {
   );
   assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
 });
+
+function checkRelease(citation, zenodo) {
+  let result;
+  sandbox((root) => {
+    writeFileSync(join(root, "CITATION.cff"), citation);
+    writeFileSync(join(root, ".zenodo.json"), zenodo);
+    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    assert.notEqual(start, -1, "release metadata gate step must exist");
+    const end = gate.indexOf("\nstep ", start + 1);
+    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end === -1 ? undefined : end)}`], {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 5000,
+    });
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+test("release files: real metadata passes with empty owner fields", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  const result = checkRelease(citation, zenodo);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const field of ["doi", "orcid", "date-released"])
+  for (const value of ['"filled"', "", "''", "null"])
+    test(`release files: citation rejects ${field}: ${value}`, () => {
+      const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+      const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+      assert.equal(checkRelease(`${citation}\n${field}: ${value}\n`, zenodo).status, 1);
+    });
+
+for (const field of ["doi", "publication_date", "orcid", "title", "license"])
+  test(`release files: Zenodo rejects changed ${field}`, () => {
+    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const zenodo = JSON.parse(readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"));
+    if (field === "orcid") zenodo.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
+    else zenodo[field] = "filled";
+    assert.equal(checkRelease(citation, JSON.stringify(zenodo)).status, 1);
+  });
+
+test("release files: explicit empty citation fields pass", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  assert.equal(checkRelease(`${citation}\ndoi: ""\n  orcid: ""\ndate-released: ""\n`, zenodo).status, 0);
+});
+
+for (const field of ["cff-version", "title", "license"])
+  test(`release files: citation requires ${field}`, () => {
+    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+    const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+    assert.equal(checkRelease(citation.replace(new RegExp(`^${field}:.*\\n`, "m"), ""), zenodo).status, 1);
+  });
+
+test("release files: malformed JSON fails", () => {
+  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  assert.equal(checkRelease(citation, "{").status, 1);
+});
+
+test("push and pull request workflow runs the full gate", () => {
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.equal(checkPins(workflow).status, 0);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\s+contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\s+rustup default 1\.100\.1/);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/);
+});
