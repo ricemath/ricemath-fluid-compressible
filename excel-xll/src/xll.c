@@ -1,4 +1,6 @@
 #include "xll_abi.h"
+#include <windows.h>
+#include <corecrt.h>
 #include "ricemath_fluid_compressible.h"
 #include <string.h>
 #include <stdint.h>
