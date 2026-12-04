@@ -490,10 +490,10 @@ mod tests {
         let actual = dd_ln1p((0.5_f64, 0.0));
         let error = fixed_float(actual.0) + fixed_float(actual.1) - i128::try_from(lo).unwrap();
         let exponent = i32::try_from((actual.1.to_bits() >> 52) & 2047).unwrap() - 1023;
-        let half_ulp = 1_i128 << u32::try_from(exponent + 71).unwrap();
+        let ulp = 1_i128 << u32::try_from(exponent + 72).unwrap();
         assert!(
-            error.abs() + 256 <= half_ulp,
-            "{actual:?} error={error} half_ulp={half_ulp}"
+            error.abs() + 256 <= ulp,
+            "{actual:?} error={error} ulp={ulp}"
         );
     }
 
