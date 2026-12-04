@@ -1,16 +1,11 @@
 /* MEX gateway: ricemath_fluidcompressible_mex(name, a1..an[, k]); name 'version' or 'functions'.
  * A C status raises ricemath:fluidcompressible:<kind name> with the detail text. */
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "mex.h"
-#include "ricemath_fluid_compressible.h"
 #include "ricemath_fluidcompressible_mex_table.h"
-
 #define NAME_LEN 96
 #define BAD_ARG(msg) mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument", "%s", (msg))
-
 #define RUN_LOOP(T, CALL, ENTRY, PRHS, K, RES) \
     do { \
         const mwSize n_ = mxGetNumberOfElements(RES); \
@@ -24,7 +19,6 @@
             raise_status((ENTRY)->CALL(a_, (K), &out_[i_], &detail_), &detail_, i_); \
         } \
     } while (0)
-
 static void raise_status(int32_t code, const rm_comp_error_detail *detail, mwSize index)
 {
     if (code != 0) {
@@ -34,7 +28,6 @@ static void raise_status(int32_t code, const rm_comp_error_detail *detail, mwSiz
                           (long)(index + 1));
     }
 }
-
 static int32_t read_code(const mxArray *p)
 {
     if (!mxIsDouble(p) || mxIsComplex(p) || mxGetNumberOfElements(p) != 1) {
@@ -46,7 +39,6 @@ static int32_t read_code(const mxArray *p)
     }
     return (int32_t)value;
 }
-
 static void compute(const rmx_entry *entry, int nrhs, const mxArray *prhs[], mxArray *plhs[])
 {
     if (nrhs != 1 + entry->nfloat + entry->has_int) {
@@ -55,7 +47,7 @@ static void compute(const rmx_entry *entry, int nrhs, const mxArray *prhs[], mxA
     for (int j = 0; j < entry->nfloat; j++) {
         const mxArray *p = prhs[1 + j];
         if (mxIsComplex(p) || !(mxIsDouble(p) || mxIsSingle(p))
-            || mxGetClassID(p) != mxGetClassID(prhs[1]) ||mxGetNumberOfElements(p) != mxGetNumberOfElements(prhs[1])) {
+            || mxGetClassID(p) != mxGetClassID(prhs[1]) || mxGetNumberOfElements(p) != mxGetNumberOfElements(prhs[1])) {
             BAD_ARG("inputs must be real arrays of one class and one size");
         }
     }
@@ -70,7 +62,6 @@ static void compute(const rmx_entry *entry, int nrhs, const mxArray *prhs[], mxA
     }
     plhs[0] = res;
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[NAME_LEN];
