@@ -18,3 +18,4 @@ Full gate passed Excel and the XLL cross build, clang-tidy, and cppcheck. Wine c
 Final gate rerun uses writable XDG cache and runtime directories, with the existing CI-pinned Rust toolchain; no checks bypassed.
 Final rerun has passed Rust, C, wasm, Go, and Perl lint; remaining binding runtime and XLL checks are running.
 Final rerun again passed Perl 683 tests, Octave replay with zero differences, and Excel Node tests; awaiting XLL lint and Wine harness.
+All code checks pass, including the retained XLL clang-tidy failure. Wine still chooses read-only /run/user/1000/wine despite XDG_RUNTIME_DIR and TMPDIR overrides; checking directory metadata without changing shared runtime state.
