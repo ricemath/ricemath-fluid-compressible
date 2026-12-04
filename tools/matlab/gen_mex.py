@@ -72,7 +72,8 @@ def table(rows: list[tuple]) -> str:
     for name, _section, floats, int_name in rows:
         out.append(f'    {{"{name}", {len(floats)}, {int(bool(int_name))}, rmx_{name}, '
                    f"rmx_{name}_f32}},")
-    out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "", "#endif", ""]
+    out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])",
+            "", "#endif", ""]
     return "\n".join(out)
 
 
@@ -87,7 +88,8 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
         "%",
         "%   Inputs (real arrays, broadcast to one size; scalars expand):",
         *[f"%     {p.upper()}: {DOC[p]}" for p in params],
-        "%   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).",
+        ("%   Output: OUT, the result, with the broadcast shape of the inputs "
+         "(single in, single out)."),
         "%   Errors: ricemath:fluidcompressible:<kind>, one of",
         f"%     {ERRORS}.", "%", CR,
         "    out = ricemath_fluidcompressible_call("
