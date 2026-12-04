@@ -1,0 +1,104 @@
+/* Included by harness.c so the existing gate compiles the replay as well. */
+#include <stdlib.h>
+#include <errno.h>
+#include <inttypes.h>
+typedef struct { const char *name; const char *shape; unsigned valid; } ReplayRow;
+#define UDF(name, id, shape, help) {#name, #shape, 0},
+static ReplayRow replay_rows[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static ReplayRow *find_row(const char *name) {
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+        if (strcmp(name, replay_rows[i].name) == 0) { return &replay_rows[i]; }
+    }
+    return NULL;
+}
+static void check_coverage(void) {
+    FILE *header = fopen("capi/include/ricemath_fluid_compressible.h", "r");
+    check(header != NULL, "C export header for coverage");
+    if (header == NULL) { return; }
+    char line[1024]; char name[128];
+    while (fgets(line, sizeof line, header) != NULL) {
+        if (sscanf(line, "int32_t rm_comp_%127[^ (](double", name) == 1 &&
+            strstr(line, "(double") != NULL && strstr(name, "_f32") == NULL) {
+            if (find_row(name) == NULL) { (void)fprintf(stderr, "Missing UDF: rm_comp_%s\n", name); check(0, name); }
+        }
+    }
+    check(ferror(header) == 0, "read C export header");
+    check(fclose(header) == 0, "close C export header");
+}
+static int parse_bits(const char *field, double *value) {
+    if (strlen(field) != 16) { return 0; }
+    char *end = NULL; errno = 0;
+    uint64_t raw = strtoull(field, &end, 16);
+    if (errno != 0 || end == field || *end != '\0') { return 0; }
+    memcpy(value, &raw, sizeof raw); return 1;
+}
+static XLOPER12 *replay_call(HMODULE module, const ReplayRow *row, const double *args, double branch) {
+    char symbol[160]; (void)snprintf(symbol, sizeof symbol, "xll_%s", row->name);
+    FARPROC address = GetProcAddress(module, symbol);
+    check(address != NULL, symbol);
+    if (address == NULL) { return NULL; }
+#define CALL(shape_name, signature, ...) \
+    if (strcmp(row->shape, #shape_name) == 0) { \
+        typedef XLOPER12 *(WINAPI *Call) signature; Call call; \
+        _Static_assert(sizeof call == sizeof address, "UDF pointer size"); \
+        memcpy((void *)&call, (const void *)&address, sizeof call); return call(__VA_ARGS__); }
+    CALL(B, (double), args[0])
+    CALL(BB, (double, double), args[0], args[1])
+    CALL(BBB, (double, double, double), args[0], args[1], args[2])
+    CALL(BBI, (double, double, double), args[0], args[1], branch)
+    CALL(BBBI, (double, double, double, double), args[0], args[1], args[2], branch)
+#undef CALL
+    check(0, "unknown UDF shape"); return NULL;
+}
+static int replay_line(HMODULE module, char *line, unsigned *skipped) {
+    char type[8], name[128], encoded[128], expected[32], field[64]; int branch = -1; int status = -1;
+    if (sscanf(line, "R\t%7s\t%127s\t%d\t%127s\t%d\t%31s\t%63s", type, name, &branch, encoded, &status, expected, field) != 8) { return 0; }
+    if (strcmp(type, "f32") == 0) { return 1; }
+    if (strcmp(type, "f64") != 0) { return 0; }
+    ReplayRow *row = find_row(name);
+    if (row == NULL) { ++*skipped; return 1; }
+    double args[3] = {0}; size_t count = 0; char *part = strtok(encoded, ",");
+    while (part != NULL && count < 3) {
+        if (!parse_bits(part, &args[count])) { return 0; }
+        ++count; part = strtok(NULL, ",");
+    }
+    size_t wanted = strcmp(row->shape, "B") == 0 ? 1u :
+        (strcmp(row->shape, "BBB") == 0 || strcmp(row->shape, "BBBI") == 0 ? 3u : 2u);
+    if (part != NULL || count != wanted) { return 0; }
+    const XLOPER12 *actual = replay_call(module, row, args, (double)branch);
+    if (actual == NULL) { return 0; }
+    if (status == RM_COMP_OK) {
+        double value = 0;
+        if (!parse_bits(expected, &value)) { return 0; }
+        ++row->valid;
+        return actual->xltype == xltypeNum && bits(actual->val.num) == bits(value);
+    }
+    if (strcmp(expected, "-") != 0) { return 0; }
+    int32_t kind = rm_comp_error_kind(status);
+    int32_t error = kind == RM_COMP_INVALID_INPUT || kind == RM_COMP_NO_VALUE ? xlerrNum : xlerrValue;
+    return actual->xltype == xltypeErr && actual->val.err == error;
+}
+static void replay(HMODULE module, const char *path) {
+    FILE *file = path == NULL ? NULL : fopen(path, "r");
+    check(file != NULL, "open results file");
+    if (file == NULL) { return; }
+    char line[1024]; unsigned lines = 0; unsigned skipped = 0; unsigned differences = 0; unsigned doubles = 0; unsigned end = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (strncmp(line, "END ", 4) == 0) { check(sscanf(line, "END %u", &end) == 1, "END count"); continue; }
+        if (strncmp(line, "R\t", 2) != 0) { check(0, "unexpected results line"); continue; }
+        ++lines;
+        if (strncmp(line, "R\tf64\t", 6) == 0) { ++doubles; }
+        char original[1024]; memcpy(original, line, sizeof original);
+        if (!replay_line(module, line, &skipped)) {
+            if (differences < 10) { (void)fprintf(stderr, "Replay difference: %s", original); }
+            ++differences;
+        }
+    }
+    check(ferror(file) == 0, "read results file"); check(fclose(file) == 0, "close results file");
+    check(lines != 0 && lines == end, "results END matches R count"); check(differences == 0, "fixture replay differences");
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { check(replay_rows[i].valid != 0, replay_rows[i].name); }
+    (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total R lines)\n", doubles, skipped, differences, lines);
+}
