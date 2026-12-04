@@ -18,15 +18,15 @@ static XLOPER12 *binary(Binary function, double gamma, double mach) {
     }
     return &result;
 }
-#define XLL_CALL WINAPI // NOLINT(misc-include-cleaner): Windows calling convention comes from windows.h.
+#define XLL_CALL WINAPI
 #define UDF_BB(name) \
     __declspec(dllexport) XLOPER12 *XLL_CALL xll_##name(double gamma, double mach); \
-    __declspec(dllexport) XLOPER12 *XLL_CALL xll_##name(double gamma, double mach) { return binary(rm_comp_##name, gamma, mach); } // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
+    __declspec(dllexport) XLOPER12 *XLL_CALL xll_##name(double gamma, double mach) { return binary(rm_comp_##name, gamma, mach); }
 #define UDF(name, id, shape, help) UDF_##shape(name)
 #include "udf_list.h"
 #undef UDF
 #undef UDF_BB
-static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *source) { // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
+static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *source) {
     size_t length = strlen(source);
     if (length > 32767 || length + 1 > capacity) { return 0; }
     storage[0] = (XCHAR)length;
@@ -49,7 +49,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
-    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12"); // NOLINT(misc-include-cleaner): MinGW declarations are provided by the umbrella headers.
+    FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "callback pointer size");
     memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
