@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -8,7 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
 #include <math.h>
 
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
