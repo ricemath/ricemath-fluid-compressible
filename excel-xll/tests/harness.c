@@ -29,7 +29,7 @@ static int equals(const XLOPER12 *value, const char *text) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
-    static XCHAR name[] = {8, t, e, s, t, ., x, l, l};
+    static XCHAR name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (function == xlGetName) {
         check(count == 0, "xlGetName argument count");
         result->xltype = xltypeStr; result->val.str = name; return xlretSuccess;
