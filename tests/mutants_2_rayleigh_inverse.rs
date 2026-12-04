@@ -1,7 +1,7 @@
 //! Boundary regressions for the Rayleigh inverse mutation survivors.
 use ricemath_fluid_compressible::{
-    Error, Regime, rayleigh_mach_from_pressure_ratio,
-    rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_temperature_ratio,
+    Error, Regime, rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
+    rayleigh_mach_from_total_temperature_ratio,
 };
 
 #[test]
@@ -15,10 +15,10 @@ fn temperature_supersonic_limit_is_open() {
             })
         );
     }
-    // gamma = 3, M = 2 gives the exact ratio 112/169 > 1/2.
-    let mach = rayleigh_mach_from_total_temperature_ratio(
-        3.0_f64, 112.0 / 169.0, Regime::Supersonic,
-    ).unwrap();
+    // gamma = 3, M = 2 gives the exact ratio 160/169 > 1/2.
+    let mach =
+        rayleigh_mach_from_total_temperature_ratio(3.0_f64, 160.0 / 169.0, Regime::Supersonic)
+            .unwrap();
     assert!((mach - 2.0).abs() < 1e-13);
 }
 
