@@ -1,7 +1,4 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
-"tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "PLR0912", "PLR0915"]
 "tools/lint/check_lints.py" = ["C901", "PLR0912", "PLR0915", "RUF015", "S105", "S603", "S607"]
-"tools/oracle/mirror.py" = ["ANN001", "ANN002", "ANN201", "ANN202", "C901", "D401", "D403", "PIE808", "PLR0911", "PLR0912", "PLR0915"]
