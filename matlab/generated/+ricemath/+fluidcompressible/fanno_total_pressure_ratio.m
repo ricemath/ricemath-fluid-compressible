@@ -1,4 +1,4 @@
-function out = fanno_total_pressure_ratio(gamma, mach)
+function [out, err] = fanno_total_pressure_ratio(gamma, mach)
 %FANNO_TOTAL_PRESSURE_RATIO  Fanno flow: fanno total pressure ratio.
 %   OUT = ricemath.fluidcompressible.fanno_total_pressure_ratio(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = fanno_total_pressure_ratio(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('fanno_total_pressure_ratio', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'fanno_total_pressure_ratio', 0, gamma, mach);
 end

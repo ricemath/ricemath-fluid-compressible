@@ -1,4 +1,4 @@
-function out = rayleigh_velocity_ratio(gamma, mach)
+function [out, err] = rayleigh_velocity_ratio(gamma, mach)
 %RAYLEIGH_VELOCITY_RATIO  Rayleigh flow: rayleigh velocity ratio.
 %   OUT = ricemath.fluidcompressible.rayleigh_velocity_ratio(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = rayleigh_velocity_ratio(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('rayleigh_velocity_ratio', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'rayleigh_velocity_ratio', 0, gamma, mach);
 end

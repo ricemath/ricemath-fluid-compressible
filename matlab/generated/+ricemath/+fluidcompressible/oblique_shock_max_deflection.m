@@ -1,4 +1,4 @@
-function out = oblique_shock_max_deflection(gamma, mach)
+function [out, err] = oblique_shock_max_deflection(gamma, mach)
 %OBLIQUE_SHOCK_MAX_DEFLECTION  Oblique shock: oblique shock max deflection.
 %   OUT = ricemath.fluidcompressible.oblique_shock_max_deflection(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = oblique_shock_max_deflection(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('oblique_shock_max_deflection', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'oblique_shock_max_deflection', 0, gamma, mach);
 end

@@ -1,7 +1,9 @@
-function out = ricemath_fluidcompressible_call(name, nint, varargin)
+function [out, err] = ricemath_fluidcompressible_call(outputs, name, nint, varargin)
     % RICEMATH_FLUIDCOMPRESSIBLE_CALL  Call one C function through the MEX gateway.
-    %   OUT = ricemath_fluidcompressible_call(NAME, NINT, A1, ..., AN) checks the inputs,
-    %   broadcasts the real arrays A1..AN to one size, keeps that shape, and calls the gateway.
+    %   [OUT, ERR] = ricemath_fluidcompressible_call(OUTPUTS, NAME, NINT, A1, ..., AN)
+    %   broadcasts the real inputs, keeps their shape, and calls the gateway.
+    %   OUTPUTS is the public caller output count; one output raises a C error.
+    %   With two outputs, a C error returns OUT = [] and ERR details; success has ERR = [].
     %   NINT is 1 when the last input is a scalar integer code, else 0.
     %   A single input gives the f32 export and a single result; else the result is double.
     %   Errors: ricemath:fluidcompressible:invalid_argument for a bad input, and the kind of
@@ -22,5 +24,9 @@ function out = ricemath_fluidcompressible_call(name, nint, varargin)
         shape = shape + zeros(size(floats{i}), cls);
     end
     floats = cellfun(@(x) cast(x, cls) .* ones(size(shape), cls), floats, 'UniformOutput', false);
-    out = ricemath_fluidcompressible_mex(name, floats{:}, varargin{numel(floats) + 1:end});
+    [out, err] = ricemath_fluidcompressible_mex(name, floats{:}, ...
+                                                varargin{numel(floats) + 1:end});
+    if ~isempty(err) && outputs < 2
+        error(['ricemath:fluidcompressible:' err.kind_name], '%s', err.message);
+    end
 end
