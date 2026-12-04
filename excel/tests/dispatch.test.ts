@@ -71,3 +71,16 @@ await test("Given an Excel error factory, when called, then its error is thrown"
     setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
   }
 });
+
+await test("Given an Office error object, when mapped, then its identity is preserved", (): void => {
+  const officeError = { code: "#NUM!", message: "invalid mach" };
+  setErrorFactory((): typeof officeError => officeError);
+  try {
+    assert.throws(
+      (): number => functions.isentropic_area_ratio(1.4, 0),
+      (error: unknown): boolean => error === officeError,
+    );
+  } finally {
+    setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
+  }
+});
