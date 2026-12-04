@@ -76,7 +76,7 @@ Mach numbers, gamma, and ratios are dimensionless; angles are radians.
 Real floating-point arrays broadcast by singleton expansion. Any `single` input
 selects f32 for all floating inputs and gives `single` output; otherwise output
 is `double`. Integer numeric arrays and complex arrays are rejected. `regime`
-and `branch` are scalar integer codes: 0 is subsonic/weak, 1 is supersonic/strong.
+and `branch` are scalar double integer codes: 0 is subsonic/weak, 1 is supersonic/strong.
 The caller chooses a branch. See the [function index](../README.md#function-index)
 for domains and the [specifications](../spec/) for complete input rules.
 
@@ -148,13 +148,13 @@ There are two numerical output forms:
 
 Error fields are `status` (encoded code), `kind_name`, `position` (zero-based C
 argument, or -1), `field` (core input name), `reason`, `message`, and `set` (detail
-presence bits). Optional `expected`, `found_value`, and `index` appear only when
-the corresponding bits 1, 2, and 4 are set. These three optional fields are
-`uint64`, so large indices remain exact. Status and position are numeric scalars.
+presence bits). Optional `expected`, `found`, and `index` are `uint64` fields, present when
+bits 1, 2, and 4 are set. Optional `expected_value` and `found_value` are double
+fields, present when bits 8 and 16 are set. Status, position, and set are double scalars.
 Kinds are `invalid_input`, `no_value`, `no_convergence`, `null_pointer`, `panic`,
 and `unknown_error`. For example an invalid gamma returns code 257 and position 0.
 Binding input errors still throw in the two-output form: `invalid_argument` for
-bad wrapper types and `bad_argument` for gateway argument errors, with prefix
+bad wrapper types and gateway argument errors, with prefix
 `ricemath:fluidcompressible:`. Incompatible array sizes raise the host's shape error.
 
 ## Bits

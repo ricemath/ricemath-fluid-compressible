@@ -15,15 +15,17 @@ function test_docs(document)
     block = regexp(tail{2}, '^\s*```text\n(.*?)```', 'tokens', 'once');
     assert(~isempty(block), 'missing example output block');
     actual = evalc(script);
-    expected = strsplit(block{1}, sprintf('\n'));
-    actual = strsplit(actual, sprintf('\n'));
+    expected = strsplit(block{1}, sprintf('\n'), 'CollapseDelimiters', false);
+    actual = strsplit(actual, sprintf('\n'), 'CollapseDelimiters', false);
     for i = 1:max(numel(expected), numel(actual))
         assert(i <= numel(expected) && i <= numel(actual) && ...
                strcmp(expected{i}, actual{i}), ...
                sprintf('example output line %d differs from docs/matlab.md', i));
     end
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
-    [status, names] = system(['python3 -I "' generator '" --list']);
+    quote = char(39);
+    quoted = [quote strrep(generator, quote, [quote '"' quote '"' quote]) quote];
+    [status, names] = system(['python3 -I ' quoted ' --list']);
     assert(status, 0);
     names = strsplit(strtrim(names), sprintf('\n'));
     for i = 1:numel(names)
