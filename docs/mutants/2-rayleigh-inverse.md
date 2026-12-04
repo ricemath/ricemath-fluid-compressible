@@ -26,15 +26,17 @@ the endpoint test uses integer inequalities rather than the logarithm algorithm.
 | `dd_ln1p`, 257 | `>` to `==` | Range reduction finishes in at most 1024 halvings, before the counter can reach 4096. |
 | `dd_ln1p`, 257 | `>` to `>=` | Range reduction finishes in at most 1024 halvings, before the counter can reach 4096. |
 
-## Unresolved survivors (not claimed equivalent)
+## Unresolved survivor (not claimed equivalent)
 
 | Original location (current location) | Mutation | Remaining proof obligation |
 |---|---|---|
 | `ratio_above_mach0_total_pressure`, 312 (354) | `<` to `<=` | The predicates differ when ratio equals p0.0 and p0.1 is zero; no valid input reaching that computed equality or proof excluding it has been established. |
 
 The original 29 comprise 19 caught mutations, the nine control-flow equivalences
-above, and this unresolved comparison. The row is incomplete while these
+above, and this unresolved comparison. The row is incomplete while this
 proof obligation remains. No production defect has been established.
+A diagnostic sampled 50 million distinct f32 gamma inputs between 2^23 and
+2^53 without finding a zero residual; this bounded search is not a proof.
 
 The logarithm boundary test inverts an independent Q124 integer exponential
 series. Forty downward-rounded terms and a 256-unit error bound enclose the
