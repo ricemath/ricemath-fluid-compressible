@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -75,4 +75,52 @@ await test("Given registration, when readied in Node, then exactly the metadata 
     Object.keys(registrations).sort(),
     metadata.functions.map((f): string => f.id).sort(),
   );
+});
+
+await test("Given a ready host, when registered, then wasm loads before every association", async (): Promise<void> => {
+  const path = process.env.RICEMATH_FLUID_COMPRESSIBLE_WASM;
+  assert.ok(path, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
+  const associated = new Map<string, (...args: number[]) => number>();
+  const host = globalThis as typeof globalThis & { CustomFunctions?: unknown };
+  const originalFetch = globalThis.fetch;
+  const originalFunctions = host.CustomFunctions;
+  host.CustomFunctions = {
+    associate: (id: string, fn: (...args: number[]) => number): void => {
+      associated.set(id, fn);
+    },
+    Error,
+    ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+  };
+  globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(readFileSync(path)));
+  try {
+    const { register } = await import("../src/register.ts");
+    await register();
+    assert.equal(associated.size, 50);
+    const fn = associated.get("ISENTROPIC_TEMPERATURE_RATIO");
+    assert.ok(fn);
+    assert.equal(fn(1.4, 0), 1);
+    assert.throws((): number => fn(0, 1), /#NUM!/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    host.CustomFunctions = originalFunctions;
+  }
+});
+await test("Given build inputs, when built, then compiled sources and resources exist", (): void => {
+  sandbox((root): void => {
+    cpSync(new URL("../../wasm/js", import.meta.url), join(root, "wasm/js"), { recursive: true });
+    const out = join(root, "dist");
+    const result = run(root, "build", out);
+    assert.equal(result.status, 0, String(result.stderr));
+    for (const file of [
+      "excel/src/register.js",
+      "excel/src/functions.js",
+      "excel/src/engine.js",
+      "wasm/js/compressible.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+      "manifest.xml",
+    ])
+      assert.ok(existsSync(join(out, file)), file);
+    assert.match(String(result.stdout), /SKIPPED: wasm module is not built/);
+  });
 });
