@@ -36,6 +36,19 @@ static void compare_doc_line(FILE *file, const char *expected, unsigned number) 
         ++failures;
     }
 }
+static void document_id(const char *line, unsigned *documented) {
+if (strncmp(line, "| `COMPRESSIBLE.", strlen("| `COMPRESSIBLE.")) == 0) {
+            size_t i = 0;
+            for (; i < sizeof rows / sizeof rows[0]; ++i) {
+                size_t length = strlen(rows[i].id);
+                if (strncmp(line + 3, rows[i].id, length) == 0 &&
+                    strncmp(line + 3 + length, "` |", 3) == 0) {
+                    ++documented[i]; break;
+                }
+            }
+            check(i < sizeof rows / sizeof rows[0], "unknown documented Excel ID");
+        }
+}
 static void test_docs(HMODULE module) {
     char example[4][512];
     example_line(module, "xll_isentropic_pressure_ratio",
@@ -53,17 +66,7 @@ static void test_docs(HMODULE module) {
     unsigned markers = 0;
     char line[2048];
     while (doc_line(file, line, sizeof line)) {
-        if (strncmp(line, "| `COMPRESSIBLE.", strlen("| `COMPRESSIBLE.")) == 0) {
-            size_t i = 0;
-            for (; i < sizeof rows / sizeof rows[0]; ++i) {
-                size_t length = strlen(rows[i].id);
-                if (strncmp(line + 3, rows[i].id, length) == 0 &&
-                    strncmp(line + 3 + length, "` |", 3) == 0) {
-                    ++documented[i]; break;
-                }
-            }
-            check(i < sizeof rows / sizeof rows[0], "unknown documented Excel ID");
-        }
+        document_id(line, documented);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
             compare_doc_line(file, "```text", 0);
