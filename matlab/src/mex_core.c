@@ -18,7 +18,7 @@ static void raise_status(int32_t code, const rm_comp_error_detail *detail, size_
 typedef float rmx_value32;
 typedef double rmx_value64;
 #define DEFINE_LOOP(BITS) \
-    static void loop##BITS(const rmx_entry *entry, const mxArray *prhs[], int32_t k, mxArray *res) \
+    static void loop##BITS(const rmx_entry *entry, const mxArray *prhs[], int32_t k, const mxArray *res) \
     { \
         const size_t n = mxGetNumberOfElements(res); \
         rmx_value##BITS *out = (rmx_value##BITS *)mxGetData(res); \
