@@ -95,7 +95,7 @@ static void test_manager(HMODULE module) {
     invalid = info(NULL);
     check(invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager null action");
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles only the harness translation unit.
 static void test_udfs(HMODULE module) {
 #define TEST_BB(name) test_udf(module, "xll_" #name, rm_comp_##name);
 #define TEST_B(name)

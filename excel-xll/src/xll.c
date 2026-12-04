@@ -61,8 +61,10 @@ static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *so
 static int register_udf(XLOPER12 *module, const char *symbol, const char *id, const char *shape, const char *help) {
     int arity = (int)strlen(shape);
     int branched = shape[arity - 1] == 'I';
-    const char *names = arity == 1 ? "value" : arity == 2 ? "gamma,value" :
-        (arity == 3 ? (branched ? "gamma,value,regime" : "gamma,mach,angle") : "gamma,mach,theta,branch");
+    const char *names = "gamma,mach,theta,branch";
+    if (arity == 1) { names = "value"; }
+    if (arity == 2) { names = "gamma,value"; }
+    if (arity == 3) { names = branched ? "gamma,value,regime" : "gamma,mach,angle"; }
     char types[] = "QBBBB$"; types[arity + 1] = '$'; types[arity + 2] = '\0';
     const char *strings[] = {symbol, types, id, names, "", "ricemath compressible", "", "", help,
         "First input (no unit); gamma > 1, or Mach for MACH_ANGLE.",
@@ -88,10 +90,15 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
-    int ok = 1;
-#define UDF(name, id, shape, help) if (ok) { ok = register_udf(&module, "xll_" #name, "COMPRESSIBLE." #id, #shape, help); }
+    static const struct { const char *symbol; const char *id; const char *shape; const char *help; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, #shape, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    int ok = 1;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0] && ok; ++i) {
+        ok = register_udf(&module, rows[i].symbol, rows[i].id, rows[i].shape, rows[i].help);
+    }
     XLOPER12 *args[] = {&module};
     (void)callback(xlFree, 1, args, NULL);
     return ok;
