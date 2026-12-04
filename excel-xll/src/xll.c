@@ -62,7 +62,7 @@ static int register_udf(XLOPER12 *module, const char *symbol, const char *id, co
     int arity = (int)strlen(shape);
     int branched = shape[arity - 1] == 'I';
     const char *names = arity == 1 ? "value" : arity == 2 ? "gamma,value" :
-        (branched && arity == 3 ? "gamma,value,regime" : arity == 3 ? "gamma,mach,angle" : "gamma,mach,theta,branch");
+        (arity == 3 ? (branched ? "gamma,value,regime" : "gamma,mach,angle") : "gamma,mach,theta,branch");
     char types[] = "QBBBB$"; types[arity + 1] = '$'; types[arity + 2] = '\0';
     const char *strings[] = {symbol, types, id, names, "", "ricemath compressible", "", "", help,
         "First input (no unit); gamma > 1, or Mach for MACH_ANGLE.",

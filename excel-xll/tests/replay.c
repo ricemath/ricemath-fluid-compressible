@@ -53,14 +53,14 @@ static XLOPER12 *replay_call(HMODULE module, const ReplayRow *row, const double 
 #undef CALL
     check(0, "unknown UDF shape"); return NULL;
 }
-static int replay_line(HMODULE module, char *line, unsigned *skipped) {
+static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     char type[8], name[128], encoded[128], expected[32], field[64]; int branch = -1; int status = -1;
     if (sscanf(line, "R\t%7s\t%127s\t%d\t%127s\t%d\t%31s\t%63s", type, name, &branch, encoded, &status, expected, field) != 8) { return 0; }
     if (strcmp(type, "f32") == 0) { return 1; }
     if (strcmp(type, "f64") != 0) { return 0; }
     ReplayRow *row = find_row(name);
     if (row == NULL) { ++*skipped; return 1; }
-    double args[3] = {0}; size_t count = 0; char *part = strtok(encoded, ",");
+    double args[3] = {0}; size_t count = 0; const char *part = strtok(encoded, ",");
     while (part != NULL && count < 3) {
         if (!parse_bits(part, &args[count])) { return 0; }
         ++count; part = strtok(NULL, ",");
