@@ -35,7 +35,7 @@ export async function results(): Promise<{ rows: string[][]; total: number }> {
   assert.ok(path, "RICEMATH_FLUID_COMPRESSIBLE_RESULTS must name the native results file");
   const lines = (await readFile(path, "utf8")).trim().split(/\r?\n/);
   const end = lines.pop();
-  assert.equal(end, `END ${lines.length}`);
+  assert.equal(end, `END ${String(lines.length)}`);
   const rows = lines.map((line): string[] => {
     const fields = line.split("\t");
     assert.equal(fields.length, 8);

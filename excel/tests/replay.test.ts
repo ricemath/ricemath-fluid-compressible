@@ -41,13 +41,13 @@ await test("Given fixtures, when replayed, then every bound f64 row has equal bi
     }
     const values = args.split(",").map((hex): number => {
       const value = fromBits(hex);
-      assert.notEqual(value, undefined);
-      return value as number;
+      assert.ok(value !== undefined);
+      return value;
     });
     if (branch !== "-1") values.push(Number(branch));
     if (Number(status) === STATUS.OK) {
       assert.notEqual(fromBits(bits), undefined);
-      assert.equal(toBits(fn(...values)), bits, `${name} row ${i}`);
+      assert.equal(toBits(fn(...values)), bits, `${name} row ${String(i)}`);
     } else {
       assert.equal(fromBits(bits), undefined);
       const code =
@@ -60,14 +60,14 @@ await test("Given fixtures, when replayed, then every bound f64 row has equal bi
           error instanceof Error &&
           error.message.startsWith(`${code}:`) &&
           (input === "-" || error.message.includes(input)),
-        `${name} row ${i}`,
+        `${name} row ${String(i)}`,
       );
     }
     replayed++;
   }
   assert.ok(replayed > 0);
   console.log(
-    `Excel replay: ${replayed} f64 lines; ${native.rows.length - replayed} unbound`,
+    `Excel replay: ${String(replayed)} f64 lines; ${String(native.rows.length - replayed)} unbound`,
     Object.fromEntries(unbound),
   );
 });
