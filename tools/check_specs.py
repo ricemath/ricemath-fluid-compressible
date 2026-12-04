@@ -13,10 +13,34 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["isentropic", "isentropic_inverse", "normal_shock", "normal_shock_inverse", "oblique",
-           "oblique_wave", "prandtl_meyer", "fanno", "fanno_inverse", "rayleigh", "rayleigh_inverse"]
-KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture", "formula",
-        "range_note", "citations", "validation", "types"]
+MODULES = [
+    "isentropic",
+    "isentropic_inverse",
+    "normal_shock",
+    "normal_shock_inverse",
+    "oblique",
+    "oblique_wave",
+    "prandtl_meyer",
+    "fanno",
+    "fanno_inverse",
+    "rayleigh",
+    "rayleigh_inverse",
+]
+KEYS = [
+    "name",
+    "module",
+    "status",
+    "row",
+    "functions",
+    "signatures",
+    "summary",
+    "fixture",
+    "formula",
+    "range_note",
+    "citations",
+    "validation",
+    "types",
+]
 READ = {"direct", "via", "none"}
 
 
@@ -25,13 +49,19 @@ def keys_of(fixture_file: str) -> set[str] | None:
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {line.split("\t", 1)[0] for line in path.read_text(encoding="utf-8").splitlines()
-            if not line.startswith("#")}
+    return {
+        line.split("\t", 1)[0]
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    }
 
 
 def _check_fixture(
-    top: dict[str, str], listed: list[str], where: pathlib.Path,
-    fixture_functions: set[str], errors: list[str]
+    top: dict[str, str],
+    listed: list[str],
+    where: pathlib.Path,
+    fixture_functions: set[str],
+    errors: list[str],
 ) -> None:
     """Check the spec fixture fields and append diagnostics in order."""
     parts = top["fixture"].split()
@@ -48,14 +78,14 @@ def _check_fixture(
             errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
 
 
-def _check_validation(
-    text: str, where: pathlib.Path, errors: list[str]
-) -> list[str]:
+def _check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:
     """Check the spec validation fields and append diagnostics in order."""
     reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
     if not reads or any(r not in READ for r in reads):
         errors.append(f"{where}: each citation needs read: direct, via or none")
-    if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(re.findall(r"^\s+via:", text, re.MULTILINE)):
+    if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(
+        re.findall(r"^\s+via:", text, re.MULTILINE)
+    ):
         errors.append(f"{where}: each citation with read: via needs a via: line")
     routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
     tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
@@ -65,8 +95,12 @@ def _check_validation(
 
 
 def _check_status(
-    top: dict[str, str], listed: list[str], fns: dict[str, str],
-    tests: list[str], where: pathlib.Path, errors: list[str]
+    top: dict[str, str],
+    listed: list[str],
+    fns: dict[str, str],
+    tests: list[str],
+    where: pathlib.Path,
+    errors: list[str],
 ) -> None:
     """Check the spec status fields and append diagnostics in order."""
     mod, status = top["module"], top["status"]
@@ -76,9 +110,13 @@ def _check_status(
     elif any(exist) and not all(exist):
         errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
     elif all(exist) != (status == "implemented"):
-        errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}")
+        errors.append(
+            f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
+        )
     elif status == "implemented":
-        errors += [f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()]
+        errors += [
+            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+        ]
 
 
 def _functions(errors: list[str]) -> dict[str, str]:
@@ -127,14 +165,21 @@ def main() -> None:
         _check_fixture(top, listed, where, fixture_functions, errors)
         tests = _check_validation(text, where, errors)
         _check_status(top, listed, fns, tests, where, errors)
-    errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner]
-    errors += [f"tests/fixtures: function {n} is in no spec" for n in sorted(fixture_functions - {"function"})
-               if n not in owner]
+    errors += [
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+    ]
+    errors += [
+        f"tests/fixtures: function {n} is in no spec"
+        for n in sorted(fixture_functions - {"function"})
+        if n not in owner
+    ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent")
+    print(
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent"
+    )
 
 
 if __name__ == "__main__":
