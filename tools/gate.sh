@@ -88,7 +88,7 @@ def require(condition, message):
 def citation_value(text, key):
     # The repository uses one-line YAML scalars for these required fields.
     values = re.findall(rf"^{re.escape(key)}:[ \t]*(.*)$", text, re.MULTILINE)
-    require(len(values) == 1, f"CITATION.cff must have exactly one {key}")
+    require(len(values) == 1, f"CITATION.cff must contain exactly one {key}")
     value = values[0].strip()
     if value.startswith('"'):
         value = json.loads(value)

@@ -209,7 +209,8 @@ for (const field of ["doi", "publication_date", "orcid", "title", "license"])
 test("release files: explicit empty citation fields pass", () => {
   const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
   const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
-  assert.equal(checkRelease(`${citation}\ndoi: ""\n  orcid: ""\ndate-released: ""\n`, zenodo).status, 0);
+  const emptyOwnerFields = citation.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: ""');
+  assert.equal(checkRelease(`${emptyOwnerFields}\ndoi: ""\ndate-released: ""\n`, zenodo).status, 0);
 });
 
 for (const field of ["cff-version", "title", "license"])
