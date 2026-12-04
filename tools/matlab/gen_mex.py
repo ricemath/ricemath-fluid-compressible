@@ -90,8 +90,7 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
         *[f"%     {p.upper()}: {DOC[p]}" for p in params],
         ("%   Output: OUT, the result, with the broadcast shape of the inputs "
          "(single in, single out)."),
-        "%   [OUT, ERR] returns [] and error details on a C error; ERR is [] on success.",
-        "%   Errors: ricemath:fluidcompressible:<kind>, one of",
+        "%   [OUT, ERR]: ERR is [] on success; one output throws ricemath:fluidcompressible:<kind>:",
         f"%     {ERRORS}.", "%", CR,
         "    [out, err] = ricemath_fluidcompressible_call(nargout, "
         + ", ".join([f"'{name}'", str(int(bool(int_name))), *params]) + ");",
