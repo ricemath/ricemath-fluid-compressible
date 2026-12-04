@@ -228,4 +228,109 @@ mod tests {
         let x = solve_monotone(f, 0.0, 1.0, Grow::No, 0.5).unwrap();
         assert!(close(x, 1.0 / 3.0, 4.0 * f64::EPSILON), "{x}");
     }
+
+    #[test]
+    fn mutation_growth_limit_and_no_growth_counts() {
+        use core::cell::Cell;
+        for (grow, expected) in [(Grow::Up, 2202), (Grow::No, 2)] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |_: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(0.0)
+                },
+                -1.0,
+                0.0,
+                grow,
+                1.0,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls.get(), expected);
+        }
+    }
+
+    #[test]
+    fn mutation_interpolation_and_safeguard_trace() {
+        use core::cell::Cell;
+        // A jump at 2: the first bisection is followed by two secants,
+        // then bisection when the width has not halved in two steps.
+        let points = [0.0, 8.0, 4.0, 1.0, 2.5, 1.375, 1.65625];
+        let calls = Cell::new(0);
+        let stop = Error::NoConvergence {
+            reason: "trace complete",
+        };
+        let result = solve_monotone(
+            |x: f64| {
+                let index = calls.get();
+                assert_eq!(x.to_bits(), points[index].to_bits());
+                calls.set(index + 1);
+                if index == points.len() - 1 {
+                    return Err(stop);
+                }
+                Ok(if x < 2.0 { 0.0 } else { 4.0 })
+            },
+            0.0,
+            8.0,
+            Grow::No,
+            1.0,
+        );
+        assert_eq!(result, Err(stop));
+        assert_eq!(calls.get(), points.len());
+    }
+
+    #[test]
+    fn mutation_illinois_repeated_endpoint_weights() {
+        use core::cell::Cell;
+        // The plateau has residuals -1 and 3. Two high-end moves halve
+        // the low weight: the next secants intersect at 1/7 and 1/91.
+        for direction in [-1.0, 1.0] {
+            let points = [0.0, 8.0, 4.0, 1.0, 1.0 / 7.0, 1.0 / 91.0];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "weights checked",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    let expected = points[index];
+                    assert!(Float::abs(x - expected) <= 2.0 * f64::EPSILON);
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    Ok(direction * if x < 0.1 { 0.0 } else { 4.0 })
+                },
+                0.0,
+                8.0,
+                Grow::No,
+                direction,
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
+    }
+
+    #[test]
+    fn mutation_tolerance_and_residual_ties() {
+        use core::cell::Cell;
+        for lo in [-1.0_f64, 1.0] {
+            let hi = lo + 2.0 * f64::EPSILON;
+            for (target, expected) in [(0.25, lo), (0.5, lo), (0.75, hi)] {
+                let calls = Cell::new(0);
+                let result = solve_monotone(
+                    |x| {
+                        calls.set(calls.get() + 1);
+                        Ok(if x == lo { 0.0 } else { 1.0 })
+                    },
+                    lo,
+                    hi,
+                    Grow::No,
+                    target,
+                )
+                .unwrap();
+                assert_eq!(result.to_bits(), expected.to_bits());
+                assert_eq!(calls.get(), 2);
+            }
+        }
+    }
 }
