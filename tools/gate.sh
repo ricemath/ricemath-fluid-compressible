@@ -72,6 +72,51 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((f) => f.ends
 if (bad) process.exit(1);
 JS_PINS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I <<'PY_RELEASE'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def citation_value(text, key):
+    # The repository uses one-line YAML scalars for these required fields.
+    values = re.findall(rf"^{re.escape(key)}:[ \t]*(.*)$", text, re.MULTILINE)
+    require(len(values) == 1, f"CITATION.cff must have exactly one {key}")
+    value = values[0].strip()
+    if value.startswith('"'):
+        value = json.loads(value)
+    require(isinstance(value, str) and bool(value), f"CITATION.cff needs a nonempty {key}")
+    return value
+
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    require(citation_value(citation, "cff-version") == "1.2.0", "invalid cff-version")
+    title = citation_value(citation, "title")
+    require(citation_value(citation, "license") == "MIT OR Apache-2.0", "invalid citation license")
+    for match in re.finditer(
+        r'^\s*(?:-\s*)?(orcid|doi|date-released):[ \t]*(.*)$', citation, re.MULTILINE
+    ):
+        require(match[2].strip() == '""', f"CITATION.cff {match[1]} must be absent or an empty string")
+    zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    require(zenodo["title"] == title, "release titles must match")
+    require(zenodo["license"] == "MIT OR Apache-2.0", "invalid Zenodo license")
+    for key in ("doi", "publication_date"):
+        require(zenodo[key] == "", f".zenodo.json {key} must be an empty string")
+    require(isinstance(zenodo["creators"], list) and bool(zenodo["creators"]), "Zenodo needs creators")
+    for creator in zenodo["creators"]:
+        require(creator["orcid"] == "", "creator orcid must be an empty string")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"release files: {error}")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
