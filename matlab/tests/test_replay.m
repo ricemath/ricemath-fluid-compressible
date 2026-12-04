@@ -14,7 +14,11 @@ function test_replay()
     counts = [sum(strcmp(rows{2}, 'f64')) sum(strcmp(rows{2}, 'f32'))];
     differences = {};
     for n = 1:numel(names)
-        fn = str2func(['ricemath.fluidcompressible.' names{n}]);
+        fullname = ['ricemath.fluidcompressible.' names{n}];
+        fn = str2func(fullname);
+        signature = regexp(fileread(which(fullname)), ...
+                           '^function[^\n]+\(([^)]*)\)', 'tokens', 'once');
+        parameters = strtrim(strsplit(signature{1}, ','));
         for kind = {'f64', 'f32'}
             indices = find(strcmp(rows{3}, names{n}) & strcmp(rows{2}, kind{1}));
             assert(~isempty(indices), ['no replay line for ' names{n}]);
@@ -27,7 +31,7 @@ function test_replay()
             end
             for i = indices(~strcmp(rows{6}(indices), '0')).'
                 try
-                    check_row(cellfun(@(c) c{i}, rows, 'UniformOutput', false), fn);
+                    check_row(cellfun(@(c) c{i}, rows, 'UniformOutput', false), fn, parameters);
                 catch err
                     differences{end + 1} = sprintf('line %d %s: %s', ...
                                                   selected(i), names{n}, err.message);
@@ -73,7 +77,7 @@ function check_success(rows, indices, fn, kind)
     end
 end
 
-function check_row(row, fn)
+function check_row(row, fn, parameters)
     % CHECK_ROW  Compare status, result bits and the optional core field name.
     args = hex2num(char(strsplit(row{5}, ','))).';
     if strcmp(row{2}, 'f32')
@@ -87,12 +91,17 @@ function check_row(row, fn)
     status = str2double(row{6});
     assert(strcmp(row{7}, '-'), 'error result must be absent');
     assert(isempty(result));
-    assert(err.status, status);
-    assert(err.position, floor(status / 256) - 1);
     field = row{8};
     if strcmp(field, '-')
         field = '';
     end
+    position = find(strcmp(parameters, field), 1) - 1;
+    if isempty(position)
+        position = -1;
+    end
+    assert(mod(err.status, 256), status);
+    assert(err.status, status + 256 * (position + 1));
+    assert(err.position, position);
     assert(err.field, field);
     assert(err.set, 0);
     assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
