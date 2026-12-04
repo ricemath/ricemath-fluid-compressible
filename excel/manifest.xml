@@ -16,14 +16,14 @@
     <Hosts>
       <Host xsi:type="Workbook">
         <Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
-        <DesktopFormFactor>
+        <AllFormFactors>
           <ExtensionPoint xsi:type="CustomFunctions">
             <Script><SourceLocation resid="Functions.Page" /></Script>
             <Page><SourceLocation resid="Functions.Page" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
             <Namespace resid="Functions.Namespace" />
           </ExtensionPoint>
-        </DesktopFormFactor>
+        </AllFormFactors>
       </Host>
     </Hosts>
     <Resources>
