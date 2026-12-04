@@ -13,3 +13,4 @@ Final static-analysis rerun covers the added branch tests. Diff against dependen
 Latest clang-tidy exits 0, cppcheck is clean, and all final XLL sources compile with -Werror. Wine runtime attempts consistently fail before loading the harness because /run/user/1000/wine is read-only; runtime replay count remains unverified.
 Full gate stopped in Go staticcheck because its default cache is read-only. Rerunning the declared gate with cache directories under target; no gate or project configuration changes.
 Implementation and harness checks are complete; final gate rerun uses writable caches. XLL fixture replay must still run on a host where Wine can create its server directory; reference input contains 6,653 f64 rows, not a claimed successful replay count.
+Final gate exposed an exception-count baseline conflict for the necessary replay.c inclusion. Investigating an include form that satisfies both checks without touching protected lint settings.
