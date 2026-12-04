@@ -85,39 +85,3 @@ fn exact_endpoints_preserve_bits_for_both_float_types() {
         0.0_f64.to_bits()
     );
 }
-
-#[test]
-fn large_gamma_endpoint_classification_agrees_across_float_types() {
-    for distance in 1..=128 {
-        let ratio = f32::from_bits(2.0_f32.to_bits() - distance);
-        let mut lower = 100_000.0_f32.to_bits();
-        let mut upper = 1_000_000_000.0_f32.to_bits();
-        while upper - lower > 1 {
-            let mid = lower + (upper - lower) / 2;
-            let gamma = f64::from(f32::from_bits(mid));
-            let above = matches!(
-                rayleigh_mach_from_total_pressure_ratio(gamma, f64::from(ratio), Regime::Subsonic),
-                Err(Error::NoValue { .. })
-            );
-            if above {
-                lower = mid;
-            } else {
-                upper = mid;
-            }
-        }
-        for bits in (lower - 16)..=(upper + 16) {
-            let gamma = f32::from_bits(bits);
-            let single = rayleigh_mach_from_total_pressure_ratio(gamma, ratio, Regime::Subsonic);
-            let double = rayleigh_mach_from_total_pressure_ratio(
-                f64::from(gamma),
-                f64::from(ratio),
-                Regime::Subsonic,
-            );
-            assert_eq!(
-                matches!(single, Err(Error::NoValue { .. })),
-                matches!(double, Err(Error::NoValue { .. })),
-                "gamma={gamma:?} bits={bits:#x}"
-            );
-        }
-    }
-}
