@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 
+_Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
 typedef XLOPER12 *(WINAPI *Udf)(double, double);
 typedef int (WINAPI *AutoOpen)(void);
 typedef struct { const char *symbol; const char *id; const char *help; unsigned seen; } Row;
@@ -64,7 +65,7 @@ static void test_udf(HMODULE module, const char *symbol, Binary function) {
     for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) {
         double expected = 0;
         int32_t status = function(inputs[j][0], inputs[j][1], &expected, NULL);
-        XLOPER12 *actual = call(inputs[j][0], inputs[j][1]);
+        const XLOPER12 *actual = call(inputs[j][0], inputs[j][1]);
         if (status == RM_COMP_OK) {
             check(actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected), symbol);
         } else { check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, symbol); }

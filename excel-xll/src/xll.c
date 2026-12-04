@@ -16,11 +16,13 @@ static XLOPER12 *binary(Binary function, double gamma, double mach) {
     }
     return &result;
 }
-#define UDF(name, id, shape, help) \
+#define UDF_BB(name) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double gamma, double mach); \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double gamma, double mach) { return binary(rm_comp_##name, gamma, mach); }
+#define UDF(name, id, shape, help) UDF_##shape(name)
 #include "udf_list.h"
 #undef UDF
+#undef UDF_BB
 static int text(XLOPER12 *value, XCHAR *storage, size_t capacity, const char *source) {
     size_t length = strlen(source);
     if (length > 32767 || length + 1 > capacity) { return 0; }
@@ -33,16 +35,16 @@ static int register_udf(XLOPER12 *module, const char *symbol, const char *id, co
         "Ratio of specific heats (no unit), finite and greater than 1.", "Mach number (no unit), finite and at least 0; area requires greater than 0."};
     XLOPER12 values[11] = {0}; XLOPER12 *args[12] = {module}; XCHAR storage[11][256];
     for (size_t i = 0; i < 11; ++i) {
-        if (!text(&values[i], storage[i], 256, strings[i])) { return 0; }
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+        else if (!text(&values[i], storage[i], 256, strings[i])) { return 0; }
         args[i + 1] = &values[i];
     }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
     XLOPER12 registered = {0};
     return callback(xlfRegister, 12, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "callback pointer size");
@@ -59,7 +61,7 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR description[64];
     result.xltype = xltypeErr; result.val.err = xlerrValue;
     if (action != NULL && action->xltype == xltypeNum && action->val.num == 1) {
