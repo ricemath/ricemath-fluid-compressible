@@ -10,7 +10,7 @@ func fannoFunctions[T Float]() []func(T, T) (T, error) {
 	return []func(T, T) (T, error){FannoTemperatureRatio[T], FannoPressureRatio[T], FannoDensityRatio[T], FannoVelocityRatio[T], FannoTotalPressureRatio[T], FannoFrictionParameter[T]}
 }
 
-func replayFanno[T Float](t *testing.T, counts [6][2]int) {
+func replayFanno[T Float](t *testing.T, counts *[6][2]int) {
 	t.Helper()
 	names := []string{"temperature_ratio", "pressure_ratio", "density_ratio", "velocity_ratio", "total_pressure_ratio", "friction_parameter"}
 	total := 0
@@ -24,11 +24,11 @@ func replayFanno[T Float](t *testing.T, counts [6][2]int) {
 }
 
 func TestFannoTemperatureRatioReplayF64(t *testing.T) {
-	replayFanno[float64](t, [6][2]int{{121, 7}, {122, 14}, {122, 14}, {121, 7}, {122, 23}, {122, 14}})
+	replayFanno[float64](t, &[6][2]int{{121, 7}, {122, 14}, {122, 14}, {121, 7}, {122, 23}, {122, 14}})
 }
 
 func TestFannoTemperatureRatioReplayF32(t *testing.T) {
-	replayFanno[float32](t, [6][2]int{{117, 7}, {117, 14}, {122, 14}, {121, 7}, {122, 29}, {122, 14}})
+	replayFanno[float32](t, &[6][2]int{{117, 7}, {117, 14}, {122, 14}, {121, 7}, {122, 29}, {122, 14}})
 }
 
 func fannoProperties[T Float](t *testing.T) {

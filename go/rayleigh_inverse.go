@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-func rayleighBracket[T Float](regime Regime) (T, T, growth) {
+func rayleighBracket[T Float](regime Regime) (lo, hi T, grow growth) {
 	sub := regime == RegimeSubsonic
 	return choose(sub, T(0), T(1)), choose(sub, T(1), T(2)), choose(sub, growNo, growUp)
 }
@@ -14,7 +14,7 @@ func rayleighBracket[T Float](regime Regime) (T, T, growth) {
 // (1+(gamma-1)*M^2/2)/(1+gamma*M^2)^2 on regime (no unit).
 // Errors: InvalidInputError (gamma finite >1, then ratio finite >=0);
 // NoValueError (outside branch range or nonfinite); NoConvergenceError (solver step limit).
-func RayleighMachFromTotalTemperatureRatio[T Float](gamma T, ratio T, regime Regime) (T, error) {
+func RayleighMachFromTotalTemperatureRatio[T Float](gamma, ratio T, regime Regime) (T, error) {
 	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
@@ -37,7 +37,7 @@ func RayleighMachFromTotalTemperatureRatio[T Float](gamma T, ratio T, regime Reg
 // (gamma+1))^(gamma/(gamma-1)), p=(gamma+1)/(1+gamma*M^2), on regime (no unit).
 // Errors: InvalidInputError (gamma finite >1, then ratio finite >=0);
 // NoValueError (ratio<1, above subsonic Mach-zero limit, nonfinite); NoConvergenceError (step limit).
-func RayleighMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime) (T, error) {
+func RayleighMachFromTotalPressureRatio[T Float](gamma, ratio T, regime Regime) (T, error) {
 	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
@@ -65,7 +65,7 @@ func RayleighMachFromTotalPressureRatio[T Float](gamma T, ratio T, regime Regime
 // RayleighMachFromPressureRatio returns M=sqrt(((gamma+1)/ratio-1)/gamma) (no unit).
 // Errors: InvalidInputError (gamma finite >1, then ratio finite >=0);
 // NoValueError for ratio zero, above the exact gamma+1 endpoint, or a nonfinite result.
-func RayleighMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
+func RayleighMachFromPressureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkFannoInverse(gamma, ratio, "ratio"); err != nil {
 		return 0, err
 	}
