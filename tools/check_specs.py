@@ -1,4 +1,4 @@
-"""Gate check of spec/*.yaml (standard library only): python3 -I tools/check_specs.py
+"""Gate check of spec/*.yaml (standard library only): python3 -I tools/check_specs.py.
 
 Each spec names a function module declared in src/lib.rs, has the keys below, a `read:` value
 for each citation, the routes O, X and P with a test file, and a fixture `<file> <key>` whose
@@ -20,7 +20,8 @@ KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary",
 READ = {"direct", "via", "none"}
 
 
-def keys_of(fixture_file):
+def keys_of(fixture_file: str) -> set[str] | None:
+    """Return the function keys of a fixture, or None if the file is missing."""
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
@@ -28,8 +29,60 @@ def keys_of(fixture_file):
             if not line.startswith("#")}
 
 
-def main():
-    errors = []
+def _check_fixture(
+    top: dict[str, str], listed: list[str], where: pathlib.Path,
+    fixture_functions: set[str], errors: list[str]
+) -> None:
+    """Check the spec fixture fields and append diagnostics in order."""
+    parts = top["fixture"].split()
+    if len(parts) != 2:
+        errors.append(f"{where}: fixture must be '<file> <key>'")
+    else:
+        ks = keys_of(parts[0])
+        if ks is None:
+            errors.append(f"{where}: fixture file {parts[0]} missing")
+        elif parts[1] != "all" and parts[1] not in ks:
+            errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
+        else:
+            fixture_functions.update(ks)
+            errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+
+
+def _check_validation(
+    text: str, where: pathlib.Path, errors: list[str]
+) -> list[str]:
+    """Check the spec validation fields and append diagnostics in order."""
+    reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
+    if not reads or any(r not in READ for r in reads):
+        errors.append(f"{where}: each citation needs read: direct, via or none")
+    if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(re.findall(r"^\s+via:", text, re.MULTILINE)):
+        errors.append(f"{where}: each citation with read: via needs a via: line")
+    routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
+    tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
+    if sorted(routes) != ["O", "P", "X"] or len(tests) != 3:
+        errors.append(f"{where}: needs the routes O, X and P, each with a test")
+    return tests
+
+
+def _check_status(
+    top: dict[str, str], listed: list[str], fns: dict[str, str],
+    tests: list[str], where: pathlib.Path, errors: list[str]
+) -> None:
+    """Check the spec status fields and append diagnostics in order."""
+    mod, status = top["module"], top["status"]
+    exist = [fns.get(f) == mod for f in listed]
+    if status not in ("planned", "implemented"):
+        errors.append(f"{where}: status must be planned or implemented")
+    elif any(exist) and not all(exist):
+        errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
+    elif all(exist) != (status == "implemented"):
+        errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}")
+    elif status == "implemented":
+        errors += [f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()]
+
+
+def _functions(errors: list[str]) -> dict[str, str]:
+    """Collect public function modules and report missing module declarations."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
     fns = {}
     for mod in MODULES:
@@ -39,6 +92,13 @@ def main():
             continue
         for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
             fns[name] = mod
+    return fns
+
+
+def main() -> None:
+    """Check that specs, fixtures and implemented functions agree."""
+    errors = []
+    fns = _functions(errors)
     owner = {}
     fixture_functions = set()
     specs = sorted((ROOT / "spec").glob("*.yaml"))
@@ -64,36 +124,9 @@ def main():
             owner[f] = where
             if f"pub fn {f}<" not in text:
                 errors.append(f"{where}: signatures do not name pub fn {f}")
-        parts = top["fixture"].split()
-        if len(parts) != 2:
-            errors.append(f"{where}: fixture must be '<file> <key>'")
-        else:
-            ks = keys_of(parts[0])
-            if ks is None:
-                errors.append(f"{where}: fixture file {parts[0]} missing")
-            elif parts[1] != "all" and parts[1] not in ks:
-                errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
-            else:
-                fixture_functions.update(ks)
-                errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
-        reads = re.findall(r"^\s+read:\s*(\S+)", text, re.MULTILINE)
-        if not reads or any(r not in READ for r in reads):
-            errors.append(f"{where}: each citation needs read: direct, via or none")
-        if len(re.findall(r"^\s+read:\s*via\b", text, re.MULTILINE)) != len(re.findall(r"^\s+via:", text, re.MULTILINE)):
-            errors.append(f"{where}: each citation with read: via needs a via: line")
-        routes = re.findall(r"^\s+- route:\s*(\S+)", text, re.MULTILINE)
-        tests = re.findall(r"^\s+test:\s*(\S+)", text, re.MULTILINE)
-        if sorted(routes) != ["O", "P", "X"] or len(tests) != 3:
-            errors.append(f"{where}: needs the routes O, X and P, each with a test")
-        exist = [fns.get(f) == mod for f in listed]
-        if status not in ("planned", "implemented"):
-            errors.append(f"{where}: status must be planned or implemented")
-        elif any(exist) and not all(exist):
-            errors.append(f"{where}: only some of {listed} exist in src/{mod}.rs")
-        elif all(exist) != (status == "implemented"):
-            errors.append(f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}")
-        elif status == "implemented":
-            errors += [f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()]
+        _check_fixture(top, listed, where, fixture_functions, errors)
+        tests = _check_validation(text, where, errors)
+        _check_status(top, listed, fns, tests, where, errors)
     errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner]
     errors += [f"tests/fixtures: function {n} is in no spec" for n in sorted(fixture_functions - {"function"})
                if n not in owner]
