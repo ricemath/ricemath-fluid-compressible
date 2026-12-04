@@ -27,4 +27,14 @@ the endpoint test uses integer inequalities rather than the logarithm algorithm.
 
 ## Validation
 
-Mutation sweep and gate results will be recorded after completion.
+The requested full mutation command stops before testing mutants because the
+unmutated `tests/oracle_density.rs` test builds a fake mpmath module without
+`mpf`, then evaluates the `mp.mpf` annotation of the oracle's `text` helper.
+`tools/gate.sh` reaches workspace tests and fails at the same test; fixture/spec
+checks, formatting, clippy, and the preceding lint steps pass. No protected path
+was changed to work around this failure.
+
+A focused sweep uses the same package and source filter, with two workers and
+`-- --lib --test rayleigh_inverse --test mutants_2_rayleigh_inverse`.
+Its results are recorded below when complete. Focused standard and no_std
+checks pass; each new test completes in less than one second.
