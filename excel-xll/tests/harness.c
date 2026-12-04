@@ -4,8 +4,8 @@
 #include <string.h>
 #include <math.h>
 
-typedef XLOPER12 *(*Udf)(double, double);
-typedef int (*AutoOpen)(void);
+typedef XLOPER12 *(WINAPI *Udf)(double, double);
+typedef int (WINAPI *AutoOpen)(void);
 typedef struct { const char *symbol; const char *id; const char *help; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, 0},
 static Row rows[] = {
@@ -52,7 +52,7 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     result->val.num = 1; return xlretSuccess;
 }
 static void test_udfs(HMODULE module) {
-#define UDF(name, id, shape, help) do {     Udf call = (Udf)(void *)GetProcAddress(module, "xll_" #name);     check(call != NULL, "export " #name);     if (call != NULL) {         const double inputs[][2] = {{1.4, 2}, {1.4, 1}, {1.4, 0}, {1, 2}, {1.4, -1}, {NAN, 2}, {1.4, INFINITY}};         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) {             double expected = 0;             int32_t status = rm_comp_##name(inputs[j][0], inputs[j][1], &expected, NULL);             XLOPER12 *actual = call(inputs[j][0], inputs[j][1]);             if (status == RM_COMP_OK) {                 check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof expected) == 0, "result bits " #name);             } else { check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "error " #name); }         }     } } while (0);
+#define UDF(name, id, shape, help) do {     Udf call; FARPROC address = GetProcAddress(module, "xll_" #name); memcpy(&call, &address, sizeof call);     check(call != NULL, "export " #name);     if (call != NULL) {         const double inputs[][2] = {{1.4, 2}, {1.4, 1}, {1.4, 0}, {1, 2}, {1.4, -1}, {NAN, 2}, {1.4, INFINITY}};         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) {             double expected = 0;             int32_t status = rm_comp_##name(inputs[j][0], inputs[j][1], &expected, NULL);             XLOPER12 *actual = call(inputs[j][0], inputs[j][1]);             if (status == RM_COMP_OK) {                 check(actual->xltype == xltypeNum && memcmp(&actual->val.num, &expected, sizeof expected) == 0, "result bits " #name);             } else { check(actual->xltype == xltypeErr && actual->val.err == xlerrNum, "error " #name); }         }     } } while (0);
 #include "udf_list.h"
 #undef UDF
 }
@@ -61,8 +61,9 @@ int main(int argc, char **argv) {
     HMODULE module = LoadLibraryA(argv[1]);
     check(module != NULL, "LoadLibrary");
     if (module == NULL) { return 1; }
-    AutoOpen open = (AutoOpen)(void *)GetProcAddress(module, "xlAutoOpen");
-    AutoOpen close = (AutoOpen)(void *)GetProcAddress(module, "xlAutoClose");
+    AutoOpen open; AutoOpen close;
+    FARPROC address = GetProcAddress(module, "xlAutoOpen"); memcpy(&open, &address, sizeof open);
+    address = GetProcAddress(module, "xlAutoClose"); memcpy(&close, &address, sizeof close);
     check(open != NULL && close != NULL, "lifecycle exports");
     if (open != NULL && close != NULL) {
         check(open() == 1, "xlAutoOpen");
