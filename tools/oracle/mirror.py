@@ -69,7 +69,7 @@ def _defl(g: Scalar, m: Scalar, s: Scalar, c: Scalar, D: DType) -> Scalar:
     return np.arctan2(num, den)
 
 
-def _obl_special(g: Scalar, m: Scalar, D: DType, sonic: bool) -> tuple[Scalar, Scalar]:
+def _obl_special(g: Scalar, m: Scalar, D: DType, *, sonic: bool) -> tuple[Scalar, Scalar]:
     """Wave angle and deflection at the maximum deflection or at the sonic point."""
     one = D(1)
     x = m * m
@@ -121,11 +121,12 @@ def _oblique(name: str, D: DType, g: Scalar, m: Scalar, *a: Scalar) -> Scalar:
         delta = np.arctan2(s * ((g - one) + D(2) * rn), c * (g + one))  # beta - theta
         return _ns_m2_of(g, mn, D) / np.sin(delta)
     sonic = "sonic" in name
-    beta, theta = _obl_special(g, m, D, sonic)
+    beta, theta = _obl_special(g, m, D, sonic=sonic)
     return theta if name.endswith("deflection") else beta
 
 
-def _isentropic(name: str, D: DType, g: Scalar, m: Scalar, q: Scalar, w: Scalar) -> Scalar:
+def _isentropic(name: str, D: DType, g: Scalar, m: Scalar, qw: tuple[Scalar, Scalar]) -> Scalar:
+    q, w = qw
     one = D(1)
     if name == "isentropic_temperature_ratio":
         return one + q
@@ -178,10 +179,15 @@ def _pm_angle(g: Scalar, D: DType, w: Scalar) -> Scalar:
     return sk * np.arctan(x / sk) - np.arctan(x)
 
 
-def _fanno(name: str, D: DType, g: Scalar, m: Scalar, q: Scalar, w: Scalar) -> Scalar:
-    one, half = D(1), D(0.5)
-    c = (g + one) * half
-    h = (g - one) * half
+def _fanno(
+    name: str,
+    D: DType,
+    g: Scalar,
+    m: Scalar,
+    state: tuple[Scalar, Scalar, Scalar, Scalar],
+) -> Scalar:
+    q, w, c, h = state
+    one = D(1)
     if name == "fanno_temperature_ratio":
         return c / (one + q)
     if name == "fanno_pressure_ratio":
@@ -205,9 +211,30 @@ def _fanno(name: str, D: DType, g: Scalar, m: Scalar, q: Scalar, w: Scalar) -> S
     raise KeyError(name)
 
 
-def _rayleigh(name: str, D: DType, g: Scalar, m: Scalar, q: Scalar, w: Scalar) -> Scalar:
-    one, half = D(1), D(0.5)
-    h = (g - one) * half
+def _rayleigh_total_temperature(
+    D: DType,
+    g: Scalar,
+    m: Scalar,
+    q: Scalar,
+    h: Scalar,
+) -> Scalar:
+    one = D(1)
+    if m <= one:
+        den = one + g * m * m
+        return D(2) * (g + one) * m * m * (one + q) / (den * den)
+    r = one / (m * m)
+    return D(2) * (g + one) * (r + h) / ((r + g) * (r + g))
+
+
+def _rayleigh(
+    name: str,
+    D: DType,
+    g: Scalar,
+    m: Scalar,
+    state: tuple[Scalar, Scalar, Scalar, Scalar],
+) -> Scalar:
+    q, w, _c, h = state
+    one = D(1)
     if name == "rayleigh_pressure_ratio":
         return (g + one) / (one + g * m * m)
     if name == "rayleigh_temperature_ratio":
@@ -218,11 +245,7 @@ def _rayleigh(name: str, D: DType, g: Scalar, m: Scalar, q: Scalar, w: Scalar) -
     if name == "rayleigh_velocity_ratio":
         return (g + one) / (one / (m * m) + g)
     if name == "rayleigh_total_temperature_ratio":
-        if m <= one:
-            den = one + g * m * m
-            return D(2) * (g + one) * m * m * (one + q) / (den * den)
-        r = one / (m * m)
-        return D(2) * (g + one) * (r + h) / ((r + g) * (r + g))
+        return _rayleigh_total_temperature(D, g, m, q, h)
     p = (g + one) / (one + g * m * m)
     x = g / (g - one) * np.log1p((g - one) * w / (g + one))
     return np.exp(x + np.log(p))
@@ -239,7 +262,7 @@ def _flow(name: str, D: DType, g: Scalar, m: Scalar) -> Scalar:
         "isentropic_area_ratio",
         "fanno_total_pressure_ratio",
     ):
-        return _isentropic(name, D, g, m, q, w)
+        return _isentropic(name, D, g, m, (q, w))
     if name in (
         "normal_shock_mach",
         "normal_shock_pressure_ratio",
@@ -251,8 +274,11 @@ def _flow(name: str, D: DType, g: Scalar, m: Scalar) -> Scalar:
         return _normal_shock(name, D, g, m, w)
     if name == "prandtl_meyer_angle":
         return _pm_angle(g, D, w)
+    half = D(0.5)
+    c = (g + one) * half
+    h = (g - one) * half
     if name.startswith("fanno_"):
-        return _fanno(name, D, g, m, q, w)
+        return _fanno(name, D, g, m, (q, w, c, h))
     if name in (
         "rayleigh_pressure_ratio",
         "rayleigh_temperature_ratio",
@@ -261,7 +287,7 @@ def _flow(name: str, D: DType, g: Scalar, m: Scalar) -> Scalar:
         "rayleigh_total_temperature_ratio",
         "rayleigh_total_pressure_ratio",
     ):
-        return _rayleigh(name, D, g, m, q, w)
+        return _rayleigh(name, D, g, m, (q, w, c, h))
     raise KeyError(name)
 
 
