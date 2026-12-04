@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+const guidePath = new URL("../../docs/excel.md", import.meta.url);
+
+function guide(): string {
+  return readFileSync(guidePath, "utf8");
+}
+
+function block(document: string, language: string): string {
+  const start = document.indexOf(`\n\`\`\`${language}\n`, document.indexOf(marker));
+  assert.ok(start >= 0, `Missing ${language} block after ${marker}`);
+  const content = start + language.length + 5;
+  const end = document.indexOf("\n```", content);
+  assert.ok(end >= 0, `Unclosed ${language} block`);
+  return document.slice(content, end);
+}
+
+function checkOutput(document: string, actual: string): void {
+  const expected = block(document, "text").split("\n");
+  const lines = actual.trimEnd().split("\n");
+  const offset = document.slice(0, document.indexOf(block(document, "text"))).split("\n").length;
+  for (let index = 0; index < Math.max(expected.length, lines.length); index++) {
+    assert.equal(lines[index], expected[index], `docs/excel.md line ${String(offset + index)}`);
+  }
+}
+
+await test("Given the guide, when the example runs, then every output line matches", (): void => {
+  const document = guide();
+  const module = process.env.RICEMATH_FLUID_COMPRESSIBLE_WASM;
+  assert.ok(module, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
+      module,
+    ],
+    { encoding: "utf8", timeout: 10000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  checkOutput(document, result.stdout);
+});
+
+await test("Given a changed output line, when compared, then the failure names its line", (): void => {
+  const document = guide();
+  const original = block(document, "text");
+  const changed = document.replace(
+    original,
+    `changed output\n${original.split("\n").slice(1).join("\n")}`,
+  );
+  const offset = document.slice(0, document.indexOf(original)).split("\n").length;
+  assert.throws(
+    (): void => {
+      checkOutput(changed, original);
+    },
+    { message: new RegExp(`docs/excel\\.md line ${String(offset)}`) },
+  );
+  assert.throws((): void => {
+    checkOutput(document, `${original}\nextra line`);
+  }, /docs\/excel\.md line/);
+  assert.throws((): void => {
+    checkOutput(document, original.split("\n").slice(0, -1).join("\n"));
+  }, /docs\/excel\.md line/);
+});
+
+await test("Given the example source, when documented, then its TypeScript block is exact", (): void => {
+  const source = readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8");
+  assert.equal(block(guide(), "ts"), source.trimEnd());
+});
+
+await test("Given metadata, when the guide is read, then every id and argument is documented", (): void => {
+  const document = guide();
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string; parameters: { name: string; description: string }[] }[] };
+  for (const fn of metadata.functions) {
+    const row = document
+      .split("\n")
+      .find((line): boolean => line.startsWith(`| \`COMPRESSIBLE.${fn.id}\` |`));
+    assert.ok(row, fn.id);
+    assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), fn.id);
+    for (const param of fn.parameters) {
+      assert.ok(row.includes(`\`${param.name}\`: ${param.description}`), `${fn.id}: ${param.name}`);
+    }
+  }
+});
+
+await test("Given the guide, when read, then required sections and owner steps are present", (): void => {
+  const document = guide();
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
+    assert.ok(document.includes(`\n## ${section}\n`), section);
+  }
+  assert.match(document, /These are owner steps; the gate does not run them/);
+  assert.ok(!document.includes("TODO"));
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  assert.equal(
+    readme.split("\n").filter((line): boolean => line === "- [Excel add-in](docs/excel.md)").length,
+    1,
+  );
+});
