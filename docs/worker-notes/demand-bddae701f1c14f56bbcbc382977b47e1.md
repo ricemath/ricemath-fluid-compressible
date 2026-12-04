@@ -1,0 +1,4 @@
+Implement the assigned XLL UDF rows and fixture replay within the named XLL files.
+Read the plan, ABI and existing harness before writing replay checks first.
+Validate with the focused XLL harness and the declared tools/gate.sh command.
+Keep fixture generators and core APIs unchanged; record results for launcher handoff.
