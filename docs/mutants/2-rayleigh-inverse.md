@@ -19,6 +19,7 @@ the endpoint test uses integer inequalities rather than the logarithm algorithm.
 | temperature inverse, 82 | `>` to `>=` | Ratio 1 returns Mach 1 before this comparison, so equality cannot reach it. |
 | temperature inverse, 87 | regime `==` to `!=` | Subsonic ratio zero still returns the solver's exact zero endpoint, while supersonic ratio zero is rejected before this check. |
 | total-pressure inverse, 133 | `<` to `<=` | Ratio 1 returns Mach 1 before this comparison, so equality cannot reach it. |
+| total-pressure inverse, 153 | match guard to `true` | On the supersonic branch a finite target above 1 is bracketed between the sonic value 1 and the overflow ceiling MAX before Mach can overflow, so the guarded NoValue arm is unreachable. |
 | `two_prod`, 206 | `>` to `>=` | The sealed Float implementations have 24 or 53 mantissa digits, never the threshold 30. |
 | `dd_ln1p`, 256 | `+=` to `*=` | The counter affects only the emergency bound and finite f32/f64 range reduction terminates in at most 1024 halvings without it. |
 | `dd_ln1p`, 257 | `>` to `==` | Range reduction finishes in at most 1024 halvings, before the counter can reach 4096. |
