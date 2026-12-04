@@ -14,7 +14,7 @@ function out = ricemath_fluidcompressible_call(name, nint, varargin)
               'inputs must be real floating-point arrays');
     end
     cls = 'double';
-    if any(cellfun(@issingle, floats))
+    if any(cellfun(@(x) isa(x, 'single'), floats))
         cls = 'single';
     end
     shape = zeros(size(floats{1}), cls);
