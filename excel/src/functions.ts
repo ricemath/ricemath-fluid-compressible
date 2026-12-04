@@ -107,7 +107,8 @@ export function fanno_friction_parameter(gamma: number, mach: number): number {
 /** Mach number from Fanno friction parameter on chosen branch.
  * @customfunction FANNO_MACH_FROM_FRICTION_PARAMETER
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
- * @param value Friction parameter 4 f L* / D (no unit), finite and at least 0; below the supersonic limit.
+ * @param value Friction parameter 4 f L* / D (no unit), finite and at least 0;
+ * on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Mach number (no unit).
  */

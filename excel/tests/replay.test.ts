@@ -76,3 +76,11 @@ await test("Given absent result bits, when decoded, then no hex conversion occur
   assert.equal(fromBits("-"), undefined);
   assert.throws((): unknown => fromBits("invalid"));
 });
+
+await test("Given invalid regimes, when called, then branched functions map BAD_CALL to VALUE", (): void => {
+  for (const fn of Object.values(functions).filter((fn): boolean => fn.length === 3)) {
+    for (const regime of [-1, 2, 0.5, NaN, Infinity]) {
+      assert.throws((): number => fn(1.4, 1, regime), /#VALUE!.*branch/);
+    }
+  }
+});
