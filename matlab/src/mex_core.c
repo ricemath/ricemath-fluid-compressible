@@ -1,11 +1,5 @@
-/*
- * MEX gateway over the C library of ricemath-fluid-compressible.
- * Call: ricemath_fluidcompressible_mex(name, a1, ..., an[, k]) with real arrays a1..an of one
- * class (double or single) and one size, and for some functions a scalar integer code k.
- * Commands: 'version' (text), 'functions' (cell array of the bound names).
- * A C status raises ricemath:fluidcompressible:<kind name> with the detail text.
- */
-#include <stdbool.h>
+/* MEX gateway: ricemath_fluidcompressible_mex(name, a1..an[, k]); name 'version' or 'functions'.
+ * A C status raises ricemath:fluidcompressible:<kind name> with the detail text. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -17,7 +11,6 @@
 #define NAME_LEN 96
 #define BAD_ARG(msg) mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument", "%s", (msg))
 
-/* One element loop for both classes: (T) is the C type, (CALL) the table member. */
 #define RUN_LOOP(T, CALL, ENTRY, PRHS, K, RES) \
     do { \
         const mwSize n_ = mxGetNumberOfElements(RES); \
@@ -42,11 +35,6 @@ static void raise_status(int32_t code, const rm_comp_error_detail *detail, mwSiz
     }
 }
 
-static bool is_real_float(const mxArray *p)
-{
-    return mxIsNumeric(p) && !mxIsComplex(p) && (mxIsDouble(p) || mxIsSingle(p));
-}
-
 static int32_t read_code(const mxArray *p)
 {
     if (!mxIsDouble(p) || mxIsComplex(p) || mxGetNumberOfElements(p) != 1) {
@@ -66,8 +54,8 @@ static void compute(const rmx_entry *entry, int nrhs, const mxArray *prhs[], mxA
     }
     for (int j = 0; j < entry->nfloat; j++) {
         const mxArray *p = prhs[1 + j];
-        if (!is_real_float(p) || mxGetClassID(p) != mxGetClassID(prhs[1])
-            || mxGetNumberOfElements(p) != mxGetNumberOfElements(prhs[1])) {
+        if (mxIsComplex(p) || !(mxIsDouble(p) || mxIsSingle(p))
+            || mxGetClassID(p) != mxGetClassID(prhs[1]) ||mxGetNumberOfElements(p) != mxGetNumberOfElements(prhs[1])) {
             BAD_ARG("inputs must be real arrays of one class and one size");
         }
     }
