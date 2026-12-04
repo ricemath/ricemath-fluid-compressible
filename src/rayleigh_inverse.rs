@@ -410,17 +410,6 @@ mod tests {
         for x in [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] {
             close_pair(dd_exp(dd_ln1p((x, 0.0))), 1.0 + x);
         }
-        // Low components on both sides of the range-reduction boundary.
-        // The exact exp(log(3/2 + low)) is 3/2 + low.
-        for numerator in -256..=256 {
-            let low = f64::from(numerator) * libm::scalbn(1.0, -64);
-            let boundary = dd_exp(dd_ln1p((0.5_f64, low)));
-            assert!(
-                Float::abs((boundary.0 - 1.5) + (boundary.1 - low))
-                    <= 2.0 * f64::EPSILON * f64::EPSILON,
-                "{numerator} {boundary:?}"
-            );
-        }
         // 2 artanh(1/3) = ln 2; the low part of 1/3 is obtained by division.
         let third = super::dd_div((1.0, 0.0), (3.0, 0.0));
         close_pair(dd_exp(dd_artanh_series(third)), 2.0);

@@ -1,4 +1,4 @@
-Previously uncaught: 29; killed by this row: pending sweep; equivalent: pending sweep.
+Previously uncaught: 29; killed by this row: 18; equivalent: 9; unresolved: 2.
 
 The locations below use the packet's original line numbers; functions and
 expressions identify the locations after documentation moved the lines.
@@ -21,9 +21,21 @@ the endpoint test uses integer inequalities rather than the logarithm algorithm.
 | total-pressure inverse, 133 | `<` to `<=` | Ratio 1 returns Mach 1 before this comparison, so equality cannot reach it. |
 | total-pressure inverse, 153 | match guard to `true` | On the supersonic branch a finite target above 1 is bracketed between the sonic value 1 and the overflow ceiling MAX before Mach can overflow, so the guarded NoValue arm is unreachable. |
 | `two_prod`, 206 | `>` to `>=` | The sealed Float implementations have 24 or 53 mantissa digits, never the threshold 30. |
+| `dd_ln1p`, 256 | `+=` to `-=` | The signed counter decreases at most 1024 times, cannot overflow, and never triggers the positive emergency bound before range reduction ends. |
 | `dd_ln1p`, 256 | `+=` to `*=` | The counter affects only the emergency bound and finite f32/f64 range reduction terminates in at most 1024 halvings without it. |
 | `dd_ln1p`, 257 | `>` to `==` | Range reduction finishes in at most 1024 halvings, before the counter can reach 4096. |
 | `dd_ln1p`, 257 | `>` to `>=` | Range reduction finishes in at most 1024 halvings, before the counter can reach 4096. |
+
+## Unresolved survivors (not claimed equivalent)
+
+| Original location (current location) | Mutation | Remaining proof obligation |
+|---|---|---|
+| `dd_ln1p`, 253 (295) | `>` to `>=` | At high component 1/2 the extra reduction uses ln(3/4) + ln(2) = ln(3/2), but this identity alone does not prove identical rounded pairs or endpoint decisions. |
+| `ratio_above_mach0_total_pressure`, 312 (354) | `<` to `<=` | The predicates differ when ratio equals p0.0 and p0.1 is zero; no valid input reaching that computed equality or proof excluding it has been established. |
+
+The original 29 comprise 18 caught mutations, the nine control-flow equivalences
+above, and these two unresolved comparisons. The row is incomplete while these
+proof obligations remain. No production defect has been established.
 
 ## Validation
 
@@ -36,5 +48,8 @@ was changed to work around this failure.
 
 A focused sweep uses the same package and source filter, with two workers and
 `-- --lib --test rayleigh_inverse --test mutants_2_rayleigh_inverse`.
-Its results are recorded below when complete. Focused standard and no_std
+The first complete focused sweep found 128 caught, 50 unviable, 12 missed,
+and no timeouts among 190 mutations. Expanding the exact integer comparisons
+to 512-bit products then caught the original low-part sign deletion at line 311,
+column 54 (current 353:54). Final sweep results follow below. Standard and no_std
 checks pass; each new test completes in less than one second.
