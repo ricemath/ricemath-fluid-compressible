@@ -6,7 +6,6 @@
  * Commands: 'version' (text), 'functions' (cell array of the bound names).
  * A C status raises ricemath:fluidcompressible:<kind name> with the detail text.
  */
-#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
