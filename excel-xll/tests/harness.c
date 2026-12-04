@@ -117,6 +117,6 @@ int main(int argc, char **argv) {
         check(freed == 2, "module name freed on failure"); check(close() == 1, "xlAutoClose");
     }
     check(FreeLibrary(module) != 0, "FreeLibrary");
-    (void)printf("XLL: %zu UDFs checked, %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs checked, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
