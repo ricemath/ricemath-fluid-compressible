@@ -44,7 +44,9 @@ for (const [name, ...inputs] of cases) {
     const fn = bindings[name];
     assert.ok(fn, name);
     const camel = name.replace(/_([a-z])/g, (_, letter: string): string => letter.toUpperCase());
-    const member = wasm.f64[camel as keyof Omit<Functions, "call">] as (...args: number[]) => number;
+    const member = wasm.f64[camel as keyof Omit<Functions, "call">] as (
+      ...args: number[]
+    ) => number;
     for (const args of inputs) assert.equal(toBits(fn(...args)), toBits(member(...args)), name);
   });
 }
@@ -65,7 +67,11 @@ await test("Given invalid input in each module, when called, then Excel NUM erro
 });
 
 await test("Given invalid branch numbers, when called, then Excel VALUE errors result", (): void => {
-  for (const name of ["oblique_shock_wave_angle", "rayleigh_mach_from_total_temperature_ratio", "rayleigh_mach_from_total_pressure_ratio"]) {
+  for (const name of [
+    "oblique_shock_wave_angle",
+    "rayleigh_mach_from_total_temperature_ratio",
+    "rayleigh_mach_from_total_pressure_ratio",
+  ]) {
     const fn = bindings[name];
     assert.ok(fn, name);
     for (const branch of [-1, 2, 0.5, NaN, Infinity]) {
