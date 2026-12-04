@@ -437,17 +437,41 @@ mod tests {
         assert!(ratio_above_mach0_total_pressure(3.0_f32, upper));
     }
 
+    fn integer_product(factors: impl Iterator<Item = u64>) -> [u64; 8] {
+        let mut limbs = [0_u64; 8];
+        limbs[0] = 1;
+        for factor in factors {
+            let mut carry = 0_u128;
+            for limb in &mut limbs {
+                let product = u128::from(*limb) * u128::from(factor) + carry;
+                *limb = u64::try_from(product & u128::from(u64::MAX)).unwrap();
+                carry = product >> 64;
+            }
+            assert_eq!(carry, 0);
+        }
+        limbs.reverse();
+        limbs
+    }
+
     fn endpoint_mantissa(a: u32, b: u32, digits: u32) -> u64 {
         // For gamma = a/b, the exact endpoint r satisfies
         // r^(a-b) (a+b)^b = 2^a b^b. Integer comparisons avoid logs.
         let power = a - b;
-        let rhs = (1_u128 << (a + digits * power)) * u128::from(b).pow(b);
-        let factor = u128::from(a + b).pow(b);
+        let rhs = integer_product(
+            core::iter::repeat_n(2, usize::try_from(a + digits * power).unwrap()).chain(
+                core::iter::repeat_n(u64::from(b), usize::try_from(b).unwrap()),
+            ),
+        );
         let mut lo = 1_u64 << digits;
         let mut hi = 2_u64 << digits;
         while hi - lo > 1 {
             let mid = lo + (hi - lo) / 2;
-            if u128::from(mid).pow(power) * factor < rhs {
+            let lhs = integer_product(
+                core::iter::repeat_n(mid, usize::try_from(power).unwrap()).chain(
+                    core::iter::repeat_n(u64::from(a + b), usize::try_from(b).unwrap()),
+                ),
+            );
+            if lhs < rhs {
                 lo = mid;
             } else {
                 hi = mid;
@@ -458,8 +482,8 @@ mod tests {
 
     #[test]
     fn pressure_endpoint_sides_match_exact_integer_powers() {
-        for b in [1_u32, 2, 4, 8] {
-            for power in 1..=3 {
+        for b in [1_u32, 2, 4, 8, 16] {
+            for power in 1..=6 {
                 let a = b + power;
                 let gamma = f64::from(a) / f64::from(b);
                 let mantissa = endpoint_mantissa(a, b, 23);
@@ -470,7 +494,7 @@ mod tests {
                     f32::from(u16::try_from(a).unwrap()) / f32::from(u16::try_from(b).unwrap());
                 assert!(!ratio_above_mach0_total_pressure(gamma32, lower), "{a}/{b}");
                 assert!(ratio_above_mach0_total_pressure(gamma32, upper), "{a}/{b}");
-                if power <= 2 && b <= 4 {
+                {
                     let mantissa = endpoint_mantissa(a, b, 52);
                     let bits = mantissa + (1022_u64 << 52);
                     assert!(
