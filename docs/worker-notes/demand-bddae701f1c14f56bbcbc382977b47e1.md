@@ -6,3 +6,4 @@ Wrote replay first: typed UDF dispatch, bit/error checks, END validation, per-UD
 Focused pre-implementation build is running with the new replay checks; all required cross-build and Wine tools are installed. Gate source extraction needed a temporary script rather than process substitution.
 - 2026-12-04T16:12:30Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-bddae701f1c14f56bbcbc382977b47e1.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
 Added 46 UDF rows and five typed wrapper shapes, dynamic registration metadata and checked enum conversion. Wine startup is blocked by read-only /run/user/1000/wine; investigating a test-only workaround while compiling and linting.
+All 50 UDFs now cross-compile under the gate warnings-as-errors flags. Cppcheck found three small style issues, now fixed. Wine remains blocked and nested namespaces are unavailable; next complete static analysis and run the full gate.
