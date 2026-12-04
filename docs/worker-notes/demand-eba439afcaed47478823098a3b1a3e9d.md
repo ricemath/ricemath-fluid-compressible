@@ -6,3 +6,4 @@ Extracted validator phases and mirror relation families; next check lint and com
 Cleared all 67 original Ruff findings; removed only their three Python baseline entries and updated only the mirror MANIFEST hash. Focused validators pass.
 - 2026-12-04T06:49:27Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-eba439afcaed47478823098a3b1a3e9d.md, tests/fixtures/MANIFEST, tools/check_fixtures.py, tools/check_specs.py, tools/lint/ruff-baseline.toml, tools/oracle/mirror.py.
 Compared against the fixed pre-task base (not moving launcher snapshots): 8,537 mirror outputs/errors match, including all fixture forward rows and threshold/non-finite inputs. Full gate is running.
+Validator comparison passed 26 success/failure cases with exact diagnostics and status. Gate passed Rust, C and lint checks so far; wasm and thumb targets are unavailable.
