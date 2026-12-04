@@ -36,3 +36,7 @@ helper with a default value, and replacing interpolation division with remainder
 
 All eight new tests pass in both default and no_std modes; the thirteen solver
 tests together finish in under 0.1 seconds. No production defect was identified.
+
+The final `tools/gate.sh` run exited 0 with last line `GATE GREEN`, using
+`XDG_CACHE_HOME="$PWD/target/cache"` for the writable tool cache. The gate skipped
+the unavailable microcontroller and WebAssembly Rust targets.
