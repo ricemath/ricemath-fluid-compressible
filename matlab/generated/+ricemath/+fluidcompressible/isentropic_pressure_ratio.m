@@ -1,4 +1,4 @@
-function out = isentropic_pressure_ratio(gamma, mach)
+function [out, err] = isentropic_pressure_ratio(gamma, mach)
 %ISENTROPIC_PRESSURE_RATIO  Isentropic flow: isentropic pressure ratio.
 %   OUT = ricemath.fluidcompressible.isentropic_pressure_ratio(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = isentropic_pressure_ratio(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('isentropic_pressure_ratio', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'isentropic_pressure_ratio', 0, gamma, mach);
 end

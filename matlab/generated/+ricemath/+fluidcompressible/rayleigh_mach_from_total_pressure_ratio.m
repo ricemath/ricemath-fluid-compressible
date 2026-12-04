@@ -1,4 +1,4 @@
-function out = rayleigh_mach_from_total_pressure_ratio(gamma, ratio, regime)
+function [out, err] = rayleigh_mach_from_total_pressure_ratio(gamma, ratio, regime)
 %RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO  Rayleigh flow, inverse with a regime: rayleigh mach from total pressure ratio.
 %   OUT = ricemath.fluidcompressible.rayleigh_mach_from_total_pressure_ratio(GAMMA, RATIO, REGIME)
 %
@@ -11,5 +11,5 @@ function out = rayleigh_mach_from_total_pressure_ratio(gamma, ratio, regime)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('rayleigh_mach_from_total_pressure_ratio', 1, gamma, ratio, regime);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'rayleigh_mach_from_total_pressure_ratio', 1, gamma, ratio, regime);
 end

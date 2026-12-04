@@ -1,4 +1,4 @@
-function out = isentropic_density_ratio(gamma, mach)
+function [out, err] = isentropic_density_ratio(gamma, mach)
 %ISENTROPIC_DENSITY_RATIO  Isentropic flow: isentropic density ratio.
 %   OUT = ricemath.fluidcompressible.isentropic_density_ratio(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = isentropic_density_ratio(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('isentropic_density_ratio', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'isentropic_density_ratio', 0, gamma, mach);
 end
