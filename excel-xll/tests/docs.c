@@ -1,3 +1,5 @@
+#ifndef RICEMATH_XLL_DOC_TESTS_C
+#define RICEMATH_XLL_DOC_TESTS_C
 /* Included by harness.c so the gate checks the document in the same executable. */
 static int doc_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
@@ -86,3 +88,4 @@ static void test_docs(HMODULE module) {
         }
     }
 }
+#endif
