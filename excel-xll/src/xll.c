@@ -1,10 +1,10 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include "ricemath_fluid_compressible.h"
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
