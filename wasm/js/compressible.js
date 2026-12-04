@@ -100,7 +100,8 @@ export async function load(source) {
       },
     };
     for (const name of functionNames) {
-      const { arity, kind } = metadata.get(name);
+      // Every function name was inserted into metadata above; the map is unchanged.
+      const { arity, kind } = /** @type {NonNullable<ReturnType<typeof metadata.get>>} */ (metadata.get(name));
       const camelCase = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
       result[camelCase] = (...values) => result.call(
         name, kind === 0 ? values : values.slice(0, -1), kind === 0 ? undefined : values[values.length - 1],
