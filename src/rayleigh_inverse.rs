@@ -364,3 +364,209 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
         Err(err) => Err(err),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        dd_artanh_series, dd_exp, dd_ln1p, dd_mul, ratio_above_mach0_total_pressure, two_prod,
+    };
+    use crate::float::Float;
+
+    #[test]
+    fn split_product_preserves_the_rounding_residual() {
+        // (1 + 2^-27)^2 = 1 + 2^-26 + 2^-54, exactly.
+        let a = 1.0 + libm::scalbn(1.0, -27);
+        for exponent in [0, 100, -100] {
+            let (hi, lo) = two_prod(libm::scalbn(a, exponent), libm::scalbn(a, -exponent));
+            assert_eq!(hi, 1.0 + libm::scalbn(1.0, -26));
+            assert_eq!(lo, libm::scalbn(1.0, -54));
+        }
+        // The f32 split must preserve the corresponding 2^-26 residual.
+        let a = 1.0_f32 + libm::scalbnf(1.0, -13);
+        for exponent in [0, 20, -20] {
+            let (hi, lo) = two_prod(libm::scalbnf(a, exponent), libm::scalbnf(a, -exponent));
+            assert_eq!(hi, 1.0 + libm::scalbnf(1.0, -12));
+            assert_eq!(lo, libm::scalbnf(1.0, -26));
+        }
+    }
+
+    #[test]
+    fn multiplication_keeps_both_cross_terms() {
+        let tiny = libm::scalbn(1.0, -54);
+        let result = dd_mul((1.0, tiny), (1.0, tiny * 2.0));
+        assert_eq!(result, (1.0 + tiny * 4.0, -tiny));
+    }
+
+    fn close_pair(actual: (f64, f64), expected: f64) {
+        assert!(
+            Float::abs((actual.0 - expected) + actual.1) < 1e-29 * expected.max(1.0),
+            "{actual:?}"
+        );
+    }
+
+    #[test]
+    fn logarithm_reduction_and_series_keep_double_precision() {
+        // exp(ln(1 + x)) = 1 + x, including the reduction boundary x = 1/2.
+        for x in [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] {
+            close_pair(dd_exp(dd_ln1p((x, 0.0))), 1.0 + x);
+        }
+        // 2 artanh(1/3) = ln 2; the low part of 1/3 is obtained by division.
+        let third = super::dd_div((1.0, 0.0), (3.0, 0.0));
+        close_pair(dd_exp(dd_artanh_series(third)), 2.0);
+    }
+
+    #[test]
+    fn exponential_reciprocals_keep_the_low_part() {
+        let positive = dd_exp((0.5_f64, 0.0));
+        let negative = dd_exp((-0.5_f64, 0.0));
+        close_pair(dd_mul(positive, negative), 1.0);
+    }
+
+    #[test]
+    fn mach_zero_pressure_limit_has_an_exact_side() {
+        // gamma = 3 gives u = 1 and p0/p0* = sqrt(2).
+        // Squaring the adjacent f64/f32 floats as exact integers places the
+        // lower float below sqrt(2), and the next float above it.
+        let lower = f64::from_bits(0x3ff6_a09e_667f_3bcc);
+        let upper = f64::from_bits(lower.to_bits() + 1);
+        assert!(!ratio_above_mach0_total_pressure(3.0, lower));
+        assert!(ratio_above_mach0_total_pressure(3.0, upper));
+        let lower = f32::from_bits(0x3fb5_04f3);
+        let upper = f32::from_bits(lower.to_bits() + 1);
+        assert!(!ratio_above_mach0_total_pressure(3.0_f32, lower));
+        assert!(ratio_above_mach0_total_pressure(3.0_f32, upper));
+    }
+
+    // Independent fixed-point exponential bounds invert exp to bound ln(3/2).
+    // Q124 products retain 124 fractional bits using an exact 256-bit product.
+    fn fixed_mul(a: u128, b: u128) -> u128 {
+        let mask = u128::from(u64::MAX);
+        let (al, ah) = (a & mask, a >> 64);
+        let (bl, bh) = (b & mask, b >> 64);
+        let (cross_a, cross_b) = (al * bh, ah * bl);
+        let middle = ((al * bl) >> 64) + (cross_a & mask) + (cross_b & mask);
+        let high = ah * bh + (cross_a >> 64) + (cross_b >> 64) + (middle >> 64);
+        (high << 4) | ((middle & mask) >> 60)
+    }
+
+    fn fixed_exp(x: u128) -> u128 {
+        let mut term = 1_u128 << 124;
+        let mut sum = term;
+        for n in 1..=40 {
+            term = fixed_mul(term, x) / n;
+            sum += term;
+        }
+        sum
+    }
+
+    fn fixed_float(x: f64) -> i128 {
+        let bits = x.to_bits();
+        let exponent = i32::try_from((bits >> 52) & 2047).unwrap() - 1023;
+        let mantissa = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+        let magnitude = i128::from(mantissa) << u32::try_from(exponent + 72).unwrap();
+        if bits >> 63 == 0 {
+            magnitude
+        } else {
+            -magnitude
+        }
+    }
+
+    #[test]
+    fn logarithm_boundary_matches_independent_exponential_bounds() {
+        // Each truncated Q124 Taylor operation rounds downward. For x < 1/2,
+        // each term's error is below three units; 256 units bound all 40 terms
+        // and the omitted positive tail. The resulting root interval is narrower
+        // than an ulp of the logarithm's residual component.
+        let target = 3_u128 << 123;
+        let (mut lo, mut hi) = (0_u128, 1_u128 << 123);
+        while hi - lo > 1 {
+            let mid = lo + (hi - lo) / 2;
+            if fixed_exp(mid) < target {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let actual = dd_ln1p((0.5_f64, 0.0));
+        let error = fixed_float(actual.0) + fixed_float(actual.1) - i128::try_from(lo).unwrap();
+        let exponent = i32::try_from((actual.1.to_bits() >> 52) & 2047).unwrap() - 1023;
+        let ulp = 1_i128 << u32::try_from(exponent + 72).unwrap();
+        assert!(
+            error.abs() + 256 <= ulp,
+            "{actual:?} error={error} ulp={ulp}"
+        );
+    }
+
+    fn integer_product(factors: impl Iterator<Item = u64>) -> [u64; 8] {
+        let mut limbs = [0_u64; 8];
+        limbs[0] = 1;
+        for factor in factors {
+            let mut carry = 0_u128;
+            for limb in &mut limbs {
+                let product = u128::from(*limb) * u128::from(factor) + carry;
+                *limb = u64::try_from(product & u128::from(u64::MAX)).unwrap();
+                carry = product >> 64;
+            }
+            assert_eq!(carry, 0);
+        }
+        limbs.reverse();
+        limbs
+    }
+
+    fn endpoint_mantissa(a: u32, b: u32, digits: u32) -> u64 {
+        // For gamma = a/b, the exact endpoint r satisfies
+        // r^(a-b) (a+b)^b = 2^a b^b. Integer comparisons avoid logs.
+        let power = a - b;
+        let rhs = integer_product(
+            core::iter::repeat_n(2, usize::try_from(a + digits * power).unwrap()).chain(
+                core::iter::repeat_n(u64::from(b), usize::try_from(b).unwrap()),
+            ),
+        );
+        let mut lo = 1_u64 << digits;
+        let mut hi = 2_u64 << digits;
+        while hi - lo > 1 {
+            let mid = lo + (hi - lo) / 2;
+            let lhs = integer_product(
+                core::iter::repeat_n(mid, usize::try_from(power).unwrap()).chain(
+                    core::iter::repeat_n(u64::from(a + b), usize::try_from(b).unwrap()),
+                ),
+            );
+            if lhs < rhs {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
+    }
+
+    #[test]
+    fn pressure_endpoint_sides_match_exact_integer_powers() {
+        for b in [1_u32, 2, 4, 8, 16] {
+            for power in 1..=6 {
+                let a = b + power;
+                let gamma = f64::from(a) / f64::from(b);
+                let mantissa = endpoint_mantissa(a, b, 23);
+                let bits = u32::try_from(mantissa).unwrap() + (126_u32 << 23);
+                let lower = f32::from_bits(bits);
+                let upper = f32::from_bits(bits + 1);
+                let gamma32 =
+                    f32::from(u16::try_from(a).unwrap()) / f32::from(u16::try_from(b).unwrap());
+                assert!(!ratio_above_mach0_total_pressure(gamma32, lower), "{a}/{b}");
+                assert!(ratio_above_mach0_total_pressure(gamma32, upper), "{a}/{b}");
+                {
+                    let mantissa = endpoint_mantissa(a, b, 52);
+                    let bits = mantissa + (1022_u64 << 52);
+                    assert!(
+                        !ratio_above_mach0_total_pressure(gamma, f64::from_bits(bits)),
+                        "{a}/{b}"
+                    );
+                    assert!(
+                        ratio_above_mach0_total_pressure(gamma, f64::from_bits(bits + 1)),
+                        "{a}/{b}"
+                    );
+                }
+            }
+        }
+    }
+}
