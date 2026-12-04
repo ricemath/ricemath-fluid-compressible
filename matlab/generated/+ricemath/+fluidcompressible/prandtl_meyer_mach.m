@@ -1,14 +1,11 @@
 function out = prandtl_meyer_mach(gamma, nu)
 %PRANDTL_MEYER_MACH  Prandtl-Meyer: prandtl meyer mach.
 %   OUT = ricemath.fluidcompressible.prandtl_meyer_mach(GAMMA, NU)
-%   calls the C library through the MEX gateway.
 %
 %   Inputs (real arrays, broadcast to one size; scalars expand):
 %     GAMMA: ratio of specific heats (no unit)
 %     NU: Prandtl-Meyer angle (rad)
-%   Output:
-%     OUT: the result, with the broadcast shape of the inputs.
-%     A single input gives a single result.
+%   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).
 %   Errors: ricemath:fluidcompressible:<kind>, one of
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
