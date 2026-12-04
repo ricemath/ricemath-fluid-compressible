@@ -409,12 +409,16 @@ mod tests {
         let result = solve_monotone(
             |x: f64| {
                 calls.set(calls.get() + 1);
-                Ok(if x < f64::MIN_POSITIVE { 0.0 } else { 1.0 })
+                Ok(if x < f64::MIN_POSITIVE {
+                    -f64::MIN_POSITIVE
+                } else {
+                    f64::MAX
+                })
             },
             0.0,
             1.0,
             Grow::No,
-            0.5,
+            0.0,
         );
         assert_eq!(
             result,
