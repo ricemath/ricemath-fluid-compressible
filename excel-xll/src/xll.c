@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_fluid_compressible.h"
 #include <string.h>
+#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
 
 typedef int32_t (*Binary)(double, double, double *, rm_comp_error_detail *);
 static ExcelCallback callback;
@@ -46,7 +49,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
 __declspec(dllexport) int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "callback pointer size");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
