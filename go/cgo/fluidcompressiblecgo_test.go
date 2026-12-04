@@ -191,7 +191,7 @@ func replay[T fc.Float](t *testing.T, file string, eps float64, f32 bool) {
 	t.Logf("%s: %d rows, %d values, %d equal bits", file, rows, values, equal)
 }
 
-func firstGood(tb testing.TB, name string) (*fixture.Table, []string) {
+func firstGood(tb testing.TB, name string) (table *fixture.Table, row []string) {
 	tb.Helper()
 	table, err := fixture.Read("../../tests/fixtures/values.tsv")
 	if err != nil {
