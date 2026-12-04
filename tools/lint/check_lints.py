@@ -1,11 +1,11 @@
 """Enforce lint standard v1 and its counted exception baseline."""
 
 import argparse
+import asyncio
 import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import tomllib
 from collections.abc import Callable, Iterator
@@ -191,6 +191,31 @@ def exception_count(text: str) -> int:
     return count
 
 
+async def ruff_output(root: Path, paths: list[str]) -> bytes:
+    """Run resolved Ruff without a shell, with repository paths after the option delimiter."""
+    executable = shutil.which("ruff")
+    if executable is None:
+        message = "ruff executable not found"
+        raise FileNotFoundError(message)
+    process = await asyncio.create_subprocess_exec(
+        executable,
+        "check",
+        "--config",
+        "tools/lint/ruff.toml",
+        "--output-format",
+        "json",
+        "--",
+        *paths,
+        cwd=root,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    output, error = await process.communicate()
+    if process.returncode not in {0, 1}:
+        raise ValueError(error.decode().strip())
+    return output
+
+
 def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     """Return the actual legacy file/code pairs from strict Ruff."""
     paths = [
@@ -200,23 +225,11 @@ def ruff_pairs(root: Path) -> set[tuple[str, str]]:
     ]
     if not paths:
         return set()
-    executable = shutil.which("ruff")
-    if executable is None:
-        raise FileNotFoundError("ruff executable not found")
-    # Paths come from the repository walk; -- ends Ruff option parsing.
-    command = [executable, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", "--", *paths]
-    result = subprocess.run(
-        command,
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in {0, 1}:
-        raise ValueError(result.stderr.strip())
+    output = asyncio.run(ruff_output(root, paths))
+
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
+        for item in json.loads(output)
     }
 
 
