@@ -9,3 +9,4 @@ Compared against the fixed pre-task base (not moving launcher snapshots): 8,537 
 Validator comparison passed 26 success/failure cases with exact diagnostics and status. Gate passed Rust, C and lint checks so far; wasm and thumb targets are unavailable.
 Scope check passed against the base: API files and both fixture data files unchanged; Rust baseline unchanged because it contains no assigned files. Only the three assigned Python exception lists were removed.
 Gate stopped at staticcheck because its default cache is outside the writable checkout. Rerunning unchanged gate with XDG_CACHE_HOME pointing into target/cache.
+Arithmetic AST comparison passed: numeric operations and numpy calls retain identical operands and nesting. The cache-adjusted gate is progressing.
