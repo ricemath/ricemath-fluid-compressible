@@ -4,3 +4,4 @@ Will first verify the existing API and package conventions, then run focused che
 Verified Octave 8.4, mkoctfile, existing discovery, and generated API; writing failing documentation/package tests next.
 Added failing tests, example, package metadata, and staging builder; package test now isolates the Octave registry in a child process.
 Focused documentation checks (including output mutation) and temporary package install/load pass; starting the full declared gate.
+Full gate stopped at existing Rust oracle_density test: its Python mpmath stub has no mpf attribute. Protected files were not changed; checking interpreter availability and continuing MATLAB validation.

@@ -5,7 +5,8 @@ function test_pkg(isolated)
     if nargin == 0
         quote = char(39);
         here = strrep(fileparts(mfilename('fullpath')), quote, [quote quote]);
-        expression = ['addpath(' quote here quote '); test_pkg(true)'];
+        expression = ['addpath(' quote here quote '); try; test_pkg(true); ' ...
+                      'catch err; disp(err.message); exit(1); end; exit(0);'];
         quoted = [quote strrep(expression, quote, [quote '"' quote '"' quote]) quote];
         command = ['octave --no-gui --no-window-system --norc --quiet --eval ' quoted];
         [status, output] = system(command);
