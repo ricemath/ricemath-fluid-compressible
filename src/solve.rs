@@ -255,28 +255,30 @@ mod tests {
         use core::cell::Cell;
         // A jump at 2: the first bisection is followed by two secants,
         // then bisection when the width has not halved in two steps.
-        let points: [f64; 7] = [0.0, 8.0, 4.0, 1.0, 1.75, 2.875, 2.03125];
-        let calls = Cell::new(0);
-        let stop = Error::NoConvergence {
-            reason: "trace complete",
-        };
-        let result = solve_monotone(
-            |x: f64| {
-                let index = calls.get();
-                assert_eq!(x.to_bits(), points[index].to_bits());
-                calls.set(index + 1);
-                if index == points.len() - 1 {
-                    return Err(stop);
-                }
-                Ok(if x < 2.0 { 0.0 } else { 4.0 })
-            },
-            0.0,
-            8.0,
-            Grow::No,
-            1.0,
-        );
-        assert_eq!(result, Err(stop));
-        assert_eq!(calls.get(), points.len());
+        for shift in [-4.0, 0.0, 4.0] {
+            let points: [f64; 7] = [0.0, 8.0, 4.0, 1.0, 1.75, 2.875, 2.03125];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "trace complete",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    assert_eq!(x.to_bits(), (points[index] + shift).to_bits());
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    Ok(if x < 2.0 + shift { 0.0 } else { 4.0 })
+                },
+                shift,
+                8.0 + shift,
+                Grow::No,
+                1.0,
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
     }
 
     #[test]
