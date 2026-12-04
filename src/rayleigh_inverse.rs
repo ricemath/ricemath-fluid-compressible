@@ -410,6 +410,12 @@ mod tests {
         for x in [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] {
             close_pair(dd_exp(dd_ln1p((x, 0.0))), 1.0 + x);
         }
+        let boundary = dd_exp(dd_ln1p((0.5_f64, 0.0)));
+        assert!(
+            Float::abs((boundary.0 - 1.5) + boundary.1)
+                <= f64::EPSILON * f64::EPSILON / 4.0,
+            "{boundary:?}"
+        );
         // Include nonzero low parts at the range-reduction boundary.
         // The exact exp(log(3/2 + low)) is 3/2 + low.
         for exponent in 55..=64 {
