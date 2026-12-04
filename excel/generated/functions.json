@@ -1,0 +1,1202 @@
+{
+  "functions": [
+    {
+      "id": "EXPANSION_FAN_MACH",
+      "name": "EXPANSION_FAN_MACH",
+      "description": "Mach number after an expansion turn.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "Turn (radians), finite, at least 0; prandtl_meyer_angle + turn below its limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_DENSITY_RATIO",
+      "name": "FANNO_DENSITY_RATIO",
+      "description": "Density rho/rho* in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_FRICTION_PARAMETER",
+      "name": "FANNO_FRICTION_PARAMETER",
+      "description": "Friction parameter 4 f L* / D in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_MACH_FROM_FRICTION_PARAMETER",
+      "name": "FANNO_MACH_FROM_FRICTION_PARAMETER",
+      "description": "Mach number from Fanno friction parameter on chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "value",
+          "description": "Friction parameter 4 f L* / D (no unit), finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_MACH_FROM_PRESSURE_RATIO",
+      "name": "FANNO_MACH_FROM_PRESSURE_RATIO",
+      "description": "Mach number from Fanno static pressure ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p/p* (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_MACH_FROM_TEMPERATURE_RATIO",
+      "name": "FANNO_MACH_FROM_TEMPERATURE_RATIO",
+      "description": "Mach number from Fanno static temperature ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T/T* (no unit), finite, greater than 0, at most (gamma + 1)/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "name": "FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "description": "Mach number from Fanno total pressure ratio on chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Total pressure ratio p0/p0* (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_PRESSURE_RATIO",
+      "name": "FANNO_PRESSURE_RATIO",
+      "description": "Static pressure p/p* in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_TEMPERATURE_RATIO",
+      "name": "FANNO_TEMPERATURE_RATIO",
+      "description": "Static temperature T/T* in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_TOTAL_PRESSURE_RATIO",
+      "name": "FANNO_TOTAL_PRESSURE_RATIO",
+      "description": "Total pressure p0/p0* in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_VELOCITY_RATIO",
+      "name": "FANNO_VELOCITY_RATIO",
+      "description": "Velocity V/V* in Fanno flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_AREA_RATIO",
+      "name": "ISENTROPIC_AREA_RATIO",
+      "description": "Flow area divided by sonic area A/A* in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_DENSITY_RATIO",
+      "name": "ISENTROPIC_DENSITY_RATIO",
+      "description": "Stagnation density ratio rho0/rho in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_AREA_RATIO",
+      "name": "ISENTROPIC_MACH_FROM_AREA_RATIO",
+      "description": "Mach number from isentropic area ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Area ratio A/A* (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_DENSITY_RATIO",
+      "name": "ISENTROPIC_MACH_FROM_DENSITY_RATIO",
+      "description": "Mach number from isentropic density ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Density ratio rho0/rho (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_PRESSURE_RATIO",
+      "name": "ISENTROPIC_MACH_FROM_PRESSURE_RATIO",
+      "description": "Mach number from isentropic pressure ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p0/p (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO",
+      "name": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO",
+      "description": "Mach number from isentropic temperature ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T0/T (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_PRESSURE_RATIO",
+      "name": "ISENTROPIC_PRESSURE_RATIO",
+      "description": "Stagnation pressure ratio p0/p in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_TEMPERATURE_RATIO",
+      "name": "ISENTROPIC_TEMPERATURE_RATIO",
+      "description": "Stagnation temperature ratio T0/T in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MACH_ANGLE",
+      "name": "MACH_ANGLE",
+      "description": "Mach wave angle to the local flow.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_DENSITY_RATIO",
+      "name": "NORMAL_SHOCK_DENSITY_RATIO",
+      "description": "Density ratio rho2/rho1 across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH",
+      "name": "NORMAL_SHOCK_MACH",
+      "description": "Downstream Mach number across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO",
+      "name": "NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO",
+      "description": "Upstream Mach number from normal shock density ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Density ratio rho2/rho1 (no unit), finite and at least 1; below (gamma + 1)/(gamma - 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH",
+      "name": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH",
+      "description": "Upstream Mach number from downstream Mach.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach2",
+          "description": "Downstream Mach (no unit), finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO",
+      "name": "NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO",
+      "description": "Upstream Mach number from normal shock pressure ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p2/p1 (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO",
+      "name": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO",
+      "description": "Upstream Mach number from normal shock temperature ratio.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T2/T1 (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "name": "NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "description": "Upstream Mach number from normal shock total pressure loss.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Total pressure ratio p02/p01 (no unit), finite, 0 < ratio <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_PITOT_RATIO",
+      "name": "NORMAL_SHOCK_PITOT_RATIO",
+      "description": "Pitot pressure ratio p02/p1 across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_PRESSURE_RATIO",
+      "name": "NORMAL_SHOCK_PRESSURE_RATIO",
+      "description": "Static pressure ratio p2/p1 across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_TEMPERATURE_RATIO",
+      "name": "NORMAL_SHOCK_TEMPERATURE_RATIO",
+      "description": "Static temperature ratio T2/T1 across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO",
+      "name": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO",
+      "description": "Total pressure ratio p02/p01 across a normal shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_DEFLECTION",
+      "name": "OBLIQUE_SHOCK_DEFLECTION",
+      "description": "Flow deflection from an oblique shock wave angle.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_DOWNSTREAM_MACH",
+      "name": "OBLIQUE_SHOCK_DOWNSTREAM_MACH",
+      "description": "Downstream Mach number from an oblique shock wave angle.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_MAX_DEFLECTION",
+      "name": "OBLIQUE_SHOCK_MAX_DEFLECTION",
+      "description": "Maximum attached oblique shock deflection.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE",
+      "name": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE",
+      "description": "Wave angle at maximum attached oblique shock deflection.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_SONIC_DEFLECTION",
+      "name": "OBLIQUE_SHOCK_SONIC_DEFLECTION",
+      "description": "Oblique shock deflection where downstream Mach is 1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE",
+      "name": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE",
+      "description": "Oblique shock wave angle where downstream Mach is 1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_WAVE_ANGLE",
+      "name": "OBLIQUE_SHOCK_WAVE_ANGLE",
+      "description": "Wave angle for an attached oblique shock on the chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_MEYER_ANGLE",
+      "name": "PRANDTL_MEYER_ANGLE",
+      "description": "Prandtl-Meyer angle from Mach number.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_MEYER_MACH",
+      "name": "PRANDTL_MEYER_MACH",
+      "description": "Mach number from the Prandtl-Meyer angle.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Angle (radians), finite, at least 0 and below prandtl_meyer_max_angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_MEYER_MAX_ANGLE",
+      "name": "PRANDTL_MEYER_MAX_ANGLE",
+      "description": "Limiting Prandtl-Meyer angle at infinite Mach number.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_DENSITY_RATIO",
+      "name": "RAYLEIGH_DENSITY_RATIO",
+      "description": "Density rho/rho* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO",
+      "name": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO",
+      "description": "Mach number from Rayleigh static pressure.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "p/p* (no unit), finite, 0 < ratio <= gamma + 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "name": "RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO",
+      "description": "Mach number from Rayleigh stagnation pressure on the chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "p0/p0* (no unit), finite, at least 1; subsonic: at most the ratio at Mach 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO",
+      "name": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO",
+      "description": "Mach number from Rayleigh stagnation temperature on the chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "T0/T0* (no unit), finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PRESSURE_RATIO",
+      "name": "RAYLEIGH_PRESSURE_RATIO",
+      "description": "Static pressure p/p* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_TEMPERATURE_RATIO",
+      "name": "RAYLEIGH_TEMPERATURE_RATIO",
+      "description": "Static temperature T/T* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_TOTAL_PRESSURE_RATIO",
+      "name": "RAYLEIGH_TOTAL_PRESSURE_RATIO",
+      "description": "Stagnation pressure p0/p0* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_TOTAL_TEMPERATURE_RATIO",
+      "name": "RAYLEIGH_TOTAL_TEMPERATURE_RATIO",
+      "description": "Stagnation temperature T0/T0* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_VELOCITY_RATIO",
+      "name": "RAYLEIGH_VELOCITY_RATIO",
+      "description": "Velocity V/V* in Rayleigh flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
