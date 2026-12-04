@@ -4,6 +4,9 @@ function test_replay()
     path = getenv('RICEMATH_FLUID_COMPRESSIBLE_RESULTS');
     assert(~isempty(path), 'RICEMATH_FLUID_COMPRESSIBLE_RESULTS must name the native replay');
     lines = strsplit(fileread(path), sprintf('\n'));
+    names = ricemath_fluidcompressible_mex('functions');
+    functions = cellfun(@(n) str2func(['ricemath.fluidcompressible.' n]), ...
+                        names, 'UniformOutput', false);
     counts = [0 0];
     ending = -1;
     seen = {};
@@ -19,7 +22,7 @@ function test_replay()
             counts(slot) = counts(slot) + 1;
             seen{end + 1} = row{3};
             try
-                check_row(row);
+                check_row(row, functions{find(strcmp(names, row{3}), 1)});
             catch err
                 differences{end + 1} = sprintf('line %d %s: %s', i, row{3}, err.message);
             end
@@ -33,14 +36,13 @@ function test_replay()
     assert(isempty(differences), 'Octave fixture replay differs');
     assert(sum(counts), ending);
     assert(counts, [6653 6609]);
-    names = ricemath_fluidcompressible_mex('functions');
     assert(numel(names), 50);
     assert(all(ismember(names, seen)), 'a bound function has no replay line');
 end
 
-function check_row(row)
+function check_row(row, fn)
     % CHECK_ROW  Compare status, result bits and the optional core field name.
-    args = cellfun(@(s) typecast(hex_bits(s), 'double'), strsplit(row{5}, ','));
+    args = hex2num(char(strsplit(row{5}, ','))).';
     if strcmp(row{2}, 'f32')
         args = single(args);
     end
@@ -48,7 +50,6 @@ function check_row(row)
     if ~strcmp(row{4}, '-1')
         args{end + 1} = str2double(row{4});
     end
-    fn = str2func(['ricemath.fluidcompressible.' row{3}]);
     [result, err] = fn(args{:});
     status = str2double(row{6});
     if status == 0
@@ -71,9 +72,9 @@ function check_row(row)
 end
 
 function bits = hex_bits(text)
-    % HEX_BITS  Parse two exactly representable halves, avoiding double rounding.
+    % HEX_BITS  Decode the stored bits directly, including NaN payloads.
     assert(~strcmp(text, '-'), 'an absent field is not a hexadecimal number');
-    bits = bitor(bitshift(uint64(hex2dec(text(1:8))), 32), uint64(hex2dec(text(9:16))));
+    bits = typecast(hex2num(text), 'uint64');
 end
 
 %!test
