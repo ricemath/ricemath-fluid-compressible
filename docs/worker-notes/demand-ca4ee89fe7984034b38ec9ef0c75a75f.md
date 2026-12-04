@@ -6,3 +6,4 @@ Added failing tests, example, package metadata, and staging builder; package tes
 Focused documentation checks (including output mutation) and temporary package install/load pass; starting the full declared gate.
 Full gate stopped at existing Rust oracle_density test: its Python mpmath stub has no mpf attribute. Protected files were not changed; checking interpreter availability and continuing MATLAB validation.
 Archive inspection caught that tar() alone writes an uncompressed archive; builder now applies gzip explicitly and subprocess failures exit nonzero.
+MATLAB suite passed all 12 blocks in 13.493 seconds; replay covered 13,262 rows with zero differences. Documentation mutation, archive contents/install/load, miss_hit, generated checks, and exact README bullet check pass.
