@@ -1,0 +1,211 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
+published. It exposes all 50 compressible-flow functions as scalar, double-precision
+worksheet functions over the Rust C library. No separate C-library DLL is needed.
+
+## Which route
+
+The Office.js add-in, where available, supports Excel on the web, Mac and Windows.
+The XLL runs in Windows desktop Excel without a web server; its native calls are
+the faster route for large sheets (no performance ratio is promised).
+Both routes use the same `COMPRESSIBLE.<ID>` names: **load only one**.
+The Office.js sources are in [excel/](../excel/).
+
+## Functions
+
+Arguments appear in call order. `(1)` means no unit; `(rad)` means radians.
+Mach numbers, `gamma`, ratios and enum numbers are dimensionless. `gamma` must
+be finite and greater than 1; all numeric inputs must be finite. The caller
+chooses the branch. For domains and physical definitions, see the
+[Rust function index](../README.md#function-index) and [C guide](c-api.md).
+`0` denotes stagnation, `1` upstream, `2` downstream and `*` the sonic reference
+state. The Fanno friction parameter is `4 f L* / D`, with Fanning factor `f`
+(the Darcy factor is `4 f`). Ratios have no unit; angle results are in radians.
+
+| Argument | Number | Meaning |
+|---|---:|---|
+| `regime` | 0 | Subsonic |
+| `regime` | 1 | Supersonic |
+| `branch` | 0 | Weak shock |
+| `branch` | 1 | Strong shock |
+
+Other enum values, including fractions, are rejected. Use numeric codes in cells.
+Each C function below is its f64 entry point; the XLL supplies the output and
+error-detail arguments internally. It does not expose the f32 entry points.
+
+| Excel name | Arguments with units | C function |
+|---|---|---|
+| `COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO` | gamma (1), mach (1) | `rm_comp_isentropic_temperature_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_isentropic_pressure_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO` | gamma (1), mach (1) | `rm_comp_isentropic_density_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_AREA_RATIO` | gamma (1), mach (1) | `rm_comp_isentropic_area_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO` | gamma (1), ratio (1) | `rm_comp_isentropic_mach_from_temperature_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO` | gamma (1), ratio (1) | `rm_comp_isentropic_mach_from_pressure_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO` | gamma (1), ratio (1) | `rm_comp_isentropic_mach_from_density_ratio` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_isentropic_mach_from_area_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH` | gamma (1), mach (1) | `rm_comp_normal_shock_mach` |
+| `COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_normal_shock_pressure_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO` | gamma (1), mach (1) | `rm_comp_normal_shock_density_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO` | gamma (1), mach (1) | `rm_comp_normal_shock_temperature_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_normal_shock_total_pressure_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO` | gamma (1), mach (1) | `rm_comp_normal_shock_pitot_ratio` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION` | gamma (1), mach (1), beta (rad) | `rm_comp_oblique_shock_deflection` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH` | gamma (1), mach (1), beta (rad) | `rm_comp_oblique_shock_downstream_mach` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION` | gamma (1), mach (1) | `rm_comp_oblique_shock_max_deflection` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE` | gamma (1), mach (1) | `rm_comp_oblique_shock_max_deflection_wave_angle` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE` | gamma (1), mach (1) | `rm_comp_oblique_shock_sonic_wave_angle` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION` | gamma (1), mach (1) | `rm_comp_oblique_shock_sonic_deflection` |
+| `COMPRESSIBLE.PRANDTL_MEYER_ANGLE` | gamma (1), mach (1) | `rm_comp_prandtl_meyer_angle` |
+| `COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE` | gamma (1) | `rm_comp_prandtl_meyer_max_angle` |
+| `COMPRESSIBLE.PRANDTL_MEYER_MACH` | gamma (1), nu (rad) | `rm_comp_prandtl_meyer_mach` |
+| `COMPRESSIBLE.EXPANSION_FAN_MACH` | gamma (1), mach (1), turn (rad) | `rm_comp_expansion_fan_mach` |
+| `COMPRESSIBLE.MACH_ANGLE` | mach (1) | `rm_comp_mach_angle` |
+| `COMPRESSIBLE.FANNO_TEMPERATURE_RATIO` | gamma (1), mach (1) | `rm_comp_fanno_temperature_ratio` |
+| `COMPRESSIBLE.FANNO_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_fanno_pressure_ratio` |
+| `COMPRESSIBLE.FANNO_DENSITY_RATIO` | gamma (1), mach (1) | `rm_comp_fanno_density_ratio` |
+| `COMPRESSIBLE.FANNO_VELOCITY_RATIO` | gamma (1), mach (1) | `rm_comp_fanno_velocity_ratio` |
+| `COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_fanno_total_pressure_ratio` |
+| `COMPRESSIBLE.FANNO_FRICTION_PARAMETER` | gamma (1), mach (1) | `rm_comp_fanno_friction_parameter` |
+| `COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_pressure_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_temperature_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_density_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_velocity_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_total_temperature_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_rayleigh_total_pressure_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO` | gamma (1), ratio (1) | `rm_comp_normal_shock_mach_from_pressure_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO` | gamma (1), ratio (1) | `rm_comp_normal_shock_mach_from_density_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO` | gamma (1), ratio (1) | `rm_comp_normal_shock_mach_from_temperature_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO` | gamma (1), ratio (1) | `rm_comp_normal_shock_mach_from_total_pressure_ratio` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH` | gamma (1), mach2 (1) | `rm_comp_normal_shock_mach_from_downstream_mach` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO` | gamma (1), ratio (1) | `rm_comp_fanno_mach_from_temperature_ratio` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO` | gamma (1), ratio (1) | `rm_comp_fanno_mach_from_pressure_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO` | gamma (1), ratio (1) | `rm_comp_rayleigh_mach_from_pressure_ratio` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER` | gamma (1), value (1), regime (1) | `rm_comp_fanno_mach_from_friction_parameter` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_fanno_mach_from_total_pressure_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_rayleigh_mach_from_total_temperature_ratio` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_rayleigh_mach_from_total_pressure_ratio` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE` | gamma (1), mach (1), theta (rad), branch (1) | `rm_comp_oblique_shock_wave_angle` |
+
+## Errors
+
+`#NUM!` means invalid input or no finite value for those inputs. This includes an
+invalid regime or branch. `#VALUE!` means no convergence, a null output pointer,
+a caught panic or an unknown C-library error. Excel can also reject or coerce a
+cell value before calling the UDF. The XLL maps C status kinds; it does not return
+the C error-detail text to cells. See [C status rules](c-api.md#status-and-output-rules).
+
+## Build
+
+From the repository root on a host with Rust's `x86_64-pc-windows-gnu` target,
+mingw-w64 (`x86_64-w64-mingw32-gcc`) and Wine, run the declared project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The final line must be `GATE GREEN`. Check that the XLL steps actually ran:
+the gate reports `SKIPPED` if the compiler, target or Wine is absent. It builds
+`target/xll/ricemath_fluidcompressible.xll` and `target/xll/harness.exe`.
+The XLL steps use these commands (with the warning flags described below):
+
+```sh
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_compressible_capi.a"
+cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi
+NATIVE=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+mkdir -p target/xll
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidcompressible.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+```
+
+Run standalone commands under `nice -n 10` as well. There is no signing step or
+certificate placeholder in the build.
+
+## Install and unblock (owner steps)
+
+The owner performs these steps on Windows with 64-bit desktop Excel:
+
+1. Copy `ricemath_fluidcompressible.xll` to a trusted folder that will keep it.
+2. For a downloaded file, right-click the XLL, choose **Properties**, tick
+   **Unblock**, then choose **Apply** and **OK**. If Unblock is absent, the file
+   may not carry a download block.
+3. In Excel, choose **File > Options > Add-ins**. Select **Excel Add-ins** in
+   Manage, choose **Go**, then **Browse**, and select the unblocked XLL. Keep its
+   entry checked. Unload the Office.js route first if it provides the same names.
+4. Enter a formula from the example below in a cell (prepend `=`). Local Excel
+   settings may use semicolons in place of commas as argument separators.
+
+The add-in is **never code-signed** (owner decision D55). Windows SmartScreen or
+Excel may warn about an unsigned add-in. Unblocking does not sign the file and
+an organization policy may still prevent loading it; consult the owner or the
+organization's administrator rather than disabling security controls globally.
+
+## The declarations
+
+[xll_abi.h](../excel-xll/src/xll_abi.h) contains this project's own minimal
+interface declarations for the public Excel C interface. The declarations and
+explanations are original project text, licensed under the repository's
+`MIT OR Apache-2.0` terms. No Microsoft Excel SDK file is in the tree, fetched,
+or copied. Windows platform headers come from the mingw-w64 toolchain.
+
+Compile-time size checks pin the Win64 layout: `XLOPER12` is 32 bytes, `xltype`
+is at byte offset 24, and `XCHAR` is a 2-byte UTF-16 code unit. The harness also
+checks callback numbers, registration metadata, thread-safe registration and
+lifecycle behavior. These checks cover the interface used here; the harness
+emulates Excel callbacks under Wine and does not replace an owner test in Excel.
+
+## Lint and tests
+
+`tools/gate.sh` defines the build flags as follows; set this variable before the
+standalone build commands above:
+
+```sh
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
+`x86_64-w64-mingw32` target and the mingw include directory as a system include.
+It runs cppcheck with `--platform=win64`, `--std=c11`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1` and
+`--inline-suppr`. Both analyze `src/xll.c` and `tests/harness.c` under
+`excel-xll/`; the latter includes `replay.c` and `docs.c` so they are checked too.
+An exception is written only as `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The gate generates reference results from the existing fixtures, then runs:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidcompressible.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
+`mshtml`. Run from the repository root so fixture and document paths resolve.
+The harness loads the built XLL, checks all 50 registrations, replays every f64
+fixture result with equal bits, and tests invalid branch inputs. The core's f32
+fixtures are not XLL inputs. The document check requires every registered ID
+exactly once in the function table. It prints the example via exported UDFs and
+compares it with the marked block below, reporting the first differing line.
+Removing the guide, changing an example line, or dropping a table ID fails the
+harness. Fixtures are generated by `tools/oracle`; do not edit them by hand.
+
+## Example
+
+Use each left-hand expression as an Excel formula with a leading `=`. The first
+three results cover isentropic flow, a normal shock and Fanno flow. The fourth
+uses invalid `gamma = 1`. Numbers are printed with 12 significant digits
+(`%.12g`); trailing zeroes are omitted. This block contains only the harness's
+example lines, not its replay summary.
+
+<!-- expected output of the XLL harness example -->
+```text
+COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2) = 7.82444906687
+COMPRESSIBLE.NORMAL_SHOCK_MACH(1.4,2) = 0.57735026919
+COMPRESSIBLE.FANNO_FRICTION_PARAMETER(1.4,2) = 0.304996502581
+COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
+```
