@@ -4,3 +4,4 @@ Resolve the retained XLL clang-tidy finding within the authorized gate/workflow 
 Run prerequisite regression tests and the complete project gate; record the results.
 Prerequisite regression tests: 50 passed. Investigating the XLL cross-target clang-tidy invocation and retained include-cleaner finding.
 Reproduced the retained failure: only corecrt.h is unused in each XLL translation unit. Removed those two redundant includes under the instruction to make source changes needed to resolve retained findings; kept lint checks intact.
+The default stable toolchain lacks the required embedded target, so the full gate correctly failed in prerequisites. Checking the already-installed pinned CI toolchain before rerunning; no prerequisite bypass.
