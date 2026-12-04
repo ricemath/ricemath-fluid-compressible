@@ -16,7 +16,8 @@ type inverseCase struct {
 
 func checkInverses[T Float](t *testing.T, prefix string, cases []inverseCase) {
 	t.Helper()
-	for _, tc := range cases {
+	for i := range cases {
+		tc := &cases[i]
 		r := replay[T](t, prefix+"_mach_from_"+tc.name, tc.inverse)
 		offset := choose(is32[T](), 2, 0)
 		require(t, r.rows == tc.counts[offset] && r.errorRows == tc.counts[offset+1], tc.name, r)
