@@ -14,12 +14,19 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const gate = readFileSync(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+const gate = readFileSync(
+  new URL("../../tools/gate.sh", import.meta.url),
+  "utf8",
+);
 const tools =
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
-const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+const targets = [
+  "thumbv7em-none-eabihf",
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-gnu",
+];
 
 function sandbox(run) {
   const root = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
@@ -30,17 +37,28 @@ function sandbox(run) {
   }
 }
 
-function runGate({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs } = {}) {
+function runGate({
+  missingTool,
+  missingTarget,
+  rustupFails,
+  missingModule,
+  missingComponent,
+  missingJs,
+} = {}) {
   let result;
   sandbox((root) => {
     const bin = join(root, "bin");
     mkdirSync(bin);
     mkdirSync(join(root, "tools"));
-    copyFileSync(new URL("../../tools/gate.sh", import.meta.url), join(root, "tools/gate.sh"));
+    copyFileSync(
+      new URL("../../tools/gate.sh", import.meta.url),
+      join(root, "tools/gate.sh"),
+    );
     symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
     const js = join(root, "js");
     for (const name of ["@types/node", "typescript-eslint"]) {
-      if (name !== missingJs) mkdirSync(join(js, "node_modules", name), { recursive: true });
+      if (name !== missingJs)
+        mkdirSync(join(js, "node_modules", name), { recursive: true });
     }
     for (const tool of [...tools, "eslint", "prettier"]) {
       if (tool === missingTool || tool === missingJs) continue;
@@ -52,7 +70,9 @@ fi
 echo 'unexpected cargo invocation' >&2
 exit 73`;
       if (tool === "rustup")
-        body = rustupFails ? "exit 9" : `printf '%s\\n' ${targets.filter((t) => t !== missingTarget).join(" ")}`;
+        body = rustupFails
+          ? "exit 9"
+          : `printf '%s\\n' ${targets.filter((t) => t !== missingTarget).join(" ")}`;
       if (tool === "perl") body = `[[ "$1" != '-M${missingModule}' ]]`;
       writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
       chmodSync(join(bin, tool), 0o755);
@@ -72,7 +92,10 @@ function failsEarly(options, message) {
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
   assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
-  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  assert.doesNotMatch(
+    result.stdout + result.stderr,
+    /SKIPPED|GATE GREEN|unexpected cargo invocation/,
+  );
 }
 
 for (const tool of tools)
@@ -86,17 +109,24 @@ for (const target of targets)
       `required Rust target ${target} is not installed (rustup target add ${target})`,
     );
   });
-test("rustup failure", () => failsEarly({ rustupFails: true }, "cannot list installed Rust targets"));
+test("rustup failure", () =>
+  failsEarly({ rustupFails: true }, "cannot list installed Rust targets"));
 for (const name of ["FFI::Platypus", "Test2::V0"])
   test(`missing Perl module ${name}`, () => {
-    failsEarly({ missingModule: name }, `required Perl module ${name} is missing`);
+    failsEarly(
+      { missingModule: name },
+      `required Perl module ${name} is missing`,
+    );
   });
 for (const [command, component] of [
   ["fmt", "rustfmt"],
   ["clippy", "clippy"],
 ])
   test(`missing ${component}`, () => {
-    failsEarly({ missingComponent: command }, `required Rust component ${component} is not installed`);
+    failsEarly(
+      { missingComponent: command },
+      `required Rust component ${component} is not installed`,
+    );
   });
 for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
   test(`missing Office.js prerequisite ${name}`, () => {
@@ -121,31 +151,54 @@ function checkPins(lines) {
       mkdirSync(join(root, ".github/workflows"), { recursive: true });
       writeFileSync(join(root, ".github/workflows/test.yml"), lines);
     }
-    const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+    const start = gate.indexOf(
+      'step "workflow actions are pinned by full commit hash"',
+    );
     assert.notEqual(start, -1);
     const end = gate.indexOf("\nstep ", start + 1);
     const block = gate.slice(start, end === -1 ? undefined : end);
-    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${block}`], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...process.env, PATH: `${resolve(process.execPath, "..")}:${process.env.PATH}` },
-    });
+    result = spawnSync(
+      "/bin/bash",
+      ["-c", `set -euo pipefail\nstep() { :; }\n${block}`],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 5000,
+        env: {
+          ...process.env,
+          PATH: `${resolve(process.execPath, "..")}:${process.env.PATH}`,
+        },
+      },
+    );
   });
   return result;
 }
 for (const [name, lines, status] of [
   ["unpinned action", "      - uses: actions/checkout@v4\n", 1],
-  ["pinned action", "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n", 0],
-  ["pinned action subpath", "        uses: owner/repo/path@11bd71901bbe5b1630ceea73d27597364c9af683 # v1\n", 0],
+  [
+    "pinned action",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n",
+    0,
+  ],
+  [
+    "pinned action subpath",
+    "        uses: owner/repo/path@11bd71901bbe5b1630ceea73d27597364c9af683 # v1\n",
+    0,
+  ],
   ["short hash", "      - uses: actions/checkout@11bd719 # v4.2.2\n", 1],
-  ["missing tag comment", "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n", 1],
+  [
+    "missing tag comment",
+    "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n",
+    1,
+  ],
   ["no workflows", null, 0],
 ])
   test(name, () => assert.equal(checkPins(lines).status, status));
 
 test("only repository-file skips remain", () => {
-  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
+  for (const line of gate
+    .split("\n")
+    .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
       /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/,
@@ -155,7 +208,10 @@ test("only repository-file skips remain", () => {
 });
 
 test("repository workflows pass the gate pin check", () => {
-  const workflow = readFileSync(new URL("./release-ci.yml", import.meta.url), "utf8");
+  const workflow = readFileSync(
+    new URL("./release-ci.yml", import.meta.url),
+    "utf8",
+  );
   assert.equal(checkPins(workflow).status, 0);
   assert.match(
     workflow,
@@ -169,22 +225,37 @@ function checkRelease(citation, zenodo) {
   sandbox((root) => {
     writeFileSync(join(root, "CITATION.cff"), citation);
     writeFileSync(join(root, ".zenodo.json"), zenodo);
-    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    const start = gate.indexOf(
+      'step "release files: CITATION.cff and .zenodo.json"',
+    );
     assert.notEqual(start, -1, "release metadata gate step must exist");
     const end = gate.indexOf("\nstep ", start + 1);
-    result = spawnSync("/bin/bash", ["-c", `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end === -1 ? undefined : end)}`], {
-      cwd: root,
-      encoding: "utf8",
-      timeout: 5000,
-    });
+    result = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end === -1 ? undefined : end)}`,
+      ],
+      {
+        cwd: root,
+        encoding: "utf8",
+        timeout: 5000,
+      },
+    );
   });
   assert.equal(result.error, undefined);
   return result;
 }
 
 test("release files: real metadata passes with empty owner fields", () => {
-  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
-  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
+  const citation = readFileSync(
+    new URL("../../CITATION.cff", import.meta.url),
+    "utf8",
+  );
+  const zenodo = readFileSync(
+    new URL("../../.zenodo.json", import.meta.url),
+    "utf8",
+  );
   const result = checkRelease(citation, zenodo);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
@@ -192,36 +263,79 @@ test("release files: real metadata passes with empty owner fields", () => {
 for (const field of ["doi", "orcid", "date-released"])
   for (const value of ['"filled"', "", "''", "null"])
     test(`release files: citation rejects ${field}: ${value}`, () => {
-      const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
-      const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
-      assert.equal(checkRelease(`${citation}\n${field}: ${value}\n`, zenodo).status, 1);
+      const citation = readFileSync(
+        new URL("../../CITATION.cff", import.meta.url),
+        "utf8",
+      );
+      const zenodo = readFileSync(
+        new URL("../../.zenodo.json", import.meta.url),
+        "utf8",
+      );
+      assert.equal(
+        checkRelease(`${citation}\n${field}: ${value}\n`, zenodo).status,
+        1,
+      );
     });
 
 for (const field of ["doi", "publication_date", "orcid", "title", "license"])
   test(`release files: Zenodo rejects changed ${field}`, () => {
-    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
-    const zenodo = JSON.parse(readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"));
-    if (field === "orcid") zenodo.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
+    const citation = readFileSync(
+      new URL("../../CITATION.cff", import.meta.url),
+      "utf8",
+    );
+    const zenodo = JSON.parse(
+      readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8"),
+    );
+    if (field === "orcid")
+      zenodo.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
     else zenodo[field] = "filled";
     assert.equal(checkRelease(citation, JSON.stringify(zenodo)).status, 1);
   });
 
 test("release files: explicit empty citation fields pass", () => {
-  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
-  const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
-  const emptyOwnerFields = citation.replace('    given-names: "Kevin J."', '    given-names: "Kevin J."\n    orcid: ""');
-  assert.equal(checkRelease(`${emptyOwnerFields}\ndoi: ""\ndate-released: ""\n`, zenodo).status, 0);
+  const citation = readFileSync(
+    new URL("../../CITATION.cff", import.meta.url),
+    "utf8",
+  );
+  const zenodo = readFileSync(
+    new URL("../../.zenodo.json", import.meta.url),
+    "utf8",
+  );
+  const emptyOwnerFields = citation.replace(
+    '    given-names: "Kevin J."',
+    '    given-names: "Kevin J."\n    orcid: ""',
+  );
+  assert.equal(
+    checkRelease(`${emptyOwnerFields}\ndoi: ""\ndate-released: ""\n`, zenodo)
+      .status,
+    0,
+  );
 });
 
 for (const field of ["cff-version", "title", "license"])
   test(`release files: citation requires ${field}`, () => {
-    const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
-    const zenodo = readFileSync(new URL("../../.zenodo.json", import.meta.url), "utf8");
-    assert.equal(checkRelease(citation.replace(new RegExp(`^${field}:.*\\n`, "m"), ""), zenodo).status, 1);
+    const citation = readFileSync(
+      new URL("../../CITATION.cff", import.meta.url),
+      "utf8",
+    );
+    const zenodo = readFileSync(
+      new URL("../../.zenodo.json", import.meta.url),
+      "utf8",
+    );
+    assert.equal(
+      checkRelease(
+        citation.replace(new RegExp(`^${field}:.*\\n`, "m"), ""),
+        zenodo,
+      ).status,
+      1,
+    );
   });
 
 test("release files: malformed JSON fails", () => {
-  const citation = readFileSync(new URL("../../CITATION.cff", import.meta.url), "utf8");
+  const citation = readFileSync(
+    new URL("../../CITATION.cff", import.meta.url),
+    "utf8",
+  );
   assert.equal(checkRelease(citation, "{").status, 1);
 });
 
@@ -233,8 +347,14 @@ test("push and pull request workflow runs the full gate", () => {
   assert.match(workflow, /permissions:\s+contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\s+rustup default 1\.100\.1/);
+  assert.match(
+    workflow,
+    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\s+rustup default 1\.100\.1/,
+  );
   assert.match(workflow, /node-version: 22/);
   assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
-  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/);
+  assert.match(
+    workflow,
+    /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
+  );
 });
