@@ -1,4 +1,4 @@
-function out = prandtl_meyer_angle(gamma, mach)
+function [out, err] = prandtl_meyer_angle(gamma, mach)
 %PRANDTL_MEYER_ANGLE  Prandtl-Meyer: prandtl meyer angle.
 %   OUT = ricemath.fluidcompressible.prandtl_meyer_angle(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = prandtl_meyer_angle(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('prandtl_meyer_angle', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'prandtl_meyer_angle', 0, gamma, mach);
 end

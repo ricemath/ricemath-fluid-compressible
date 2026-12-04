@@ -1,4 +1,4 @@
-function out = fanno_friction_parameter(gamma, mach)
+function [out, err] = fanno_friction_parameter(gamma, mach)
 %FANNO_FRICTION_PARAMETER  Fanno flow: fanno friction parameter.
 %   OUT = ricemath.fluidcompressible.fanno_friction_parameter(GAMMA, MACH)
 %
@@ -10,5 +10,5 @@ function out = fanno_friction_parameter(gamma, mach)
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_fluidcompressible_call('fanno_friction_parameter', 0, gamma, mach);
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'fanno_friction_parameter', 0, gamma, mach);
 end
