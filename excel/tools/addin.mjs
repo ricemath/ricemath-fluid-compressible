@@ -108,13 +108,16 @@ function checkManifest() {
   )
     fail("Malformed XML");
   if (!/<Id>[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}<\/Id>/i.test(xml)) fail("Invalid manifest Id");
+  if (!/<Namespace resid="Functions.Namespace"\s*\/>/.test(xml))
+    fail("Invalid namespace reference");
   if (!/<bt:String\s+id="Functions.Namespace"\s+DefaultValue="COMPRESSIBLE"\s*\/>/.test(xml))
     fail("Invalid namespace");
   const version = JSON.parse(read("excel/package.json")).version + ".0";
   if (!xml.includes(`<Version>${version}</Version>`)) fail("Invalid manifest Version");
-  const resources = [...xml.matchAll(/(?:DefaultValue|DefaultUrl)="(https:[^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  const resources = [
+    ...xml.matchAll(/<(?:bt:Url|SourceLocation)\b[^>]*\b(?:DefaultValue|DefaultUrl)="([^"]+)"/g),
+  ].map((m) => m[1]);
+  if (resources.length < 3) fail("Missing manifest URLs");
   const files = new Set(["excel/src/functions.html", "excel/generated/functions.json"]);
   for (const resource of resources) {
     const url = new URL(resource);

@@ -57,6 +57,8 @@ await test("Given a manifest, when checked, then bad namespace, resources and XM
     assert.equal(run(root, "check-manifest").status, 0);
     for (const bad of [
       xml.replace("COMPRESSIBLE", "WRONG"),
+      xml.replace("https://localhost", "http://localhost"),
+      xml.replace('Namespace resid="Functions.Namespace"', 'Namespace resid="Functions.Page"'),
       xml.replace("functions.html", "missing.html"),
       xml.replace("</OfficeApp>", "</Wrong>"),
       xml.replace("0.1.0.0", "9.9.9.9"),
