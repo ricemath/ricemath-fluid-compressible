@@ -437,6 +437,66 @@ mod tests {
         assert!(ratio_above_mach0_total_pressure(3.0_f32, upper));
     }
 
+    // Independent fixed-point exponential bounds invert exp to bound ln(3/2).
+    // Q124 products retain 124 fractional bits using an exact 256-bit product.
+    fn fixed_mul(a: u128, b: u128) -> u128 {
+        let mask = u128::from(u64::MAX);
+        let (al, ah) = (a & mask, a >> 64);
+        let (bl, bh) = (b & mask, b >> 64);
+        let (cross_a, cross_b) = (al * bh, ah * bl);
+        let middle = ((al * bl) >> 64) + (cross_a & mask) + (cross_b & mask);
+        let high = ah * bh + (cross_a >> 64) + (cross_b >> 64) + (middle >> 64);
+        (high << 4) | ((middle & mask) >> 60)
+    }
+
+    fn fixed_exp(x: u128) -> u128 {
+        let mut term = 1_u128 << 124;
+        let mut sum = term;
+        for n in 1..=40 {
+            term = fixed_mul(term, x) / n;
+            sum += term;
+        }
+        sum
+    }
+
+    fn fixed_float(x: f64) -> i128 {
+        let bits = x.to_bits();
+        let exponent = i32::try_from((bits >> 52) & 2047).unwrap() - 1023;
+        let mantissa = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+        let magnitude = i128::from(mantissa) << u32::try_from(exponent + 72).unwrap();
+        if bits >> 63 == 0 {
+            magnitude
+        } else {
+            -magnitude
+        }
+    }
+
+    #[test]
+    fn logarithm_boundary_matches_independent_exponential_bounds() {
+        // Each truncated Q124 Taylor operation rounds downward. For x < 1/2,
+        // each term's error is below three units; 256 units bound all 40 terms
+        // and the omitted positive tail. The resulting root interval is narrower
+        // than an ulp of the logarithm's residual component.
+        let target = 3_u128 << 123;
+        let (mut lo, mut hi) = (0_u128, 1_u128 << 123);
+        while hi - lo > 1 {
+            let mid = lo + (hi - lo) / 2;
+            if fixed_exp(mid) < target {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        let actual = dd_ln1p((0.5_f64, 0.0));
+        let error = fixed_float(actual.0) + fixed_float(actual.1) - i128::try_from(lo).unwrap();
+        let exponent = i32::try_from((actual.1.to_bits() >> 52) & 2047).unwrap() - 1023;
+        let half_ulp = 1_i128 << u32::try_from(exponent + 71).unwrap();
+        assert!(
+            error.abs() + 256 <= half_ulp,
+            "{actual:?} error={error} half_ulp={half_ulp}"
+        );
+    }
+
     fn integer_product(factors: impl Iterator<Item = u64>) -> [u64; 8] {
         let mut limbs = [0_u64; 8];
         limbs[0] = 1;
