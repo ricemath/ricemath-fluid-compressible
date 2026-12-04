@@ -1,6 +1,10 @@
 #include "xll_abi.h"
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <corecrt.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
 #include "ricemath_fluid_compressible.h"
 #include <stdio.h>
 #include <string.h>
