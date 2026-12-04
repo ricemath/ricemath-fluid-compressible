@@ -108,9 +108,14 @@ fn large_gamma_endpoint_classification_agrees_across_float_types() {
         let gamma = f32::from_bits(bits);
         let single = rayleigh_mach_from_total_pressure_ratio(gamma, ratio, Regime::Subsonic);
         let double = rayleigh_mach_from_total_pressure_ratio(
-            f64::from(gamma), f64::from(ratio), Regime::Subsonic,
+            f64::from(gamma),
+            f64::from(ratio),
+            Regime::Subsonic,
         );
-        assert_eq!(matches!(single, Err(Error::NoValue { .. })),
-                   matches!(double, Err(Error::NoValue { .. })), "gamma={gamma:?} bits={bits:#x}");
+        assert_eq!(
+            matches!(single, Err(Error::NoValue { .. })),
+            matches!(double, Err(Error::NoValue { .. })),
+            "gamma={gamma:?} bits={bits:#x}"
+        );
     }
 }
