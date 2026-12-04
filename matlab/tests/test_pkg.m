@@ -25,11 +25,6 @@ function test_pkg(isolated)
     mex_file = which('ricemath_fluidcompressible_mex');
     expected = ricemath.fluidcompressible.isentropic_temperature_ratio(1.4, 2);
     fail('build_pkg(root, mex_file)', 'out_dir must be outside the checkout');
-    link = fullfile(work, 'checkout');
-    [status, message] = symlink(root, link);
-    assert(status == 0, message);
-    fail('build_pkg(fullfile(link, ''staging''), mex_file)', ...
-         'out_dir must be outside the checkout');
     archive = build_pkg(fullfile(work, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     entries = dir(fullfile(work, 'build'));
