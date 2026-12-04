@@ -98,11 +98,9 @@ def _check_status(
     top: dict[str, str],
     listed: list[str],
     fns: dict[str, str],
-    tests: list[str],
     where: pathlib.Path,
-    *,
     errors: list[str],
-) -> None:
+) -> bool:
     """Check the spec status fields and append diagnostics in order."""
     mod, status = top["module"], top["status"]
     exist = [fns.get(f) == mod for f in listed]
@@ -114,10 +112,9 @@ def _check_status(
         errors.append(
             f"{where}: status {status}, but the functions in src/{mod}.rs exist: {all(exist)}"
         )
-    elif status == "implemented":
-        errors += [
-            f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
-        ]
+    else:
+        return status == "implemented"
+    return False
 
 
 def _functions(errors: list[str]) -> dict[str, str]:
@@ -178,7 +175,10 @@ def main() -> None:
         listed = _check_functions(spec, text, top, owner, errors)
         _check_fixture(top, listed, where, fixture_functions, errors)
         tests = _check_validation(text, where, errors)
-        _check_status(top, listed, fns, tests, where, errors=errors)
+        if _check_status(top, listed, fns, where, errors):
+            errors += [
+                f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
+            ]
     errors += [
         f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
     ]
