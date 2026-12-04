@@ -406,27 +406,30 @@ mod tests {
     #[test]
     fn mutation_refinement_limit_is_an_error() {
         use core::cell::Cell;
-        let calls = Cell::new(0);
-        let result = solve_monotone(
-            |x: f64| {
-                calls.set(calls.get() + 1);
-                Ok(if x < f64::MIN_POSITIVE {
-                    -f64::MIN_POSITIVE
-                } else {
-                    f64::MAX
+        for reflect in [false, true] {
+            let calls = Cell::new(0);
+            let result = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    let coordinate = if reflect { -x } else { x };
+                    Ok(if coordinate < f64::MIN_POSITIVE {
+                        -f64::MIN_POSITIVE
+                    } else {
+                        f64::MAX
+                    })
+                },
+                if reflect { -1.0 } else { 0.0 },
+                if reflect { 0.0 } else { 1.0 },
+                Grow::No,
+                0.0,
+            );
+            assert_eq!(
+                result,
+                Err(Error::NoConvergence {
+                    reason: "the bracketing solver reached its step limit"
                 })
-            },
-            0.0,
-            1.0,
-            Grow::No,
-            0.0,
-        );
-        assert_eq!(
-            result,
-            Err(Error::NoConvergence {
-                reason: "the bracketing solver reached its step limit"
-            })
-        );
-        assert_eq!(calls.get(), 202);
+            );
+            assert_eq!(calls.get(), 202);
+        }
     }
 }
