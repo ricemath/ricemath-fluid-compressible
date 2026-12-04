@@ -8,7 +8,7 @@ function test_pkg(isolated)
                           fileparts(mfilename('fullpath')));
         [status, output] = system(command);
         assert(status == 0, output);
-        return;
+        return
     end
     assert(isolated);
     old_path = path();
