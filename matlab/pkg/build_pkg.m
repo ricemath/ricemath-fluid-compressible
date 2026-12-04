@@ -25,8 +25,10 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-APACHE'), folder);
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(folder, 'COPYING'));
     write_index(folder, root);
-    archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, name, staging);
+    tar_file = fullfile(staging, [name '.tar']);
+    tar(tar_file, name, staging);
+    compressed = gzip(tar_file, out_dir);
+    archive = compressed{1};
 end
 
 function out_dir = external_directory(out_dir, root)
