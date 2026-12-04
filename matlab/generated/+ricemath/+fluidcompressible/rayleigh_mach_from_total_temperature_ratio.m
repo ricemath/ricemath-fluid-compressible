@@ -7,7 +7,7 @@ function [out, err] = rayleigh_mach_from_total_temperature_ratio(gamma, ratio, r
 %     RATIO: ratio (no unit)
 %     REGIME: regime code, scalar: 0 subsonic, 1 supersonic
 %   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).
-%   [OUT, ERR]: ERR is [] on success; one output throws ricemath:fluidcompressible:<kind>:
+%   Errors: ricemath:fluidcompressible:<kind>, one of
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice

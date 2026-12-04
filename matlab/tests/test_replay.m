@@ -24,7 +24,11 @@ function test_replay()
             assert(~isempty(indices), ['no replay line for ' names{n}]);
             good = indices(strcmp(rows{6}(indices), '0'));
             try
-                check_success(rows, good, fn, kind{1});
+                bad = check_success(rows, good, fn, kind{1});
+                for i = bad.'
+                    differences{end + 1} = sprintf('line %d %s: result bits differ', ...
+                                                   selected(i), names{n});
+                end
             catch err
                 differences{end + 1} = sprintf('line %d %s: %s', ...
                                                selected(good(1)), names{n}, err.message);
@@ -51,8 +55,9 @@ function test_replay()
     assert(all(ismember(rows{3}, names)), 'unknown replay function');
 end
 
-function check_success(rows, indices, fn, kind)
+function bad = check_success(rows, indices, fn, kind)
     % CHECK_SUCCESS  Batch independent successful rows through an array wrapper call.
+    bad = [];
     packed = char(strrep(rows{5}(indices), ',', ''));
     args = {};
     for j = 1:16:size(packed, 2)
@@ -73,7 +78,8 @@ function check_success(rows, indices, fn, kind)
         [result, err] = fn(inputs{:});
         assert(isempty(err));
         expected = typecast(hex2num(char(rows{7}(indices(mask)))), 'uint64');
-        assert(typecast(double(result), 'uint64'), expected);
+        subset = indices(mask);
+        bad = [bad; subset(typecast(double(result), 'uint64') ~= expected)];
     end
 end
 
@@ -99,11 +105,8 @@ function check_row(row, fn, parameters)
     if isempty(position)
         position = -1;
     end
-    assert(mod(err.status, 256), status);
-    assert(err.status, status + 256 * (position + 1));
-    assert(err.position, position);
-    assert(err.field, field);
-    assert(err.set, 0);
+    assert(err.status == status + 256 * (position + 1) && ...
+           err.position == position && strcmp(err.field, field) && err.set == 0);
     assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'message'; ...
                                         'position'; 'field'; 'reason'; 'set'}));
 end

@@ -6,7 +6,7 @@ function [out, err] = rayleigh_velocity_ratio(gamma, mach)
 %     GAMMA: ratio of specific heats (no unit)
 %     MACH: Mach number (no unit)
 %   Output: OUT, the result, with the broadcast shape of the inputs (single in, single out).
-%   [OUT, ERR]: ERR is [] on success; one output throws ricemath:fluidcompressible:<kind>:
+%   Errors: ricemath:fluidcompressible:<kind>, one of
 %     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
 %
 %   Copyright (c) 2026 Kevin J. Rice
