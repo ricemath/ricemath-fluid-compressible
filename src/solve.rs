@@ -325,7 +325,11 @@ mod tests {
                 let result = solve_monotone(
                     |x: f64| {
                         calls.set(calls.get() + 1);
-                        Ok(if x.to_bits() == lo.to_bits() { 0.0 } else { 1.0 })
+                        Ok(if x.to_bits() == lo.to_bits() {
+                            0.0
+                        } else {
+                            1.0
+                        })
                     },
                     lo,
                     hi,
@@ -349,7 +353,11 @@ mod tests {
                 let result = solve_monotone(
                     |x: f64| {
                         calls.set(calls.get() + 1);
-                        Ok(if x.to_bits() == lo.to_bits() { 0.0 } else { 1.0 })
+                        Ok(if x.to_bits() == lo.to_bits() {
+                            0.0
+                        } else {
+                            1.0
+                        })
                     },
                     lo,
                     hi,
