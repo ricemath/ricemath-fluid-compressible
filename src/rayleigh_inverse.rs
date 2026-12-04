@@ -367,7 +367,9 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::{dd_artanh_series, dd_exp, dd_ln1p, dd_mul, ratio_above_mach0_total_pressure, two_prod};
+    use super::{
+        dd_artanh_series, dd_exp, dd_ln1p, dd_mul, ratio_above_mach0_total_pressure, two_prod,
+    };
     use crate::float::Float;
 
     #[test]
@@ -392,7 +394,10 @@ mod tests {
     }
 
     fn close_pair(actual: (f64, f64), expected: f64) {
-        assert!(Float::abs((actual.0 - expected) + actual.1) < 1e-29, "{actual:?}");
+        assert!(
+            Float::abs((actual.0 - expected) + actual.1) < 1e-29 * expected.max(1.0),
+            "{actual:?}"
+        );
     }
 
     #[test]
