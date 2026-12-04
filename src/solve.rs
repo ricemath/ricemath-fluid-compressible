@@ -434,4 +434,33 @@ mod tests {
             assert_eq!(calls.get(), 202);
         }
     }
+
+    #[test]
+    fn mutation_rounded_secant_uses_midpoint_instead_of_stopping() {
+        use core::cell::Cell;
+        for reflect in [false, true] {
+            let points = [0.0_f64, 1.0, 0.5, if reflect { 0.75 } else { 0.25 }];
+            let calls = Cell::new(0);
+            let stop = Error::NoConvergence {
+                reason: "rounded secant checked",
+            };
+            let result = solve_monotone(
+                |x: f64| {
+                    let index = calls.get();
+                    assert_eq!(x.to_bits(), points[index].to_bits());
+                    calls.set(index + 1);
+                    if index == points.len() - 1 {
+                        return Err(stop);
+                    }
+                    Ok(if reflect { 1.0 - x } else { x })
+                },
+                0.0,
+                1.0,
+                Grow::No,
+                f64::from_bits(1),
+            );
+            assert_eq!(result, Err(stop));
+            assert_eq!(calls.get(), points.len());
+        }
+    }
 }
