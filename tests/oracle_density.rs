@@ -77,7 +77,7 @@ class Generator:
 
 namespace.update(Gen=Generator, platform=platform)
 for name in ('mp', 'np', 'scipy', 'sympy'):
-    namespace[name] = SimpleNamespace(__version__='test', nstr=lambda value, digits: str(value))
+    namespace[name] = SimpleNamespace(__version__='test', mpf=float, nstr=lambda value, digits: str(value))
 exec(compile(ast.Module(body=constants + helpers, type_ignores=[]), str(source), 'exec'), namespace)
 with tempfile.TemporaryDirectory() as temporary:
     for density in (1, 10):
