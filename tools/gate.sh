@@ -28,6 +28,17 @@ for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
   prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
+# Release CI pins 1.100.1. That install can hold the targets when the active one does not.
+listed=$(rustup +1.100.1 target list --installed 2>/dev/null || true)
+case $'\n'"$listed"$'\n' in
+  *$'\n'x86_64-pc-windows-gnu$'\n'*)
+    listed=$(rustup target list --installed 2>/dev/null || true)
+    case $'\n'"$listed"$'\n' in
+      *$'\n'x86_64-pc-windows-gnu$'\n'*) ;;
+      *) export RUSTUP_TOOLCHAIN=1.100.1 ;;
+    esac
+    ;;
+esac
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
