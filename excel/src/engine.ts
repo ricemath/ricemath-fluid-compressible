@@ -2,7 +2,7 @@ import { CompressibleError, STATUS } from "../../wasm/js/compressible.js";
 import type { Compressible } from "../../wasm/js/compressible.js";
 
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
-type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
+type ErrorFactory = (code: ExcelErrorCode, message: string) => unknown;
 
 let currentEngine: Compressible | undefined;
 let errorFactory: ErrorFactory = (code, message): Error => new Error(`${code}: ${message}`);
