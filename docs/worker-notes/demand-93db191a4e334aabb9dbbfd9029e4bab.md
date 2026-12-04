@@ -7,3 +7,5 @@ Reproduced the retained failure: only corecrt.h is unused in each XLL translatio
 The default stable toolchain lacks the required embedded target, so the full gate correctly failed in prerequisites. Checking the already-installed pinned CI toolchain before rerunning; no prerequisite bypass.
 Focused XLL clang-tidy now passes without disabling a lint. Full gate is running with the existing CI-pinned RUSTUP_TOOLCHAIN=1.100.1, which has all three required targets installed.
 Full gate passed prerequisites, workflow pin checks, fixture/spec/doc checks, Rust formatting/clippy, C lint, JavaScript lint, Python lint, and shell syntax; proceeding through runtime checks.
+Full gate passed Rust workspace tests, no-default-features tests, rustdoc, embedded-target build, and native C smoke/header/example checks; continuing binding checks.
+Gate reached Go staticcheck after passing wasm replay (13,262 rows). Staticcheck tried to write outside the sandbox; rerunning with XDG_CACHE_HOME in target/gate-cache, preserving all gate checks.
