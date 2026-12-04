@@ -8,3 +8,4 @@ Created the guide with all 50 metadata ids, argument ranges, runtime/error detai
 Focused checks remain green, including changed/missing/extra output diagnostics. The new TypeScript is 112 lines (157 including the retained example), below the 400-line limit; README and the example need no change. Full gate has passed prerequisites and Rust lint and is continuing.
 - 2026-12-04T22:04:14Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/excel.md, docs/worker-notes/demand-b7cb6f5b8f84415dbdeb55ebce9f3574.md, excel/tests/docs.test.ts.
 Full gate has passed Rust tests, no_std tests/build, rustdoc, C checks and wasm equal-bit replay (13,262 fixture rows); it is now checking language bindings. The original documentation link regression passes in the gate.
+Go lint reports zero issues; race tests and benchmarks pass. Waiting for cross-builds and the remaining binding checks; no implementation changes since focused validation.
