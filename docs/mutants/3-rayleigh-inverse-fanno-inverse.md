@@ -1,4 +1,4 @@
-Previously uncaught: 31; killed by this row: pending verification; equivalent: pending verification.
+Previously uncaught: 31; killed by this row: 15; equivalent: 15; unresolved: 1.
 
 The locations use the packet's line numbers, except that the two solver comparisons
 have moved from 98/120 to 106/128. Production code is unchanged. The focused
@@ -27,12 +27,10 @@ tests. The initial unrestricted sweep was interrupted; its baseline passed, but 
 
 | Location | Mutation | Unresolved observation |
 |---|---|---|
-| `normal_shock.rs:222:22` | `<` to `<=` | At gamma=2 and Mach=1e6 the branches differ by 30 output ulps; the original is farther from the exact rational reference, so this is not an equivalence and needs a regression that respects the reference-value rule. |
 | `rayleigh_inverse.rs:354:44` | `<` to `<=` | The predicates differ if the computed low part is zero and ratio equals the high part; neither a reachable input nor a proof excluding it has been established. |
 
 A bounded random f32 endpoint probe was interrupted without finding a zero low
-part; that search is not a proof. These two entries remain unresolved and this
-row is partial.
+part; that search is not a proof. This entry remains unresolved and this row is partial.
 
 An existing production limitation was observed, without changing production code:
 `normal_shock_mach_from_temperature_ratio(1e100_f64, next_float_above_one)`
@@ -40,7 +38,31 @@ returns `NoValue` because squaring the quadratic coefficient overflows, although
 the physical root is finite and near Mach one. The regression uses gamma=1e60,
 where that intermediate remains finite.
 
-A second production limitation was observed at `normal_shock.rs:236`:
+A second production limitation was observed in `normal_shock_total_pressure_ratio`:
 `normal_shock_total_pressure_ratio(3.0_f64, 1e154)` returns zero after the
 intermediate `2 * gamma * w` overflows, while the exact gamma=3 identity gives
 a positive representable result near `4 / (sqrt(3) * 1e154)`.
+
+## Regression coverage
+
+All added tests are in `tests/mutants_3_rayleigh_inverse_fanno_inverse.rs`.
+
+| Mutations killed | Regression |
+|---|---|
+| Fanno forward 318:18 `-` to `+`, 318:41 `-` to `+` or `/` (3) | The gamma=3 and gamma=15 friction values approach their exact infinite-Mach limits from below with a bounded gap. |
+| Fanno inverse 98:42 `/` to `*`, 98:52 `*` to `/`, 99:17 `*` to `+`, 100:17 `-` to `+` or `/` (5) | `fanno_supersonic_limit_rejects_large_friction` checks full error values, including 9/64 between the real and division-mutated limits. |
+| Shock forward 225:16 `*` to `/`, 225:26 `-` to `+` (2) | `shock_pressure_satisfies_exact_gamma_three_identity` checks an independently simplified algebraic identity near the switch. |
+| Shock forward 227:32 `&&` to `||` (1) | `shock_pressure_at_exact_state_preserves_bits` uses the exact squared ratio 1024/1375. |
+| Shock forward 222:22 `<` to `<=` (1) | `shock_pressure_decreases_across_large_mach_switch` checks adjacent inputs at exact gamma=17/16. |
+| Shock inverse 219:32 `*` to `+` or `/`, 219:57 `*` to `+` (3) | `downstream_domain_errors_keep_their_reason` checks excluded endpoints and the exact gamma=7 upstream squared Mach 43/15. |
+
+## Validation
+
+The initial full-suite mutation command found 852 candidates and passed its
+unmutated baseline; it was interrupted because each test phase took tens of
+seconds. The exact 31-candidate sweep with `-- --lib --test
+mutants_3_rayleigh_inverse_fanno_inverse` completed with 12 caught and 19 missed.
+Three enhanced regressions then address the division limit, logical-OR branch,
+and switch comparison in separate focused reruns. No timeouts were reported.
+The unrestricted 852-candidate sweep remains unfinished, so this report does not
+claim to classify additional survivors outside the supplied list.
