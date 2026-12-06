@@ -1,0 +1,36 @@
+# Draft only; test paths and fixture selectors describe future authorized rows.
+name: normal_shock_pitot_inverse
+module: normal_shock_inverse
+status: proposed
+row: PROPOSED-C1
+functions: [normal_shock_mach_from_pitot_ratio]
+signatures: |
+  pub fn normal_shock_mach_from_pitot_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+summary: "Supersonic upstream Mach from measured normal-shock pitot pressure p02/p1; excludes a subsonic probe model."
+fixture: "proposed: values.tsv and values_f32.tsv selector normal_shock_mach_from_pitot_ratio; not generated"
+formula: "Solve log(ratio) = log(J(M)) + gamma/(gamma-1)*log1p((gamma-1)*D(M)^2/2) on M >= 1, where J=p2/p1 and D=M2 from the normal-shock equations. Use the existing monotone solver with a growing upper bracket and a stable log-domain forward residual, avoiding overflow in intermediate pressure ratios."
+range_note: "Validate gamma finite > 1, then ratio finite >= 0; InvalidInput names the first invalid argument. Let K=((gamma+1)/2)^(gamma/(gamma-1)), the sonic pitot ratio, not unity. Return NoValue below K, Mach 1 at K, and the unique M>1 above K; NoValue for an unrepresentable result; NoConvergence only on solver exhaustion. Resolve caller-precision threshold construction in the implementation contract before fixtures freeze."
+citations:
+  - source: "spec/normal_shock.yaml (repository, MIT OR Apache-2.0)"
+    locator: "formula and signatures"
+    read: direct
+  - source: "spec/normal_shock_inverse.yaml (repository, MIT OR Apache-2.0)"
+    locator: "formula and range_note"
+    read: direct
+  - source: "docs/sverif/dod.md (repository, MIT OR Apache-2.0)"
+    locator: "D4.5 and D4.6"
+    read: direct
+  - source: "NACA Report 1135 (as published; public domain per PROVENANCE.md; text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given rounded inputs, when an independent mpmath 70-digit bracket solve evaluates the pressure jump and downstream stagnation relation, then generated f32/f64 results and errors meet the independently derived inverse-conditioned bound. Include sonic threshold neighbors, gamma near 1 and huge finite ratios."
+    test: tests/normal_shock_pitot_inverse.rs
+  - route: X
+    what: "Given eligible inputs, when scipy 1.16.3 brentq solves a numpy 2.3.5 direct pitot expression, then the independent X comparison meets the existing coarse eligibility policy; record exclusions."
+    test: tests/normal_shock_pitot_inverse.rs
+  - route: P
+    what: "Given valid Mach on the normal-shock branch, when forward pitot ratio is inverted, then Mach round trips within conditioned bounds; given increasing ratio, then Mach is nondecreasing; at K return 1 and below K return NoValue. Check NaN, infinities, zero, negative and invalid-argument order."
+    test: tests/normal_shock_pitot_inverse.rs
+types: [f32, f64]
