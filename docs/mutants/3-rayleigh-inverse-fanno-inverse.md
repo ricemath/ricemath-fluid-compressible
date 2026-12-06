@@ -73,3 +73,11 @@ The final 11 new tests pass with both default features and no_std, each in less
 than one second; focused clippy and formatting checks also pass.
 
 `cargo test --offline --locked -j 2` also passes for the final tree.
+
+The full gate passed every stage preceding its final XLL Wine harness, including
+all final Rust tests, both feature modes, binding replays and lint checks. At the
+harness it exited 1 because wineserver cannot create its server directory under
+read-only `/run/user/1000`. A second full run with `XDG_RUNTIME_DIR` set to a
+private directory under `target/` reached the same failure. No gate configuration
+was changed, and neither run printed `GATE GREEN`. This environment blocker is
+additional to the unresolved mutation and unfinished unrestricted sweep.
