@@ -1,0 +1,33 @@
+# Draft only; test paths and fixture selectors describe future authorized rows.
+name: oblique_pressure_ratio
+module: oblique
+status: proposed
+row: PROPOSED-C2
+functions: [oblique_shock_pressure_ratio]
+signatures: |
+  pub fn oblique_shock_pressure_ratio<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+summary: "Static pressure jump p2/p1 for an oblique shock with upstream Mach and wave angle beta in radians."
+fixture: "proposed: values.tsv and values_f32.tsv selector oblique_shock_pressure_ratio; not generated"
+formula: "For Mn=M*sin(beta), return 1 + 2*gamma/(gamma+1)*(Mn-1)*(Mn+1). Compose or derive from the normal-shock pressure relation, with scaled products so only an unrepresentable final ratio fails. Validate the oblique domain before evaluating the normal component; no deflection inverse or branch guessing is needed."
+range_note: "Validate gamma finite >1, mach finite >=1, beta finite >0 and <= pi/2 of the type, in that order. InvalidInput uses the argument name; NoValue below the Mach angle (Mn<1) or for output overflow. The vanishing-wave limit returns 1 and beta=pi/2 reduces to a normal shock. Approve an explicit caller-precision endpoint policy for beta=mach_angle(mach); no arbitrary domain clamp or widened tolerance."
+citations:
+  - source: "spec/oblique_shock.yaml (repository, MIT OR Apache-2.0)"
+    locator: "range_note and formula"
+    read: direct
+  - source: "spec/normal_shock.yaml (repository, MIT OR Apache-2.0)"
+    locator: "pressure-ratio formula"
+    read: direct
+  - source: "NACA Report 1135 (as published; public domain per PROVENANCE.md; text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given rounded inputs, when mpmath at 70 digits independently solves normal-component mass, momentum and energy conservation, then generated pressure jumps meet the derived forward bound. Include near-Mach-angle and normal limits, gamma near 1, large Mach and overflow cases."
+    test: tests/oblique_pressure_ratio.rs
+  - route: X
+    what: "Given eligible beta and Mach, when numpy 2.3.5 evaluates the direct sin-squared pressure formula independently, then the X comparison satisfies the fixture policy; report cancellation/overflow exclusions."
+    test: tests/oblique_pressure_ratio.rs
+  - route: P
+    what: "Given beta=pi/2, when pressure jump is evaluated, then it agrees with the normal shock; given a vanishing wave, then pressure jump tends to 1; given increasing beta in the admissible interval, then pressure does not decrease. Verify invalid inputs, precedence and below-angle NoValue at both types."
+    test: tests/oblique_pressure_ratio.rs
+types: [f32, f64]

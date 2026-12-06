@@ -1,0 +1,36 @@
+# Draft only; test paths and fixture selectors describe future authorized rows.
+name: fanno_downstream
+module: fanno_downstream
+status: proposed
+row: PROPOSED-C3
+functions: [fanno_downstream_mach]
+signatures: |
+  pub fn fanno_downstream_mach<T: Float>(gamma: T, mach: T, friction_parameter: T) -> Result<T, Error>
+summary: "Outlet Mach after a nonnegative 4fL/D increment in constant-area adiabatic Fanno flow, f the Fanning factor."
+fixture: "proposed: values.tsv and values_f32.tsv selector fanno_downstream_mach; not generated"
+formula: "Let F be the remaining sonic-length parameter in spec/fanno.yaml. Solve F(Mout)=F(Min)-friction_parameter on the same side of Mach 1 as Min. For zero increment return Min exactly; for increment F(Min) return 1; above it return NoValue. Choose the branch from Min, not from a caller guess. Derive a stable residual for the difference near sonic conditions and prevent intermediate overflow for tiny inlet Mach."
+range_note: "Validate gamma finite >1, mach finite >0, friction_parameter finite >=0, in that order. InvalidInput names the argument. Positive friction moves subsonic Mach up and supersonic Mach down without crossing 1. At mach=1 only zero increment is allowed. Reject beyond-choking increments as NoValue; NoValue for unrepresentable results and NoConvergence only on solver exhaustion. Approve rounded equality policy before generating fixtures."
+citations:
+  - source: "spec/fanno.yaml (repository, MIT OR Apache-2.0)"
+    locator: "formula and range_note"
+    read: direct
+  - source: "spec/fanno_inverse.yaml (repository, MIT OR Apache-2.0)"
+    locator: "signatures and validation"
+    read: direct
+  - source: "PLAN.md (repository, MIT OR Apache-2.0)"
+    locator: "C2 Fanning convention and adjustment 1"
+    read: direct
+  - source: "NACA Report 1135 (as published; public domain per PROVENANCE.md; text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given rounded inputs on each inlet branch, when mpmath at 70 digits independently integrates the Fanno conservation-derived length relation and solves for the outlet, then generated outputs/errors satisfy a derived conditioned bound. Include zero length, choking neighbors, near-sonic inputs, tiny Mach and gamma near 1."
+    test: tests/fanno_downstream.rs
+  - route: X
+    what: "Given eligible inputs, when scipy brentq solves a separately written numpy closed-form Fanno length difference, then X agrees under the fixture policy; do not call Rust or the O helper."
+    test: tests/fanno_downstream.rs
+  - route: P
+    what: "Given zero friction, when the function runs, then inlet Mach is preserved exactly; given admissible increments a and b, then two steps agree with a+b within conditioned bounds. Verify movement toward 1, no branch crossing, exact choking, beyond-choking NoValue and argument-order errors at both types."
+    test: tests/fanno_downstream.rs
+types: [f32, f64]
