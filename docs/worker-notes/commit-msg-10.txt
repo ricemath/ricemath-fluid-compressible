@@ -1,5 +1,0 @@
-COMPRESSIBLE-REFACTORY-10: combine same-type parameters in 9 Go files
-
-Behaviour unchanged: only parameter lists change, with the same types.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
