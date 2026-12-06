@@ -60,14 +60,17 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = checked(fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display())));
+        let text =
+            checked(fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<String> = checked(lines
-            .next()
-            .ok_or_else(|| format!("{name}: no column line")))
-            .split('\t')
-            .map(str::to_string)
-            .collect();
+        let columns: Vec<String> = checked(
+            lines
+                .next()
+                .ok_or_else(|| format!("{name}: no column line")),
+        )
+        .split('\t')
+        .map(str::to_string)
+        .collect();
         let rows: Vec<Vec<String>> = lines
             .map(|l| {
                 let f: Vec<String> = l.split('\t').map(str::to_string).collect();
@@ -84,16 +87,22 @@ impl Table {
 
     /// The index of a column.
     pub(crate) fn col(&self, column: &str) -> usize {
-        checked(self.columns
-            .iter()
-            .position(|c| c == column)
-            .ok_or_else(|| format!("{}: no column {column}", self.name)))
+        checked(
+            self.columns
+                .iter()
+                .position(|c| c == column)
+                .ok_or_else(|| format!("{}: no column {column}", self.name)),
+        )
     }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
-    checked(field.parse().map_err(|e| format!("bad number {field:?}: {e}")))
+    checked(
+        field
+            .parse()
+            .map_err(|e| format!("bad number {field:?}: {e}")),
+    )
 }
 
 /// An optional number field (`-` is none).
@@ -123,14 +132,28 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 
 /// The regime of the column `branch` (`subsonic` or `supersonic`).
 pub(crate) fn regime(branch: &str) -> Regime {
-    assert!(matches!(branch, "subsonic" | "supersonic"), "not a regime: {branch}");
-    if branch == "subsonic" { Regime::Subsonic } else { Regime::Supersonic }
+    assert!(
+        matches!(branch, "subsonic" | "supersonic"),
+        "not a regime: {branch}"
+    );
+    if branch == "subsonic" {
+        Regime::Subsonic
+    } else {
+        Regime::Supersonic
+    }
 }
 
 /// The shock branch of the column `branch` (`weak` or `strong`).
 pub(crate) fn shock_branch(branch: &str) -> ShockBranch {
-    assert!(matches!(branch, "weak" | "strong"), "not a shock branch: {branch}");
-    if branch == "weak" { ShockBranch::Weak } else { ShockBranch::Strong }
+    assert!(
+        matches!(branch, "weak" | "strong"),
+        "not a shock branch: {branch}"
+    );
+    if branch == "weak" {
+        ShockBranch::Weak
+    } else {
+        ShockBranch::Strong
+    }
 }
 
 /// The numeric arguments of a row, in the order of the signature: `gamma`, `a1`, `a2`
@@ -195,7 +218,11 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
         report.rows += 1;
         let at = format!(
             "{} {function} gamma={} branch={} a1={} a2={}",
-            t.name, field(r, cg), field(r, cb), field(r, ca1), field(r, ca2)
+            t.name,
+            field(r, cg),
+            field(r, cb),
+            field(r, ca1),
+            field(r, ca2)
         );
         let got = f(field(r, cb), &args::<T>(&t, r));
         let error = field(r, ce);
@@ -249,7 +276,11 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    let _ = writeln!(std::io::stderr().lock(), "{} {function}: {report:?}", t.name);
+    let _ = writeln!(
+        std::io::stderr().lock(),
+        "{} {function}: {report:?}",
+        t.name
+    );
     report
 }
 
@@ -261,7 +292,6 @@ pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
         k * eps::<T>() * b.to_f64().abs(),
     )
 }
-
 
 #[cfg(test)]
 mod tests {
