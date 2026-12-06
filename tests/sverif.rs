@@ -229,7 +229,10 @@ fn round_trips_and_gas_law() {
         for m in [1.2_f64, 2.5, 6.0] {
             let p = normal_shock_pressure_ratio(g, m).unwrap();
             let back = normal_shock_mach_from_pressure_ratio(g, p).unwrap();
-            assert!(within((back - m).abs(), 1e-9 * m), "shock round trip {g} {m}: {back}");
+            assert!(
+                within((back - m).abs(), 1e-9 * m),
+                "shock round trip {g} {m}: {back}"
+            );
             let m2 = normal_shock_mach(g, m).unwrap();
             assert!(m2 < 1.0);
         }
