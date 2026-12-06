@@ -9,7 +9,7 @@ func checkNormalShock[T Float](gamma, mach T) error {
 
 // NormalShockMach returns M2 = sqrt((2/M^2+gamma-1)/(2*gamma-(gamma-1)/M^2)), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result.
-func NormalShockMach[T Float](gamma T, mach T) (T, error) {
+func NormalShockMach[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -19,7 +19,7 @@ func NormalShockMach[T Float](gamma T, mach T) (T, error) {
 
 // NormalShockPressureRatio returns p2/p1 = 1+2*gamma/(gamma+1)*(M-1)*(M+1), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result, including overflow.
-func NormalShockPressureRatio[T Float](gamma T, mach T) (T, error) {
+func NormalShockPressureRatio[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -29,7 +29,7 @@ func NormalShockPressureRatio[T Float](gamma T, mach T) (T, error) {
 
 // NormalShockDensityRatio returns rho2/rho1 = (gamma+1)/(gamma-1+2/M^2), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result.
-func NormalShockDensityRatio[T Float](gamma T, mach T) (T, error) {
+func NormalShockDensityRatio[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -39,7 +39,7 @@ func NormalShockDensityRatio[T Float](gamma T, mach T) (T, error) {
 
 // NormalShockTemperatureRatio returns T2/T1 = (p2/p1)/(rho2/rho1), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result, including overflow.
-func NormalShockTemperatureRatio[T Float](gamma T, mach T) (T, error) {
+func NormalShockTemperatureRatio[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -52,7 +52,7 @@ func NormalShockTemperatureRatio[T Float](gamma T, mach T) (T, error) {
 
 // NormalShockTotalPressureRatio returns p02/p01 = (rho2/rho1)^(gamma/(gamma-1))/(p2/p1)^(1/(gamma-1)), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result; underflow returns zero.
-func NormalShockTotalPressureRatio[T Float](gamma T, mach T) (T, error) {
+func NormalShockTotalPressureRatio[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}
@@ -77,7 +77,7 @@ func NormalShockTotalPressureRatio[T Float](gamma T, mach T) (T, error) {
 
 // NormalShockPitotRatio returns p02/p1 = (p2/p1)*(1+(gamma-1)*M2^2/2)^(gamma/(gamma-1)), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in argument order. NoValueError reports a nonfinite result, including overflow.
-func NormalShockPitotRatio[T Float](gamma T, mach T) (T, error) {
+func NormalShockPitotRatio[T Float](gamma, mach T) (T, error) {
 	if err := checkNormalShock(gamma, mach); err != nil {
 		return 0, err
 	}

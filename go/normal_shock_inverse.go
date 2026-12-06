@@ -9,7 +9,7 @@ func checkNormalShockInverse[T Float](gamma T, name string, v T) error {
 
 // NormalShockMachFromPressureRatio returns sqrt(1+(gamma+1)/(2*gamma)*(ratio-1)) from p2/p1, dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1 or a nonfinite result.
-func NormalShockMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
+func NormalShockMachFromPressureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
 	}
@@ -25,7 +25,7 @@ func NormalShockMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 
 // NormalShockMachFromDensityRatio returns sqrt(2*ratio/(gamma+1-(gamma-1)*ratio)) from rho2/rho1, dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1, a ratio at or within rounding of the upper limit (gamma+1)/(gamma-1), or a nonfinite result.
-func NormalShockMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
+func NormalShockMachFromDensityRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
 	}
@@ -46,7 +46,7 @@ func NormalShockMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 // NormalShockMachFromTemperatureRatio returns sqrt((nb+sqrt(nb^2+16*gamma*(gamma-1)^2))/(4*gamma*(gamma-1))),
 // where nb = 2*(gamma-1)^2+(ratio-1)*(gamma+1)^2, from T2/T1 (dimensionless).
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio < 1 or a nonfinite result.
-func NormalShockMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
+func NormalShockMachFromTemperatureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
 	}
@@ -84,7 +84,7 @@ func NormalShockMachFromDownstreamMach[T Float](gamma T, mach2 T) (T, error) {
 // NormalShockMachFromTotalPressureRatio solves p02/p01 = ratio for upstream Mach (dimensionless): (rho2/rho1)^(gamma/(gamma-1))/(p2/p1)^(1/(gamma-1)).
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or ratio < 0, in argument order. NoValueError reports ratio outside (0,1], no finite root, or a nonfinite result.
 // NoConvergenceError reports the solver step limit.
-func NormalShockMachFromTotalPressureRatio[T Float](gamma T, ratio T) (T, error) {
+func NormalShockMachFromTotalPressureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "ratio", ratio); err != nil {
 		return 0, err
 	}
