@@ -1,5 +1,5 @@
-//! SVERIF-2 checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv, made by
-//! tools/sverif/fresh_points.py) and edge, error and property tests of docs/sverif/dod.md.
+//! SVERIF-2 checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`, made by
+//! `tools/sverif/fresh_points.py`) and edge, error and property tests of `docs/sverif/dod.md`.
 
 mod common;
 
@@ -48,7 +48,7 @@ fn call<T: Float>(name: &str, br: &str, a: &[T]) -> R<T> {
     }
 }
 
-/// The largest k of a function in the fixture file of the type (the route rule of its rows).
+/// The largest `k` of a function in the fixture file of the type (the route rule of its rows).
 fn k_of(fixture: &Table, name: &str) -> f64 {
     let (cf, ck) = (fixture.col("function"), fixture.col("k"));
     let rows = fixture.rows.iter().filter(|r| field(r, cf) == name);
@@ -108,52 +108,52 @@ fn fresh_points_f32() {
     common::finish("fresh_points.tsv f32", &failures);
 }
 
-fn inv<T: core::fmt::Debug>(r: R<T>, want: &str) {
-    let named = matches!(&r, Err(Error::InvalidInput { name, .. }) if *name == want);
+fn inv<T: core::fmt::Debug>(r: &R<T>, want: &str) {
+    let named = matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want);
     assert!(named, "{r:?}");
 }
 
 #[test]
 fn invalid_inputs_name_the_argument() {
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
-        inv(isentropic_pressure_ratio(1.4, bad), "mach");
-        inv(normal_shock_mach(1.4, bad), "mach");
-        inv(fanno_friction_parameter(1.4, bad), "mach");
-        inv(rayleigh_total_pressure_ratio(1.4, bad), "mach");
+        inv(&isentropic_pressure_ratio(1.4, bad), "mach");
+        inv(&normal_shock_mach(1.4, bad), "mach");
+        inv(&fanno_friction_parameter(1.4, bad), "mach");
+        inv(&rayleigh_total_pressure_ratio(1.4, bad), "mach");
         inv(
-            isentropic_mach_from_area_ratio(1.4, bad, Regime::Subsonic),
+            &isentropic_mach_from_area_ratio(1.4, bad, Regime::Subsonic),
             "ratio",
         );
-        inv(prandtl_meyer_mach(1.4, bad), "nu");
-        inv(mach_angle(bad), "mach");
+        inv(&prandtl_meyer_mach(1.4, bad), "nu");
+        inv(&mach_angle(bad), "mach");
     }
     for bad in [f64::NAN, f64::INFINITY, -1.0, 0.0, 1.0] {
-        inv(isentropic_pressure_ratio(bad, 2.0), "gamma");
-        inv(prandtl_meyer_max_angle(bad), "gamma");
-        inv(rayleigh_mach_from_pressure_ratio(bad, 1.0), "gamma");
+        inv(&isentropic_pressure_ratio(bad, 2.0), "gamma");
+        inv(&prandtl_meyer_max_angle(bad), "gamma");
+        inv(&rayleigh_mach_from_pressure_ratio(bad, 1.0), "gamma");
     }
-    inv(isentropic_pressure_ratio(1.0_f32, 2.0), "gamma");
+    inv(&isentropic_pressure_ratio(1.0_f32, 2.0), "gamma");
 }
 
 #[test]
 fn invalid_input_precedes_no_value_and_gamma_is_first() {
     let nan = f64::NAN;
-    inv(isentropic_mach_from_temperature_ratio(nan, 0.5), "gamma");
-    inv(isentropic_mach_from_temperature_ratio(1.4, nan), "ratio");
-    inv(normal_shock_mach_from_pressure_ratio(1.0, nan), "gamma");
-    inv(oblique_shock_deflection(nan, nan, 0.5), "gamma");
-    inv(expansion_fan_mach(1.4, nan, nan), "mach");
+    inv(&isentropic_mach_from_temperature_ratio(nan, 0.5), "gamma");
+    inv(&isentropic_mach_from_temperature_ratio(1.4, nan), "ratio");
+    inv(&normal_shock_mach_from_pressure_ratio(1.0, nan), "gamma");
+    inv(&oblique_shock_deflection(nan, nan, 0.5), "gamma");
+    inv(&expansion_fan_mach(1.4, nan, nan), "mach");
 }
 
-fn no_value<T: core::fmt::Debug>(r: R<T>) {
+fn no_value<T: core::fmt::Debug>(r: &R<T>) {
     assert!(matches!(r, Err(Error::NoValue { .. })), "{r:?}");
 }
 
 #[test]
 fn no_value_and_special_values() {
-    no_value(isentropic_mach_from_temperature_ratio(1.4, 0.5));
-    no_value(oblique_shock_wave_angle(1.4, 2.0, 1.0, ShockBranch::Weak));
-    no_value(prandtl_meyer_mach(1.4, 10.0));
+    no_value(&isentropic_mach_from_temperature_ratio(1.4, 0.5));
+    no_value(&oblique_shock_wave_angle(1.4, 2.0, 1.0, ShockBranch::Weak));
+    no_value(&prandtl_meyer_mach(1.4, 10.0));
     assert_eq!(isentropic_pressure_ratio(1.4, 0.0), Ok(1.0));
     assert_eq!(isentropic_area_ratio(1.4, 1.0), Ok(1.0));
     assert_eq!(fanno_friction_parameter(1.4, 1.0), Ok(0.0));
