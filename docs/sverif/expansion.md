@@ -48,6 +48,11 @@ which D5 of the done bar currently defers. These are budgets, not task-service
 statuses. Every surface needs f32/f64, errors, examples and independent replay.
 Additional present bindings need a separate coverage decision before release;
 no candidate is advertised as meeting the done bar from a Rust-only change.
+New module declarations, root exports and inventory/report changes require a
+separate integration row; a function row cannot edit those shared files.
+For C3/C4 the supplied inlet fixes the connected physical branch; preserving it
+adds no ambiguous inverse choice under C5. New pyo3 dependencies/setup need owner
+approval before that binding row starts; core dependencies remain libm only.
 
 | Id / kind / owner | Name and Rust signature sketch | User reason and its source | Source / licence | Oracle route | Size (m rows) | Needs; exclusion reason and whether it holds |
 |---|---|---|---|---|---|---|
