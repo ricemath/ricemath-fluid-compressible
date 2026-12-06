@@ -24,7 +24,7 @@ func checkShock[T Float](gamma, mach, beta T) error {
 // ObliqueShockDeflection returns atan2(2 cos(beta)(M² sin²(beta)-1), sin(beta)(M²(gamma+cos(2 beta))+2)), in radians. InvalidInputError identifies gamma
 // <= 1, mach < 1, beta outside (0, pi/2], or nonfinite inputs, in argument order. NoValueError reports a wave below the Mach angle or a nonfinite
 // result.
-func ObliqueShockDeflection[T Float](gamma T, mach T, beta T) (T, error) {
+func ObliqueShockDeflection[T Float](gamma, mach, beta T) (T, error) {
 	if err := checkShock(gamma, mach, beta); err != nil {
 		return 0, err
 	}
@@ -34,7 +34,7 @@ func ObliqueShockDeflection[T Float](gamma T, mach T, beta T) (T, error) {
 // ObliqueShockDownstreamMach returns sqrt((2 rn+gamma-1)/(2 gamma-(gamma-1)rn)) /sin(beta-theta), with rn=1/(mach sin(beta))², dimensionless. beta is
 // radians. InvalidInputError identifies invalid gamma, mach, or beta in argument order. NoValueError reports a wave below the Mach angle or a nonfinite
 // result.
-func ObliqueShockDownstreamMach[T Float](gamma T, mach T, beta T) (T, error) {
+func ObliqueShockDownstreamMach[T Float](gamma, mach, beta T) (T, error) {
 	if err := checkShock(gamma, mach, beta); err != nil {
 		return 0, err
 	}
@@ -72,24 +72,24 @@ func criticalValue[T Float](gamma, mach T, sonic, wave bool) (T, error) {
 
 // ObliqueShockMaxDeflection returns theta at d(theta)/d(beta)=0, in radians. InvalidInputError reports nonfinite inputs, gamma <= 1, or mach < 1, in
 // order. NoValueError reports a nonfinite result, including intermediate overflow.
-func ObliqueShockMaxDeflection[T Float](gamma T, mach T) (T, error) {
+func ObliqueShockMaxDeflection[T Float](gamma, mach T) (T, error) {
 	return criticalValue(gamma, mach, false, false)
 }
 
 // ObliqueShockMaxDeflectionWaveAngle returns beta at d(theta)/d(beta)=0, in radians. InvalidInputError reports nonfinite inputs, gamma <= 1, or mach <
 // 1, in order. NoValueError reports a nonfinite result, including intermediate overflow.
-func ObliqueShockMaxDeflectionWaveAngle[T Float](gamma T, mach T) (T, error) {
+func ObliqueShockMaxDeflectionWaveAngle[T Float](gamma, mach T) (T, error) {
 	return criticalValue(gamma, mach, false, true)
 }
 
 // ObliqueShockSonicWaveAngle returns beta where downstream Mach equals 1, in radians. InvalidInputError reports nonfinite inputs, gamma <= 1, or mach <
 // 1, in order. NoValueError reports a nonfinite result, including intermediate overflow.
-func ObliqueShockSonicWaveAngle[T Float](gamma T, mach T) (T, error) {
+func ObliqueShockSonicWaveAngle[T Float](gamma, mach T) (T, error) {
 	return criticalValue(gamma, mach, true, true)
 }
 
 // ObliqueShockSonicDeflection returns theta where downstream Mach equals 1, in radians. InvalidInputError reports nonfinite inputs, gamma <= 1, or mach
 // < 1, in order. NoValueError reports a nonfinite result, including intermediate overflow.
-func ObliqueShockSonicDeflection[T Float](gamma T, mach T) (T, error) {
+func ObliqueShockSonicDeflection[T Float](gamma, mach T) (T, error) {
 	return criticalValue(gamma, mach, true, false)
 }
