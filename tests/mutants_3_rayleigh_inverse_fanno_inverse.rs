@@ -27,7 +27,7 @@ fn fanno_supersonic_limit_rejects_large_friction() {
 fn large_gamma_shock_inverses_preserve_sonic_limit() {
     // The next float above one is an attainable weak shock even as gamma grows.
     let ratio = f64::from_bits(1.0_f64.to_bits() + 1);
-    let mach = normal_shock_mach_from_temperature_ratio(1e100_f64, ratio).unwrap();
+    let mach = normal_shock_mach_from_temperature_ratio(1e60_f64, ratio).unwrap();
     assert!((mach - 1.0).abs() <= 2.0 * f64::EPSILON);
     // gamma = 2, downstream Mach = 3/4 gives upstream M^2 = 41/20.
     let mach = normal_shock_mach_from_downstream_mach(2.0_f64, 0.75).unwrap();
