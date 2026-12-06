@@ -193,3 +193,26 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     std::fs::write(&path, text)?;
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::argument;
+    use ricemath_fluid_compressible::Error;
+
+    #[test]
+    fn replay_arguments_preserve_bits_and_reject_missing_values() {
+        let inputs = [-0.0_f64, 1.5];
+        assert_eq!(
+            argument(&inputs, 0).unwrap().to_bits(),
+            (-0.0_f64).to_bits()
+        );
+        assert_eq!(argument(&inputs, 1).unwrap().to_bits(), 1.5_f64.to_bits());
+        for index in [2, usize::MAX] {
+            assert!(matches!(
+                argument(&inputs, index),
+                Err(Error::InvalidInput { name: "args", .. })
+            ));
+        }
+        assert!(argument::<f32>(&[], 0).is_err());
+    }
+}
