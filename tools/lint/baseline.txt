@@ -1,5 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
-examples/validation_report.rs 8
+examples/validation_report.rs 7
 excel-xll/tests/harness.c 2
 src/float.rs 1
 tests/fanno.rs 1
@@ -8,10 +8,10 @@ tests/fixtures.rs 1
 tests/isentropic.rs 1
 tests/isentropic_inverse.rs 1
 tests/normal_shock.rs 1
-tests/normal_shock_inverse.rs 2
+tests/normal_shock_inverse.rs 1
 tests/oblique.rs 1
 tests/oblique_wave.rs 1
 tests/prandtl_meyer.rs 1
 tests/rayleigh.rs 1
 tests/rayleigh_inverse.rs 1
-tests/replay_guard.rs 3
+tests/replay_guard.rs 1

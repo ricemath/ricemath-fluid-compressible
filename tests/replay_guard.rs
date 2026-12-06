@@ -174,7 +174,11 @@ fn f32_arguments_are_f32_values() {
         let i = t.col(c);
         for r in &t.rows {
             if let Some(v) = opt(&r[i]) {
-                assert!(v.is_nan() || f64::from(v as f32) == v, "{c} {v}");
+                let rounded = r[i].parse::<f32>().unwrap();
+                assert!(
+                    v.is_nan() || f64::from(rounded).to_bits() == v.to_bits(),
+                    "{c} {v}"
+                );
             }
         }
     }
