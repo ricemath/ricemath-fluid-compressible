@@ -22,7 +22,7 @@ func inverseBranch[T Float](regime Regime) (T, T, growth) {
 
 // IsentropicMachFromTemperatureRatio returns sqrt((ratio-1)*2/(gamma-1)) from T0/T (no unit).
 // InvalidInputError: gamma finite >1, then ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
-func IsentropicMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
+func IsentropicMachFromTemperatureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
@@ -31,7 +31,7 @@ func IsentropicMachFromTemperatureRatio[T Float](gamma T, ratio T) (T, error) {
 
 // IsentropicMachFromPressureRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)/gamma*log(ratio))) from p0/p (no unit).
 // InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
-func IsentropicMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
+func IsentropicMachFromPressureRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
@@ -40,7 +40,7 @@ func IsentropicMachFromPressureRatio[T Float](gamma T, ratio T) (T, error) {
 
 // IsentropicMachFromDensityRatio returns sqrt(2/(gamma-1)*expm1((gamma-1)*log(ratio))) from rho0/rho (no unit).
 // InvalidInputError: gamma finite >1, ratio finite >=0. NoValueError (ratio < 1 or nonfinite result).
-func IsentropicMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
+func IsentropicMachFromDensityRatio[T Float](gamma, ratio T) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
@@ -49,7 +49,7 @@ func IsentropicMachFromDensityRatio[T Float](gamma T, ratio T) (T, error) {
 
 // IsentropicMachFromAreaRatio solves A/A* = ratio for Mach on the chosen branch (no unit).
 // InvalidInputError: gamma finite >1, then ratio finite >=0. NoValueError (ratio < 1 or no finite root); NoConvergenceError (solver step limit).
-func IsentropicMachFromAreaRatio[T Float](gamma T, ratio T, regime Regime) (T, error) {
+func IsentropicMachFromAreaRatio[T Float](gamma, ratio T, regime Regime) (T, error) {
 	if err := checkedInverseRatio(gamma, ratio); err != nil {
 		return 0, err
 	}
