@@ -4,6 +4,13 @@
 //! `f64` before `f32`. Keys: `name`, `type`, `rows`, `error_rows`, `x_rows`, `worst`.
 //! `worst` uses the format `{:.3e}`.
 
+#[expect(
+    dead_code,
+    clippy::panic,
+    clippy::indexing_slicing,
+    clippy::print_stderr,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -89,6 +96,12 @@ macro_rules! wave {
     };
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::print_stderr,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
         eprintln!("usage: validation_report <output.json>");
