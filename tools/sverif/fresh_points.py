@@ -69,7 +69,7 @@ rows = []
 
 def emit(
     name: str, inputs: tuple[float | None, str | None, float | None, float | None],
-    o: mp.mpf, sc: list[mp.mpf], x: float | None = None,
+    o: object, sc: list[object], x: float | None = None,
 ) -> None:
     """Append an oracle row only when its input tuple is fresh."""
     g, branch, a1, a2 = inputs
@@ -131,7 +131,7 @@ for i in range(6):
         except F.NoValue:
             continue
 
-        def f(b: mp.mpf, gm: mp.mpf = gm, m: float = m) -> mp.mpf:
+        def f(b: object, gm: object = gm, m: float = m) -> object:
             """Evaluate deflection for the independent condition estimate."""
             return F.obl_defl(gm, mp.mpf(m), b, strict=False)
 
