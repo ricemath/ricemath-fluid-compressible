@@ -1,7 +1,6 @@
 //! Tests of the Rayleigh-flow ratios: the replay of every fixture row with the routes
 //! O, X and P, and properties of the relations.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::rayleigh::{
