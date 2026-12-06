@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{args, num, opt, regime, shock_branch, within, Table};
+use common::{Table, args, num, opt, regime, shock_branch, within};
 use ricemath_fluid_compressible::*;
 
 fn field(row: &[String], index: usize) -> &str {
@@ -90,7 +90,11 @@ fn fresh<T: Float>(only: &[&str]) -> (Vec<String>, usize) {
     let fixture = Table::read::<T>();
     let t = Table::read_file("../sverif/generated/fresh_points.tsv");
     let (cf, cb, co, cx) = (t.col("function"), t.col("branch"), t.col("o"), t.col("x"));
-    let cs = t.col(if T::MANTISSA_DIGITS == 53 { "scale_f64" } else { "scale_f32" });
+    let cs = t.col(if T::MANTISSA_DIGITS == 53 {
+        "scale_f64"
+    } else {
+        "scale_f32"
+    });
     let (mut failures, mut n) = (Vec::new(), 0);
     for r in &t.rows {
         let name = field(r, cf);
@@ -105,7 +109,9 @@ fn fresh<T: Float>(only: &[&str]) -> (Vec<String>, usize) {
         if o.abs() > T::MAX.to_f64() {
             // D3.14: a finite oracle value above the type maximum must be NoValue.
             if !matches!(result, Err(Error::NoValue { .. })) {
-                failures.push(format!("{at}: oracle {o:e} overflows the type, got {result:?}"));
+                failures.push(format!(
+                    "{at}: oracle {o:e} overflows the type, got {result:?}"
+                ));
             }
             continue;
         }
@@ -114,7 +120,9 @@ fn fresh<T: Float>(only: &[&str]) -> (Vec<String>, usize) {
             Ok(y) => {
                 let y = y.to_f64();
                 if !within((y - o).abs(), bound) {
-                    failures.push(format!("{at}: route O got {y:e} oracle {o:e} bound {bound:e}"));
+                    failures.push(format!(
+                        "{at}: route O got {y:e} oracle {o:e} bound {bound:e}"
+                    ));
                 }
                 if let Some(x) = opt(field(r, cx)) {
                     if !within((y - x).abs(), bound + (x - o).abs()) {
@@ -142,7 +150,10 @@ fn fresh_points_f32() {
 }
 
 fn invalid<T: core::fmt::Debug>(r: R<T>, want: &str) {
-    assert!(matches!(&r, Err(Error::InvalidInput { name, .. }) if *name == want), "{r:?}");
+    assert!(
+        matches!(&r, Err(Error::InvalidInput { name, .. }) if *name == want),
+        "{r:?}"
+    );
 }
 
 #[test]
@@ -152,7 +163,10 @@ fn invalid_inputs_name_the_argument() {
         invalid(normal_shock_mach(1.4, bad), "mach");
         invalid(fanno_friction_parameter(1.4, bad), "mach");
         invalid(rayleigh_total_pressure_ratio(1.4, bad), "mach");
-        invalid(isentropic_mach_from_area_ratio(1.4, bad, Regime::Subsonic), "ratio");
+        invalid(
+            isentropic_mach_from_area_ratio(1.4, bad, Regime::Subsonic),
+            "ratio",
+        );
         invalid(prandtl_meyer_mach(1.4, bad), "nu");
         invalid(mach_angle(bad), "mach");
     }
@@ -166,21 +180,36 @@ fn invalid_inputs_name_the_argument() {
 
 #[test]
 fn invalid_input_precedes_no_value_and_gamma_is_first() {
-    invalid(isentropic_mach_from_temperature_ratio(f64::NAN, 0.5), "gamma");
-    invalid(isentropic_mach_from_temperature_ratio(1.4, f64::NAN), "ratio");
-    invalid(normal_shock_mach_from_pressure_ratio(1.0, f64::NAN), "gamma");
+    invalid(
+        isentropic_mach_from_temperature_ratio(f64::NAN, 0.5),
+        "gamma",
+    );
+    invalid(
+        isentropic_mach_from_temperature_ratio(1.4, f64::NAN),
+        "ratio",
+    );
+    invalid(
+        normal_shock_mach_from_pressure_ratio(1.0, f64::NAN),
+        "gamma",
+    );
     invalid(oblique_shock_deflection(f64::NAN, f64::NAN, 0.5), "gamma");
     invalid(expansion_fan_mach(1.4, f64::NAN, f64::NAN), "mach");
 }
 
 #[test]
 fn no_value_and_special_values() {
-    assert!(matches!(isentropic_mach_from_temperature_ratio(1.4, 0.5), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        isentropic_mach_from_temperature_ratio(1.4, 0.5),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(
         oblique_shock_wave_angle(1.4, 2.0, 1.0, ShockBranch::Weak),
         Err(Error::NoValue { .. })
     ));
-    assert!(matches!(prandtl_meyer_mach(1.4, 10.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        prandtl_meyer_mach(1.4, 10.0),
+        Err(Error::NoValue { .. })
+    ));
     assert_eq!(isentropic_pressure_ratio(1.4, 0.0), Ok(1.0));
     assert_eq!(isentropic_area_ratio(1.4, 1.0), Ok(1.0));
     assert_eq!(fanno_friction_parameter(1.4, 1.0), Ok(0.0));
@@ -206,9 +235,15 @@ fn round_trips_and_gas_law() {
             let p = isentropic_pressure_ratio(g, m).unwrap();
             let rho = isentropic_density_ratio(g, m).unwrap();
             let t = isentropic_temperature_ratio(g, m).unwrap();
-            assert!(within((p - rho * t).abs(), 64.0 * f64::EPSILON * p), "gas law {g} {m}");
+            assert!(
+                within((p - rho * t).abs(), 64.0 * f64::EPSILON * p),
+                "gas law {g} {m}"
+            );
             let back = isentropic_mach_from_pressure_ratio(g, p).unwrap();
-            assert!(within((back - m).abs(), 1e-9 * m), "round trip {g} {m}: {back}");
+            assert!(
+                within((back - m).abs(), 1e-9 * m),
+                "round trip {g} {m}: {back}"
+            );
         }
         for m in [1.2_f64, 2.5, 6.0] {
             let p = normal_shock_pressure_ratio(g, m).unwrap();
