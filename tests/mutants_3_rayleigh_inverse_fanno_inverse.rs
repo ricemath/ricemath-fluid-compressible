@@ -61,7 +61,7 @@ fn fanno_friction_is_below_its_infinite_mach_limit() {
     for mach in [10_001.0_f64, 20_000.0] {
         let friction = fanno_friction_parameter(3.0, mach).unwrap();
         assert!(friction < limit);
-        assert!(limit - friction < 1.0 / (mach * mach));
+        assert!(limit - friction < 0.5 / (mach * mach));
     }
 }
 
@@ -101,6 +101,6 @@ fn fanno_large_gamma_friction_approaches_limit_from_below() {
     for mach in [10_001.0_f64, 20_000.0] {
         let friction = fanno_friction_parameter(15.0, mach).unwrap();
         assert!(friction < limit);
-        assert!(limit - friction < 1.0 / (mach * mach));
+        assert!(limit - friction < 0.5 / (mach * mach));
     }
 }
