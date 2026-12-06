@@ -94,6 +94,19 @@ impl Table {
                 .ok_or_else(|| format!("{}: no column {column}", self.name)),
         )
     }
+
+    /// The diagnostic location of a replay row.
+    fn location(&self, function: &str, row: &[String], columns: [usize; 4]) -> String {
+        let [cg, cb, ca1, ca2] = columns;
+        format!(
+            "{} {function} gamma={} branch={} a1={} a2={}",
+            self.name,
+            field(row, cg),
+            field(row, cb),
+            field(row, ca1),
+            field(row, ca2)
+        )
+    }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
@@ -216,14 +229,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     let mut last: HashMap<String, (f64, f64)> = HashMap::new();
     for r in t.rows.iter().filter(|r| field(r, cf) == function) {
         report.rows += 1;
-        let at = format!(
-            "{} {function} gamma={} branch={} a1={} a2={}",
-            t.name,
-            field(r, cg),
-            field(r, cb),
-            field(r, ca1),
-            field(r, ca2)
-        );
+        let at = t.location(function, r, [cg, cb, ca1, ca2]);
         let got = f(field(r, cb), &args::<T>(&t, r));
         let error = field(r, ce);
         if error != "-" {
@@ -276,10 +282,13 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    let _ = writeln!(
-        std::io::stderr().lock(),
-        "{} {function}: {report:?}",
-        t.name
+    checked(
+        writeln!(
+            std::io::stderr().lock(),
+            "{} {function}: {report:?}",
+            t.name
+        )
+        .map_err(|e| format!("failed printing to stderr: {e}")),
     );
     report
 }
