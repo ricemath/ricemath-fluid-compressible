@@ -71,3 +71,5 @@ claim to classify additional survivors outside the supplied list.
 
 The final 11 new tests pass with both default features and no_std, each in less
 than one second; focused clippy and formatting checks also pass.
+
+`cargo test --offline --locked -j 2` also passes for the final tree.
