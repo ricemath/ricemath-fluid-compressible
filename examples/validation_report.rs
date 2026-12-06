@@ -7,6 +7,8 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
+use core::fmt::Write as _;
+
 use ricemath_fluid_compressible::{
     expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
@@ -35,9 +37,11 @@ fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
     let error_rows = report.error_rows;
     let x_rows = report.x_rows;
     let worst = format!("{:.3e}", report.worst);
-    out.push_str(&format!(
-        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst}}},\n"
-    ));
+    let written = writeln!(
+        out,
+        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst}}}"
+    );
+    assert!(written.is_ok(), "writing to a String cannot fail");
 }
 
 macro_rules! replay_both {

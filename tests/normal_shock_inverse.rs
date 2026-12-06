@@ -146,12 +146,13 @@ fn limits_have_no_value() {
 fn total_pressure_approaches_isothermal_limit() {
     // As gamma tends to one, ln(p02/p01) = ln(M^2) - (M^2 - M^-2) / 2.
     // This independent limit detects cancellation in the forward function used by the solver.
-    for mach in [1.5_f64, 2.0, 3.0, 5.0] {
+    for mach_f32 in [1.5_f32, 2.0, 3.0, 5.0] {
+        let mach = f64::from(mach_f32);
         let squared = mach * mach;
         let limit = (squared.ln() - (squared - squared.recip()) / 2.0).exp();
         let ratio = normal_shock_total_pressure_ratio(1.0 + f64::EPSILON, mach).unwrap();
         assert!((ratio / limit - 1.0).abs() < 1e-12, "mach {mach}");
-        let ratio = normal_shock_total_pressure_ratio(1.0 + f32::EPSILON, mach as f32).unwrap();
+        let ratio = normal_shock_total_pressure_ratio(1.0 + f32::EPSILON, mach_f32).unwrap();
         assert!((f64::from(ratio) / limit - 1.0).abs() < 1e-4, "mach {mach}");
     }
 }
