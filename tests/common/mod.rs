@@ -12,14 +12,31 @@
 //! in the order of the signature: `gamma` (when the column is not `-`), then `a1` and `a2`
 //! (when not `-`). Example: `|_, a| isentropic_area_ratio(a[0], a[1])`.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
+//! Shared helper tests exercise parsing, bounds and rejection paths in each test target.
 
 use std::collections::HashMap;
 use std::fs;
+use std::io::Write as _;
 use std::path::PathBuf;
 
 use ricemath_fluid_compressible::{Error, Float, Regime, ShockBranch};
+
+/// Extracts a validated value, retaining the diagnostic on failure.
+fn checked<T: Default>(result: Result<T, String>) -> T {
+    assert!(
+        result.is_ok(),
+        "{}",
+        result.as_ref().err().map_or("", String::as_str)
+    );
+    result.unwrap_or_default()
+}
+
+/// Reads a field after checking its index.
+fn field(row: &[String], index: usize) -> &str {
+    let value = row.get(index);
+    assert!(value.is_some(), "missing fixture field {index}");
+    value.map_or("", String::as_str)
+}
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
@@ -43,11 +60,11 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = checked(fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<String> = lines
+        let columns: Vec<String> = checked(lines
             .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
+            .ok_or_else(|| format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -67,18 +84,16 @@ impl Table {
 
     /// The index of a column.
     pub(crate) fn col(&self, column: &str) -> usize {
-        self.columns
+        checked(self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+            .ok_or_else(|| format!("{}: no column {column}", self.name)))
     }
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
-    field
-        .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+    checked(field.parse().map_err(|e| format!("bad number {field:?}: {e}")))
 }
 
 /// An optional number field (`-` is none).
@@ -108,20 +123,14 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 
 /// The regime of the column `branch` (`subsonic` or `supersonic`).
 pub(crate) fn regime(branch: &str) -> Regime {
-    match branch {
-        "subsonic" => Regime::Subsonic,
-        "supersonic" => Regime::Supersonic,
-        other => panic!("not a regime: {other}"),
-    }
+    assert!(matches!(branch, "subsonic" | "supersonic"), "not a regime: {branch}");
+    if branch == "subsonic" { Regime::Subsonic } else { Regime::Supersonic }
 }
 
 /// The shock branch of the column `branch` (`weak` or `strong`).
 pub(crate) fn shock_branch(branch: &str) -> ShockBranch {
-    match branch {
-        "weak" => ShockBranch::Weak,
-        "strong" => ShockBranch::Strong,
-        other => panic!("not a shock branch: {other}"),
-    }
+    assert!(matches!(branch, "weak" | "strong"), "not a shock branch: {branch}");
+    if branch == "weak" { ShockBranch::Weak } else { ShockBranch::Strong }
 }
 
 /// The numeric arguments of a row, in the order of the signature: `gamma`, `a1`, `a2`
@@ -130,7 +139,7 @@ pub(crate) fn shock_branch(branch: &str) -> ShockBranch {
 pub(crate) fn args<T: Float>(t: &Table, r: &[String]) -> Vec<T> {
     ["gamma", "a1", "a2"]
         .iter()
-        .filter_map(|c| opt(&r[t.col(c)]).map(T::from_f64))
+        .filter_map(|c| opt(field(r, t.col(c))).map(T::from_f64))
         .collect()
 }
 
@@ -182,14 +191,14 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: HashMap<String, (f64, f64)> = HashMap::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
+    for r in t.rows.iter().filter(|r| field(r, cf) == function) {
         report.rows += 1;
         let at = format!(
             "{} {function} gamma={} branch={} a1={} a2={}",
-            t.name, r[cg], r[cb], r[ca1], r[ca2]
+            t.name, field(r, cg), field(r, cb), field(r, ca1), field(r, ca2)
         );
-        let got = f(&r[cb], &args::<T>(&t, r));
-        let error = r[ce].as_str();
+        let got = f(field(r, cb), &args::<T>(&t, r));
+        let error = field(r, ce);
         if error != "-" {
             report.error_rows += 1;
             let ok = match error.strip_prefix("InvalidInput:") {
@@ -201,7 +210,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
             }
             continue;
         }
-        let o = num(&r[co]);
+        let o = num(field(r, co));
         let y = match got {
             Ok(y) => y.to_f64(),
             Err(err) => {
@@ -209,8 +218,8 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
                 continue;
             }
         };
-        let unit = eps::<T>() * num(&r[cs]);
-        let bound = num(&r[ck]) * unit;
+        let unit = eps::<T>() * num(field(r, cs));
+        let bound = num(field(r, ck)) * unit;
         if unit > 0.0 {
             report.worst = report.worst.max((y - o).abs() / unit);
         }
@@ -220,34 +229,70 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
                 (y - o).abs()
             ));
         }
-        if let Some(x) = opt(&r[cx]) {
+        if let Some(x) = opt(field(r, cx)) {
             report.x_rows += 1;
             if !within((y - x).abs(), bound + (x - o).abs()) {
                 failures.push(format!("{at}: route X: got {y:e}, numpy {x:e}"));
             }
         }
-        let direction = r[cm].as_str();
+        let direction = field(r, cm);
         if direction != "-" {
-            if let Some(&(py, pb)) = last.get(&r[cg]) {
+            if let Some(&(py, pb)) = last.get(field(r, cg)) {
                 report.mono_steps += 1;
                 let step = if direction == "up" { y - py } else { py - y };
                 if !within(-step, 2.0 * bound.max(pb)) {
                     failures.push(format!("{at}: route P: not {direction}: {py:e} then {y:e}"));
                 }
             }
-            last.insert(r[cg].clone(), (y, bound));
+            last.insert(field(r, cg).to_string(), (y, bound));
         }
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    let _ = writeln!(std::io::stderr().lock(), "{} {function}: {report:?}", t.name);
     report
 }
 
 /// `|a - b| <= k * eps * |b|` in the type `T` (a helper for the route P tests).
+#[cfg(test)]
 pub(crate) fn close<T: Float>(a: T, b: T, k: f64) -> bool {
     within(
         (a.to_f64() - b.to_f64()).abs(),
         k * eps::<T>() * b.to_f64().abs(),
     )
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parsing_branches_and_bounds() {
+        assert_eq!(num("1.5").to_bits(), 1.5_f64.to_bits());
+        assert!(num("nan").is_nan());
+        assert_eq!(opt("-"), None);
+        assert_eq!(opt("inf"), Some(f64::INFINITY));
+        assert_eq!(regime("subsonic"), Regime::Subsonic);
+        assert_eq!(regime("supersonic"), Regime::Supersonic);
+        assert_eq!(shock_branch("weak"), ShockBranch::Weak);
+        assert_eq!(shock_branch("strong"), ShockBranch::Strong);
+        assert!(close(1.0_f64, 1.0, 0.0));
+        assert!(!close(1.0_f32, 2.0, 1.0));
+        assert!(!within(f64::NAN, 1.0));
+        assert!(within(1.0, 1.0));
+        finish("empty", &[]);
+    }
+
+    #[test]
+    #[should_panic(expected = "no rows of missing_function")]
+    fn replay_rejects_unknown_function() {
+        replay::<f64, _>("missing_function", |_, _| Ok(0.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "missing fixture field")]
+    fn field_rejects_missing_column() {
+        field(&[], 0);
+    }
 }
