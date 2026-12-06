@@ -7,7 +7,7 @@ mpmath at the rounded inputs; the upstream column is numpy (route X) or '-' wher
 
 import argparse
 import contextlib
-import datetime
+import datetime as dt
 import importlib
 import operator
 import pathlib
@@ -37,18 +37,17 @@ G = importlib.import_module("gen_fixtures")
 F, mp, np = G.F, G.mp, G.np
 gens = [G.Gen(SimpleNamespace(eps=2.0**-52)), G.Gen(SimpleNamespace(eps=2.0**-23))]
 
-
-def r32(v):
+def r32(v: float) -> float:
+    """Round an input to the binary32 grid."""
     return float(np.float32(v))
-
 
 GAMMAS = [r32(1.2), r32(1.35), r32(1.0 + 2.0**-12)]
 MACHS = [0.37, 0.93, 1.0 + 2.0**-10, 1.73, 2.9, 7.3, 31.0, 1234.5, 0.05, 1.0 + 2.0**-4]
 MACHS = [r32(m) for m in MACHS]
 FRACS = [0.05, 0.5, 0.95, 0.999, 0.2, 0.8]
 
-
-def fixture_keys():
+def fixture_keys() -> set[tuple[str, ...]]:
+    """Collect existing tuples at both input precisions."""
     keys = set()
     for name in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
@@ -57,24 +56,27 @@ def fixture_keys():
             f = line.split("\t")
             keys.add(tuple(f[:5]))
             with contextlib.suppress(ValueError):
-                keys.add((*f[:3], repr(r32(float(f[3]))), repr(r32(float(f[4]))) if f[4] != "-" else "-"))
+                a2 = repr(r32(float(f[4]))) if f[4] != "-" else "-"
+                keys.add((*f[:3], repr(r32(float(f[3]))), a2))
     return keys
 
-
-def txt(v):
+def txt(v: float | None) -> str:
+    """Format an optional input with round-trip precision."""
     return "-" if v is None else repr(float(v))
-
 
 FIX = fixture_keys()
 rows = []
 
-
-def emit(name, g, branch, a1, a2, o, sc, x=None):
+def emit(
+    name: str, inputs: tuple[float | None, str | None, float | None, float | None],
+    o: mp.mpf, sc: list[mp.mpf], x: float | None = None,
+) -> None:
+    """Append an oracle row only when its input tuple is fresh."""
+    g, branch, a1, a2 = inputs
     row = [name, txt(g), branch or "-", txt(a1), txt(a2), mp.nstr(o, 17)]
     row += [mp.nstr(sc[0], 12), mp.nstr(sc[1], 12), txt(x)]
     if tuple(row[:5]) not in FIX:
         rows.append(row)
-
 
 for n, fn in enumerate(G.FUNCS):
     ok = [m for m in MACHS if fn.args and (m >= 1 if fn.args[0][1] == "ge1" else m > 0)]
@@ -96,7 +98,7 @@ for n, fn in enumerate(G.FUNCS):
             if np.isfinite(xv) and abs(xv - float(o)) <= 1e-6 * max(abs(float(o)), float(sc[0])):
                 x = xv
         padded = [*a, None, None]
-        emit(fn.name, g, None, padded[0], padded[1], o, sc, x)
+        emit(fn.name, (g, None, padded[0], padded[1]), o, sc, x)
 
 for n, inv in enumerate(G.INVS):
     for i in range(6):
@@ -115,7 +117,7 @@ for n, inv in enumerate(G.INVS):
         if abs(o - m) > mp.mpf(10) ** -3 * m:
             continue  # the rounded target moved to the other branch or limit
         sc = [g_.inv_scale(lambda t, inv=inv, gm=gm: inv.of(gm, t), o, mp.mpf(v)) for g_ in gens]
-        emit(inv.name, g, branch, v, None, o, sc)
+        emit(inv.name, (g, branch, v, None), o, sc)
 
 for i in range(6):
     g = GAMMAS[i % 3]
@@ -129,18 +131,20 @@ for i in range(6):
         except F.NoValue:
             continue
 
-        def f(b, gm=gm, m=m):
+        def f(b: mp.mpf, gm: mp.mpf = gm, m: float = m) -> mp.mpf:
+            """Evaluate deflection for the independent condition estimate."""
             return F.obl_defl(gm, mp.mpf(m), b, strict=False)
 
-        emit("oblique_shock_wave_angle", g, br, m, th, o, [s.inv_scale(f, o, mp.mpf(th)) for s in gens])
+        scales = [s.inv_scale(f, o, mp.mpf(th)) for s in gens]
+        emit("oblique_shock_wave_angle", (g, br, m, th), o, scales)
     room = F.pm_nu_max(gm) - F.pm_nu(gm, mp.mpf(m))
     turn = r32(float(room) * [0.1, 0.5, 0.9, 0.99, 0.3, 0.7][i])
     o = F.expansion_mach(gm, mp.mpf(m), mp.mpf(turn))
-    emit("expansion_fan_mach", g, None, m, turn, o, [abs(o)] * 2)
+    emit("expansion_fan_mach", (g, None, m, turn), o, [abs(o)] * 2)
 
 rows.sort(key=operator.itemgetter(0))
 head = (
-    f"# generator: tools/sverif/fresh_points.py {datetime.date.today().isoformat()} "
+    f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
     f"mpmath {mp.__version__} upstream numpy {np.__version__}"
     + (" (scipy missing: inverse upstream values are '-')" if SCIPY_MISSING else "")
 )
