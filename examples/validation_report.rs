@@ -4,13 +4,6 @@
 //! `f64` before `f32`. Keys: `name`, `type`, `rows`, `error_rows`, `x_rows`, `worst`.
 //! `worst` uses the format `{:.3e}`.
 
-#[expect(
-    dead_code,
-    clippy::panic,
-    clippy::indexing_slicing,
-    clippy::print_stderr,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 

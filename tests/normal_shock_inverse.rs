@@ -1,6 +1,5 @@
 //! Inverse normal-shock replays (routes O, X and P) and round trips.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::normal_shock::{
