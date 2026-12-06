@@ -48,7 +48,7 @@ fn downstream_mach_at_exact_lower_limit_is_unattainable() {
 #[test]
 fn large_mach_shock_pressure_is_positive() {
     // gamma = 3 gives p02/p01 ~ constant/M: still representable here.
-    for mach in [1e6_f64, 1e8, 1e20] {
+    for mach in [1e6_f64, 1e8, 1e20, 1e154] {
         let pressure = normal_shock_total_pressure_ratio(3.0, mach).unwrap();
         assert!(pressure > 0.0 && pressure < 1.0 / mach * 4.0);
     }
