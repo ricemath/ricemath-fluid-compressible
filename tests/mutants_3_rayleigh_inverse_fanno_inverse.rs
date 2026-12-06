@@ -115,3 +115,16 @@ fn shock_pressure_at_exact_state_preserves_bits() {
         Ok(reference.to_bits())
     );
 }
+
+#[test]
+fn shock_pressure_decreases_across_large_mach_switch() {
+    // Stagnation pressure decreases with upstream Mach on the shock branch.
+    let gamma = 17.0 / 16.0;
+    let switch = 1e6_f64;
+    let below = f64::from_bits(switch.to_bits() - 1);
+    let above = f64::from_bits(switch.to_bits() + 1);
+    let left = normal_shock_total_pressure_ratio(gamma, below).unwrap();
+    let center = normal_shock_total_pressure_ratio(gamma, switch).unwrap();
+    let right = normal_shock_total_pressure_ratio(gamma, above).unwrap();
+    assert!(left >= center && center >= right);
+}
