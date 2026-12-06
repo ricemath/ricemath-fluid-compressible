@@ -1,0 +1,64 @@
+//! Regression tests for inverse branch limits and large-parameter arithmetic.
+use ricemath_fluid_compressible::{
+    Error, Regime, fanno_friction_parameter, fanno_mach_from_friction_parameter,
+    fanno_mach_from_temperature_ratio, normal_shock_mach_from_downstream_mach,
+    normal_shock_mach_from_temperature_ratio, normal_shock_total_pressure_ratio,
+};
+
+#[test]
+fn fanno_closed_temperature_endpoint_accepts_zero_mach() {
+    // gamma = 3 has exact T/T* = 2 at Mach zero.
+    assert_eq!(fanno_mach_from_temperature_ratio(3.0_f64, 2.0), Ok(0.0));
+    assert_eq!(fanno_mach_from_temperature_ratio(3.0_f32, 2.0), Ok(0.0));
+}
+
+#[test]
+fn fanno_supersonic_limit_rejects_large_friction() {
+    // For gamma = 3 the limit is (2 ln 2 - 1)/3 < 1/4.
+    for value in [0.25, 0.5, 1.0] {
+        assert!(matches!(
+            fanno_mach_from_friction_parameter(3.0_f64, value, Regime::Supersonic),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
+
+#[test]
+fn large_gamma_shock_inverses_preserve_sonic_limit() {
+    // The next float above one is an attainable weak shock even as gamma grows.
+    let ratio = f64::from_bits(1.0_f64.to_bits() + 1);
+    let mach = normal_shock_mach_from_temperature_ratio(1e100_f64, ratio).unwrap();
+    assert!((mach - 1.0).abs() <= 2.0 * f64::EPSILON);
+    // gamma = 2, downstream Mach = 3/4 gives upstream M^2 = 41/20.
+    let mach = normal_shock_mach_from_downstream_mach(2.0_f64, 0.75).unwrap();
+    assert!((mach * mach - 41.0 / 20.0).abs() <= 4.0 * f64::EPSILON);
+}
+
+#[test]
+fn downstream_mach_at_exact_lower_limit_is_unattainable() {
+    // gamma = 2 gives the exactly representable lower Mach limit 1/2.
+    assert!(matches!(
+        normal_shock_mach_from_downstream_mach(2.0_f64, 0.5),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+#[test]
+fn large_mach_shock_pressure_is_positive() {
+    // gamma = 3 gives p02/p01 ~ constant/M: still representable here.
+    for mach in [1e6_f64, 1e8, 1e20] {
+        let pressure = normal_shock_total_pressure_ratio(3.0, mach).unwrap();
+        assert!(pressure > 0.0 && pressure < 1.0 / mach * 4.0);
+    }
+}
+
+#[test]
+fn fanno_friction_is_below_its_infinite_mach_limit() {
+    // gamma = 3: the limit is (2 ln 2 - 1)/3, approached from below.
+    let limit = (2.0 * libm::log(2.0) - 1.0) / 3.0;
+    for mach in [10001.0_f64, 20000.0] {
+        let friction = fanno_friction_parameter(3.0, mach).unwrap();
+        assert!(friction < limit);
+        assert!(limit - friction < 1.0 / (mach * mach));
+    }
+}
