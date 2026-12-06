@@ -90,8 +90,15 @@ Given the checkout, the required gate must exit zero and end with GATE GREEN.
 Validation environment: the requested checkout-local TMPDIR fails the existing
 MATLAB package test, which requires archive output outside the checkout. An
 external task-specific temporary directory passes that test. Wine also needs a
-writable task-specific XDG_RUNTIME_DIR in this sandbox; its default is read-only.
-The cache stays checkout-local. These environment changes modify no source file. These are document checks, not numerical validation of proposed APIs.
+writable server directory in this sandbox; its default is read-only. An attempted
+XDG_RUNTIME_DIR override did not redirect it. The cache stays checkout-local.
+Validation result: document structure, counts, scalar syntax, ranking and diff
+scope checks pass. Three gate attempts did not reach GATE GREEN: the first stops
+at MATLAB packaging; external scratch fixes that, but both subsequent attempts
+stop at the XLL Wine harness because its server directory is read-only. Rust,
+no_std, C, wasm, Go, Perl, MATLAB and Excel checks passed before that stop.
+The XLL harness and checks after it still need a supported runtime. No gate or
+implementation file was changed to bypass these failures. These are document checks, not numerical validation of proposed APIs.
 
 Ranked list (best use-to-size first; decisions before implementation):
 
