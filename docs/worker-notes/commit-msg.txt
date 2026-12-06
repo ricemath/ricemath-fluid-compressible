@@ -1,0 +1,5 @@
+COMPRESSIBLE-MUTANTS-4-OBLIQUE-WAVE: kill the mach_angle comparison mutant
+
+Bit-exact test on both sides of Mach 2 and the mutants note.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
