@@ -1,10 +1,7 @@
 # Only shrinks; a new exception adds its line in the same change.
 examples/validation_report.rs 8
 excel-xll/tests/harness.c 2
-src/error.rs 1
-src/float.rs 3
-src/lib.rs 1
-src/solve.rs 1
+src/float.rs 1
 tests/fanno.rs 1
 tests/fanno_inverse.rs 1
 tests/fixtures.rs 1

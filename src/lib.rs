@@ -136,11 +136,7 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 #[cfg(test)]
 mod tests {
     #[test]
-    #[expect(
-        clippy::assert_is_empty,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }
