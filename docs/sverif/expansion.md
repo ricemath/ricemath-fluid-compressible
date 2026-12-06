@@ -86,8 +86,12 @@ Documentation checks for this row: given these files, count 8–20 table candida
 and 3–8 proposed YAML specs; when their keys, links and routes are inspected, all
 required fields exist and every draft appears below. Given the diff, only this
 folder is in product scope; the separately required worker note records progress.
-Given the checkout, the required local-temp/cache gate must exit zero and end with
-GATE GREEN. These are document checks, not numerical validation of proposed APIs.
+Given the checkout, the required gate must exit zero and end with GATE GREEN.
+Validation environment: the requested checkout-local TMPDIR fails the existing
+MATLAB package test, which requires archive output outside the checkout. An
+external task-specific temporary directory passes that test. Wine also needs a
+writable task-specific XDG_RUNTIME_DIR in this sandbox; its default is read-only.
+The cache stays checkout-local. These environment changes modify no source file. These are document checks, not numerical validation of proposed APIs.
 
 Ranked list (best use-to-size first; decisions before implementation):
 
