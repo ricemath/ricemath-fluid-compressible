@@ -194,6 +194,22 @@ pub(crate) struct Report {
     pub worst: f64,
 }
 
+/// Records an unexpected error outcome with its row location.
+fn check_error<T: core::fmt::Debug>(
+    error: &str,
+    got: &Result<T, Error>,
+    at: &str,
+    failures: &mut Vec<String>,
+) {
+    let ok = match error.strip_prefix("InvalidInput:") {
+        Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if *name == want),
+        None => matches!(got, Err(Error::NoValue { .. })),
+    };
+    if !ok {
+        failures.push(format!("{at}: expected {error}, got {got:?}"));
+    }
+}
+
 /// Replays every row of `function` through `f(branch, args)`.
 ///
 /// - Column `error`: `NoValue` must give `Error::NoValue`; `InvalidInput:<name>` must give
@@ -234,13 +250,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &[T]) -> Result<T, Error>>(
         let error = field(r, ce);
         if error != "-" {
             report.error_rows += 1;
-            let ok = match error.strip_prefix("InvalidInput:") {
-                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                None => matches!(got, Err(Error::NoValue { .. })),
-            };
-            if !ok {
-                failures.push(format!("{at}: expected {error}, got {got:?}"));
-            }
+            check_error(error, &got, &at, &mut failures);
             continue;
         }
         let o = num(field(r, co));
