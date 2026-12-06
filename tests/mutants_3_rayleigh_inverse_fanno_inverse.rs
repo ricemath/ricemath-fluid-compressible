@@ -104,3 +104,14 @@ fn fanno_large_gamma_friction_approaches_limit_from_below() {
         assert!(limit - friction < 0.5 / (mach * mach));
     }
 }
+
+#[test]
+fn shock_pressure_at_exact_state_preserves_bits() {
+    // gamma=3 and Mach=2 give the exact squared total-pressure ratio 1024/1375.
+    // This independent algebraic value also distinguishes logarithm branches.
+    let reference = libm::sqrt(1024.0 / 1375.0);
+    assert_eq!(
+        normal_shock_total_pressure_ratio(3.0_f64, 2.0).map(f64::to_bits),
+        Ok(reference.to_bits())
+    );
+}
