@@ -56,7 +56,7 @@ fn large_mach_shock_pressure_is_positive() {
 fn fanno_friction_is_below_its_infinite_mach_limit() {
     // gamma = 3: the limit is (2 ln 2 - 1)/3, approached from below.
     let limit = (2.0 * libm::log(2.0) - 1.0) / 3.0;
-    for mach in [10001.0_f64, 20000.0] {
+    for mach in [10_001.0_f64, 20_000.0] {
         let friction = fanno_friction_parameter(3.0, mach).unwrap();
         assert!(friction < limit);
         assert!(limit - friction < 1.0 / (mach * mach));
@@ -82,7 +82,7 @@ fn downstream_domain_errors_keep_their_reason() {
 fn shock_pressure_satisfies_exact_gamma_three_identity() {
     // Eliminating the density and pressure jumps at gamma=3 gives
     // p02^2/p01^2 * M^2 * (3 - M^-2) * (1 + M^-2)^3 = 16.
-    for mach in [1e6_f64, 1000001.0, 2e6] {
+    for mach in [1e6_f64, 1_000_001.0, 2e6] {
         let pressure = normal_shock_total_pressure_ratio(3.0, mach).unwrap();
         let reciprocal_square = 1.0 / (mach * mach);
         let product = (pressure * mach).powi(2)
