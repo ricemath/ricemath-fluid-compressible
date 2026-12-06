@@ -46,15 +46,14 @@ fn inside<T: Float>(a: T, b: T, target: T) -> bool {
     (a <= target && target <= b) || (b <= target && target <= a)
 }
 
-/// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
-/// The rule is in the module doc.
-pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
-    f: F,
+/// Evaluates the ends and grows the bracket until it contains the target.
+fn grow_bracket<T: Float, F: Fn(T) -> Result<T, Error>>(
+    f: &F,
     lo: T,
     hi: T,
     grow: Grow,
     target: T,
-) -> Result<T, Error> {
+) -> Result<(T, T, T, T), Error> {
     let (mut lo, mut hi) = (lo, hi);
     let mut f_lo = f(lo)?;
     let mut f_hi = f(hi)?;
@@ -82,6 +81,19 @@ pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
             f_lo = f(lo)?;
         }
     }
+    Ok((lo, hi, f_lo, f_hi))
+}
+
+/// Returns `x` in the bracket (after growth) with `f(x) = target`, for `f` monotonic in it.
+/// The rule is in the module doc.
+pub(crate) fn solve_monotone<T: Float, F: Fn(T) -> Result<T, Error>>(
+    f: F,
+    lo: T,
+    hi: T,
+    grow: Grow,
+    target: T,
+) -> Result<T, Error> {
+    let (mut lo, mut hi, f_lo, f_hi) = grow_bracket(&f, lo, hi, grow, target)?;
     if f_lo == target {
         return Ok(lo);
     }
