@@ -15,7 +15,7 @@ fn fanno_closed_temperature_endpoint_accepts_zero_mach() {
 #[test]
 fn fanno_supersonic_limit_rejects_large_friction() {
     // For gamma = 3 the limit is (2 ln 2 - 1)/3 < 1/4.
-    for value in [0.25, 0.5, 1.0] {
+    for value in [9.0 / 64.0, 0.25, 0.5, 1.0] {
         assert_eq!(
             fanno_mach_from_friction_parameter(3.0_f64, value, Regime::Supersonic),
             Err(Error::NoValue {
