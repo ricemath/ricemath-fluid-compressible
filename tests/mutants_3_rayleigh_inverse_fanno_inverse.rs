@@ -16,10 +16,12 @@ fn fanno_closed_temperature_endpoint_accepts_zero_mach() {
 fn fanno_supersonic_limit_rejects_large_friction() {
     // For gamma = 3 the limit is (2 ln 2 - 1)/3 < 1/4.
     for value in [0.25, 0.5, 1.0] {
-        assert!(matches!(
+        assert_eq!(
             fanno_mach_from_friction_parameter(3.0_f64, value, Regime::Supersonic),
-            Err(Error::NoValue { .. })
-        ));
+            Err(Error::NoValue {
+                reason: "no finite Mach number of the branch gives the value",
+            })
+        );
     }
 }
 
@@ -89,5 +91,16 @@ fn shock_pressure_satisfies_exact_gamma_three_identity() {
             * (3.0 - reciprocal_square)
             * (1.0 + reciprocal_square).powi(3);
         assert!((product - 16.0).abs() < 128.0 * f64::EPSILON);
+    }
+}
+
+#[test]
+fn fanno_large_gamma_friction_approaches_limit_from_below() {
+    // gamma=15 has exact limiting friction (8 ln(8/7) - 1)/15.
+    let limit = (8.0 * libm::log(8.0 / 7.0) - 1.0) / 15.0;
+    for mach in [10_001.0_f64, 20_000.0] {
+        let friction = fanno_friction_parameter(15.0, mach).unwrap();
+        assert!(friction < limit);
+        assert!(limit - friction < 1.0 / (mach * mach));
     }
 }
