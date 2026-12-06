@@ -1,5 +1,4 @@
 //! Replay routes O and X, and route P properties, for the oblique-shock wave angle.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::Error;
