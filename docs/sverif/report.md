@@ -1,14 +1,7 @@
 # SVERIF report: check of the code against docs/sverif/dod.md
 Base: ad33940. Grade: B. No code under src/, capi/, wasm/, go/, python/ or spec/ was changed.
-Retained evidence: `python3 -I tools/sverif/fresh_points.py` wrote 289 rows (50 functions, exact in f32, none equal
-to a fixture row; mpmath 1.3.0, numpy 2.3.5 for route X). `cargo test --offline --test sverif`: 9 passed,
-0 ignored; fresh rows pass at f64 and f32 and oracle values above the type maximum give NoValue (D3.14).
-The stub grep of src/ is empty. `python3 -I tools/lint/check_fn_docs.py`: ok. 50 functions in src/ and in
-the Go pure module. No ignored test: no finding of grade C, D or F; `-- --ignored` runs 0 tests.
-F1 (grade B): SKIPPED statements, not fully checked: error/property coverage, fresh regime/end coverage, regeneration (mpmath missing locally); scipy missing (route X of inverse functions is
-`-`, no download tried, no network); NACA 1135 and upstream gas-dynamics code; `cargo public-api` and
-`cargo llvm-cov`; deep binding replay audits (C, wasm, Go, cgo, Python); f32 operation review; property
-sweeps; subnormal and bit-pattern sweeps. A binding row still open in the task service is not a finding.
+Retained evidence: `python3 -I tools/sverif/fresh_points.py` wrote 289 rows (50 functions, exact in f32, none equal to a fixture row; mpmath 1.3.0, numpy 2.3.5 for route X). `cargo test --offline --test sverif`: 9 passed, 0 ignored; fresh rows pass at f64 and f32 and oracle values above the type maximum give NoValue (D3.14). The stub grep of src/ is empty. `python3 -I tools/lint/check_fn_docs.py`: ok. 50 functions in src/ and in the Go pure module. No ignored test: no finding of grade C, D or F; `-- --ignored` runs 0 tests.
+F1 (grade B): SKIPPED statements, not fully checked: error/property coverage, fresh regime/end coverage, regeneration (mpmath missing locally); scipy missing (route X of inverse functions is `-`, no download tried, no network); NACA 1135 and upstream gas-dynamics code; `cargo public-api` and `cargo llvm-cov`; deep binding replay audits (C, wasm, Go, cgo, Python); f32 operation review; property sweeps; subnormal and bit-pattern sweeps. A binding row still open in the task service is not a finding.
 Continuation: 9 focused tests pass in 0.30 s; `-- --ignored`: 0 tests, exit 0. Regeneration SKIPPED: local Python lacks mpmath; no network used. Node and Go are available to the gate. Strict Ruff and Clippy now pass.
 | Id | Result | Evidence |
 |---|---|---|
