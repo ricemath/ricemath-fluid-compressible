@@ -4,12 +4,6 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
-#![expect(
-    trivial_numeric_casts,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -237,10 +231,6 @@ impl_float!(
 );
 
 #[cfg(test)]
-#[expect(
-    clippy::float_cmp_const,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 mod tests {
     use super::Float;
 
