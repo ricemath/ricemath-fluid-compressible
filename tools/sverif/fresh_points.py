@@ -95,7 +95,8 @@ for n, fn in enumerate(G.FUNCS):
             xv = fn.x(*([g] if fn.gamma else []), *a)
             if np.isfinite(xv) and abs(xv - float(o)) <= 1e-6 * max(abs(float(o)), float(sc[0])):
                 x = xv
-        emit(fn.name, g, None, *(a + [None, None])[:2], o, sc, x)
+        padded = [*a, None, None]
+        emit(fn.name, g, None, padded[0], padded[1], o, sc, x)
 
 for n, inv in enumerate(G.INVS):
     for i in range(6):
@@ -127,7 +128,10 @@ for i in range(6):
             o = F.obl_wave(gm, mp.mpf(m), mp.mpf(th), br)
         except F.NoValue:
             continue
-        f = lambda b, gm=gm, m=m: F.obl_defl(gm, mp.mpf(m), b, strict=False)  # noqa: E731
+
+        def f(b, gm=gm, m=m):
+            return F.obl_defl(gm, mp.mpf(m), b, strict=False)
+
         emit("oblique_shock_wave_angle", g, br, m, th, o, [s.inv_scale(f, o, mp.mpf(th)) for s in gens])
     room = F.pm_nu_max(gm) - F.pm_nu(gm, mp.mpf(m))
     turn = r32(float(room) * [0.1, 0.5, 0.9, 0.99, 0.3, 0.7][i])
