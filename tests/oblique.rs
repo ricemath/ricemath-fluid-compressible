@@ -1,5 +1,4 @@
 //! Oblique shock replay routes O and X, and route P physical properties.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::Error;

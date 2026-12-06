@@ -1,6 +1,5 @@
 //! Inverse normal-shock replays (routes O, X and P) and round trips.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::normal_shock::{
@@ -144,10 +143,6 @@ fn limits_have_no_value() {
 }
 
 #[test]
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn total_pressure_approaches_isothermal_limit() {
     // As gamma tends to one, ln(p02/p01) = ln(M^2) - (M^2 - M^-2) / 2.
     // This independent limit detects cancellation in the forward function used by the solver.

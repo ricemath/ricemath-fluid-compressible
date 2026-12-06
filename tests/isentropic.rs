@@ -1,7 +1,6 @@
 //! Tests of the isentropic relations (seed): the replay of every fixture row with the routes
 //! O, X and P, and properties of the relations.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::isentropic::{

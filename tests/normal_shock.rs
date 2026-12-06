@@ -1,5 +1,4 @@
 //! Normal-shock fixture replays (routes O, X and P) and independent physical identities.
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::normal_shock::{

@@ -1,7 +1,6 @@
 //! Tests of the isentropic inverse solves: replay of every fixture row (routes O, X and P)
 //! and the round-trip properties of the Mach number.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_fluid_compressible::isentropic::{
