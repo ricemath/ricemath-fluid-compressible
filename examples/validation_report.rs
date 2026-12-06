@@ -46,7 +46,7 @@ fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
     let worst = format!("{:.3e}", report.worst);
     let written = writeln!(
         out,
-        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst}}}"
+        "{{\"name\":\"{name}\",\"type\":\"{ty}\",\"rows\":{rows},\"error_rows\":{error_rows},\"x_rows\":{x_rows},\"worst\":{worst}}},"
     );
     assert!(written.is_ok(), "writing to a String cannot fail");
 }
