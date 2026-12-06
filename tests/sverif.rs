@@ -13,80 +13,64 @@ fn field(row: &[String], index: usize) -> &str {
 type R<T> = Result<T, Error>;
 
 fn call<T: Float>(name: &str, br: &str, a: &[T]) -> R<T> {
-    let r = || regime(br);
-    let s = || shock_branch(br);
-    match name {
-        "isentropic_temperature_ratio" => isentropic_temperature_ratio(a[0], a[1]),
-        "isentropic_pressure_ratio" => isentropic_pressure_ratio(a[0], a[1]),
-        "isentropic_density_ratio" => isentropic_density_ratio(a[0], a[1]),
-        "isentropic_area_ratio" => isentropic_area_ratio(a[0], a[1]),
-        "isentropic_mach_from_temperature_ratio" => {
-            isentropic_mach_from_temperature_ratio(a[0], a[1])
-        }
-        "isentropic_mach_from_pressure_ratio" => isentropic_mach_from_pressure_ratio(a[0], a[1]),
-        "isentropic_mach_from_density_ratio" => isentropic_mach_from_density_ratio(a[0], a[1]),
-        "isentropic_mach_from_area_ratio" => isentropic_mach_from_area_ratio(a[0], a[1], r()),
-        "normal_shock_mach" => normal_shock_mach(a[0], a[1]),
-        "normal_shock_pressure_ratio" => normal_shock_pressure_ratio(a[0], a[1]),
-        "normal_shock_density_ratio" => normal_shock_density_ratio(a[0], a[1]),
-        "normal_shock_temperature_ratio" => normal_shock_temperature_ratio(a[0], a[1]),
-        "normal_shock_total_pressure_ratio" => normal_shock_total_pressure_ratio(a[0], a[1]),
-        "normal_shock_pitot_ratio" => normal_shock_pitot_ratio(a[0], a[1]),
-        "normal_shock_mach_from_pressure_ratio" => {
-            normal_shock_mach_from_pressure_ratio(a[0], a[1])
-        }
-        "normal_shock_mach_from_density_ratio" => normal_shock_mach_from_density_ratio(a[0], a[1]),
-        "normal_shock_mach_from_temperature_ratio" => {
-            normal_shock_mach_from_temperature_ratio(a[0], a[1])
-        }
-        "normal_shock_mach_from_downstream_mach" => {
-            normal_shock_mach_from_downstream_mach(a[0], a[1])
-        }
-        "normal_shock_mach_from_total_pressure_ratio" => {
-            normal_shock_mach_from_total_pressure_ratio(a[0], a[1])
-        }
-        "oblique_shock_deflection" => oblique_shock_deflection(a[0], a[1], a[2]),
-        "oblique_shock_downstream_mach" => oblique_shock_downstream_mach(a[0], a[1], a[2]),
-        "oblique_shock_max_deflection" => oblique_shock_max_deflection(a[0], a[1]),
-        "oblique_shock_max_deflection_wave_angle" => {
-            oblique_shock_max_deflection_wave_angle(a[0], a[1])
-        }
-        "oblique_shock_sonic_wave_angle" => oblique_shock_sonic_wave_angle(a[0], a[1]),
-        "oblique_shock_sonic_deflection" => oblique_shock_sonic_deflection(a[0], a[1]),
-        "oblique_shock_wave_angle" => oblique_shock_wave_angle(a[0], a[1], a[2], s()),
-        "prandtl_meyer_angle" => prandtl_meyer_angle(a[0], a[1]),
-        "prandtl_meyer_max_angle" => prandtl_meyer_max_angle(a[0]),
-        "prandtl_meyer_mach" => prandtl_meyer_mach(a[0], a[1]),
-        "expansion_fan_mach" => expansion_fan_mach(a[0], a[1], a[2]),
-        "mach_angle" => mach_angle(a[0]),
-        "fanno_temperature_ratio" => fanno_temperature_ratio(a[0], a[1]),
-        "fanno_pressure_ratio" => fanno_pressure_ratio(a[0], a[1]),
-        "fanno_density_ratio" => fanno_density_ratio(a[0], a[1]),
-        "fanno_velocity_ratio" => fanno_velocity_ratio(a[0], a[1]),
-        "fanno_total_pressure_ratio" => fanno_total_pressure_ratio(a[0], a[1]),
-        "fanno_friction_parameter" => fanno_friction_parameter(a[0], a[1]),
-        "fanno_mach_from_friction_parameter" => {
-            fanno_mach_from_friction_parameter(a[0], a[1], r())
-        }
-        "fanno_mach_from_total_pressure_ratio" => {
-            fanno_mach_from_total_pressure_ratio(a[0], a[1], r())
-        }
-        "fanno_mach_from_temperature_ratio" => fanno_mach_from_temperature_ratio(a[0], a[1]),
-        "fanno_mach_from_pressure_ratio" => fanno_mach_from_pressure_ratio(a[0], a[1]),
-        "rayleigh_pressure_ratio" => rayleigh_pressure_ratio(a[0], a[1]),
-        "rayleigh_temperature_ratio" => rayleigh_temperature_ratio(a[0], a[1]),
-        "rayleigh_density_ratio" => rayleigh_density_ratio(a[0], a[1]),
-        "rayleigh_velocity_ratio" => rayleigh_velocity_ratio(a[0], a[1]),
-        "rayleigh_total_temperature_ratio" => rayleigh_total_temperature_ratio(a[0], a[1]),
-        "rayleigh_total_pressure_ratio" => rayleigh_total_pressure_ratio(a[0], a[1]),
-        "rayleigh_mach_from_total_temperature_ratio" => {
-            rayleigh_mach_from_total_temperature_ratio(a[0], a[1], r())
-        }
-        "rayleigh_mach_from_total_pressure_ratio" => {
-            rayleigh_mach_from_total_pressure_ratio(a[0], a[1], r())
-        }
-        "rayleigh_mach_from_pressure_ratio" => rayleigh_mach_from_pressure_ratio(a[0], a[1]),
-        _ => panic!("unknown function {name}"),
+    let (r, s) = (|| regime(br), || shock_branch(br));
+    let g = a[0];
+    let x = *a.get(1).unwrap_or(&g);
+    let y = *a.get(2).unwrap_or(&g);
+    macro_rules! table {
+        ($($n:literal => $e:expr,)*) => { match name { $($n => $e,)* _ => panic!("unknown function {name}") } };
+    }
+    table! {
+        "isentropic_temperature_ratio" => isentropic_temperature_ratio(g, x),
+        "isentropic_pressure_ratio" => isentropic_pressure_ratio(g, x),
+        "isentropic_density_ratio" => isentropic_density_ratio(g, x),
+        "isentropic_area_ratio" => isentropic_area_ratio(g, x),
+        "isentropic_mach_from_temperature_ratio" => isentropic_mach_from_temperature_ratio(g, x),
+        "isentropic_mach_from_pressure_ratio" => isentropic_mach_from_pressure_ratio(g, x),
+        "isentropic_mach_from_density_ratio" => isentropic_mach_from_density_ratio(g, x),
+        "isentropic_mach_from_area_ratio" => isentropic_mach_from_area_ratio(g, x, r(),
+        "normal_shock_mach" => normal_shock_mach(g, x),
+        "normal_shock_pressure_ratio" => normal_shock_pressure_ratio(g, x),
+        "normal_shock_density_ratio" => normal_shock_density_ratio(g, x),
+        "normal_shock_temperature_ratio" => normal_shock_temperature_ratio(g, x),
+        "normal_shock_total_pressure_ratio" => normal_shock_total_pressure_ratio(g, x),
+        "normal_shock_pitot_ratio" => normal_shock_pitot_ratio(g, x),
+        "normal_shock_mach_from_pressure_ratio" => normal_shock_mach_from_pressure_ratio(g, x),
+        "normal_shock_mach_from_density_ratio" => normal_shock_mach_from_density_ratio(g, x),
+        "normal_shock_mach_from_temperature_ratio" => normal_shock_mach_from_temperature_ratio(g, x),
+        "normal_shock_mach_from_downstream_mach" => normal_shock_mach_from_downstream_mach(g, x),
+        "normal_shock_mach_from_total_pressure_ratio" => normal_shock_mach_from_total_pressure_ratio(g, x),
+        "oblique_shock_deflection" => oblique_shock_deflection(g, x, y),
+        "oblique_shock_downstream_mach" => oblique_shock_downstream_mach(g, x, y),
+        "oblique_shock_max_deflection" => oblique_shock_max_deflection(g, x),
+        "oblique_shock_max_deflection_wave_angle" => oblique_shock_max_deflection_wave_angle(g, x),
+        "oblique_shock_sonic_wave_angle" => oblique_shock_sonic_wave_angle(g, x),
+        "oblique_shock_sonic_deflection" => oblique_shock_sonic_deflection(g, x),
+        "oblique_shock_wave_angle" => oblique_shock_wave_angle(g, x, y, s(),
+        "prandtl_meyer_angle" => prandtl_meyer_angle(g, x),
+        "prandtl_meyer_max_angle" => prandtl_meyer_max_angle(g),
+        "prandtl_meyer_mach" => prandtl_meyer_mach(g, x),
+        "expansion_fan_mach" => expansion_fan_mach(g, x, y),
+        "mach_angle" => mach_angle(g),
+        "fanno_temperature_ratio" => fanno_temperature_ratio(g, x),
+        "fanno_pressure_ratio" => fanno_pressure_ratio(g, x),
+        "fanno_density_ratio" => fanno_density_ratio(g, x),
+        "fanno_velocity_ratio" => fanno_velocity_ratio(g, x),
+        "fanno_total_pressure_ratio" => fanno_total_pressure_ratio(g, x),
+        "fanno_friction_parameter" => fanno_friction_parameter(g, x),
+        "fanno_mach_from_friction_parameter" => fanno_mach_from_friction_parameter(g, x, r(),
+        "fanno_mach_from_total_pressure_ratio" => fanno_mach_from_total_pressure_ratio(g, x, r(),
+        "fanno_mach_from_temperature_ratio" => fanno_mach_from_temperature_ratio(g, x),
+        "fanno_mach_from_pressure_ratio" => fanno_mach_from_pressure_ratio(g, x),
+        "rayleigh_pressure_ratio" => rayleigh_pressure_ratio(g, x),
+        "rayleigh_temperature_ratio" => rayleigh_temperature_ratio(g, x),
+        "rayleigh_density_ratio" => rayleigh_density_ratio(g, x),
+        "rayleigh_velocity_ratio" => rayleigh_velocity_ratio(g, x),
+        "rayleigh_total_temperature_ratio" => rayleigh_total_temperature_ratio(g, x),
+        "rayleigh_total_pressure_ratio" => rayleigh_total_pressure_ratio(g, x),
+        "rayleigh_mach_from_total_temperature_ratio" => rayleigh_mach_from_total_temperature_ratio(g, x, r(),
+        "rayleigh_mach_from_total_pressure_ratio" => rayleigh_mach_from_total_pressure_ratio(g, x, r(),
+        "rayleigh_mach_from_pressure_ratio" => rayleigh_mach_from_pressure_ratio(g, x),
     }
 }
 
