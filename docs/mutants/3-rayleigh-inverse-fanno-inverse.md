@@ -62,7 +62,12 @@ The initial full-suite mutation command found 852 candidates and passed its
 unmutated baseline; it was interrupted because each test phase took tens of
 seconds. The exact 31-candidate sweep with `-- --lib --test
 mutants_3_rayleigh_inverse_fanno_inverse` completed with 12 caught and 19 missed.
-Three enhanced regressions then address the division limit, logical-OR branch,
-and switch comparison in separate focused reruns. No timeouts were reported.
+Three enhanced regressions then caught the division limit and logical-OR branch
+in a two-candidate rerun, and the switch comparison in a one-candidate rerun.
+Combined results: 15 caught, 16 missed (15 equivalent and one unresolved), with
+no timeouts.
 The unrestricted 852-candidate sweep remains unfinished, so this report does not
 claim to classify additional survivors outside the supplied list.
+
+The final 11 new tests pass with both default features and no_std, each in less
+than one second; focused clippy and formatting checks also pass.
