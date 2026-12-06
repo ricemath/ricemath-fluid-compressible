@@ -62,3 +62,32 @@ fn fanno_friction_is_below_its_infinite_mach_limit() {
         assert!(limit - friction < 1.0 / (mach * mach));
     }
 }
+
+#[test]
+fn downstream_domain_errors_keep_their_reason() {
+    for mach in [0.0, 0.25, 0.5] {
+        assert_eq!(
+            normal_shock_mach_from_downstream_mach(2.0_f64, mach),
+            Err(Error::NoValue {
+                reason: "downstream Mach above 1 or at or below its lower limit is not a normal shock",
+            })
+        );
+    }
+    // gamma = 7 and M2 = 3/4 give M1^2 = 43/15 exactly.
+    let mach = normal_shock_mach_from_downstream_mach(7.0_f64, 0.75).unwrap();
+    assert!((mach * mach - 43.0 / 15.0).abs() < 8.0 * f64::EPSILON);
+}
+
+#[test]
+fn shock_pressure_satisfies_exact_gamma_three_identity() {
+    // Eliminating the density and pressure jumps at gamma=3 gives
+    // p02^2/p01^2 * M^2 * (3 - M^-2) * (1 + M^-2)^3 = 16.
+    for mach in [1e6_f64, 1000001.0, 2e6] {
+        let pressure = normal_shock_total_pressure_ratio(3.0, mach).unwrap();
+        let reciprocal_square = 1.0 / (mach * mach);
+        let product = (pressure * mach).powi(2)
+            * (3.0 - reciprocal_square)
+            * (1.0 + reciprocal_square).powi(3);
+        assert!((product - 16.0).abs() < 128.0 * f64::EPSILON);
+    }
+}
