@@ -105,8 +105,17 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
+#[inline]
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Float::from_f64 intentionally uses native f64-to-f32 rounding, including overflow and underflow"
+)]
+fn round_to_f32(v: f64) -> f32 {
+    v as f32
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $consts:ident, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path,
+    ($t:ty, $bits:ty, $consts:ident, $from_f64:path, $sqrt:path, $exp:path, $expm1:path, $ln:path, $ln1p:path,
      $sin:path, $cos:path, $tan:path, $asin:path, $atan:path, $atan2:path) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
@@ -123,7 +132,7 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from_f64(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
@@ -201,6 +210,7 @@ impl_float!(
     f32,
     u32,
     f32,
+    round_to_f32,
     libm::sqrtf,
     libm::expf,
     libm::expm1f,
@@ -217,6 +227,7 @@ impl_float!(
     f64,
     u64,
     f64,
+    core::convert::identity,
     libm::sqrt,
     libm::exp,
     libm::expm1,
@@ -247,7 +258,10 @@ mod tests {
         assert_eq!(Float::tan(0.0_f64), 0.0);
         assert_eq!(Float::asin(0.0_f64), 0.0);
         assert_eq!(Float::atan(0.0_f32), 0.0);
-        assert_eq!(Float::atan2(1.0_f64, 0.0), <f64 as Float>::FRAC_PI_2);
+        assert_eq!(
+            (Float::atan2(1.0_f64, 0.0)).to_bits(),
+            (<f64 as Float>::FRAC_PI_2).to_bits()
+        );
         assert_eq!(Float::atan2(0.0_f32, 1.0), 0.0);
         assert_eq!(Float::abs(-0.0_f64).to_bits(), 0);
         assert_eq!(Float::abs(-2.5_f32), 2.5);
@@ -262,10 +276,19 @@ mod tests {
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
         assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
-        assert_eq!(<f32 as Float>::MAX, f32::MAX);
-        assert_eq!(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            (1.0_f64).to_bits()
+        );
+        assert_eq!(
+            (<f64 as Float>::PI).to_bits(),
+            (core::f64::consts::PI).to_bits()
+        );
+        assert_eq!((<f32 as Float>::MAX).to_bits(), (f32::MAX).to_bits());
+        assert_eq!(
+            (<f64 as Float>::MIN_POSITIVE).to_bits(),
+            (f64::MIN_POSITIVE).to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }

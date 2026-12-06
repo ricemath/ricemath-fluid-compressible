@@ -121,7 +121,7 @@ mod tests {
     };
 
     #[test]
-    fn checks() {
+    fn checks_gamma() {
         assert_eq!(check_gamma(1.4_f64), Ok(()));
         assert_eq!(check_gamma(1.0_f32 + f32::EPSILON), Ok(()));
         for bad in [1.0, 0.5, -1.0, f64::NAN, f64::INFINITY] {
@@ -130,22 +130,42 @@ mod tests {
                 Err(Error::InvalidInput { name: "gamma", .. })
             ));
         }
+    }
+
+    #[test]
+    fn checks_non_negative() {
         assert_eq!(check_non_negative("mach", 0.0_f64), Ok(()));
         assert_eq!(check_non_negative("mach", -0.0_f64), Ok(()));
         assert!(check_non_negative("mach", -1e-300_f64).is_err());
         assert!(check_non_negative("mach", f32::INFINITY).is_err());
+    }
+
+    #[test]
+    fn checks_positive() {
         assert_eq!(check_positive("mach", 1e-30_f32), Ok(()));
         assert!(matches!(
             check_positive("ratio", 0.0_f64),
             Err(Error::InvalidInput { name: "ratio", .. })
         ));
+    }
+
+    #[test]
+    fn checks_at_least_one() {
         assert_eq!(check_at_least_one("mach", 1.0_f64), Ok(()));
         assert!(check_at_least_one("mach", 1.0_f64 - f64::EPSILON).is_err());
         assert!(check_at_least_one("mach", f64::NAN).is_err());
+    }
+
+    #[test]
+    fn checks_wave_angle() {
         assert_eq!(check_wave_angle(core::f64::consts::FRAC_PI_2), Ok(()));
         assert_eq!(check_wave_angle(core::f32::consts::FRAC_PI_2), Ok(()));
         assert!(check_wave_angle(0.0_f64).is_err());
         assert!(check_wave_angle(1.6_f64).is_err());
+    }
+
+    #[test]
+    fn checks_value() {
         assert_eq!(value(0.5_f64), Ok(0.5));
         assert!(matches!(value(f64::INFINITY), Err(Error::NoValue { .. })));
         assert!(value(f32::NAN).is_err());
