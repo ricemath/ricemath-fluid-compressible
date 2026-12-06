@@ -15,9 +15,10 @@
 mod common;
 
 use core::fmt::Write as _;
+use std::io::Write as _;
 
 use ricemath_fluid_compressible::{
-    expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
+    Error, Float, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
     fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio, fanno_pressure_ratio,
     fanno_temperature_ratio, fanno_total_pressure_ratio, fanno_velocity_ratio,
@@ -51,6 +52,13 @@ fn push_entry(out: &mut String, name: &str, ty: &str, report: &common::Report) {
     assert!(written.is_ok(), "writing to a String cannot fail");
 }
 
+fn argument<T: Float>(args: &[T], index: usize) -> Result<T, Error> {
+    args.get(index).copied().ok_or(Error::InvalidInput {
+        name: "args",
+        reason: "missing replay argument",
+    })
+}
+
 macro_rules! replay_both {
     ($out:ident, $name:ident, |$branch:tt, $args:ident| $call:expr) => {{
         let name = stringify!($name);
@@ -63,48 +71,53 @@ macro_rules! replay_both {
 
 macro_rules! two {
     ($out:ident, $name:ident) => {
-        replay_both!($out, $name, |_, a| $name(a[0], a[1]));
+        replay_both!($out, $name, |_, a| $name(argument(a, 0)?, argument(a, 1)?));
     };
 }
 
 macro_rules! three {
     ($out:ident, $name:ident) => {
-        replay_both!($out, $name, |_, a| $name(a[0], a[1], a[2]));
+        replay_both!($out, $name, |_, a| $name(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            argument(a, 2)?
+        ));
     };
 }
 
 macro_rules! one {
     ($out:ident, $name:ident) => {
-        replay_both!($out, $name, |_, a| $name(a[0]));
+        replay_both!($out, $name, |_, a| $name(argument(a, 0)?));
     };
 }
 
 macro_rules! regime {
     ($out:ident, $name:ident) => {
-        replay_both!($out, $name, |b, a| $name(a[0], a[1], common::regime(b)));
+        replay_both!($out, $name, |b, a| $name(
+            argument(a, 0)?,
+            argument(a, 1)?,
+            common::regime(b)
+        ));
     };
 }
 
 macro_rules! wave {
     ($out:ident, $name:ident) => {
         replay_both!($out, $name, |b, a| $name(
-            a[0],
-            a[1],
-            a[2],
+            argument(a, 0)?,
+            argument(a, 1)?,
+            argument(a, 2)?,
             common::shock_branch(b)
         ));
     };
 }
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stderr,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-fn main() {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
-        eprintln!("usage: validation_report <output.json>");
+        let _ = writeln!(
+            std::io::stderr().lock(),
+            "usage: validation_report <output.json>"
+        );
         std::process::exit(2);
     });
     let mut body = String::new();
@@ -177,5 +190,6 @@ fn main() {
         entries, 100,
         "one entry for each of 50 functions and f64, f32"
     );
-    std::fs::write(&path, text).unwrap_or_else(|err| panic!("write {path}: {err}"));
+    std::fs::write(&path, text)?;
+    Ok(())
 }
