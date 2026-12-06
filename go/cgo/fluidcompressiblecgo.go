@@ -387,12 +387,12 @@ func NormalShockMachFromTotalPressureRatioF32(g, r float32) (float32, error) {
 }
 
 // NormalShockMachFromDownstreamMach calls the f64 Rust normal_shock_mach_from_downstream_mach relation through C.
-func NormalShockMachFromDownstreamMach(g float64, m2 float64) (float64, error) {
+func NormalShockMachFromDownstreamMach(g, m2 float64) (float64, error) {
 	return r64(C.go_fn41(d(g), d(m2)))
 }
 
 // NormalShockMachFromDownstreamMachF32 calls the f32 Rust normal_shock_mach_from_downstream_mach relation through C.
-func NormalShockMachFromDownstreamMachF32(g float32, m2 float32) (float32, error) {
+func NormalShockMachFromDownstreamMachF32(g, m2 float32) (float32, error) {
 	return r32(C.go_fn41_f32(f(g), f(m2)))
 }
 

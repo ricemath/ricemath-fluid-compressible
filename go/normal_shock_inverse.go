@@ -65,7 +65,7 @@ func NormalShockMachFromTemperatureRatio[T Float](gamma, ratio T) (T, error) {
 
 // NormalShockMachFromDownstreamMach returns sqrt((2+(gamma-1)*mach2^2)/(2*gamma*mach2^2-(gamma-1))), dimensionless.
 // InvalidInputError reports nonfinite inputs, gamma <= 1, or mach2 < 0, in argument order. NoValueError reports mach2 outside (sqrt((gamma-1)/(2*gamma)),1] or a nonfinite result.
-func NormalShockMachFromDownstreamMach[T Float](gamma T, mach2 T) (T, error) {
+func NormalShockMachFromDownstreamMach[T Float](gamma, mach2 T) (T, error) {
 	if err := checkNormalShockInverse(gamma, "mach2", mach2); err != nil {
 		return 0, err
 	}
