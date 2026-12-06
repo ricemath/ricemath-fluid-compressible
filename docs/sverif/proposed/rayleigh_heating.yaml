@@ -1,0 +1,33 @@
+# Draft only; test paths and fixture selectors describe future authorized rows.
+name: rayleigh_heating
+module: rayleigh_heating
+status: proposed
+row: PROPOSED-C4
+functions: [rayleigh_downstream_mach_from_total_temperature_ratio]
+signatures: |
+  pub fn rayleigh_downstream_mach_from_total_temperature_ratio<T: Float>(gamma: T, mach: T, ratio: T) -> Result<T, Error>
+summary: "Outlet Mach for heating specified by T02/T01 on the inlet branch of constant-area Rayleigh flow; ratio is not T0/T0*."
+fixture: "proposed: values.tsv and values_f32.tsv selector rayleigh_downstream_mach_from_total_temperature_ratio; not generated"
+formula: "Let H(M)=2*(gamma+1)*M^2*(1+(gamma-1)*M^2/2)/(1+gamma*M^2)^2. Solve H(Mout)=ratio*H(Min) on the inlet side of Mach 1, with ratio>=1. Return Min exactly for ratio=1, return 1 at target=1, and reject target>1. Use scaled/log forms where needed so intermediate products or underflow in H do not erase a representable result."
+range_note: "Validate gamma finite >1, mach finite >0, then ratio finite >=0; negative/nonfinite ratio is InvalidInput ratio. Finite ratio below 1 is NoValue (cooling is outside this API). At inlet Mach 1 only ratio=1 is allowed. Heating moves each branch toward Mach 1 and never through it. Zero inlet Mach is excluded because T01/T0*=0 makes multiplicative heating degenerate. NoValue for unreachable/unrepresentable results; NoConvergence only on solver exhaustion. Approve caller-precision target equality without an arbitrary clamp."
+citations:
+  - source: "spec/rayleigh.yaml (repository, MIT OR Apache-2.0)"
+    locator: "formula and validation"
+    read: direct
+  - source: "spec/rayleigh_inverse.yaml (repository, MIT OR Apache-2.0)"
+    locator: "signatures and range_note"
+    read: direct
+  - source: "NACA Report 1135 (as published; public domain per PROVENANCE.md; text not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given rounded inputs, when mpmath at 70 digits independently solves mass/momentum conservation with the imposed stagnation-temperature ratio on the inlet branch, then generated outputs/errors meet a derived conditioned bound. Cover unity, choking neighbors, both branches, small Mach and gamma near 1."
+    test: tests/rayleigh_heating.rs
+  - route: X
+    what: "Given eligible inputs, when scipy brentq solves a separate numpy direct total-temperature equation, then X agrees under the existing coarse policy; record product underflow/overflow exclusions."
+    test: tests/rayleigh_heating.rs
+  - route: P
+    what: "Given ratio=1, when evaluated, then inlet Mach is preserved exactly; given admissible heating ratios a and b, then sequential heating agrees with a*b within conditioned bounds. Verify movement toward sonic, branch preservation, sonic and beyond-sonic targets, cooling rejection, zero inlet and argument-order errors at both types."
+    test: tests/rayleigh_heating.rs
+types: [f32, f64]
