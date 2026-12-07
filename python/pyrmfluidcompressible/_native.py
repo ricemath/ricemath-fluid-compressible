@@ -82,7 +82,7 @@ FIXED = {
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither place that `load` looks."""
+    """The C library is in none of the places that `load` looks."""
 
 
 class Detail(ctypes.Structure):
@@ -101,14 +101,23 @@ class Detail(ctypes.Structure):
     )
 
 
-def _default_path() -> Path:
+def library_name() -> str:
+    """File name of the C library on this platform."""
     if sys.platform == "win32":
-        name = "ricemath_fluid_compressible_capi.dll"
-    elif sys.platform == "darwin":
-        name = "libricemath_fluid_compressible_capi.dylib"
-    else:
-        name = "libricemath_fluid_compressible_capi.so"
-    return ROOT / "target" / "release" / name
+        return "ricemath_fluid_compressible_capi.dll"
+    if sys.platform == "darwin":
+        return "libricemath_fluid_compressible_capi.dylib"
+    return "libricemath_fluid_compressible_capi.so"
+
+
+def _bundled_path() -> Path:
+    """The copy inside an installed wheel: `_lib/` next to this file."""
+    return Path(__file__).resolve().parent / "_lib" / library_name()
+
+
+def _default_path() -> Path:
+    """The release build of the checkout."""
+    return ROOT / "target" / "release" / library_name()
 
 
 def _bind(lib: ctypes.CDLL) -> None:
@@ -131,12 +140,24 @@ def _bind(lib: ctypes.CDLL) -> None:
 
 @functools.cache
 def load() -> ctypes.CDLL:
-    """Load the C library once: the path in the environment, else the release build."""
-    default = _default_path()
+    """Load the C library once.
+
+    The places, in order: the path in the environment, `_lib/` next to this file (an
+    installed wheel), the release build of the checkout.
+    """
     given = os.environ.get(LIB_ENV)
-    path = Path(given) if given else default
+    bundled = _bundled_path()
+    default = _default_path()
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        message = f"library not found: {LIB_ENV}={given!r} and default {default}"
+        message = (
+            f"library not found: {LIB_ENV}={given!r}, bundled {bundled} and default {default}"
+        )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
     _bind(lib)

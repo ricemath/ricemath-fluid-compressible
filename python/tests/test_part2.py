@@ -6,7 +6,7 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_fluid_compressible as package
+import pyrmfluidcompressible as package
 
 from .test_part1 import Row, _bits, _call, expect
 from .test_replay import expected_status
