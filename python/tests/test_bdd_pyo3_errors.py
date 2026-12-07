@@ -1,4 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
+# The tests call the private test hooks and run cargo from PATH, as the gate does.
+# ruff: noqa: SLF001, S603, S607
 """Given / When / Then tests of the pyo3 package: manifest, import and error classes.
 
 Plain pytest (this project has no pytest-bdd). Each test name is its scenario. The gate step
@@ -6,14 +8,15 @@ Plain pytest (this project has no pytest-bdd). Each test name is its scenario. T
 target/pyo3-site and runs this file with PYTHONPATH set to that folder.
 """
 
+import importlib
 import json
 import re
 import subprocess
 import tomllib
 from pathlib import Path
+from types import ModuleType
 
 import pytest
-
 from pyrmfluidcompressible import _errors as ctypes_errors
 from pyrmfluidcompressible._native import Detail
 
@@ -28,15 +31,13 @@ CLASS_NAMES = [
 STATUSES = [1, 2, 3, 4, 5, 6, 7, 255, 1 + 256, 1 + 512, 2 + 256 * 3, 3 + 256 * 2]
 
 
-def native():
+def native() -> ModuleType:
     """Import the pyo3 module."""
-    import importlib
-
     return importlib.import_module(MODULE)
 
 
 def ctypes_error(code: int, field: str, reason: str) -> ctypes_errors.FluidCompressibleError:
-    """The exception that the ctypes layer raises for `code` with `field` and `reason`."""
+    """Return the exception that the ctypes layer raises for `code` with `field` and `reason`."""
     detail = Detail()
     detail.code = code
     detail.field = field.encode()
@@ -47,7 +48,7 @@ def ctypes_error(code: int, field: str, reason: str) -> ctypes_errors.FluidCompr
 
 
 def fields(error: BaseException) -> dict:
-    """The instance fields of an error."""
+    """Return the instance fields of an error."""
     return {key: value for key, value in vars(error).items() if not key.startswith("_")}
 
 
@@ -63,11 +64,18 @@ def assert_same_error(pyo3_error: BaseException, ctypes_error_: BaseException) -
 
 
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
-    """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member,
-    and the package builds with its own lockfile."""
+    """Prove the scenario of this test name.
+
+    Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member, and the
+    package builds with its own lockfile.
+    """
     out = subprocess.run(
         ["cargo", "metadata", "--offline", "--format-version", "1", "--no-deps"],
-        cwd=ROOT, check=True, capture_output=True, text=True, timeout=50,
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=50,
     ).stdout
     metadata = json.loads(out)
     manifests = [Path(p["manifest_path"]).resolve() for p in metadata["packages"]]
@@ -76,24 +84,41 @@ def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     assert "python/pyo3" in tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["exclude"]
     assert (PACKAGE / "Cargo.lock").is_file()
     subprocess.run(
-        ["cargo", "build", "--offline", "--locked", "--release", "--quiet",
-         "--manifest-path", str(PACKAGE / "Cargo.toml"),
-         "--target-dir", str(ROOT / "target" / "pyo3")],
-        cwd=ROOT, check=True, timeout=55,
+        [
+            "cargo",
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "--quiet",
+            "--manifest-path",
+            str(PACKAGE / "Cargo.toml"),
+            "--target-dir",
+            str(ROOT / "target" / "pyo3"),
+        ],
+        cwd=ROOT,
+        check=True,
+        timeout=55,
     )
 
 
 def test_pyo3_manifest_pins_and_features() -> None:
-    """Given python/pyo3/Cargo.toml, when its dependencies are read, then pyo3 is pinned
-    exactly with abi3-py311 and extension-module, the crate is a cdylib, and no numpy."""
+    """Prove the scenario of this test name.
+
+    Given python/pyo3/Cargo.toml, when its dependencies are read, then pyo3 is pinned exactly
+    with abi3-py311 and extension-module, the crate is a cdylib, and no numpy.
+    """
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
     assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["dependencies"]["ricemath-fluid-compressible"]["path"] == "../.."
-    every = {**manifest.get("dependencies", {}), **manifest.get("dev-dependencies", {}),
-             **manifest.get("build-dependencies", {})}
+    every = {
+        **manifest.get("dependencies", {}),
+        **manifest.get("dev-dependencies", {}),
+        **manifest.get("build-dependencies", {}),
+    }
     assert not any("numpy" in name for name in every)
     lock = (PACKAGE / "Cargo.lock").read_text()
     assert 'name = "numpy"' not in lock
@@ -107,8 +132,11 @@ def test_pyo3_module_imports() -> None:
 
 
 def test_pyo3_error_classes_match_ctypes_error_classes() -> None:
-    """Given the ctypes classes, when compared with the pyo3 classes, then names, base
-    names, fields and status numbers are the same."""
+    """Prove the scenario of this test name.
+
+    Given the ctypes classes, when compared with the pyo3 classes, then names, base names,
+    fields and status numbers are the same.
+    """
     module = native()
     assert CLASS_NAMES
     for name in CLASS_NAMES:
@@ -126,8 +154,11 @@ def test_pyo3_error_classes_match_ctypes_error_classes() -> None:
 
 @pytest.mark.parametrize("code", STATUSES)
 def test_each_status_maps_to_the_same_error_class(code: int) -> None:
-    """Given a C status, when the pyo3 module raises it, then the exception has the class
-    name, status, message and fields of the ctypes exception."""
+    """Prove the scenario of this test name.
+
+    Given a C status, when the pyo3 module raises it, then the exception has the class name,
+    status, message and fields of the ctypes exception.
+    """
     module = native()
     with pytest.raises(module.FluidCompressibleError) as caught:
         module._raise_status(code, "gamma", "must be finite and > 1")
@@ -135,14 +166,20 @@ def test_each_status_maps_to_the_same_error_class(code: int) -> None:
     assert_same_error(caught.value, ctypes_error(code, "gamma", "must be finite and > 1"))
 
 
-@pytest.mark.parametrize(("kind", "code", "cls"), [
-    (1, 1 + 512, "InvalidInputError"),
-    (2, 2, "NoValueError"),
-    (3, 3, "NoConvergenceError"),
-])
+@pytest.mark.parametrize(
+    ("kind", "code", "cls"),
+    [
+        (1, 1 + 512, "InvalidInputError"),
+        (2, 2, "NoValueError"),
+        (3, 3, "NoConvergenceError"),
+    ],
+)
 def test_each_core_error_maps_to_the_same_error_class(kind: int, code: int, cls: str) -> None:
-    """Given a Rust core error, when the pyo3 module raises it, then it is the class that
-    the ctypes layer raises for the same C status, with the same fields and message."""
+    """Prove the scenario of this test name.
+
+    Given a Rust core error, when the pyo3 module raises it, then it is the class that the
+    ctypes layer raises for the same C status, with the same fields and message.
+    """
     module = native()
     with pytest.raises(module.FluidCompressibleError) as caught:
         module._raise_core_error(kind)
@@ -155,8 +192,11 @@ def test_each_core_error_maps_to_the_same_error_class(kind: int, code: int, cls:
 
 
 def test_no_unsafe_code_in_pyo3_package() -> None:
-    """Given the pyo3 sources, then forbid(unsafe_code) is in force and the lint tables are
-    the root workspace lint tables (clippy runs with -D warnings in the gate)."""
+    """Prove the scenario of this test name.
+
+    Given the pyo3 sources, then forbid(unsafe_code) is in force and the lint tables are the
+    root workspace lint tables (clippy runs with -D warnings in the gate).
+    """
     sources = sorted((PACKAGE / "src").rglob("*.rs"))
     assert sources
     assert "#![forbid(unsafe_code)]" in (PACKAGE / "src" / "lib.rs").read_text()
