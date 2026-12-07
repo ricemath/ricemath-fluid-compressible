@@ -1,5 +1,0 @@
-COMPRESSIBLE-SVERIF-FIX-R2-1: record the F2 fix in the SVERIF report
-
-The gate is green (GATE GREEN). sverif: 29 passed, 0 ignored.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
