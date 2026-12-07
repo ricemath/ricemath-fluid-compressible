@@ -1,52 +1,42 @@
 //! Exploration.
-use ricemath_fluid_compressible::{Error, normal_shock_mach_from_density_ratio};
-use std::fs;
-fn alt(g: f64, r: f64) -> f64 {
-    let gm1 = g - 1.0;
-    let rm1 = r - 1.0;
-    let d = 2.0 - gm1 * rm1;
-    (2.0 * r / d).sqrt()
-}
+use ricemath_fluid_compressible::normal_shock_mach_from_density_ratio;
 #[test]
 fn explore() {
-    let text = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/values.tsv")).unwrap();
-    let (mut n, mut real_ok, mut alt_ok, mut diff) = (0, 0, 0, 0);
-    for l in text.lines().filter(|l| l.starts_with("normal_shock_mach_from_density_ratio\t")) {
-        let c: Vec<&str> = l.split('\t').collect();
-        if c[5] != "-" {
-            continue;
-        }
-        let g: f64 = c[1].parse().unwrap();
-        let r: f64 = c[3].parse().unwrap();
-        let o: f64 = c[6].parse().unwrap();
-        let Ok(m) = normal_shock_mach_from_density_ratio(g, r) else { continue };
-        let a = alt(g, r);
-        n += 1;
-        if m.to_bits() == o.to_bits() {
-            real_ok += 1;
-        }
-        if a.to_bits() == o.to_bits() {
-            alt_ok += 1;
-        }
-        if a.to_bits() != m.to_bits() {
-            diff += 1;
-            println!("g={g} r={r} o={o} real={m} alt={a}");
-        }
-    }
-    println!("n={n} real_ok={real_ok} alt_ok={alt_ok} diff={diff}");
-    for g in [1.001f64, 1.01, 1.1, 1.2, 1.3, 1.4, 1.5, 5.0 / 3.0, 1.7, 1.9, 2.0, 3.0, 1.0000009536743164] {
-        let lim = (g + 1.0) / (g - 1.0);
-        let mut r = lim;
-        for _ in 0..40 {
-            r = f64::from_bits(r.to_bits() - 1);
-        }
-        for _ in 0..80 {
-            if let Err(Error::NoValue { reason }) = normal_shock_mach_from_density_ratio(g, r) {
-                if reason.starts_with("the result") {
-                    println!("DELTA0 g={g} r={r}");
+    let mut hits = 0;
+    let mut checked = 0u64;
+    let mut seed = 12345u64;
+    for i in 0..4000 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let u = (seed >> 11) as f64 / (1u64 << 53) as f64;
+        let g64 = if i < 2000 { 1.0 + u * 3.0 } else { 1.0 + 1e-6 + u * u * 50.0 };
+        let lim = (g64 + 1.0) / (g64 - 1.0);
+        let mut r = f64::from_bits(lim.to_bits() - 300);
+        for _ in 0..600 {
+            checked += 1;
+            { let (gm1, gp1) = (g64 - 1.0, g64 + 1.0); let rm1 = r - 1.0;
+                if gp1 - gm1 * r <= gp1 * f64::EPSILON && (r + 1.0) / rm1 > g64 && 2.0 - gm1 * rm1 == 0.0 && normal_shock_mach_from_density_ratio(g64, r).is_err() {
+                    hits += 1;
+                    println!("DELTA0 f64 g={g64} r={r}");
                 }
             }
             r = f64::from_bits(r.to_bits() + 1);
         }
+        let g = g64 as f32;
+        if g <= 1.0 {
+            continue;
+        }
+        let lim = (g + 1.0) / (g - 1.0);
+        let mut r = f32::from_bits(lim.to_bits() - 300);
+        for _ in 0..600 {
+            checked += 1;
+            { let (gm1, gp1) = (g - 1.0, g + 1.0); let rm1 = r - 1.0;
+                if gp1 - gm1 * r <= gp1 * f32::EPSILON && (r + 1.0) / rm1 > g && 2.0 - gm1 * rm1 == 0.0 {
+                    hits += 1;
+                    println!("DELTA0 f32 g={g} r={r}");
+                }
+            }
+            r = f32::from_bits(r.to_bits() + 1);
+        }
     }
+    println!("checked={checked} hits={hits}");
 }
