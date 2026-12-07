@@ -101,6 +101,14 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
     if regime == Regime::Subsonic && ratio == T::ZERO {
         return value(T::ZERO);
     }
+    // Near Mach 0, ratio = 2 (g + 1) M^2 (1 + O(M^2)), and M^2 is of the order of the ratio.
+    // Below EPSILON^2 the correction is far under one ulp, so the leading term is the
+    // answer. The bracket solver cannot resolve subnormal ratios (finding F2). Take the
+    // square root of the ratio first so a subnormal ratio is not divided.
+    if regime == Regime::Subsonic && ratio < T::EPSILON * T::EPSILON {
+        let scale = T::TWO * (gamma + T::ONE);
+        return value(ratio.sqrt() / scale.sqrt());
+    }
     let f = |mach| rayleigh_total_temperature_ratio(gamma, mach);
     let mach = match regime {
         Regime::Subsonic => solve_monotone(f, T::ZERO, T::ONE, Grow::No, ratio)?,

@@ -1257,7 +1257,8 @@ fn rayleigh_tiny_total_temperature<T: Step>() {
     for r in [sub, T::MIN_POSITIVE] {
         let m = rayleigh_mach_from_total_temperature_ratio(g, r, Regime::Subsonic)
             .unwrap_or_else(|e| panic!("ratio {:e}: {e:?}", r.to_f64()));
-        let want = (r.to_f64() / (2.0 * (g.to_f64() + 1.0))).sqrt();
+        // Square roots first: r / (2 (g + 1)) underflows to 0 at the smallest f64 subnormal.
+        let want = r.to_f64().sqrt() / (2.0 * (g.to_f64() + 1.0)).sqrt();
         let err = (m.to_f64() - want).abs();
         assert!(
             err <= 64.0 * T::EPSILON.to_f64() * want + sub.to_f64(),
@@ -1269,13 +1270,11 @@ fn rayleigh_tiny_total_temperature<T: Step>() {
 }
 
 #[test]
-#[ignore = "open finding F2 of docs/sverif/report.md"]
 fn rayleigh_tiny_total_temperature_f64() {
     rayleigh_tiny_total_temperature::<f64>();
 }
 
 #[test]
-#[ignore = "open finding F2 of docs/sverif/report.md"]
 fn rayleigh_tiny_total_temperature_f32() {
     rayleigh_tiny_total_temperature::<f32>();
 }
