@@ -600,7 +600,8 @@ fn ends_d39<T: Step>(c: &mut Checks, g: T) {
     c.yes(is_inv(&fanno_friction_parameter(g, T::ZERO)));
     let tmax = (g + T::ONE) / T::TWO;
     // The upper end is exact in the formula; a rounded end may fall just outside the type.
-    c.yes(fanno_mach_from_temperature_ratio(g, tmax).is_ok_and(|m| m.to_f64() < 1e-2));
+    let end = fanno_mach_from_temperature_ratio(g, tmax);
+    assert!(end.is_ok_and(|m| m.to_f64() < 1e-2), "Fanno endpoint gamma={g} ratio={tmax}: {end:?}");
     c.yes(fanno_mach_from_temperature_ratio(g, t(tmax.to_f64() * far)).is_err());
     c.yes(is_nov(&fanno_mach_from_temperature_ratio(g, T::ZERO)));
     c.yes(fanno_mach_from_temperature_ratio(g, tmax.down()).is_ok());
@@ -641,7 +642,8 @@ fn ends_d311<T: Step>(c: &mut Checks, g: T) {
     c.yes(rayleigh_total_pressure_ratio(g, T::ZERO).is_ok());
     c.yes(is_inv(&rayleigh_density_ratio(g, T::ZERO)));
     let pmax = g + T::ONE;
-    c.yes(rayleigh_mach_from_pressure_ratio(g, pmax).is_ok_and(|m| m.to_f64() < 1e-2));
+    let end = rayleigh_mach_from_pressure_ratio(g, pmax);
+    assert!(end.is_ok_and(|m| m.to_f64() < 1e-2), "Rayleigh endpoint gamma={g} ratio={pmax}: {end:?}");
     c.yes(rayleigh_mach_from_pressure_ratio(g, t(pmax.to_f64() * far)).is_err());
     c.yes(is_nov(&rayleigh_mach_from_pressure_ratio(g, T::ZERO)));
     c.yes(rayleigh_mach_from_pressure_ratio(g, pmax.down()).is_ok());
