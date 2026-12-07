@@ -1,0 +1,41 @@
+Metadata-Version: 2.4
+Name: pyrmfluidcompressible
+Version: 0.1.0
+Summary: Compressible gas flow (isentropic, shocks, Prandtl-Meyer, Fanno, Rayleigh) over the Rust C library.
+License-Expression: MIT OR Apache-2.0
+Project-URL: Repository, https://github.com/ricemath/ricemath-fluid-compressible-rust
+Keywords: compressible-flow,shock,gas-dynamics,aerospace
+Classifier: Development Status :: 3 - Alpha
+Classifier: Intended Audience :: Science/Research
+Classifier: Operating System :: MacOS
+Classifier: Operating System :: Microsoft :: Windows
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3 :: Only
+Classifier: Programming Language :: Rust
+Classifier: Topic :: Scientific/Engineering :: Physics
+Classifier: Typing :: Typed
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE-MIT
+License-File: LICENSE-APACHE
+Dynamic: license-file
+
+# pyrmfluidcompressible
+
+Compressible gas flow for Python: isentropic Mach relations, normal and oblique shocks,
+Prandtl-Meyer expansion, Fanno friction and Rayleigh heat addition, in f64 and f32.
+
+The package calls the C library of the Rust crate `ricemath-fluid-compressible` through
+ctypes. The platform wheel holds that library in `pyrmfluidcompressible/_lib/`.
+
+```sh
+pip install pyrmfluidcompressible
+```
+
+```python
+import pyrmfluidcompressible
+```
+
+Source and documentation: <https://github.com/ricemath/ricemath-fluid-compressible-rust>
+(see `docs/python.md`). Licence: MIT OR Apache-2.0.
