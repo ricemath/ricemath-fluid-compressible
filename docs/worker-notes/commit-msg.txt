@@ -1,0 +1,7 @@
+COMPRESSIBLE-SVERIF-FIX-R2-1: Rayleigh T0/T0* inverse at subnormal ratios (F2)
+
+Subsonic ratios below EPSILON^2 return the leading term sqrt(r) / sqrt(2 (g + 1))
+instead of calling the bracket solver. The two F2 tests in tests/sverif.rs now run
+(no ignore). Their oracle takes square roots first so it does not underflow to 0.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
