@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmfluidcompressible"
+version = "0.1.0"
+description = "Compressible gas flow (isentropic, shocks, Prandtl-Meyer, Fanno, Rayleigh) over the Rust C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["compressible-flow", "shock", "gas-dynamics", "aerospace"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-fluid-compressible-rust"
+
+[tool.setuptools]
+packages = ["pyrmfluidcompressible"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmfluidcompressible = ["_lib/*", "py.typed", "*.pyi"]
