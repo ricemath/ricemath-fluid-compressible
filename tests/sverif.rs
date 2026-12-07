@@ -455,6 +455,12 @@ impl Checks {
             self.0.push(core::panic::Location::caller().to_string());
         }
     }
+    #[track_caller]
+    fn eq<T: PartialEq + core::fmt::Debug>(&mut self, actual: T, expected: T) {
+        if actual != expected {
+            self.0.push(format!("{}: {actual:?} != {expected:?}", core::panic::Location::caller()));
+        }
+    }
     fn done(&self) {
         assert!(self.0.is_empty(), "failed checks: {:?}", self.0);
     }
@@ -591,7 +597,7 @@ fn ends_d39<T: Step>(c: &mut Checks, g: T) {
     c.yes(is_inv(&fanno_friction_parameter(g, T::ZERO)));
     let tmax: T = t((gd + 1.0) / 2.0);
     // The upper end is exact in the formula; a rounded end may fall just outside the type.
-    c.yes(fanno_mach_from_temperature_ratio(g, tmax).map_or_else(|e| true, |m| m.to_f64() < 1e-2));
+    c.yes(fanno_mach_from_temperature_ratio(g, tmax).is_ok_and(|m| m.to_f64() < 1e-2));
     c.yes(fanno_mach_from_temperature_ratio(g, t(tmax.to_f64() * far)).is_err());
     c.yes(is_nov(&fanno_mach_from_temperature_ratio(g, T::ZERO)));
     c.yes(fanno_mach_from_temperature_ratio(g, tmax.down()).is_ok());
@@ -632,7 +638,7 @@ fn ends_d311<T: Step>(c: &mut Checks, g: T) {
     c.yes(rayleigh_total_pressure_ratio(g, T::ZERO).is_ok());
     c.yes(is_inv(&rayleigh_density_ratio(g, T::ZERO)));
     let pmax: T = t(gd + 1.0);
-    c.yes(rayleigh_mach_from_pressure_ratio(g, pmax).map_or(true, |m| m.to_f64() < 1e-2));
+    c.yes(rayleigh_mach_from_pressure_ratio(g, pmax).is_ok_and(|m| m.to_f64() < 1e-2));
     c.yes(rayleigh_mach_from_pressure_ratio(g, t(pmax.to_f64() * far)).is_err());
     c.yes(is_nov(&rayleigh_mach_from_pressure_ratio(g, T::ZERO)));
     c.yes(rayleigh_mach_from_pressure_ratio(g, pmax.down()).is_ok());
@@ -1166,4 +1172,32 @@ fn gamma_to_one_limit_f64() {
 #[test]
 fn gamma_to_one_limit_f32() {
     gamma_to_one::<f32>();
+}
+
+/// Given an exactly representable gamma and density limit, when the ratio is one
+/// representable step below the limit, then the finite inverse is retained (D3.5).
+fn density_limit_adjacent<T: Step>() {
+    for g in [T::TWO, t(3.0), t(5.0)] {
+        let limit = (g + T::ONE) / (g - T::ONE);
+        no_value(&normal_shock_mach_from_density_ratio(g, limit));
+        no_value(&normal_shock_mach_from_density_ratio(g, limit.up()));
+        let ratio = limit.down();
+        let mach = normal_shock_mach_from_density_ratio(g, ratio).expect("finite below limit");
+        assert!(mach.is_finite() && mach > T::ONE);
+        // Exact power-of-two gamma - 1: evaluate the denominator in f64 using
+        // (limit - ratio), avoiding cancellation in the textbook expression.
+        let squared = 2.0 * ratio.to_f64()
+            / ((g.to_f64() - 1.0) * (limit.to_f64() - ratio.to_f64()));
+        close(mach, t(squared.sqrt()), 256.0, "density inverse below limit");
+    }
+}
+
+#[test]
+fn density_limit_adjacent_f32() {
+    density_limit_adjacent::<f32>();
+}
+
+#[test]
+fn density_limit_adjacent_f64() {
+    density_limit_adjacent::<f64>();
 }
