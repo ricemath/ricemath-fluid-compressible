@@ -225,6 +225,17 @@ storage. Exception attributes belong to the call that raised them.
 Rust result row four times. It compares each returned bit pattern, or exception
 class, status and name, with a serial run, with a total time limit of 20 seconds.
 
+## pyo3 module
+
+`pyrmfluidcompressible._native_pyo3` (built from `python/pyo3`) has every public
+function of the ctypes layer, in f64 and f32 forms, with the same parameter names, plus
+`Regime` and the error classes. Each call releases the interpreter lock (`Python::detach`,
+the pyo3 0.30 name of `allow_threads`) around the core math. An error raises the class,
+status and message that the ctypes layer raises for the same inputs. The ctypes layer has
+no slice function today, so no function takes a buffer input. The stubs are in
+`_native_pyo3.pyi`; [test_bdd_pyo3_parity.py](../python/tests/test_bdd_pyo3_parity.py)
+checks names, signatures, bit-equal results, errors, the lock release and the stubs.
+
 ## Equal bits
 
 The Python binding delegates to the same Rust core as C. Fixture replay compares
