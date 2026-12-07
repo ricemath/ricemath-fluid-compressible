@@ -51,17 +51,15 @@ def outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[ob
 def inputs(params: tuple[str, ...]) -> list[tuple[float, ...]]:
     """Every combination of the sample values for `params`."""
     pools = [
-        CODES if p in {"regime", "branch"} else GAMMAS if p == "gamma" else SAMPLES
-        for p in params
+        CODES if p in {"regime", "branch"} else GAMMAS if p == "gamma" else SAMPLES for p in params
     ]
     return list(itertools.product(*pools))
 
 
 def test_every_ctypes_public_name_exists_in_pyo3() -> None:
     """Given both layers, when the public names are compared, then pyo3 has each one."""
-    public = set(ctypes_layer.__all__) - LOADER_NAMES
-    missing = sorted(n for n in public if not hasattr(native, n))
-    assert missing == []
+    public = set(vars(ctypes_layer)["__all__"]) - LOADER_NAMES
+    assert not sorted(n for n in public if not hasattr(native, n))
     assert len(FUNCTIONS) == 100
     assert [m.name for m in native.Regime] == [m.name for m in ctypes_layer.Regime]
     assert [int(m) for m in native.Regime] == [int(m) for m in ctypes_layer.Regime]
@@ -88,11 +86,10 @@ def test_f64_and_f32_forms_match_ctypes() -> None:
                 assert result == outcome(theirs, args), (name + suffix, args)
                 if result[0] == "value":
                     values += 1
-                    value = struct.unpack("<d", result[1])[0]
+                    value = ours(*args)
                     if suffix:  # the f32 form returns a value that an f32 holds exactly
-                        assert math.isnan(value) or struct.unpack("<f", struct.pack("<f", value))[
-                            0
-                        ] == value
+                        f32 = struct.unpack("<f", struct.pack("<f", value))[0]
+                        assert math.isnan(value) or f32 == value
         assert values > 0, name
 
 
@@ -156,9 +153,14 @@ def test_gil_is_released_around_pure_math() -> None:
 
 def test_stubs_match_the_pyo3_module() -> None:
     """Given the stubs, then each public function and error class has a matching stub."""
-    tree = ast.parse(STUBS.read_text())
-    functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
-    classes = {n.name for n in tree.body if isinstance(n, ast.ClassDef)}
+    # The pyo3 stub takes the function stubs of the ctypes stub with `from . import *`.
+    own = ast.parse(STUBS.read_text()).body
+    assert any(
+        isinstance(n, ast.ImportFrom) and n.level == 1 and n.names[0].name == "*" for n in own
+    )
+    body = ast.parse(STUBS.with_name("__init__.pyi").read_text()).body + own
+    functions = {n.name: n for n in body if isinstance(n, ast.FunctionDef)}
+    classes = {n.name for n in body if isinstance(n, ast.ClassDef)}
     for name in ERROR_NAMES:
         assert name in classes, name
     assert "Regime" in classes
