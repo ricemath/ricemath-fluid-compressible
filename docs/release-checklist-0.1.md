@@ -109,3 +109,40 @@ have crate implementations and the gate checks their fixtures and the committed 
 For this release check, the gate passed host tests with `--no-default-features` and built the installed
 `thumbv7em-none-eabihf` target. The seed's skipped target check is therefore resolved for this run.
 Future runs can still skip it when the target is absent; the wider platform matrix remains later work.
+
+## crates.io package
+
+The gate step `crates.io package: file list and size` printed:
+
+    crates.io package: 48 files, archive 445738 bytes
+
+Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none.
+
+Files left out of the package by `!` entries at the end of `include` (they test the repository, not
+the functions of the crate, and do not pass in the packed copy):
+
+- `tests/doc_examples.rs`: reads the guide pages under `docs/` and the link targets of `README.md`
+  (`capi/`, `wasm/`, `spec/`, `PLAN.md`), which are not in the package.
+- `tests/oracle_density.rs`: runs `python3` on `tools/oracle/`, which is not in the package.
+- `tests/sverif.rs`: reads `Cargo.toml` as written in the repository; cargo rewrites `Cargo.toml` in
+  the package, so `manifest_has_only_libm` fails. It also reads repository documents.
+- `tests/sverif/**`: data that only `tests/sverif.rs` reads.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: crate settings of `ricemath-fluid-compressible`, Trusted Publishing: add GitHub
+   repository `ricemath/ricemath-fluid-compressible-rust`, workflow `release.yml`, environment
+   `crates-io`.
+2. GitHub: repository settings, Environments: add environment `crates-io` with required reviewers.
+3. Later versions: set `version` in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag, and publishes only a version that is
+   not on crates.io.
+
+Proof, run once (2026-12-07):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s``
+- `cargo test --offline --no-fail-fast` in a copy of `package/ricemath-fluid-compressible-0.1.0/`
+  in a new temporary folder outside the repository: exit status 0, last line
+  ``all doctests ran in 0.65s; merged doctests compilation took 0.59s``. No test failed.
+- The temporary folder was removed after the run.

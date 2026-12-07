@@ -9,6 +9,13 @@ readme = "README.md"
 keywords = ["compressible-flow", "shock", "gas-dynamics", "aerospace", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-fluid-compressible-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/oracle_density.rs", "!/tests/sverif.rs",
+    "!/tests/sverif/**",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
