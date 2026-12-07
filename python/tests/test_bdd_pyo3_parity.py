@@ -37,7 +37,7 @@ CODES = (0, 1, 2)
 
 
 def outcome(function: Callable[..., float], args: tuple[float, ...]) -> tuple[object, ...]:
-    """The result bits, or the error class name, status, message and fields."""
+    """Return the result bits, or the error class name, status, message and fields."""
     try:
         value = function(*args)
     except ctypes_errors.FluidCompressibleError as e:

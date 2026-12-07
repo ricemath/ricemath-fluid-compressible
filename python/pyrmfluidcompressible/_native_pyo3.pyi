@@ -1,8 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 # Stubs of the pyo3 extension module pyrmfluidcompressible._native_pyo3.
 # The functions and Regime are those of the ctypes stub (same names, parameters and defaults);
-# the error classes below replace its classes, as the pyo3 classes have more fields.
-from . import *  # noqa: F403
+# the error classes below replace its classes (pyo3 classes, with all fields), hence the ignore.
+from . import *  # noqa: F403  # pyright: ignore[reportAssignmentType]
 
 class FluidCompressibleError(Exception):
     status: int
