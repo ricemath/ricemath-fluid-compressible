@@ -97,13 +97,14 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// Both inputs are dimensionless and finite, with specific-heat ratio `gamma > 1`
 /// and `1 <= ratio < (gamma + 1) / (gamma - 1)`; `ratio = 1` gives Mach 1.
 /// The upper limit requires infinite Mach and is excluded; values within rounding
-/// of that limit are rejected. Prefer `f64` when resolving ratios near the limit.
+/// of that limit may be indistinguishable from it and are rejected. Prefer `f64`
+/// when resolving ratios near the limit.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
 /// checked in argument order. [`Error::NoValue`] is a ratio outside `[1, (gamma + 1) / (gamma - 1))`, or a
-/// nonfinite result. Values within rounding of the upper density limit are also rejected.
+/// nonfinite result. Values indistinguishable from the upper density limit are also rejected.
 ///
 /// # Examples
 ///
@@ -127,9 +128,19 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
     let gm1 = gamma - T::ONE;
     let gp1 = gamma + T::ONE;
     // `(g + 1) / (g - 1)` can round above a ratio that is already the limit
-    // (`gamma = 1.4`, `ratio = 6`). A denominator within the rounding of `g + 1` is that limit.
+    // (`gamma = 1.4`, `ratio = 6`). A small denominator needs a second
+    // check to distinguish the rounded limit from a finite inverse.
     let denom = gp1 - gm1 * ratio;
     if denom <= gp1 * T::EPSILON {
+        // Resolve a small positive gap through the equivalent gamma limit.
+        // If that limit rounds to gamma, the inputs still describe the excluded
+        // asymptote. Otherwise use 2 - (g - 1) (r - 1), avoiding the rounded g + 1.
+        let rm1 = ratio - T::ONE;
+        let gamma_limit = (ratio + T::ONE) / rm1;
+        let delta = T::TWO - gm1 * rm1;
+        if gamma_limit > gamma && delta > T::ZERO {
+            return value((T::TWO * ratio / delta).sqrt());
+        }
         return Err(no_value(
             "a density ratio at or above (gamma + 1) / (gamma - 1) is not a normal shock",
         ));
