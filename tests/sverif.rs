@@ -1329,16 +1329,18 @@ fn is_std_error<E: core::error::Error + core::fmt::Display + Send + Sync + 'stat
 #[test]
 fn public_error_branch_types_and_version() {
     let errors = [
-        Error::InvalidInput { name: "gamma", reason: "r" },
+        Error::InvalidInput {
+            name: "gamma",
+            reason: "r",
+        },
         Error::NoValue { reason: "r" },
         Error::NoConvergence { reason: "r" },
     ];
     let mut kinds = Vec::new();
     for e in &errors {
         is_std_error(e);
-        assert!(!e.to_string().is_empty());
+        assert_ne!(e.to_string(), "");
         // `Error` is non_exhaustive, so an external match needs the wildcard arm.
-        #[expect(clippy::match_wildcard_for_single_variants, reason = "Error is non_exhaustive")]
         let kind = match e {
             Error::InvalidInput { name, reason } => {
                 assert_eq!((*name, *reason), ("gamma", "r"));
