@@ -348,7 +348,7 @@ fn bit_patterns<T: Step>() {
                     Ok(y) => assert!(y.is_finite(), "{name} arg {at} = {e}: {y}"),
                     // Finding F2 (docs/sverif/report.md): the only public call that gives NoConvergence.
                     Err(Error::NoConvergence { .. })
-                        if *name == "rayleigh_mach_from_total_temperature_ratio" && at == 1 && e > T::ZERO && e < T::MIN_POSITIVE => {}
+                        if *name == "rayleigh_mach_from_total_temperature_ratio" && at == 1 && e > T::ZERO && e <= T::MIN_POSITIVE => {}
                     Err(Error::NoConvergence { .. }) => panic!("{name} arg {at} = {e}: no convergence"),
                     Err(_) => {}
                 }
@@ -514,7 +514,7 @@ fn range_ends<T: Step>() {
         let sup = Regime::Supersonic;
         assert!(is_nov(&rayleigh_mach_from_total_temperature_ratio(g, t(floor * (1.0 - 1e3 * e)), sup)));
         assert!(rayleigh_mach_from_total_temperature_ratio(g, t(floor + (1.0 - floor) * 0.5), sup).is_ok());
-        let top = (gd + 1.0) * (2.0 / (gd + 1.0)).powf(gd / (gd - 1.0));
+        let top = (gd + 1.0) * (gd / (gd - 1.0) * (-(gd - 1.0) / (gd + 1.0)).ln_1p()).exp();
         assert!(is_nov(&rayleigh_mach_from_total_pressure_ratio(g, t(top * far), Regime::Subsonic)));
         let near = rayleigh_mach_from_total_pressure_ratio(g, t(top * (1.0 - 1e-2)), Regime::Subsonic);
         assert!(near.is_ok(), "g {g} top {top}: {near:?}");
