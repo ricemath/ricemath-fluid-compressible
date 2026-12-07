@@ -104,8 +104,11 @@ def expected(line: Line) -> str:
 
 
 def outcome(line: Line) -> Outcome:
-    """Call the package for `line`; return the outcome as `expected` writes it, and the
-    error details as a tuple (None for no error). The branch code goes at its parameter."""
+    """Call the package for `line`; return the outcome text and the error details.
+
+    The outcome text has the form of `expected`; the details are a tuple (None for no error).
+    The branch code goes at the place of its parameter.
+    """
     full = list(line.args)
     for position, param in enumerate(PARAMS[line.function]):
         if param in BRANCH_PARAMETERS:
@@ -122,8 +125,8 @@ def outcome(line: Line) -> Outcome:
     return f"0 {struct.pack('>d', value).hex()}", None
 
 
-def check_exports(lines: list[Line]) -> None:
-    """D5.16: exports against D1 and the C symbols, stub signatures, Regime and branches."""
+def check_exports() -> None:
+    """D5.16: exports against D1 and the C symbols, and the stub signatures."""
     inventory: list[str] = []
     for path in sorted((ROOT / "src").glob("*.rs")):  # the rule of tools/check_specs.py
         inventory += re.findall(
@@ -184,6 +187,10 @@ def check_exports(lines: list[Line]) -> None:
     )
     if differ:
         fail(f"stub and runtime signatures differ: {differ[:MAX_REPORTED]}")
+
+
+def check_branches(lines: list[Line]) -> None:
+    """D5.16: Regime values, and a value for both branch codes of each branch function."""
     regime = PACKAGE.Regime
     print(
         f"Regime: SUBSONIC={int(regime.SUBSONIC)} SUPERSONIC={int(regime.SUPERSONIC)}"
@@ -207,8 +214,11 @@ def check_exports(lines: list[Line]) -> None:
 
 
 def check_errors(lines: list[Line], serial: list[Outcome]) -> None:
-    """D5.17: table errors raise the class of their kind with their details; the null output,
-    the status codes 3, 4, 5, 6 and 99, and a missing library raise their classes."""
+    """D5.17: each error raises the class of its kind with its details.
+
+    The table errors, the null output, the status codes 3, 4, 5, 6 and 99 and a missing
+    library are checked.
+    """
     seen: dict[int, int] = {}
     for line, (_, detail) in zip(lines, serial, strict=True):
         if line.status == 0:
@@ -298,8 +308,10 @@ def check_replay(lines: list[Line], end: int, serial: list[Outcome]) -> None:
 
 
 def interleave(index: int, state: dict[str, Any]) -> None:
-    """Thread 0 starts each step with a valid call, thread 1 with an invalid call; a result or
-    a detail that differs from the serial call is recorded as crossed."""
+    """Thread 0 starts each step with a valid call, thread 1 with an invalid call.
+
+    A result or a detail that differs from the serial call is recorded as crossed.
+    """
     groups = (state["valid"][index::2], state["invalid"][index::2])
     for step in range(state["steps"]):
         for which in (index, 1 - index):
@@ -368,7 +380,8 @@ def main() -> int:
         f"library version {PACKAGE.__version__}; Rust table {path.name}: {len(lines)} lines"
     )
     serial = [outcome(line) for line in lines]
-    check_exports(lines)
+    check_exports()
+    check_branches(lines)
     check_errors(lines, serial)
     check_replay(lines, end, serial)
     check_threads(lines, serial)
