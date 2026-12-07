@@ -130,6 +130,15 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
     // (`gamma = 1.4`, `ratio = 6`). A denominator within the rounding of `g + 1` is that limit.
     let denom = gp1 - gm1 * ratio;
     if denom <= gp1 * T::EPSILON {
+        // Resolve a small positive gap through the equivalent gamma limit.
+        // If that limit rounds to gamma, the inputs still describe the excluded
+        // asymptote. Otherwise use 2 - (g - 1) (r - 1), avoiding the rounded g + 1.
+        let rm1 = ratio - T::ONE;
+        let gamma_limit = (ratio + T::ONE) / rm1;
+        let delta = T::TWO - gm1 * rm1;
+        if gamma_limit > gamma && delta > T::ZERO {
+            return value((T::TWO * ratio / delta).sqrt());
+        }
         return Err(no_value(
             "a density ratio at or above (gamma + 1) / (gamma - 1) is not a normal shock",
         ));
