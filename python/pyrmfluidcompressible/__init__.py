@@ -1,20 +1,63 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings of the ricemath-fluid-compressible C library."""
+"""Compressible gas flow over the Rust core: the compiled pyo3 module, else the ctypes layer.
 
-from ._errors import (
-    CorePanicError,
-    FluidCompressibleError,
-    InvalidInputError,
-    NoConvergenceError,
-    NoValueError,
-    NullPointerError,
-    UnknownCoreError,
-)
-from ._functions import FUNCTIONS, Regime
+When `pyrmfluidcompressible._native_pyo3` (the compiled pyo3 module of the wheel) imports, the
+functions, `Regime` and the error classes come from it. When it cannot be imported, the package
+uses the ctypes layer over the C library. `_backend` names the layer in use: "pyo3" or
+"ctypes". Both layers have the same public names, signatures and error classes.
+"""
+
+from . import _errors
+from ._functions import FUNCTIONS
+from ._functions import Regime as _CtypesRegime
 from ._native import LibraryNotFoundError, load
 
-globals().update(FUNCTIONS)
-__version__ = load().rm_comp_version().decode()
+try:
+    from . import _native_pyo3 as _pyo3
+except ImportError:
+    _pyo3 = None
+
+_ERROR_NAMES = (
+    "CorePanicError",
+    "FluidCompressibleError",
+    "InvalidInputError",
+    "NoConvergenceError",
+    "NoValueError",
+    "NullPointerError",
+    "UnknownCoreError",
+)
+
+if _pyo3 is not None:
+    _backend = "pyo3"
+    _source = vars(_pyo3)
+else:
+    _backend = "ctypes"
+    _source = {**vars(_errors), **FUNCTIONS, "Regime": _CtypesRegime}
+
+globals().update({name: _source[name] for name in (*_ERROR_NAMES, "Regime", *FUNCTIONS)})
+CorePanicError = _source["CorePanicError"]
+FluidCompressibleError = _source["FluidCompressibleError"]
+InvalidInputError = _source["InvalidInputError"]
+NoConvergenceError = _source["NoConvergenceError"]
+NoValueError = _source["NoValueError"]
+NullPointerError = _source["NullPointerError"]
+UnknownCoreError = _source["UnknownCoreError"]
+Regime = _source["Regime"]
+
+
+def _core_version() -> str:
+    """Version of the core: from the C library, else from the installed distribution."""
+    try:
+        return load().rm_comp_version().decode()
+    except (LibraryNotFoundError, OSError):
+        if _pyo3 is None:
+            raise
+        from importlib.metadata import version
+
+        return version("pyrmfluidcompressible")
+
+
+__version__ = _core_version()
 __all__ = [
     "CorePanicError",
     "FluidCompressibleError",
