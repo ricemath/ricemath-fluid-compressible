@@ -217,17 +217,87 @@ for i in range(6):
                F.pm_nu_s(gm, mp.mpf(m)) + mp.mpf(turn))
     emit("expansion_fan_mach", (g, None, m, turn), o, [abs(o)] * 2)
 
-HARD = []  # fresh rows at the hard points, also compared with route S
+# Hard forward points: gamma near 1 with Mach near 1, at large finite Mach and on both sides of 1.
+for fn in G.FUNCS:
+    for g in HARD_GAMMAS if fn.gamma else [None]:
+        gm = [mp.mpf(g)] if fn.gamma else []
+        cases = [[]]
+        if fn.args:
+            ge1 = fn.args[0][1] == "ge1"
+            cases = [[m] for m in HARD_MACHS if (m >= 1 if ge1 else m > 0)]
+        if len(fn.args) == 2:
+            two = []
+            for (m,) in cases:
+                mu = float(F.mach_angle(mp.mpf(m)))
+                two += [[m, r32(mu + fr * (float(mp.pi / 2) - mu))] for fr in (0.5, 0.999)]
+            cases = two
+        for a in cases:
+            try:
+                o = fn.o(*gm, *map(mp.mpf, a))
+            except F.NoValue:
+                continue
+            if o == 0 or isinstance(o, mp.mpc):
+                continue
+            sc = [g_.scale_of(fn, g, a, o) for g_ in gens]
+            if fn.s is not None:
+                s_compare(fn.name, o, fn.s(*gm, *map(mp.mpf, a)), sc[0])
+            padded = [*a, None, None]
+            emit(fn.name, (g, None, padded[0], padded[1]), o, sc)
+
+# Coalescing roots: inverse targets next to the value at Mach 1, where the two branches meet.
+for inv in G.INVS:
+    if not inv.branches:
+        continue
+    for g in [GAMMAS[0], *HARD_GAMMAS]:
+        gm = mp.mpf(g)
+        for m in NEAR_ONE:
+            branch = inv.branches[0] if (m < 1) == ("subsonic" in inv.branches[0]) else inv.branches[1]
+            try:
+                v = r32(inv.of(gm, mp.mpf(m)))
+                o = inv.o(gm, mp.mpf(v), branch)
+            except (F.NoValue, ValueError, ZeroDivisionError, OverflowError, TypeError):
+                continue
+            if not (np.isfinite(v) and abs(v) < 3e38) or isinstance(o, mp.mpc):
+                continue
+            if (o < 1) != (m < 1):
+                continue  # the rounded target lies past the meeting point
+            sc = [g_.inv_scale(lambda t, inv=inv, gm=gm: inv.of(gm, t), o, mp.mpf(v)) for g_ in gens]
+            inv_route_s(inv, gm, o, v)
+            emit(inv.name, (g, branch, v, None), o, sc)
+
+# Coalescing wave angles: deflections just below the maximum, near Mach 1 and at gamma near 1.
+for g in [GAMMAS[1], *HARD_GAMMAS]:
+    gm = mp.mpf(g)
+    for m in [r32(1.0 + 2.0**-6), r32(3.25)]:
+        thmax = F.obl_theta_max(gm, mp.mpf(m))
+        for fr in (0.9999, 0.999999):
+            th = r32(float(thmax) * fr)
+            if th >= thmax:
+                continue
+            for br in ("weak", "strong"):
+                try:
+                    o = F.obl_wave(gm, mp.mpf(m), mp.mpf(th), br)
+                except F.NoValue:
+                    continue
+
+                def f(b: object, gm: object = gm, m: float = m) -> object:
+                    """Evaluate deflection for the independent condition estimate."""
+                    return F.obl_defl(gm, mp.mpf(m), b, strict=False)
+
+                scales = [s.inv_scale(f, o, mp.mpf(th)) for s in gens]
+                s_compare("oblique_shock_wave_angle", o, obl_wave_cubic(gm, m, th, br), scales[0])
+                emit("oblique_shock_wave_angle", (g, br, m, th), o, scales)
 
 rows.sort(key=operator.itemgetter(0))
 head = (
     f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
     f"mpmath {mp.__version__} upstream numpy {np.__version__}"
     + (" (scipy missing: inverse upstream values are '-')" if SCIPY_MISSING else "")
-    + (" (sympy missing: route S not used)" if SYMPY_MISSING else "")
+    + f"; route S compared on {s_count} rows, largest O-S difference {mp.nstr(s_diff, 3)}"
 )
 cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x"]
 out = pathlib.Path(args.out)
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
 print(f"{len(rows)} rows -> {out}")
+print(f"route S: {s_count} compared rows agree with route O (largest difference {mp.nstr(s_diff, 3)})")
