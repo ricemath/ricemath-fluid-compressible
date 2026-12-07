@@ -531,3 +531,291 @@ fn range_ends_f64() {
 fn range_ends_f32() {
     range_ends::<f32>();
 }
+
+// ---- D4: identities, conservation and monotonic properties (bound: k * epsilon * scale, C9) ----
+
+/// `|a - b| <= k eps max(|a|, |b|, 1)`: the propagated bound of a short formula chain.
+fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
+    let (a, b) = (a.to_f64(), b.to_f64());
+    let bound = k * T::EPSILON.to_f64() * a.abs().max(b.abs()).max(1.0);
+    assert!(within((a - b).abs(), bound), "{what}: {a:e} vs {b:e} bound {bound:e}");
+}
+
+/// Mach numbers on both sides of 1: close to 1 on each side, then a geometric sweep.
+fn machs<T: Float>() -> Vec<f64> {
+    let (lo, hi) = (1.0 - 2.0_f64.powi(-6), 1.0 + 2.0_f64.powi(-6));
+    let mut v = vec![0.05, 0.3, 0.6, 0.9, lo, hi, 1.2, 1.7, 2.5, 4.0, 8.0, 20.0];
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v.into_iter().map(|m| t::<T>(m).to_f64()).collect()
+}
+
+fn gammas<T: Float>() -> Vec<T> {
+    [1.1, 1.2, 1.4, 1.667].iter().map(|&g| t(g)).collect()
+}
+
+/// `true` when `values` are ordered by `up` (non-strict): rounding plateaus are allowed, reversal is not.
+fn ordered(values: &[f64], up: bool, slack: f64) -> bool {
+    values.windows(2).all(|w| if up { w[1] >= w[0] - slack } else { w[1] <= w[0] + slack })
+}
+
+fn normal_shock_properties<T: Step>() {
+    for g in gammas::<T>() {
+        let gd = g.to_f64();
+        let mut totals = Vec::new();
+        for m in machs::<T>().into_iter().filter(|m| *m >= 1.0) {
+            let mt: T = t(m);
+            let (m2, p, rho, tt, p0) = (
+                normal_shock_mach(g, mt).unwrap(),
+                normal_shock_pressure_ratio(g, mt).unwrap(),
+                normal_shock_density_ratio(g, mt).unwrap(),
+                normal_shock_temperature_ratio(g, mt).unwrap(),
+                normal_shock_total_pressure_ratio(g, mt).unwrap(),
+            );
+            let (m2d, pd, rd, td) = (m2.to_f64(), p.to_f64(), rho.to_f64(), tt.to_f64());
+            assert!(m2d <= 1.0 && p0 <= T::ONE && rd < (gd + 1.0) / (gd - 1.0) * (1.0 + 1e-6), "{gd} {m}");
+            if m > 1.0 + 1e-3 {
+                assert!(m2d < 1.0 && p0 < T::ONE, "{gd} {m}");
+            }
+            close(tt, t(pd / rd), 32.0, "T = p / rho");
+            // Conservation with upstream rho = T = 1, speed of sound a = sqrt(T), V = M a.
+            let (v1, v2) = (m, m2d * td.sqrt());
+            close(t::<T>(rd * v2), t(v1), 64.0 * m, "mass");
+            close(t::<T>(pd * (1.0 + gd * m2d * m2d)), t(1.0 + gd * m * m), 64.0 * m * m, "momentum");
+            let h = |mm: f64, tk: f64| tk * (1.0 + (gd - 1.0) / 2.0 * mm * mm);
+            close(t::<T>(h(m2d, td)), t(h(m, 1.0)), 64.0 * m * m, "total enthalpy");
+            let pitot = normal_shock_pitot_ratio(g, mt).unwrap();
+            close(pitot, t(p0.to_f64() * isentropic_pressure_ratio(g, mt).unwrap().to_f64()), 32.0, "pitot");
+            totals.push(p0.to_f64());
+        }
+        assert!(ordered(&totals, false, 0.0), "total pressure decreases {totals:?}");
+        // D4.6: at Mach 1.
+        let one = T::ONE;
+        for v in [
+            normal_shock_mach(g, one),
+            normal_shock_pressure_ratio(g, one),
+            normal_shock_density_ratio(g, one),
+            normal_shock_temperature_ratio(g, one),
+            normal_shock_total_pressure_ratio(g, one),
+        ] {
+            close(v.unwrap(), one, 8.0, "Mach 1");
+        }
+        close(
+            normal_shock_pitot_ratio(g, one).unwrap(),
+            isentropic_pressure_ratio(g, one).unwrap(),
+            8.0,
+            "pitot at Mach 1 is the stagnation ratio, not 1",
+        );
+        assert!(normal_shock_pitot_ratio(g, one).unwrap() > one);
+        // High-Mach limits (D4.4).
+        let big: T = t(1e3);
+        assert!(normal_shock_density_ratio(g, big).unwrap().to_f64() <= (gd + 1.0) / (gd - 1.0) * (1.0 + 1e-6));
+        close(normal_shock_mach(g, big).unwrap(), t(((gd - 1.0) / (2.0 * gd)).sqrt()), 1e4, "M2 limit");
+    }
+}
+
+#[test]
+fn normal_shock_properties_f64() {
+    normal_shock_properties::<f64>();
+}
+#[test]
+fn normal_shock_properties_f32() {
+    normal_shock_properties::<f32>();
+}
+
+fn oblique_properties<T: Step>() {
+    for g in gammas::<T>() {
+        let e = T::EPSILON.to_f64();
+        for m in machs::<T>().into_iter().filter(|m| *m >= 1.05) {
+            let mt: T = t(m);
+            let (tmax, bmax) = (oblique_shock_max_deflection(g, mt).unwrap(), oblique_shock_max_deflection_wave_angle(g, mt).unwrap());
+            let (tson, bson) = (oblique_shock_sonic_deflection(g, mt).unwrap(), oblique_shock_sonic_wave_angle(g, mt).unwrap());
+            assert!(tson < tmax, "{m}: sonic deflection {tson} below maximum {tmax}");
+            // D4.8: the maximum deflection angle gives theta_max; the sonic angle gives downstream Mach 1.
+            let th = oblique_shock_deflection(g, mt, bmax).unwrap().to_f64();
+            assert!((th - tmax.to_f64()).abs() <= 1e3 * e * tmax.to_f64().max(1e-3).max(1.0), "{m}: {th} {tmax}");
+            let md = oblique_shock_downstream_mach(g, mt, bson).unwrap().to_f64();
+            assert!((md - 1.0).abs() <= 1e3 * e.sqrt(), "{m}: downstream Mach at sonic angle {md}");
+            // D4.9: beta = pi/2 is a normal shock.
+            let n = oblique_shock_downstream_mach(g, mt, T::FRAC_PI_2).unwrap().to_f64();
+            close(t::<T>(n), normal_shock_mach(g, mt).unwrap(), 1e3, "normal limit");
+            assert!(oblique_shock_deflection(g, mt, T::FRAC_PI_2).unwrap().to_f64().abs() <= 1e3 * e);
+            // D4.10: ordering and monotonic branches.
+            let mu = mach_angle(mt).unwrap();
+            let (mut weak, mut strong) = (Vec::new(), Vec::new());
+            for k in 1..=8 {
+                let th = t::<T>(tmax.to_f64() * (1.0 - 0.5_f64.powi(k)));
+                let (w, s) = (
+                    oblique_shock_wave_angle(g, mt, th, ShockBranch::Weak).unwrap(),
+                    oblique_shock_wave_angle(g, mt, th, ShockBranch::Strong).unwrap(),
+                );
+                let slack = 1e3 * e;
+                assert!(mu.to_f64() <= w.to_f64() + slack && w.to_f64() <= bmax.to_f64() + slack, "{m} weak {w}");
+                assert!(bmax.to_f64() <= s.to_f64() + slack && s.to_f64() <= T::FRAC_PI_2.to_f64() + slack, "{m} strong {s}");
+                let back = oblique_shock_deflection(g, mt, w).unwrap().to_f64();
+                assert!((back - th.to_f64()).abs() <= 1e3 * e.sqrt() * tmax.to_f64(), "{m} weak round trip {back} {th}");
+                weak.push(w.to_f64());
+                strong.push(s.to_f64());
+            }
+            assert!(ordered(&weak, true, 1e3 * e) && ordered(&strong, false, 1e3 * e), "{m}: {weak:?} {strong:?}");
+        }
+    }
+}
+
+#[test]
+fn oblique_properties_f64() {
+    oblique_properties::<f64>();
+}
+#[test]
+fn oblique_properties_f32() {
+    oblique_properties::<f32>();
+}
+
+fn prandtl_meyer_properties<T: Step>() {
+    for g in gammas::<T>() {
+        let gd = g.to_f64();
+        assert_eq!(prandtl_meyer_angle(g, T::ONE), Ok(T::ZERO));
+        assert_eq!(mach_angle(T::ONE), Ok(T::FRAC_PI_2));
+        let numax = prandtl_meyer_max_angle(g).unwrap().to_f64();
+        let (mut nus, mut mus) = (Vec::new(), Vec::new());
+        for m in machs::<T>().into_iter().filter(|m| *m >= 1.0) {
+            let mt: T = t(m);
+            let nu = prandtl_meyer_angle(g, mt).unwrap();
+            assert!(nu.to_f64() < numax * (1.0 + 1e-6));
+            nus.push(nu.to_f64());
+            mus.push(mach_angle(mt).unwrap().to_f64());
+            if m < 8.0 {
+                let back = prandtl_meyer_mach(g, nu).unwrap().to_f64();
+                assert!((back - m).abs() <= 1e3 * T::EPSILON.to_f64() * m * m, "{gd} {m}: {back}");
+            }
+            assert_eq!(expansion_fan_mach(g, mt, T::ZERO), Ok(mt));
+            // D4.12: turns compose, and nu(M after) = nu(M before) + turn.
+            let room = numax - nu.to_f64();
+            let (a, b): (T, T) = (t(room * 0.2), t(room * 0.3));
+            let two_steps = expansion_fan_mach(g, mt, a).and_then(|m1| expansion_fan_mach(g, m1, b));
+            let one_step = expansion_fan_mach(g, mt, t(a.to_f64() + b.to_f64()));
+            if let (Ok(x), Ok(y)) = (two_steps, one_step) {
+                let after = prandtl_meyer_angle(g, y).unwrap().to_f64();
+                assert!((after - (nu.to_f64() + a.to_f64() + b.to_f64())).abs() <= 1e3 * T::EPSILON.to_f64().sqrt() * numax, "{gd} {m}");
+                assert!((x.to_f64() - y.to_f64()).abs() <= 1e3 * T::EPSILON.to_f64().sqrt() * y.to_f64(), "{gd} {m}: {x} {y}");
+            }
+        }
+        assert!(ordered(&nus, true, 0.0), "nu rises {nus:?}");
+        assert!(ordered(&mus, false, 0.0), "mu falls {mus:?}");
+    }
+}
+
+#[test]
+fn prandtl_meyer_properties_f64() {
+    prandtl_meyer_properties::<f64>();
+}
+#[test]
+fn prandtl_meyer_properties_f32() {
+    prandtl_meyer_properties::<f32>();
+}
+
+fn fanno_rayleigh_properties<T: Step>() {
+    for g in gammas::<T>() {
+        let gd = g.to_f64();
+        let one = T::ONE;
+        for f in [fanno_temperature_ratio::<T>, fanno_pressure_ratio, fanno_density_ratio, fanno_velocity_ratio, fanno_total_pressure_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio, rayleigh_density_ratio, rayleigh_velocity_ratio, rayleigh_total_temperature_ratio, rayleigh_total_pressure_ratio] {
+            close(f(g, one).unwrap(), one, 8.0, "ratio at Mach 1");
+        }
+        assert_eq!(fanno_friction_parameter(g, one), Ok(T::ZERO));
+        let (mut fr_sub, mut fr_sup) = (Vec::new(), Vec::new());
+        let mut tt_sub = Vec::new();
+        for m in machs::<T>().into_iter().filter(|m| *m > 0.0) {
+            let mt: T = t(m);
+            let (ft, fp, fd, fv, fp0) = (
+                fanno_temperature_ratio(g, mt).unwrap().to_f64(),
+                fanno_pressure_ratio(g, mt).unwrap().to_f64(),
+                fanno_density_ratio(g, mt).unwrap().to_f64(),
+                fanno_velocity_ratio(g, mt).unwrap().to_f64(),
+                fanno_total_pressure_ratio(g, mt).unwrap().to_f64(),
+            );
+            close(t::<T>(fp), t(fd * ft), 32.0, "Fanno p = rho T");
+            close(t::<T>(fv), t(1.0 / fd), 32.0, "Fanno V = 1 / rho");
+            close(t::<T>(fp0), isentropic_area_ratio(g, mt).unwrap(), 32.0, "Fanno p0 = A/A*");
+            // D4.15: mass flux rho V and stagnation temperature T (1 + (g-1) M^2 / 2), relative to the sonic state.
+            close(t::<T>(fd * fv), one, 32.0, "mass flux");
+            let h = |mm: f64, tk: f64| tk * (1.0 + (gd - 1.0) / 2.0 * mm * mm);
+            close(t::<T>(h(m, ft)), t(h(1.0, 1.0)), 64.0 * (1.0 + m * m), "stagnation temperature");
+            let f_val = fanno_friction_parameter(g, mt).unwrap().to_f64();
+            assert!(f_val >= 0.0);
+            if m < 1.0 { fr_sub.push(f_val) } else { fr_sup.push(f_val) }
+            // Rayleigh (D4.16, D4.17).
+            let (rp, rt, rv, rtt) = (
+                rayleigh_pressure_ratio(g, mt).unwrap().to_f64(),
+                rayleigh_temperature_ratio(g, mt).unwrap().to_f64(),
+                rayleigh_velocity_ratio(g, mt).unwrap().to_f64(),
+                rayleigh_total_temperature_ratio(g, mt).unwrap().to_f64(),
+            );
+            let rd = rayleigh_density_ratio(g, mt).unwrap().to_f64();
+            close(t::<T>(rv), t(1.0 / rd), 32.0, "Rayleigh V = 1 / rho");
+            close(t::<T>(rp), t(rd * rt), 64.0, "Rayleigh p = rho T");
+            close(t::<T>(rtt), t(rt * (2.0 + (gd - 1.0) * m * m) / (gd + 1.0)), 64.0, "Rayleigh T0 = T (2 + (g-1) M^2) / (g+1)");
+            assert!(rtt <= 1.0 + 8.0 * T::EPSILON.to_f64());
+            // Mass flux rho V = 1 and momentum p + rho V^2 (gas-constant-free form p (1 + g M^2)) are constant.
+            close(t::<T>(rd * rv), one, 64.0, "Rayleigh mass flux");
+            close(t::<T>(rp * (1.0 + gd * m * m)), t(gd + 1.0), 64.0 * (1.0 + m * m) * (1.0 + gd * m * m).max(gd + 1.0), "Rayleigh momentum");
+            if m < 1.0 { tt_sub.push(rtt) }
+        }
+        assert!(ordered(&fr_sub, false, 0.0), "friction falls to 0 below Mach 1 {fr_sub:?}");
+        assert!(ordered(&fr_sup, true, 0.0), "friction rises above Mach 1 {fr_sup:?}");
+        assert!(ordered(&tt_sub, true, 0.0), "T0/T0* rises to 1 {tt_sub:?}");
+        // D4.16: static temperature maximum at 1/sqrt(gamma).
+        let mstar = 1.0 / gd.sqrt();
+        let at = |m: f64| rayleigh_temperature_ratio(g, t::<T>(m)).unwrap().to_f64();
+        assert!(at(mstar) >= at(mstar * 0.9) && at(mstar) >= at(mstar * 1.1), "{gd}");
+        // Inverses (D4.14, D4.18): round trips on the selected side and meeting at Mach 1.
+        for m in [0.2_f64, 0.5, 0.8, 1.3, 2.0, 3.0] {
+            let sub = m < 1.0;
+            let r = if sub { Regime::Subsonic } else { Regime::Supersonic };
+            let mt: T = t(m);
+            let tol = 1e4 * T::EPSILON.to_f64() * m.max(1.0) * 1e2;
+            let back = fanno_mach_from_friction_parameter(g, fanno_friction_parameter(g, mt).unwrap(), r).unwrap();
+            assert!((back.to_f64() - m).abs() <= tol * 1e1, "fanno friction {gd} {m}: {back}");
+            let back = fanno_mach_from_total_pressure_ratio(g, fanno_total_pressure_ratio(g, mt).unwrap(), r).unwrap();
+            assert!((back.to_f64() - m).abs() <= tol * 1e1, "fanno p0 {gd} {m}: {back}");
+            let back = rayleigh_mach_from_total_temperature_ratio(g, rayleigh_total_temperature_ratio(g, mt).unwrap(), r).unwrap();
+            assert!((back.to_f64() - m).abs() <= tol * 1e1, "rayleigh T0 {gd} {m}: {back}");
+            let back = rayleigh_mach_from_total_pressure_ratio(g, rayleigh_total_pressure_ratio(g, mt).unwrap(), r).unwrap();
+            assert!((back.to_f64() - m).abs() <= tol * 1e1, "rayleigh p0 {gd} {m}: {back}");
+        }
+    }
+}
+
+#[test]
+fn fanno_rayleigh_properties_f64() {
+    fanno_rayleigh_properties::<f64>();
+}
+#[test]
+fn fanno_rayleigh_properties_f32() {
+    fanno_rayleigh_properties::<f32>();
+}
+
+/// D4.2: as gamma tends to 1 the isentropic pressure ratio tends to exp(M^2 / 2).
+fn gamma_to_one<T: Step>() {
+    let m = 1.5_f64;
+    let limit = (m * m / 2.0).exp();
+    let mut last = f64::INFINITY;
+    for k in [4, 8, 12, 16, 20] {
+        let dg = 0.5_f64.powi(k);
+        let g: T = t(1.0 + dg);
+        assert_eq!(g.to_f64(), 1.0 + dg, "exact in the type");
+        let p = isentropic_pressure_ratio(g, t::<T>(m)).unwrap().to_f64();
+        let err = (p - limit).abs();
+        // Finite-gamma error is O(gamma - 1); rounding adds a few epsilon.
+        assert!(err <= 2.0 * dg * m.powi(4) * limit + 64.0 * T::EPSILON.to_f64() * limit, "k {k}: {p} {limit}");
+        assert!(err <= last + 64.0 * T::EPSILON.to_f64() * limit, "error does not grow as gamma tends to 1");
+        last = err;
+    }
+}
+
+#[test]
+fn gamma_to_one_limit_f64() {
+    gamma_to_one::<f64>();
+}
+#[test]
+fn gamma_to_one_limit_f32() {
+    gamma_to_one::<f32>();
+}
