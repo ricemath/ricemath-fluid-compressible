@@ -86,8 +86,11 @@ def s_residual(name: str, fwd: object, o: object, v: object) -> None:
 
 
 def obl_wave_cubic(g: object, m: object, theta: object, branch: str) -> object:
-    """Route S of the wave angle: the real roots s = sin^2(beta) of the cubic of
-    tan^2(theta) s (A - B s)^2 = 4 (1 - s) (M^2 s - 1)^2, A = M^2 (gamma + 1) + 2, B = 2 M^2."""
+    """Route S of the wave angle: the real roots s = sin^2(beta) of a cubic.
+
+    The cubic is tan^2(theta) s (A - B s)^2 = 4 (1 - s) (M^2 s - 1)^2 with
+    A = M^2 (gamma + 1) + 2 and B = 2 M^2.
+    """
     with mp.workdps(2 * mp.mp.dps):
         g, m, theta = mp.mpf(g), mp.mpf(m), mp.mpf(theta)
         t, m2 = mp.tan(theta) ** 2, m * m
@@ -249,7 +252,8 @@ for inv in G.INVS:
     for g in [GAMMAS[0], *HARD_GAMMAS]:
         gm = mp.mpf(g)
         for m in NEAR_ONE:
-            branch = inv.branches[0] if (m < 1) == ("subsonic" in inv.branches[0]) else inv.branches[1]
+            first = (m < 1) == ("subsonic" in inv.branches[0])
+            branch = inv.branches[0] if first else inv.branches[1]
             try:
                 v = r32(inv.of(gm, mp.mpf(m)))
                 o = inv.o(gm, mp.mpf(v), branch)
@@ -259,7 +263,9 @@ for inv in G.INVS:
                 continue
             if (o < 1) != (m < 1):
                 continue  # the rounded target lies past the meeting point
-            sc = [g_.inv_scale(lambda t, inv=inv, gm=gm: inv.of(gm, t), o, mp.mpf(v)) for g_ in gens]
+            sc = [
+                g_.inv_scale(lambda t, inv=inv, gm=gm: inv.of(gm, t), o, mp.mpf(v)) for g_ in gens
+            ]
             inv_route_s(inv, gm, o, v)
             emit(inv.name, (g, branch, v, None), o, sc)
 
@@ -285,7 +291,8 @@ for g in [GAMMAS[1], *HARD_GAMMAS]:
                     return F.obl_defl(gm, mp.mpf(m), b, strict=False)
 
                 scales = [s.inv_scale(f, o, mp.mpf(th)) for s in gens]
-                s_compare("oblique_shock_wave_angle", o, obl_wave_cubic(gm, m, th, br), scales[0])
+                s = obl_wave_cubic(gm, m, th, br)
+                s_compare("oblique_shock_wave_angle", o, s, scales[0])
                 emit("oblique_shock_wave_angle", (g, br, m, th), o, scales)
 
 rows.sort(key=operator.itemgetter(0))
@@ -293,11 +300,13 @@ head = (
     f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
     f"mpmath {mp.__version__} upstream numpy {np.__version__}"
     + (" (scipy missing: inverse upstream values are '-')" if SCIPY_MISSING else "")
-    + f"; route S compared on {S_STATE["count"]} rows, largest O-S difference {mp.nstr(S_STATE["diff"], 3)}"
+    + f"; route S compared on {S_STATE['count']} rows, "
+    + f"largest O-S difference {mp.nstr(S_STATE['diff'], 3)}"
 )
 cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x"]
 out = pathlib.Path(args.out)
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
 print(f"{len(rows)} rows -> {out}")
-print(f"route S: {S_STATE["count"]} compared rows agree with route O (largest difference {mp.nstr(S_STATE["diff"], 3)})")
+n_s, d_s = S_STATE["count"], mp.nstr(S_STATE["diff"], 3)
+print(f"route S: {n_s} compared rows agree with route O (largest difference {d_s})")
