@@ -11,6 +11,8 @@ fn field(row: &[String], index: usize) -> &str {
 }
 
 type R<T> = Result<T, Error>;
+/// A function at f32 and at f64 with its name (finding F3 test).
+type Pair = (fn(f32, f32) -> R<f32>, fn(f64, f64) -> R<f64>, &'static str);
 
 fn call<T: Float>(name: &str, br: &str, a: &[T]) -> R<T> {
     let (r, s) = (|| regime(br), || shock_branch(br));
@@ -126,7 +128,6 @@ fn oblique_max_and_sonic_at_very_large_mach_f32() {
         1.0_f32 + 2.0_f32.powi(-20),
         2.0_f32.powi(40) + 2.0_f32.powi(18),
     );
-    type Pair = (fn(f32, f32) -> R<f32>, fn(f64, f64) -> R<f64>, &'static str);
     let pairs: [Pair; 4] = [
         (
             oblique_shock_max_deflection,
