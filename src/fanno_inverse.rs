@@ -57,6 +57,8 @@ use crate::solve::{Grow, solve_monotone};
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistakes: using a Darcy factor as `f` (the Darcy factor is `4 f`); the wrong branch.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -120,6 +122,8 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistakes: passing `p0*/p0` (inverted, below 1); choosing the wrong branch.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -181,6 +185,8 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: pass `T/T*`, not a temperature in K or the ratio `T0/T`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -225,6 +231,8 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and > 0 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: pass `p/p*`, not a pressure in Pa or a total pressure ratio.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
