@@ -15,9 +15,12 @@ crate-type = ["cdylib"]
 ricemath-fluid-compressible = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
-# Copied from the [workspace.lints] tables of the root Cargo.toml: this package is outside
-# the root workspace (root `exclude`), so it cannot inherit them.
-[lints.rust]
+# This package is its own workspace (the root workspace excludes it). The lint tables are
+# copied from the [workspace.lints] tables of the root Cargo.toml.
+[workspace]
+resolver = "3"
+
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -27,7 +30,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
@@ -49,3 +52,6 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+[lints]
+workspace = true

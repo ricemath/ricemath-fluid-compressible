@@ -203,4 +203,6 @@ def test_no_unsafe_code_in_pyo3_package() -> None:
     for source in sources:
         assert not re.search(r"\bunsafe\b", source.read_text().replace("unsafe_code", ""))
     root = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["lints"]
-    assert tomllib.loads((PACKAGE / "Cargo.toml").read_text())["lints"] == root
+    package = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
+    assert package["workspace"]["lints"] == root
+    assert package["lints"] == {"workspace": True}
