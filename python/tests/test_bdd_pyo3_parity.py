@@ -15,14 +15,18 @@ import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 
-import pyrmfluidcompressible as ctypes_layer
+import pyrmfluidcompressible as package
 from pyrmfluidcompressible import _errors as ctypes_errors
-from pyrmfluidcompressible._functions import FUNCTIONS, TABLE
+from pyrmfluidcompressible._functions import FUNCTIONS, TABLE, Regime
+
+# The package re-exports the pyo3 module when it imports: take the ctypes layer from its modules.
+ctypes_layer = SimpleNamespace(**vars(ctypes_errors), **FUNCTIONS, Regime=Regime)
 
 MODULE = "pyrmfluidcompressible._native_pyo3"
 native = importlib.import_module(MODULE)
-STUBS = Path(ctypes_layer.__file__).with_name("_native_pyo3.pyi")
+STUBS = Path(package.__file__).with_name("_native_pyo3.pyi")
 # Names of the ctypes layer that belong to its library loader, not to the C interface.
 LOADER_NAMES = {"LibraryNotFoundError"}
 ERROR_NAMES = [
@@ -58,7 +62,7 @@ def inputs(params: tuple[str, ...]) -> list[tuple[float, ...]]:
 
 def test_every_ctypes_public_name_exists_in_pyo3() -> None:
     """Given both layers, when the public names are compared, then pyo3 has each one."""
-    public = set(vars(ctypes_layer)["__all__"]) - LOADER_NAMES
+    public = set(vars(package)["__all__"]) - LOADER_NAMES
     assert not sorted(n for n in public if not hasattr(native, n))
     assert len(FUNCTIONS) == 100
     assert [m.name for m in native.Regime] == [m.name for m in ctypes_layer.Regime]

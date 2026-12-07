@@ -1,3 +1,6 @@
-# Left by the wheel build (setuptools) of python/setup.py.
+# Left by wheel builds.
 /build/
 /*.egg-info/
+/pyrmfluidcompressible/_lib/
+/pyrmfluidcompressible/_native_pyo3*.so
+/pyrmfluidcompressible/_native_pyo3*.pyd
