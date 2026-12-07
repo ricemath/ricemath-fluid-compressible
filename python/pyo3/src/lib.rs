@@ -231,190 +231,74 @@ macro_rules! coded {
     };
 }
 
-forward! { isentropic_temperature_ratio, isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio(gamma, mach) }
-forward! { isentropic_pressure_ratio, isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio(gamma, mach) }
-forward! { isentropic_density_ratio, isentropic_density_ratio_f32, isentropic::isentropic_density_ratio(gamma, mach) }
-forward! { isentropic_area_ratio, isentropic_area_ratio_f32, isentropic::isentropic_area_ratio(gamma, mach) }
-forward! { isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio(gamma, ratio) }
-forward! { isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio(gamma, ratio) }
-forward! { isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio(gamma, ratio) }
-forward! { normal_shock_mach, normal_shock_mach_f32, normal_shock::normal_shock_mach(gamma, mach) }
-forward! { normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32, normal_shock::normal_shock_pressure_ratio(gamma, mach) }
-forward! { normal_shock_density_ratio, normal_shock_density_ratio_f32, normal_shock::normal_shock_density_ratio(gamma, mach) }
-forward! { normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32, normal_shock::normal_shock_temperature_ratio(gamma, mach) }
-forward! { normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32, normal_shock::normal_shock_total_pressure_ratio(gamma, mach) }
-forward! { normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32, normal_shock::normal_shock_pitot_ratio(gamma, mach) }
-forward! { oblique_shock_deflection, oblique_shock_deflection_f32, oblique::oblique_shock_deflection(gamma, mach, beta) }
-forward! { oblique_shock_downstream_mach, oblique_shock_downstream_mach_f32, oblique::oblique_shock_downstream_mach(gamma, mach, beta) }
-forward! { oblique_shock_max_deflection, oblique_shock_max_deflection_f32, oblique::oblique_shock_max_deflection(gamma, mach) }
-forward! { oblique_shock_max_deflection_wave_angle, oblique_shock_max_deflection_wave_angle_f32, oblique::oblique_shock_max_deflection_wave_angle(gamma, mach) }
-forward! { oblique_shock_sonic_wave_angle, oblique_shock_sonic_wave_angle_f32, oblique::oblique_shock_sonic_wave_angle(gamma, mach) }
-forward! { oblique_shock_sonic_deflection, oblique_shock_sonic_deflection_f32, oblique::oblique_shock_sonic_deflection(gamma, mach) }
-forward! { prandtl_meyer_angle, prandtl_meyer_angle_f32, prandtl_meyer::prandtl_meyer_angle(gamma, mach) }
-forward! { prandtl_meyer_max_angle, prandtl_meyer_max_angle_f32, prandtl_meyer::prandtl_meyer_max_angle(gamma) }
-forward! { prandtl_meyer_mach, prandtl_meyer_mach_f32, prandtl_meyer::prandtl_meyer_mach(gamma, nu) }
-forward! { expansion_fan_mach, expansion_fan_mach_f32, prandtl_meyer::expansion_fan_mach(gamma, mach, turn) }
-forward! { mach_angle, mach_angle_f32, prandtl_meyer::mach_angle(mach) }
-forward! { fanno_temperature_ratio, fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(gamma, mach) }
-forward! { fanno_pressure_ratio, fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(gamma, mach) }
-forward! { fanno_density_ratio, fanno_density_ratio_f32, fanno::fanno_density_ratio(gamma, mach) }
-forward! { fanno_velocity_ratio, fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(gamma, mach) }
-forward! { fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(gamma, mach) }
-forward! { fanno_friction_parameter, fanno_friction_parameter_f32, fanno::fanno_friction_parameter(gamma, mach) }
-forward! { rayleigh_pressure_ratio, rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(gamma, mach) }
-forward! { rayleigh_temperature_ratio, rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(gamma, mach) }
-forward! { rayleigh_density_ratio, rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(gamma, mach) }
-forward! { rayleigh_velocity_ratio, rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(gamma, mach) }
-forward! { rayleigh_total_temperature_ratio, rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(gamma, mach) }
-forward! { rayleigh_total_pressure_ratio, rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(gamma, mach) }
-forward! { normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_pressure_ratio(gamma, ratio) }
-forward! { normal_shock_mach_from_density_ratio, normal_shock_mach_from_density_ratio_f32, normal_shock_inverse::normal_shock_mach_from_density_ratio(gamma, ratio) }
-forward! { normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_temperature_ratio_f32, normal_shock_inverse::normal_shock_mach_from_temperature_ratio(gamma, ratio) }
-forward! { normal_shock_mach_from_total_pressure_ratio, normal_shock_mach_from_total_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio(gamma, ratio) }
-forward! { normal_shock_mach_from_downstream_mach, normal_shock_mach_from_downstream_mach_f32, normal_shock_inverse::normal_shock_mach_from_downstream_mach(gamma, mach2) }
-forward! { fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32, fanno_inverse::fanno_mach_from_temperature_ratio(gamma, ratio) }
-forward! { fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32, fanno_inverse::fanno_mach_from_pressure_ratio(gamma, ratio) }
-forward! { rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_pressure_ratio(gamma, ratio) }
-coded! { isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-coded! { fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter(gamma, value), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-coded! { fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-coded! { rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-coded! { rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)" }
-coded! { oblique_shock_wave_angle, oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)" }
+/// Makes every listed f64/f32 pair and `add_functions`, which adds each pair to a module.
+macro_rules! functions {
+    ($($kind:ident $double:ident, $single:ident, $module:ident::$core:ident($($arg:ident),+)
+        $(, $code:ident => $convert:ident, $reason:literal)?;)+) => {
+        $($kind! { $double, $single, $module::$core($($arg),+) $(, $code => $convert, $reason)? })+
 
-/// Adds every public function of the ctypes layer, f64 and f32 forms, to `module`.
-fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    add_functions_0(module)?;
-    add_functions_1(module)?;
-    add_functions_2(module)?;
-    Ok(())
+        /// Adds every public function of the ctypes layer, f64 and f32 forms, to `module`.
+        fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                module.add_function(wrap_pyfunction!($double, module)?)?;
+                module.add_function(wrap_pyfunction!($single, module)?)?;
+            )+
+            Ok(())
+        }
+    };
 }
 
-/// Adds part 0 of the public functions to `module`.
-fn add_functions_0(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    for function in [
-        wrap_pyfunction!(isentropic_temperature_ratio, module)?,
-        wrap_pyfunction!(isentropic_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_pressure_ratio, module)?,
-        wrap_pyfunction!(isentropic_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_density_ratio, module)?,
-        wrap_pyfunction!(isentropic_density_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_area_ratio, module)?,
-        wrap_pyfunction!(isentropic_area_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_mach_from_temperature_ratio, module)?,
-        wrap_pyfunction!(isentropic_mach_from_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_mach_from_pressure_ratio, module)?,
-        wrap_pyfunction!(isentropic_mach_from_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_mach_from_density_ratio, module)?,
-        wrap_pyfunction!(isentropic_mach_from_density_ratio_f32, module)?,
-        wrap_pyfunction!(isentropic_mach_from_area_ratio, module)?,
-        wrap_pyfunction!(isentropic_mach_from_area_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach, module)?,
-        wrap_pyfunction!(normal_shock_mach_f32, module)?,
-        wrap_pyfunction!(normal_shock_pressure_ratio, module)?,
-        wrap_pyfunction!(normal_shock_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_density_ratio, module)?,
-        wrap_pyfunction!(normal_shock_density_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_temperature_ratio, module)?,
-        wrap_pyfunction!(normal_shock_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_total_pressure_ratio, module)?,
-        wrap_pyfunction!(normal_shock_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_pitot_ratio, module)?,
-        wrap_pyfunction!(normal_shock_pitot_ratio_f32, module)?,
-        wrap_pyfunction!(oblique_shock_deflection, module)?,
-        wrap_pyfunction!(oblique_shock_deflection_f32, module)?,
-        wrap_pyfunction!(oblique_shock_downstream_mach, module)?,
-        wrap_pyfunction!(oblique_shock_downstream_mach_f32, module)?,
-        wrap_pyfunction!(oblique_shock_max_deflection, module)?,
-        wrap_pyfunction!(oblique_shock_max_deflection_f32, module)?,
-    ] {
-        module.add_function(function)?;
-    }
-    Ok(())
-}
-
-/// Adds part 1 of the public functions to `module`.
-fn add_functions_1(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    for function in [
-        wrap_pyfunction!(oblique_shock_max_deflection_wave_angle, module)?,
-        wrap_pyfunction!(oblique_shock_max_deflection_wave_angle_f32, module)?,
-        wrap_pyfunction!(oblique_shock_sonic_wave_angle, module)?,
-        wrap_pyfunction!(oblique_shock_sonic_wave_angle_f32, module)?,
-        wrap_pyfunction!(oblique_shock_sonic_deflection, module)?,
-        wrap_pyfunction!(oblique_shock_sonic_deflection_f32, module)?,
-        wrap_pyfunction!(prandtl_meyer_angle, module)?,
-        wrap_pyfunction!(prandtl_meyer_angle_f32, module)?,
-        wrap_pyfunction!(prandtl_meyer_max_angle, module)?,
-        wrap_pyfunction!(prandtl_meyer_max_angle_f32, module)?,
-        wrap_pyfunction!(prandtl_meyer_mach, module)?,
-        wrap_pyfunction!(prandtl_meyer_mach_f32, module)?,
-        wrap_pyfunction!(expansion_fan_mach, module)?,
-        wrap_pyfunction!(expansion_fan_mach_f32, module)?,
-        wrap_pyfunction!(mach_angle, module)?,
-        wrap_pyfunction!(mach_angle_f32, module)?,
-        wrap_pyfunction!(fanno_temperature_ratio, module)?,
-        wrap_pyfunction!(fanno_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_pressure_ratio, module)?,
-        wrap_pyfunction!(fanno_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_density_ratio, module)?,
-        wrap_pyfunction!(fanno_density_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_velocity_ratio, module)?,
-        wrap_pyfunction!(fanno_velocity_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_total_pressure_ratio, module)?,
-        wrap_pyfunction!(fanno_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_friction_parameter, module)?,
-        wrap_pyfunction!(fanno_friction_parameter_f32, module)?,
-        wrap_pyfunction!(rayleigh_pressure_ratio, module)?,
-        wrap_pyfunction!(rayleigh_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_temperature_ratio, module)?,
-        wrap_pyfunction!(rayleigh_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_density_ratio, module)?,
-        wrap_pyfunction!(rayleigh_density_ratio_f32, module)?,
-    ] {
-        module.add_function(function)?;
-    }
-    Ok(())
-}
-
-/// Adds part 2 of the public functions to `module`.
-fn add_functions_2(module: &Bound<'_, PyModule>) -> PyResult<()> {
-    for function in [
-        wrap_pyfunction!(rayleigh_velocity_ratio, module)?,
-        wrap_pyfunction!(rayleigh_velocity_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_total_temperature_ratio, module)?,
-        wrap_pyfunction!(rayleigh_total_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_total_pressure_ratio, module)?,
-        wrap_pyfunction!(rayleigh_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_pressure_ratio, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_density_ratio, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_density_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_temperature_ratio, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_total_pressure_ratio, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_downstream_mach, module)?,
-        wrap_pyfunction!(normal_shock_mach_from_downstream_mach_f32, module)?,
-        wrap_pyfunction!(fanno_mach_from_temperature_ratio, module)?,
-        wrap_pyfunction!(fanno_mach_from_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_mach_from_pressure_ratio, module)?,
-        wrap_pyfunction!(fanno_mach_from_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_pressure_ratio, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(fanno_mach_from_friction_parameter, module)?,
-        wrap_pyfunction!(fanno_mach_from_friction_parameter_f32, module)?,
-        wrap_pyfunction!(fanno_mach_from_total_pressure_ratio, module)?,
-        wrap_pyfunction!(fanno_mach_from_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_total_temperature_ratio, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_total_temperature_ratio_f32, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_total_pressure_ratio, module)?,
-        wrap_pyfunction!(rayleigh_mach_from_total_pressure_ratio_f32, module)?,
-        wrap_pyfunction!(oblique_shock_wave_angle, module)?,
-        wrap_pyfunction!(oblique_shock_wave_angle_f32, module)?,
-    ] {
-        module.add_function(function)?;
-    }
-    Ok(())
+functions! {
+    forward isentropic_temperature_ratio, isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio(gamma, mach);
+    forward isentropic_pressure_ratio, isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio(gamma, mach);
+    forward isentropic_density_ratio, isentropic_density_ratio_f32, isentropic::isentropic_density_ratio(gamma, mach);
+    forward isentropic_area_ratio, isentropic_area_ratio_f32, isentropic::isentropic_area_ratio(gamma, mach);
+    forward isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio(gamma, ratio);
+    forward isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio(gamma, ratio);
+    forward isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio(gamma, ratio);
+    forward normal_shock_mach, normal_shock_mach_f32, normal_shock::normal_shock_mach(gamma, mach);
+    forward normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32, normal_shock::normal_shock_pressure_ratio(gamma, mach);
+    forward normal_shock_density_ratio, normal_shock_density_ratio_f32, normal_shock::normal_shock_density_ratio(gamma, mach);
+    forward normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32, normal_shock::normal_shock_temperature_ratio(gamma, mach);
+    forward normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32, normal_shock::normal_shock_total_pressure_ratio(gamma, mach);
+    forward normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32, normal_shock::normal_shock_pitot_ratio(gamma, mach);
+    forward oblique_shock_deflection, oblique_shock_deflection_f32, oblique::oblique_shock_deflection(gamma, mach, beta);
+    forward oblique_shock_downstream_mach, oblique_shock_downstream_mach_f32, oblique::oblique_shock_downstream_mach(gamma, mach, beta);
+    forward oblique_shock_max_deflection, oblique_shock_max_deflection_f32, oblique::oblique_shock_max_deflection(gamma, mach);
+    forward oblique_shock_max_deflection_wave_angle, oblique_shock_max_deflection_wave_angle_f32, oblique::oblique_shock_max_deflection_wave_angle(gamma, mach);
+    forward oblique_shock_sonic_wave_angle, oblique_shock_sonic_wave_angle_f32, oblique::oblique_shock_sonic_wave_angle(gamma, mach);
+    forward oblique_shock_sonic_deflection, oblique_shock_sonic_deflection_f32, oblique::oblique_shock_sonic_deflection(gamma, mach);
+    forward prandtl_meyer_angle, prandtl_meyer_angle_f32, prandtl_meyer::prandtl_meyer_angle(gamma, mach);
+    forward prandtl_meyer_max_angle, prandtl_meyer_max_angle_f32, prandtl_meyer::prandtl_meyer_max_angle(gamma);
+    forward prandtl_meyer_mach, prandtl_meyer_mach_f32, prandtl_meyer::prandtl_meyer_mach(gamma, nu);
+    forward expansion_fan_mach, expansion_fan_mach_f32, prandtl_meyer::expansion_fan_mach(gamma, mach, turn);
+    forward mach_angle, mach_angle_f32, prandtl_meyer::mach_angle(mach);
+    forward fanno_temperature_ratio, fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(gamma, mach);
+    forward fanno_pressure_ratio, fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(gamma, mach);
+    forward fanno_density_ratio, fanno_density_ratio_f32, fanno::fanno_density_ratio(gamma, mach);
+    forward fanno_velocity_ratio, fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(gamma, mach);
+    forward fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(gamma, mach);
+    forward fanno_friction_parameter, fanno_friction_parameter_f32, fanno::fanno_friction_parameter(gamma, mach);
+    forward rayleigh_pressure_ratio, rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(gamma, mach);
+    forward rayleigh_temperature_ratio, rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(gamma, mach);
+    forward rayleigh_density_ratio, rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(gamma, mach);
+    forward rayleigh_velocity_ratio, rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(gamma, mach);
+    forward rayleigh_total_temperature_ratio, rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(gamma, mach);
+    forward rayleigh_total_pressure_ratio, rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(gamma, mach);
+    forward normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_pressure_ratio(gamma, ratio);
+    forward normal_shock_mach_from_density_ratio, normal_shock_mach_from_density_ratio_f32, normal_shock_inverse::normal_shock_mach_from_density_ratio(gamma, ratio);
+    forward normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_temperature_ratio_f32, normal_shock_inverse::normal_shock_mach_from_temperature_ratio(gamma, ratio);
+    forward normal_shock_mach_from_total_pressure_ratio, normal_shock_mach_from_total_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio(gamma, ratio);
+    forward normal_shock_mach_from_downstream_mach, normal_shock_mach_from_downstream_mach_f32, normal_shock_inverse::normal_shock_mach_from_downstream_mach(gamma, mach2);
+    forward fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32, fanno_inverse::fanno_mach_from_temperature_ratio(gamma, ratio);
+    forward fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32, fanno_inverse::fanno_mach_from_pressure_ratio(gamma, ratio);
+    forward rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_pressure_ratio(gamma, ratio);
+    coded isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter(gamma, value), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded oblique_shock_wave_angle, oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)";
 }
 
 /// Creates the class `name` with `bases` and `doc` in `module`.
