@@ -358,3 +358,104 @@ test("push and pull request workflow runs the full gate", () => {
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
   );
 });
+
+function checkPackage(list, status = 0) {
+  let result;
+  sandbox((root) => {
+    const bin = join(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(root, "list.txt"), list);
+    writeFileSync(
+      join(bin, "cargo"),
+      `#!/bin/sh\ncat "${join(root, "list.txt")}"\nexit ${status}\n`,
+    );
+    chmodSync(join(bin, "cargo"), 0o755);
+    const start = gate.indexOf('step "crates.io package: file list and size"');
+    assert.notEqual(start, -1, "crates.io package gate step must exist");
+    const end = gate.indexOf("\nstep ", start + 1);
+    result = spawnSync(
+      "/bin/bash",
+      [
+        "-c",
+        `set -euo pipefail\nstep() { :; }\n${gate.slice(start, end === -1 ? undefined : end)}`,
+      ],
+      {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        timeout: 5000,
+      },
+    );
+  });
+  assert.equal(result.error, undefined);
+  return result;
+}
+
+const repositoryPackage = spawnSync(
+  "cargo",
+  ["package", "--list", "--allow-dirty", "--offline"],
+  { cwd: new URL("../..", import.meta.url), encoding: "utf8", timeout: 30000 },
+);
+
+test("crates.io package: list of this repository passes", () => {
+  assert.equal(repositoryPackage.status, 0, repositoryPackage.stderr);
+  const result = checkPackage(repositoryPackage.stdout);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test("crates.io package: an extra path fails and is named", () => {
+  const result = checkPackage(`${repositoryPackage.stdout}tools/gate.sh\n`);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /not allowed.*tools\/gate\.sh/);
+});
+
+test("crates.io package: a missing LICENSE-MIT fails", () => {
+  const list = repositoryPackage.stdout
+    .split("\n")
+    .filter((line) => line !== "LICENSE-MIT")
+    .join("\n");
+  const result = checkPackage(list);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /missing.*LICENSE-MIT/);
+});
+
+test("crates.io package: a failing cargo fails", () => {
+  const result = checkPackage(repositoryPackage.stdout, 1);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+
+test("release workflow publishes by trusted publishing only from a tag", () => {
+  const workflow = readFileSync(
+    new URL("./release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.equal(checkPins(workflow).status, 0);
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
+  assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|branches:/);
+  assert.match(workflow, /^permissions:\n {2}contents: read$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const [top, publish] = workflow.split(/^ {2}publish-crate:$/m);
+  assert.ok(publish, "job publish-crate must exist");
+  assert.doesNotMatch(top, /id-token/);
+  assert.equal(workflow.match(/id-token: write/g).length, 1);
+  assert.match(publish, /needs: check/);
+  assert.match(publish, /environment: crates-io/);
+  assert.match(publish, /id: exists/);
+  assert.match(
+    publish,
+    /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\s+id: auth\s+if: steps\.exists\.outputs\.found == 'false'/,
+  );
+  assert.match(
+    publish,
+    /if: steps\.exists\.outputs\.found == 'false'\s+run: cargo publish --locked\s+env:\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/,
+  );
+  assert.match(top, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(top, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(top, /run: cargo publish --dry-run --locked/);
+  for (const line of workflow.split("\n").filter((l) => /uses:/.test(l))) {
+    assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+  }
+});
