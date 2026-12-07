@@ -62,7 +62,7 @@ def inputs(params: tuple[str, ...]) -> list[tuple[float, ...]]:
 
 def test_every_ctypes_public_name_exists_in_pyo3() -> None:
     """Given both layers, when the public names are compared, then pyo3 has each one."""
-    public = set(package.__all__) - LOADER_NAMES
+    public = set(vars(package)["__all__"]) - LOADER_NAMES
     assert not sorted(n for n in public if not hasattr(native, n))
     assert len(FUNCTIONS) == 100
     assert [m.name for m in native.Regime] == [m.name for m in ctypes_layer.Regime]
