@@ -181,7 +181,7 @@ fn run<T: Send>(
     inputs: &[&str],
     call: impl FnOnce() -> Result<T, Error> + Send,
 ) -> PyResult<T> {
-    let result = py.detach(|| std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)));
+    let result = py.detach(|| std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)));
     match result {
         Ok(Ok(value)) => Ok(value),
         Ok(Err(e)) => Err(core_error(py, &e, inputs)),
@@ -284,6 +284,14 @@ coded! { oblique_shock_wave_angle, oblique_shock_wave_angle_f32, oblique_wave::o
 
 /// Adds every public function of the ctypes layer, f64 and f32 forms, to `module`.
 fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    add_functions_0(module)?;
+    add_functions_1(module)?;
+    add_functions_2(module)?;
+    Ok(())
+}
+
+/// Adds part 0 of the public functions to `module`.
+fn add_functions_0(module: &Bound<'_, PyModule>) -> PyResult<()> {
     for function in [
         wrap_pyfunction!(isentropic_temperature_ratio, module)?,
         wrap_pyfunction!(isentropic_temperature_ratio_f32, module)?,
@@ -319,6 +327,15 @@ fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
         wrap_pyfunction!(oblique_shock_downstream_mach_f32, module)?,
         wrap_pyfunction!(oblique_shock_max_deflection, module)?,
         wrap_pyfunction!(oblique_shock_max_deflection_f32, module)?,
+    ] {
+        module.add_function(function)?;
+    }
+    Ok(())
+}
+
+/// Adds part 1 of the public functions to `module`.
+fn add_functions_1(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    for function in [
         wrap_pyfunction!(oblique_shock_max_deflection_wave_angle, module)?,
         wrap_pyfunction!(oblique_shock_max_deflection_wave_angle_f32, module)?,
         wrap_pyfunction!(oblique_shock_sonic_wave_angle, module)?,
@@ -353,6 +370,15 @@ fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
         wrap_pyfunction!(rayleigh_temperature_ratio_f32, module)?,
         wrap_pyfunction!(rayleigh_density_ratio, module)?,
         wrap_pyfunction!(rayleigh_density_ratio_f32, module)?,
+    ] {
+        module.add_function(function)?;
+    }
+    Ok(())
+}
+
+/// Adds part 2 of the public functions to `module`.
+fn add_functions_2(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    for function in [
         wrap_pyfunction!(rayleigh_velocity_ratio, module)?,
         wrap_pyfunction!(rayleigh_velocity_ratio_f32, module)?,
         wrap_pyfunction!(rayleigh_total_temperature_ratio, module)?,
