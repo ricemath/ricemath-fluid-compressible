@@ -9,7 +9,7 @@
 use pyo3::exceptions::{PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
-use ricemath_fluid_compressible::Error;
+use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 
 /// The full name of the module, also the `__module__` of its classes.
 const MODULE: &str = "pyrmfluidcompressible._native_pyo3";
@@ -152,6 +152,155 @@ fn raise_core_error(py: Python<'_>, kind: i32) -> PyResult<()> {
     Err(core_error(py, &e, &["gamma", "mach"]))
 }
 
+/// The reason of the panic fault, as in the C library.
+const PANIC_REASON: &str = "the library had an internal error";
+
+/// Converts a regime code (0 subsonic, 1 supersonic), rejecting all other values.
+fn regime_from_code(code: i32) -> Option<Regime> {
+    match code {
+        0 => Some(Regime::Subsonic),
+        1 => Some(Regime::Supersonic),
+        _ => None,
+    }
+}
+
+/// Converts a shock branch code (0 weak, 1 strong), rejecting all other values.
+fn branch_from_code(code: i32) -> Option<ShockBranch> {
+    match code {
+        0 => Some(ShockBranch::Weak),
+        1 => Some(ShockBranch::Strong),
+        _ => None,
+    }
+}
+
+/// Runs `call` with the GIL released and maps its error as the C library does: a core error
+/// gives the class of its kind, a panic gives `CorePanicError`. `inputs` are the C argument
+/// names, which set the position part of the status.
+fn run<T: Send>(
+    py: Python<'_>,
+    inputs: &[&str],
+    call: impl FnOnce() -> Result<T, Error> + Send,
+) -> PyResult<T> {
+    let result = py.detach(|| std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)));
+    match result {
+        Ok(Ok(value)) => Ok(value),
+        Ok(Err(e)) => Err(core_error(py, &e, inputs)),
+        Err(_) => Err(status_error(py, 5, "", PANIC_REASON)?),
+    }
+}
+
+/// Makes the f64 and f32 functions of a core function with float arguments only.
+macro_rules! forward {
+    ($double:ident, $single:ident, $module:ident::$core:ident($($arg:ident),+)) => {
+        forward!(@one $double, f64, $module::$core($($arg),+));
+        forward!(@one $single, f32, $module::$core($($arg),+));
+    };
+    (@one $name:ident, $float:ty, $module:ident::$core:ident($($arg:ident),+)) => {
+        #[doc = concat!("`", stringify!($core), "` in ", stringify!($float), ", with the GIL released.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg),+))]
+        fn $name(py: Python<'_>, $($arg: $float),+) -> PyResult<f64> {
+            let inputs = [$(stringify!($arg),)+ "out"];
+            run(py, &inputs, move || math::$module::$core::<$float>($($arg),+)).map(f64::from)
+        }
+    };
+}
+
+/// Makes the f64 and f32 functions of a core function whose last argument is a code
+/// (`regime` or `branch`).
+macro_rules! coded {
+    ($double:ident, $single:ident, $module:ident::$core:ident($($arg:ident),+), $code:ident => $convert:ident, $reason:literal) => {
+        coded!(@one $double, f64, $module::$core($($arg),+), $code => $convert, $reason);
+        coded!(@one $single, f32, $module::$core($($arg),+), $code => $convert, $reason);
+    };
+    (@one $name:ident, $float:ty, $module:ident::$core:ident($($arg:ident),+), $code:ident => $convert:ident, $reason:literal) => {
+        #[doc = concat!("`", stringify!($core), "` in ", stringify!($float), ", with the GIL released.")]
+        #[pyfunction]
+        #[pyo3(signature = ($($arg,)+ $code))]
+        fn $name(py: Python<'_>, $($arg: $float,)+ $code: i32) -> PyResult<f64> {
+            let inputs = [$(stringify!($arg),)+ stringify!($code), "out"];
+            run(py, &inputs, move || {
+                let $code = $convert($code).ok_or(Error::InvalidInput {
+                    name: stringify!($code),
+                    reason: $reason,
+                })?;
+                math::$module::$core::<$float>($($arg,)+ $code)
+            })
+            .map(f64::from)
+        }
+    };
+}
+
+/// Makes every listed f64/f32 pair and `add_functions`, which adds each pair to a module.
+macro_rules! functions {
+    ($($kind:ident $double:ident, $single:ident, $module:ident::$core:ident($($arg:ident),+)
+        $(, $code:ident => $convert:ident, $reason:literal)?;)+) => {
+        $($kind! { $double, $single, $module::$core($($arg),+) $(, $code => $convert, $reason)? })+
+
+        /// Adds every public function of the ctypes layer, f64 and f32 forms, to `module`.
+        fn add_functions(module: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                module.add_function(wrap_pyfunction!($double, module)?)?;
+                module.add_function(wrap_pyfunction!($single, module)?)?;
+            )+
+            Ok(())
+        }
+    };
+}
+
+functions! {
+    forward isentropic_temperature_ratio, isentropic_temperature_ratio_f32, isentropic::isentropic_temperature_ratio(gamma, mach);
+    forward isentropic_pressure_ratio, isentropic_pressure_ratio_f32, isentropic::isentropic_pressure_ratio(gamma, mach);
+    forward isentropic_density_ratio, isentropic_density_ratio_f32, isentropic::isentropic_density_ratio(gamma, mach);
+    forward isentropic_area_ratio, isentropic_area_ratio_f32, isentropic::isentropic_area_ratio(gamma, mach);
+    forward isentropic_mach_from_temperature_ratio, isentropic_mach_from_temperature_ratio_f32, isentropic_inverse::isentropic_mach_from_temperature_ratio(gamma, ratio);
+    forward isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_f32, isentropic_inverse::isentropic_mach_from_pressure_ratio(gamma, ratio);
+    forward isentropic_mach_from_density_ratio, isentropic_mach_from_density_ratio_f32, isentropic_inverse::isentropic_mach_from_density_ratio(gamma, ratio);
+    forward normal_shock_mach, normal_shock_mach_f32, normal_shock::normal_shock_mach(gamma, mach);
+    forward normal_shock_pressure_ratio, normal_shock_pressure_ratio_f32, normal_shock::normal_shock_pressure_ratio(gamma, mach);
+    forward normal_shock_density_ratio, normal_shock_density_ratio_f32, normal_shock::normal_shock_density_ratio(gamma, mach);
+    forward normal_shock_temperature_ratio, normal_shock_temperature_ratio_f32, normal_shock::normal_shock_temperature_ratio(gamma, mach);
+    forward normal_shock_total_pressure_ratio, normal_shock_total_pressure_ratio_f32, normal_shock::normal_shock_total_pressure_ratio(gamma, mach);
+    forward normal_shock_pitot_ratio, normal_shock_pitot_ratio_f32, normal_shock::normal_shock_pitot_ratio(gamma, mach);
+    forward oblique_shock_deflection, oblique_shock_deflection_f32, oblique::oblique_shock_deflection(gamma, mach, beta);
+    forward oblique_shock_downstream_mach, oblique_shock_downstream_mach_f32, oblique::oblique_shock_downstream_mach(gamma, mach, beta);
+    forward oblique_shock_max_deflection, oblique_shock_max_deflection_f32, oblique::oblique_shock_max_deflection(gamma, mach);
+    forward oblique_shock_max_deflection_wave_angle, oblique_shock_max_deflection_wave_angle_f32, oblique::oblique_shock_max_deflection_wave_angle(gamma, mach);
+    forward oblique_shock_sonic_wave_angle, oblique_shock_sonic_wave_angle_f32, oblique::oblique_shock_sonic_wave_angle(gamma, mach);
+    forward oblique_shock_sonic_deflection, oblique_shock_sonic_deflection_f32, oblique::oblique_shock_sonic_deflection(gamma, mach);
+    forward prandtl_meyer_angle, prandtl_meyer_angle_f32, prandtl_meyer::prandtl_meyer_angle(gamma, mach);
+    forward prandtl_meyer_max_angle, prandtl_meyer_max_angle_f32, prandtl_meyer::prandtl_meyer_max_angle(gamma);
+    forward prandtl_meyer_mach, prandtl_meyer_mach_f32, prandtl_meyer::prandtl_meyer_mach(gamma, nu);
+    forward expansion_fan_mach, expansion_fan_mach_f32, prandtl_meyer::expansion_fan_mach(gamma, mach, turn);
+    forward mach_angle, mach_angle_f32, prandtl_meyer::mach_angle(mach);
+    forward fanno_temperature_ratio, fanno_temperature_ratio_f32, fanno::fanno_temperature_ratio(gamma, mach);
+    forward fanno_pressure_ratio, fanno_pressure_ratio_f32, fanno::fanno_pressure_ratio(gamma, mach);
+    forward fanno_density_ratio, fanno_density_ratio_f32, fanno::fanno_density_ratio(gamma, mach);
+    forward fanno_velocity_ratio, fanno_velocity_ratio_f32, fanno::fanno_velocity_ratio(gamma, mach);
+    forward fanno_total_pressure_ratio, fanno_total_pressure_ratio_f32, fanno::fanno_total_pressure_ratio(gamma, mach);
+    forward fanno_friction_parameter, fanno_friction_parameter_f32, fanno::fanno_friction_parameter(gamma, mach);
+    forward rayleigh_pressure_ratio, rayleigh_pressure_ratio_f32, rayleigh::rayleigh_pressure_ratio(gamma, mach);
+    forward rayleigh_temperature_ratio, rayleigh_temperature_ratio_f32, rayleigh::rayleigh_temperature_ratio(gamma, mach);
+    forward rayleigh_density_ratio, rayleigh_density_ratio_f32, rayleigh::rayleigh_density_ratio(gamma, mach);
+    forward rayleigh_velocity_ratio, rayleigh_velocity_ratio_f32, rayleigh::rayleigh_velocity_ratio(gamma, mach);
+    forward rayleigh_total_temperature_ratio, rayleigh_total_temperature_ratio_f32, rayleigh::rayleigh_total_temperature_ratio(gamma, mach);
+    forward rayleigh_total_pressure_ratio, rayleigh_total_pressure_ratio_f32, rayleigh::rayleigh_total_pressure_ratio(gamma, mach);
+    forward normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_pressure_ratio(gamma, ratio);
+    forward normal_shock_mach_from_density_ratio, normal_shock_mach_from_density_ratio_f32, normal_shock_inverse::normal_shock_mach_from_density_ratio(gamma, ratio);
+    forward normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_temperature_ratio_f32, normal_shock_inverse::normal_shock_mach_from_temperature_ratio(gamma, ratio);
+    forward normal_shock_mach_from_total_pressure_ratio, normal_shock_mach_from_total_pressure_ratio_f32, normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio(gamma, ratio);
+    forward normal_shock_mach_from_downstream_mach, normal_shock_mach_from_downstream_mach_f32, normal_shock_inverse::normal_shock_mach_from_downstream_mach(gamma, mach2);
+    forward fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_f32, fanno_inverse::fanno_mach_from_temperature_ratio(gamma, ratio);
+    forward fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_f32, fanno_inverse::fanno_mach_from_pressure_ratio(gamma, ratio);
+    forward rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_pressure_ratio(gamma, ratio);
+    coded isentropic_mach_from_area_ratio, isentropic_mach_from_area_ratio_f32, isentropic_inverse::isentropic_mach_from_area_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_f32, fanno_inverse::fanno_mach_from_friction_parameter(gamma, value), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_f32, fanno_inverse::fanno_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_temperature_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_pressure_ratio_f32, rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio(gamma, ratio), regime => regime_from_code, "must be 0 (subsonic) or 1 (supersonic)";
+    coded oblique_shock_wave_angle, oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)";
+}
+
 /// Creates the class `name` with `bases` and `doc` in `module`.
 fn add_class<'py>(
     module: &Bound<'py, PyModule>,
@@ -196,5 +345,15 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("_FIELDS", FIELDS.to_vec())?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    add_functions(module)?;
+    let members = [("SUBSONIC", 0), ("SUPERSONIC", 1)];
+    let keywords = PyDict::new(py);
+    keywords.set_item("module", MODULE)?;
+    let regime = py
+        .import("enum")?
+        .getattr("IntEnum")?
+        .call(("Regime", members), Some(&keywords))?;
+    regime.setattr("__doc__", "Flow regime of an inverse that has two roots.")?;
+    module.add("Regime", regime)?;
     Ok(())
 }
