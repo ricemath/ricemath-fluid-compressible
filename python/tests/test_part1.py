@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-import ricemath_fluid_compressible as package
+import pyrmfluidcompressible as package
 
 from .test_replay import expected_status
 
@@ -167,7 +167,7 @@ def test_missing_library_fails_the_import() -> None:
     env = {**os.environ, "RICEMATH_FLUID_COMPRESSIBLE_LIB": str(ROOT / "target" / "none.so")}
     env["PYTHONPATH"] = str(ROOT / "python")
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_fluid_compressible"],
+        [sys.executable, "-c", "import pyrmfluidcompressible"],
         env=env,
         capture_output=True,
         text=True,

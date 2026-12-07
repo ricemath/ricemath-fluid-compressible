@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pytest
-import ricemath_fluid_compressible as package
-from ricemath_fluid_compressible import FluidCompressibleError
+import pyrmfluidcompressible as package
+from pyrmfluidcompressible import FluidCompressibleError
 
 VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
 MAX_REPORTED = 10

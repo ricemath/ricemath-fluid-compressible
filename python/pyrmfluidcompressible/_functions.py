@@ -9,7 +9,7 @@ from collections.abc import Callable
 from ._errors import check
 from ._native import PROTOTYPES, Detail, load
 
-PACKAGE = "ricemath_fluid_compressible"
+PACKAGE = "pyrmfluidcompressible"
 
 
 class Regime(enum.IntEnum):
