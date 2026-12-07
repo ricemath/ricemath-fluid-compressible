@@ -314,6 +314,29 @@ fn with_arg<T: Float>(base: &[f64], at: usize, v: T) -> Vec<T> {
     a
 }
 
+fn argument_name(function: &str, at: usize) -> &'static str {
+    if function == "mach_angle" {
+        return "mach";
+    }
+    if at == 0 {
+        return "gamma";
+    }
+    if at == 2 {
+        return match function {
+            "expansion_fan_mach" => "turn",
+            "oblique_shock_wave_angle" => "theta",
+            _ => "beta",
+        };
+    }
+    match function {
+        "normal_shock_mach_from_downstream_mach" => "mach2",
+        "prandtl_meyer_mach" => "nu",
+        "fanno_mach_from_friction_parameter" => "value",
+        _ if function.contains("_from_") => "ratio",
+        _ => "mach",
+    }
+}
+
 /// D3.1 and D3.3: every floating argument rejects NaN, infinities and negatives; gamma first.
 fn bad_arguments<T: Step>() {
     for (name, br, base) in VALID {
@@ -329,18 +352,13 @@ fn bad_arguments<T: Step>() {
             ];
             for bad in bads {
                 let r = call::<T>(name, br, &with_arg(base, at, bad));
-                let want = if at == 0 && base.len() > 1 {
-                    Some("gamma")
-                } else {
-                    None
-                };
-                match (&r, want) {
-                    (Err(Error::InvalidInput { name: n, .. }), Some(w)) => {
-                        assert_eq!(*n, w, "{name}");
-                    }
-                    (Err(Error::InvalidInput { .. }), None) => {}
-                    _ => panic!("{name} arg {at} = {bad}: {r:?}"),
+                inv(&r, argument_name(name, at));
+                // With every later argument invalid, the first invalid argument wins.
+                let mut a = with_arg(base, at, bad);
+                for later in a.iter_mut().skip(at + 1) {
+                    *later = T::NAN;
                 }
+                inv(&call::<T>(name, br, &a), argument_name(name, at));
             }
         }
         if base.len() > 1 {
@@ -423,8 +441,8 @@ fn bit_patterns<T: Step>() {
         rayleigh_pressure_ratio(t::<T>(1.4), T::ZERO)
     );
     assert!(isentropic_pressure_ratio(t::<T>(1.4), T::MAX).is_err());
-    // D3.15: InvalidInput and NoValue have public-call witnesses; NoConvergence has none that a
-    // public call can reach (the step-limit path is not changed to force it).
+    // D3.15: InvalidInput and NoValue witnesses; the Rayleigh subnormal solver
+    // witness for NoConvergence is recorded above and in the report.
     assert!(is_inv(&isentropic_pressure_ratio(T::NAN, T::ONE)));
     assert!(is_nov(&prandtl_meyer_mach(t::<T>(1.4), t(10.0))));
 }
