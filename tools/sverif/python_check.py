@@ -24,11 +24,10 @@ import re
 import struct
 import sys
 import threading
-from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from time import monotonic
-from typing import Any
+from typing import Any, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RESULTS = ROOT / "target" / "sverif" / "fixture_results.tsv"
@@ -48,11 +47,26 @@ PARAMS: dict[str, list[str]] = {
     for n in PACKAGE.__all__
     if inspect.isfunction(getattr(PACKAGE, n, None))
 }
-ERROR_CLASSES = {1: "InvalidInputError", 2: "NoValueError", 3: "NoConvergenceError",
-                 4: "NullPointerError", 5: "CorePanicError"}
-# One `R` line of the Rust results table; `want` is the Rust outcome text:
-# `0 <bits>` for a value, else `<C status> <input name>`.
-Line = namedtuple("Line", "kind function code args status result invalid want")
+ERROR_CLASSES = {
+    1: "InvalidInputError",
+    2: "NoValueError",
+    3: "NoConvergenceError",
+    4: "NullPointerError",
+    5: "CorePanicError",
+}
+
+
+class Line(NamedTuple):
+    """One `R` line of the Rust table; `want` is `0 <bits>` or `<C status> <input name>`."""
+
+    kind: str
+    function: str
+    code: int
+    args: list[float]
+    status: int
+    result: str
+    invalid: str
+    want: str
 
 
 def fail(text: str) -> None:
@@ -75,16 +89,27 @@ def outcome(line: Line) -> tuple[str, tuple[Any, ...] | None]:
     try:
         value = getattr(PACKAGE, name)(*full)
     except PACKAGE.FluidCompressibleError as e:
-        detail = (type(e).__name__, e.status, e.kind, e.name, e.reason, e.position,
-                  e.expected, e.found, e.index, e.expected_value, e.found_value)
+        detail = (
+            type(e).__name__,
+            e.status,
+            e.kind,
+            e.name,
+            e.reason,
+            e.position,
+            e.expected,
+            e.found,
+            e.index,
+            e.expected_value,
+            e.found_value,
+        )
         return f"{e.status} {e.name or '-'}", detail
     if type(value) is not float:
         return f"type {type(value).__name__}", None
     return f"0 {struct.pack('>d', value).hex()}", None
 
 
-def check_exports(lines: list[Line]) -> None:
-    """D5.16: exports against D1, the C symbols, the stubs, Regime and the branch codes."""
+def check_exports() -> None:
+    """D5.16: exports against D1 and the C symbols, and the stub signatures."""
     inventory: set[str] = set()
     count = 0
     for path in sorted((ROOT / "src").glob("*.rs")):  # the rule of tools/check_specs.py
@@ -96,41 +121,52 @@ def check_exports(lines: list[Line]) -> None:
     singles = [n for n in exported if n.endswith("_f32")]
     doubles = [n for n in exported if not n.endswith("_f32")]
     print(f"D1 inventory: {count} pub fn names in src/ ({len(inventory)} distinct)")
-    print(f"exported names: {len(exported)} ({len(doubles)} names, "
-          f"{len(singles)} _f32 companions)")
-    if (len(exported), len(doubles), len(singles)) != (100, 50, 50):
-        fail("the count of exported names is not 100 (50 + 50)")
-    if sorted(doubles) != sorted(inventory):
-        fail(f"exports differ from D1: {sorted(inventory ^ set(doubles))}")
-    if sorted(singles) != sorted(n + "_f32" for n in doubles):
-        fail("a name has no _f32 companion")
+    print(f"exported names: {len(exported)} ({len(doubles)} names, {len(singles)} _f32 companions)")
     missing = [n for n in exported if not hasattr(lib, f"rm_comp_{n}")]
-    print(f"C symbols rm_comp_<name> resolved: {len(exported) - len(missing)} "
-          f"of {len(exported)}")
-    if missing:
-        fail(f"C symbols missing: {missing}")
+    for bad, text in (
+        (
+            (len(exported), len(doubles), len(singles)) != (100, 50, 50),
+            "the count of exported names is not 100 (50 + 50)",
+        ),
+        (
+            sorted(doubles) != sorted(inventory),
+            f"exports differ from D1: {sorted(inventory ^ set(doubles))}",
+        ),
+        (sorted(singles) != sorted(n + "_f32" for n in doubles), "a name has no _f32 companion"),
+        (bool(missing), f"C symbols missing: {missing}"),
+    ):
+        if bad:
+            fail(text)
+    print(f"C symbols rm_comp_<name> resolved: {len(exported) - len(missing)} of {len(exported)}")
     stub_path = ROOT / "python" / "ricemath_fluid_compressible" / "__init__.pyi"
     stubs = {}
     for node in ast.parse(stub_path.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.FunctionDef):
-            params = [(a.arg, ast.unparse(a.annotation)) for a in node.args.args
-                      if a.annotation]
+            params = [(a.arg, ast.unparse(a.annotation)) for a in node.args.args if a.annotation]
             stubs[node.name] = (params, ast.unparse(node.returns) if node.returns else "")
     differ: list[str] = []
     textual: list[str] = []
     for name in exported:
-        runtime = [(p.name, "float" if p.annotation is float else "Regime | int")
-                   for p in inspect.signature(getattr(PACKAGE, name)).parameters.values()]
+        runtime = [
+            (p.name, "float" if p.annotation is float else "Regime | int")
+            for p in inspect.signature(getattr(PACKAGE, name)).parameters.values()
+        ]
         stub = stubs.get(name, ([], ""))
         # Regime is an IntEnum, so the stub type `int` accepts the same values as `Regime | int`.
         widened = [(n, "Regime | int" if a == "int" else a) for n, a in stub[0]]
         if stub != (runtime, "float"):
             same = (widened, stub[1]) == (runtime, "float")
             (textual if same else differ).append(name)
-    print(f"stub signatures equal to runtime signatures: {len(exported) - len(differ)} "
-          f"({len(textual)} write `int` for `Regime | int`: {', '.join(textual) or 'none'})")
+    print(
+        f"stub signatures equal to runtime signatures: {len(exported) - len(differ)} "
+        f"({len(textual)} write `int` for `Regime | int`: {', '.join(textual) or 'none'})"
+    )
     if differ:
         fail(f"stub and runtime signatures differ: {differ[:MAX_REPORTED]}")
+
+
+def check_branches(lines: list[Line]) -> None:
+    """D5.16: Regime values, and a value for both branch codes of each branch function."""
     regime = PACKAGE.Regime
     print(f"Regime: SUBSONIC={int(regime.SUBSONIC)} SUPERSONIC={int(regime.SUPERSONIC)}")
     if (int(regime.SUBSONIC), int(regime.SUPERSONIC), len(regime)) != (0, 1, 2):
@@ -141,8 +177,10 @@ def check_exports(lines: list[Line]) -> None:
         if line.function in branched and line.status == 0:
             codes.setdefault((line.function, line.kind), set()).add(line.code)
     both = list(codes.values()).count({0, 1})
-    print(f"branch functions: {len(branched)}; (function, type) pairs with a value at both "
-          f"codes: {both} of {2 * len(branched)}")
+    print(
+        f"branch functions: {len(branched)}; (function, type) pairs with a value at both "
+        f"codes: {both} of {2 * len(branched)}"
+    )
     if both != 2 * len(branched):
         fail("a branch function is not replayed with both codes")
 
@@ -160,13 +198,17 @@ def check_errors(lines: list[Line], serial: list[tuple[str, Any]]) -> None:
         cls, _, kind, name, reason, position = (detail or ("no error", 0, 0, None, "", 0))[:6]
         seen[kind] = seen.get(kind, 0) + 1
         # An invalid input (kind 1) also names the input and its position.
-        if (cls != ERROR_CLASSES.get(kind) or not reason or kind == 1
-                and not name == PARAMS[line.function][position] == line.invalid):
+        if (
+            cls != ERROR_CLASSES.get(kind)
+            or not reason
+            or (kind == 1 and not name == PARAMS[line.function][position] == line.invalid)
+        ):
             fail(f"{line}: {cls} {name} {position}")
     print(f"errors of the table by kind: {dict(sorted(seen.items()))}")
     detail_struct = NATIVE.Detail()
     code = NATIVE.load().rm_comp_mach_angle_f32(
-        ctypes.c_float(2.0), None, ctypes.byref(detail_struct))
+        ctypes.c_float(2.0), None, ctypes.byref(detail_struct)
+    )
     try:
         ERRORS.check(code, detail_struct)
         fail("a null output gave no error")
@@ -214,7 +256,7 @@ def interleave(index: int, state: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    """Run every check (D5.18 replay and threads here); print a summary line."""
+    """Read the Rust table, run every check and print a summary line."""
     started = monotonic()
     path = Path(os.environ.get("RICEMATH_FLUID_COMPRESSIBLE_RESULTS") or DEFAULT_RESULTS)
     if not path.is_file():
@@ -236,14 +278,28 @@ def main() -> int:
             end = int(text[4:])
     print(f"library version {PACKAGE.__version__}; Rust table {path.name}: {len(lines)} lines")
     serial = [outcome(line) for line in lines]
-    check_exports(lines)
+    check_exports()
+    check_branches(lines)
     check_errors(lines, serial)
-    # D5.18: every line at f64 and f32 gives the Rust status, bits and field name.
+    check_replay(lines, end, serial)
+    check_threads(lines, serial)
+    print(f"time {monotonic() - started:.1f} s; failures {len(FAILURES)}")
+    print("PYTHON CHECK OK" if not FAILURES else "PYTHON CHECK FAILED")
+    return 0 if not FAILURES else 1
+
+
+def check_replay(lines: list[Line], end: int, serial: list[tuple[str, Any]]) -> None:
+    """D5.18: every line at f64 and f32 gives the Rust status, bits and field name."""
     if len(lines) != end:
         fail(f"{len(lines)} R lines, END {end}")
-    unrounded = [ln for ln in lines if ln.kind == "f32" and any(
-        not math.isnan(a) and struct.unpack("<f", struct.pack("<f", a))[0] != a
-        for a in ln.args)]
+    unrounded = [
+        ln
+        for ln in lines
+        if ln.kind == "f32"
+        and any(
+            not math.isnan(a) and struct.unpack("<f", struct.pack("<f", a))[0] != a for a in ln.args
+        )
+    ]
     print(f"f32 lines with a non-NaN argument not exact in f32: {len(unrounded)}")
     if unrounded:
         fail(f"f32 inputs are not rounded: {unrounded[:MAX_REPORTED]}")
@@ -251,16 +307,24 @@ def main() -> int:
         rows = [(ln, got) for ln, (got, _) in zip(lines, serial, strict=True) if ln.kind == kind]
         diffs = [f"{ln}: rust {ln.want}, python {g}" for ln, g in rows if g != ln.want]
         values = [ln.status for ln, _ in rows].count(0)
-        print(f"replay {kind}: {len(rows)} lines ({values} values, {len(rows) - values} "
-              f"errors), {len(diffs)} differences")
+        print(
+            f"replay {kind}: {len(rows)} lines ({values} values, {len(rows) - values} "
+            f"errors), {len(diffs)} differences"
+        )
         for text in diffs[:MAX_REPORTED]:
             fail(text)
-    # D5.18: two threads interleave valid and invalid calls; eight threads replay every line.
+
+
+def check_threads(lines: list[Line], serial: list[tuple[str, Any]]) -> None:
+    """D5.18: two threads interleave valid and invalid calls; eight threads replay every line."""
     pairs = list(zip(lines, serial, strict=True))
     valid = [p for p in pairs if p[0].status == 0]
     invalid = [p for p in pairs if p[0].status != 0]
     state: dict[str, Any] = {
-        "valid": valid, "invalid": invalid, "crossed": [], "calls": [0, 0],
+        "valid": valid,
+        "invalid": invalid,
+        "crossed": [],
+        "calls": [0, 0],
         "steps": max(len(valid[0::2]), len(valid[1::2]), len(invalid[0::2]), len(invalid[1::2])),
         "barrier": threading.Barrier(2, timeout=60),
     }
@@ -270,8 +334,10 @@ def main() -> int:
     for thread in threads:
         thread.join()
     calls = sum(state["calls"])
-    print(f"two threads interleaved: {calls} calls ({len(valid)} valid, {len(invalid)} "
-          f"invalid lines), {len(state['crossed'])} crossed results or details")
+    print(
+        f"two threads interleaved: {calls} calls ({len(valid)} valid, {len(invalid)} "
+        f"invalid lines), {len(state['crossed'])} crossed results or details"
+    )
     if calls != len(pairs):
         fail("the two threads did not make every call")
     for text in state["crossed"][:MAX_REPORTED]:
@@ -284,9 +350,6 @@ def main() -> int:
     print(f"eight threads, {THREAD_ROUNDS} rounds of {len(lines)} lines: {differ} differences")
     if differ:
         fail(f"{differ} threaded outcomes differ from serial")
-    print(f"time {monotonic() - started:.1f} s; failures {len(FAILURES)}")
-    print("PYTHON CHECK OK" if not FAILURES else "PYTHON CHECK FAILED")
-    return 0 if not FAILURES else 1
 
 
 if __name__ == "__main__":
