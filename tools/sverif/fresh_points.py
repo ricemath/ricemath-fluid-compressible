@@ -33,6 +33,13 @@ except ImportError:  # gen_fixtures needs the name only; inverse upstream values
     pkg.__dict__["optimize"] = sub
     sys.modules.update({"scipy": pkg, "scipy.optimize": sub})
 
+SYMPY_MISSING = False
+try:
+    importlib.import_module("sympy")
+except ImportError:  # only route S of formulas.py uses sympy; no fresh row calls route S
+    SYMPY_MISSING = True
+    sys.modules["sympy"] = types.ModuleType("sympy")
+
 G = importlib.import_module("gen_fixtures")
 F, mp, np = G.F, G.mp, G.np
 gens = [G.Gen(SimpleNamespace(eps=2.0**-52)), G.Gen(SimpleNamespace(eps=2.0**-23))]
@@ -147,6 +154,7 @@ head = (
     f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
     f"mpmath {mp.__version__} upstream numpy {np.__version__}"
     + (" (scipy missing: inverse upstream values are '-')" if SCIPY_MISSING else "")
+    + (" (sympy missing: route S not used)" if SYMPY_MISSING else "")
 )
 cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x"]
 out = pathlib.Path(args.out)
