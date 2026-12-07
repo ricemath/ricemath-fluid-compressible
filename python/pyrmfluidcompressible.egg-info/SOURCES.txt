@@ -13,6 +13,7 @@ pyrmfluidcompressible.egg-info/PKG-INFO
 pyrmfluidcompressible.egg-info/SOURCES.txt
 pyrmfluidcompressible.egg-info/dependency_links.txt
 pyrmfluidcompressible.egg-info/top_level.txt
+tests/test_bdd_pyo3_errors.py
 tests/test_example.py
 tests/test_part1.py
 tests/test_part2.py
