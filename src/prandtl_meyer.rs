@@ -58,6 +58,8 @@ use crate::solve::{Grow, solve_monotone};
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 1.
 /// The result is in radians, not degrees. Subsonic `mach` is an error, not 0.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
@@ -118,6 +120,8 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// `gamma`: no unit, finite, greater than 1. The result is in radians, not degrees.
 /// It is a limit: no finite Mach number gives it, and the inverse rejects it.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` if `gamma` is not finite and greater than 1;
@@ -154,6 +158,8 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
 /// Use when you know `nu`. For a Mach number and a turn, use [`expansion_fan_mach`].
 /// `gamma`: no unit, finite, greater than 1. `nu`: radians, finite, at least 0,
 /// below [`prandtl_meyer_max_angle`]. Do not pass degrees: convert with `to_radians`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -210,6 +216,8 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
 /// `gamma`: finite, greater than 1. `mach`: upstream, finite, at least 1.
 /// `turn`: radians (not degrees), finite, at least 0. A negative turn is an error.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"`, `"mach"` or `"turn"` (checked in that order) outside its domain;
@@ -255,6 +263,8 @@ pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Err
 /// [`oblique_shock_wave_angle`](crate::oblique_shock_wave_angle).
 /// `mach`: no unit, finite, at least 1. This function takes no `gamma`.
 /// The result is in radians, not degrees. Subsonic flow has no Mach wave: it is an error.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
