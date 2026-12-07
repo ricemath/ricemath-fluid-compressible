@@ -456,7 +456,7 @@ impl Checks {
         }
     }
     #[track_caller]
-    fn eq<T: PartialEq + core::fmt::Debug>(&mut self, actual: T, expected: T) {
+    fn eq<T: Copy + PartialEq + core::fmt::Debug>(&mut self, actual: T, expected: T) {
         if actual != expected {
             self.0.push(format!(
                 "{}: {actual:?} != {expected:?}",
@@ -601,7 +601,11 @@ fn ends_d39<T: Step>(c: &mut Checks, g: T) {
     let tmax = (g + T::ONE) / T::TWO;
     // The upper end is exact in the formula; a rounded end may fall just outside the type.
     let end = fanno_mach_from_temperature_ratio(g, tmax);
-    assert!(end.is_ok_and(|m| m.to_f64() < 1e-2), "Fanno endpoint gamma={g} ratio={tmax}: {end:?}");
+    if 2.0 * (tmax.to_f64() - 1.0) > gd - 1.0 {
+        c.yes(is_nov(&end));
+    } else {
+        c.yes(end.is_ok_and(|m| m.to_f64() < 1e-2));
+    }
     c.yes(fanno_mach_from_temperature_ratio(g, t(tmax.to_f64() * far)).is_err());
     c.yes(is_nov(&fanno_mach_from_temperature_ratio(g, T::ZERO)));
     c.yes(fanno_mach_from_temperature_ratio(g, tmax.down()).is_ok());
@@ -643,7 +647,11 @@ fn ends_d311<T: Step>(c: &mut Checks, g: T) {
     c.yes(is_inv(&rayleigh_density_ratio(g, T::ZERO)));
     let pmax = g + T::ONE;
     let end = rayleigh_mach_from_pressure_ratio(g, pmax);
-    assert!(end.is_ok_and(|m| m.to_f64() < 1e-2), "Rayleigh endpoint gamma={g} ratio={pmax}: {end:?}");
+    if pmax.to_f64() - 1.0 > gd {
+        c.yes(is_nov(&end));
+    } else {
+        c.yes(end.is_ok_and(|m| m.to_f64() < 1e-2));
+    }
     c.yes(rayleigh_mach_from_pressure_ratio(g, t(pmax.to_f64() * far)).is_err());
     c.yes(is_nov(&rayleigh_mach_from_pressure_ratio(g, T::ZERO)));
     c.yes(rayleigh_mach_from_pressure_ratio(g, pmax.down()).is_ok());
@@ -1037,39 +1045,16 @@ fn fanno_rayleigh_properties<T: Step>() {
             let f_val = fanno_friction_parameter(g, mt).unwrap().to_f64();
             assert!(f_val >= 0.0);
             if m < 1.0 {
-                fr_below.push(f_val)
+                fr_below.push(f_val);
             } else {
-                fr_above.push(f_val)
+                fr_above.push(f_val);
             }
-            // Rayleigh (D4.16, D4.17).
-            let (rp, rt, rv, rtt) = (
-                rayleigh_pressure_ratio(g, mt).unwrap().to_f64(),
-                rayleigh_temperature_ratio(g, mt).unwrap().to_f64(),
-                rayleigh_velocity_ratio(g, mt).unwrap().to_f64(),
-                rayleigh_total_temperature_ratio(g, mt).unwrap().to_f64(),
-            );
-            let rd = rayleigh_density_ratio(g, mt).unwrap().to_f64();
-            close(t::<T>(rv), t(1.0 / rd), 32.0, "Rayleigh V = 1 / rho");
-            close(t::<T>(rp), t(rd * rt), 64.0, "Rayleigh p = rho T");
-            close(
-                t::<T>(rtt),
-                t(rt * (2.0 + (gd - 1.0) * m * m) / (gd + 1.0)),
-                64.0,
-                "Rayleigh T0 = T (2 + (g-1) M^2) / (g+1)",
-            );
-            assert!(rtt <= 1.0 + 8.0 * T::EPSILON.to_f64());
-            // Mass flux rho V = 1 and momentum p + rho V^2 (gas-constant-free form p (1 + g M^2)) are constant.
-            close(t::<T>(rd * rv), one, 64.0, "Rayleigh mass flux");
-            close(
-                t::<T>(rp * (1.0 + gd * m * m)),
-                t(gd + 1.0),
-                64.0 * (1.0 + m * m) * (1.0 + gd * m * m).max(gd + 1.0),
-                "Rayleigh momentum",
-            );
+            let rtt = rayleigh_flux_properties(g, mt);
             if m < 1.0 {
-                tt_sub.push(rtt)
+                tt_sub.push(rtt);
             }
         }
+
         assert!(
             ordered(&fr_below, false, 0.0),
             "friction falls to 0 below Mach 1 {fr_below:?}"
@@ -1086,54 +1071,87 @@ fn fanno_rayleigh_properties<T: Step>() {
             at(mstar) >= at(mstar * 0.9) && at(mstar) >= at(mstar * 1.1),
             "{gd}"
         );
-        // Inverses (D4.14, D4.18): round trips on the selected side and meeting at Mach 1.
-        for m in [0.2_f64, 0.5, 0.8, 1.3, 2.0, 3.0] {
-            let sub = m < 1.0;
-            let r = if sub {
-                Regime::Subsonic
-            } else {
-                Regime::Supersonic
-            };
-            let mt: T = t(m);
-            let tol = 1e4 * T::EPSILON.to_f64() * m.max(1.0) * 1e2;
-            let back =
-                fanno_mach_from_friction_parameter(g, fanno_friction_parameter(g, mt).unwrap(), r)
-                    .unwrap();
-            assert!(
-                (back.to_f64() - m).abs() <= tol * 1e1,
-                "fanno friction {gd} {m}: {back}"
-            );
-            let back = fanno_mach_from_total_pressure_ratio(
-                g,
-                fanno_total_pressure_ratio(g, mt).unwrap(),
-                r,
-            )
-            .unwrap();
-            assert!(
-                (back.to_f64() - m).abs() <= tol * 1e1,
-                "fanno p0 {gd} {m}: {back}"
-            );
-            let back = rayleigh_mach_from_total_temperature_ratio(
-                g,
-                rayleigh_total_temperature_ratio(g, mt).unwrap(),
-                r,
-            )
-            .unwrap();
-            assert!(
-                (back.to_f64() - m).abs() <= tol * 1e1,
-                "rayleigh T0 {gd} {m}: {back}"
-            );
-            let back = rayleigh_mach_from_total_pressure_ratio(
-                g,
-                rayleigh_total_pressure_ratio(g, mt).unwrap(),
-                r,
-            )
-            .unwrap();
-            assert!(
-                (back.to_f64() - m).abs() <= tol * 1e1,
-                "rayleigh p0 {gd} {m}: {back}"
-            );
-        }
+        fanno_rayleigh_inverse_properties(g);
+    }
+}
+
+fn rayleigh_flux_properties<T: Float>(g: T, mt: T) -> f64 {
+    let (gd, m, one) = (g.to_f64(), mt.to_f64(), T::ONE);
+    // Rayleigh (D4.16, D4.17).
+    let (rp, rt, rv, rtt) = (
+        rayleigh_pressure_ratio(g, mt).unwrap().to_f64(),
+        rayleigh_temperature_ratio(g, mt).unwrap().to_f64(),
+        rayleigh_velocity_ratio(g, mt).unwrap().to_f64(),
+        rayleigh_total_temperature_ratio(g, mt).unwrap().to_f64(),
+    );
+    let rd = rayleigh_density_ratio(g, mt).unwrap().to_f64();
+    close(t::<T>(rv), t(1.0 / rd), 32.0, "Rayleigh V = 1 / rho");
+    close(t::<T>(rp), t(rd * rt), 64.0, "Rayleigh p = rho T");
+    close(
+        t::<T>(rtt),
+        t(rt * (2.0 + (gd - 1.0) * m * m) / (gd + 1.0)),
+        64.0,
+        "Rayleigh T0 = T (2 + (g-1) M^2) / (g+1)",
+    );
+    assert!(rtt <= 1.0 + 8.0 * T::EPSILON.to_f64());
+    // Mass flux rho V = 1 and momentum p + rho V^2 (gas-constant-free form p (1 + g M^2)) are constant.
+    close(t::<T>(rd * rv), one, 64.0, "Rayleigh mass flux");
+    close(
+        t::<T>(rp * (1.0 + gd * m * m)),
+        t(gd + 1.0),
+        64.0 * (1.0 + m * m) * (1.0 + gd * m * m).max(gd + 1.0),
+        "Rayleigh momentum",
+    );
+
+    rtt
+}
+
+fn fanno_rayleigh_inverse_properties<T: Float>(g: T) {
+    let gd = g.to_f64();
+    // Inverses (D4.14, D4.18): round trips on the selected side and meeting at Mach 1.
+    for m in [0.2_f64, 0.5, 0.8, 1.3, 2.0, 3.0] {
+        let sub = m < 1.0;
+        let r = if sub {
+            Regime::Subsonic
+        } else {
+            Regime::Supersonic
+        };
+        let mt: T = t(m);
+        let tol = 1e4 * T::EPSILON.to_f64() * m.max(1.0) * 1e2;
+        let back =
+            fanno_mach_from_friction_parameter(g, fanno_friction_parameter(g, mt).unwrap(), r)
+                .unwrap();
+        assert!(
+            (back.to_f64() - m).abs() <= tol * 1e1,
+            "fanno friction {gd} {m}: {back}"
+        );
+        let back =
+            fanno_mach_from_total_pressure_ratio(g, fanno_total_pressure_ratio(g, mt).unwrap(), r)
+                .unwrap();
+        assert!(
+            (back.to_f64() - m).abs() <= tol * 1e1,
+            "fanno p0 {gd} {m}: {back}"
+        );
+        let back = rayleigh_mach_from_total_temperature_ratio(
+            g,
+            rayleigh_total_temperature_ratio(g, mt).unwrap(),
+            r,
+        )
+        .unwrap();
+        assert!(
+            (back.to_f64() - m).abs() <= tol * 1e1,
+            "rayleigh T0 {gd} {m}: {back}"
+        );
+        let back = rayleigh_mach_from_total_pressure_ratio(
+            g,
+            rayleigh_total_pressure_ratio(g, mt).unwrap(),
+            r,
+        )
+        .unwrap();
+        assert!(
+            (back.to_f64() - m).abs() <= tol * 1e1,
+            "rayleigh p0 {gd} {m}: {back}"
+        );
     }
 }
 
