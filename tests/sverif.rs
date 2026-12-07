@@ -57,6 +57,14 @@ fn k_of(fixture: &Table, name: &str) -> f64 {
 
 /// Checks every fresh row at the type; returns the failures and the number of rows.
 fn fresh<T: Float>() -> (Vec<String>, usize) {
+    let (failures, n, _) = fresh_worst::<T>();
+    (failures, n)
+}
+
+/// As [`fresh`], and also the largest route O error in units of the C9 bound `k eps scale`
+/// with its row (D7.3).
+fn fresh_worst<T: Float>() -> (Vec<String>, usize, (f64, String)) {
+    let mut worst = (0.0_f64, String::new());
     let fixture = Table::read::<T>();
     let t = Table::read_file("../sverif/generated/fresh_points.tsv");
     let (cf, cb, co, cx) = (t.col("function"), t.col("branch"), t.col("o"), t.col("x"));
@@ -80,6 +88,9 @@ fn fresh<T: Float>() -> (Vec<String>, usize) {
             Err(e) => failures.push(format!("{at}: expected {o:e}, got {e:?}")),
             Ok(y) => {
                 let y = y.to_f64();
+                if bound > 0.0 && (y - o).abs() / bound > worst.0 {
+                    worst = ((y - o).abs() / bound, at.clone());
+                }
                 if !within((y - o).abs(), bound) {
                     failures.push(format!("{at}: route O got {y:e} oracle {o:e}"));
                 }
@@ -91,7 +102,63 @@ fn fresh<T: Float>() -> (Vec<String>, usize) {
             }
         }
     }
-    (failures, t.rows.len())
+    (failures, t.rows.len(), worst)
+}
+
+/// D7.3: the largest fresh-row error is inside the C9 bound; `--nocapture` prints it in bound units.
+#[test]
+fn fresh_points_worst_error_in_bound_units() {
+    for (ty, (failures, _, (w, at))) in
+        [("f64", fresh_worst::<f64>()), ("f32", fresh_worst::<f32>())]
+    {
+        println!("{ty}: largest error {w:.3} bound units at {at}");
+        assert!(failures.is_empty() && w <= 1.0, "{ty}: {w} at {at}");
+    }
+}
+
+/// Finding F3 (open): at Mach 2^40 + 2^18 the f32 maximum and sonic deflections give 0 and their
+/// wave angles pi/2, while f64 gives a deflection near pi/2 (an intermediate power of M overflows
+/// f32). The test compares f32 with the f64 result of the crate, so it types no oracle value.
+#[test]
+#[ignore = "finding F3 of docs/sverif/report.md: f32 oblique maximum and sonic functions at very large Mach"]
+fn oblique_max_and_sonic_at_very_large_mach_f32() {
+    let (g, m) = (
+        1.0_f32 + 2.0_f32.powi(-20),
+        2.0_f32.powi(40) + 2.0_f32.powi(18),
+    );
+    let pairs: [(fn(f32, f32) -> R<f32>, fn(f64, f64) -> R<f64>, &str); 4] = [
+        (
+            oblique_shock_max_deflection,
+            oblique_shock_max_deflection,
+            "max deflection",
+        ),
+        (
+            oblique_shock_sonic_deflection,
+            oblique_shock_sonic_deflection,
+            "sonic deflection",
+        ),
+        (
+            oblique_shock_max_deflection_wave_angle,
+            oblique_shock_max_deflection_wave_angle,
+            "max wave angle",
+        ),
+        (
+            oblique_shock_sonic_wave_angle,
+            oblique_shock_sonic_wave_angle,
+            "sonic wave angle",
+        ),
+    ];
+    for (f32_fn, f64_fn, what) in pairs {
+        let wide = f64_fn(f64::from(g), f64::from(m)).unwrap();
+        let narrow = f64::from(f32_fn(g, m).unwrap());
+        assert!(
+            within(
+                (narrow - wide).abs(),
+                64.0 * f64::from(f32::EPSILON) * wide.abs()
+            ),
+            "{what}: f32 {narrow:e} f64 {wide:e}"
+        );
+    }
 }
 
 #[test]
