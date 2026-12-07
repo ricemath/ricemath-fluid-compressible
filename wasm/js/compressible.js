@@ -41,12 +41,36 @@ export class CompressibleError extends Error {
  * @property {() => number} rm_comp_wasm_version
  */
 
+/** File name of the module that the npm package holds next to this file. */
+const PACKAGED_MODULE = "compressible.wasm";
+
 /**
- * Instantiate bytes or a compiled module with no imports.
- * @param {BufferSource | WebAssembly.Module} source Module bytes or a compiled module.
+ * Read the bytes of the packaged module: the file system in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_MODULE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Module names in variables: a browser bundle and the type check need no Node types.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */ (await import(fsName));
+    const { fileURLToPath } = /** @type {{fileURLToPath: (url: URL) => string}} */ (await import(urlName));
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate bytes or a compiled module with no imports. With no argument, load the module
+ * file that the npm package holds next to this file.
+ * @param {BufferSource | WebAssembly.Module} [source] Module bytes or a compiled module.
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source, {})
     : (await WebAssembly.instantiate(source, {})).instance;
