@@ -71,8 +71,17 @@ def results_path() -> Path:
     if not DEFAULT_RESULTS.is_file():
         DEFAULT_RESULTS.parent.mkdir(parents=True, exist_ok=True)
         command = [
-            "cargo", "run", "--offline", "--locked", "-j", "2", "--quiet",
-            "-p", "ricemath-fluid-compressible-wasm", "--example", "fixture_results",
+            "cargo",
+            "run",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--quiet",
+            "-p",
+            "ricemath-fluid-compressible-wasm",
+            "--example",
+            "fixture_results",
         ]
         with DEFAULT_RESULTS.open("w", encoding="utf-8") as out:
             subprocess.run(command, cwd=ROOT, stdout=out, check=True)
@@ -161,9 +170,7 @@ def check_exports(lines: list[Line]) -> None:
     singles = [n for n in exported if n.endswith("_f32")]
     doubles = [n for n in exported if not n.endswith("_f32")]
     print(f"D1 inventory: {len(inventory)} pub fn names in src/ ({len(set(inventory))} distinct)")
-    print(
-        f"exported names: {len(exported)} ({len(doubles)} names, {len(singles)} _f32 companions)"
-    )
+    print(f"exported names: {len(exported)} ({len(doubles)} names, {len(singles)} _f32 companions)")
     if len(exported) != 100 or len(doubles) != 50 or len(singles) != 50:
         fail("the count of exported names is not 100 (50 + 50)")
     if sorted(doubles) != sorted(set(inventory)):
@@ -187,12 +194,16 @@ def check_exports(lines: list[Line]) -> None:
         if stub == (runtime, "float"):
             continue
         # Regime is an IntEnum, so the stub type `int` accepts the same values as `Regime | int`.
-        same = stub is not None and stub[1] == "float" and [
-            (n, "Regime | int" if a == "int" else a) for n, a in stub[0]
-        ] == runtime
+        same = (
+            stub is not None
+            and stub[1] == "float"
+            and [(n, "Regime | int" if a == "int" else a) for n, a in stub[0]] == runtime
+        )
         (textual if same else differ).append(name)
-    print(f"stub signatures equal to runtime signatures: {len(exported) - len(differ)} "
-          f"({len(textual)} write `int` for `Regime | int`: {', '.join(textual) or 'none'})")
+    print(
+        f"stub signatures equal to runtime signatures: {len(exported) - len(differ)} "
+        f"({len(textual)} write `int` for `Regime | int`: {', '.join(textual) or 'none'})"
+    )
     if differ:
         fail(f"stub and runtime signatures differ: {differ[:MAX_REPORTED]}")
     regime = package.Regime
@@ -205,8 +216,10 @@ def check_exports(lines: list[Line]) -> None:
         if line.function in branched and line.status == 0:
             codes.setdefault((line.function, line.kind), set()).add(line.code)
     both = sum(1 for key in codes if codes[key] == {0, 1})
-    print(f"branch functions: {len(branched)}; (function, type) pairs replayed with both codes "
-          f"and a value: {both} of {2 * len(branched)}")
+    print(
+        f"branch functions: {len(branched)}; (function, type) pairs replayed with both codes "
+        f"and a value: {both} of {2 * len(branched)}"
+    )
     if both != 2 * len(branched):
         fail("a branch function is not replayed with both codes")
 
@@ -275,8 +288,13 @@ def check_replay(lines: list[Line], end: int) -> list[str]:
     if len(lines) != end:
         fail(f"{len(lines)} R lines, END {end}")
     unrounded = [
-        line for line in lines if line.kind == "f32"
-        and any(not math.isnan(a) and struct.unpack("<f", struct.pack("<f", a))[0] != a for a in line.args)
+        line
+        for line in lines
+        if line.kind == "f32"
+        and any(
+            not math.isnan(a) and struct.unpack("<f", struct.pack("<f", a))[0] != a
+            for a in line.args
+        )
     ]
     print(f"f32 lines with a non-NaN argument not exact in f32: {len(unrounded)}")
     if unrounded:
@@ -284,11 +302,16 @@ def check_replay(lines: list[Line], end: int) -> list[str]:
     serial = [outcome(line) for line in lines]
     for kind in ("f64", "f32"):
         rows = [(line, got) for line, got in zip(lines, serial, strict=True) if line.kind == kind]
-        diffs = [f"{line}: rust {expected(line)}, python {got}"
-                 for line, got in rows if got != expected(line)]
+        diffs = [
+            f"{line}: rust {expected(line)}, python {got}"
+            for line, got in rows
+            if got != expected(line)
+        ]
         values = sum(1 for line, _ in rows if line.status == 0)
-        print(f"replay {kind}: {len(rows)} lines ({values} values, {len(rows) - values} errors), "
-              f"{len(diffs)} differences")
+        print(
+            f"replay {kind}: {len(rows)} lines ({values} values, {len(rows) - values} errors), "
+            f"{len(diffs)} differences"
+        )
         for text in diffs[:MAX_REPORTED]:
             fail(text)
     return serial
@@ -343,16 +366,17 @@ def check_threads(lines: list[Line], serial: list[str]) -> None:
         thread.start()
     for thread in threads:
         thread.join()
-    print(f"two threads interleaved: {sum(counts)} calls ({len(valid)} valid, {len(invalid)} "
-          f"invalid lines), {len(crossed)} calls with a crossed result or detail")
+    print(
+        f"two threads interleaved: {sum(counts)} calls ({len(valid)} valid, {len(invalid)} "
+        f"invalid lines), {len(crossed)} calls with a crossed result or detail"
+    )
     for text in crossed[:MAX_REPORTED]:
         fail(text)
     differ = 0
     with ThreadPoolExecutor(max_workers=8) as pool:
         for _ in range(THREAD_ROUNDS):
             differ += sum(
-                1 for want, got in zip(serial, pool.map(outcome, lines), strict=True)
-                if want != got
+                1 for want, got in zip(serial, pool.map(outcome, lines), strict=True) if want != got
             )
     print(f"eight threads, {THREAD_ROUNDS} rounds of {len(lines)} lines: {differ} differences")
     if differ:
