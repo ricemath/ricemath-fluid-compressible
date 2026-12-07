@@ -462,5 +462,14 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     add_functions(module)?;
+    let members = [("SUBSONIC", 0), ("SUPERSONIC", 1)];
+    let keywords = PyDict::new(py);
+    keywords.set_item("module", MODULE)?;
+    let regime = py
+        .import("enum")?
+        .getattr("IntEnum")?
+        .call(("Regime", members), Some(&keywords))?;
+    regime.setattr("__doc__", "Flow regime of an inverse that has two roots.")?;
+    module.add("Regime", regime)?;
     Ok(())
 }
