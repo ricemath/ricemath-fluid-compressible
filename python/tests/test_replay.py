@@ -16,8 +16,8 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import NamedTuple
 
-import pytest
 import pyrmfluidcompressible as package
+import pytest
 from pyrmfluidcompressible import FluidCompressibleError
 
 VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
@@ -166,7 +166,7 @@ def replay(layer: object = package) -> None:
 
 
 def pyo3_module() -> ModuleType:
-    """The pyo3 module; fail when the gate requires it, else skip when it is not built."""
+    """Return the pyo3 module; fail when the gate requires it, else skip when it is not built."""
     try:
         return importlib.import_module("pyrmfluidcompressible._native_pyo3")
     except ImportError as error:
@@ -176,7 +176,7 @@ def pyo3_module() -> ModuleType:
 
 
 def ctypes_layer() -> SimpleNamespace:
-    """The ctypes functions and the ctypes error base, as one namespace."""
+    """Return the ctypes functions and the ctypes error base, as one namespace."""
     from pyrmfluidcompressible import _errors
     from pyrmfluidcompressible._functions import FUNCTIONS
 

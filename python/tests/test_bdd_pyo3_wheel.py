@@ -14,8 +14,8 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pytest
 import pyrmfluidcompressible as package
+import pytest
 from pyrmfluidcompressible import _errors as ctypes_errors
 from pyrmfluidcompressible._functions import FUNCTIONS
 
@@ -36,7 +36,7 @@ ERROR_NAMES = sorted(
 
 
 def wheel_path() -> Path:
-    """The wheel of the gate; fail (not skip) when the variable is unset."""
+    """Return the wheel of the gate; fail (not skip) when the variable is unset."""
     value = os.environ.get(WHEEL)
     if not value:
         pytest.fail(f"the environment variable {WHEEL} is not set")
@@ -61,9 +61,9 @@ def test_installed_wheel_keeps_ctypes_parity() -> None:
     assert native is not None
     for name, function in FUNCTIONS.items():
         assert hasattr(native, name), name
-        assert str(inspect.signature(getattr(native, name))) == str(
-            inspect.signature(function)
-        ), name
+        assert str(inspect.signature(getattr(native, name))) == str(inspect.signature(function)), (
+            name
+        )
     for name in ERROR_NAMES:
         ours, theirs = getattr(ctypes_errors, name), getattr(native, name)
         assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__], name
@@ -80,7 +80,8 @@ def test_wheel_contents() -> None:
     assert "pyo3/abi3-py311" in maturin["features"]
     names = zipfile.ZipFile(wheel_path()).namelist()
     assert re.search(r"-cp311-abi3-", wheel_path().name), wheel_path().name
-    assert any(re.fullmatch(r"pyrmfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)", n) for n in names)
+    native = r"pyrmfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)"
+    assert any(re.fullmatch(native, n) for n in names), names
     for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
         assert f"pyrmfluidcompressible/{layer}" in names, layer
     assert any(n.startswith("pyrmfluidcompressible/_lib/") for n in names), names

@@ -65,11 +65,12 @@ def main(argv: list[str]) -> int:
     project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     name, version = project["name"], project["version"]
     info = f"{name}-{version}.dist-info"
-    files: list[tuple[str, bytes]] = []
     source = PYTHON / PACKAGE
-    for path in sorted(source.iterdir()):
-        if path.is_file() and (path.suffix in {".py", ".pyi"} or path.name == "py.typed"):
-            files.append((f"{PACKAGE}/{path.name}", path.read_bytes()))
+    files: list[tuple[str, bytes]] = [
+        (f"{PACKAGE}/{path.name}", path.read_bytes())
+        for path in sorted(source.iterdir())
+        if path.is_file() and (path.suffix in {".py", ".pyi"} or path.name == "py.typed")
+    ]
     suffix = ".pyd" if sys.platform == "win32" else ".abi3.so"
     files.append((f"{PACKAGE}/_native_pyo3{suffix}", native.read_bytes()))
     files.append((f"{PACKAGE}/_lib/{library.name}", library.read_bytes()))
@@ -81,8 +82,10 @@ def main(argv: list[str]) -> int:
         f"Tag: {TAG}-{platform_tag()}\n"
     )
     files.append((f"{info}/WHEEL", wheel.encode()))
-    for license_file in project.get("license-files", []):
-        files.append((f"{info}/licenses/{license_file}", (PYTHON / license_file).read_bytes()))
+    files.extend(
+        (f"{info}/licenses/{name}", (PYTHON / name).read_bytes())
+        for name in project.get("license-files", [])
+    )
     record = [record_line(n, d) for n, d in files] + [f"{info}/RECORD,,"]
     files.append((f"{info}/RECORD", ("\n".join(record) + "\n").encode()))
     out.mkdir(parents=True, exist_ok=True)
