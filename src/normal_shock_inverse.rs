@@ -60,6 +60,8 @@ fn no_value(reason: &'static str) -> Error {
 /// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Do not supply the stagnation pressure ratio or reverse the pressure ratio.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
@@ -99,6 +101,8 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// The upper limit requires infinite Mach and is excluded; values within rounding
 /// of that limit may be indistinguishable from it and are rejected. Prefer `f64`
 /// when resolving ratios near the limit.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -158,6 +162,8 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 /// and physical `ratio >= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Form the ratio with absolute temperatures, not Celsius or Fahrenheit readings.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `ratio < 0`,
@@ -205,6 +211,8 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// `mach2 = 1` gives Mach 1. The lower limit requires infinite upstream Mach and
 /// is excluded; do not pass the upstream Mach number here.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach2 < 0`,
@@ -251,6 +259,8 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// and `0 < ratio <= 1`; `ratio = 1` gives Mach 1 (no shock).
 /// Do not pass `p02/p1` or an underflowed zero. Near no shock the inversion is
 /// ill-conditioned; prefer `f64` to resolve small stagnation pressure losses.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///

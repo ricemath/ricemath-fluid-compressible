@@ -53,6 +53,8 @@ fn mach_angle<T: Float>(mach: T) -> T {
 /// and strong gives `pi/2`. Do not pass degrees; near maximum turning prefer `f64`
 /// because the two branches meet and the wave angle is ill-conditioned.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"`, `"mach"` or `"theta"` when an input is outside its
