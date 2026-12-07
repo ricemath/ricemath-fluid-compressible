@@ -16,12 +16,18 @@ fn fixture_ratio(gamma: &str, mach: f64) -> f64 {
             && c[0] == "normal_shock_mach_from_density_ratio"
             && c[1] == gamma
             && c[5] == "-"
-            && c[6].parse::<f64>().is_ok_and(|o| o.to_bits() == mach.to_bits())
+            && c[6]
+                .parse::<f64>()
+                .is_ok_and(|o| o.to_bits() == mach.to_bits())
         {
             found.push(c[3].parse::<f64>().unwrap_or(f64::NAN));
         }
     }
-    assert_eq!(found.len(), 1, "one fixture row for gamma {gamma}, Mach {mach}");
+    assert_eq!(
+        found.len(),
+        1,
+        "one fixture row for gamma {gamma}, Mach {mach}"
+    );
     found[0]
 }
 
