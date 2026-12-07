@@ -53,6 +53,8 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: passing `T/T0` (below 1) in place of `T0/T`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -95,6 +97,8 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: passing `p/p0` (below 1), or a ratio of gauge pressures.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -136,6 +140,8 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistake: passing `rho/rho0` (below 1) in place of `rho0/rho`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -180,6 +186,8 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// Inputs (no unit): `gamma` finite and > 1; `ratio` finite and >= 1 for a value.
 /// `f32` and `f64` work; prefer `f64` when you need more than `f32` precision.
 /// Mistakes: passing `A*/A` (below 1); choosing the wrong [`Regime`] branch.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///

@@ -58,6 +58,8 @@ use crate::isentropic::half_gamma_minus_one_mach_squared;
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
 /// The result is `p/p*`: divide two results to get `p2/p1`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
@@ -95,6 +97,8 @@ pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// Use for static temperature. For heat added, use [`rayleigh_total_temperature_ratio`].
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
 /// Do not assume that the maximum is at Mach 1: two Mach numbers can give one `T/T*`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -135,6 +139,8 @@ pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, greater than 0.
 /// Mach 0 is an error here, but not in the other Rayleigh ratios.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` or `"mach"` (checked in that order) outside those ranges;
@@ -173,6 +179,8 @@ pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// Use for flow velocity. It is the reciprocal of [`rayleigh_density_ratio`].
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
 /// `V/V*` is a velocity ratio, not a Mach number ratio.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -216,6 +224,8 @@ pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// [`rayleigh_temperature_ratio`].
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
 /// Do not pass or expect the isentropic `T0/T`: this ratio is `T0/T0*`, at most 1.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -266,6 +276,8 @@ pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T
 /// [`rayleigh_pressure_ratio`].
 /// `gamma`: no unit, finite, greater than 1. `mach`: no unit, finite, at least 0.
 /// Do not confuse it with the isentropic `p0/p`. A very large `mach` can overflow.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
