@@ -44,10 +44,30 @@ const FIELDS: [&str; 11] = [
 /// The classes below the base, in the order of `_errors.py`: name, status kind (none for the
 /// fallback class), builtin second base and doc string.
 const CLASSES: [(&str, Option<i32>, Option<&str>, &str); 6] = [
-    ("InvalidInputError", Some(1), Some("ValueError"), "An input is outside its domain."),
-    ("NoValueError", Some(2), Some("ArithmeticError"), "No finite value exists for the inputs."),
-    ("NoConvergenceError", Some(3), Some("ArithmeticError"), "The solver did not converge."),
-    ("NullPointerError", Some(4), None, "The output pointer is null."),
+    (
+        "InvalidInputError",
+        Some(1),
+        Some("ValueError"),
+        "An input is outside its domain.",
+    ),
+    (
+        "NoValueError",
+        Some(2),
+        Some("ArithmeticError"),
+        "No finite value exists for the inputs.",
+    ),
+    (
+        "NoConvergenceError",
+        Some(3),
+        Some("ArithmeticError"),
+        "The solver did not converge.",
+    ),
+    (
+        "NullPointerError",
+        Some(4),
+        None,
+        "The output pointer is null.",
+    ),
     ("CorePanicError", Some(5), None, "The core call panicked."),
     (UNKNOWN_CLASS, None, None, "An unrecognized core error."),
 ];
@@ -56,8 +76,14 @@ const CLASSES: [(&str, Option<i32>, Option<&str>, &str); 6] = [
 /// for a detail struct that carries only the field and the reason.
 fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<PyErr> {
     let kind = code & 255;
-    let class = CLASSES.iter().find(|c| c.1 == Some(kind)).map_or(UNKNOWN_CLASS, |c| c.0);
-    let kind_name = usize::try_from(kind).ok().and_then(|k| KIND_NAMES.get(k)).copied();
+    let class = CLASSES
+        .iter()
+        .find(|c| c.1 == Some(kind))
+        .map_or(UNKNOWN_CLASS, |c| c.0);
+    let kind_name = usize::try_from(kind)
+        .ok()
+        .and_then(|k| KIND_NAMES.get(k))
+        .copied();
     let kind_name = kind_name.unwrap_or("unknown");
     let message = format!("{kind_name}: {field}: {reason}");
     let error = py.import(MODULE)?.getattr(class)?.call1((message,))?;
@@ -69,7 +95,10 @@ fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResul
     error.setattr("kind_name", kind_name)?;
     error.setattr("name", field)?;
     error.setattr("reason", reason)?;
-    error.setattr("position", (code >= FIRST_POSITION_CODE).then(|| (code >> 8) - 1))?;
+    error.setattr(
+        "position",
+        (code >= FIRST_POSITION_CODE).then(|| (code >> 8) - 1),
+    )?;
     Ok(PyErr::from_value(error))
 }
 
@@ -104,10 +133,21 @@ fn raise_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResul
 #[pyo3(name = "_raise_core_error")]
 fn raise_core_error(py: Python<'_>, kind: i32) -> PyResult<()> {
     let e = match kind {
-        1 => Error::InvalidInput { name: "mach", reason: "must be finite and >= 0" },
-        2 => Error::NoValue { reason: "no Mach number of the branch gives this ratio" },
-        3 => Error::NoConvergence { reason: "the iteration did not meet its stop rule" },
-        _ => return Err(PyValueError::new_err(format!("no core error has the kind {kind}"))),
+        1 => Error::InvalidInput {
+            name: "mach",
+            reason: "must be finite and >= 0",
+        },
+        2 => Error::NoValue {
+            reason: "no Mach number of the branch gives this ratio",
+        },
+        3 => Error::NoConvergence {
+            reason: "the iteration did not meet its stop rule",
+        },
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "no core error has the kind {kind}"
+            )));
+        }
     };
     Err(core_error(py, &e, &["gamma", "mach"]))
 }
@@ -123,7 +163,9 @@ fn add_class<'py>(
     let namespace = PyDict::new(py);
     namespace.set_item("__doc__", doc)?;
     namespace.set_item("__module__", MODULE)?;
-    let class = py.get_type::<PyType>().call1((name, PyTuple::new(py, bases)?, namespace))?;
+    let class = py
+        .get_type::<PyType>()
+        .call1((name, PyTuple::new(py, bases)?, namespace))?;
     module.add(name, &class)?;
     Ok(class)
 }
