@@ -14,6 +14,25 @@ F2 (grade C, open, code defect, not fixed in this row): `rayleigh_mach_from_tota
 | D3.14 | yes | rows above the type maximum give NoValue |
 | D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15, D4.16, D4.17, D4.18, D4.19 | yes | recheck 1: round_trips_and_gas_law, normal_shock_properties_*, oblique_properties_*, prandtl_meyer_properties_*, fanno_rayleigh_properties_*, gamma_to_one_limit_* pass at f32 and f64 |
 | D7.5 | yes | 27 tests run in 0.14 s; no log file, no board read |
-| D7.6 | SKIPPED | recheck 1 could not start the full gate in this session (the command needs an approval this run cannot get). The step that failed the previous review (clippy -D warnings, doc_markdown in tests/sverif.rs) now passes. Earlier runs stopped at the XLL Wine harness: `Read-only file system`. See F1 |
-| D1.12, D1.13, D1.15, D1.16, D1.17, D2.12, D2.13, D2.14, D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D6.1, D6.2, D6.3, D6.4, D6.5, D7.1, D7.2, D7.3, D7.4 | SKIPPED | see F1; D6 has only `check_fn_docs: ok`, D5 only that the binding replay files exist |
-SVERIF: C 2026-12-07 5429c92ec29135a0da5c5048236581b4ab56cc91
+| D7.6 | yes | fix R2-2: `tools/gate.sh` (TMPDIR run-local, Wine prefix under target/xll/wine) exit 0, last line `GATE GREEN`. No step printed SKIPPED for a platform |
+| D1.12 | yes | fix R2-2: `float_trait_items_f32_f64` in tests/sverif.rs passes (all 11 associated items equal the primitive values); sealed by private `sealed::Sealed` at src/float.rs:11-13 (no compile-fail test: no dev-dependency allowed) |
+| D1.13 | yes | fix R2-2: `public_error_branch_types_and_version` passes (three variants with wildcard match, Display, `core::error::Error + Send + Sync`, Regime/ShockBranch, `VERSION == CARGO_PKG_VERSION`); `#[non_exhaustive]` at src/error.rs:13 |
+| D1.17 | yes | fix R2-2: `manifest_has_only_libm` passes; `#![forbid(unsafe_code)]` src/lib.rs:64; gate steps `cargo test --no-default-features` and thumbv7em-none-eabihf build pass. Cross-target bit comparison: only Go cross builds, not measured for Rust |
+| D1.15 | SKIPPED | upstream source access not authorized; PROVENANCE.md:11 records NACA 1135 `read: none` |
+| D1.16 | SKIPPED | exclusion list not compared name by name in this row |
+| D2.12, D2.13, D2.14 | SKIPPED | route S calculation and solver reading (C6-C8) not done in this row; gamma 1 + 2^-12 and Mach 1 + 2^-10 fresh rows pass (row D1.1 above) |
+| D5.1, D5.2, D5.3, D5.4, D5.5 | yes | gate: `C library: C99 smoke test` -> `checks: 166`; `cargo test --workspace` runs capi/tests/replay.rs and capi/tests/threads.rs: ok; C++11 header and docs/c-api.md example steps pass. Statement-level audit of each detail field not done line by line |
+| D5.6, D5.7, D5.8, D5.9 | yes | gate: `types check: 3 exports, 7 declarations, 56 members match`; `wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks`; docs/wasm.md example output matches |
+| D5.10, D5.11, D5.12 | yes | gate: `go test -race ./...` -> `ok .../go 3.614s`; go build/vet standard library only, staticcheck, golangci-lint, cross builds incl. s390x pass |
+| D5.13, D5.14, D5.15 | yes | gate: `ok .../go/cgo 1.177s` (race detector) |
+| D5.16, D5.17, D5.18 | SKIPPED | python/tests are pytest files; the project rules exclude pytest and the gate does not run them. Other surfaces: Octave `13262 rows (f64 6653, f32 6609), 0 differences`, Perl `All tests successful.`, XLL `6653 f64 rows, 0 unregistered, 0 differences`, Excel `6653 f64 lines; 0 unbound` |
+| D5.19 | yes | this matrix names each present surface |
+| D6.1 | yes | README.md:56-57 (dimensionless, radians), src/lib.rs:9, src/fanno.rs:273 and :284 (Fanning), src/oblique.rs:122-123 |
+| D6.2, D6.4 | yes | gate: `check_fn_docs: ok` (Usage, Examples, See also, Errors on each of 50 functions); `cargo test` doctests and `cargo doc -D warnings` pass |
+| D6.3 | no | the per-function f32 rule is not in each function doc: `f32` occurs once in src/oblique.rs and twice in src/normal_shock.rs (documentation finding, no code change in this row) |
+| D6.5 | yes | README.md:145 (no NACA/package comparison made), README.md:170, PROVENANCE.md:11 |
+| D7.1 | yes | gate: `check_fixtures: 5 files match tests/fixtures/MANIFEST` |
+| D7.2 | yes | gate: `check_specs: 11 specs, 50 functions, 50 implemented, all consistent`; `replay_rejects_unknown_function` passes |
+| D7.3 | SKIPPED | comparison helpers and per-function k not audited in this row |
+| D7.4 | yes | only ignored tests: tests/sverif.rs:1272 and :1278 with reason `open finding F2` |
+SVERIF: C 2026-12-07 70f237e
