@@ -7,3 +7,4 @@ Why: owner order 2026-12-07 (low priority). Nothing is published by this row.
 - edited compressible.js/.d.ts, package.json, .gitignore
 - package.mjs: 4/4 pass in 1.6 s; running gate
 - 2026-12-07T23:06:07Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-994f61ffd0bd490fa8f63edde3c38346.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/compressible.d.ts, wasm/js/compressible.js, wasm/js/package.json, wasm/tests/package.mjs.
+- gate: check-types.mjs required private true; changed to require no private and public access
