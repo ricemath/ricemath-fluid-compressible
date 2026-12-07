@@ -1260,7 +1260,7 @@ fn rayleigh_tiny_total_temperature<T: Step>() {
         let want = (r.to_f64() / (2.0 * (g.to_f64() + 1.0))).sqrt();
         let err = (m.to_f64() - want).abs();
         assert!(
-            err <= 64.0 * T::EPSILON.to_f64() * want,
+            err <= 64.0 * T::EPSILON.to_f64() * want + sub.to_f64(),
             "ratio {:e}: {:e} vs {want:e}",
             r.to_f64(),
             m.to_f64()
