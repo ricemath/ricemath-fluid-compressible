@@ -63,29 +63,26 @@ HARD_MACHS += [r32(m) for m in (65536.5, 2.0**30 + 2.0**8, 0.5, 3.25)]
 NEAR_ONE = [r32(m) for m in (1.0 - 2.0**-6, 1.0 + 2.0**-6, 1.0 - 2.0**-10, 1.0 + 2.0**-10)]
 S_TOL = G.S_TOL
 S_BY_O = {f.o: f.s for f in G.FUNCS if f.s is not None}
-s_count = 0
-s_diff = mp.mpf(0)
+S_STATE = {"count": 0, "diff": mp.mpf(0)}  # compared rows, largest O-S difference
 
 
 def s_compare(name: str, o: object, s: object, scale: object) -> None:
     """Stop unless route S equals route O to the oracle tolerance of gen_fixtures."""
-    global s_count, s_diff  # noqa: PLW0603
     d = abs(o - s) / max(abs(o), abs(scale), mp.mpf(10) ** -300)
     if d > S_TOL:
         msg = f"{name}: routes O and S differ: {o} {s}"
         raise SystemExit(msg)
-    s_count += 1
-    s_diff = max(s_diff, d)
+    S_STATE["count"] += 1
+    S_STATE["diff"] = max(S_STATE["diff"], d)
 
 
 def s_residual(name: str, fwd: object, o: object, v: object) -> None:
     """Route S of an inverse: the forward function at the root gives the target."""
-    global s_count  # noqa: PLW0603
     res = abs(fwd(o) - v)
     if res > S_TOL * (abs(v) + 1):
         msg = f"{name}: route S residual {res} at {o} for {v}"
         raise SystemExit(msg)
-    s_count += 1
+    S_STATE["count"] += 1
 
 
 def obl_wave_cubic(g: object, m: object, theta: object, branch: str) -> object:
@@ -296,11 +293,11 @@ head = (
     f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
     f"mpmath {mp.__version__} upstream numpy {np.__version__}"
     + (" (scipy missing: inverse upstream values are '-')" if SCIPY_MISSING else "")
-    + f"; route S compared on {s_count} rows, largest O-S difference {mp.nstr(s_diff, 3)}"
+    + f"; route S compared on {S_STATE["count"]} rows, largest O-S difference {mp.nstr(S_STATE["diff"], 3)}"
 )
 cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x"]
 out = pathlib.Path(args.out)
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
 print(f"{len(rows)} rows -> {out}")
-print(f"route S: {s_count} compared rows agree with route O (largest difference {mp.nstr(s_diff, 3)})")
+print(f"route S: {S_STATE["count"]} compared rows agree with route O (largest difference {mp.nstr(S_STATE["diff"], 3)})")
