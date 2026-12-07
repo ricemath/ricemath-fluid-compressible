@@ -15,6 +15,7 @@ passes, 1 when a check fails.
 import ast
 import ctypes
 import inspect
+import math
 import os
 import re
 import struct
@@ -29,8 +30,8 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
-import ricemath_fluid_compressible as package  # noqa: E402
-from ricemath_fluid_compressible import _errors, _native  # noqa: E402
+import ricemath_fluid_compressible as package
+from ricemath_fluid_compressible import _errors, _native
 
 RESULTS_VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
 DEFAULT_RESULTS = ROOT / "target" / "sverif" / "fixture_results.tsv"
@@ -275,7 +276,7 @@ def check_replay(lines: list[Line], end: int) -> list[str]:
         fail(f"{len(lines)} R lines, END {end}")
     unrounded = [
         line for line in lines if line.kind == "f32"
-        and any(a == a and struct.unpack("<f", struct.pack("<f", a))[0] != a for a in line.args)
+        and any(not math.isnan(a) and struct.unpack("<f", struct.pack("<f", a))[0] != a for a in line.args)
     ]
     print(f"f32 lines with a non-NaN argument not exact in f32: {len(unrounded)}")
     if unrounded:
@@ -310,7 +311,9 @@ def check_threads(lines: list[Line], serial: list[str]) -> None:
 
     for line, _ in invalid:
         reasons[id(line)] = reason(line)
-    barrier = threading.Barrier(2)
+    steps = max(len(valid[i::2]) for i in (0, 1))
+    steps = max(steps, *(len(invalid[i::2]) for i in (0, 1)))
+    barrier = threading.Barrier(2, timeout=60)
     crossed: list[str] = []
     counts = [0, 0]
 
@@ -319,7 +322,7 @@ def check_threads(lines: list[Line], serial: list[str]) -> None:
         # so that at each step one thread fails while the other succeeds.
         mine_valid = valid[index::2]
         mine_invalid = invalid[index::2]
-        for step in range(max(len(mine_valid), len(mine_invalid))):
+        for step in range(steps):
             order = (0, 1) if (step + index) % 2 == 0 else (1, 0)
             for which in order:
                 pool = mine_valid if which == 0 else mine_invalid
@@ -333,8 +336,7 @@ def check_threads(lines: list[Line], serial: list[str]) -> None:
                     crossed.append(f"thread {index}: {line}: detail differs")
                 counts[index] += 1
             if step % 256 == 0:
-                barrier.wait()
-        barrier.abort()
+                barrier.wait()  # both threads run the same steps, so they meet here
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in (0, 1)]
     for thread in threads:
