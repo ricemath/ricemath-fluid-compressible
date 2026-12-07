@@ -61,9 +61,13 @@ def test_installed_wheel_keeps_ctypes_parity() -> None:
     assert native is not None
     for name, function in FUNCTIONS.items():
         assert hasattr(native, name), name
-        assert str(inspect.signature(getattr(native, name))) == str(inspect.signature(function)), (
-            name
-        )
+        # A compiled function has no Python annotations: compare names, kinds and defaults,
+        # as test_bdd_pyo3_parity.py does.
+        ours = inspect.signature(getattr(native, name)).parameters.values()
+        theirs = inspect.signature(function).parameters.values()
+        assert [(p.name, p.kind, p.default) for p in ours] == [
+            (p.name, p.kind, p.default) for p in theirs
+        ], name
     for name in ERROR_NAMES:
         ours, theirs = getattr(ctypes_errors, name), getattr(native, name)
         assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__], name
