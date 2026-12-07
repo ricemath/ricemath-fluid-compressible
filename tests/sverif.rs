@@ -1375,3 +1375,48 @@ fn manifest_has_only_libm() {
         .collect();
     assert_eq!(deps, ["libm = \"0.2\""]);
 }
+
+/// D6.3: every public function doc names its precision rule (caller precision, or f64 with
+/// one rounding).
+#[test]
+fn function_docs_name_precision_rule() {
+    let sources = [
+        include_str!("../src/isentropic.rs"),
+        include_str!("../src/isentropic_inverse.rs"),
+        include_str!("../src/normal_shock.rs"),
+        include_str!("../src/normal_shock_inverse.rs"),
+        include_str!("../src/oblique.rs"),
+        include_str!("../src/oblique_wave.rs"),
+        include_str!("../src/prandtl_meyer.rs"),
+        include_str!("../src/fanno.rs"),
+        include_str!("../src/fanno_inverse.rs"),
+        include_str!("../src/rayleigh.rs"),
+        include_str!("../src/rayleigh_inverse.rs"),
+    ];
+    let mut count = 0;
+    for src in sources {
+        let lines: Vec<&str> = src.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            if !line.starts_with("pub fn ") {
+                continue;
+            }
+            count += 1;
+            let rule: Vec<&str> = lines[..i]
+                .iter()
+                .rev()
+                .take_while(|l| {
+                    l.starts_with("///") || l.starts_with("#[") || l.starts_with("    ")
+                })
+                .filter(|l| l.starts_with("/// Precision:"))
+                .copied()
+                .collect();
+            assert_eq!(rule.len(), 1, "{line}: one precision line");
+            assert!(
+                rule[0].contains("caller precision") || rule[0].contains("one rounding"),
+                "{line}: {}",
+                rule[0]
+            );
+        }
+    }
+    assert_eq!(count, 50);
+}
