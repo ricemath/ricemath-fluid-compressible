@@ -126,7 +126,8 @@ fn oblique_max_and_sonic_at_very_large_mach_f32() {
         1.0_f32 + 2.0_f32.powi(-20),
         2.0_f32.powi(40) + 2.0_f32.powi(18),
     );
-    let pairs: [(fn(f32, f32) -> R<f32>, fn(f64, f64) -> R<f64>, &str); 4] = [
+    type Pair = (fn(f32, f32) -> R<f32>, fn(f64, f64) -> R<f64>, &'static str);
+    let pairs: [Pair; 4] = [
         (
             oblique_shock_max_deflection,
             oblique_shock_max_deflection,
