@@ -72,4 +72,5 @@ export interface Compressible {
   f64: Functions;
   f32: Functions;
 }
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Compressible>;
+/** With no argument, load the module file that the npm package holds next to the JavaScript file. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Compressible>;

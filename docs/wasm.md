@@ -113,7 +113,9 @@ The arguments are `gamma` (not for `mach_angle`), then the other numbers. Branch
 
 `wasm/js/compressible.js` is an ES module for Node 22 and browsers. Its exports are `STATUS` (frozen
 status codes from the ABI), `CompressibleError` and `load`. Declarations are in `compressible.d.ts`.
-The private package has no dependencies and does not contain the `.wasm` file.
+The package has no dependencies. `wasm/build-npm.sh` builds the module and copies it to
+`wasm/js/compressible.wasm` (git-ignored) with the licence files; `load()` with no argument loads that
+file, and `load(bytes)` takes module bytes or a compiled module.
 
 `await load(source)` accepts an `ArrayBuffer`, a typed array (including a Node Buffer) or a compiled
 `WebAssembly.Module`. It instantiates with no imports and returns exactly `version` (text), `exports`
@@ -220,7 +222,8 @@ console.log(flow.f64.isentropicAreaRatio(1.4, 2));
 - A function with two answers needs `regime` or `branch`. The caller chooses; there is no default.
 - Ratios have no unit. Angles are in radians.
 - A Rust panic is a `WebAssembly.RuntimeError` (a trap).
-- `@ricemath/fluid-compressible` in `wasm/js/package.json` is private and not published.
+- `@ricemath/fluid-compressible` is published only by `.github/workflows/npm.yml` (tag `npm-v*`, npm
+  trusted publishing); the owner does the first publish.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits

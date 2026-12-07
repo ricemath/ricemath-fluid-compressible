@@ -50,7 +50,8 @@ sameNames(compressible, Object.keys(m), "interface Compressible against the load
 
 // (d) The package file.
 const pkg = JSON.parse(readFileSync(new URL("../js/package.json", import.meta.url), "utf8"));
-if (pkg.private !== true) fail("package.json: private is not true");
+if ("private" in pkg) fail("package.json: has private (the package is published to npm)");
+if (pkg.publishConfig?.access !== "public") fail("package.json: publishConfig.access is not public");
 if (pkg.name !== "@ricemath/fluid-compressible") fail("package.json: wrong name");
 if (pkg.type !== "module") fail("package.json: type is not module");
 if ("dependencies" in pkg) fail("package.json: has dependencies");
