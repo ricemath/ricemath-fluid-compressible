@@ -1249,8 +1249,8 @@ fn density_limit_adjacent_f64() {
 }
 
 /// Finding F2 (docs/sverif/report.md): given a subsonic Rayleigh total-temperature ratio in
-/// (0, MIN_POSITIVE], when the inverse is called, then it gives the finite Mach number near
-/// sqrt(r / (2 (gamma + 1))) (D3.2, D3.11, D3.12), not NoConvergence.
+/// (0, `MIN_POSITIVE`], when the inverse is called, then it gives the finite Mach number near
+/// sqrt(r / (2 (gamma + 1))) (D3.2, D3.11, D3.12), not `NoConvergence`.
 fn rayleigh_tiny_total_temperature<T: Step>() {
     let g: T = t(1.4);
     let sub: T = t(T::MIN_POSITIVE.to_f64() * T::EPSILON.to_f64());
