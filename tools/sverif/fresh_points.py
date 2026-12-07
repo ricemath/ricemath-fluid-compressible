@@ -90,7 +90,7 @@ def s_residual(name: str, fwd: object, o: object, v: object) -> None:
 def obl_wave_cubic(g: object, m: object, theta: object, branch: str) -> object:
     """Route S of the wave angle: the real roots s = sin^2(beta) of the cubic of
     tan^2(theta) s (A - B s)^2 = 4 (1 - s) (M^2 s - 1)^2, A = M^2 (gamma + 1) + 2, B = 2 M^2."""
-    with mp.workdps(2 * mp.dps):
+    with mp.workdps(2 * mp.mp.dps):
         g, m, theta = mp.mpf(g), mp.mpf(m), mp.mpf(theta)
         t, m2 = mp.tan(theta) ** 2, m * m
         a, b = m2 * (g + 1) + 2, 2 * m2
@@ -100,8 +100,8 @@ def obl_wave_cubic(g: object, m: object, theta: object, branch: str) -> object:
             t * a * a + 4 * (2 * m2 + 1),
             mp.mpf(-4),
         ]
-        roots = mp.polyroots(coef, maxsteps=400, extraprec=4 * mp.prec)
-        cand = [mp.re(r) for r in roots if abs(mp.im(r)) <= mp.mpf(10) ** -(mp.dps // 2)]
+        roots = mp.polyroots(coef, maxsteps=400, extraprec=4 * mp.mp.prec)
+        cand = [mp.re(r) for r in roots if abs(mp.im(r)) <= mp.mpf(10) ** -(mp.mp.dps // 2)]
         betas = sorted(mp.asin(mp.sqrt(r)) for r in cand if 1 / m2 < r <= 1)
     if len(betas) < 2:
         msg = "cubic: fewer than two shock roots"
