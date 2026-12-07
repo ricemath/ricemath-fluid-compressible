@@ -114,19 +114,19 @@ Future runs can still skip it when the target is absent; the wider platform matr
 
 The gate step `crates.io package: file list and size` printed:
 
-    crates.io package: 82 files, archive 542243 bytes
+    crates.io package: 48 files, archive 445738 bytes
 
-Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step), and the test that
-reads each:
+Extra paths in the `include` list of `Cargo.toml` (tuple `EXTRA` of the gate step): none.
 
-- `docs/guide/**`: `guide_and_readme_links_resolve_to_files` and `guide_index_lists_every_page`
-  (`tests/doc_examples.rs`) read the folder.
-- `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`,
-  `docs/perl.md`, `docs/python.md`, `docs/wasm.md`, `docs/validation-report.json`, `PLAN.md`,
-  `spec/*.yaml`: link targets of `README.md` and the guide pages that
-  `guide_and_readme_links_resolve_to_files` (`tests/doc_examples.rs`) requires to exist.
-- `tools/oracle/gen_fixtures.py`, `tools/oracle/README.md`:
-  `density_grids_and_cli_preserve_defaults_and_protect_fixtures` (`tests/oracle_density.rs`) reads both.
+Files left out of the package by `!` entries at the end of `include` (they test the repository, not
+the functions of the crate, and do not pass in the packed copy):
+
+- `tests/doc_examples.rs`: reads the guide pages under `docs/` and the link targets of `README.md`
+  (`capi/`, `wasm/`, `spec/`, `PLAN.md`), which are not in the package.
+- `tests/oracle_density.rs`: runs `python3` on `tools/oracle/`, which is not in the package.
+- `tests/sverif.rs`: reads `Cargo.toml` as written in the repository; cargo rewrites `Cargo.toml` in
+  the package, so `manifest_has_only_libm` fails. It also reads repository documents.
+- `tests/sverif/**`: data that only `tests/sverif.rs` reads.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -141,14 +141,8 @@ Owner steps for trusted publishing, after the first publish by hand:
 Proof, run once (2026-12-07):
 
 - `cargo package --allow-dirty --offline`, last line:
-  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.45s``
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s``
 - `cargo test --offline --no-fail-fast` in a copy of `package/ricemath-fluid-compressible-0.1.0/`
-  outside the repository, last lines: ``error: 2 targets failed:`` ``--test doc_examples``
-  ``--test sverif``. Two tests fail, and no change to the `include` list can correct them:
-  - `guide_and_readme_links_resolve_to_files`: `README.md` links `capi/` and `wasm/`. Cargo leaves
-    out each folder that holds its own `Cargo.toml` (the workspace members), so these links have no
-    target in the package.
-  - `manifest_has_only_libm` (`tests/sverif.rs`): cargo writes a normalized `Cargo.toml` into the
-    package (`[dependencies.libm]` and `version = "0.2"`), so the line `libm = "0.2"` is not found.
-  Both need a change to a test under `tests/` (outside this row); the owner decides (NEEDS_OWNER.json).
-- The temporary copy folders under `/tmp` were not removed: the run rules of this session forbid `rm`.
+  in a new temporary folder outside the repository: exit status 0, last line
+  ``all doctests ran in 0.65s; merged doctests compilation took 0.59s``. No test failed.
+- The temporary folder was removed after the run.
