@@ -247,7 +247,7 @@ def check_table_errors(lines: list[Line], classes: dict[int, type]) -> None:
 
 
 def check_boundary_errors(classes: dict[int, type]) -> None:
-    """D5.17: null output, the status codes 4, 5, 6 and 99, and a missing library."""
+    """D5.17: null output, the status codes 3, 4, 5, 6 and 99, and a missing library."""
     detail = NATIVE.Detail()
     code = NATIVE.load().rm_comp_mach_angle_f32(ctypes.c_float(2.0), None, ctypes.byref(detail))
     try:
@@ -255,7 +255,7 @@ def check_boundary_errors(classes: dict[int, type]) -> None:
         fail("a null output gave no error")
     except PACKAGE.NullPointerError as error:
         print(f"null output: status {error.status}, {error.kind_name}, field {error.name!r}")
-    for status in (4, 5, 6, 99):
+    for status in (3, 4, 5, 6, 99):
         want = classes.get(status, PACKAGE.UnknownCoreError)
         try:
             ERRORS.check(status, NATIVE.Detail())
