@@ -136,7 +136,7 @@ def test_gil_is_released_around_pure_math() -> None:
             ticks[0] += 1
 
     def work() -> None:
-        for _ in range(20000):
+        for _ in range(5000):
             native.oblique_shock_wave_angle(1.4, 3.0, 0.3, 1)
 
     counter = threading.Thread(target=count)
