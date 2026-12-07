@@ -3,10 +3,16 @@
 ## Status
 
 The package `pyrmfluidcompressible` lives in [python/](../python/).
-Platform wheels (`py3-none-<platform>`) hold the C library in
-`pyrmfluidcompressible/_lib/`. It exposes all 50 perfect-gas
-compressible-flow functions in f64 and f32 through the C library. Runtime code
-uses only the Python standard library; the checks use pytest and ruff.
+The wheel uses the compiled pyo3 module `pyrmfluidcompressible._native_pyo3`.
+maturin builds the platform wheels (`cp311-abi3-<platform>`, Python 3.11 and later) from
+[python/pyproject.toml](../python/pyproject.toml). Each wheel holds the pyo3 module and the
+ctypes layer, with its C library in `pyrmfluidcompressible/_lib/`. `import
+pyrmfluidcompressible` takes the functions, `Regime` and the error classes from the pyo3
+module. When the pyo3 module cannot be imported, the package uses the ctypes layer over the
+C library. Both layers have the same names, signatures, error classes and result bits.
+`pyrmfluidcompressible._backend` is `"pyo3"` or `"ctypes"`. It exposes all 50 perfect-gas
+compressible-flow functions in f64 and f32. Runtime code uses only the Python standard
+library; the checks use pytest and ruff.
 
 ## Install
 
