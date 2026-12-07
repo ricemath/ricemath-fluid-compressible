@@ -5,3 +5,4 @@ README, npm.yml trusted-publish workflow pinned by sha, test wasm/tests/package.
 Why: owner order 2026-12-07 (low priority). Nothing is published by this row.
 - read AGENTS.md, wasm/js, gate.sh; starting edits
 - edited compressible.js/.d.ts, package.json, .gitignore
+- package.mjs: 4/4 pass in 1.6 s; running gate
