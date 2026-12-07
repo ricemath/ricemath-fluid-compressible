@@ -142,12 +142,22 @@ def check_exports() -> None:
     print(
         f"exported names: {len(exported)} ({len(doubles)} names, {len(singles)} _f32 companions)"
     )
-    if (len(exported), len(doubles), len(singles)) != (100, 50, 50):
-        fail("the count of exported names is not 100 (50 + 50)")
-    if sorted(doubles) != sorted(set(inventory)):
-        fail(f"exports differ from D1: {sorted(set(inventory) ^ set(doubles))}")
-    if sorted(singles) != sorted(f"{n}_f32" for n in doubles):
-        fail("a name has no _f32 companion")
+    for bad, text in (
+        (
+            (len(exported), len(doubles), len(singles)) != (100, 50, 50),
+            "the count of exported names is not 100 (50 + 50)",
+        ),
+        (
+            sorted(doubles) != sorted(set(inventory)),
+            f"exports differ from D1: {sorted(set(inventory) ^ set(doubles))}",
+        ),
+        (
+            sorted(singles) != sorted(f"{n}_f32" for n in doubles),
+            "a name has no _f32 companion",
+        ),
+    ):
+        if bad:
+            fail(text)
     missing = [n for n in exported if not hasattr(lib, f"rm_comp_{n}")]
     print(
         f"C symbols rm_comp_<name> resolved: {len(exported) - len(missing)} of {len(exported)}"
@@ -220,18 +230,18 @@ def check_errors(lines: list[Line], serial: list[Outcome]) -> None:
     library are checked.
     """
     seen: dict[int, int] = {}
+    no_error = ("no error", 0, 0, None, "", 0)
     for line, (_, detail) in zip(lines, serial, strict=True):
         if line.status == 0:
             continue
-        if detail is None:
-            fail(f"{line}: no error")
-            continue
-        cls, _, kind, name, reason, position = detail[:6]
+        cls, _, kind, name, reason, position = (detail or no_error)[:6]
         seen[kind] = seen.get(kind, 0) + 1
-        good = cls == ERROR_CLASSES.get(kind) and bool(reason)
-        if kind == 1:
-            good = good and name == line.invalid
-            good = good and PARAMS[line.function][position] == line.invalid
+        # An invalid input (kind 1) also names the input and its position.
+        good = (
+            cls == ERROR_CLASSES.get(kind)
+            and bool(reason)
+            and (kind != 1 or name == PARAMS[line.function][position] == line.invalid)
+        )
         if not good:
             fail(f"{line}: {cls} {name} {position}")
     print(f"errors of the table by kind: {dict(sorted(seen.items()))}")
