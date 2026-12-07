@@ -51,7 +51,7 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         super().run()
         command = ["cargo", "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        subprocess.run(command, cwd=ROOT, check=True)
         source = release_dir() / library_name()
         if not source.is_file():
             message = f"cargo did not produce {source}"
