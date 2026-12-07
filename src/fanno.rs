@@ -64,6 +64,8 @@ use crate::isentropic::{half_gamma_minus_one_mach_squared, isentropic_area_ratio
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: `mach` is a Mach number, not a velocity in m/s.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -104,6 +106,8 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`p/p*` is infinite there).
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -143,6 +147,8 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`rho/rho*` is infinite there).
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -185,6 +191,8 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: the result is `V/V*`, not a velocity in m/s.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -226,6 +234,8 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: Mach 0 is rejected (`p0/p0*` is infinite there).
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -282,6 +292,8 @@ fn log_remainder<T: Float>(u: T) -> T {
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// `f32` and `f64` work; prefer `f64` for very large Mach or more precision.
 /// Mistake: `f` is the Fanning factor; the Darcy factor is `4 f`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
