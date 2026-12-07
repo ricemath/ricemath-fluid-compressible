@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 import ricemath_fluid_compressible as package  # noqa: E402
-from ricemath_fluid_compressible import _errors, _functions, _native  # noqa: E402
+from ricemath_fluid_compressible import _errors, _native  # noqa: E402
 
 RESULTS_VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
 DEFAULT_RESULTS = ROOT / "target" / "sverif" / "fixture_results.tsv"
@@ -175,15 +175,23 @@ def check_exports(lines: list[Line]) -> None:
         fail(f"C symbols missing: {missing_c}")
     stubs = stub_signatures()
     differ = []
+    textual = []
     for name in exported:
         sig = inspect.signature(getattr(package, name))
         runtime = [
             (p.name, "Regime | int" if p.annotation != float else "float")
             for p in sig.parameters.values()
         ]
-        if stubs.get(name) != (runtime, "float"):
-            differ.append(name)
-    print(f"stub signatures equal to runtime signatures: {len(exported) - len(differ)}")
+        stub = stubs.get(name)
+        if stub == (runtime, "float"):
+            continue
+        # Regime is an IntEnum, so the stub type `int` accepts the same values as `Regime | int`.
+        same = stub is not None and stub[1] == "float" and [
+            (n, "Regime | int" if a == "int" else a) for n, a in stub[0]
+        ] == runtime
+        (textual if same else differ).append(name)
+    print(f"stub signatures equal to runtime signatures: {len(exported) - len(differ)} "
+          f"({len(textual)} write `int` for `Regime | int`: {', '.join(textual) or 'none'})")
     if differ:
         fail(f"stub and runtime signatures differ: {differ[:MAX_REPORTED]}")
     regime = package.Regime
@@ -230,7 +238,6 @@ def check_errors(lines: list[Line]) -> None:
                 fail(f"{line}: name {error.name} position {error.position}")
     print(f"reachable errors from the table by kind: {dict(sorted(seen.items()))}")
     lib = _native.load()
-    single = ctypes.c_float(0.0)
     detail = _native.Detail()
     native = lib.rm_comp_mach_angle_f32
     code = native(ctypes.c_float(2.0), None, ctypes.byref(detail))
@@ -239,7 +246,6 @@ def check_errors(lines: list[Line]) -> None:
         fail("a null output gave no error")
     except package.NullPointerError as error:
         print(f"null output: status {error.status}, {error.kind_name}, field {error.name!r}")
-    del single
     for kind in (4, 5, 6, 99):
         try:
             _errors.check(kind, _native.Detail())
@@ -269,9 +275,9 @@ def check_replay(lines: list[Line], end: int) -> list[str]:
         fail(f"{len(lines)} R lines, END {end}")
     unrounded = [
         line for line in lines if line.kind == "f32"
-        and any(struct.unpack("<f", struct.pack("<f", a))[0] != a for a in line.args)
+        and any(a == a and struct.unpack("<f", struct.pack("<f", a))[0] != a for a in line.args)
     ]
-    print(f"f32 lines with an argument not exact in f32: {len(unrounded)}")
+    print(f"f32 lines with a non-NaN argument not exact in f32: {len(unrounded)}")
     if unrounded:
         fail(f"f32 inputs are not rounded: {unrounded[:MAX_REPORTED]}")
     serial = [outcome(line) for line in lines]
