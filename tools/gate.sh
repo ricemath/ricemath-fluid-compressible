@@ -278,36 +278,40 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
-step "Python: wheel build, install and replay"
+step "Python: wheel (maturin layout: pyo3 module and ctypes layer), install and replay"
 GATE_ROOT=$PWD
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  ruff check --config tools/lint/ruff-baseline.toml python/setup.py
-  mkdir -p target/wheels
-  find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-*.whl' -delete
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-0.1.0-py3-none-*.whl' | sort)
-  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidcompressible-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
-  WHEEL="${WHEELS[0]}"
-  case "$WHEEL" in *-any.whl) fail "wheel $WHEEL is not a platform wheel" ;; esac
-  python3 -m zipfile -l "$WHEEL" | grep -q '^pyrmfluidcompressible/_lib/[^ ]*ricemath_fluid_compressible_capi' \
-    || fail "wheel $WHEEL holds no C library in pyrmfluidcompressible/_lib/"
-  python3 -m venv --clear --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
-  mkdir -p target/wheel-run
-  (
-    cd target/wheel-run
-    env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
-      RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GATE_ROOT/target/wasm/fixture_results.tsv" \
-      "$GATE_ROOT/target/wheel-venv/bin/python" -c 'import pathlib, pyrmfluidcompressible._native as n; p = pathlib.Path(n.__file__); assert "wheel-venv" in p.parts, p; assert (p.parent / "_lib" / n.library_name()).is_file(), p'
-    env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
-      RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GATE_ROOT/target/wasm/fixture_results.tsv" \
-      "$GATE_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
-      --rootdir=. "$GATE_ROOT/python/tests/test_replay.py"
-  )
+WHEEL_TARGET="$PWD/target/pyo3-wheel"
+mkdir -p target/wheels
+find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-*.whl' -delete
+cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+if python3 -m maturin --version >/dev/null 2>&1; then
+  # The build backend of python/pyproject.toml.
+  mkdir -p python/pyrmfluidcompressible/_lib
+  cp target/release/libricemath_fluid_compressible_capi.so python/pyrmfluidcompressible/_lib/
+  (cd python && python3 -m maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
 else
-  # Not a skip: gate-prerequisites.mjs allows only repository-file skips.
-  fail "setuptools or wheel is not installed (required for the wheel step)"
+  # maturin is not installed on the offline gate boxes: the same wheel layout from cargo.
+  echo "maturin is not installed: tools/python/build_wheel.py writes the maturin layout"
+  cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$WHEEL_TARGET"
+  python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
+    target/release/libricemath_fluid_compressible_capi.so target/wheels
 fi
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+WHEEL="$GATE_ROOT/${WHEELS[0]}"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
+    "$GATE_ROOT/target/wheel-venv/bin/python" -c 'import pathlib, pyrmfluidcompressible as p; f = pathlib.Path(p._pyo3.__file__); assert p._backend == "pyo3", p._backend; assert "wheel-venv" in f.parts, f; print("wheel uses", p._pyo3.__name__, f.name)'
+  env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
+    PYRMFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 PYRMFLUIDCOMPRESSIBLE_WHEEL="$WHEEL" \
+    RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GATE_ROOT/target/wasm/fixture_results.tsv" \
+    timeout 60 "$GATE_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
+    --durations=5 --rootdir=. "$GATE_ROOT/python/tests/test_replay.py" "$GATE_ROOT/python/tests/test_bdd_pyo3_wheel.py"
+)
 
 step "Python: pyo3 package (python/pyo3, outside the root workspace): clippy, build and tests"
 PYO3_TARGET="$PWD/target/pyo3"
