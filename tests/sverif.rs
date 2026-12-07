@@ -1278,3 +1278,100 @@ fn rayleigh_tiny_total_temperature_f64() {
 fn rayleigh_tiny_total_temperature_f32() {
     rayleigh_tiny_total_temperature::<f32>();
 }
+
+/// D1.12: the associated constants of `Float` are those of the primitive type.
+fn float_items_match<T: Float + core::fmt::Debug>(
+    pi: T,
+    frac_pi_2: T,
+    eps: T,
+    max: T,
+    min_pos: T,
+    digits: u32,
+) {
+    let same = |a: T, b: T| a.to_f64().to_bits() == b.to_f64().to_bits();
+    assert!(same(T::ZERO, T::from_f64(0.0)));
+    assert!(same(T::ONE, T::from_f64(1.0)));
+    assert!(same(T::TWO, T::from_f64(2.0)));
+    assert!(same(T::HALF, T::from_f64(0.5)));
+    assert!(same(T::PI, pi));
+    assert!(same(T::FRAC_PI_2, frac_pi_2));
+    assert!(T::NAN.to_f64().is_nan());
+    assert!(same(T::EPSILON, eps));
+    assert!(same(T::MAX, max));
+    assert!(same(T::MIN_POSITIVE, min_pos));
+    assert_eq!(T::MANTISSA_DIGITS, digits);
+}
+
+#[test]
+fn float_trait_items_f32_f64() {
+    float_items_match::<f32>(
+        core::f32::consts::PI,
+        core::f32::consts::FRAC_PI_2,
+        f32::EPSILON,
+        f32::MAX,
+        f32::MIN_POSITIVE,
+        f32::MANTISSA_DIGITS,
+    );
+    float_items_match::<f64>(
+        core::f64::consts::PI,
+        core::f64::consts::FRAC_PI_2,
+        f64::EPSILON,
+        f64::MAX,
+        f64::MIN_POSITIVE,
+        f64::MANTISSA_DIGITS,
+    );
+}
+
+fn is_std_error<E: core::error::Error + core::fmt::Display + Send + Sync + 'static>(_: &E) {}
+
+/// D1.13: public error, branch types and version.
+#[test]
+fn public_error_branch_types_and_version() {
+    let errors = [
+        Error::InvalidInput {
+            name: "gamma",
+            reason: "r",
+        },
+        Error::NoValue { reason: "r" },
+        Error::NoConvergence { reason: "r" },
+    ];
+    let mut kinds = Vec::new();
+    for e in &errors {
+        is_std_error(e);
+        assert_ne!(e.to_string(), "");
+        // `Error` is non_exhaustive, so an external match needs the wildcard arm.
+        let kind = match e {
+            Error::InvalidInput { name, reason } => {
+                assert_eq!((*name, *reason), ("gamma", "r"));
+                1
+            }
+            Error::NoValue { .. } => 2,
+            Error::NoConvergence { .. } => 3,
+            _ => 0,
+        };
+        kinds.push(kind);
+    }
+    assert_eq!(kinds, [1, 2, 3]);
+    assert_eq!(errors[0].to_string(), "invalid input gamma: r");
+    assert_ne!(Regime::Subsonic, Regime::Supersonic);
+    assert_ne!(ShockBranch::Weak, ShockBranch::Strong);
+    assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+}
+
+/// D1.17: libm is the only dependency and there is no dev-dependency.
+#[test]
+fn manifest_has_only_libm() {
+    let manifest = include_str!("../Cargo.toml");
+    assert!(!manifest.contains("[dev-dependencies]"));
+    assert!(!manifest.contains("[build-dependencies]"));
+    let deps: Vec<&str> = manifest
+        .split("[dependencies]")
+        .nth(1)
+        .unwrap_or("")
+        .lines()
+        .map(str::trim)
+        .take_while(|l| !l.starts_with('['))
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .collect();
+    assert_eq!(deps, ["libm = \"0.2\""]);
+}
