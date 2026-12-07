@@ -124,6 +124,8 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
 /// and `mach * sin(beta) >= 1` for an attached shock.
 /// Do not pass degrees or confuse the wave angle with the deflection angle.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`;
@@ -158,6 +160,8 @@ pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<
 /// all inputs must be finite. `beta` is radians, with `0 < beta <= pi/2`
 /// and `mach * sin(beta) >= 1`; the result is dimensionless.
 /// Do not pass degrees or substitute the flow deflection for `beta`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -199,6 +203,8 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 /// and finite; the result is radians. At Mach 1 the result is zero.
 /// Do not confuse this deflection with its wave angle; larger turning detaches the shock.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -228,6 +234,8 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is `pi/2`.
 /// Do not use this wave angle as the maximum flow deflection.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -260,6 +268,8 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 /// and finite; the result is radians. At Mach 1 the result is `pi/2`.
 /// Do not confuse the sonic wave angle with the sonic flow deflection.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -290,6 +300,8 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// Specific-heat ratio `gamma > 1` and upstream `mach >= 1` are dimensionless
 /// and finite; the result is radians. At Mach 1 the result is zero.
 /// Do not confuse this turning angle with the sonic wave angle.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///

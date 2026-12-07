@@ -57,6 +57,8 @@ use crate::solve::{Grow, solve_monotone};
 /// Subsonic range of `ratio`: `[0, 1]`. Supersonic: `((gamma^2 - 1) / gamma^2, 1]`.
 /// Choose `regime` with care: both branches can accept one ratio. Do not pass static `T/T*`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` or `"ratio"` (checked in that order): not finite, `gamma <= 1`
@@ -131,6 +133,8 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 /// Subsonic: `ratio` must not exceed the forward ratio at Mach 0.
 /// Choose `regime` with care: both branches can accept one ratio. Do not pass static `p/p*`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"gamma"` or `"ratio"` (checked in that order): not finite, `gamma <= 1`
@@ -203,6 +207,8 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
 /// Use when you know static `p/p*`. No branch is necessary.
 /// `gamma`: finite, greater than 1. `ratio`: no unit, `0 < ratio <= gamma + 1`.
 /// `ratio = gamma + 1` gives Mach 0. Do not pass the stagnation ratio `p0/p0*`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
