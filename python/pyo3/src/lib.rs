@@ -212,7 +212,7 @@ fn add_error_classes(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let base = make(
         BASE,
         PyTuple::new(py, [py.get_type::<PyException>()])?,
-        "Base class: the status code and the detail fields of one failed call.",
+        "Base class: the status code and the detail struct of one failed call.",
     )?;
     let kinds = PyDict::new(py);
     for spec in &CLASSES {

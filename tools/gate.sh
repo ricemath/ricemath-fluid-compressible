@@ -309,6 +309,18 @@ else
   fail "setuptools or wheel is not installed (required for the wheel step)"
 fi
 
+step "Python: pyo3 package (python/pyo3, outside the root workspace): clippy, build and tests"
+PYO3_TARGET="$PWD/target/pyo3"
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET"
+rm -rf target/pyo3-site
+mkdir -p target/pyo3-site
+cp -R python/pyrmfluidcompressible target/pyo3-site/pyrmfluidcompressible
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmfluidcompressible/_native_pyo3.abi3.so
+env PYTHONPATH="$PWD/target/pyo3-site" \
+  RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  python3 -m pytest -q -p no:cacheprovider --timeout=60 --rootdir=python python/tests/test_bdd_pyo3_errors.py
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 step "Go: build, vet, standard library only (go/)"
