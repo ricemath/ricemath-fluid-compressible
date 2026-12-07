@@ -54,6 +54,8 @@ use crate::float::Float;
 /// with `gamma > 1` and `mach >= 1`. At Mach 1 the result is 1 (no shock).
 /// Do not pass a downstream Mach number as `mach`.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
@@ -87,6 +89,8 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Do not confuse static and stagnation pressures.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -123,6 +127,8 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// At Mach 1 the ratio is 1; the large-Mach limit is `(gamma + 1) / (gamma - 1)`.
 /// Do not reverse the upstream and downstream densities.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`,
@@ -156,6 +162,8 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Form temperature ratios with absolute temperatures.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -196,6 +204,8 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 the ratio is 1. Underflow gives zero; do not invert that value.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -247,6 +257,8 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 /// `gamma` (specific-heat ratio) and upstream `mach` are dimensionless and finite,
 /// with `gamma > 1` and `mach >= 1`; the output is dimensionless.
 /// At Mach 1 this ratio exceeds 1: do not confuse it with `p02/p01`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///

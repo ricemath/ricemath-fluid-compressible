@@ -39,6 +39,8 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 /// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `T0/T`, not `T/T0`; apply it to absolute temperatures (K).
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -78,6 +80,8 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `p0/p`, not `p/p0`; apply it to absolute, not gauge, pressures.
 ///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"gamma"`: `gamma` is not finite or not greater than 1.
@@ -116,6 +120,8 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and >= 0.
 /// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: the result is `rho0/rho`, not `rho/rho0`.
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
@@ -159,6 +165,8 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// Inputs (no unit): `gamma` finite and > 1; `mach` finite and > 0.
 /// Prefer `f64` for large Mach: `f32` results overflow sooner.
 /// Mistake: Mach 0 is rejected (`A/A*` is infinite there).
+///
+/// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
 /// # Errors
 ///
