@@ -252,7 +252,8 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
       --rootdir=. "$GATE_ROOT/python/tests/test_replay.py"
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  # Not a skip: gate-prerequisites.mjs allows only repository-file skips.
+  fail "setuptools or wheel is not installed (required for the wheel step)"
 fi
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=

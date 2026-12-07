@@ -2,10 +2,32 @@
 
 ## Status
 
-The package `ricemath_fluid_compressible` lives in [python/](../python/).
-It is not published, and no wheel is provided. It exposes all 50 perfect-gas
+The package `pyrmfluidcompressible` lives in [python/](../python/).
+Platform wheels (`py3-none-<platform>`) hold the C library in
+`pyrmfluidcompressible/_lib/`. It exposes all 50 perfect-gas
 compressible-flow functions in f64 and f32 through the C library. Runtime code
 uses only the Python standard library; the checks use pytest and ruff.
+
+## Install
+
+```sh
+pip install pyrmfluidcompressible
+```
+
+```python
+import pyrmfluidcompressible
+```
+
+The wheel has no runtime dependency. On import, the package loads the C library from the
+first of these places: the path in `RICEMATH_FLUID_COMPRESSIBLE_LIB`, then `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of this checkout.
+To build a wheel from this checkout (setuptools and wheel installed, cargo on `PATH`):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`CARGO_BUILD_TARGET` selects `target/<triple>/release/` as the library source.
 
 ## Why ctypes
 
@@ -23,7 +45,7 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-compr
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-By default, import loads the library from `target/release/` in this checkout:
+Without an installed wheel, import loads the library from `target/release/` in this checkout:
 `libricemath_fluid_compressible_capi.so` on Linux,
 `libricemath_fluid_compressible_capi.dylib` on macOS, or
 `ricemath_fluid_compressible_capi.dll` on Windows. To use a different build,
@@ -38,7 +60,7 @@ python3 python/examples/example.py
 
 An explicit library path replaces the default. The library is loaded once and
 cached; changing the environment after import does not select another library.
-The loaded core version is available as `ricemath_fluid_compressible.__version__`.
+The loaded core version is available as `pyrmfluidcompressible.__version__`.
 
 ## API
 
