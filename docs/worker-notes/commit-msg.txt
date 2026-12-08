@@ -1,9 +1,0 @@
-COMPRESSIBLE-PYPI-MACOS-RUNNERS-THAT-EXIST: wheels use macos-15-intel and macos-15
-
-GitHub retired macos-13 and macos-14. Switch the x86_64 and arm64 macOS
-wheel jobs to macos-15-intel and macos-15, in the workflow, the platform
-list of the pyo3 wheel test and the wheel doc. Add a gate step that fails
-when a file under .github/workflows/ names a retired macOS runner, with a
-self-test.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
