@@ -72,6 +72,79 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((f) => f.ends
 if (bad) process.exit(1);
 JS_PINS
 
+step "Python wheels workflow: py-v* publish job with trusted publishing (standard-library check)"
+python3 -I <<'PY_WHEELS'
+import re
+import sys
+from pathlib import Path
+
+PIN = re.compile(r"^\s*(?:-\s*)?uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$")
+
+
+def wheels_errors(text):
+    errors = []
+    lines = text.split("\n")
+    # Triggers: py-v* and workflow_dispatch only; no v* tag trigger.
+    if not re.search(r'^\s*-\s*"py-v\*"\s*$', text, re.MULTILINE):
+        errors.append('the trigger must be the tag "py-v*"')
+    if re.search(r'^\s*-\s*["\']?v\*["\']?\s*$', text, re.MULTILINE):
+        errors.append('a "v*" tag trigger must not start the wheels workflow')
+    if not re.search(r"^  workflow_dispatch:", text, re.MULTILINE):
+        errors.append("workflow_dispatch must stay")
+    # Every uses line is pinned to a full commit hash with a version comment.
+    for number, line in enumerate(lines, 1):
+        if re.match(r"^\s*(?:-\s*)?uses:", line) and not PIN.match(line):
+            errors.append(f"line {number}: action must use a full commit hash and version comment")
+    parts = re.split(r"^  publish:\s*$", text, maxsplit=1, flags=re.MULTILINE)
+    if len(parts) != 2:
+        return errors + ["the job publish is missing"]
+    top, publish = parts
+    publish = re.split(r"^  \S[^\n]*:\s*$", publish, maxsplit=1, flags=re.MULTILINE)[0]
+    if not re.search(r"^    needs: .*\bwheels\b", publish, re.MULTILINE):
+        errors.append("publish must need the build job")
+    if not re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)", publish, re.MULTILINE):
+        errors.append("publish must run only for refs/tags/py-v")
+    if not re.search(r"^      name: pypi\s*$", publish, re.MULTILINE):
+        errors.append("publish must use environment pypi")
+    if not re.search(r"^      url: https://pypi\.org/p/pyrmathfluidcompressible\s*$", publish, re.MULTILINE):
+        errors.append("the environment url must name pyrmathfluidcompressible")
+    if not re.search(r"^      id-token: write\s*$", publish, re.MULTILINE):
+        errors.append("publish needs id-token: write")
+    if len(re.findall(r"id-token: write", text)) != 1:
+        errors.append("only the publish job may set id-token: write")
+    if "id-token: write" in top:
+        errors.append("id-token: write must not be in the top-level permissions")
+    if "pyproject.toml" not in publish or "py-v" not in publish:
+        errors.append("publish must check the version against the tag")
+    if not re.search(r"^\s*-?\s*uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v", publish, re.MULTILINE):
+        errors.append("publish must publish with pinned pypa/gh-action-pypi-publish")
+    if "packages-dir: dist" not in publish:
+        errors.append("publish must set packages-dir: dist")
+    return errors
+
+
+def wheels_self_test(good):
+    if wheels_errors(good):
+        raise AssertionError(f"valid wheels.yml rejected: {wheels_errors(good)}")
+    without_publish = good.split("\n  publish:", 1)[0] + "\n"
+    if not wheels_errors(without_publish):
+        raise AssertionError("wheels.yml without publish accepted")
+    unpinned = good.replace("pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b", "pypa/gh-action-pypi-publish@v1.14.3", 1)
+    if not wheels_errors(unpinned):
+        raise AssertionError("unpinned action accepted")
+
+
+try:
+    good = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    wheels_self_test(good)
+    errors = wheels_errors(good)
+    if errors:
+        sys.exit("wheels workflow: " + "; ".join(errors))
+except (OSError, AssertionError) as error:
+    sys.exit(f"wheels workflow: {error}")
+print("wheels workflow: py-v* trigger, publish job, pinned actions")
+PY_WHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
 import json
