@@ -380,6 +380,28 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 }
 
 #[cfg(test)]
+mod probe_tmp {
+    #[test]
+    fn probe_lo_zero() {
+        let mut b = 1.0_f32.to_bits() + 1;
+        let end = 8.0_f32.to_bits();
+        let mut found = 0;
+        while b < end && found < 5 {
+            let g = f32::from_bits(b);
+            let u = super::dd_mul(super::dd_sub((g, 0.0), (1.0, 0.0)), (0.5, 0.0));
+            let s = super::dd_div(super::dd_ln1p(u), super::dd_add(u, u));
+            let p0 = super::dd_mul((2.0, 0.0), super::dd_exp((-s.0, -s.1)));
+            if p0.1 == 0.0 {
+                found += 1;
+                std::println!("FOUND g={g:e} bits {b:#x} p0={:e}", p0.0);
+            }
+            b += 1;
+        }
+        std::println!("done {found}");
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::{
         dd_artanh_series, dd_exp, dd_ln1p, dd_mul, ratio_above_mach0_total_pressure, two_prod,
