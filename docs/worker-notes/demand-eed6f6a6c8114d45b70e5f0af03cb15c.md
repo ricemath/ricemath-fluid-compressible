@@ -9,3 +9,4 @@ No change to src/ outside #[cfg(test)].
 - 2026-12-08T22:09:40Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
 - 2026-12-08T22:10:40Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
 - 2026-12-08T22:11:41Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
+- 2026-12-08T22:12:42Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
