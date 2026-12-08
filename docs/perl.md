@@ -3,7 +3,7 @@
 ## Status
 
 The distribution `Math::RiceMath::FluidCompressible` lives in [perl/](../perl/).
-Version 0.1.0 is not on CPAN. It exposes all 50 perfect-gas compressible-flow
+Version 0.1.1 is not on CPAN. It exposes all 50 perfect-gas compressible-flow
 functions in f64 and f32. No CPAN upload is part of the gate.
 
 ## Why this route

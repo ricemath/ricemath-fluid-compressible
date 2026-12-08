@@ -180,6 +180,10 @@ except (OSError, AssertionError) as error:
 print("wheels workflow: py-v* trigger, publish job, pinned actions")
 PY_WHEELS
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
 import json
@@ -410,8 +414,8 @@ else
   python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
     target/release/libricemath_fluid_compressible_capi.so target/wheels
 fi
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.0-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.1-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="$GATE_ROOT/${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
