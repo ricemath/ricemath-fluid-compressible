@@ -109,7 +109,7 @@ def wheels_errors(text):
     if not re.search(r"^      url: https://pypi\.org/p/pyrmathfluidcompressible\s*$", publish, re.MULTILINE):
         errors.append("the environment url must name pyrmathfluidcompressible")
     if not re.search(r"^      id-token: write\s*$", publish, re.MULTILINE):
-        errors.append("publish must have id-token: write")
+        errors.append("publish needs id-token: write")
     if len(re.findall(r"id-token: write", text)) != 1:
         errors.append("only the publish job may have id-token: write")
     if "id-token: write" in top:
