@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-fluid-compressible"
 Documentation = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-fluid-compressible-rust"
 Issues = "https://github.com/ricemath/ricemath-fluid-compressible/issues"
+Install = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md"
 
 # The wheel holds the pyo3 module `_native_pyo3` (abi3, Python 3.11 and later) and the ctypes
 # layer with its C library in `pyrmathfluidcompressible/_lib/` (copied there before the build;
