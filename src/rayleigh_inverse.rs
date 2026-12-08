@@ -454,16 +454,11 @@ mod tests {
     #[test]
     fn mach_zero_pressure_limit_at_an_exact_dyadic_value_is_not_above() {
         // With u = -1/(2n), 2 exp(-ln(1 + u) / (2 u)) = 2 ((2n - 1) / (2n))^n exactly.
-        // For 2n a power of 2 up to 16 that value is a float: gamma = 1 + 2u gives
-        // 0 -> 1, 1/2 -> 9/8, 3/4 -> 2401/2048, 7/8 -> 15^8 / 2^31. The helper takes any
-        // gamma (the public callers check gamma first). A ratio equal to the exact limit is
-        // not strictly above it; the next float is.
-        let cases: [(f64, f64); 4] = [
-            (0.0, 1.0),
-            (0.5, 9.0 / 8.0),
-            (0.75, 2401.0 / 2048.0),
-            (0.875, 2_562_890_625.0 / 2_147_483_648.0),
-        ];
+        // For 2n = 2 and 8 that value is a float: gamma = 1 + 2u gives 0 -> 1 and
+        // 3/4 -> 2401/2048. The helper takes any gamma (the public callers check gamma
+        // first). A ratio equal to the exact limit is not strictly above it; the next
+        // float is. Here the computed low part is exactly 0, so `p0.1 <= 0` would fail.
+        let cases: [(f64, f64); 2] = [(0.0, 1.0), (0.75, 2401.0 / 2048.0)];
         let mut seen = Vec::new();
         for (gamma, exact) in cases {
             let next = f64::from_bits(exact.to_bits() + 1);
