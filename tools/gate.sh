@@ -111,7 +111,7 @@ def wheels_errors(text):
     if not re.search(r"^      id-token: write\s*$", publish, re.MULTILINE):
         errors.append("publish needs id-token: write")
     if len(re.findall(r"id-token: write", text)) != 1:
-        errors.append("only the publish job may have id-token: write")
+        errors.append("only the publish job may set id-token: write")
     if "id-token: write" in top:
         errors.append("id-token: write must not be in the top-level permissions")
     if "pyproject.toml" not in publish or "py-v" not in publish:
