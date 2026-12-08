@@ -62,7 +62,7 @@ fn rayleigh_total_pressure_supersonic_branch_solves_huge_ratios() {
 #[test]
 fn fanno_temperature_ratio_one_is_accepted() {
     // At ratio 1 the second operand of line 215 is `0 > gamma - 1`, false for gamma > 1.
-    for gamma in [1.001, 1.4, 5.0 / 3.0, 3.0] {
+    for gamma in [1.001_f64, 1.4, 5.0 / 3.0, 3.0] {
         let mach = fanno_mach_from_temperature_ratio(gamma, 1.0);
         assert!(
             mach.is_ok_and(|m| (m - 1.0).abs() < 1e-12),

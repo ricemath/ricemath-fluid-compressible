@@ -1,0 +1,5 @@
+# Worker notes: demand-eed6f6a6c8114d45b70e5f0af03cb15c
+
+Plan: fix the compile error E0689 (ambiguous float type) in tests/mutants_7_rayleigh_inverse_normal_shock.rs
+reported by the review, then run the test target and tools/gate.sh until GATE GREEN.
+No change to src/ outside #[cfg(test)].
