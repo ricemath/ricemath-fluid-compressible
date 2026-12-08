@@ -72,6 +72,41 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((f) => f.ends
 if (bad) process.exit(1);
 JS_PINS
 
+step "workflow runners: no retired macOS runner in .github/workflows (standard-library check)"
+python3 -I <<'PY_RUNNERS'
+import re
+import sys
+from pathlib import Path
+
+# GitHub retired macos-13 and macos-14: a job on them never starts or stops at once.
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+
+
+def retired_runner_errors(name, text):
+    errors = []
+    for number, line in enumerate(text.split("\n"), 1):
+        for match in RETIRED.finditer(line):
+            errors.append(f"{name}:{number}: retired runner {match[0]}; use macos-15-intel or macos-15")
+    return errors
+
+
+def runner_self_test():
+    if retired_runner_errors("good.yml", "  - os: macos-15-intel\n  - os: macos-15\n"):
+        raise AssertionError("current macOS runners rejected")
+    for runner in ("macos-13", "macos-14"):
+        if not retired_runner_errors("bad.yml", f"  - os: {runner}\n"):
+            raise AssertionError(f"{runner} accepted")
+
+
+runner_self_test()
+errors = []
+for path in sorted(p for p in Path(".github/workflows").rglob("*") if p.is_file()):
+    errors += retired_runner_errors(str(path), path.read_text(encoding="utf-8"))
+if errors:
+    sys.exit("workflow runners: " + "; ".join(errors))
+print("workflow runners: no retired macOS runner")
+PY_RUNNERS
+
 step "Python wheels workflow: py-v* publish job with trusted publishing (standard-library check)"
 python3 -I <<'PY_WHEELS'
 import re
