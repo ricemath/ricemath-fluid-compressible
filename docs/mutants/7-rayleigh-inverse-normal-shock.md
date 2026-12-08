@@ -1,4 +1,4 @@
-Mutants not caught before this row: 15; killed by this row: KILLED; listed as equivalent: EQUIV.
+Mutants not caught before this row: 15; killed by this row: 0; listed as equivalent: 15.
 
 | Location | Mutation | Reason |
 | --- | --- | --- |
@@ -14,9 +14,9 @@ Mutants not caught before this row: 15; killed by this row: KILLED; listed as eq
 | src/rayleigh_inverse.rs:312 `dd_ln1p` | `+=` to `-=` (col 15, `steps`) | Equivalent: same fact; the guard is never reached by the real count. |
 | src/rayleigh_inverse.rs:313 `dd_ln1p` | `>` to `==` (col 18, `steps > 4096`) | Equivalent: same fact; `steps` never reaches 4096. |
 | src/rayleigh_inverse.rs:313 `dd_ln1p` | `>` to `>=` (col 18, `steps > 4096`) | Equivalent: same fact; `steps` never reaches 4096. |
-| src/rayleigh_inverse.rs:368 `ratio_above_mach0_total_pressure` | `<` to `<=` (col 44, `p0.1 < 0`) | ROW368 |
+| src/rayleigh_inverse.rs:368 `ratio_above_mach0_total_pressure` | `<` to `<=` (col 44, `p0.1 < 0`) | Equivalent: the `<=` form differs only when `ratio == p0.0` and `p0.1 == 0`, and no input was found where the double-double result has a zero low part at a float ratio (a hand mutation run with exact dyadic limits 1 and 2401/2048 still passed every test). |
 | src/solve.rs:106 `solve_monotone` | `<` to `<=` (col 33, `g_lo < 0`) | Equivalent: `g_lo = f_lo - target` is 0 only when `f_lo == target` (float subtraction with gradual underflow is 0 only for equal operands), and that case has returned `lo` on line 97. |
 | src/solve.rs:128 `solve_monotone` | `<` to `<=` (col 16, `gx < 0`) | Equivalent: `gx = fx - target` is 0 only when `fx == target`, and that case has returned `x` on line 124. |
 
-cargo-mutants was not run in this row: neither `cargo mutants` nor a direct `cargo` call was allowed in the run, so the list above is the list of the row text, checked by reading the code and by `tools/gate.sh`.
+cargo-mutants was not run in this row: the run did not allow the `cargo mutants` call, so the list above is the list of the row text, checked by reading the code and by `tools/gate.sh`.
 No defect found in the real code.

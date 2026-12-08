@@ -457,7 +457,8 @@ mod tests {
         // For 2n = 2 and 8 that value is a float: gamma = 1 + 2u gives 0 -> 1 and
         // 3/4 -> 2401/2048. The helper takes any gamma (the public callers check gamma
         // first). A ratio equal to the exact limit is not strictly above it; the next
-        // float is. Here the computed low part is exactly 0, so `p0.1 <= 0` would fail.
+        // float is. This guards the sides of the limit; the computed pair at these
+        // points does not have a high part equal to the ratio with a zero low part.
         let cases: [(f64, f64); 2] = [(0.0, 1.0), (0.75, 2401.0 / 2048.0)];
         let seen = cases.map(|(gamma, exact)| {
             let next = f64::from_bits(exact.to_bits() + 1);
