@@ -1,14 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Offline wheel builder of `pyrmfluidcompressible` with the layout that maturin makes.
+"""Offline wheel builder of `pyrmathfluidcompressible` with the layout that maturin makes.
 
 The gate uses this script only when maturin is not installed (the gate runs offline and the
 build boxes have no maturin). It reads `python/pyproject.toml` (name, version, Python
 requirement), takes the compiled pyo3 module and the C library that cargo built, and writes
 `<name>-<version>-cp311-abi3-<platform>.whl` with:
 
-- `pyrmfluidcompressible/*.py`, `*.pyi`, `py.typed` (the ctypes layer),
-- `pyrmfluidcompressible/_native_pyo3.abi3.so` (the pyo3 module),
-- `pyrmfluidcompressible/_lib/<C library>` (the library of the ctypes layer),
+- `pyrmathfluidcompressible/*.py`, `*.pyi`, `py.typed` (the ctypes layer),
+- `pyrmathfluidcompressible/_native_pyo3.abi3.so` (the pyo3 module),
+- `pyrmathfluidcompressible/_lib/<C library>` (the library of the ctypes layer),
 - `<name>-<version>.dist-info/` with METADATA, WHEEL, the licenses and RECORD.
 
 Usage: build_wheel.py <pyo3 cdylib> <C library> <output directory>
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PYTHON = ROOT / "python"
-PACKAGE = "pyrmfluidcompressible"
+PACKAGE = "pyrmathfluidcompressible"
 TAG = "cp311-abi3"
 
 

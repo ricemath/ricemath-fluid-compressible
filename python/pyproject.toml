@@ -3,9 +3,9 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmfluidcompressible"
+name = "pyrmathfluidcompressible"
 version = "0.1.0"
-description = "Compressible gas flow (isentropic, shocks, Prandtl-Meyer, Fanno, Rayleigh): compiled pyo3 module, ctypes layer as fallback."
+description = "Compressible flow of a perfect gas: isentropic, normal and oblique shock, Prandtl-Meyer, Fanno and Rayleigh."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -26,16 +26,19 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-fluid-compressible"
+Documentation = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-fluid-compressible-rust"
+Issues = "https://github.com/ricemath/ricemath-fluid-compressible/issues"
 
 # The wheel holds the pyo3 module `_native_pyo3` (abi3, Python 3.11 and later) and the ctypes
-# layer with its C library in `pyrmfluidcompressible/_lib/` (copied there before the build;
+# layer with its C library in `pyrmathfluidcompressible/_lib/` (copied there before the build;
 # see .github/workflows/wheels.yml and the wheel step of tools/gate.sh).
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmfluidcompressible._native_pyo3"
+module-name = "pyrmathfluidcompressible._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 features = ["pyo3/abi3-py311", "pyo3/extension-module"]
 locked = true
-include = [{ path = "pyrmfluidcompressible/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathfluidcompressible/_lib/*", format = "wheel" }]

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmfluidcompressible._native_pyo3`.
+//! The pyo3 extension module `pyrmathfluidcompressible._native_pyo3`.
 //!
 //! The exception classes have the names, bases, fields and status numbers of
-//! `python/pyrmfluidcompressible/_errors.py`, and a core error raises the class that the ctypes
+//! `python/pyrmathfluidcompressible/_errors.py`, and a core error raises the class that the ctypes
 //! layer raises for the same C status.
 #![forbid(unsafe_code)]
 
@@ -12,7 +12,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 
 /// The full name of the module, also the `__module__` of its classes.
-const MODULE: &str = "pyrmfluidcompressible._native_pyo3";
+const MODULE: &str = "pyrmathfluidcompressible._native_pyo3";
 /// The first status code that carries an argument position (as in `_errors.py`).
 const FIRST_POSITION_CODE: i32 = 256;
 /// The status kind names, indexed by kind (as `rm_comp_status_name`).
@@ -319,7 +319,7 @@ fn add_class<'py>(
     Ok(class)
 }
 
-/// The module `pyrmfluidcompressible._native_pyo3`: the error classes, the map `_KINDS` from
+/// The module `pyrmathfluidcompressible._native_pyo3`: the error classes, the map `_KINDS` from
 /// status kind to class, and the test hooks.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]

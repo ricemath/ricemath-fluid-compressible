@@ -2,38 +2,53 @@
 
 ## Status
 
-The package `pyrmfluidcompressible` lives in [python/](../python/).
-The wheel uses the compiled pyo3 module `pyrmfluidcompressible._native_pyo3`.
+The package `pyrmathfluidcompressible` lives in [python/](../python/).
+The wheel uses the compiled pyo3 module `pyrmathfluidcompressible._native_pyo3`.
 maturin builds the platform wheels (`cp311-abi3-<platform>`, Python 3.11 and later) from
 [python/pyproject.toml](../python/pyproject.toml). Each wheel holds the pyo3 module and the
-ctypes layer, with its C library in `pyrmfluidcompressible/_lib/`. `import
-pyrmfluidcompressible` takes the functions, `Regime` and the error classes from the pyo3
+ctypes layer, with its C library in `pyrmathfluidcompressible/_lib/`. `import
+pyrmathfluidcompressible` takes the functions, `Regime` and the error classes from the pyo3
 module. When the pyo3 module cannot be imported, the package uses the ctypes layer over the
 C library. Both layers have the same names, signatures, error classes and result bits.
-`pyrmfluidcompressible._backend` is `"pyo3"` or `"ctypes"`. It exposes all 50 perfect-gas
+`pyrmathfluidcompressible._backend` is `"pyo3"` or `"ctypes"`. It exposes all 50 perfect-gas
 compressible-flow functions in f64 and f32. Runtime code uses only the Python standard
 library; the checks use pytest and ruff.
 
 ## Install
 
 ```sh
-pip install pyrmfluidcompressible
+pip install pyrmathfluidcompressible
 ```
 
 ```python
-import pyrmfluidcompressible
+import pyrmathfluidcompressible
 ```
 
-The wheel has no runtime dependency. On import, the package loads the C library from the
-first of these places: the path in `RICEMATH_FLUID_COMPRESSIBLE_LIB`, then `_lib/` next to
-`_native.py` (an installed wheel), then `target/release/` of this checkout.
-To build a wheel from this checkout (setuptools and wheel installed, cargo on `PATH`):
+You need Python 3.11 or later.
+There are wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (x86_64).
+The wheel has no runtime dependency.
+On import, the package loads the C library from the first of these places that applies:
+
+1. The file in `RICEMATH_FLUID_COMPRESSIBLE_LIB`.
+2. `_lib/` next to `_native.py` (an installed wheel).
+3. `target/release/` of a source checkout.
+
+### Build from source
+
+You need cargo and maturin. Start in the repository root.
+These commands are for Linux:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-fluid-compressible-capi
+mkdir -p python/pyrmathfluidcompressible/_lib
+cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
+cd python
+maturin build --release --locked --out ../wheelhouse
 ```
 
-`CARGO_BUILD_TARGET` selects `target/<triple>/release/` as the library source.
+On macOS, copy `libricemath_fluid_compressible_capi.dylib` instead.
+On Windows, copy `ricemath_fluid_compressible_capi.dll` instead.
+Then install the wheel from `wheelhouse/` with `pip install`.
 
 ## Why ctypes
 
@@ -66,7 +81,7 @@ python3 python/examples/example.py
 
 An explicit library path replaces the default. The library is loaded once and
 cached; changing the environment after import does not select another library.
-The loaded core version is available as `pyrmfluidcompressible.__version__`.
+The loaded core version is available as `pyrmathfluidcompressible.__version__`.
 
 ## API
 
@@ -233,7 +248,7 @@ class, status and name, with a serial run, with a total time limit of 20 seconds
 
 ## pyo3 module
 
-`pyrmfluidcompressible._native_pyo3` (built from `python/pyo3`) has every public
+`pyrmathfluidcompressible._native_pyo3` (built from `python/pyo3`) has every public
 function of the ctypes layer, in f64 and f32 forms, with the same parameter names, plus
 `Regime` and the error classes. Each call releases the interpreter lock (`Python::detach`,
 the pyo3 0.30 name of `allow_threads`) around the core math. An error raises the class,

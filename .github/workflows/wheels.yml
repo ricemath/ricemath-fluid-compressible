@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmfluidcompressible, built with maturin: the compiled
+# Platform wheels of the Python package pyrmathfluidcompressible, built with maturin: the compiled
 # pyo3 module (abi3, Python 3.11 and later) and the ctypes layer with the C library of capi/.
 # Builds and tests only: the wheels are uploaded as a workflow artifact. No publish step, no secret.
 name: wheels
@@ -50,13 +50,13 @@ jobs:
         run: |
           rustup show
           cargo run --locked --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > fixture_results.tsv
-      - name: C library of the ctypes layer into pyrmfluidcompressible/_lib (macOS, Windows)
+      - name: C library of the ctypes layer into pyrmathfluidcompressible/_lib (macOS, Windows)
         if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-fluid-compressible-capi
-          mkdir -p python/pyrmfluidcompressible/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmfluidcompressible/_lib/
+          mkdir -p python/pyrmathfluidcompressible/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathfluidcompressible/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
@@ -67,8 +67,8 @@ jobs:
           before-script-linux: |
             cd ..
             cargo build --release --locked -p ricemath-fluid-compressible-capi
-            mkdir -p python/pyrmfluidcompressible/_lib
-            cp target/release/${{ matrix.library }} python/pyrmfluidcompressible/_lib/
+            mkdir -p python/pyrmathfluidcompressible/_lib
+            cp target/release/${{ matrix.library }} python/pyrmathfluidcompressible/_lib/
       - name: Install the wheel in a fresh virtual environment and replay the fixtures
         shell: bash
         run: |
@@ -78,7 +78,7 @@ jobs:
           "$PY" -m pip install pytest
           mkdir -p wheel-run
           cd wheel-run
-          PYRMFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
+          PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GITHUB_WORKSPACE/fixture_results.tsv" \
             "../$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
             ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

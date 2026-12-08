@@ -16,13 +16,13 @@ from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import NamedTuple
 
-import pyrmfluidcompressible as package
+import pyrmathfluidcompressible as package
 import pytest
-from pyrmfluidcompressible import FluidCompressibleError
+from pyrmathfluidcompressible import FluidCompressibleError
 
 VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
 # Set to 1 by the wheel step of tools/gate.sh: the pyo3 module must be present.
-REQUIRE_PYO3 = "PYRMFLUIDCOMPRESSIBLE_REQUIRE_PYO3"
+REQUIRE_PYO3 = "PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3"
 MAX_REPORTED = 10
 
 # Function name of the file -> positions in the full call where the branch code goes
@@ -168,17 +168,17 @@ def replay(layer: object = package) -> None:
 def pyo3_module() -> ModuleType:
     """Return the pyo3 module; fail when the gate requires it, else skip when it is not built."""
     try:
-        return importlib.import_module("pyrmfluidcompressible._native_pyo3")
+        return importlib.import_module("pyrmathfluidcompressible._native_pyo3")
     except ImportError as error:
         if os.environ.get(REQUIRE_PYO3) == "1":
-            pytest.fail(f"pyrmfluidcompressible._native_pyo3 does not import: {error}")
-        pytest.skip("pyrmfluidcompressible._native_pyo3 is not built here")
+            pytest.fail(f"pyrmathfluidcompressible._native_pyo3 does not import: {error}")
+        pytest.skip("pyrmathfluidcompressible._native_pyo3 is not built here")
 
 
 def ctypes_layer() -> SimpleNamespace:
     """Return the ctypes functions and the ctypes error base, as one namespace."""
-    from pyrmfluidcompressible import _errors
-    from pyrmfluidcompressible._functions import FUNCTIONS
+    from pyrmathfluidcompressible import _errors
+    from pyrmathfluidcompressible._functions import FUNCTIONS
 
     return SimpleNamespace(**FUNCTIONS, FluidCompressibleError=_errors.FluidCompressibleError)
 
@@ -200,9 +200,9 @@ def test_replay_through_ctypes_is_bit_equal() -> None:
 
 FALLBACK = """
 import sys
-sys.modules["pyrmfluidcompressible._native_pyo3"] = None  # import of it raises ImportError
-import pyrmfluidcompressible as p
-from pyrmfluidcompressible import _errors
+sys.modules["pyrmathfluidcompressible._native_pyo3"] = None  # import of it raises ImportError
+import pyrmathfluidcompressible as p
+from pyrmathfluidcompressible import _errors
 assert p._backend == "ctypes", p._backend
 assert p.FluidCompressibleError is _errors.FluidCompressibleError
 sys.path.insert(0, sys.argv[1])

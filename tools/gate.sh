@@ -211,6 +211,12 @@ else
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 
@@ -282,12 +288,12 @@ step "Python: wheel (maturin layout: pyo3 module and ctypes layer), install and 
 GATE_ROOT=$PWD
 WHEEL_TARGET="$PWD/target/pyo3-wheel"
 mkdir -p target/wheels
-find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-*.whl' -delete
+find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-*.whl' -delete
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 if python3 -m maturin --version >/dev/null 2>&1; then
   # The build backend of python/pyproject.toml.
-  mkdir -p python/pyrmfluidcompressible/_lib
-  cp target/release/libricemath_fluid_compressible_capi.so python/pyrmfluidcompressible/_lib/
+  mkdir -p python/pyrmathfluidcompressible/_lib
+  cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
   (cd python && python3 -m maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
 else
   # maturin is not installed on the offline gate boxes: the same wheel layout from cargo.
@@ -296,8 +302,8 @@ else
   python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
     target/release/libricemath_fluid_compressible_capi.so target/wheels
 fi
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.0-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="$GATE_ROOT/${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
@@ -305,9 +311,9 @@ mkdir -p target/wheel-run
 (
   cd target/wheel-run
   env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
-    "$GATE_ROOT/target/wheel-venv/bin/python" -c 'import pathlib, pyrmfluidcompressible as p; f = pathlib.Path(p._pyo3.__file__); assert p._backend == "pyo3", p._backend; assert "wheel-venv" in f.parts, f; print("wheel uses", p._pyo3.__name__, f.name)'
+    "$GATE_ROOT/target/wheel-venv/bin/python" -c 'import pathlib, pyrmathfluidcompressible as p; f = pathlib.Path(p._pyo3.__file__); assert p._backend == "pyo3", p._backend; assert "wheel-venv" in f.parts, f; print("wheel uses", p._pyo3.__name__, f.name)'
   env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
-    PYRMFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 PYRMFLUIDCOMPRESSIBLE_WHEEL="$WHEEL" \
+    PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 PYRMATHFLUIDCOMPRESSIBLE_WHEEL="$WHEEL" \
     RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GATE_ROOT/target/wasm/fixture_results.tsv" \
     timeout 60 "$GATE_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
     --durations=5 --rootdir=. "$GATE_ROOT/python/tests/test_replay.py" "$GATE_ROOT/python/tests/test_bdd_pyo3_wheel.py"
@@ -317,9 +323,9 @@ step "Python: pyo3 package (python/pyo3, outside the root workspace): clippy, bu
 PYO3_TARGET="$PWD/target/pyo3"
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET"
-mkdir -p target/pyo3-site/pyrmfluidcompressible
-cp -R python/pyrmfluidcompressible/. target/pyo3-site/pyrmfluidcompressible/
-cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmfluidcompressible/_native_pyo3.abi3.so
+mkdir -p target/pyo3-site/pyrmathfluidcompressible
+cp -R python/pyrmathfluidcompressible/. target/pyo3-site/pyrmathfluidcompressible/
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmathfluidcompressible/_native_pyo3.abi3.so
 env PYTHONPATH="$PWD/target/pyo3-site" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
