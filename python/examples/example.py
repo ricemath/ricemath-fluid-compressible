@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmfluidcompressible as fluid
+import pyrmathfluidcompressible as fluid
 
 sys.stdout.write(f"{fluid.isentropic_pressure_ratio(1.4, 2):.17g}\n")
 sys.stdout.write(f"{fluid.isentropic_area_ratio_f32(1.4, 2):.9g}\n")

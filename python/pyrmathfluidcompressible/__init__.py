@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Compressible gas flow over the Rust core: the compiled pyo3 module, else the ctypes layer.
 
-When `pyrmfluidcompressible._native_pyo3` (the compiled pyo3 module of the wheel) imports, the
+When `pyrmathfluidcompressible._native_pyo3` (the compiled pyo3 module of the wheel) imports, the
 functions, `Regime` and the error classes come from it. When it cannot be imported, the package
 uses the ctypes layer over the C library. `_backend` names the layer in use: "pyo3" or
 "ctypes". Both layers have the same public names, signatures and error classes.
@@ -54,7 +54,7 @@ def _core_version() -> str:
             raise
         from importlib.metadata import version
 
-        return version("pyrmfluidcompressible")
+        return version("pyrmathfluidcompressible")
 
 
 __version__ = _core_version()

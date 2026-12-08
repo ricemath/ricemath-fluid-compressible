@@ -161,9 +161,9 @@ A pure Go port of every function is in `go/` (package `fluidcompressible`, stand
 
 ## Python
 
-The package `pyrmfluidcompressible` in `python/` uses ctypes to call the C library
+The package `pyrmathfluidcompressible` in `python/` uses ctypes to call the C library
 in f64 and f32; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmfluidcompressible` (`pip install pyrmfluidcompressible`), a platform wheel with the C library inside.
+The PyPI package is `pyrmathfluidcompressible` (`pip install pyrmathfluidcompressible`), a platform wheel with the C library inside.
 
 ## Citations and licence
 

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmfluidcompressible as package
+import pyrmathfluidcompressible as package
 
 ROOT = Path(__file__).resolve().parents[2]
 
