@@ -24,13 +24,14 @@ fn readme_sections_follow_the_requested_order() {
     assert_eq!(
         headings,
         [
-            "## What you can compute",
-            "## Install and compute stagnation ratios",
+            "## Install",
+            "## Example",
+            "## What you can calculate",
             "## Function index",
             "## Errors and input rules",
+            "## Number types",
             "## Accuracy and validation",
             "## Other languages",
-            "## Python",
             "## Citations and licence",
         ]
     );
