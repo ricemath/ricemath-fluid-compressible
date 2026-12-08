@@ -1,0 +1,4 @@
+- Plan: resolve README.md merge conflict keeping both sides; run readme_for_users test; commit.
+- README has no conflict markers; running readme_for_users test to find the failure.
+- Moved Python section to top of Other languages (test expects that order). Re-running test.
+- readme_for_users passes (6/6). Committing; then checking gate.

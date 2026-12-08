@@ -163,6 +163,15 @@ There is no comparison with the printed NACA Report 1135 tables or with another 
 
 ## Other languages
 
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathfluidcompressible`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+The package `pyrmathfluidcompressible` in `python/` uses ctypes to call the C library
+in f64 and f32; see [docs/python.md](docs/python.md).
+The PyPI package is `pyrmathfluidcompressible` (`pip install pyrmathfluidcompressible`), a platform wheel with the C library inside.
+
 ### C
 
 The repository of this crate also contains a C library over the Rust crate, with f64 and f32 entry points.
@@ -199,15 +208,6 @@ Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 The repository of this crate also contains a binding over the C library for MATLAB and Octave (double and single).
 Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-### Python
-
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathfluidcompressible`).
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
-
-The package `pyrmathfluidcompressible` in `python/` uses ctypes to call the C library
-in f64 and f32; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmathfluidcompressible` (`pip install pyrmathfluidcompressible`), a platform wheel with the C library inside.
 
 ## Citations and licence
 
