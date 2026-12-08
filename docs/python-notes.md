@@ -23,24 +23,11 @@ Each function has a second form with the suffix `_f32`, for example `mach_angle_
 It rounds all floating inputs to f32 and calculates in f32.
 It returns a Python `float` that has exactly the f32 value.
 
-```python
-import pyrmathfluidcompressible as flow
-
-print(flow.isentropic_temperature_ratio(1.4, 0.3))
-print(flow.isentropic_temperature_ratio_f32(1.4, 0.3))
-```
-
 ## Sequences and arrays
 
 Each call takes single numbers and returns one `float`.
 The functions have no list, tuple or buffer arguments.
 Use a loop or a comprehension for many values.
-
-```python
-import pyrmathfluidcompressible as flow
-
-ratios = [flow.isentropic_pressure_ratio(1.4, mach) for mach in (0.5, 1.0, 2.0)]
-```
 
 ## NaN and infinity
 
@@ -98,12 +85,6 @@ The `ctypes` layer raises `ctypes.ArgumentError` for a wrong type.
 You can give each argument by position or by name.
 No argument has a default.
 
-```python
-import pyrmathfluidcompressible as flow
-
-flow.isentropic_mach_from_area_ratio(gamma=1.4, ratio=2.0, regime=flow.Regime.SUPERSONIC)
-```
-
 ## Regime and branch codes
 
 A `regime` argument accepts `Regime.SUBSONIC` (0) or `Regime.SUPERSONIC` (1).
@@ -143,11 +124,3 @@ print(flow._backend, flow.__version__)
 Ratios, Mach numbers and `gamma` have no unit.
 Angles are in radians.
 The value of `gamma` must be greater than 1.
-
-```python
-import math
-
-import pyrmathfluidcompressible as flow
-
-print(math.degrees(flow.mach_angle(2.0)))
-```

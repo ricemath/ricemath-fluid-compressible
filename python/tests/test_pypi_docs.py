@@ -29,9 +29,11 @@ BLOCKS = [
 
 
 @pytest.mark.parametrize("path", DOCS, ids=NAMES)
-def test_document_exists_with_a_title(path: Path) -> None:
-    """Given the head, when a document is read, then it starts with a level 1 heading."""
-    assert read(path).startswith("# ")
+def test_title_and_no_text_about_the_repository_work(path: Path) -> None:
+    """Given a document, when read, then it has a title and no forbidden string."""
+    text = read(path)
+    assert text.startswith("# ")
+    assert [s for s in ("factory-progress", "dev-0", "owner", "path/to/") if s in text] == []
 
 
 @pytest.mark.parametrize("path", DOCS, ids=NAMES)
@@ -40,13 +42,6 @@ def test_relative_links_point_to_files(path: Path) -> None:
     links = re.findall(r"\]\(([^)\s]+)\)", read(path))
     local = [link.split("#")[0] for link in links if not re.match(r"[a-z]+:|#", link)]
     assert [link for link in local if not (path.parent / link).is_file()] == []
-
-
-@pytest.mark.parametrize("path", DOCS, ids=NAMES)
-def test_no_text_about_the_repository_work(path: Path) -> None:
-    """Given a document, when searched, then the forbidden strings do not occur."""
-    text = read(path)
-    assert [s for s in ("factory-progress", "dev-0", "owner", "path/to/") if s in text] == []
 
 
 def test_pyproject_has_the_document_urls() -> None:
