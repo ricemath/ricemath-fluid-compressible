@@ -1,5 +1,0 @@
-- Plan: resolve README.md merge conflict from origin/dev-001, keep both sides, no markers, commit on this branch.
-- Note: gate failures seen (crates.io package tests, file lock) are outside the README conflict; check after resolving.
-- Resolved: README had two '### Python' sections (merge leftover); merged into one with pyrmathfluidcompressible (repo name in python/pyproject.toml).
-- Gate: 2 crates.io package failures in .github/workflows/gate-prerequisites.mjs (lock on package cache; LICENSE-MIT message mismatch). Checking, then will report.
-- Gate: cargo is not on PATH here, so the two crates.io package tests (gate-prerequisites.mjs:400 and :413) cannot pass on this machine. Not caused by README; left gate untouched. Final: README merge committed as 2cf17a84.
