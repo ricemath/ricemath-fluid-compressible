@@ -16,6 +16,9 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/oracle_density.rs", "!/tests/sverif.rs",
     "!/tests/sverif/**",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_fluid_compressible"
 

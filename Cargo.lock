@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-fluid-compressible-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-fluid-compressible",
 ]
 
 [[package]]
 name = "ricemath-fluid-compressible-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-fluid-compressible",
  "ricemath-fluid-compressible-capi",

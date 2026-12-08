@@ -1,0 +1,22 @@
+Mutants not caught before this row: 15; killed by this row: 0; listed as equivalent: 15.
+
+| Location | Mutation | Reason |
+| --- | --- | --- |
+| src/fanno_inverse.rs:215 `fanno_mach_from_temperature_ratio` | `>` to `>=` (col 35, `ratio > 1`) | Equivalent: at `ratio == 1` the second operand `(ratio - 1) * 2 > gamma - 1` is `0 > gamma - 1`, false because `check_gamma` admits only `gamma > 1`. |
+| src/normal_shock.rs:237 `normal_shock_total_pressure_ratio` | `<` to `<=` (col 12, `gm1 < 0.01`) | Equivalent: `gm1 = gamma - 1` is exact (Sterbenz) and so a multiple of `EPSILON` for `gamma < 2` (and at least 1 above), while `T::from_f64(0.01)` is not a multiple of `EPSILON`, so `gm1 == 0.01` never holds. |
+| src/normal_shock.rs:237 `normal_shock_total_pressure_ratio` | `<` to `<=` (col 40, `mach < 1e6`) | Equivalent: at `mach == 1e6` with `gamma - 1 < 0.01` the exponent of both forms is below -2000, so both give exactly 0 (`normal_shock_total_pressure_ratio_at_mach_one_million_is_zero_near_gamma_one`). |
+| src/normal_shock_inverse.rs:198 `normal_shock_mach_from_temperature_ratio` | `*` to `+` (col 23, `four = 2 * 2`) | Equivalent: `2 + 2` and `2 * 2` are both exactly 4 in every float type. |
+| src/rayleigh_inverse.rs:98 `rayleigh_mach_from_total_temperature_ratio` | `>` to `>=` (col 14, `ratio > 1`) | Equivalent: `ratio == 1` has returned Mach 1 on line 94, so `>=` and `>` agree on every ratio that reaches line 98 (`rayleigh_total_temperature_ratio_one_is_mach_one_and_above_one_has_no_value`). |
+| src/rayleigh_inverse.rs:173 `rayleigh_mach_from_total_pressure_ratio` | `<` to `<=` (col 14, `ratio < 1`) | Equivalent: `ratio == 1` has returned Mach 1 on line 170 (`rayleigh_total_pressure_ratio_one_is_mach_one_and_below_one_has_no_value`). |
+| src/rayleigh_inverse.rs:193 `rayleigh_mach_from_total_pressure_ratio` | guard `regime == Regime::Subsonic` to `true` (col 39) | Equivalent: on the supersonic branch `solve_monotone` never returns `NoValue`, because `total_pressure_at` maps an overflow of the forward ratio to `T::MAX`, so the growing bracket reaches every finite target (`rayleigh_total_pressure_supersonic_branch_solves_huge_ratios`). |
+| src/rayleigh_inverse.rs:262 `two_prod` | `>` to `>=` (col 52, `MANTISSA_DIGITS > 30`) | Equivalent: `MANTISSA_DIGITS` is 24 (`f32`) or 53 (`f64`), never 30. |
+| src/rayleigh_inverse.rs:312 `dd_ln1p` | `+=` to `*=` (col 15, `steps`) | Equivalent: the guard `steps > 4096` is never reached: each step maps `x` to `(x - 1) / 2`, so a finite `x` drops to 1/2 in at most about 1030 steps, and an infinite or NaN `x` becomes NaN (`inf - inf` in `two_sum`) and ends the loop. |
+| src/rayleigh_inverse.rs:312 `dd_ln1p` | `+=` to `-=` (col 15, `steps`) | Equivalent: same fact; the guard is never reached by the real count. |
+| src/rayleigh_inverse.rs:313 `dd_ln1p` | `>` to `==` (col 18, `steps > 4096`) | Equivalent: same fact; `steps` never reaches 4096. |
+| src/rayleigh_inverse.rs:313 `dd_ln1p` | `>` to `>=` (col 18, `steps > 4096`) | Equivalent: same fact; `steps` never reaches 4096. |
+| src/rayleigh_inverse.rs:368 `ratio_above_mach0_total_pressure` | `<` to `<=` (col 44, `p0.1 < 0`) | Equivalent: the `<=` form differs only when `ratio == p0.0` and `p0.1 == 0`, and no input was found where the double-double result has a zero low part at a float ratio (a hand mutation run with exact dyadic limits 1 and 2401/2048 still passed every test). |
+| src/solve.rs:106 `solve_monotone` | `<` to `<=` (col 33, `g_lo < 0`) | Equivalent: `g_lo = f_lo - target` is 0 only when `f_lo == target` (float subtraction with gradual underflow is 0 only for equal operands), and that case has returned `lo` on line 97. |
+| src/solve.rs:128 `solve_monotone` | `<` to `<=` (col 16, `gx < 0`) | Equivalent: `gx = fx - target` is 0 only when `fx == target`, and that case has returned `x` on line 124. |
+
+cargo-mutants was not run in this row: the run did not allow the `cargo mutants` call, so the list above is the list of the row text, checked by reading the code and by `tools/gate.sh`.
+No defect found in the real code.

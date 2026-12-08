@@ -26,8 +26,8 @@ MODULE = "pyrmathfluidcompressible._native_pyo3"
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
     ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-13", "x86_64"),
-    ("macos-14", "arm64"),
+    ("macos-15-intel", "x86_64"),
+    ("macos-15", "arm64"),
     ("windows-2022", "AMD64"),
 }
 ERROR_NAMES = sorted(
@@ -91,8 +91,8 @@ def test_wheel_contents() -> None:
     assert any(n.startswith("pyrmathfluidcompressible/_lib/") for n in names), names
 
 
-def test_wheel_workflow_does_not_publish() -> None:
-    """Given wheels.yml, when it is parsed, then maturin-action, same platforms, no publish."""
+def test_wheel_workflow_publishes_on_py_tag() -> None:
+    """Given wheels.yml, when it is parsed, then it has maturin-action and trusted publishing."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     code = [line.split(" #")[0] for line in text.splitlines() if not line.lstrip().startswith("#")]
     body = "\n".join(code)
@@ -100,8 +100,12 @@ def test_wheel_workflow_does_not_publish() -> None:
     assert "cibuildwheel" not in body
     platforms = set(re.findall(r"- os: (\S+)\n\s+archs: (\S+)", body))
     assert platforms == PLATFORMS
-    for word in ("secrets", "publish", "pypi", "twine", "upload --repository", "token"):
-        assert word not in body.lower(), word
+    assert re.search(r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40}", body)
+    assert '- "py-v*"' in body
+    assert "secrets" not in body.lower()
+    assert "twine" not in body
+    assert body.count("id-token: write") == 1
+    assert body.index("id-token: write") > body.index("\n  publish:\n")
 
 
 def test_docs_name_the_compiled_module() -> None:

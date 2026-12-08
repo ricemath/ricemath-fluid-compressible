@@ -61,7 +61,7 @@ await test("Given a manifest, when checked, then bad namespace, resources and XM
       xml.replace('Namespace resid="Functions.Namespace"', 'Namespace resid="Functions.Page"'),
       xml.replace("functions.html", "missing.html"),
       xml.replace("</OfficeApp>", "</Wrong>"),
-      xml.replace("0.1.0.0", "9.9.9.9"),
+      xml.replace("0.1.1.0", "9.9.9.9"),
     ]) {
       writeFileSync(path, bad);
       assert.notEqual(run(root, "check-manifest").status, 0);

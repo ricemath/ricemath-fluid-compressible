@@ -451,6 +451,26 @@ mod tests {
         assert!(ratio_above_mach0_total_pressure(3.0_f32, upper));
     }
 
+    #[test]
+    fn mach_zero_pressure_limit_at_an_exact_dyadic_value_is_not_above() {
+        // With u = -1/(2n), 2 exp(-ln(1 + u) / (2 u)) = 2 ((2n - 1) / (2n))^n exactly.
+        // For 2n = 2 and 8 that value is a float: gamma = 1 + 2u gives 0 -> 1 and
+        // 3/4 -> 2401/2048. The helper takes any gamma (the public callers check gamma
+        // first). A ratio equal to the exact limit is not strictly above it; the next
+        // float is. This guards the sides of the limit; the computed pair at these
+        // points does not have a high part equal to the ratio with a zero low part.
+        let cases: [(f64, f64); 2] = [(0.0, 1.0), (0.75, 2401.0 / 2048.0)];
+        let seen = cases.map(|(gamma, exact)| {
+            let next = f64::from_bits(exact.to_bits() + 1);
+            (
+                gamma,
+                ratio_above_mach0_total_pressure(gamma, exact),
+                ratio_above_mach0_total_pressure(gamma, next),
+            )
+        });
+        assert!(seen.iter().all(|&(_, at, above)| !at && above), "{seen:?}");
+    }
+
     // Independent fixed-point exponential bounds invert exp to bound ln(3/2).
     // Q124 products retain 124 fractional bits using an exact 256-bit product.
     fn fixed_mul(a: u128, b: u128) -> u128 {
