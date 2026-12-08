@@ -1,13 +1,28 @@
 {
   "name": "@ricemath/fluid-compressible",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-fluid-compressible WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-fluid-compressible WebAssembly module: compressible flow relations.",
   "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-compressible-rust.git",
+    "directory": "wasm/js"
+  },
   "type": "module",
   "main": "./compressible.js",
   "types": "./compressible.d.ts",
   "exports": {
     ".": { "types": "./compressible.d.ts", "default": "./compressible.js" }
-  }
+  },
+  "files": [
+    "compressible.js",
+    "compressible.d.ts",
+    "compressible.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }

@@ -1,0 +1,110 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given / When / Then tests of the maturin wheel with the pyo3 module.
+
+Each test name is its scenario. The wheel step of tools/gate.sh runs this file with the
+interpreter of the fresh virtual environment where the wheel is installed, and sets
+PYRMFLUIDCOMPRESSIBLE_WHEEL to the wheel file. The replay scenarios ('replay through pyo3 is
+bit-equal', 'fallback to the ctypes layer') are in test_replay.py.
+"""
+
+import inspect
+import os
+import re
+import tomllib
+import zipfile
+from pathlib import Path
+
+import pyrmfluidcompressible as package
+import pytest
+from pyrmfluidcompressible import _errors as ctypes_errors
+from pyrmfluidcompressible._functions import FUNCTIONS
+
+ROOT = Path(__file__).resolve().parents[2]
+WHEEL = "PYRMFLUIDCOMPRESSIBLE_WHEEL"
+MODULE = "pyrmfluidcompressible._native_pyo3"
+# The platforms of the wheel workflow before the switch to maturin: (runner, cibuildwheel arch).
+PLATFORMS = {
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-13", "x86_64"),
+    ("macos-14", "arm64"),
+    ("windows-2022", "AMD64"),
+}
+ERROR_NAMES = sorted(
+    n for n, v in vars(ctypes_errors).items() if isinstance(v, type) and issubclass(v, Exception)
+)
+
+
+def wheel_path() -> Path:
+    """Return the wheel of the gate; fail (not skip) when the variable is unset."""
+    value = os.environ.get(WHEEL)
+    if not value:
+        pytest.fail(f"the environment variable {WHEEL} is not set")
+    return Path(value)
+
+
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when the package imports, then _native_pyo3 is in use."""
+    assert package._backend == "pyo3"
+    native = package._pyo3
+    assert native.__name__ == MODULE
+    assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
+    assert "site-packages" in Path(native.__file__).parts, native.__file__
+    assert package.FluidCompressibleError is native.FluidCompressibleError
+    assert package.mach_angle is native.mach_angle
+    assert package.mach_angle_f32 is native.mach_angle_f32
+
+
+def test_installed_wheel_keeps_ctypes_parity() -> None:
+    """Given both layers, when the public names are compared, then names, signatures match."""
+    native = package._pyo3
+    assert native is not None
+    for name, function in FUNCTIONS.items():
+        assert hasattr(native, name), name
+        # A compiled function has no Python annotations: compare names, kinds and defaults,
+        # as test_bdd_pyo3_parity.py does.
+        ours = inspect.signature(getattr(native, name)).parameters.values()
+        theirs = inspect.signature(function).parameters.values()
+        assert [(p.name, p.kind, p.default) for p in ours] == [
+            (p.name, p.kind, p.default) for p in theirs
+        ], name
+    for name in ERROR_NAMES:
+        ours, theirs = getattr(ctypes_errors, name), getattr(native, name)
+        assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__], name
+        assert getattr(package, name) is theirs, name
+
+
+def test_wheel_contents() -> None:
+    """Given pyproject.toml and the wheel, then maturin builds both layers into it."""
+    config = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
+    assert config["build-system"]["build-backend"] == "maturin"
+    maturin = config["tool"]["maturin"]
+    assert maturin["bindings"] == "pyo3"
+    assert maturin["module-name"] == MODULE
+    assert "pyo3/abi3-py311" in maturin["features"]
+    names = zipfile.ZipFile(wheel_path()).namelist()
+    assert re.search(r"-cp311-abi3-", wheel_path().name), wheel_path().name
+    native = r"pyrmfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)"
+    assert any(re.fullmatch(native, n) for n in names), names
+    for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
+        assert f"pyrmfluidcompressible/{layer}" in names, layer
+    assert any(n.startswith("pyrmfluidcompressible/_lib/") for n in names), names
+
+
+def test_wheel_workflow_does_not_publish() -> None:
+    """Given wheels.yml, when it is parsed, then maturin-action, same platforms, no publish."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    code = [line.split(" #")[0] for line in text.splitlines() if not line.lstrip().startswith("#")]
+    body = "\n".join(code)
+    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}", body)
+    assert "cibuildwheel" not in body
+    platforms = set(re.findall(r"- os: (\S+)\n\s+archs: (\S+)", body))
+    assert platforms == PLATFORMS
+    for word in ("secrets", "publish", "pypi", "twine", "upload --repository", "token"):
+        assert word not in body.lower(), word
+
+
+def test_docs_name_the_compiled_module() -> None:
+    """Given docs/python.md, when it is read, then it states the wheel uses the pyo3 module."""
+    text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
+    assert "The wheel uses the compiled pyo3 module `pyrmfluidcompressible._native_pyo3`" in text

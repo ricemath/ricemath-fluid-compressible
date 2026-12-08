@@ -117,6 +117,59 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"release files: {error}")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I <<'PY_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FILES = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that tests read; a path ending in "/" is a folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def allowed(path):
+    if path in FILES or path.startswith(FOLDERS):
+        return True
+    return any(path.startswith(e) if e.endswith("/") else path == e for e in EXTRA)
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    sys.exit(f"crates.io package: cargo package --list failed:\n{run.stderr}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        sys.exit(f"crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        sys.exit(f"crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -224,6 +277,52 @@ awk '
 ' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "Python: wheel (maturin layout: pyo3 module and ctypes layer), install and replay"
+GATE_ROOT=$PWD
+WHEEL_TARGET="$PWD/target/pyo3-wheel"
+mkdir -p target/wheels
+find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-*.whl' -delete
+cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+if python3 -m maturin --version >/dev/null 2>&1; then
+  # The build backend of python/pyproject.toml.
+  mkdir -p python/pyrmfluidcompressible/_lib
+  cp target/release/libricemath_fluid_compressible_capi.so python/pyrmfluidcompressible/_lib/
+  (cd python && python3 -m maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
+else
+  # maturin is not installed on the offline gate boxes: the same wheel layout from cargo.
+  echo "maturin is not installed: tools/python/build_wheel.py writes the maturin layout"
+  cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$WHEEL_TARGET"
+  python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
+    target/release/libricemath_fluid_compressible_capi.so target/wheels
+fi
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmfluidcompressible-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+WHEEL="$GATE_ROOT/${WHEELS[0]}"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
+mkdir -p target/wheel-run
+(
+  cd target/wheel-run
+  env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
+    "$GATE_ROOT/target/wheel-venv/bin/python" -c 'import pathlib, pyrmfluidcompressible as p; f = pathlib.Path(p._pyo3.__file__); assert p._backend == "pyo3", p._backend; assert "wheel-venv" in f.parts, f; print("wheel uses", p._pyo3.__name__, f.name)'
+  env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u PYTHONPATH \
+    PYRMFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 PYRMFLUIDCOMPRESSIBLE_WHEEL="$WHEEL" \
+    RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$GATE_ROOT/target/wasm/fixture_results.tsv" \
+    timeout 60 "$GATE_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
+    --durations=5 --rootdir=. "$GATE_ROOT/python/tests/test_replay.py" "$GATE_ROOT/python/tests/test_bdd_pyo3_wheel.py"
+)
+
+step "Python: pyo3 package (python/pyo3, outside the root workspace): clippy, build and tests"
+PYO3_TARGET="$PWD/target/pyo3"
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET"
+mkdir -p target/pyo3-site/pyrmfluidcompressible
+cp -R python/pyrmfluidcompressible/. target/pyo3-site/pyrmfluidcompressible/
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmfluidcompressible/_native_pyo3.abi3.so
+env PYTHONPATH="$PWD/target/pyo3-site" \
+  RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 

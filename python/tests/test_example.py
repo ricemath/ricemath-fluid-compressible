@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_fluid_compressible as package
+import pyrmfluidcompressible as package
 
 ROOT = Path(__file__).resolve().parents[2]
 

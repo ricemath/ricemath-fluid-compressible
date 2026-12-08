@@ -4,7 +4,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_fluid_compressible as package
+import pyrmfluidcompressible as package
 
 from .test_replay import TABLE, Line, bits, call_arguments, read_lines, results_path
 

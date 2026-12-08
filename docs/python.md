@@ -2,10 +2,38 @@
 
 ## Status
 
-The package `ricemath_fluid_compressible` lives in [python/](../python/).
-It is not published, and no wheel is provided. It exposes all 50 perfect-gas
-compressible-flow functions in f64 and f32 through the C library. Runtime code
-uses only the Python standard library; the checks use pytest and ruff.
+The package `pyrmfluidcompressible` lives in [python/](../python/).
+The wheel uses the compiled pyo3 module `pyrmfluidcompressible._native_pyo3`.
+maturin builds the platform wheels (`cp311-abi3-<platform>`, Python 3.11 and later) from
+[python/pyproject.toml](../python/pyproject.toml). Each wheel holds the pyo3 module and the
+ctypes layer, with its C library in `pyrmfluidcompressible/_lib/`. `import
+pyrmfluidcompressible` takes the functions, `Regime` and the error classes from the pyo3
+module. When the pyo3 module cannot be imported, the package uses the ctypes layer over the
+C library. Both layers have the same names, signatures, error classes and result bits.
+`pyrmfluidcompressible._backend` is `"pyo3"` or `"ctypes"`. It exposes all 50 perfect-gas
+compressible-flow functions in f64 and f32. Runtime code uses only the Python standard
+library; the checks use pytest and ruff.
+
+## Install
+
+```sh
+pip install pyrmfluidcompressible
+```
+
+```python
+import pyrmfluidcompressible
+```
+
+The wheel has no runtime dependency. On import, the package loads the C library from the
+first of these places: the path in `RICEMATH_FLUID_COMPRESSIBLE_LIB`, then `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of this checkout.
+To build a wheel from this checkout (setuptools and wheel installed, cargo on `PATH`):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
+
+`CARGO_BUILD_TARGET` selects `target/<triple>/release/` as the library source.
 
 ## Why ctypes
 
@@ -23,7 +51,7 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-compr
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-By default, import loads the library from `target/release/` in this checkout:
+Without an installed wheel, import loads the library from `target/release/` in this checkout:
 `libricemath_fluid_compressible_capi.so` on Linux,
 `libricemath_fluid_compressible_capi.dylib` on macOS, or
 `ricemath_fluid_compressible_capi.dll` on Windows. To use a different build,
@@ -38,7 +66,7 @@ python3 python/examples/example.py
 
 An explicit library path replaces the default. The library is loaded once and
 cached; changing the environment after import does not select another library.
-The loaded core version is available as `ricemath_fluid_compressible.__version__`.
+The loaded core version is available as `pyrmfluidcompressible.__version__`.
 
 ## API
 
@@ -202,6 +230,17 @@ storage. Exception attributes belong to the call that raised them.
 [test_threads.py](../python/tests/test_threads.py) uses eight workers to run every
 Rust result row four times. It compares each returned bit pattern, or exception
 class, status and name, with a serial run, with a total time limit of 20 seconds.
+
+## pyo3 module
+
+`pyrmfluidcompressible._native_pyo3` (built from `python/pyo3`) has every public
+function of the ctypes layer, in f64 and f32 forms, with the same parameter names, plus
+`Regime` and the error classes. Each call releases the interpreter lock (`Python::detach`,
+the pyo3 0.30 name of `allow_threads`) around the core math. An error raises the class,
+status and message that the ctypes layer raises for the same inputs. The ctypes layer has
+no slice function today, so no function takes a buffer input. The stubs are in
+`_native_pyo3.pyi`; [test_bdd_pyo3_parity.py](../python/tests/test_bdd_pyo3_parity.py)
+checks names, signatures, bit-equal results, errors, the lock release and the stubs.
 
 ## Equal bits
 
