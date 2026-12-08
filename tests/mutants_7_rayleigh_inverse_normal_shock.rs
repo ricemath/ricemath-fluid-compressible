@@ -52,7 +52,10 @@ fn rayleigh_total_pressure_supersonic_branch_solves_huge_ratios() {
     // ratio, so the match guard of line 193 is never needed there.
     for ratio in [1e3_f64, 1e30, 1e300] {
         let mach = rayleigh_mach_from_total_pressure_ratio(1.4_f64, ratio, Regime::Supersonic);
-        assert!(mach.is_ok_and(|m| m > 1.0 && m.is_finite()), "{ratio:e}: {mach:?}");
+        assert!(
+            mach.is_ok_and(|m| m > 1.0 && m.is_finite()),
+            "{ratio:e}: {mach:?}"
+        );
     }
 }
 
@@ -61,7 +64,10 @@ fn fanno_temperature_ratio_one_is_accepted() {
     // At ratio 1 the second operand of line 215 is `0 > gamma - 1`, false for gamma > 1.
     for gamma in [1.001, 1.4, 5.0 / 3.0, 3.0] {
         let mach = fanno_mach_from_temperature_ratio(gamma, 1.0);
-        assert!(mach.is_ok_and(|m| (m - 1.0).abs() < 1e-12), "{gamma}: {mach:?}");
+        assert!(
+            mach.is_ok_and(|m| (m - 1.0).abs() < 1e-12),
+            "{gamma}: {mach:?}"
+        );
     }
 }
 
@@ -72,5 +78,8 @@ fn normal_shock_total_pressure_ratio_at_mach_one_million_is_zero_near_gamma_one(
     for gamma in [next_up(1.0), 1.001, next_down(1.01)] {
         assert_eq!(normal_shock_total_pressure_ratio(gamma, 1e6_f64), Ok(0.0));
     }
-    assert_eq!(normal_shock_total_pressure_ratio(1.005_f32, 1e6_f32), Ok(0.0));
+    assert_eq!(
+        normal_shock_total_pressure_ratio(1.005_f32, 1e6_f32),
+        Ok(0.0)
+    );
 }
