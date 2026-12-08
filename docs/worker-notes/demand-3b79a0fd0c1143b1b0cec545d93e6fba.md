@@ -2,3 +2,4 @@
 - README has no conflict markers; running readme_for_users test to find the failure.
 - Moved Python section to top of Other languages (test expects that order). Re-running test.
 - readme_for_users passes (6/6). Committing; then checking gate.
+- 2026-12-08T14:47:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3b79a0fd0c1143b1b0cec545d93e6fba.md, tests/doc_examples.rs, tests/readme_for_users.rs.
