@@ -1,0 +1,52 @@
+# pyrmathfluidcompressible wheels
+
+## Platforms
+
+The workflow [wheels.yml](../.github/workflows/wheels.yml) builds these wheels:
+
+| Operating system | CPU | Wheel platform tag | Python and ABI tag | Build runner |
+|---|---|---|---|---|
+| Linux (glibc) | x86_64 | `manylinux*_x86_64` | `cp311-abi3` | `ubuntu-24.04` |
+| Linux (glibc) | aarch64 | `manylinux*_aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
+| macOS | x86_64 | `macosx_*_x86_64` | `cp311-abi3` | `macos-13` |
+| macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` | `macos-14` |
+| Windows | x86_64 | `win_amd64` | `cp311-abi3` | `windows-2022` |
+
+The `*` stands for a version number in the file name.
+The workflow builds no `musllinux` wheel.
+The Linux builds use the `manylinux: auto` setting.
+The workflow and `pyproject.toml` set no minimum glibc version and no minimum macOS version.
+
+## Contents
+
+A wheel holds these parts:
+
+- The compiled pyo3 module `pyrmathfluidcompressible._native_pyo3`.
+- The C library of the Rust crate, in `pyrmathfluidcompressible/_lib/`.
+- The `ctypes` layer, which is Python code that calls the C library.
+- The marker file `py.typed`.
+- The type stubs `__init__.pyi` and `_native_pyo3.pyi`.
+
+## Runtime dependencies
+
+A wheel has no runtime dependency (`dependencies = []`).
+
+## Source distribution
+
+The workflow builds no source distribution.
+To build the package yourself, see [the install guide](python-install.md#build-from-source).
+
+## How the wheels are made
+
+The workflow starts for a tag that begins with `v`.
+A person can also start it by hand.
+Each job does these steps:
+
+1. It builds the C library.
+2. It builds the wheel with maturin.
+3. It installs the wheel in a new virtual environment.
+4. It runs the replay test of the Rust results.
+5. It stores the wheel as a workflow artifact.
+
+The workflow has no publish step.
+It does not upload a wheel to PyPI.
