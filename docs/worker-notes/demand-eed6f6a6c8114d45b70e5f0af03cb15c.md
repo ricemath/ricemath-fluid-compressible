@@ -13,3 +13,4 @@ No change to src/ outside #[cfg(test)].
 - 2026-12-08T22:13:42Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
 - fixed E0689 (f64 suffix) and no_std Vec in cfg(test); gate GREEN; now rerunning cargo mutants
 - reverted non-test change at rayleigh_inverse.rs:368 (<= back to <); hand mutant not killed -> listed equivalent; filled doc counts 0/15; rerunning gate
+- 2026-12-08T22:16:14Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/mutants/7-rayleigh-inverse-normal-shock.md, docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
