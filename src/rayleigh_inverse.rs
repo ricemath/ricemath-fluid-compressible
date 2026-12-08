@@ -459,15 +459,14 @@ mod tests {
         // first). A ratio equal to the exact limit is not strictly above it; the next
         // float is. Here the computed low part is exactly 0, so `p0.1 <= 0` would fail.
         let cases: [(f64, f64); 2] = [(0.0, 1.0), (0.75, 2401.0 / 2048.0)];
-        let mut seen = Vec::new();
-        for (gamma, exact) in cases {
+        let seen = cases.map(|(gamma, exact)| {
             let next = f64::from_bits(exact.to_bits() + 1);
-            seen.push((
+            (
                 gamma,
                 ratio_above_mach0_total_pressure(gamma, exact),
                 ratio_above_mach0_total_pressure(gamma, next),
-            ));
-        }
+            )
+        });
         assert!(seen.iter().all(|&(_, at, above)| !at && above), "{seen:?}");
     }
 
