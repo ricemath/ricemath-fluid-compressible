@@ -1,40 +1,38 @@
 # ricemath-fluid-compressible
 
-Compute perfect-gas compressible flow in Rust for engineers and scientists: isentropic Mach relations,
-normal and oblique shocks (theta-beta-M), Prandtl-Meyer expansion, Fanno friction and Rayleigh heat
-addition, with dimensionless ratios and angles in radians.
+This crate calculates one-dimensional compressible flow of a perfect gas with constant `gamma`.
+It is for engineers and scientists who write Rust.
+It gives isentropic Mach relations, normal and oblique shocks (theta-beta-M), Prandtl-Meyer expansion,
+Fanno flow with friction and Rayleigh flow with heat addition.
+The formulas are the perfect-gas conservation and isentropic relations, as in NACA Report 1135.
+Ratios have no unit, and angles are in radians.
 
-## What you can compute
+- `no_std`: set `default-features = false`.
+- No allocation.
+- No unsafe code: the crate forbids it.
+- `f32` and `f64` for every function.
+- The same result bits on every platform: all transcendental math goes through `libm`.
 
-The [guide index](docs/guide/index.md) maps common questions to these pages.
+## Install
 
-- [Compute isentropic ratios and Mach number from nozzle area](docs/guide/isentropic-ratios-and-mach-number.md).
-- [Compute normal shock ratios and upstream Mach number](docs/guide/normal-shock-ratios-and-mach-number.md).
-- [Compute oblique shock wave angles and deflection](docs/guide/oblique-shock-wave-angle-and-deflection.md).
-- [Compute Prandtl-Meyer expansion and Mach angle](docs/guide/prandtl-meyer-expansion-and-mach-angle.md).
-- [Compute Fanno flow ratios and friction length](docs/guide/fanno-flow-ratios-and-friction-length.md).
-- [Compute Rayleigh flow ratios and Mach number](docs/guide/rayleigh-flow-ratios-and-mach-number.md).
+```sh
+cargo add ricemath-fluid-compressible
+```
 
-## Install and compute stagnation ratios
-
-Release 0.1.0 is implemented but has not been published to crates.io; `publish = false` remains set.
-After the owner publishes, add this dependency to your Cargo manifest:
+Or add this line to Cargo.toml:
 
 ```toml
 [dependencies]
-ricemath-fluid-compressible = "0.1.0"
+ricemath-fluid-compressible = "0.1"
 ```
 
-For a local checkout now, use a path dependency instead (replace the path with your checkout):
+For `no_std`, use `ricemath-fluid-compressible = { version = "0.1", default-features = false }`.
 
-```toml
-[dependencies]
-ricemath-fluid-compressible = { path = "../ricemath-fluid-compressible" }
-```
+## Example
 
-Compute stagnation-to-static temperature, pressure and density ratios from Mach number.
-This example checks the perfect-gas relation between those ratios; use it in a function returning
-`Result<(), Error>`.
+This example calculates the stagnation-to-static temperature, pressure and density ratios at Mach 2.
+It checks the perfect-gas relation between the three ratios.
+Put it in a function that returns `Result<(), Error>`.
 
 ```rust
 use ricemath_fluid_compressible::{
@@ -49,15 +47,26 @@ assert!((pressure_ratio / density_ratio - temperature_ratio).abs() < 1e-12);
 Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+The [guide index](docs/guide/index.md) connects usual questions to these pages.
+
+- [Isentropic ratios and Mach number from nozzle area](docs/guide/isentropic-ratios-and-mach-number.md).
+- [Normal shock ratios and upstream Mach number](docs/guide/normal-shock-ratios-and-mach-number.md).
+- [Oblique shock wave angles and deflection](docs/guide/oblique-shock-wave-angle-and-deflection.md).
+- [Prandtl-Meyer expansion and Mach angle](docs/guide/prandtl-meyer-expansion-and-mach-angle.md).
+- [Fanno flow ratios and friction length](docs/guide/fanno-flow-ratios-and-friction-length.md).
+- [Rayleigh flow ratios and Mach number](docs/guide/rayleigh-flow-ratios-and-mach-number.md).
+
 ## Function index
 
-All 50 functions below are re-exported at the crate root in [src/lib.rs](src/lib.rs).
-Each returns `Result<T, Error>`, with `T` either `f32` or `f64`.
-Units `(1)` mean dimensionless: Mach number `M`, specific-heat ratio `g` (`gamma`), and every ratio.
-`beta`, `theta`, `nu` and `turn` are angles in radians (`rad`). Inputs are listed in argument order.
-`regime` is `Regime::Subsonic` or `Regime::Supersonic`; `branch` is `ShockBranch::Weak` or `Strong`.
-Subscript `0` denotes stagnation, `1` upstream, `2` downstream, and `*` the sonic reference state.
-For isentropic area, `A*` is the critical area. The gas has constant `gamma`.
+The crate root re-exports all 50 functions below, in [src/lib.rs](src/lib.rs).
+Each function returns `Result<T, Error>`, where `T` is `f32` or `f64`.
+The unit `(1)` means no unit. Mach number `M`, the specific-heat ratio `g` (`gamma`) and all ratios have no unit.
+`beta`, `theta`, `nu` and `turn` are angles in radians (`rad`). The inputs are in argument order.
+`regime` is `Regime::Subsonic` or `Regime::Supersonic`. `branch` is `ShockBranch::Weak` or `Strong`.
+Subscript `0` is stagnation, `1` is upstream, `2` is downstream, and `*` is the sonic reference state.
+For isentropic area, `A*` is the critical area. The gas has a constant `gamma`.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -114,65 +123,96 @@ For isentropic area, `A*` is the critical area. The gas has constant `gamma`.
 
 ## Errors and input rules
 
-Every function returns the non-exhaustive [Error](src/error.rs) enum on failure:
+On failure, every function returns the non-exhaustive [Error](src/error.rs) enum:
 
-- `InvalidInput { name, reason }`: NaN, infinity or an argument outside its input domain.
-  Checks follow argument order, with `gamma` first where present; `gamma` must be finite and > 1.
-  Negative Mach numbers and ratios are invalid. Normal and oblique shocks and expansion functions
-  require M >= 1. Wave angles require 0 < beta <= pi/2.
-- `NoValue { reason }`: valid inputs with no finite answer, including unattainable ratios,
-  a requested branch outside its range, detached oblique shocks, and overflow of the result type.
+- `InvalidInput { name, reason }`: NaN, infinity, or an argument outside its input domain.
+  The checks follow argument order. `gamma` is first where it is present. `gamma` must be finite and > 1.
+  Negative Mach numbers and ratios are invalid. Normal shock, oblique shock and expansion functions
+  need M >= 1. Wave angles need 0 < beta <= pi/2.
+- `NoValue { reason }`: the inputs are valid, but there is no finite answer. Examples are a ratio that
+  the flow cannot reach, a branch outside its range, a detached oblique shock, and overflow of the result type.
   For example, an isentropic inverse ratio in [0, 1) returns `NoValue`, not `InvalidInput`.
-- `NoConvergence { reason }`: an inverse solver did not meet its stopping rule within its step limit.
+- `NoConvergence { reason }`: an inverse solver did not meet its stop rule within its step limit.
 
-The [specifications](spec/) and module rustdoc give each function's complete domain and branch rules.
-For oblique forward functions, M sin(beta) must be >= 1; expansion angles must remain below nu_max.
-Use `Regime` or `ShockBranch` explicitly wherever a function takes a branch argument.
-Both subsonic and supersonic branches meet at M = 1; weak and strong shocks meet at theta_max.
+The [specifications](spec/) and the module rustdoc give the full domain and branch rules of each function.
+For the oblique forward functions, M sin(beta) must be >= 1. Expansion angles must stay below nu_max.
+Give `Regime` or `ShockBranch` explicitly when a function takes a branch argument.
+The subsonic and supersonic branches meet at M = 1. The weak and strong shocks meet at theta_max.
 
-The sealed `Float` trait supports `f32` and `f64`; select the type with a suffix such as `1.4_f32`
+## Number types
+
+The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix, for example `1.4_f32`
 or `1.4_f64`. All scalar arguments of one call use the same type.
-For `no_std`, set `default-features = false` on the dependency. The core crate allocates nothing,
-forbids unsafe code, and uses `libm` for transcendental math.
+For `no_std`, set `default-features = false` on the dependency. The core crate allocates nothing.
+It forbids unsafe code. It uses `libm` for transcendental math.
 
 ## Accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 50 functions: 6,653 f64 rows and 6,609 f32 rows, including 1,159 and 1,212 expected-error rows respectively.
-Route O compares results with mpmath at 70 digits; route S independently checks the oracle (sympy for the oblique wave-angle cubic).
-Route X supplies 5,390 f64 and 5,305 f32 numpy/scipy comparisons; unavailable or unsuitable float64 references are omitted.
-Route P checks identities, limits, monotonicity and inverse round trips in the Rust tests; these are not separate counts in the report.
-The reported `worst` is max `|y - o| / (eps * scale)`, not a relative-error guarantee; each fixture row defines its scale and bound.
-No comparison with printed NACA Report 1135 tables or another gas-dynamics package has been made; see [PLAN.md](PLAN.md) for validation limits.
+The [validation report](docs/validation-report.json) covers 50 functions.
+It has 6,653 f64 rows and 6,609 f32 rows. Of these, 1,159 f64 rows and 1,212 f32 rows expect an error.
+Route O compares the results with mpmath at 70 digits.
+Route S checks the oracle independently (sympy for the oblique wave-angle cubic).
+Route X gives 5,390 f64 and 5,305 f32 comparisons with numpy and scipy.
+It leaves out float64 references that are not available or not suitable.
+Route P checks identities, limits, monotonicity and inverse round trips in the Rust tests.
+The report does not count route P separately.
+The reported `worst` is the maximum of `|y - o| / (eps * scale)`. It is not a relative-error guarantee.
+Each fixture row defines its scale and bound.
+There is no comparison with the printed NACA Report 1135 tables or with another gas-dynamics package.
+[PLAN.md](PLAN.md) gives the validation limits.
 
 ## Other languages
 
-The WebAssembly module `wasm/` and the JavaScript wrapper `wasm/js/` give every function to JavaScript in
-f64 and f32. The JavaScript wrapper is not published; see [docs/wasm.md](docs/wasm.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `fluidcompressible`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmfluidcompressible`).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library over the Rust crate, with f64 and f32 entry points.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly module and a JavaScript wrapper with types, in f64 and f32.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `fluidcompressible`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (FFI::Platypus, f64 and f32).
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
 - [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-- [C library](docs/c-api.md): [capi/](capi/) exposes the functions in f64 and f32.
-- Perl bindings use FFI::Platypus with the C library in f64 and f32; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions call the C library in double and single; see [docs/matlab.md](docs/matlab.md).
-- [WebAssembly and JavaScript wrapper](docs/wasm.md): [wasm/](wasm/) supplies the module,
-  JavaScript wrapper and type declarations.
 
-## Python
+### Excel (XLL add-in)
 
-The package `pyrmfluidcompressible` in `python/` uses ctypes to call the C library
-in f64 and f32; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmfluidcompressible` (`pip install pyrmfluidcompressible`), a platform wheel with the C library inside.
+The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (double and single).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
 The [specifications](spec/) record the perfect-gas conservation and isentropic relations and
-NACA Report 1135 as `read: none`, with `locator: missing`; no source text or printed tables were read.
+NACA Report 1135 as `read: none`, with `locator: missing`. No source text or printed table was read.
 They also cite numpy 2.3.5 and scipy 1.16.3 (`scipy.optimize.brentq`) for route X values only,
-with `read: none` and no source code read.
-[PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, sympy 1.14.0, numpy and scipy as reference-value
-sources, and their licences; no upstream gas-dynamics code was ported.
+with `read: none`. No source code of them was read.
+[PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, sympy 1.14.0, numpy and scipy as sources of
+reference values, with their licences. No upstream gas-dynamics code was ported.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
 See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE).
