@@ -383,8 +383,8 @@ fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 mod probe_tmp {
     #[test]
     fn probe_lo_zero() {
-        let mut b = 1.0_f32.to_bits() + 1;
-        let end = 8.0_f32.to_bits();
+        let mut b = 8.0_f32.to_bits();
+        let end = f32::MAX.to_bits() + 1;
         let mut found = 0;
         while b < end && found < 5 {
             let g = f32::from_bits(b);
