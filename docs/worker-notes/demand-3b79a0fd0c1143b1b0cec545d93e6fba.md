@@ -8,3 +8,4 @@
 - 2026-12-08T14:50:58Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3b79a0fd0c1143b1b0cec545d93e6fba.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:51:58Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3b79a0fd0c1143b1b0cec545d93e6fba.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-08T14:53:00Z launcher: no commit for 61 s; 394 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-3b79a0fd0c1143b1b0cec545d93e6fba.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- Gate GREEN on 01c73624. Done; final line written.
