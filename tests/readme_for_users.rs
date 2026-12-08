@@ -40,7 +40,10 @@ fn readme_install_example_and_citations_are_in_order() {
     let example = heading_position("## Example").expect("## Example");
     let citations = heading_position("## Citations and licence").expect("## Citations and licence");
     assert!(install < example, "Install must come before Example");
-    assert!(example < citations, "Example must come before Citations and licence");
+    assert!(
+        example < citations,
+        "Example must come before Citations and licence"
+    );
     if let Some(other) = heading_position("## Other languages") {
         assert!(example < other, "Other languages must come after Example");
     }
@@ -77,7 +80,9 @@ fn readme_other_languages_have_status_and_link() {
     // Given the README, when Other languages is read, then each language has a header, status and link.
     let start = heading_position("## Other languages").expect("## Other languages");
     let section = &README[start..];
-    let section = &section[..section[3..].find("\n## ").map_or(section.len(), |end| end + 3)];
+    let section = &section[..section[3..]
+        .find("\n## ")
+        .map_or(section.len(), |end| end + 3)];
     let expected = [
         ("### Python", "docs/python.md"),
         ("### C", "docs/c-api.md"),
@@ -88,7 +93,10 @@ fn readme_other_languages_have_status_and_link() {
         ("### Excel (XLL add-in)", "docs/excel-xll.md"),
         ("### MATLAB and Octave", "docs/matlab.md"),
     ];
-    let headers: Vec<_> = section.lines().filter(|line| line.starts_with("### ")).collect();
+    let headers: Vec<_> = section
+        .lines()
+        .filter(|line| line.starts_with("### "))
+        .collect();
     assert_eq!(headers, expected.map(|(header, _)| header));
     let blocks: Vec<_> = section.split("\n### ").skip(1).collect();
     for ((header, document), block) in expected.iter().zip(blocks) {
@@ -100,6 +108,9 @@ fn readme_other_languages_have_status_and_link() {
             status.starts_with("complete, not yet published.") || status.starts_with("partial."),
             "{header}: {status}"
         );
-        assert!(block.contains(&format!("[{document}]({document})")), "{header}");
+        assert!(
+            block.contains(&format!("[{document}]({document})")),
+            "{header}"
+        );
     }
 }
