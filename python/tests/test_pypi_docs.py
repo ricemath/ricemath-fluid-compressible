@@ -23,7 +23,7 @@ def read(path: Path) -> str:
 BLOCKS = [
     pytest.param(block, id=f"{path.stem}-{number}")
     for path in RUN
-    for number, block in enumerate(re.findall(r"^```python\n(.*?)^```$", read(path), re.M | re.S))
+    for number, block in enumerate(re.findall(r"^```python\n(.*?)^```$", read(path), re.MULTILINE | re.DOTALL))
     if block.split("\n", 1)[0] != "# not run"
 ]
 
@@ -87,7 +87,7 @@ def test_install_document_has_the_required_parts() -> None:
 def test_wheel_table_has_one_row_for_each_workflow_runner() -> None:
     """Given wheels.yml, when compared with the table, then each runner has one row."""
     runners = re.findall(r"- os: (\S+)", read(ROOT / ".github" / "workflows" / "wheels.yml"))
-    rows = re.findall(r"^\|.*\| `cp311-abi3` \| `([^`]+)` \|$", read(DOCS[1]), re.M)
+    rows = re.findall(r"^\|.*\| `cp311-abi3` \| `([^`]+)` \|$", read(DOCS[1]), re.MULTILINE)
     assert runners
     assert sorted(rows) == sorted(runners)
 
