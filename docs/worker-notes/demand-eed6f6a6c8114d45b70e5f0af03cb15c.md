@@ -5,3 +5,4 @@ reported by the review, then run the test target and tools/gate.sh until GATE GR
 No change to src/ outside #[cfg(test)].
 - gate fails in no_std test build: Vec in rayleigh_inverse.rs cfg(test) line 462; fixing
 - 2026-12-08T22:07:39Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
+- 2026-12-08T22:08:39Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
