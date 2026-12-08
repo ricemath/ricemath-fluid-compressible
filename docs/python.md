@@ -24,16 +24,31 @@ pip install pyrmathfluidcompressible
 import pyrmathfluidcompressible
 ```
 
-The wheel has no runtime dependency. On import, the package loads the C library from the
-first of these places: the path in `RICEMATH_FLUID_COMPRESSIBLE_LIB`, then `_lib/` next to
-`_native.py` (an installed wheel), then `target/release/` of this checkout.
-To build a wheel from this checkout (setuptools and wheel installed, cargo on `PATH`):
+You need Python 3.11 or later.
+There are wheels for Linux (x86_64, aarch64), macOS (x86_64, arm64) and Windows (x86_64).
+The wheel has no runtime dependency.
+On import, the package loads the C library from the first of these places that applies:
+
+1. The file in `RICEMATH_FLUID_COMPRESSIBLE_LIB`.
+2. `_lib/` next to `_native.py` (an installed wheel).
+3. `target/release/` of a source checkout.
+
+### Build from source
+
+You need cargo and maturin. Start in the repository root.
+These commands are for Linux:
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --release --locked -p ricemath-fluid-compressible-capi
+mkdir -p python/pyrmathfluidcompressible/_lib
+cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
+cd python
+maturin build --release --locked --out ../wheelhouse
 ```
 
-`CARGO_BUILD_TARGET` selects `target/<triple>/release/` as the library source.
+On macOS, copy `libricemath_fluid_compressible_capi.dylib` instead.
+On Windows, copy `ricemath_fluid_compressible_capi.dll` instead.
+Then install the wheel from `wheelhouse/` with `pip install`.
 
 ## Why ctypes
 
