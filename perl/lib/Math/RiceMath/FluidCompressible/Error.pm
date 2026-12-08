@@ -2,7 +2,7 @@ package Math::RiceMath::FluidCompressible::Error;
 use strict;
 use warnings;
 use Carp qw(croak);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 use overload
     q{""}    => \&message,
     q{bool}  => sub { return 1 },
