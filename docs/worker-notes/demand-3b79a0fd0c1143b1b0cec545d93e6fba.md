@@ -1,2 +1,0 @@
-- Plan: resolve README.md conflict markers keeping both sides, then commit.
-- Resolved README.md conflict: XLL+MATLAB from origin, Python moved under own heading. Committing.
