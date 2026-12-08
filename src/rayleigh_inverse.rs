@@ -365,7 +365,7 @@ fn ratio_above_mach0_total_pressure<T: Float>(gamma: T, ratio: T) -> bool {
     );
     let s = dd_div(dd_ln1p(u), dd_add(u, u));
     let p0 = dd_mul((T::TWO, T::ZERO), dd_exp((-s.0, -s.1)));
-    ratio > p0.0 || (ratio == p0.0 && p0.1 <= T::ZERO)
+    ratio > p0.0 || (ratio == p0.0 && p0.1 < T::ZERO)
 }
 
 fn total_pressure_at<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
