@@ -15,3 +15,4 @@ No change to src/ outside #[cfg(test)].
 - reverted non-test change at rayleigh_inverse.rs:368 (<= back to <); hand mutant not killed -> listed equivalent; filled doc counts 0/15; rerunning gate
 - 2026-12-08T22:16:14Z launcher: no commit for 60 s; 665 s elapsed. Files changed so far: docs/mutants/7-rayleigh-inverse-normal-shock.md, docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
 - 2026-12-08T22:17:14Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: docs/mutants/7-rayleigh-inverse-normal-shock.md, docs/worker-notes/demand-eed6f6a6c8114d45b70e5f0af03cb15c.md, src/rayleigh_inverse.rs, tests/mutants_7_rayleigh_inverse_normal_shock.rs.
+- gate GREEN at final head; cargo mutants rerun was refused by permissions, skipped; done
