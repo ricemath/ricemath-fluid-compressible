@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Stubs of the pyo3 extension module pyrmfluidcompressible._native_pyo3.
+# Stubs of the pyo3 extension module pyrmathfluidcompressible._native_pyo3.
 # The functions and Regime are those of the ctypes stub (same names, parameters and defaults);
 # the error classes below replace its classes (pyo3 classes, with all fields), hence the ignore.
 from . import *  # pyright: ignore[reportAssignmentType]

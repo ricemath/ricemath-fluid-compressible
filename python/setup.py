@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Build hooks of the wheel `pyrmfluidcompressible`: the C library of `capi/` goes inside.
+"""Build hooks of the wheel `pyrmathfluidcompressible`: the C library of `capi/` goes inside.
 
 `build_py` runs `cargo build --release --locked -p ricemath-fluid-compressible-capi` in the
 repository root and copies the shared library into the build copy of
-`pyrmfluidcompressible/_lib/`. The wheel is a platform wheel `py3-none-<platform>`: the
+`pyrmathfluidcompressible/_lib/`. The wheel is a platform wheel `py3-none-<platform>`: the
 library is native code, but the Python side is ctypes and does not depend on the Python ABI.
 """
 
@@ -22,7 +22,7 @@ except ImportError:  # setuptools older than 70.1
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-PACKAGE = "pyrmfluidcompressible"
+PACKAGE = "pyrmathfluidcompressible"
 CRATE = "ricemath-fluid-compressible-capi"
 
 

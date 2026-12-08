@@ -13,12 +13,12 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from pyrmfluidcompressible import _errors as ctypes_errors
-from pyrmfluidcompressible._native import Detail
+from pyrmathfluidcompressible import _errors as ctypes_errors
+from pyrmathfluidcompressible._native import Detail
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
-MODULE = "pyrmfluidcompressible._native_pyo3"
+MODULE = "pyrmathfluidcompressible._native_pyo3"
 CARGO = ["cargo", "--offline", "--quiet"]
 native = importlib.import_module(MODULE)
 

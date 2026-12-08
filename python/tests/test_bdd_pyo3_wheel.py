@@ -3,7 +3,7 @@
 
 Each test name is its scenario. The wheel step of tools/gate.sh runs this file with the
 interpreter of the fresh virtual environment where the wheel is installed, and sets
-PYRMFLUIDCOMPRESSIBLE_WHEEL to the wheel file. The replay scenarios ('replay through pyo3 is
+PYRMATHFLUIDCOMPRESSIBLE_WHEEL to the wheel file. The replay scenarios ('replay through pyo3 is
 bit-equal', 'fallback to the ctypes layer') are in test_replay.py.
 """
 
@@ -14,14 +14,14 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-import pyrmfluidcompressible as package
+import pyrmathfluidcompressible as package
 import pytest
-from pyrmfluidcompressible import _errors as ctypes_errors
-from pyrmfluidcompressible._functions import FUNCTIONS
+from pyrmathfluidcompressible import _errors as ctypes_errors
+from pyrmathfluidcompressible._functions import FUNCTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
-WHEEL = "PYRMFLUIDCOMPRESSIBLE_WHEEL"
-MODULE = "pyrmfluidcompressible._native_pyo3"
+WHEEL = "PYRMATHFLUIDCOMPRESSIBLE_WHEEL"
+MODULE = "pyrmathfluidcompressible._native_pyo3"
 # The platforms of the wheel workflow before the switch to maturin: (runner, cibuildwheel arch).
 PLATFORMS = {
     ("ubuntu-24.04", "x86_64"),
@@ -84,11 +84,11 @@ def test_wheel_contents() -> None:
     assert "pyo3/abi3-py311" in maturin["features"]
     names = zipfile.ZipFile(wheel_path()).namelist()
     assert re.search(r"-cp311-abi3-", wheel_path().name), wheel_path().name
-    native = r"pyrmfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)"
+    native = r"pyrmathfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)"
     assert any(re.fullmatch(native, n) for n in names), names
     for layer in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
-        assert f"pyrmfluidcompressible/{layer}" in names, layer
-    assert any(n.startswith("pyrmfluidcompressible/_lib/") for n in names), names
+        assert f"pyrmathfluidcompressible/{layer}" in names, layer
+    assert any(n.startswith("pyrmathfluidcompressible/_lib/") for n in names), names
 
 
 def test_wheel_workflow_does_not_publish() -> None:
@@ -107,4 +107,4 @@ def test_wheel_workflow_does_not_publish() -> None:
 def test_docs_name_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it states the wheel uses the pyo3 module."""
     text = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    assert "The wheel uses the compiled pyo3 module `pyrmfluidcompressible._native_pyo3`" in text
+    assert "The wheel uses the compiled pyo3 module `pyrmathfluidcompressible._native_pyo3`" in text
