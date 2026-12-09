@@ -20,16 +20,23 @@ def pin_errors(name: str, text: str) -> list[str]:
     errors = []
     for number, line in enumerate(text.splitlines(), start=1):
         if BAD_PYPI_PIN in line:
-            errors.append(f"{name}:{number}: pins {BAD_PYPI_PIN}, which does not exist in pypa/gh-action-pypi-publish")
+            errors.append(
+                f"{name}:{number}: pins {BAD_PYPI_PIN}, "
+                "which does not exist in pypa/gh-action-pypi-publish"
+            )
             continue
         found = USES.match(line)
         if found and not SHA.match(found.group(2)):
-            errors.append(f"{name}:{number}: {found.group(1)} is pinned to {found.group(2)}, not a 40-character lowercase sha")
+            errors.append(
+                f"{name}:{number}: {found.group(1)} is pinned to "
+                f"{found.group(2)}, not a 40-character lowercase sha"
+            )
     return errors
 
 
 def self_test() -> None:
-    good = "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n"
+    sha = "11bd71901bbe5b1630ceea73d27597364c9af683"
+    good = f"jobs:\n  a:\n    steps:\n      - uses: actions/checkout@{sha} # v4.2.2\n"
     bad_pypi = good + f"      - uses: {BAD_PYPI_PIN} # v1.14.3\n"
     short = good + "      - uses: actions/checkout@11bd719 # v4.2.2\n"
     if pin_errors("good.yml", good):
