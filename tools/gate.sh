@@ -164,7 +164,7 @@ def wheels_self_test(good):
     without_publish = good.split("\n  publish:", 1)[0] + "\n"
     if not wheels_errors(without_publish):
         raise AssertionError("wheels.yml without publish accepted")
-    unpinned = good.replace("pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b", "pypa/gh-action-pypi-publish@v1.14.3", 1)
+    unpinned = good.replace("pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086", "pypa/gh-action-pypi-publish@v1.14.3", 1)
     if not wheels_errors(unpinned):
         raise AssertionError("unpinned action accepted")
 
