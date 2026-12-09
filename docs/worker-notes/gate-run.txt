@@ -2133,3 +2133,15 @@ wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
    Compiling once_cell v1.21.4
    Compiling ricemath-fluid-compressible v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work)
    Compiling pyo3-macros v0.30.1
+   Compiling pyrmathfluidcompressible-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 37.68s
+...........................                                              [100%]
+============================= slowest 5 durations ==============================
+0.93s call     tests/test_bdd_pyo3_parity.py::test_gil_is_released_around_pure_math
+0.32s call     tests/test_bdd_pyo3_errors.py::test_pyo3_package_builds_outside_the_root_workspace
+0.19s call     tests/test_bdd_pyo3_parity.py::test_f64_and_f32_forms_match_ctypes
+0.03s call     tests/test_bdd_pyo3_parity.py::test_stubs_match_the_pyo3_module
+0.02s call     tests/test_bdd_pyo3_parity.py::test_signatures_match
+27 passed in 1.81s
+
+== Go: build, vet, standard library only (go/)
