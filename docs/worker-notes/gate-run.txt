@@ -2231,3 +2231,25 @@ test_docs.m: 2 of 2 passed
 >>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_errors.m
 test_errors.m: 3 of 3 passed
 >>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_part1.m
+test_part1.m: 4 of 4 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_pkg.m
+warning: doc_cache_create: unusable help text found in file 'ricemath_fluidcompressible_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 48 column 5
+
+test_pkg.m: 1 of 1 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_replay.m
+Octave replay: 13262 rows (f64 6653, f32 6609), 0 differences
+test_replay.m: 2 of 2 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
