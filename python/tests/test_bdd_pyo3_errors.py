@@ -5,11 +5,12 @@ The gate step "Python: pyo3 package" builds python/pyo3, puts the module next to
 package in target/pyo3-site and runs this file with PYTHONPATH set to that folder.
 """
 
+import asyncio
 import importlib
 import json
 import os
 import re
-import subprocess
+import shutil
 import tomllib
 from pathlib import Path
 
@@ -20,7 +21,21 @@ from pyrmathfluidcompressible._native import Detail
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 MODULE = "pyrmathfluidcompressible._native_pyo3"
-CARGO = ["cargo", "--offline", "--quiet"]
+CARGO_BIN = shutil.which("cargo") or "cargo"
+
+
+def run_process(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> bytes:
+    """Run a fixed command with asyncio, require status 0 and return its stdout."""
+
+    async def go() -> bytes:
+        child = await asyncio.create_subprocess_exec(
+            *args, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE
+        )
+        out, _ = await asyncio.wait_for(child.communicate(), 55)
+        assert child.returncode == 0, f"{args} exited with {child.returncode}"
+        return out
+
+    return asyncio.run(go())
 
 
 def private(owner: object, name: str) -> object:
@@ -45,19 +60,15 @@ def assert_same_error(ours: BaseException, theirs: BaseException) -> None:
 
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     """Given the root Cargo.toml, then python/pyo3 is no member and builds with its lockfile."""
-    metadata = subprocess.run(
-        ["cargo", "--offline", "--quiet", "metadata", "--format-version", "1", "--no-deps"],
-        cwd=ROOT, check=True, capture_output=True, timeout=50,
-    ).stdout
+    metadata = run_process(
+        [CARGO_BIN, "--offline", "--quiet", "metadata", "--format-version", "1", "--no-deps"], ROOT
+    )
     manifests = [Path(p["manifest_path"]).resolve() for p in json.loads(metadata)["packages"]]
     assert not any(m == PACKAGE / "Cargo.toml" or PACKAGE in m.parents for m in manifests)
     assert "python/pyo3" in tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["exclude"]
     assert (PACKAGE / "Cargo.lock").is_file()
     env = {**os.environ, "CARGO_TARGET_DIR": str(ROOT / "target" / "pyo3")}
-    subprocess.run(
-        ["cargo", "--offline", "--quiet", "build", "--locked", "--release"],
-        cwd=PACKAGE, env=env, check=True, timeout=55,
-    )
+    run_process([CARGO_BIN, "--offline", "--quiet", "build", "--locked", "--release"], PACKAGE, env)
 
 
 def test_pyo3_manifest_pins_and_features() -> None:

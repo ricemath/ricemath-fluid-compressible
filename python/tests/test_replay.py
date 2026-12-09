@@ -6,11 +6,11 @@ bits of the arguments, status, result bits and invalid input name (tab-separated
 `END <count>`. The helpers below are imported by the thread test of the next part.
 """
 
+import asyncio
 import importlib
 import inspect
 import os
 import struct
-import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
@@ -93,6 +93,22 @@ class Line(NamedTuple):
     status: int
     result: str
     invalid: str
+
+
+def run_process(args: list[str], cwd: Path, timeout: float) -> tuple[int, str, str]:
+    """Run a fixed command with asyncio and return its status, stdout and stderr."""
+
+    async def go() -> tuple[int, str, str]:
+        child = await asyncio.create_subprocess_exec(
+            *args,
+            cwd=cwd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        out, err = await asyncio.wait_for(child.communicate(), timeout)
+        return child.returncode or 0, out.decode(), err.decode()
+
+    return asyncio.run(go())
 
 
 def bits(value: float) -> str:
@@ -212,16 +228,10 @@ print("FALLBACK OK", len(test_replay.read_lines(test_replay.results_path())[0]))
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable pyo3 module, when the package imports, then ctypes replays it."""
     results_path()
-    done = subprocess.run(
-        [sys.executable, "-c", FALLBACK],
-        cwd=Path(__file__).resolve().parent,
-        capture_output=True,
-        text=True,
-        timeout=50,
-        check=False,
-    )
-    assert done.returncode == 0, done.stdout + done.stderr
-    assert "FALLBACK OK" in done.stdout
+    here = Path(__file__).resolve().parent
+    status, out, err = run_process([sys.executable, "-c", FALLBACK], here, 50)
+    assert status == 0, out + err
+    assert "FALLBACK OK" in out
 
 
 def test_every_function_covered() -> None:
