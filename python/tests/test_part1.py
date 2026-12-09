@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-import pytest
 import pyrmathfluidcompressible as package
+import pytest
 
 from .test_replay import expected_status
 

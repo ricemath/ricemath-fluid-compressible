@@ -45,8 +45,8 @@ def wheel_path() -> Path:
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when the package imports, then _native_pyo3 is in use."""
-    assert package._backend == "pyo3"
-    native = package._pyo3
+    assert package._backend == "pyo3"  # noqa: SLF001
+    native = package._pyo3  # noqa: SLF001
     assert native.__name__ == MODULE
     assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
     assert "site-packages" in Path(native.__file__).parts, native.__file__
@@ -57,7 +57,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_installed_wheel_keeps_ctypes_parity() -> None:
     """Given both layers, when the public names are compared, then names, signatures match."""
-    native = package._pyo3
+    native = package._pyo3  # noqa: SLF001
     assert native is not None
     for name, function in FUNCTIONS.items():
         assert hasattr(native, name), name
