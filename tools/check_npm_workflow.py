@@ -19,19 +19,23 @@ Standard library only, no network. Usage:
 
 import re
 import sys
+from pathlib import Path
 
 DEFAULT = ".github/workflows/npm.yml"
 PIN = re.compile(r"^\s*(?:-\s*)?uses:\s*[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[a-fA-F0-9]{40}\b")
 USES = re.compile(r"^\s*(?:-\s*)?uses:")
 JOB = re.compile(r"^  ([A-Za-z_][\w-]*):\s*$")
 PUBLISH = re.compile(r"\bnpm publish\b")
+TAG_KEY = re.compile(r"^\s*tags:")
+TAG_PATTERN = re.compile(r"""['"]?npm-v\*['"]?\s*[\],]?\s*$""")
+VERSION_CHECK = re.compile(r"npm-v\$version|npm-v\$\{version\}")
 
 
-def job_blocks(lines):
+def job_blocks(lines: list[str]) -> dict[str, tuple[int, int]]:
     """Return {job name: (first line index, last line index)} under `jobs:`."""
-    blocks = {}
+    blocks: dict[str, tuple[int, int]] = {}
     in_jobs = False
-    current = None
+    current: tuple[str, int] | None = None
     for index, line in enumerate(lines):
         if re.match(r"^jobs:\s*$", line):
             in_jobs = True
@@ -50,49 +54,69 @@ def job_blocks(lines):
     return blocks
 
 
-def check(text, name="npm.yml"):
-    """Return a list of 'file:line: rule' errors. Empty when the file passes."""
-    errors = []
-    lines = text.split("\n")
-    where = lambda n: f"{name}:{n + 1}"
-
-    # Rule 3: tag pattern is npm-v* only.
-    tag_lines = [i for i, l in enumerate(lines) if re.match(r"^\s*tags:", l)]
+def _check_tags(lines: list[str], name: str) -> list[str]:
+    """Rule 3: the tag pattern is npm-v* only."""
+    tag_lines = [i for i, line in enumerate(lines) if TAG_KEY.match(line)]
     if not tag_lines:
-        errors.append(f"{name}:1: rule 3: no `tags:` trigger; the tag pattern must be npm-v*")
-    for i in tag_lines:
-        if not re.search(r"""['"]?npm-v\*['"]?\s*[\],]?\s*$""", lines[i]) or "npm-v*" not in lines[i]:
-            errors.append(f"{where(i)}: rule 3: the tag pattern is not npm-v*")
+        return [f"{name}:1: rule 3: no `tags:` trigger; the tag pattern must be npm-v*"]
+    return [
+        f"{name}:{i + 1}: rule 3: the tag pattern is not npm-v*"
+        for i in tag_lines
+        if "npm-v*" not in lines[i] or not TAG_PATTERN.search(lines[i])
+    ]
 
-    # Rule 4: tag/version check.
-    if not re.search(r"npm-v\$version|npm-v\$\{version\}", text) or "package.json" not in text:
+
+def _check_manual_and_version(text: str, name: str) -> list[str]:
+    """Rules 4 and 5: the tag/version check and the manual dry run."""
+    errors: list[str] = []
+    if not VERSION_CHECK.search(text) or "package.json" not in text:
         errors.append(f"{name}:1: rule 4: the tag/version check is missing")
+    if "npm publish --dry-run --access public" not in text:
+        errors.append(
+            f"{name}:1: rule 5: a manual run must run `npm publish --dry-run --access public`"
+        )
+    return errors
 
-    # Rule 5: manual dry run.
-    if not re.search(r"npm publish --dry-run --access public", text):
-        errors.append(f"{name}:1: rule 5: a manual run must run `npm publish --dry-run --access public`")
 
-    # Rule 6: every action pinned by a 40-character sha.
-    for i, l in enumerate(lines):
-        if USES.match(l) and not PIN.match(l):
-            errors.append(f"{where(i)}: rule 6: action is not pinned by a 40-character sha")
+def _check_pins(lines: list[str], name: str) -> list[str]:
+    """Rule 6: every action is pinned by a 40-character commit sha."""
+    return [
+        f"{name}:{i + 1}: rule 6: action is not pinned by a 40-character sha"
+        for i, line in enumerate(lines)
+        if USES.match(line) and not PIN.match(line)
+    ]
 
-    # Rules 1 and 2: every real publish sits in a tag-only job with environment npm.
-    blocks = job_blocks(lines)
-    for job, (start, end) in blocks.items():
-        body = lines[start:end + 1]
-        job_if = " ".join(l for l in body[:12] if re.match(r"^    if:", l))
-        has_env = any(re.match(r"^    environment:\s*npm\s*$", l) for l in body)
+
+def _check_publish_jobs(lines: list[str], name: str) -> list[str]:
+    """Rules 1 and 2: every real publish sits in a tag-only job with environment npm."""
+    errors: list[str] = []
+    for start, end in job_blocks(lines).values():
+        body = lines[start : end + 1]
+        job_if = " ".join(line for line in body[:12] if re.match(r"^    if:", line))
+        has_env = any(re.match(r"^    environment:\s*npm\s*$", line) for line in body)
         tag_only = "github.ref_type == 'tag'" in job_if and "npm-v" in job_if
-        for offset, l in enumerate(body):
-            if PUBLISH.search(l) and "--dry-run" not in l:
-                i = start + offset
-                if not tag_only:
-                    errors.append(
-                        f"{where(i)}: rule 1: `npm publish` without --dry-run can run on "
-                        "workflow_dispatch (job needs `if:` for an npm-v tag only)")
-                if not has_env:
-                    errors.append(f"{where(i)}: rule 2: the publish job has no `environment: npm`")
+        for offset, line in enumerate(body):
+            if not PUBLISH.search(line) or "--dry-run" in line:
+                continue
+            where = f"{name}:{start + offset + 1}"
+            if not tag_only:
+                errors.append(
+                    f"{where}: rule 1: `npm publish` without --dry-run can run on "
+                    "workflow_dispatch (job needs `if:` for an npm-v tag only)"
+                )
+            if not has_env:
+                errors.append(f"{where}: rule 2: the publish job has no `environment: npm`")
+    return errors
+
+
+def check(text: str, name: str = "npm.yml") -> list[str]:
+    """Return a list of 'file:line: rule' errors. Empty when the file passes."""
+    lines = text.split("\n")
+    errors: list[str] = []
+    errors += _check_tags(lines, name)
+    errors += _check_manual_and_version(text, name)
+    errors += _check_pins(lines, name)
+    errors += _check_publish_jobs(lines, name)
     return errors
 
 
@@ -128,31 +152,37 @@ jobs:
 """
 
 
-def self_test():
-    failures = []
+def self_test() -> int:
+    """Run the good file and each bad case. Return 0 when all pass."""
+    failures: list[str] = []
     good = check(SELF_GOOD, "good.yml")
     if good:
         failures.append(f"good file rejected: {good}")
 
     cases = {
         "dispatch publish": (
-            SELF_GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
-                              "").replace("    environment: npm\n", "")
-                     .replace("    needs: build\n", "    needs: build\n    # no if\n"),
+            SELF_GOOD.replace(
+                "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""
+            ).replace("    environment: npm\n", ""),
             "rule 1",
         ),
         "no environment": (SELF_GOOD.replace("    environment: npm\n", ""), "rule 2"),
         "tag pattern": (SELF_GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "rule 3"),
-        "no version check": (SELF_GOOD.replace("npm-v$version", "x").replace("package.json", "pj"), "rule 4"),
+        "no version check": (
+            SELF_GOOD.replace("npm-v$version", "x").replace("package.json", "pj"),
+            "rule 4",
+        ),
         "unpinned action": (
-            SELF_GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-                              "actions/checkout@v4"),
+            SELF_GOOD.replace(
+                "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+                "actions/checkout@v4",
+            ),
             "rule 6",
         ),
     }
     for label, (text, rule) in cases.items():
         errs = check(text, "bad.yml")
-        if not any(rule in e and e.startswith("bad.yml:") for e in errs):
+        if not any(rule in err and err.startswith("bad.yml:") for err in errs):
             failures.append(f"{label}: expected {rule} with file and line, got {errs}")
     if failures:
         print("\n".join(failures), file=sys.stderr)
@@ -161,12 +191,12 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named in argv, or run the self-test."""
     if argv[1:2] == ["--self-test"]:
         return self_test()
     path = argv[1] if len(argv) > 1 else DEFAULT
-    with open(path, encoding="utf-8") as handle:
-        errors = check(handle.read(), path)
+    errors = check(Path(path).read_text(encoding="utf-8"), path)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
