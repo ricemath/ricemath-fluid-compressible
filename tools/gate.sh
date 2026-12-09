@@ -180,6 +180,10 @@ except (OSError, AssertionError) as error:
 print("wheels workflow: py-v* trigger, publish job, pinned actions")
 PY_WHEELS
 
+step "npm workflow: publish only on npm-v tags from environment npm, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
