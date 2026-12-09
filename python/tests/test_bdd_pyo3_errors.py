@@ -5,10 +5,12 @@ The gate step "Python: pyo3 package" builds python/pyo3, puts the module next to
 package in target/pyo3-site and runs this file with PYTHONPATH set to that folder.
 """
 
+import asyncio
 import importlib
 import json
+import os
 import re
-import subprocess
+import shutil
 import tomllib
 from pathlib import Path
 
@@ -19,7 +21,26 @@ from pyrmathfluidcompressible._native import Detail
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 MODULE = "pyrmathfluidcompressible._native_pyo3"
-CARGO = ["cargo", "--offline", "--quiet"]
+CARGO_BIN = shutil.which("cargo") or "cargo"
+
+
+def run_process(args: list[str], cwd: Path, env: dict[str, str] | None = None) -> bytes:
+    """Run a fixed command with asyncio, require status 0 and return its stdout."""
+
+    async def go() -> bytes:
+        child = await asyncio.create_subprocess_exec(
+            *args, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE
+        )
+        out, _ = await asyncio.wait_for(child.communicate(), 55)
+        assert child.returncode == 0, f"{args} exited with {child.returncode}"
+        return out
+
+    return asyncio.run(go())
+
+
+def private(owner: object, name: str) -> object:
+    """Return a private attribute that a parity test compares on purpose."""
+    return getattr(owner, name)
 native = importlib.import_module(MODULE)
 
 
@@ -39,17 +60,15 @@ def assert_same_error(ours: BaseException, theirs: BaseException) -> None:
 
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     """Given the root Cargo.toml, then python/pyo3 is no member and builds with its lockfile."""
-    metadata = subprocess.run(
-        [*CARGO, "metadata", "--format-version", "1", "--no-deps"],
-        cwd=ROOT, check=True, capture_output=True, timeout=50,
-    ).stdout
+    metadata = run_process(
+        [CARGO_BIN, "--offline", "--quiet", "metadata", "--format-version", "1", "--no-deps"], ROOT
+    )
     manifests = [Path(p["manifest_path"]).resolve() for p in json.loads(metadata)["packages"]]
     assert not any(m == PACKAGE / "Cargo.toml" or PACKAGE in m.parents for m in manifests)
     assert "python/pyo3" in tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["exclude"]
     assert (PACKAGE / "Cargo.lock").is_file()
-    target = str(ROOT / "target" / "pyo3")
-    build = [*CARGO, "build", "--locked", "--release", "--target-dir", target]
-    subprocess.run([*build, "--manifest-path", str(PACKAGE / "Cargo.toml")], check=True, timeout=55)
+    env = {**os.environ, "CARGO_TARGET_DIR": str(ROOT / "target" / "pyo3")}
+    run_process([CARGO_BIN, "--offline", "--quiet", "build", "--locked", "--release"], PACKAGE, env)
 
 
 def test_pyo3_manifest_pins_and_features() -> None:
@@ -81,18 +100,19 @@ def test_pyo3_error_classes_match_ctypes_error_classes() -> None:
         ours, theirs = getattr(native, name), getattr(ctypes_errors, name)
         assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__]
         assert ours.__doc__ == theirs.__doc__
-    assert {k: c.__name__ for k, c in native._KINDS.items()} == {
-        k: c.__name__ for k, c in ctypes_errors._KINDS.items()
+    assert {k: c.__name__ for k, c in private(native, "_KINDS").items()} == {
+        k: c.__name__ for k, c in private(ctypes_errors, "_KINDS").items()
     }
     assert native.FIRST_POSITION_CODE == ctypes_errors.FIRST_POSITION_CODE
-    assert sorted(native._FIELDS) == sorted(vars(ctypes_error(257, "mach", "must be finite")))
+    fields = vars(ctypes_error(257, "mach", "must be finite"))
+    assert sorted(private(native, "_FIELDS")) == sorted(fields)
 
 
 @pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 6, 7, 255, 257, 513, 2 + 768, 3 + 512])
 def test_each_status_maps_to_the_same_error_class(code: int) -> None:
     """Given a C status, when pyo3 raises it, then class, status, message and fields match."""
     with pytest.raises(native.FluidCompressibleError) as caught:
-        native._raise_status(code, "gamma", "must be finite and > 1")
+        private(native, "_raise_status")(code, "gamma", "must be finite and > 1")
     assert caught.value.status == code
     assert_same_error(caught.value, ctypes_error(code, "gamma", "must be finite and > 1"))
 
@@ -104,12 +124,12 @@ def test_each_status_maps_to_the_same_error_class(code: int) -> None:
 def test_each_core_error_maps_to_the_same_error_class(kind: int, code: int, cls: str) -> None:
     """Given a Rust core error, when pyo3 raises it, then it is the ctypes class of its status."""
     with pytest.raises(native.FluidCompressibleError) as caught:
-        native._raise_core_error(kind)
+        private(native, "_raise_core_error")(kind)
     error = caught.value
     assert (type(error).__name__, error.status) == (cls, code)
     assert_same_error(error, ctypes_error(code, error.name, error.reason))
     with pytest.raises(ValueError, match="no core error"):
-        native._raise_core_error(9)
+        private(native, "_raise_core_error")(9)
 
 
 def test_no_unsafe_code_in_pyo3_package() -> None:

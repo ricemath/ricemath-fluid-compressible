@@ -111,12 +111,12 @@ def library_name() -> str:
 
 
 def _bundled_path() -> Path:
-    """The copy inside an installed wheel: `_lib/` next to this file."""
+    """Return the copy inside an installed wheel: `_lib/` next to this file."""
     return Path(__file__).resolve().parent / "_lib" / library_name()
 
 
 def _default_path() -> Path:
-    """The release build of the checkout."""
+    """Return the release build of the checkout."""
     return ROOT / "target" / "release" / library_name()
 
 

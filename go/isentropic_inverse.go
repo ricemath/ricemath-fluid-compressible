@@ -15,7 +15,7 @@ func checkedInverseRatio[T Float](gamma, ratio T) error {
 	return nil
 }
 
-func inverseBranch[T Float](regime Regime) (T, T, growth) {
+func inverseBranch[T Float](regime Regime) (lo, hi T, dir growth) {
 	sub := regime == RegimeSubsonic
 	return choose(sub, T(0.5), T(1)), choose(sub, T(1), T(2)), choose(sub, growDown, growUp)
 }

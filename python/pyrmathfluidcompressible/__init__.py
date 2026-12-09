@@ -7,6 +7,8 @@ uses the ctypes layer over the C library. `_backend` names the layer in use: "py
 "ctypes". Both layers have the same public names, signatures and error classes.
 """
 
+from importlib.metadata import version
+
 from . import _errors
 from ._functions import FUNCTIONS
 from ._functions import Regime as _CtypesRegime
@@ -52,8 +54,6 @@ def _core_version() -> str:
     except (LibraryNotFoundError, OSError):
         if _pyo3 is None:
             raise
-        from importlib.metadata import version
-
         return version("pyrmathfluidcompressible")
 
 
