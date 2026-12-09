@@ -2084,3 +2084,9 @@ maturin is not installed: tools/python/build_wheel.py writes the maturin layout
    Compiling heck v0.5.0
    Compiling libm v0.2.16
    Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-compressible v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathfluidcompressible-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 39.33s
+target/wheels/pyrmathfluidcompressible-0.1.1-cp311-abi3-linux_x86_64.whl
