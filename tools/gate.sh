@@ -184,6 +184,10 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "action pins: no bad pypi pin, every uses sha is 40 hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I <<'PY_RELEASE'
 import json
