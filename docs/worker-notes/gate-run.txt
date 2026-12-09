@@ -2090,3 +2090,29 @@ maturin is not installed: tools/python/build_wheel.py writes the maturin layout
    Compiling pyrmathfluidcompressible-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/python/pyo3)
     Finished `release` profile [optimized] target(s) in 39.33s
 target/wheels/pyrmathfluidcompressible-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
+..........                                                               [100%]
+============================= slowest 5 durations ==============================
+1.13s call     ::test_fallback_to_the_ctypes_layer
+0.55s call     ::test_replay_through_pyo3_is_bit_equal
+0.54s call     ::test_fixture_rows_replay
+0.53s call     ::test_replay_through_ctypes_is_bit_equal
+0.07s call     ::test_every_function_covered
+10 passed in 2.95s
+
+== Python: pyo3 package (python/pyo3, outside the root workspace): clippy, build and tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-fluid-compressible v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work)
+   Compiling pyo3-macros v0.30.1
