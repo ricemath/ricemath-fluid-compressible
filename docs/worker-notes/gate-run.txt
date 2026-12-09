@@ -2200,3 +2200,34 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.06s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=683,  4 wallclock secs ( 0.14 usr  0.02 sys +  2.52 cusr  0.41 csys =  3.09 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 51 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_docs.m
+test_docs.m: 2 of 2 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_errors.m
+test_errors.m: 3 of 3 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/matlab/tests/test_part1.m
