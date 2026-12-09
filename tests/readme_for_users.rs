@@ -105,7 +105,9 @@ fn readme_other_languages_have_status_and_link() {
             .find_map(|line| line.strip_prefix("Status: "))
             .unwrap_or_else(|| panic!("{header} has no status"));
         assert!(
-            status.starts_with("complete, not yet published.") || status.starts_with("partial."),
+            status.starts_with("complete, not yet published.")
+                || status.starts_with("complete, published on npm.")
+                || status.starts_with("partial."),
             "{header}: {status}"
         );
         assert!(

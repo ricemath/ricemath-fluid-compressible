@@ -186,7 +186,8 @@ Install from npm:
 npm install @ricemath/fluid-compressible
 ```
 
-Use Node 22 or later. See [docs/wasm.md](docs/wasm.md).
+Use Node 22 or later.
+Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
