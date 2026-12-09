@@ -2,10 +2,13 @@
   "name": "@ricemath/fluid-compressible",
   "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-fluid-compressible WebAssembly module: compressible flow relations.",
+  "homepage": "https://github.com/ricemath/ricemath-fluid-compressible/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-fluid-compressible/issues" },
+  "keywords": ["compressible-flow", "shock", "gas-dynamics", "aerospace", "no-std", "webassembly", "wasm"],
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-fluid-compressible-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-fluid-compressible.git",
     "directory": "wasm/js"
   },
   "type": "module",
