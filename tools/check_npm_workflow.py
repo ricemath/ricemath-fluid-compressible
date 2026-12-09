@@ -21,24 +21,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_action_pins import pin_errors  # reuse: the one sha-pin rule for all workflows
+from check_action_pins import (
+    pin_errors,  # reuse: the one sha-pin rule for all workflows
+)
 
 DEFAULT = ".github/workflows/npm.yml"
 PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_PATTERN = re.compile(r"""tags:\s*\[?\s*['"]?npm-v\*['"]?""")
-
-
-def job_blocks(lines: list[str]) -> dict[str, tuple[int, int]]:
-    """Return {job name: (first line index, last line index)} under `jobs:`."""
-    starts = [(i, m.group(1)) for i, line in enumerate(lines)
-              if (m := re.match(r"^  ([A-Za-z_][\w-]*):\s*$", line))]
-    jobs_at = next((i for i, line in enumerate(lines) if line.startswith("jobs:")), -1)
-    blocks: dict[str, tuple[int, int]] = {}
-    for n, (index, name) in enumerate(starts):
-        if index > jobs_at:
-            end = starts[n + 1][0] - 1 if n + 1 < len(starts) else len(lines) - 1
-            blocks[name] = (index, end)
-    return blocks
+JOB = re.compile(r"^  [A-Za-z_][\w-]*:\s*$")
 
 
 def check(text: str, name: str = "npm.yml") -> list[str]:
@@ -53,8 +43,10 @@ def check(text: str, name: str = "npm.yml") -> list[str]:
         errors.append(f"{name}:1: rule 5: a manual run must run "
                       "`npm publish --dry-run --access public`")
     errors += [f"{err} (rule 6)" for err in pin_errors(name, text)]
-    for start, end in job_blocks(lines).values():
-        body = lines[start:end + 1]
+    jobs_at = next((i for i, line in enumerate(lines) if line.startswith("jobs:")), -1)
+    starts = [i for i, line in enumerate(lines) if i > jobs_at and JOB.match(line)]
+    for start, end in zip(starts, starts[1:] + [len(lines)]):
+        body = lines[start:end]
         job_if = " ".join(line for line in body[:12] if line.startswith("    if:"))
         tag_only = "github.ref_type == 'tag'" in job_if and "npm-v" in job_if
         has_env = any(re.match(r"^    environment:\s*npm\s*$", line) for line in body)
@@ -116,8 +108,10 @@ CASES = {
 
 def self_test() -> int:
     """Run the good file and each bad case. Return 0 when all pass."""
-    failures = [f"good file rejected: {check(SELF_GOOD, 'good.yml')}"] if check(
-        SELF_GOOD, "good.yml") else []
+    failures = []
+    good_errors = check(SELF_GOOD, "good.yml")
+    if good_errors:
+        failures.append(f"good file rejected: {good_errors}")
     for label, (text, rule) in CASES.items():
         errs = check(text, "bad.yml")
         if not any(rule in err and err.startswith("bad.yml:") for err in errs):
