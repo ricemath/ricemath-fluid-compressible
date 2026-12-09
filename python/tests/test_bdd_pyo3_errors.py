@@ -7,11 +7,11 @@ package in target/pyo3-site and runs this file with PYTHONPATH set to that folde
 
 import importlib
 import json
+import os
 import re
 import subprocess
 import tomllib
 from pathlib import Path
-from typing import Any
 
 import pytest
 from pyrmathfluidcompressible import _errors as ctypes_errors
@@ -23,7 +23,7 @@ MODULE = "pyrmathfluidcompressible._native_pyo3"
 CARGO = ["cargo", "--offline", "--quiet"]
 
 
-def private(owner: object, name: str) -> Any:
+def private(owner: object, name: str) -> object:
     """Return a private attribute that a parity test compares on purpose."""
     return getattr(owner, name)
 native = importlib.import_module(MODULE)
@@ -46,16 +46,18 @@ def assert_same_error(ours: BaseException, theirs: BaseException) -> None:
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     """Given the root Cargo.toml, then python/pyo3 is no member and builds with its lockfile."""
     metadata = subprocess.run(
-        [*CARGO, "metadata", "--format-version", "1", "--no-deps"],
+        ["cargo", "--offline", "--quiet", "metadata", "--format-version", "1", "--no-deps"],
         cwd=ROOT, check=True, capture_output=True, timeout=50,
     ).stdout
     manifests = [Path(p["manifest_path"]).resolve() for p in json.loads(metadata)["packages"]]
     assert not any(m == PACKAGE / "Cargo.toml" or PACKAGE in m.parents for m in manifests)
     assert "python/pyo3" in tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["exclude"]
     assert (PACKAGE / "Cargo.lock").is_file()
-    target = str(ROOT / "target" / "pyo3")
-    build = [*CARGO, "build", "--locked", "--release", "--target-dir", target]
-    subprocess.run([*build, "--manifest-path", str(PACKAGE / "Cargo.toml")], check=True, timeout=55)
+    env = {**os.environ, "CARGO_TARGET_DIR": str(ROOT / "target" / "pyo3")}
+    subprocess.run(
+        ["cargo", "--offline", "--quiet", "build", "--locked", "--release"],
+        cwd=PACKAGE, env=env, check=True, timeout=55,
+    )
 
 
 def test_pyo3_manifest_pins_and_features() -> None:
@@ -91,7 +93,8 @@ def test_pyo3_error_classes_match_ctypes_error_classes() -> None:
         k: c.__name__ for k, c in private(ctypes_errors, "_KINDS").items()
     }
     assert native.FIRST_POSITION_CODE == ctypes_errors.FIRST_POSITION_CODE
-    assert sorted(private(native, "_FIELDS")) == sorted(vars(ctypes_error(257, "mach", "must be finite")))
+    fields = vars(ctypes_error(257, "mach", "must be finite"))
+    assert sorted(private(native, "_FIELDS")) == sorted(fields)
 
 
 @pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 6, 7, 255, 257, 513, 2 + 768, 3 + 512])

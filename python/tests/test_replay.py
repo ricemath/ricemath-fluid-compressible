@@ -203,7 +203,6 @@ import pyrmathfluidcompressible as p
 from pyrmathfluidcompressible import _errors
 assert p._backend == "ctypes", p._backend
 assert p.FluidCompressibleError is _errors.FluidCompressibleError
-sys.path.insert(0, sys.argv[1])
 import test_replay
 test_replay.replay()
 print("FALLBACK OK", len(test_replay.read_lines(test_replay.results_path())[0]))
@@ -214,7 +213,8 @@ def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable pyo3 module, when the package imports, then ctypes replays it."""
     results_path()
     done = subprocess.run(
-        [sys.executable, "-c", FALLBACK, str(Path(__file__).resolve().parent)],
+        [sys.executable, "-c", FALLBACK],
+        cwd=Path(__file__).resolve().parent,
         capture_output=True,
         text=True,
         timeout=50,
