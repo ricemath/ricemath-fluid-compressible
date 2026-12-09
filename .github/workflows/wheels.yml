@@ -64,11 +64,12 @@ jobs:
           manylinux: auto
           args: --release --locked --out ../wheelhouse
           # Linux builds run in the manylinux container: the C library is built there too.
+          # No `cd` here: maturin-action runs maturin in the same shell, in python/, and must stay there.
+          # Paths are relative to python/ (the workspace is ../Cargo.toml).
           before-script-linux: |
-            cd ..
-            cargo build --release --locked -p ricemath-fluid-compressible-capi
-            mkdir -p python/pyrmathfluidcompressible/_lib
-            cp target/release/${{ matrix.library }} python/pyrmathfluidcompressible/_lib/
+            cargo build --release --locked --manifest-path ../Cargo.toml -p ricemath-fluid-compressible-capi
+            mkdir -p pyrmathfluidcompressible/_lib
+            cp ../target/release/${{ matrix.library }} pyrmathfluidcompressible/_lib/
       - name: Install the wheel in a fresh virtual environment and replay the fixtures
         shell: bash
         run: |
