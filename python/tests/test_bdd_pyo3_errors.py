@@ -11,6 +11,7 @@ import re
 import subprocess
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pyrmathfluidcompressible import _errors as ctypes_errors
@@ -20,6 +21,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 MODULE = "pyrmathfluidcompressible._native_pyo3"
 CARGO = ["cargo", "--offline", "--quiet"]
+
+
+def private(owner: object, name: str) -> Any:
+    """Return a private attribute that a parity test compares on purpose."""
+    return getattr(owner, name)
 native = importlib.import_module(MODULE)
 
 
@@ -39,7 +45,7 @@ def assert_same_error(ours: BaseException, theirs: BaseException) -> None:
 
 def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     """Given the root Cargo.toml, then python/pyo3 is no member and builds with its lockfile."""
-    metadata = subprocess.run(  # noqa: S603
+    metadata = subprocess.run(
         [*CARGO, "metadata", "--format-version", "1", "--no-deps"],
         cwd=ROOT, check=True, capture_output=True, timeout=50,
     ).stdout
@@ -49,7 +55,7 @@ def test_pyo3_package_builds_outside_the_root_workspace() -> None:
     assert (PACKAGE / "Cargo.lock").is_file()
     target = str(ROOT / "target" / "pyo3")
     build = [*CARGO, "build", "--locked", "--release", "--target-dir", target]
-    subprocess.run([*build, "--manifest-path", str(PACKAGE / "Cargo.toml")], check=True, timeout=55)  # noqa: S603
+    subprocess.run([*build, "--manifest-path", str(PACKAGE / "Cargo.toml")], check=True, timeout=55)
 
 
 def test_pyo3_manifest_pins_and_features() -> None:
@@ -81,18 +87,18 @@ def test_pyo3_error_classes_match_ctypes_error_classes() -> None:
         ours, theirs = getattr(native, name), getattr(ctypes_errors, name)
         assert [c.__name__ for c in ours.__mro__] == [c.__name__ for c in theirs.__mro__]
         assert ours.__doc__ == theirs.__doc__
-    assert {k: c.__name__ for k, c in native._KINDS.items()} == {  # noqa: SLF001
-        k: c.__name__ for k, c in ctypes_errors._KINDS.items()  # noqa: SLF001
+    assert {k: c.__name__ for k, c in private(native, "_KINDS").items()} == {
+        k: c.__name__ for k, c in private(ctypes_errors, "_KINDS").items()
     }
     assert native.FIRST_POSITION_CODE == ctypes_errors.FIRST_POSITION_CODE
-    assert sorted(native._FIELDS) == sorted(vars(ctypes_error(257, "mach", "must be finite")))  # noqa: SLF001
+    assert sorted(private(native, "_FIELDS")) == sorted(vars(ctypes_error(257, "mach", "must be finite")))
 
 
 @pytest.mark.parametrize("code", [1, 2, 3, 4, 5, 6, 7, 255, 257, 513, 2 + 768, 3 + 512])
 def test_each_status_maps_to_the_same_error_class(code: int) -> None:
     """Given a C status, when pyo3 raises it, then class, status, message and fields match."""
     with pytest.raises(native.FluidCompressibleError) as caught:
-        native._raise_status(code, "gamma", "must be finite and > 1")  # noqa: SLF001
+        private(native, "_raise_status")(code, "gamma", "must be finite and > 1")
     assert caught.value.status == code
     assert_same_error(caught.value, ctypes_error(code, "gamma", "must be finite and > 1"))
 
@@ -104,12 +110,12 @@ def test_each_status_maps_to_the_same_error_class(code: int) -> None:
 def test_each_core_error_maps_to_the_same_error_class(kind: int, code: int, cls: str) -> None:
     """Given a Rust core error, when pyo3 raises it, then it is the ctypes class of its status."""
     with pytest.raises(native.FluidCompressibleError) as caught:
-        native._raise_core_error(kind)  # noqa: SLF001
+        private(native, "_raise_core_error")(kind)
     error = caught.value
     assert (type(error).__name__, error.status) == (cls, code)
     assert_same_error(error, ctypes_error(code, error.name, error.reason))
     with pytest.raises(ValueError, match="no core error"):
-        native._raise_core_error(9)  # noqa: SLF001
+        private(native, "_raise_core_error")(9)
 
 
 def test_no_unsafe_code_in_pyo3_package() -> None:

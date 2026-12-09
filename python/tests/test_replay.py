@@ -18,7 +18,8 @@ from typing import NamedTuple
 
 import pyrmathfluidcompressible as package
 import pytest
-from pyrmathfluidcompressible import FluidCompressibleError
+from pyrmathfluidcompressible import FluidCompressibleError, _errors
+from pyrmathfluidcompressible._functions import FUNCTIONS
 
 VARIABLE = "RICEMATH_FLUID_COMPRESSIBLE_RESULTS"
 # Set to 1 by the wheel step of tools/gate.sh: the pyo3 module must be present.
@@ -177,9 +178,6 @@ def pyo3_module() -> ModuleType:
 
 def ctypes_layer() -> SimpleNamespace:
     """Return the ctypes functions and the ctypes error base, as one namespace."""
-    from pyrmathfluidcompressible import _errors  # noqa: PLC0415
-    from pyrmathfluidcompressible._functions import FUNCTIONS  # noqa: PLC0415
-
     return SimpleNamespace(**FUNCTIONS, FluidCompressibleError=_errors.FluidCompressibleError)
 
 
@@ -215,7 +213,7 @@ print("FALLBACK OK", len(test_replay.read_lines(test_replay.results_path())[0]))
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given no importable pyo3 module, when the package imports, then ctypes replays it."""
     results_path()
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-c", FALLBACK, str(Path(__file__).resolve().parent)],
         capture_output=True,
         text=True,
