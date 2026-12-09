@@ -45,7 +45,7 @@ def check(text: str, name: str = "npm.yml") -> list[str]:
     errors += [f"{err} (rule 6)" for err in pin_errors(name, text)]
     jobs_at = next((i for i, line in enumerate(lines) if line.startswith("jobs:")), -1)
     starts = [i for i, line in enumerate(lines) if i > jobs_at and JOB.match(line)]
-    for start, end in zip(starts, starts[1:] + [len(lines)]):
+    for start, end in zip(starts, [*starts[1:], len(lines)], strict=True):
         body = lines[start:end]
         job_if = " ".join(line for line in body[:12] if line.startswith("    if:"))
         tag_only = "github.ref_type == 'tag'" in job_if and "npm-v" in job_if
