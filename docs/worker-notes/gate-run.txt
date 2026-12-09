@@ -2567,3 +2567,9 @@ ok 47 - Given invalid regimes, when called, then branched functions map BAD_CALL
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/excel-xll/tests/harness.c.
+159192 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/target/xll/wine'
