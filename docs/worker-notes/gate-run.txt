@@ -2556,3 +2556,14 @@ ok 47 - Given invalid regimes, when called, then branched functions map BAD_CALL
 # duration_ms 10246.217782
 
 == Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.60s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117524-27cb3cdf90d04fb292ddf090203c3af6/demand-20de9274d57a4f05b4bdb06b021341eb-20261208-224643/work/excel-xll/src/xll.c.
