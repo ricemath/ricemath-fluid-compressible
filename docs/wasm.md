@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The module is a thin layer over the Rust crate. It has no import and it is not published.
+The module is a thin layer over the Rust crate. It has no import. The npm package is `@ricemath/fluid-compressible`.
 
 ## Status
 
@@ -11,7 +11,16 @@ The module is a thin layer over the Rust crate. It has no import and it is not p
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
-## Build
+## Install from npm
+
+```sh
+npm install @ricemath/fluid-compressible
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/fluid-compressible.
+The repository is https://github.com/ricemath/ricemath-fluid-compressible.
+
+## Build from source
 
 Add the target once. This is an owner step: the gate does not install it.
 

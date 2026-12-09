@@ -66,6 +66,34 @@ test("package.json is publishable and its version is the crate version", () => {
     "compressible.d.ts", "compressible.js", "compressible.wasm"]);
 });
 
+const crateToml = readFileSync(join(ROOT, "Cargo.toml"), "utf8");
+const crateRepository = crateToml.match(/^repository = "([^"]+)"/m)?.[1];
+const crateVersion = crateToml.match(/^version = "([^"]+)"/m)?.[1];
+const OLD_REPOSITORY = "ricemath-fluid-compressible-rust";
+
+test("package.json repository.url, directory, homepage and bugs.url name the crate repository", () => {
+  assert.ok(crateRepository, "Cargo.toml has no repository field");
+  assert.equal(manifest.repository?.url, `git+${crateRepository}.git`,
+    "package.json field repository.url must be git+ and the Cargo.toml repository and .git");
+  assert.equal(manifest.repository?.directory, "wasm/js", "package.json field repository.directory must be wasm/js");
+  assert.ok(manifest.homepage?.startsWith(crateRepository),
+    "package.json field homepage must start with the Cargo.toml repository");
+  assert.ok(manifest.bugs?.url?.startsWith(crateRepository),
+    "package.json field bugs.url must start with the Cargo.toml repository");
+});
+
+test("package.json version equals the Cargo.toml version and keywords are present", () => {
+  assert.equal(manifest.version, crateVersion, "package.json field version must equal the Cargo.toml version");
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.length > 0, "package.json field keywords is missing");
+});
+
+test("no file of the packed tarball names the old repository", () => {
+  for (const file of packed) {
+    const text = readFileSync(join(PACKAGE, file.path), "utf8");
+    assert.ok(!text.includes(OLD_REPOSITORY), `tarball file ${file.path} names ${OLD_REPOSITORY}`);
+  }
+});
+
 test("the tarball holds the .wasm file and no file outside the files list", () => {
   const paths = packed.map((f) => f.path).sort();
   assert.ok(paths.includes("compressible.wasm"));
