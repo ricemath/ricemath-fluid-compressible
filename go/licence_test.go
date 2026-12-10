@@ -2,6 +2,7 @@ package fluidcompressible
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -11,7 +12,7 @@ var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 // Given the module folder, when it is read, then each licence file exists and is not empty.
 func TestLicenceFilesExist(t *testing.T) {
 	for _, name := range licenceFiles {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -26,7 +27,7 @@ func TestLicenceFilesExist(t *testing.T) {
 func TestLicenceCopiesMatchTheRoot(t *testing.T) {
 	for _, name := range licenceFiles {
 		want := repoFile(t, name)
-		got, err := os.ReadFile(name)
+		got, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
