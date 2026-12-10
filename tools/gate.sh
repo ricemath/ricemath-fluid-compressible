@@ -451,12 +451,17 @@ env PYTHONPATH="$PWD/target/pyo3-site" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
-(cd go && go build ./... && go vet ./...)
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
+for copy in go/testdata/fixtures/*; do
+  name=${copy##*/}
+  cmp -s "$copy" "tests/fixtures/$name" || { echo "fixture copy differs: $copy and tests/fixtures/$name"; exit 1; }
+done
 
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
@@ -465,11 +470,11 @@ for tool in gofumpt goimports; do
 done
 
 step "Go: staticcheck and golangci-lint"
-(export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"; cd go && staticcheck ./...)
-(export GOLANGCI_LINT_CACHE="$PWD/target/golangci-cache"; cd go && golangci-lint run ./...)
+(export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"; cd go && staticcheck -tags ricemath_capi ./...)
+(export GOLANGCI_LINT_CACHE="$PWD/target/golangci-cache"; cd go && golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -479,6 +484,21 @@ for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
     (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
   fi
 done
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+go_tmp=$(mktemp -d)
+git archive --format=tar HEAD go | tar -xf - -C "$go_tmp"
+(
+  cd "$go_tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/fluid-compressible
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
+rm -rf "$go_tmp"
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
