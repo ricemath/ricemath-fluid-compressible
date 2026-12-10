@@ -192,7 +192,8 @@ Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `fluidcompressible`, standard library only).
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install: `go get ricemath.com/fluid-compressible@latest`.
+Documentation: https://pkg.go.dev/ricemath.com/fluid-compressible. See also [docs/go.md](docs/go.md).
 
 ### Perl
 

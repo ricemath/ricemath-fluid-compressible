@@ -5,7 +5,9 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
+	"path/filepath"
 	"reflect"
 	"runtime"
 	"strings"
@@ -106,5 +108,178 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 				t.Errorf("docs/go.md: missing API name %s", identifier)
 			}
 		}
+	}
+}
+
+func readmeFile(t *testing.T, name string) string {
+	t.Helper()
+	data, err := os.ReadFile(name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestReadmeSectionsInOrder(t *testing.T) {
+	readme := readmeFile(t, "README.md")
+	headings := []string{
+		"# fluidcompressible\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-compressible.svg)](https://pkg.go.dev/ricemath.com/fluid-compressible)",
+		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+	}
+	pos := 0
+	for _, h := range headings {
+		i := strings.Index(readme[pos:], h)
+		if i < 0 {
+			t.Fatalf("README.md: missing or out of order: %q", strings.TrimSpace(h))
+		}
+		pos += i + len(h)
+	}
+}
+
+func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
+	readme := readmeFile(t, "README.md")
+	source := readmeFile(t, "example_test.go")
+	_, goBlock, ok := strings.Cut(readme, "```go\n")
+	if !ok {
+		t.Fatal("README.md: no go block")
+	}
+	goBlock, _, _ = strings.Cut(goBlock, "\n```")
+	var kept []string
+	skip := false
+	for line := range strings.SplitSeq(goBlock, "\n") {
+		switch {
+		case line == "package main", line == "func main() {", line == "}":
+			continue
+		case line == "import (":
+			skip = true
+			continue
+		case skip:
+			if line == ")" {
+				skip = false
+			}
+			continue
+		}
+		kept = append(kept, line)
+	}
+	got := strings.Trim(strings.Join(kept, "\n"), "\n")
+	positions := token.NewFileSet()
+	file := must(parser.ParseFile(positions, "example_test.go", source, parser.ParseComments))
+	var want, output string
+	for _, decl := range file.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		body := source[positions.Position(fn.Body.Pos()).Offset:positions.Position(fn.Body.End()).Offset]
+		_, marked, found := strings.Cut(body, "// docs:start\n")
+		if !found {
+			continue
+		}
+		code, _, _ := strings.Cut(marked, "// docs:end")
+		lines := strings.Split(strings.TrimRight(code, "\t\n"), "\n")
+		for i := range lines {
+			lines[i] = strings.TrimPrefix(lines[i], "\t")
+		}
+		want = strings.Join(lines, "\n")
+		output = exampleOutput(t, fn.Name.Name, body)
+		break
+	}
+	// The program body is inside func main, so it has one more tab in README.md.
+	var trimmed []string
+	for line := range strings.SplitSeq(got, "\n") {
+		trimmed = append(trimmed, strings.TrimPrefix(line, "\t"))
+	}
+	got = strings.Join(trimmed, "\n")
+	if got != want {
+		t.Errorf("README.md: go block differs from example_test.go\ngot:\n%s\nwant:\n%s", got, want)
+	}
+	_, text, ok := strings.Cut(readme, "```text\n")
+	if !ok {
+		t.Fatal("README.md: no text block")
+	}
+	text, _, _ = strings.Cut(text, "\n```")
+	gotLines, wantLines := strings.Split(text, "\n"), strings.Split(output, "\n")
+	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
+		g, w := "<missing>", "<missing>"
+		if i < len(gotLines) {
+			g = gotLines[i]
+		}
+		if i < len(wantLines) {
+			w = wantLines[i]
+		}
+		if g != w {
+			t.Errorf("README.md: output line %d: got %q, want %q", i+1, g, w)
+		}
+	}
+}
+
+func TestPackageDocLinks(t *testing.T) {
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		text := readmeFile(t, name)
+		for rest := text; ; {
+			_, after, ok := strings.Cut(rest, "](")
+			if !ok {
+				break
+			}
+			target, tail, _ := strings.Cut(after, ")")
+			rest = tail
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "#") {
+				t.Errorf("%s: link %q is neither relative nor https", name, target)
+				continue
+			}
+			target, _, _ = strings.Cut(target, "#")
+			if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s: link %q: %v", name, target, err)
+			}
+		}
+	}
+}
+
+func TestChangelogTopVersion(t *testing.T) {
+	log := readmeFile(t, "CHANGELOG.md")
+	_, rest, ok := strings.Cut(log, "\n## [")
+	if !ok {
+		t.Fatal("CHANGELOG.md: no version entry")
+	}
+	version, _, _ := strings.Cut(rest, "]")
+	if version != Version {
+		t.Errorf("CHANGELOG.md: top version %q, want %q", version, Version)
+	}
+	if !strings.Contains(log, "`go/v"+Version+"`") && !strings.Contains(log, "`go/v<version>`") {
+		t.Error("CHANGELOG.md: missing tag form go/v<version>")
+	}
+}
+
+func TestNoReplaceLineInGoFolder(t *testing.T) {
+	module := "ricemath.com/fluid-compressible"
+	oldPath := "github.com/ricemath/" + "ricemath-fluid-compressible-rust/go"
+	err := filepath.WalkDir(".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || path == "docs_test.go" || strings.HasPrefix(path, "testdata") {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		text := string(data)
+		if strings.Contains(text, oldPath) {
+			t.Errorf("%s: names %s", path, oldPath)
+		}
+		for line := range strings.SplitSeq(text, "\n") {
+			if strings.HasPrefix(strings.TrimSpace(line), "replace ") && strings.Contains(line, module) {
+				t.Errorf("%s: replace line %q", path, line)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
