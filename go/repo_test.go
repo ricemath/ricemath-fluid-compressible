@@ -46,6 +46,28 @@ func repoFile(t *testing.T, rel string) []byte {
 	return data
 }
 
+// Given a fixture copy in testdata, when the repository folder is present, then each copy equals its source.
+func TestFixtureCopiesMatchTheRepository(t *testing.T) {
+	source := repoDir(t, "tests/fixtures")
+	entries, err := os.ReadDir("testdata/fixtures")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range entries {
+		want, err := fs.ReadFile(source, entry.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := os.ReadFile(filepath.Join("testdata/fixtures", entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != string(want) {
+			t.Fatalf("testdata/fixtures/%s differs from tests/fixtures/%s", entry.Name(), entry.Name())
+		}
+	}
+}
+
 // repoDir opens a folder by its path from the repository root.
 func repoDir(t *testing.T, rel string) fs.FS {
 	t.Helper()
