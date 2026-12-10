@@ -23,7 +23,9 @@ def read(path: Path) -> str:
 BLOCKS = [
     pytest.param(block, id=f"{path.stem}-{number}")
     for path in RUN
-    for number, block in enumerate(re.findall(r"^```python\n(.*?)^```$", read(path), re.MULTILINE | re.DOTALL))
+    for number, block in enumerate(
+        re.findall(r"^```python\n(.*?)^```$", read(path), re.MULTILINE | re.DOTALL)
+    )
     if block.split("\n", 1)[0] != "# not run"
 ]
 

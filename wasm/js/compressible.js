@@ -54,7 +54,7 @@ async function packagedBytes() {
     // Module names in variables: a browser bundle and the type check need no Node types.
     const fsName = "node:fs/promises";
     const urlName = "node:url";
-    const { readFile } = /** @type {{readFile: (path: string) => Promise<Uint8Array>}} */ (await import(fsName));
+    const { readFile } = /** @type {{readFile: (path: string) => Promise<Uint8Array<ArrayBuffer>>}} */ (await import(fsName));
     const { fileURLToPath } = /** @type {{fileURLToPath: (url: URL) => string}} */ (await import(urlName));
     return readFile(fileURLToPath(url));
   }
