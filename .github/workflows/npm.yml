@@ -32,7 +32,7 @@ jobs:
           cargo run --locked --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/compressible.wasm < target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
-      - name: tag run: the tag must be npm-v plus the package version
+      - name: 'tag run: the tag must be npm-v plus the package version'
         if: github.ref_type == 'tag'
         env:
           TAG: ${{ github.ref_name }}
@@ -42,7 +42,7 @@ jobs:
             echo "tag $TAG does not match npm-v$version from wasm/js/package.json" >&2
             exit 1
           fi
-      - name: manual run: dry run only, nothing is published
+      - name: 'manual run: dry run only, nothing is published'
         if: github.event_name == 'workflow_dispatch'
         run: npm publish --dry-run --access public
         working-directory: wasm/js
