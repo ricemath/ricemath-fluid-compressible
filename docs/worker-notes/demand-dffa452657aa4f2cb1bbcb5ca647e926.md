@@ -1,1 +1,2 @@
 Plan: rename module path, add build tag, fixture copies, repo_test helpers, gate steps.
+- 2026-12-10T05:51:28Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-dffa452657aa4f2cb1bbcb5ca647e926.md, go/cgo/doc.go, go/cgo/fluidcompressiblecgo.go, go/cgo/fluidcompressiblecgo_test.go, go/docs_test.go, go/example_test.go, go/fluidcompressible_test.go, go/go.mod, go/rayleigh_inverse_test.go, go/replay_test.go, go/repo_test.go.
