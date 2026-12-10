@@ -113,7 +113,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readmeFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,14 +137,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	}
 }
 
-func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
-	readme := readmeFile(t, "README.md")
-	source := readmeFile(t, "example_test.go")
-	_, goBlock, ok := strings.Cut(readme, "```go\n")
-	if !ok {
-		t.Fatal("README.md: no go block")
-	}
-	goBlock, _, _ = strings.Cut(goBlock, "\n```")
+func readmeProgramBody(goBlock string) string {
 	var kept []string
 	skip := false
 	for line := range strings.SplitSeq(goBlock, "\n") {
@@ -162,7 +155,18 @@ func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
 		}
 		kept = append(kept, line)
 	}
-	got := strings.Trim(strings.Join(kept, "\n"), "\n")
+	return strings.Trim(strings.Join(kept, "\n"), "\n")
+}
+
+func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
+	readme := readmeFile(t, "README.md")
+	source := readmeFile(t, "example_test.go")
+	_, goBlock, ok := strings.Cut(readme, "```go\n")
+	if !ok {
+		t.Fatal("README.md: no go block")
+	}
+	goBlock, _, _ = strings.Cut(goBlock, "\n```")
+	got := readmeProgramBody(goBlock)
 	positions := token.NewFileSet()
 	file := must(parser.ParseFile(positions, "example_test.go", source, parser.ParseComments))
 	var want, output string
@@ -264,7 +268,7 @@ func TestNoReplaceLineInGoFolder(t *testing.T) {
 		if entry.IsDir() || path == "docs_test.go" || strings.HasPrefix(path, "testdata") {
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
