@@ -1,7 +1,6 @@
 package fluidcompressible
 
 import (
-	"os"
 	"regexp"
 	"testing"
 )
