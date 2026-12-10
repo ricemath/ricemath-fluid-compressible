@@ -126,7 +126,8 @@ def self_test() -> int:
     if good_errors:
         failures.append(f"good file rejected: {good_errors}")
     quoted = SELF_GOOD.replace("      - uses: actions/checkout",
-                               "      - name: 'a: b'\n        run: true\n      - uses: actions/checkout")
+                               "      - name: 'a: b'\n        run: true\n"
+                               "      - uses: actions/checkout")
     if any("quote the name" in err for err in check(quoted, "good.yml")):
         failures.append("quoted name with ': ' was rejected")
     unquoted = quoted.replace("'a: b'", "a: b")
