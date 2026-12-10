@@ -29,6 +29,7 @@ DEFAULT = ".github/workflows/npm.yml"
 PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_PATTERN = re.compile(r"""tags:\s*\[?\s*['"]?npm-v\*['"]?""")
 JOB = re.compile(r"^  [A-Za-z_][\w-]*:\s*$")
+NAME = re.compile(r"^\s*(?:-\s+)?name:\s+(\S.*)$")
 
 
 def check(text: str, name: str = "npm.yml") -> list[str]:
@@ -43,6 +44,11 @@ def check(text: str, name: str = "npm.yml") -> list[str]:
         errors.append(f"{name}:1: rule 5: a manual run must run "
                       "`npm publish --dry-run --access public`")
     errors += [f"{err} (rule 6)" for err in pin_errors(name, text)]
+    for number, line in enumerate(lines, start=1):
+        found = NAME.match(line)
+        value = found.group(1) if found else ""
+        if value and value[0] not in "'\"" and ": " in value:
+            errors.append(f'{name} line {number}: quote the name, it contains ": "')
     jobs_at = next((i for i, line in enumerate(lines) if line.startswith("jobs:")), -1)
     starts = [i for i, line in enumerate(lines) if i > jobs_at and JOB.match(line)]
     for start, end in zip(starts, [*starts[1:], len(lines)], strict=True):
@@ -112,6 +118,13 @@ def self_test() -> int:
     good_errors = check(SELF_GOOD, "good.yml")
     if good_errors:
         failures.append(f"good file rejected: {good_errors}")
+    quoted = SELF_GOOD.replace("      - uses: actions/checkout",
+                               "      - name: 'a: b'\n        run: true\n      - uses: actions/checkout")
+    if any("quote the name" in err for err in check(quoted, "good.yml")):
+        failures.append("quoted name with ': ' was rejected")
+    unquoted = quoted.replace("'a: b'", "a: b")
+    if not any("quote the name" in err for err in check(unquoted, "good.yml")):
+        failures.append("unquoted name with ': ' was not rejected")
     for label, (text, rule) in CASES.items():
         errs = check(text, "bad.yml")
         if not any(rule in err and err.startswith("bad.yml:") for err in errs):
