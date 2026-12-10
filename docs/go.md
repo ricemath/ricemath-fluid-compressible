@@ -1,6 +1,6 @@
 # Pure Go package
 
-`go/` ports all 50 public functions of the Rust crate to package `fluidcompressible`. It computes one-dimensional flow of a perfect gas with constant `gamma`. The Go module is not published.
+`go/` ports all 50 public functions of the Rust crate to package `fluidcompressible`. It computes one-dimensional flow of a perfect gas with constant `gamma`.
 
 ## Status
 
@@ -20,13 +20,13 @@
 
 Use Go 1.24 or newer. The module path is `ricemath.com/fluid-compressible`; the package name is `fluidcompressible`. It uses the standard library only, with no third-party module. The pure Go package needs no Rust toolchain or C compiler.
 
-Until publication, use a clone. In your application's `go.mod`, use a local `replace` line (replace the path with your clone's `go/` directory):
+Install the module from the module proxy:
 
-```go
-require ricemath.com/fluid-compressible v0.0.0
-
-replace ricemath.com/fluid-compressible => ../ricemath-fluid-compressible-rust/go
+```sh
+go get ricemath.com/fluid-compressible@latest
 ```
+
+See [go/README.md](../go/README.md) for the package overview and [go/INSTALL.md](../go/INSTALL.md) for more ways to install.
 
 ## API
 
