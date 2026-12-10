@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-compressible-rust/go/internal/fixture"
+	"ricemath.com/fluid-compressible/internal/fixture"
 )
 
 type report struct {
@@ -68,7 +68,7 @@ func replay[T Float](t *testing.T, name string, f any) report {
 
 func replayRows[T Float](name string, f func(string, []T) (T, error)) (summary report, failedRows []string) {
 	file := choose(is32[T](), "values_f32.tsv", "values.tsv")
-	table := must(fixture.Read("../tests/fixtures/" + file))
+	table := must(fixture.Read("testdata/fixtures/" + file))
 	var r report
 	var failures failureSet
 	last := make(map[string][2]float64)

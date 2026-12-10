@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidcompressiblecgo
 
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	fc "github.com/ricemath/ricemath-fluid-compressible-rust/go"
-	"github.com/ricemath/ricemath-fluid-compressible-rust/go/internal/fixture"
+	fc "ricemath.com/fluid-compressible"
+	"ricemath.com/fluid-compressible/internal/fixture"
 )
 
 type pair struct {
@@ -146,7 +146,7 @@ func TestAgreement(t *testing.T) {
 
 func replay[T fc.Float](t *testing.T, file string, eps float64, f32 bool) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func replay[T fc.Float](t *testing.T, file string, eps float64, f32 bool) {
 
 func firstGood(tb testing.TB, name string) (table *fixture.Table, row []string) {
 	tb.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
+	table, err := fixture.Read("../testdata/fixtures/values.tsv")
 	if err != nil {
 		tb.Fatal(err)
 	}

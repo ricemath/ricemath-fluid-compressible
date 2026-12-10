@@ -9,5 +9,10 @@
 //
 // The pure Go package is the default choice. Use this optional package when the
 // result must have the exact bits of the Rust implementation for the same inputs.
+// This package is for tests in a clone of the repository. Build the C library
+// first (cargo build --release of the capi crate, as tools/gate.sh does), then
+// run go test -tags ricemath_capi ./cgo/... in go/. It does not work from the
+// module cache.
+//
 // With cgo disabled, only this documentation file is built; no computing API exists.
 package fluidcompressiblecgo
