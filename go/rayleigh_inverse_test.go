@@ -23,7 +23,7 @@ func TestRayleighMachFromTotalTemperatureRatioReplayAndRoundTrips(t *testing.T) 
 
 // Compare the root re-exports with concrete Go function values so additions fail until ported.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	source := string(must(os.ReadFile("../src/lib.rs")))
+	source := string(repoFile(t, "src/lib.rs"))
 	exports := regexp.MustCompile(`(?s)(?m)^pub use [a-z_]+::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	rust := make(map[string]bool)

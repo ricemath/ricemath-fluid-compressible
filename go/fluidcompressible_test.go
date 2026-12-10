@@ -15,10 +15,7 @@ import (
 )
 
 func TestVersion(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(data), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -76,7 +73,7 @@ func TestErrors(t *testing.T) {
 
 func TestFixtureTables(t *testing.T) {
 	for name, count := range map[string]int{"values.tsv": 6653, "values_f32.tsv": 6609} {
-		path := "../tests/fixtures/" + name
+		path := "testdata/fixtures/" + name
 		table, err := fixture.Read(path)
 		if err != nil {
 			t.Fatal(err)
@@ -84,7 +81,7 @@ func TestFixtureTables(t *testing.T) {
 		if len(table.Rows) != count {
 			t.Fatalf("%s: got %d rows", name, len(table.Rows))
 		}
-		data, err := fs.ReadFile(os.DirFS("../tests/fixtures"), name)
+		data, err := fs.ReadFile(os.DirFS("testdata/fixtures"), name)
 		if err != nil {
 			t.Fatal(err)
 		}
