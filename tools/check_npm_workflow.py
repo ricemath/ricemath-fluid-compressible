@@ -32,6 +32,17 @@ JOB = re.compile(r"^  [A-Za-z_][\w-]*:\s*$")
 NAME = re.compile(r"^\s*(?:-\s+)?name:\s+(\S.*)$")
 
 
+def unquoted_name_errors(lines: list[str], name: str) -> list[str]:
+    """Rule 7: a step or job name containing ': ' must be quoted (YAML would fail)."""
+    errors: list[str] = []
+    for number, line in enumerate(lines, start=1):
+        found = NAME.match(line)
+        value = found.group(1) if found else ""
+        if value and value[0] not in "'\"" and ": " in value:
+            errors.append(f'{name} line {number}: quote the name, it contains ": "')
+    return errors
+
+
 def check(text: str, name: str = "npm.yml") -> list[str]:
     """Return a list of 'file:line: rule' errors. Empty when the file passes."""
     lines = text.split("\n")
@@ -44,11 +55,7 @@ def check(text: str, name: str = "npm.yml") -> list[str]:
         errors.append(f"{name}:1: rule 5: a manual run must run "
                       "`npm publish --dry-run --access public`")
     errors += [f"{err} (rule 6)" for err in pin_errors(name, text)]
-    for number, line in enumerate(lines, start=1):
-        found = NAME.match(line)
-        value = found.group(1) if found else ""
-        if value and value[0] not in "'\"" and ": " in value:
-            errors.append(f'{name} line {number}: quote the name, it contains ": "')
+    errors += unquoted_name_errors(lines, name)
     jobs_at = next((i for i, line in enumerate(lines) if line.startswith("jobs:")), -1)
     starts = [i for i, line in enumerate(lines) if i > jobs_at and JOB.match(line)]
     for start, end in zip(starts, [*starts[1:], len(lines)], strict=True):
