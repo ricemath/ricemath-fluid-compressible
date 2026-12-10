@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-fluid-compressible-rust/go/internal/fixture"
+	"ricemath.com/fluid-compressible/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
@@ -29,7 +29,7 @@ func TestModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(data) != "module github.com/ricemath/ricemath-fluid-compressible-rust/go\n\ngo 1.24\n" {
+	if string(data) != "module ricemath.com/fluid-compressible\n\ngo 1.24\n" {
 		t.Fatal("module must use Go 1.24 and the standard library only")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {

@@ -100,7 +100,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := string(must(os.ReadFile("../docs/go.md")))
 	for rust, port := range rayleighPublicPorts() {
 		qualified := runtime.FuncForPC(reflect.ValueOf(port).Pointer()).Name()
-		name := strings.Split(strings.TrimPrefix(qualified, "github.com/ricemath/ricemath-fluid-compressible-rust/go."), "[")[0]
+		name := strings.Split(strings.TrimPrefix(qualified, "ricemath.com/fluid-compressible."), "[")[0]
 		for _, identifier := range []string{rust, name} {
 			if !strings.Contains(doc, fmt.Sprintf("%#q", identifier)) {
 				t.Errorf("docs/go.md: missing API name %s", identifier)

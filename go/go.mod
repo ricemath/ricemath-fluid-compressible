@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-fluid-compressible-rust/go
+module ricemath.com/fluid-compressible
 
 go 1.24

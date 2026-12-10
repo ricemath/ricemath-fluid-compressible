@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	fluidcompressible "github.com/ricemath/ricemath-fluid-compressible-rust/go"
+	fluidcompressible "ricemath.com/fluid-compressible"
 )
 
 func ExampleIsentropicTemperatureRatio() {

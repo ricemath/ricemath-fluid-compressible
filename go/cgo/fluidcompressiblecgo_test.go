@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidcompressiblecgo
 
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	fc "github.com/ricemath/ricemath-fluid-compressible-rust/go"
-	"github.com/ricemath/ricemath-fluid-compressible-rust/go/internal/fixture"
+	fc "ricemath.com/fluid-compressible"
+	"ricemath.com/fluid-compressible/internal/fixture"
 )
 
 type pair struct {

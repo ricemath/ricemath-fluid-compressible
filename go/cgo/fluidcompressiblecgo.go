@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package fluidcompressiblecgo
 
@@ -32,7 +32,7 @@ import (
 	"fmt"
 	"strings"
 
-	fc "github.com/ricemath/ricemath-fluid-compressible-rust/go"
+	fc "ricemath.com/fluid-compressible"
 )
 
 // C scalar aliases keep the precision conversions explicit at each boundary.

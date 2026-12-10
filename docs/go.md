@@ -18,14 +18,14 @@
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-fluid-compressible-rust/go`; the package name is `fluidcompressible`. It uses the standard library only, with no third-party module. The pure Go package needs no Rust toolchain or C compiler.
+Use Go 1.24 or newer. The module path is `ricemath.com/fluid-compressible`; the package name is `fluidcompressible`. It uses the standard library only, with no third-party module. The pure Go package needs no Rust toolchain or C compiler.
 
 Until publication, use a clone. In your application's `go.mod`, use a local `replace` line (replace the path with your clone's `go/` directory):
 
 ```go
-require github.com/ricemath/ricemath-fluid-compressible-rust/go v0.0.0
+require ricemath.com/fluid-compressible v0.0.0
 
-replace github.com/ricemath/ricemath-fluid-compressible-rust/go => ../ricemath-fluid-compressible-rust/go
+replace ricemath.com/fluid-compressible => ../ricemath-fluid-compressible-rust/go
 ```
 
 ## API
@@ -178,7 +178,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 
 [go/example_test.go](../go/example_test.go) contains five executable examples. Their inputs come from the first successful row of each function in `values.tsv`; the error example uses its first error row. Each `Output` block is checked by `go test`, with numeric values printed to 10 significant digits.
 
-For a small program, import `"errors"`, `"fmt"` and `"github.com/ricemath/ricemath-fluid-compressible-rust/go"`.
+For a small program, import `"errors"`, `"fmt"` and `"ricemath.com/fluid-compressible"`.
 
 Put the following two snippets in `main`. They are the marked code of `ExampleIsentropicTemperatureRatio` and `Example_errors`, respectively. `TestDocsGoHoldsTheExample` checks both snippets and their combined output; `TestDocsGoNamesEveryFunction` checks every function name in the API table.
 
@@ -212,7 +212,7 @@ Run the examples and document checks from `go/`: `go test -race -run 'Example|Do
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-fluid-compressible-rust/go/cgo`
+The optional package `ricemath.com/fluid-compressible/cgo`
 returns the Rust results through the C library. Build the static library from the
 repository root before building a cgo consumer:
 
@@ -226,8 +226,8 @@ Linux linker flags. Keep the repository layout when using a local module replace
 
 ```go
 import (
-    fluidcompressible "github.com/ricemath/ricemath-fluid-compressible-rust/go"
-    fluidcompressiblecgo "github.com/ricemath/ricemath-fluid-compressible-rust/go/cgo"
+    fluidcompressible "ricemath.com/fluid-compressible"
+    fluidcompressiblecgo "ricemath.com/fluid-compressible/cgo"
 )
 
 // All 50 computing functions have float64 and float32 entry points.
