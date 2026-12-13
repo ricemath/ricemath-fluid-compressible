@@ -11,60 +11,44 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
+UC = "docs/pages/under-construction.md#"
+_UC = " (under construction)"
+_LANG = """Rust=README.md
+Go=go/README.md
+Python=python/README.md
+JavaScript and TypeScript=wasm/js/README.md
+C=docs/c-api.md
+R{u}={c}r
+Perl=docs/perl.md
+Java{u}={c}java
+Ada{u}={c}ada
+Kotlin{u}={c}kotlin
+Fortran{u}={c}fortran
+MATLAB and Octave=docs/matlab.md
+C# and .NET{u}={c}csharp
+Excel=docs/excel.md
+PHP{u}={c}php
+Swift{u}={c}swift
+Visual Basic{u}={c}vb"""
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{name}]({link})"
-    for name, link in [
-        ("Rust", BASE + "README.md"),
-        ("Go", BASE + "go/README.md"),
-        ("Python", BASE + "python/README.md"),
-        ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-        ("C", BASE + "docs/c-api.md"),
-        ("R (under construction)", UC + "r"),
-        ("Perl", BASE + "docs/perl.md"),
-        ("Java (under construction)", UC + "java"),
-        ("Ada (under construction)", UC + "ada"),
-        ("Kotlin (under construction)", UC + "kotlin"),
-        ("Fortran (under construction)", UC + "fortran"),
-        ("MATLAB and Octave", BASE + "docs/matlab.md"),
-        ("C# and .NET (under construction)", UC + "csharp"),
-        ("Excel", BASE + "docs/excel.md"),
-        ("PHP (under construction)", UC + "php"),
-        ("Swift (under construction)", UC + "swift"),
-        ("Visual Basic (under construction)", UC + "vb"),
-    ]
+    f"[{n}]({BASE}{p})"
+    for n, p in (x.format(u=_UC, c=UC).split("=") for x in _LANG.splitlines())
 )
+_LIC = "[MIT licence](" + BASE + "LICENSE-MIT) or the "
 FOOTER = (
-    "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    + _LIC
+    + "[Apache Licence 2.0]("
     + BASE
-    + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + BASE + "LICENSE-APACHE), at your option.\n\n"
-    "<!-- user-page -->"
+    + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = "factory-progress,dev-0,PLAN.md,mutants,lint standard,fixture,route O,route X,not yet published,names no overlap".split(
+    ","
+)
 SPECIAL = ("functions.md", "under-construction.md")
-PAGES = [
-    "README.md",
-    "python/README.md",
-    "wasm/js/README.md",
-    "go/README.md",
-    "docs/*.md",
-    "docs/pages/*.md",
-]
+PAGES = "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md".split()
 
 
 def norm(name):
