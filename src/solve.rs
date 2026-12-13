@@ -471,4 +471,24 @@ mod tests {
             assert_eq!(calls.get(), points.len());
         }
     }
+    #[test]
+    fn subnormal_residuals_preserve_sides_and_exact_root_call_counts() {
+        use core::cell::Cell;
+        for reverse in [false, true] {
+            let tiny = f64::from_bits(1);
+            let calls = Cell::new(0);
+            let root = solve_monotone(
+                |x: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(if reverse { (1.0 - x) * tiny } else { x * tiny })
+                },
+                0.0,
+                2.0,
+                Grow::No,
+                if reverse { 0.0 } else { tiny },
+            );
+            assert_eq!(root, Ok(1.0));
+            assert_eq!(calls.get(), 3);
+        }
+    }
 }
