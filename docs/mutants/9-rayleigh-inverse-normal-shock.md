@@ -36,8 +36,9 @@ computed low parts; this finite search does not settle all valid f32 or f64 inpu
 The installed cargo-mutants version is 27.1.0. The first baseline failed because
 it captured an intermediate exploratory test with unnecessary qualifications;
 the corrected baseline passed (83 seconds build, 37 seconds tests), with 742
-mutations enumerated. The sweep was stopped after that baseline; a complete sweep is requested in
-`NEEDS_INPUT.json` because it exceeds the session budget at that rate. No complete MISSED/TIMEOUT inventory
+mutations enumerated. The interrupted sweep completed 28 of the 742 mutations: 26 caught, two
+unviable, zero missed, and zero timed out; a complete sweep is requested in
+`NEEDS_INPUT.json` because it needs a longer run. No complete MISSED/TIMEOUT inventory
 is claimed, and no listed mutant has been shown killed by this row.
 
 The unresolved comparison needs either a distinguishing valid input or a proof
