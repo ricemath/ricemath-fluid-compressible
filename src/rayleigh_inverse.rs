@@ -606,11 +606,11 @@ mod tests {
     #[test]
     fn probe_zero_low_part() {
         let mut bits = 123456789_u32;
-        for _ in 0..2_000_000 {
+        for index in 0..8_388_607 {
             bits ^= bits << 13;
             bits ^= bits >> 17;
             bits ^= bits << 5;
-            let gamma = f32::from_bits(0x3f80_0001 + bits % 0x4000_0000);
+            let gamma = f32::from_bits(0x3f80_0001 + index);
             let u = dd_mul(super::dd_sub((gamma, 0.0), (1.0, 0.0)), (0.5, 0.0));
             let s = super::dd_div(dd_ln1p(u), super::dd_add(u, u));
             let p = dd_mul((2.0, 0.0), dd_exp((-s.0, -s.1)));
