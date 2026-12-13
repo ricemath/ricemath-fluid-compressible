@@ -30,8 +30,9 @@ The focused command `cargo test --offline --locked -j 2 --test
 mutants_9_rayleigh_inverse_normal_shock --lib` passed: 36 unit tests in
 0.36 seconds and five integration tests in 0.02 seconds. Production code is
 unchanged. Temporary release probes were removed: all f32 gamma values strictly
-between 1 and 8, plus two million samples over a wider exponent range, had nonzero
-computed low parts; this finite search does not settle all valid f32 or f64 inputs.
+between 1 and 8, plus two million samples over a wider exponent range, produced
+no low component comparing equal to zero (nonfinite intermediate results were
+not excluded by the broad probe); this search does not settle all valid inputs.
 
 The installed cargo-mutants version is 27.1.0. The first baseline failed because
 it captured an intermediate exploratory test with unnecessary qualifications;
