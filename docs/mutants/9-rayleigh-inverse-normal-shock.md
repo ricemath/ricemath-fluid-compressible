@@ -52,3 +52,15 @@ Mach is below `MAX` (for gamma 3 the ratio is strictly below Mach for every
 Mach greater than 1, and their quotient tends to sqrt(2)/3).
 The production code is unchanged; the new test restricts its largest-target
 cases to gamma near 1 and gamma 1.4, whose true roots are representable.
+
+`nice -n 10 tools/gate.sh` exited 2 in the standalone Go-module copy step:
+`git archive --format=tar HEAD go | tar -xf - ...` produced an invalid tar stream
+(`tar: This does not look like a tar archive`). The Git command resolves to a
+launcher shim in this environment. The gate passed Rust tests, no_std tests,
+validation-report comparison, documentation, C, WebAssembly, Python, and Go checks
+through cross builds before stopping; later binding checks were not reached.
+There is no `GATE GREEN` result. No gate or launcher file was changed.
+
+After narrowing the extreme-target cases, the five integration tests were rerun
+and passed in 0.01 seconds; the new solver test also passed with default features
+disabled in 0.01 seconds.
