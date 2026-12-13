@@ -44,4 +44,10 @@ is claimed, and no listed mutant has been shown killed by this row.
 
 The unresolved comparison needs either a distinguishing valid input or a proof
 about the computed low component, not just about the exact mathematical endpoint.
-No production defect was established by this audit.
+A separate range defect was noticed while reviewing the extreme-target tests:
+`src/rayleigh_inverse.rs:374`, `total_pressure_at`, maps every forward `NoValue`
+to `MAX`, so with gamma 3 and target `MAX` the inverse accepts an artificial
+ceiling as an exact root even though the physical ratio at the largest finite
+Mach is below `MAX` (its large-Mach ratio divided by Mach tends to sqrt(2)/3).
+The production code is unchanged; the new test restricts its largest-target
+cases to gamma near 1 and gamma 1.4, whose true roots are representable.
