@@ -26,4 +26,20 @@ The former row's claim that a transcendental exact value implies a nonzero compu
 low part is not a proof about finite arithmetic. This audit leaves that case open
 unless a distinguishing input or a finite-arithmetic proof is obtained.
 
-Validation results will be recorded after the running mutation audit and gate finish.
+The focused command `cargo test --offline --locked -j 2 --test
+mutants_9_rayleigh_inverse_normal_shock --lib` passed: 36 unit tests in
+0.36 seconds and five integration tests in 0.02 seconds. Production code is
+unchanged. Temporary release probes were removed: all f32 gamma values strictly
+between 1 and 8, plus two million samples over a wider exponent range, had nonzero
+computed low parts; this finite search does not settle all valid f32 or f64 inputs.
+
+The installed cargo-mutants version is 27.1.0. The first baseline failed because
+it captured an intermediate exploratory test with unnecessary qualifications;
+the corrected baseline passed (83 seconds build, 37 seconds tests), with 742
+mutations enumerated. A complete sweep is requested in `NEEDS_INPUT.json` because
+it exceeds the session budget at that rate. No complete MISSED/TIMEOUT inventory
+is claimed, and no listed mutant has been shown killed by this row.
+
+The unresolved comparison needs either a distinguishing valid input or a proof
+about the computed low component, not just about the exact mathematical endpoint.
+No production defect was established by this audit.
