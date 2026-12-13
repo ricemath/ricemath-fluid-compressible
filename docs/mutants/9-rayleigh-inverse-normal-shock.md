@@ -3,7 +3,7 @@ Mutants not caught before this row: 15; killed by this row: 0; listed as equival
 | Location | Mutation | Reason |
 | --- | --- | --- |
 | src/fanno_inverse.rs:215 `fanno_mach_from_temperature_ratio` | `>` to `>=` (col 35, `ratio > 1`) | Equivalent: at `ratio == 1` the second operand `(ratio - 1) * 2 > gamma - 1` is `0 > gamma - 1`, false because `check_gamma` admits only `gamma > 1`. |
-| src/normal_shock.rs:237 `normal_shock_total_pressure_ratio` | `<` to `<=` (col 12, `gm1 < 0.01`) | Equivalent: `gm1 = gamma - 1` is exact (Sterbenz) and so a multiple of `EPSILON` for `gamma < 2` (and at least 1 above), while `T::from_f64(0.01)` is not a multiple of `EPSILON`, so `gm1 == 0.01` never holds. |
+| src/normal_shock.rs:237 `normal_shock_total_pressure_ratio` | `<` to `<=` (col 12, `gm1 < 0.01`) | Equivalent: `gm1 = gamma - 1` is exact and so a multiple of `EPSILON` for `gamma < 2` (and at least 1 above), while `T::from_f64(0.01)` is not a multiple of `EPSILON`, so `gm1 == 0.01` never holds. |
 | src/normal_shock.rs:237 `normal_shock_total_pressure_ratio` | `<` to `<=` (col 40, `mach < 1e6`) | Equivalent: at `mach == 1e6` with `gamma - 1 < 0.01` the exponent of both forms is below -2000, so both give exactly 0. |
 | src/normal_shock_inverse.rs:198 `normal_shock_mach_from_temperature_ratio` | `*` to `+` (col 23, `four = 2 * 2`) | Equivalent: `2 + 2` and `2 * 2` are both exactly 4 in every float type. |
 | src/rayleigh_inverse.rs:98 `rayleigh_mach_from_total_temperature_ratio` | `>` to `>=` (col 14, `ratio > 1`) | Equivalent: `ratio == 1` has returned Mach 1 on line 94, so `>=` and `>` agree on every ratio that reaches line 98. |
