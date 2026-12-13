@@ -158,11 +158,10 @@ func readmeProgramBody(goBlock string) string {
 	return strings.Trim(strings.Join(kept, "\n"), "\n")
 }
 
-func firstMarkedExample(t *testing.T, source string) (string, string) {
+func firstMarkedExample(t *testing.T, source string) (want, output string) {
 	t.Helper()
 	positions := token.NewFileSet()
 	file := must(parser.ParseFile(positions, "example_test.go", source, parser.ParseComments))
-	var want, output string
 	for _, decl := range file.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok || fn.Body == nil {

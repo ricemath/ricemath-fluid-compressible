@@ -1,6 +1,7 @@
 package fluidcompressible
 
 import (
+	"bytes"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -58,11 +59,11 @@ func TestFixtureCopiesMatchTheRepository(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		got, err := os.ReadFile(filepath.Join("testdata/fixtures", entry.Name()))
+		got, err := os.ReadFile(filepath.Join("testdata", "fixtures", entry.Name()))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if string(got) != string(want) {
+		if !bytes.Equal(got, want) {
 			t.Fatalf("testdata/fixtures/%s differs from tests/fixtures/%s", entry.Name(), entry.Name())
 		}
 	}
