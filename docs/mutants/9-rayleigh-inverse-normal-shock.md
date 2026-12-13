@@ -36,7 +36,8 @@ computed low parts; this finite search does not settle all valid f32 or f64 inpu
 The installed cargo-mutants version is 27.1.0. The first baseline failed because
 it captured an intermediate exploratory test with unnecessary qualifications;
 the corrected baseline passed (83 seconds build, 37 seconds tests), with 742
-mutations enumerated. A complete sweep is requested in `NEEDS_INPUT.json` because
+mutations enumerated. The sweep was stopped after that baseline; a complete sweep is requested in
+`NEEDS_INPUT.json` because
 it exceeds the session budget at that rate. No complete MISSED/TIMEOUT inventory
 is claimed, and no listed mutant has been shown killed by this row.
 
