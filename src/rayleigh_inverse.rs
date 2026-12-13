@@ -603,4 +603,15 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn probe_zero_low_part() {
+        for index in 0..16_777_216 {
+            let gamma = f32::from_bits(0x4000_0000 + index);
+            let u = dd_mul(super::dd_sub((gamma, 0.0), (1.0, 0.0)), (0.5, 0.0));
+            let s = super::dd_div(dd_ln1p(u), super::dd_add(u, u));
+            let p = dd_mul((2.0, 0.0), dd_exp((-s.0, -s.1)));
+            assert!(p.1 != 0.0, "gamma bits={} pair={p:?}", gamma.to_bits());
+        }
+    }
+
 }
