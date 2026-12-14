@@ -115,6 +115,32 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     });
     let mut body = String::new();
 
+    // Batch entries reuse the scalar oracle keys, through a one-lane batch call.
+    macro_rules! batch {
+        ($scalar:ident, $batch:ident) => {
+            for ty in ["f64", "f32"] {
+                macro_rules! entry {
+                    ($t:ty) => {{
+                        let report = common::replay::<$t, _>(stringify!($scalar), |_, a| {
+                            let mut out = [Ok(<$t>::ZERO)];
+                            ricemath_fluid_compressible::$batch(
+                                &[argument(a, 0)?], &[argument(a, 1)?], &mut out,
+                            ).unwrap();
+                            out.into_iter().next().unwrap()
+                        });
+                        push_entry(&mut body, stringify!($batch), ty, &report);
+                    }};
+                }
+                if ty == "f64" { entry!(f64); } else { entry!(f32); }
+            }
+        };
+    }
+    batch!(isentropic_temperature_ratio, isentropic_temperature_ratio_batch);
+    batch!(normal_shock_mach, normal_shock_mach_batch);
+    batch!(normal_shock_pressure_ratio, normal_shock_pressure_ratio_batch);
+    batch!(normal_shock_density_ratio, normal_shock_density_ratio_batch);
+    batch!(normal_shock_temperature_ratio, normal_shock_temperature_ratio_batch);
+
     // Module order of src/lib.rs, then the order of the functions in each module.
     two!(body, fanno_temperature_ratio);
     two!(body, fanno_pressure_ratio);
@@ -180,8 +206,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     text.push_str("]\n");
     let entries = text.lines().filter(|line| line.starts_with('{')).count();
     assert_eq!(
-        entries, 100,
-        "one entry for each of 50 functions and f64, f32"
+        entries, 110,
+        "one entry for each of 55 computing functions and f64, f32"
     );
     std::fs::write(&path, text)?;
     Ok(())

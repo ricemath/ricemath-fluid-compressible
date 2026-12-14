@@ -1349,6 +1349,10 @@ The XLL add-in shows `#NUM!` for a wrong `regime` or `branch`, and it does not s
 
 The library results were compared with the same formulas computed by the mpmath tool at 70 digits, and with numpy and scipy. The report has 6,653 rows for `f64` over the 50 functions. The Excel add-ins use the same Rust code as the other languages, so they give the same numbers. The largest measured error is 127.9, for `OBLIQUE_SHOCK_WAVE_ANGLE`. It is measured in units of the machine epsilon times a scale that each row defines. It is not a bound on the relative error. See the [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json).
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_mach_batch, normal_shock_pressure_ratio_batch, normal_shock_density_ratio_batch, normal_shock_temperature_ratio_batch
+
 ## Release notes
 
 - **Unreleased:** The library can be used from Excel. There is an Office add-in and an XLL add-in. Both are in this repository and in no package registry. Build them from a checkout.

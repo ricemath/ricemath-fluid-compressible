@@ -2300,6 +2300,51 @@ We did not read NACA Report 1135, and we did not port code from another gas-dyna
 We used mpmath, sympy, numpy and scipy to make reference values for the tests only. We did not read their source code.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/PROVENANCE.md) lists each source, its version and licence, and what was read.
 
+## Batch calculations (Rust only)
+
+The batch functions take equally sized `gamma`, `mach`, and output slices.
+Empty slices are valid. Each output lane holds the scalar value or its error.
+Values have the same bits as the scalar call in `f32` and `f64`.
+A length error returns `BatchError::LengthMismatch` before any output changes.
+The library uses no allocation and works with `no_std`.
+
+### isentropic_temperature_ratio_batch
+
+**In plain words:** Calculates the temperature ratio for many flow states in one call.
+
+Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
+
+### normal_shock_mach_batch
+
+**In plain words:** Calculates the downstream Mach number for many normal shocks in one call.
+
+Use the input ranges and units of `normal_shock_mach` for each lane.
+
+### normal_shock_pressure_ratio_batch
+
+**In plain words:** Calculates the pressure ratio for many normal shocks in one call.
+
+Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
+
+### normal_shock_density_ratio_batch
+
+**In plain words:** Calculates the density ratio for many normal shocks in one call.
+
+Use the input ranges and units of `normal_shock_density_ratio` for each lane.
+
+### normal_shock_temperature_ratio_batch
+
+**In plain words:** Calculates the temperature ratio for many normal shocks in one call.
+
+Use the input ranges and units of `normal_shock_temperature_ratio` for each lane.
+
+### batch_kernel
+
+**In plain words:** Tells you which implementation the batch functions use.
+
+This version returns `"scalar"`.
+
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).

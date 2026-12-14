@@ -1,0 +1,32 @@
+# Batch lanes use the existing scalar reference rows; no new numeric oracle.
+name: batch
+module: batch
+status: implemented
+row: SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [batch_kernel, isentropic_temperature_ratio_batch, normal_shock_mach_batch, normal_shock_pressure_ratio_batch, normal_shock_density_ratio_batch, normal_shock_temperature_ratio_batch]
+signatures: |
+  pub const fn batch_kernel() -> &'static str
+  pub fn isentropic_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn normal_shock_mach_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn normal_shock_pressure_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn normal_shock_density_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn normal_shock_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "Five slice relations with scalar result bits and independent lane errors; batch_kernel reports scalar."
+fixture: values.tsv all
+formula: "out[i] = scalar(gamma[i], mach[i]), with the corresponding name without _batch; batch_kernel() = scalar."
+range_note: "Check gamma length then mach length against out length before writes; LengthMismatch carries input, expected and actual. Empty slices succeed. Each lane uses the scalar input rules, gamma first, and the scalar Error. All lanes run. No allocation; stack chunks have at most 64 lanes."
+citations:
+  - source: "The scalar definitions in spec/isentropic.yaml and spec/normal_shock.yaml; no external source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Replay each corresponding scalar fixture key through one batch lane, f64 and f32; mpmath reference bounds and error rows via tests/common."
+    test: tests/batch.rs
+  - route: X
+    what: "The same batch replay checks the independent numpy x column via tests/common."
+    test: tests/batch.rs
+  - route: P
+    what: "Replay monotonic rows via tests/common; fixture bits match scalar at lengths 0, 1, 63, 64, 65, 200; isolated bad lanes; length errors preserve all output; batch_kernel is scalar."
+    test: tests/batch.rs
+types: [f32, f64]
