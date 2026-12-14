@@ -7,8 +7,8 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn read(rel: &str) -> String {
-    fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+fn read(rel: &str) -> std::io::Result<String> {
+    fs::read_to_string(root().join(rel))
 }
 
 const TARGETS: [&str; 5] = [
@@ -76,35 +76,42 @@ fn problems(wf: &str, doc: &str) -> Vec<String> {
 }
 
 #[test]
-fn workflow_and_docs_are_correct() {
+fn workflow_and_docs_are_correct() -> std::io::Result<()> {
     let p = problems(
-        &read(".github/workflows/c-release.yml"),
-        &read("docs/c-api.md"),
+        &read(".github/workflows/c-release.yml")?,
+        &read("docs/c-api.md")?,
     );
     assert!(p.is_empty(), "{p:?}");
+    Ok(())
 }
 
 #[test]
-fn removed_pin_is_detected() {
-    let wf = read(".github/workflows/c-release.yml");
+fn removed_pin_is_detected() -> std::io::Result<()> {
+    let wf = read(".github/workflows/c-release.yml")?;
     let bad = wf.replacen(
         "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
         "actions/checkout@v4",
         1,
     );
     assert!(
-        problems(&bad, &read("docs/c-api.md"))
+        problems(&bad, &read("docs/c-api.md")?)
             .iter()
             .any(|s| s.contains("not pinned"))
     );
+    Ok(())
 }
 
 #[test]
-fn dispatch_release_is_detected() {
-    let wf = read(".github/workflows/c-release.yml");
+fn dispatch_release_is_detected() -> std::io::Result<()> {
+    let wf = read(".github/workflows/c-release.yml")?;
     let bad = wf.replace(
         "if: github.event_name == 'push' && (",
         "if: github.event_name == 'workflow_dispatch' || (",
     );
-    assert!(!problems(&bad, &read("docs/c-api.md")).is_empty());
+    assert!(
+        problems(&bad, &read("docs/c-api.md")?)
+            .iter()
+            .any(|s| s.contains("release job"))
+    );
+    Ok(())
 }
