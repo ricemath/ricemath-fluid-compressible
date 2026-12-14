@@ -126,6 +126,28 @@ shared libraries, and compares each output with the block below.
 257 invalid_input 0 gamma: must be finite and greater than 1
 ```
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-fluid-compressible/releases
+
+Each archive has one name pattern: `ricemath-fluid-compressible-capi-<version>-<target>.tar.gz`. On Windows the archive is `ricemath-fluid-compressible-capi-<version>-<target>.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the C99 header in `include`, the shared and static libraries in `lib`, and the license files.
+
+Each release also has the file `SHA256SUMS.txt`. Put the archives and this file in one folder. Then verify the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Functions
 
 Each function name in the index is a link to its section. Each section also gives the `f32` partner. The section titles use the short name (for example `isentropic_pressure_ratio`). The C name has the prefix `rm_comp_`.
