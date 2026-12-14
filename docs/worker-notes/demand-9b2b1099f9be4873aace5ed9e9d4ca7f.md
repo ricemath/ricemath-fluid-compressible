@@ -1,1 +1,2 @@
 Fix clippy errors in tests/doc_examples.rs (std->core, too many lines); rerun gate.
+- 2026-12-14T09:29:03Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-9b2b1099f9be4873aace5ed9e9d4ca7f.md, tests/doc_examples.rs.
