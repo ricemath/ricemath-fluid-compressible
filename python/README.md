@@ -155,6 +155,7 @@ The form `isentropic_temperature_ratio_f32` has the same arguments. It calculate
 **Result:** `float`. The ratio T0/T, the stagnation temperature over the local temperature (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -193,6 +194,7 @@ The form `isentropic_pressure_ratio_f32` has the same arguments. It calculates i
 **Result:** `float`. The ratio p0/p, the stagnation pressure over the local pressure (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -231,6 +233,7 @@ The form `isentropic_density_ratio_f32` has the same arguments. It calculates in
 **Result:** `float`. The ratio rho0/rho, the stagnation density over the local density (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -269,6 +272,7 @@ The form `isentropic_area_ratio_f32` has the same arguments. It calculates in f3
 **Result:** `float`. The ratio A/A*, the flow area over the throat area (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -307,6 +311,7 @@ The form `isentropic_mach_from_temperature_ratio_f32` has the same arguments. It
 **Result:** `float`. The Mach number (no unit), at least 0.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -344,6 +349,7 @@ The form `isentropic_mach_from_pressure_ratio_f32` has the same arguments. It ca
 **Result:** `float`. The Mach number (no unit), at least 0.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -381,6 +387,7 @@ The form `isentropic_mach_from_density_ratio_f32` has the same arguments. It cal
 **Result:** `float`. The Mach number (no unit), at least 0.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -419,6 +426,7 @@ The form `isentropic_mach_from_area_ratio_f32` has the same arguments. It calcul
 **Result:** `float`. The Mach number (no unit) on the branch that you chose.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -457,6 +465,7 @@ The form `normal_shock_mach_f32` has the same arguments. It calculates in f32 (s
 **Result:** `float`. The ratio the Mach number after the shock (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -495,6 +504,7 @@ The form `normal_shock_pressure_ratio_f32` has the same arguments. It calculates
 **Result:** `float`. The ratio p2/p1, the pressure after the shock over the pressure before it (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -533,6 +543,7 @@ The form `normal_shock_density_ratio_f32` has the same arguments. It calculates 
 **Result:** `float`. The ratio rho2/rho1, the density after the shock over the density before it (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -571,6 +582,7 @@ The form `normal_shock_temperature_ratio_f32` has the same arguments. It calcula
 **Result:** `float`. The ratio T2/T1, the temperature after the shock over the temperature before it (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -609,6 +621,7 @@ The form `normal_shock_total_pressure_ratio_f32` has the same arguments. It calc
 **Result:** `float`. The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -647,6 +660,7 @@ The form `normal_shock_pitot_ratio_f32` has the same arguments. It calculates in
 **Result:** `float`. The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -685,6 +699,7 @@ The form `normal_shock_mach_from_pressure_ratio_f32` has the same arguments. It 
 **Result:** `float`. The Mach number before the shock (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -722,6 +737,7 @@ The form `normal_shock_mach_from_density_ratio_f32` has the same arguments. It c
 **Result:** `float`. The Mach number before the shock (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio outside the range gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -759,6 +775,7 @@ The form `normal_shock_mach_from_temperature_ratio_f32` has the same arguments. 
 **Result:** `float`. The Mach number before the shock (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -796,6 +813,7 @@ The form `normal_shock_mach_from_downstream_mach_f32` has the same arguments. It
 **Result:** `float`. The Mach number before the shock (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `mach2` is outside its allowed range (`InvalidInputError`, a `ValueError`). A `mach2` outside the interval gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -833,6 +851,7 @@ The form `normal_shock_mach_from_total_pressure_ratio_f32` has the same argument
 **Result:** `float`. The Mach number before the shock (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio of 0 or above 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -872,6 +891,7 @@ The form `oblique_shock_deflection_f32` has the same arguments. It calculates in
 **Result:** `float`. The flow turning angle (radian).
 
 **Errors:**
+
 - An input is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The shock angle is below the Mach angle, so no shock exists (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -911,6 +931,7 @@ The form `oblique_shock_downstream_mach_f32` has the same arguments. It calculat
 **Result:** `float`. The Mach number after the shock (no unit).
 
 **Errors:**
+
 - An input is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The shock angle is below the Mach angle, so no shock exists (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -949,6 +970,7 @@ The form `oblique_shock_max_deflection_f32` has the same arguments. It calculate
 **Result:** `float`. The largest turning angle (radian).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -987,6 +1009,7 @@ The form `oblique_shock_max_deflection_wave_angle_f32` has the same arguments. I
 **Result:** `float`. The shock angle (radian) at the largest turn.
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1025,6 +1048,7 @@ The form `oblique_shock_sonic_wave_angle_f32` has the same arguments. It calcula
 **Result:** `float`. The shock angle (radian) at which the Mach number after the shock is 1.
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1063,6 +1087,7 @@ The form `oblique_shock_sonic_deflection_f32` has the same arguments. It calcula
 **Result:** `float`. The turning angle (radian) at which the Mach number after the shock is 1.
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1103,6 +1128,7 @@ The form `oblique_shock_wave_angle_f32` has the same arguments. It calculates in
 **Result:** `float`. The shock angle (radian) of the branch that you chose.
 
 **Errors:**
+
 - `gamma`, `mach` or `theta` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - `theta` is above the largest turn, so the shock is detached (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
@@ -1142,6 +1168,7 @@ The form `prandtl_meyer_angle_f32` has the same arguments. It calculates in f32 
 **Result:** `float`. The Prandtl-Meyer angle (radian). It is 0 at Mach 1.
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1179,6 +1206,7 @@ The form `prandtl_meyer_max_angle_f32` has the same arguments. It calculates in 
 **Result:** `float`. The limit angle (radian).
 
 **Errors:**
+
 - `gamma` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is not finite (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1217,6 +1245,7 @@ The form `prandtl_meyer_mach_f32` has the same arguments. It calculates in f32 (
 **Result:** `float`. The Mach number (no unit), at least 1.
 
 **Errors:**
+
 - `gamma` or `nu` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - `nu` is at or above the limit angle (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
@@ -1257,6 +1286,7 @@ The form `expansion_fan_mach_f32` has the same arguments. It calculates in f32 (
 **Result:** `float`. The Mach number after the corner (no unit).
 
 **Errors:**
+
 - An input is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
@@ -1295,6 +1325,7 @@ The form `mach_angle_f32` has the same arguments. It calculates in f32 (see [Num
 **Result:** `float`. The Mach angle (radian). It is pi / 2 at Mach 1.
 
 **Errors:**
+
 - `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is not finite (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1333,6 +1364,7 @@ The form `fanno_temperature_ratio_f32` has the same arguments. It calculates in 
 **Result:** `float`. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1371,6 +1403,7 @@ The form `fanno_pressure_ratio_f32` has the same arguments. It calculates in f32
 **Result:** `float`. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1409,6 +1442,7 @@ The form `fanno_density_ratio_f32` has the same arguments. It calculates in f32 
 **Result:** `float`. The ratio rho/rho*, the density over the density at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1447,6 +1481,7 @@ The form `fanno_velocity_ratio_f32` has the same arguments. It calculates in f32
 **Result:** `float`. The ratio u/u*, the speed over the speed at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1485,6 +1520,7 @@ The form `fanno_total_pressure_ratio_f32` has the same arguments. It calculates 
 **Result:** `float`. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1523,6 +1559,7 @@ The form `fanno_friction_parameter_f32` has the same arguments. It calculates in
 **Result:** `float`. The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1562,6 +1599,7 @@ The form `fanno_mach_from_friction_parameter_f32` has the same arguments. It cal
 **Result:** `float`. The Mach number (no unit) on the branch that you chose.
 
 **Errors:**
+
 - `gamma` or the input value is outside its allowed range (`InvalidInputError`, a `ValueError`). A supersonic value at or above the limit gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1601,6 +1639,7 @@ The form `fanno_mach_from_total_pressure_ratio_f32` has the same arguments. It c
 **Result:** `float`. The Mach number (no unit) on the branch that you chose.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio below 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1639,6 +1678,7 @@ The form `fanno_mach_from_temperature_ratio_f32` has the same arguments. It calc
 **Result:** `float`. The Mach number (no unit).
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio of 0 or above (gamma + 1) / 2 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -1676,6 +1716,7 @@ The form `fanno_mach_from_pressure_ratio_f32` has the same arguments. It calcula
 **Result:** `float`. The Mach number (no unit).
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio of 0 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
@@ -1713,6 +1754,7 @@ The form `rayleigh_pressure_ratio_f32` has the same arguments. It calculates in 
 **Result:** `float`. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1751,6 +1793,7 @@ The form `rayleigh_temperature_ratio_f32` has the same arguments. It calculates 
 **Result:** `float`. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1789,6 +1832,7 @@ The form `rayleigh_density_ratio_f32` has the same arguments. It calculates in f
 **Result:** `float`. The ratio rho/rho*, the density over the density at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1827,6 +1871,7 @@ The form `rayleigh_velocity_ratio_f32` has the same arguments. It calculates in 
 **Result:** `float`. The ratio u/u*, the speed over the speed at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1865,6 +1910,7 @@ The form `rayleigh_total_temperature_ratio_f32` has the same arguments. It calcu
 **Result:** `float`. The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1903,6 +1949,7 @@ The form `rayleigh_total_pressure_ratio_f32` has the same arguments. It calculat
 **Result:** `float`. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
 
 **Errors:**
+
 - `gamma` or `mach` is outside its allowed range (`InvalidInputError`, a `ValueError`). Give inputs inside the limits of the table.
 - The result is too large for the number type (`NoValueError`, an `ArithmeticError`). Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1942,6 +1989,7 @@ The form `rayleigh_mach_from_total_temperature_ratio_f32` has the same arguments
 **Result:** `float`. The Mach number (no unit) on the branch that you chose.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio outside the range of the branch gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -1981,6 +2029,7 @@ The form `rayleigh_mach_from_total_pressure_ratio_f32` has the same arguments. I
 **Result:** `float`. The Mach number (no unit) on the branch that you chose.
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio outside the range of the branch gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - The solver does not finish (`NoConvergenceError`, an `ArithmeticError`). Change the inputs: the solver did not finish.
 - A wrong argument type or argument count gives a `TypeError`.
@@ -2019,6 +2068,7 @@ The form `rayleigh_mach_from_pressure_ratio_f32` has the same arguments. It calc
 **Result:** `float`. The Mach number (no unit).
 
 **Errors:**
+
 - `gamma` or `ratio` is outside its allowed range (`InvalidInputError`, a `ValueError`). A ratio of 0 or at least gamma + 1 gives `NoValueError`, an `ArithmeticError`. Give inputs inside the limits of the table. Change the inputs: no answer exists for them.
 - A wrong argument type or argument count gives a `TypeError`.
 
