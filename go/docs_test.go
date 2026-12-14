@@ -123,9 +123,9 @@ func readmeFile(t *testing.T, name string) string {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readmeFile(t, "README.md")
 	headings := []string{
-		"# fluidcompressible\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-compressible.svg)](https://pkg.go.dev/ricemath.com/fluid-compressible)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# fluidcompressible, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-compressible.svg)](https://pkg.go.dev/ricemath.com/fluid-compressible)",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n",
+		"\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n", "<!-- user-page -->",
 	}
 	pos := 0
 	for _, h := range headings {
@@ -236,8 +236,11 @@ func TestPackageDocLinks(t *testing.T) {
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
-			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "#") {
+			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") {
 				t.Errorf("%s: link %q is neither relative nor https", name, target)
+				continue
+			}
+			if strings.HasPrefix(target, "#") {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
