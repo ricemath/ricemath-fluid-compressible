@@ -610,7 +610,7 @@ mod mutants_9_tests {
     #[test]
     fn pressure_endpoint_probe() {
         // Probe the computed residual independently of the comparison under test.
-        for bits in (0x3f80_0001_u32..0x4c00_0000).step_by(101) {
+        for bits in 0x3f80_0001_u32..0x4200_0000 {
             let gamma = f32::from_bits(bits);
             let u = super::dd_mul(super::dd_sub((gamma, 0.0), (1.0, 0.0)), (0.5, 0.0));
             let s = super::dd_div(super::dd_ln1p(u), super::dd_add(u, u));
