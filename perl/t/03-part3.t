@@ -38,6 +38,7 @@ sub fn { my ($name) = @_; return $PKG->can($name) }
 # Expected bits come from one native Rust core run by the gate's fixture_results
 # example. Select two distinct valid inputs for each function and precision.
 sub check_results {
+    plan skip_all => q{repository checkout required} if !-e ($ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{}) && !-e q{target/perl/fixture_results.tsv};
     my $results = $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // 'target/perl/fixture_results.tsv';
     open my $fh, '<', $results or croak "Rust results: $!";
     my @lines = <$fh>;

@@ -15,6 +15,8 @@ my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->upd
 my $lib  = File::Spec->catdir( $root,         'perl',            'lib' );
 my $doc  = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
+plan skip_all => q{repository checkout required} if !-e File::Spec->catfile( $root, q{.git} );
+
 open my $in, '<', $doc or croak "open $doc: $!";
 local $/ = undef;
 my $text = <$in>;

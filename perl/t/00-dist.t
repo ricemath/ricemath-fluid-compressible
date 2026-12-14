@@ -31,13 +31,16 @@ open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFES
 my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
+    $line =~ s{\s\s+.*\z}{}msx;
     next if $line eq q{};
     $listed{$line} = 1;
 }
 close $fh or croak "close: $!";
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !-f File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
+is( [   grep { !-f File::Spec->catfile( $perl_dir, $_ ) && $_ !~ m{\AMETA[.](?:yml|json)\z}msx }
+        sort keys %listed
+    ],
     [], 'every MANIFEST line exists' );
 
 # $VERSION is strict and equals the version of Cargo.toml (only in a repository checkout).
