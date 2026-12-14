@@ -157,19 +157,19 @@ def self_test() -> int:
         for n in funcs
     )
     ref = plain_words(ref_text)
-    assert check_functions(ref_text, funcs) == []
+    assert not check_functions(ref_text, funcs)
     assert check_functions(ref_text.replace("### slope_factor", "#### other"), funcs)
     short = ref_text.replace("Tells you the answer of rafter_length in plain words.", "Short.")
     assert check_functions(short, funcs)
     good = f"{LANGUAGES}\n\n### RafterLength\n\n{ref['rafterlength']}\n\n"
     good += f"### NewSlopeFactor\n\n{ref['slopefactor']}\n\n## Release notes\n\nNew.\n\n"
     good += f"## Technical notes\n\nfixture mutants\n\n{FOOTER}\n"
-    assert check_user_page("a.md", good, funcs, ref) == []
-    assert check_user_page("a.md", "no marker, no checks", funcs, ref) == []
+    assert not check_user_page("a.md", good, funcs, ref)
+    assert not check_user_page("a.md", "no marker, no checks", funcs, ref)
     left = good.replace(
         "### NewSlopeFactor\n\n" + ref["slopefactor"], "Not in this language: slope_factor"
     )
-    assert check_user_page("a.md", left, funcs, ref) == []
+    assert not check_user_page("a.md", left, funcs, ref)
     bad = {
         "missing function": good.replace("### NewSlopeFactor", "### Other"),
         "changed words": good.replace("answer of rafter_length", "answer"),
@@ -182,7 +182,7 @@ def self_test() -> int:
     for case, text in bad.items():
         assert check_user_page("a.md", text, funcs, ref), case
     no_notes = good.replace("## Release notes", "## News")
-    assert check_user_page("functions.md", no_notes, funcs, ref) == []
+    assert not check_user_page("functions.md", no_notes, funcs, ref)
     lib = "pub use a::{x_one, Y, z};\npub use b::w_two;\npub use error::Error;"
     assert crate_functions(lib) == ["x_one", "z", "w_two"]
     print("check_pages: self-test ok")
