@@ -54,6 +54,9 @@ like( $pod, qr{https://justanyone[.]com}msx, 'author home page is present' );
 my @names      = map { ( $_, "${_}_f32" ) } $source =~ /^\s*\[\s*(\w+)\s*=>/gmsx;
 my $native     = eval { Math::RiceMath::FluidCompressible::FFI::library_path() };
 my $load_error = $@;
+my $configured = length( $ENV{RICEMATH_COMPRESSIBLE_LIB} // q{} )
+    || length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_LIB} // q{} );
+ok( !$configured || defined $native, 'an explicit library path must resolve' );
 if ( defined $native ) {
     require Math::RiceMath::FluidCompressible;
     @names = @Math::RiceMath::FluidCompressible::EXPORT_OK;
