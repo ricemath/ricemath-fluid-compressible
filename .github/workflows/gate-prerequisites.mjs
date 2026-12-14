@@ -138,6 +138,70 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     );
   });
 
+const setup = readFileSync(
+  new URL("./gate-setup.sh", import.meta.url),
+  "utf8",
+);
+// The runner image ubuntu-24.04 has these tools: the setup does not install them.
+const imageTools = new Set(
+  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(" "),
+);
+// Tool name: text that the setup must hold to install it.
+const installedBy = {
+  "clang-tidy": "clang-tidy",
+  cppcheck: "cppcheck",
+  gofumpt: "mvdan.cc/gofumpt@v",
+  goimports: "x/tools/cmd/goimports@v",
+  "golangci-lint": "golangci-lint@v",
+  mh_lint: "miss_hit==",
+  mh_metric: "miss_hit==",
+  mh_style: "miss_hit==",
+  mkoctfile: "octave-dev",
+  octave: "octave",
+  perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy",
+  ruff: "ruff==",
+  staticcheck: "staticcheck@v",
+  tsc: "typescript@5.9.3",
+  wine: "wine",
+  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
+  eslint: "eslint@",
+  prettier: "prettier@",
+};
+for (const tool of [...tools, "eslint", "prettier"])
+  test(`setup installs tool ${tool}`, () => {
+    if (imageTools.has(tool)) return;
+    assert.ok(installedBy[tool], `setup test does not know tool ${tool}`);
+    assert.ok(
+      setup.includes(installedBy[tool]),
+      `setup does not install ${tool}`,
+    );
+  });
+for (const target of targets)
+  test(`setup adds Rust target ${target}`, () =>
+    assert.ok(setup.includes(target), `setup does not add ${target}`));
+for (const [name, pkg] of [
+  ["FFI::Platypus", "libffi-platypus-perl"],
+  ["Test2::V0", "libtest2-suite-perl"],
+])
+  test(`setup installs Perl module ${name}`, () =>
+    assert.ok(setup.includes(pkg), `setup does not install ${name}`));
+test("setup installs pytest, which the gate runs", () => {
+  assert.match(gate, /-m pytest/);
+  assert.match(setup, /pytest==\d/);
+});
+test("setup fetches every Cargo.lock of the repository", () => {
+  const locks = spawnSync("git", ["ls-files", "Cargo.lock", "*/Cargo.lock"], {
+    cwd: new URL("../..", import.meta.url),
+    encoding: "utf8",
+  })
+    .stdout.split("\n")
+    .filter(Boolean);
+  assert.ok(locks.includes("python/pyo3/Cargo.lock"), "pyo3 lock is missing");
+  assert.match(setup, /git ls-files 'Cargo\.lock' '\*\/Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
+});
+
 test("complete prerequisites reach the build", () => {
   const result = runGate();
   assert.equal(result.status, 73);
