@@ -70,26 +70,26 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     open my $wfh, '<', $workflow or croak "cpan.yml: $!";
     my $yml = do { local $/ = undef; <$wfh> };
     close $wfh or croak "close: $!";
-    like( $yml, qr{^\s*-\s*"v\*"}ms,                        'triggers on v* tags' );
-    like( $yml, qr{^\s*-\s*"perl-v\*"}ms,                   'triggers on perl-v* tags' );
-    like( $yml, qr{^  workflow_dispatch:}ms,                'triggers on workflow_dispatch' );
+    like( $yml, qr{^ \s* - \s* "v\*" # }msx,                        'triggers on v* tags' );
+    like( $yml, qr{^ \s* - \s* "perl-v\*" # }msx,                   'triggers on perl-v* tags' );
+    like( $yml, qr{^  workflow_dispatch: \# }msx,                'triggers on workflow_dispatch' );
     like( $yml, qr{ubuntu-24[.]04}msx,                       'tests on ubuntu-24.04' );
     like( $yml, qr{ricemath-fluid-compressible-capi}msx,     'builds the C library' );
-    like( $yml, qr{make dist}ms,                            'builds the tarball' );
-    like( $yml, qr{make test}ms,                            'tests the unpacked tarball' );
+    like( $yml, qr{make \s+ dist \# }msx,                            'builds the tarball' );
+    like( $yml, qr{make \s+ test \# }msx,                            'tests the unpacked tarball' );
     like( $yml, qr{RICEMATH_COMPRESSIBLE_LIB}msx,            'tests against the built library' );
     like( $yml, qr{fastapi[.]metacpan[.]org/v1/release/}msx, 'checks MetaCPAN for duplicates' );
     like( $yml, qr{environment:\s*cpan}msx,                  'publish runs in environment cpan' );
-    like( $yml, qr{github[.]event_name == 'push'}msx,        'publish runs on push events only' );
-    like( $yml, qr{startsWith[(]github[.]ref, 'refs/tags/v'[)]}ms, 'publish runs on v* tags' );
+    like( $yml, qr{github[.]event_name \s* == \s* 'push' \# }msx,        'publish runs on push events only' );
+    like( $yml, qr{startsWith [(] github[.]ref , \s* 'refs/tags/v' [)] \# }msx, 'publish runs on v* tags' );
     like(
         $yml,
-        qr{startsWith[(]github[.]ref, 'refs/tags/perl-v'[)]}ms,
+        qr{startsWith [(] github[.]ref , \s* 'refs/tags/perl-v' [)] \# }msx,
         'publish runs on perl-v* tags'
     );
     like(
         $yml,
-        qr{cpan-upload -u "\$PAUSE_USER" -p "\$PAUSE_PASSWORD"}ms,
+        qr{cpan-upload \s+ -u \s+ "\$PAUSE_USER" \s+ -p \s+ "\$PAUSE_PASSWORD" \# }msx,
         'uploads with cpan-upload'
     );
     like( $yml, qr{secrets[.]PAUSE_USER}msx,     'takes the user from secrets.PAUSE_USER' );
