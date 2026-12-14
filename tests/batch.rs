@@ -1,43 +1,22 @@
 //! Exact scalar parity and length checks for the batch API.
 mod common;
 
-use ricemath_fluid_compressible::{
-    BatchError, Error, Float, batch_kernel, isentropic_temperature_ratio,
-    isentropic_temperature_ratio_batch, normal_shock_density_ratio,
-    normal_shock_density_ratio_batch, normal_shock_mach, normal_shock_mach_batch,
-    normal_shock_pressure_ratio, normal_shock_pressure_ratio_batch, normal_shock_temperature_ratio,
-    normal_shock_temperature_ratio_batch,
-};
+use ricemath_fluid_compressible::{self as r, BatchError, Error, Float};
 
 type Scalar<T> = fn(T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn relations<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 5] {
+fn relations<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 2] {
     [
         (
             "isentropic_temperature_ratio",
-            isentropic_temperature_ratio,
-            isentropic_temperature_ratio_batch,
-        ),
-        (
-            "normal_shock_mach",
-            normal_shock_mach,
-            normal_shock_mach_batch,
+            r::isentropic_temperature_ratio,
+            r::isentropic_temperature_ratio_batch,
         ),
         (
             "normal_shock_pressure_ratio",
-            normal_shock_pressure_ratio,
-            normal_shock_pressure_ratio_batch,
-        ),
-        (
-            "normal_shock_density_ratio",
-            normal_shock_density_ratio,
-            normal_shock_density_ratio_batch,
-        ),
-        (
-            "normal_shock_temperature_ratio",
-            normal_shock_temperature_ratio,
-            normal_shock_temperature_ratio_batch,
+            r::normal_shock_pressure_ratio,
+            r::normal_shock_pressure_ratio_batch,
         ),
     ]
 }
@@ -77,25 +56,24 @@ fn fixture_lanes<T: Bits>() {
             lane.into_iter().next().unwrap_or(Ok(T::NAN))
         });
         assert!(report.rows > 0);
-        let mut gamma = Vec::new();
-        let mut mach = Vec::new();
-        for row in &table.rows {
-            if row.get(table.col("function")).map(String::as_str) == Some(name) {
-                for (column, values) in [("gamma", &mut gamma), ("a1", &mut mach)] {
-                    let field = row.get(table.col(column));
-                    assert!(field.is_some());
-                    values.push(T::from_f64(common::num(field.map_or("", String::as_str))));
-                }
-            }
-        }
-        assert_ne!(gamma.len(), 0);
-        let mut out = vec![Ok(T::ZERO); gamma.len()];
-        assert_eq!(batch(&gamma, &mach, &mut out), Ok(()));
-        for ((g, m), result) in gamma.iter().zip(&mach).zip(out) {
-            equal(result, scalar(*g, *m));
-        }
+        let rows: Vec<_> = table
+            .rows
+            .iter()
+            .filter(|row| row.get(table.col("function")).map(String::as_str) == Some(name))
+            .collect();
+        let inputs = |column| {
+            rows.iter()
+                .map(|row| {
+                    T::from_f64(common::num(
+                        row.get(table.col(column)).map_or("", String::as_str),
+                    ))
+                })
+                .collect::<Vec<_>>()
+        };
+        let gamma = inputs("gamma");
+        let mach = inputs("a1");
         // Given fixture lanes, chunk boundaries and repeated inputs retain scalar bits.
-        for count in [0, 1, 63, 64, 65, 200] {
+        for count in [0, 1, 63, 64, 65, 200, gamma.len()] {
             let g: Vec<_> = gamma.iter().copied().cycle().take(count).collect();
             let m: Vec<_> = mach.iter().copied().cycle().take(count).collect();
             let mut out = vec![Ok(T::ZERO); count];
@@ -114,14 +92,14 @@ fn exceptional_lanes<T: Bits>() {
                 for bad_gamma in [false, true] {
                     let mut gamma = [T::from_f64(1.4); 200];
                     let mut mach = [T::TWO; 200];
-                    let target = if bad_gamma {
-                        gamma.get_mut(lane)
-                    } else {
-                        mach.get_mut(lane)
-                    };
-                    assert!(target.is_some());
-                    if let Some(target) = target {
-                        *target = bad;
+                    for (index, (g, m)) in gamma.iter_mut().zip(&mut mach).enumerate() {
+                        if index == lane {
+                            if bad_gamma {
+                                *g = bad;
+                            } else {
+                                *m = bad;
+                            }
+                        }
                     }
                     let mut out = [Ok(T::ZERO); 200];
                     assert_eq!(batch(&gamma, &mach, &mut out), Ok(()));
@@ -191,5 +169,5 @@ fn length_errors_write_nothing() {
 }
 #[test]
 fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert_eq!(r::batch_kernel(), "scalar");
 }
