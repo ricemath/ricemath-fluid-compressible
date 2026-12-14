@@ -76,8 +76,11 @@ for my $name (@names) {
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
 my $code = join q{}, ( $synopsis // q{} ) =~ /^([ ]{4}[^\n]*\n)/gmsx;
 $code =~ s/^[ ]{4}//gmsx;
-like( $code, qr/use[ ]strict;.*use[ ]warnings;.*use[ ]Math::RiceMath::FluidCompressible[ ]qw/smx,
-    'synopsis enables strict and warnings and imports functions' );
+like(
+    $code,
+    qr/use[ ]strict;.*use[ ]warnings;.*use[ ]Math::RiceMath::FluidCompressible[ ]qw/smx,
+    'synopsis enables strict and warnings and imports functions'
+);
 unlike( $code, qr/\$VERSION/msx, 'synopsis demonstrates calculations rather than VERSION' );
 SKIP: {
     skip 'no native library is present on this machine', 2 if !defined $native;
@@ -91,8 +94,11 @@ SKIP: {
 }
 my ($version) = $source =~ /our[ ]\$VERSION[ ]=[ ]'v?([^']+)'/msx;
 my $changes = File::Spec->catfile( $dist, 'Changes' );
-like( read_text($changes), qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx,
-    'Changes exists and mentions the current version' );
+like(
+    read_text($changes),
+    qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx,
+    'Changes exists and mentions the current version'
+);
 
 done_testing;
 1;
