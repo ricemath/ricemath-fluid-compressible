@@ -1686,6 +1686,10 @@ The largest difference is 127.9 times the size that the tests accept as one step
 
 There is no comparison with the printed tables of NACA Report 1135 or with another gas-dynamics package.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).

@@ -145,6 +145,9 @@ Click a name to go to its section.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
+| [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Always scalar |
 | [`fanno_density_ratio`](#fanno_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
 | [`fanno_friction_parameter`](#fanno_friction_parameter) | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
 | [`fanno_pressure_ratio`](#fanno_pressure_ratio) | p/p* (1) | g (1), M (1) | M > 0 |
@@ -2250,6 +2253,82 @@ Ok(1.647508942095828)
 ```
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+**Batch calculations (Rust only)**
+The batch functions take equally sized `gamma`, `mach`, and output slices.
+Empty slices are valid. Each output lane holds the scalar value or its error.
+Values have the same bits as the scalar call in `f32` and `f64`.
+A length error returns `BatchError::LengthMismatch` before any output changes.
+The library uses no allocation and works with `no_std`.
+### `isentropic_temperature_ratio_batch`
+**In plain words:** Calculates the temperature ratio for many flow states in one call.
+**Call:**
+```rust
+pub fn isentropic_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 0 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `isentropic_temperature_ratio`. Other lanes still run.
+**Example:**
+```rust
+use ricemath_fluid_compressible::isentropic_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = isentropic_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+```text
+Ok(())
+```
+**Method:** Calls `isentropic_temperature_ratio` for each lane in stack chunks of at most 64 lanes.
+### `normal_shock_pressure_ratio_batch`
+**In plain words:** Calculates the pressure ratio for many normal shocks in one call.
+**Call:**
+```rust
+pub fn normal_shock_pressure_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_pressure_ratio`. Other lanes still run.
+**Example:**
+```rust
+use ricemath_fluid_compressible::normal_shock_pressure_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_pressure_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+```text
+Ok(())
+```
+**Method:** Calls `normal_shock_pressure_ratio` for each lane in stack chunks of at most 64 lanes.
+### `batch_kernel`
+**In plain words:** Tells you which implementation the batch functions use.
+**Call:** `pub const fn batch_kernel() -> &'static str`
+**Inputs:** None.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+**Result:** The name `"scalar"`.
+**Errors:** This function cannot fail.
+**Example:**
+```rust
+use ricemath_fluid_compressible::batch_kernel;
+let result = batch_kernel();
+println!("{result:?}");
+```
+```text
+"scalar"
+```
+**Method:** Returns the name of the scalar implementation.
+
 
 ## Errors
 
