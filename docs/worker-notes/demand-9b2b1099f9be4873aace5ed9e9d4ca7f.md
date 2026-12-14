@@ -19,3 +19,4 @@ Fix clippy errors in tests/doc_examples.rs (std->core, too many lines); rerun ga
 - 2026-12-14T09:49:49Z launcher: no commit for 60 s; 1367 s elapsed. Files changed so far: docs/worker-notes/demand-9b2b1099f9be4873aace5ed9e9d4ca7f.md, docs/worker-notes/gate.log, tests/doc_examples.rs.
 Fixed clippy in doc_examples.rs (core imports, split call_by_name); updated excel/tests/docs.test.ts for new README link; rerunning gate.
 - 2026-12-14T09:55:24Z launcher: no commit for 60 s; 1702 s elapsed. Files changed so far: docs/worker-notes/demand-9b2b1099f9be4873aace5ed9e9d4ca7f.md, docs/worker-notes/gate.log, excel/tests/docs.test.ts, tests/doc_examples.rs.
+- 2026-12-14T09:56:24Z launcher: no commit for 60 s; 1762 s elapsed. Files changed so far: docs/worker-notes/demand-9b2b1099f9be4873aace5ed9e9d4ca7f.md, docs/worker-notes/gate.log, excel/tests/docs.test.ts, tests/doc_examples.rs.
