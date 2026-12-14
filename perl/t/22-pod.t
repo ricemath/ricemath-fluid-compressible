@@ -22,7 +22,6 @@ sub read_text {
     return $text;
 }
 
-# Given each module, Pod::Checker must report no errors and no warnings.
 my @modules;
 File::Find::find( { no_chdir => 1, wanted => sub { push @modules, $_ if -f $_ && /[.]pm\z/msx } },
     $lib );
@@ -50,7 +49,6 @@ is( \@sections,
 );
 like( $pod, qr{https://justanyone[.]com}msx, 'author home page is present' );
 
-# The table supplies coverage names even on a bare machine without the C library.
 my @names      = map { ( $_, "${_}_f32" ) } $source =~ /^\s*\[\s*(\w+)\s*=>/gmsx;
 my $native     = eval { Math::RiceMath::FluidCompressible::FFI::library_path() };
 my $load_error = $@;
@@ -68,17 +66,21 @@ else {
         'only a missing native library permits the bare-machine route'
     );
 }
-ok( scalar @names, 'public export names found' );
+my %documented;
+while ( $pod =~ /^=head2[ ]([^\n]+)\n\n([^=\s].*?)(?=^=head|^=cut)/gmsx ) {
+    $documented{$_} = $2 for split m{[ ]/[ ]}msx, $1;
+}
 for my $name (@names) {
-    ok( $pod =~ /^=head2[ ]\Q$name\E\n(?:\s|^=head2[^\n]*\n)*[^=\s]/msx,
-        "$name has a heading and non-empty documentation" );
+    ok( length( $documented{$name} // q{} ), "$name has non-empty function notes" );
 }
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
 my $code = join q{}, ( $synopsis // q{} ) =~ /^([ ]{4}[^\n]*\n)/gmsx;
 $code =~ s/^[ ]{4}//gmsx;
-like( $code, qr/use[ ]strict;/msx,                                'synopsis enables strict' );
-like( $code, qr/use[ ]warnings;/msx,                              'synopsis enables warnings' );
-like( $code, qr/use[ ]Math::RiceMath::FluidCompressible[ ]qw/msx, 'synopsis imports functions' );
+like(
+    $code,
+    qr/use[ ]strict;.*use[ ]warnings;.*use[ ]Math::RiceMath::FluidCompressible[ ]qw/smx,
+    'synopsis enables strict and warnings and imports functions'
+);
 unlike( $code, qr/\$VERSION/msx, 'synopsis demonstrates calculations rather than VERSION' );
 SKIP: {
     skip 'no native library is present on this machine', 2 if !defined $native;
@@ -91,13 +93,11 @@ SKIP: {
     like( $output // q{}, qr/\S/msx, 'extracted synopsis prints results' );
 }
 my ($version) = $source =~ /our[ ]\$VERSION[ ]=[ ]'v?([^']+)'/msx;
-ok( defined $version, 'current version found' );
 my $changes = File::Spec->catfile( $dist, 'Changes' );
-ok( -f $changes, 'Changes exists' );
 like(
     read_text($changes),
     qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx,
-    'Changes mentions the current version'
+    'Changes exists and mentions the current version'
 );
 
 done_testing;

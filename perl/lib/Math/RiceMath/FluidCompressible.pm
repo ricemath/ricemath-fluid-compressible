@@ -163,305 +163,305 @@ Each call returns one Perl number. Each C<gamma> is finite and greater than 1. C
 
 The examples assume that you import both names. Each example prints an f64 result and an f32 result. Each pair shares its call form, domains, return quantity and errors. Add C<_f32> to the name for single precision. It rounds floating inputs to f32, computes in f32, and widens the result exactly to a Perl number. See L</ERRORS> for the full class names and common failures, including a wrong argument count.
 
-=head2 isentropic_temperature_ratio
+=head2 isentropic_temperature_ratio / isentropic_temperature_ratio_f32
 
-=head2 isentropic_temperature_ratio_f32
+Call: C<isentropic_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T0/T, the stagnation temperature over the local temperature (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<isentropic_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T0/T, the stagnation temperature over the local temperature (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_temperature_ratio(1.4, 2), isentropic_temperature_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", isentropic_temperature_ratio(1.4, 2), isentropic_temperature_ratio_f32(1.4, 2);
 
-=head2 isentropic_pressure_ratio
+=head2 isentropic_pressure_ratio / isentropic_pressure_ratio_f32
 
-=head2 isentropic_pressure_ratio_f32
+Call: C<isentropic_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p, the stagnation pressure over the local pressure (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<isentropic_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p, the stagnation pressure over the local pressure (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_pressure_ratio(1.4, 2), isentropic_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", isentropic_pressure_ratio(1.4, 2), isentropic_pressure_ratio_f32(1.4, 2);
 
-=head2 isentropic_density_ratio
+=head2 isentropic_density_ratio / isentropic_density_ratio_f32
 
-=head2 isentropic_density_ratio_f32
+Call: C<isentropic_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho0/rho, the stagnation density over the local density (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<isentropic_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho0/rho, the stagnation density over the local density (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_density_ratio(1.4, 2), isentropic_density_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", isentropic_density_ratio(1.4, 2), isentropic_density_ratio_f32(1.4, 2);
 
-=head2 isentropic_area_ratio
+=head2 isentropic_area_ratio / isentropic_area_ratio_f32
 
-=head2 isentropic_area_ratio_f32
+Call: C<isentropic_area_ratio($gamma, $mach)>. Returns one Perl number. The ratio A/A*, the flow area over the throat area (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<isentropic_area_ratio($gamma, $mach)>. Returns one Perl number. The ratio A/A*, the flow area over the throat area (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_area_ratio(1.4, 2), isentropic_area_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", isentropic_area_ratio(1.4, 2), isentropic_area_ratio_f32(1.4, 2);
 
-=head2 fanno_temperature_ratio
+=head2 fanno_temperature_ratio / fanno_temperature_ratio_f32
 
-=head2 fanno_temperature_ratio_f32
+Call: C<fanno_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_temperature_ratio(1.4, 2), fanno_temperature_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_temperature_ratio(1.4, 2), fanno_temperature_ratio_f32(1.4, 2);
 
-=head2 fanno_pressure_ratio
+=head2 fanno_pressure_ratio / fanno_pressure_ratio_f32
 
-=head2 fanno_pressure_ratio_f32
+Call: C<fanno_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_pressure_ratio(1.4, 2), fanno_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_pressure_ratio(1.4, 2), fanno_pressure_ratio_f32(1.4, 2);
 
-=head2 fanno_density_ratio
+=head2 fanno_density_ratio / fanno_density_ratio_f32
 
-=head2 fanno_density_ratio_f32
+Call: C<fanno_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_density_ratio(1.4, 2), fanno_density_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_density_ratio(1.4, 2), fanno_density_ratio_f32(1.4, 2);
 
-=head2 fanno_velocity_ratio
+=head2 fanno_velocity_ratio / fanno_velocity_ratio_f32
 
-=head2 fanno_velocity_ratio_f32
+Call: C<fanno_velocity_ratio($gamma, $mach)>. Returns one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_velocity_ratio($gamma, $mach)>. Returns one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_velocity_ratio(1.4, 2), fanno_velocity_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_velocity_ratio(1.4, 2), fanno_velocity_ratio_f32(1.4, 2);
 
-=head2 fanno_total_pressure_ratio
+=head2 fanno_total_pressure_ratio / fanno_total_pressure_ratio_f32
 
-=head2 fanno_total_pressure_ratio_f32
+Call: C<fanno_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_total_pressure_ratio(1.4, 2), fanno_total_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_total_pressure_ratio(1.4, 2), fanno_total_pressure_ratio_f32(1.4, 2);
 
-=head2 fanno_friction_parameter
+=head2 fanno_friction_parameter / fanno_friction_parameter_f32
 
-=head2 fanno_friction_parameter_f32
+Call: C<fanno_friction_parameter($gamma, $mach)>. Returns one Perl number. The friction parameter 4 f L* / D (no unit), a measure of the duct length that is left before Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<fanno_friction_parameter($gamma, $mach)>. Returns one Perl number. The friction parameter 4 f L* / D (no unit), a measure of the duct length that is left before Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_friction_parameter(1.4, 2), fanno_friction_parameter_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", fanno_friction_parameter(1.4, 2), fanno_friction_parameter_f32(1.4, 2);
 
-=head2 fanno_mach_from_friction_parameter
+=head2 fanno_mach_from_friction_parameter / fanno_mach_from_friction_parameter_f32
 
-=head2 fanno_mach_from_friction_parameter_f32
+Call: C<fanno_mach_from_friction_parameter($gamma, $value, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<value>: It is finite and at least 0. On the supersonic branch it is below (gamma + 1) / (2 gamma) * ln((gamma + 1) / (gamma - 1)) - 1 / gamma. Zero gives Mach 1. The factor f in 4 f L* / D is the Fanning factor. The Darcy factor is 4 f. Errors: C<gamma> or the input value is outside its allowed range (C<Error::InvalidInput>). A supersonic value at or above the limit gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<fanno_mach_from_friction_parameter($gamma, $value, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<value>: It is finite and at least 0. On the supersonic branch it is below (gamma + 1) / (2 gamma) * ln((gamma + 1) / (gamma - 1)) - 1 / gamma. Zero gives Mach 1. The factor f in 4 f L* / D is the Fanning factor. The Darcy factor is 4 f. Errors: C<gamma> or the input value is outside its allowed range (C<Error::InvalidInput>). A supersonic value at or above the limit gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_mach_from_friction_parameter(1.4, 0.3, 'subsonic'), fanno_mach_from_friction_parameter_f32(1.4, 0.3, 'subsonic');>.
+    printf "%.6f %.6f\n", fanno_mach_from_friction_parameter(1.4, 0.3, 'subsonic'), fanno_mach_from_friction_parameter_f32(1.4, 0.3, 'subsonic');
 
-=head2 fanno_mach_from_total_pressure_ratio
+=head2 fanno_mach_from_total_pressure_ratio / fanno_mach_from_total_pressure_ratio_f32
 
-=head2 fanno_mach_from_total_pressure_ratio_f32
+Call: C<fanno_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<fanno_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_mach_from_total_pressure_ratio(1.4, 1.5, 'subsonic'), fanno_mach_from_total_pressure_ratio_f32(1.4, 1.5, 'subsonic');>.
+    printf "%.6f %.6f\n", fanno_mach_from_total_pressure_ratio(1.4, 1.5, 'subsonic'), fanno_mach_from_total_pressure_ratio_f32(1.4, 1.5, 'subsonic');
 
-=head2 fanno_mach_from_temperature_ratio
+=head2 fanno_mach_from_temperature_ratio / fanno_mach_from_temperature_ratio_f32
 
-=head2 fanno_mach_from_temperature_ratio_f32
+Call: C<fanno_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and at most (gamma + 1) / 2. The upper endpoint gives Mach 0. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above (gamma + 1) / 2 gives C<Error::NoValue>.
 
-Call: C<fanno_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and at most (gamma + 1) / 2. The upper endpoint gives Mach 0. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above (gamma + 1) / 2 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_mach_from_temperature_ratio(1.4, 1.1), fanno_mach_from_temperature_ratio_f32(1.4, 1.1);>.
+    printf "%.6f %.6f\n", fanno_mach_from_temperature_ratio(1.4, 1.1), fanno_mach_from_temperature_ratio_f32(1.4, 1.1);
 
-=head2 fanno_mach_from_pressure_ratio
+=head2 fanno_mach_from_pressure_ratio / fanno_mach_from_pressure_ratio_f32
 
-=head2 fanno_mach_from_pressure_ratio_f32
+Call: C<fanno_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite and above 0. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 gives C<Error::NoValue>.
 
-Call: C<fanno_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite and above 0. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", fanno_mach_from_pressure_ratio(1.4, 1.5), fanno_mach_from_pressure_ratio_f32(1.4, 1.5);>.
+    printf "%.6f %.6f\n", fanno_mach_from_pressure_ratio(1.4, 1.5), fanno_mach_from_pressure_ratio_f32(1.4, 1.5);
 
-=head2 isentropic_mach_from_temperature_ratio
+=head2 isentropic_mach_from_temperature_ratio / isentropic_mach_from_temperature_ratio_f32
 
-=head2 isentropic_mach_from_temperature_ratio_f32
+Call: C<isentropic_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>.
 
-Call: C<isentropic_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_mach_from_temperature_ratio(1.4, 1.8), isentropic_mach_from_temperature_ratio_f32(1.4, 1.8);>.
+    printf "%.6f %.6f\n", isentropic_mach_from_temperature_ratio(1.4, 1.8), isentropic_mach_from_temperature_ratio_f32(1.4, 1.8);
 
-=head2 isentropic_mach_from_pressure_ratio
+=head2 isentropic_mach_from_pressure_ratio / isentropic_mach_from_pressure_ratio_f32
 
-=head2 isentropic_mach_from_pressure_ratio_f32
+Call: C<isentropic_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>.
 
-Call: C<isentropic_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_mach_from_pressure_ratio(1.4, 7.8), isentropic_mach_from_pressure_ratio_f32(1.4, 7.8);>.
+    printf "%.6f %.6f\n", isentropic_mach_from_pressure_ratio(1.4, 7.8), isentropic_mach_from_pressure_ratio_f32(1.4, 7.8);
 
-=head2 isentropic_mach_from_density_ratio
+=head2 isentropic_mach_from_density_ratio / isentropic_mach_from_density_ratio_f32
 
-=head2 isentropic_mach_from_density_ratio_f32
+Call: C<isentropic_mach_from_density_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>.
 
-Call: C<isentropic_mach_from_density_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit), at least 0. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_mach_from_density_ratio(1.4, 4.3), isentropic_mach_from_density_ratio_f32(1.4, 4.3);>.
+    printf "%.6f %.6f\n", isentropic_mach_from_density_ratio(1.4, 4.3), isentropic_mach_from_density_ratio_f32(1.4, 4.3);
 
-=head2 isentropic_mach_from_area_ratio
+=head2 isentropic_mach_from_area_ratio / isentropic_mach_from_area_ratio_f32
 
-=head2 isentropic_mach_from_area_ratio_f32
+Call: C<isentropic_mach_from_area_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<isentropic_mach_from_area_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", isentropic_mach_from_area_ratio(1.4, 1.6875, 'supersonic'), isentropic_mach_from_area_ratio_f32(1.4, 1.6875, 'supersonic');>.
+    printf "%.6f %.6f\n", isentropic_mach_from_area_ratio(1.4, 1.6875, 'supersonic'), isentropic_mach_from_area_ratio_f32(1.4, 1.6875, 'supersonic');
 
-=head2 normal_shock_mach
+=head2 normal_shock_mach / normal_shock_mach_f32
 
-=head2 normal_shock_mach_f32
+Call: C<normal_shock_mach($gamma, $mach)>. Returns one Perl number. The Mach number after the shock (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_mach($gamma, $mach)>. Returns one Perl number. The Mach number after the shock (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach(1.4, 2), normal_shock_mach_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_mach(1.4, 2), normal_shock_mach_f32(1.4, 2);
 
-=head2 normal_shock_pressure_ratio
+=head2 normal_shock_pressure_ratio / normal_shock_pressure_ratio_f32
 
-=head2 normal_shock_pressure_ratio_f32
+Call: C<normal_shock_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_pressure_ratio(1.4, 2), normal_shock_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_pressure_ratio(1.4, 2), normal_shock_pressure_ratio_f32(1.4, 2);
 
-=head2 normal_shock_density_ratio
+=head2 normal_shock_density_ratio / normal_shock_density_ratio_f32
 
-=head2 normal_shock_density_ratio_f32
+Call: C<normal_shock_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho2/rho1, the density after the shock over the density before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho2/rho1, the density after the shock over the density before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_density_ratio(1.4, 2), normal_shock_density_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_density_ratio(1.4, 2), normal_shock_density_ratio_f32(1.4, 2);
 
-=head2 normal_shock_temperature_ratio
+=head2 normal_shock_temperature_ratio / normal_shock_temperature_ratio_f32
 
-=head2 normal_shock_temperature_ratio_f32
+Call: C<normal_shock_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_temperature_ratio(1.4, 2), normal_shock_temperature_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_temperature_ratio(1.4, 2), normal_shock_temperature_ratio_f32(1.4, 2);
 
-=head2 normal_shock_total_pressure_ratio
+=head2 normal_shock_total_pressure_ratio / normal_shock_total_pressure_ratio_f32
 
-=head2 normal_shock_total_pressure_ratio_f32
+Call: C<normal_shock_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_total_pressure_ratio(1.4, 2), normal_shock_total_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_total_pressure_ratio(1.4, 2), normal_shock_total_pressure_ratio_f32(1.4, 2);
 
-=head2 normal_shock_pitot_ratio
+=head2 normal_shock_pitot_ratio / normal_shock_pitot_ratio_f32
 
-=head2 normal_shock_pitot_ratio_f32
+Call: C<normal_shock_pitot_ratio($gamma, $mach)>. Returns one Perl number. The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<normal_shock_pitot_ratio($gamma, $mach)>. Returns one Perl number. The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_pitot_ratio(1.4, 2), normal_shock_pitot_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", normal_shock_pitot_ratio(1.4, 2), normal_shock_pitot_ratio_f32(1.4, 2);
 
-=head2 normal_shock_mach_from_pressure_ratio
+=head2 normal_shock_mach_from_pressure_ratio / normal_shock_mach_from_pressure_ratio_f32
 
-=head2 normal_shock_mach_from_pressure_ratio_f32
+Call: C<normal_shock_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>.
 
-Call: C<normal_shock_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach_from_pressure_ratio(1.4, 4.5), normal_shock_mach_from_pressure_ratio_f32(1.4, 4.5);>.
+    printf "%.6f %.6f\n", normal_shock_mach_from_pressure_ratio(1.4, 4.5), normal_shock_mach_from_pressure_ratio_f32(1.4, 4.5);
 
-=head2 normal_shock_mach_from_density_ratio
+=head2 normal_shock_mach_from_density_ratio / normal_shock_mach_from_density_ratio_f32
 
-=head2 normal_shock_mach_from_density_ratio_f32
+Call: C<normal_shock_mach_from_density_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite, at least 1 and below (gamma + 1) / (gamma - 1). Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range gives C<Error::NoValue>.
 
-Call: C<normal_shock_mach_from_density_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite, at least 1 and below (gamma + 1) / (gamma - 1). Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach_from_density_ratio(1.4, 2.6), normal_shock_mach_from_density_ratio_f32(1.4, 2.6);>.
+    printf "%.6f %.6f\n", normal_shock_mach_from_density_ratio(1.4, 2.6), normal_shock_mach_from_density_ratio_f32(1.4, 2.6);
 
-=head2 normal_shock_mach_from_temperature_ratio
+=head2 normal_shock_mach_from_temperature_ratio / normal_shock_mach_from_temperature_ratio_f32
 
-=head2 normal_shock_mach_from_temperature_ratio_f32
+Call: C<normal_shock_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>.
 
-Call: C<normal_shock_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite and at least 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio below 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach_from_temperature_ratio(1.4, 1.6), normal_shock_mach_from_temperature_ratio_f32(1.4, 1.6);>.
+    printf "%.6f %.6f\n", normal_shock_mach_from_temperature_ratio(1.4, 1.6), normal_shock_mach_from_temperature_ratio_f32(1.4, 1.6);
 
-=head2 normal_shock_mach_from_downstream_mach
+=head2 normal_shock_mach_from_downstream_mach / normal_shock_mach_from_downstream_mach_f32
 
-=head2 normal_shock_mach_from_downstream_mach_f32
+Call: C<normal_shock_mach_from_downstream_mach($gamma, $mach2)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<mach2>: It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. Errors: C<gamma> or C<mach2> is outside its allowed range (C<Error::InvalidInput>). A C<mach2> outside the interval gives C<Error::NoValue>.
 
-Call: C<normal_shock_mach_from_downstream_mach($gamma, $mach2)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<mach2>: It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. Errors: C<gamma> or C<mach2> is outside its allowed range (C<Error::InvalidInput>). A C<mach2> outside the interval gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach_from_downstream_mach(1.4, 0.5774), normal_shock_mach_from_downstream_mach_f32(1.4, 0.5774);>.
+    printf "%.6f %.6f\n", normal_shock_mach_from_downstream_mach(1.4, 0.5774), normal_shock_mach_from_downstream_mach_f32(1.4, 0.5774);
 
-=head2 normal_shock_mach_from_total_pressure_ratio
+=head2 normal_shock_mach_from_total_pressure_ratio / normal_shock_mach_from_total_pressure_ratio_f32
 
-=head2 normal_shock_mach_from_total_pressure_ratio_f32
+Call: C<normal_shock_mach_from_total_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite, above 0 and at most 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<normal_shock_mach_from_total_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number before the shock (no unit), at least 1. C<ratio>: It is finite, above 0 and at most 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above 1 gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", normal_shock_mach_from_total_pressure_ratio(1.4, 0.72), normal_shock_mach_from_total_pressure_ratio_f32(1.4, 0.72);>.
+    printf "%.6f %.6f\n", normal_shock_mach_from_total_pressure_ratio(1.4, 0.72), normal_shock_mach_from_total_pressure_ratio_f32(1.4, 0.72);
 
-=head2 oblique_shock_deflection
+=head2 oblique_shock_deflection / oblique_shock_deflection_f32
 
-=head2 oblique_shock_deflection_f32
+Call: C<oblique_shock_deflection($gamma, $mach, $beta)>. Returns one Perl number. The flow turning angle (radian). C<mach>: It is finite and at least 1. C<beta>: It is finite, greater than 0 and at most pi / 2. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The shock angle is below the Mach angle, so no shock exists (C<Error::NoValue>).
 
-Call: C<oblique_shock_deflection($gamma, $mach, $beta)>. Returns one Perl number. The flow turning angle (radian). C<mach>: It is finite and at least 1. C<beta>: It is finite, greater than 0 and at most pi / 2. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The shock angle is below the Mach angle, so no shock exists (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_deflection(1.4, 2, 0.6), oblique_shock_deflection_f32(1.4, 2, 0.6);>.
+    printf "%.6f %.6f\n", oblique_shock_deflection(1.4, 2, 0.6), oblique_shock_deflection_f32(1.4, 2, 0.6);
 
-=head2 oblique_shock_downstream_mach
+=head2 oblique_shock_downstream_mach / oblique_shock_downstream_mach_f32
 
-=head2 oblique_shock_downstream_mach_f32
+Call: C<oblique_shock_downstream_mach($gamma, $mach, $beta)>. Returns one Perl number. The Mach number after the shock (no unit). C<mach>: It is finite and at least 1. C<beta>: It is finite, greater than 0 and at most pi / 2. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The shock angle is below the Mach angle, so no shock exists (C<Error::NoValue>).
 
-Call: C<oblique_shock_downstream_mach($gamma, $mach, $beta)>. Returns one Perl number. The Mach number after the shock (no unit). C<mach>: It is finite and at least 1. C<beta>: It is finite, greater than 0 and at most pi / 2. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The shock angle is below the Mach angle, so no shock exists (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_downstream_mach(1.4, 2, 0.6), oblique_shock_downstream_mach_f32(1.4, 2, 0.6);>.
+    printf "%.6f %.6f\n", oblique_shock_downstream_mach(1.4, 2, 0.6), oblique_shock_downstream_mach_f32(1.4, 2, 0.6);
 
-=head2 oblique_shock_max_deflection
+=head2 oblique_shock_max_deflection / oblique_shock_max_deflection_f32
 
-=head2 oblique_shock_max_deflection_f32
+Call: C<oblique_shock_max_deflection($gamma, $mach)>. Returns one Perl number. The largest turning angle (radian). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<oblique_shock_max_deflection($gamma, $mach)>. Returns one Perl number. The largest turning angle (radian). C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_max_deflection(1.4, 2), oblique_shock_max_deflection_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", oblique_shock_max_deflection(1.4, 2), oblique_shock_max_deflection_f32(1.4, 2);
 
-=head2 oblique_shock_max_deflection_wave_angle
+=head2 oblique_shock_max_deflection_wave_angle / oblique_shock_max_deflection_wave_angle_f32
 
-=head2 oblique_shock_max_deflection_wave_angle_f32
+Call: C<oblique_shock_max_deflection_wave_angle($gamma, $mach)>. Returns one Perl number. The shock angle (radian) at the largest turn. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<oblique_shock_max_deflection_wave_angle($gamma, $mach)>. Returns one Perl number. The shock angle (radian) at the largest turn. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_max_deflection_wave_angle(1.4, 2), oblique_shock_max_deflection_wave_angle_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", oblique_shock_max_deflection_wave_angle(1.4, 2), oblique_shock_max_deflection_wave_angle_f32(1.4, 2);
 
-=head2 oblique_shock_sonic_wave_angle
+=head2 oblique_shock_sonic_wave_angle / oblique_shock_sonic_wave_angle_f32
 
-=head2 oblique_shock_sonic_wave_angle_f32
+Call: C<oblique_shock_sonic_wave_angle($gamma, $mach)>. Returns one Perl number. The shock angle (radian) at which the Mach number after the shock is 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<oblique_shock_sonic_wave_angle($gamma, $mach)>. Returns one Perl number. The shock angle (radian) at which the Mach number after the shock is 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_sonic_wave_angle(1.4, 2), oblique_shock_sonic_wave_angle_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", oblique_shock_sonic_wave_angle(1.4, 2), oblique_shock_sonic_wave_angle_f32(1.4, 2);
 
-=head2 oblique_shock_sonic_deflection
+=head2 oblique_shock_sonic_deflection / oblique_shock_sonic_deflection_f32
 
-=head2 oblique_shock_sonic_deflection_f32
+Call: C<oblique_shock_sonic_deflection($gamma, $mach)>. Returns one Perl number. The turning angle (radian) at which the Mach number after the shock is 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<oblique_shock_sonic_deflection($gamma, $mach)>. Returns one Perl number. The turning angle (radian) at which the Mach number after the shock is 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_sonic_deflection(1.4, 2), oblique_shock_sonic_deflection_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", oblique_shock_sonic_deflection(1.4, 2), oblique_shock_sonic_deflection_f32(1.4, 2);
 
-=head2 oblique_shock_wave_angle
+=head2 oblique_shock_wave_angle / oblique_shock_wave_angle_f32
 
-=head2 oblique_shock_wave_angle_f32
+Call: C<oblique_shock_wave_angle($gamma, $mach, $theta, $branch)>. Returns one Perl number. The shock angle (radian) of the branch that you chose. C<mach>: It is finite and at least 1. C<theta>: It is finite and at least 0. Errors: C<gamma>, C<mach> or C<theta> is outside its allowed range (C<Error::InvalidInput>). C<theta> is above the largest turn, so the shock is detached (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<oblique_shock_wave_angle($gamma, $mach, $theta, $branch)>. Returns one Perl number. The shock angle (radian) of the branch that you chose. C<mach>: It is finite and at least 1. C<theta>: It is finite and at least 0. Errors: C<gamma>, C<mach> or C<theta> is outside its allowed range (C<Error::InvalidInput>). C<theta> is above the largest turn, so the shock is detached (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", oblique_shock_wave_angle(1.4, 2, 0.1, 'weak'), oblique_shock_wave_angle_f32(1.4, 2, 0.1, 'weak');>.
+    printf "%.6f %.6f\n", oblique_shock_wave_angle(1.4, 2, 0.1, 'weak'), oblique_shock_wave_angle_f32(1.4, 2, 0.1, 'weak');
 
-=head2 prandtl_meyer_angle
+=head2 prandtl_meyer_angle / prandtl_meyer_angle_f32
 
-=head2 prandtl_meyer_angle_f32
+Call: C<prandtl_meyer_angle($gamma, $mach)>. Returns one Perl number. The Prandtl-Meyer angle (radian). It is 0 at Mach 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<prandtl_meyer_angle($gamma, $mach)>. Returns one Perl number. The Prandtl-Meyer angle (radian). It is 0 at Mach 1. C<mach>: It is finite and at least 1. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", prandtl_meyer_angle(1.4, 2), prandtl_meyer_angle_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", prandtl_meyer_angle(1.4, 2), prandtl_meyer_angle_f32(1.4, 2);
 
-=head2 prandtl_meyer_max_angle
+=head2 prandtl_meyer_max_angle / prandtl_meyer_max_angle_f32
 
-=head2 prandtl_meyer_max_angle_f32
+Call: C<prandtl_meyer_max_angle($gamma)>. Returns one Perl number. The limit angle (radian).  Errors: C<gamma> is outside its allowed range (C<Error::InvalidInput>). The result is not finite (C<Error::NoValue>).
 
-Call: C<prandtl_meyer_max_angle($gamma)>. Returns one Perl number. The limit angle (radian).  Errors: C<gamma> is outside its allowed range (C<Error::InvalidInput>). The result is not finite (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", prandtl_meyer_max_angle(1.4), prandtl_meyer_max_angle_f32(1.4);>.
+    printf "%.6f %.6f\n", prandtl_meyer_max_angle(1.4), prandtl_meyer_max_angle_f32(1.4);
 
-=head2 prandtl_meyer_mach
+=head2 prandtl_meyer_mach / prandtl_meyer_mach_f32
 
-=head2 prandtl_meyer_mach_f32
+Call: C<prandtl_meyer_mach($gamma, $nu)>. Returns one Perl number. The Mach number (no unit), at least 1. C<nu>: It is finite, at least 0 and below the limit angle. Errors: C<gamma> or C<nu> is outside its allowed range (C<Error::InvalidInput>). C<nu> is at or above the limit angle (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<prandtl_meyer_mach($gamma, $nu)>. Returns one Perl number. The Mach number (no unit), at least 1. C<nu>: It is finite, at least 0 and below the limit angle. Errors: C<gamma> or C<nu> is outside its allowed range (C<Error::InvalidInput>). C<nu> is at or above the limit angle (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", prandtl_meyer_mach(1.4, 0.4), prandtl_meyer_mach_f32(1.4, 0.4);>.
+    printf "%.6f %.6f\n", prandtl_meyer_mach(1.4, 0.4), prandtl_meyer_mach_f32(1.4, 0.4);
 
-=head2 expansion_fan_mach
+=head2 expansion_fan_mach / expansion_fan_mach_f32
 
-=head2 expansion_fan_mach_f32
+Call: C<expansion_fan_mach($gamma, $mach, $turn)>. Returns one Perl number. The Mach number after the corner (no unit). C<mach>: It is finite and at least 1. C<turn>: It is finite and at least 0. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<expansion_fan_mach($gamma, $mach, $turn)>. Returns one Perl number. The Mach number after the corner (no unit). C<mach>: It is finite and at least 1. C<turn>: It is finite and at least 0. Errors: An input is outside its allowed range (C<Error::InvalidInput>). The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (C<Error::NoValue>). The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", expansion_fan_mach(1.4, 2, 0.1), expansion_fan_mach_f32(1.4, 2, 0.1);>.
+    printf "%.6f %.6f\n", expansion_fan_mach(1.4, 2, 0.1), expansion_fan_mach_f32(1.4, 2, 0.1);
 
-=head2 mach_angle
+=head2 mach_angle / mach_angle_f32
 
-=head2 mach_angle_f32
+Call: C<mach_angle($mach)>. Returns one Perl number. The Mach angle (radian). It is pi / 2 at Mach 1. C<mach>: It is finite and at least 1. Errors: C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is not finite (C<Error::NoValue>).
 
-Call: C<mach_angle($mach)>. Returns one Perl number. The Mach angle (radian). It is pi / 2 at Mach 1. C<mach>: It is finite and at least 1. Errors: C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is not finite (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", mach_angle(2), mach_angle_f32(2);>.
+    printf "%.6f %.6f\n", mach_angle(2), mach_angle_f32(2);
 
-=head2 rayleigh_pressure_ratio
+=head2 rayleigh_pressure_ratio / rayleigh_pressure_ratio_f32
 
-=head2 rayleigh_pressure_ratio_f32
+Call: C<rayleigh_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_pressure_ratio(1.4, 2), rayleigh_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_pressure_ratio(1.4, 2), rayleigh_pressure_ratio_f32(1.4, 2);
 
-=head2 rayleigh_temperature_ratio
+=head2 rayleigh_temperature_ratio / rayleigh_temperature_ratio_f32
 
-=head2 rayleigh_temperature_ratio_f32
+Call: C<rayleigh_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_temperature_ratio(1.4, 2), rayleigh_temperature_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_temperature_ratio(1.4, 2), rayleigh_temperature_ratio_f32(1.4, 2);
 
-=head2 rayleigh_density_ratio
+=head2 rayleigh_density_ratio / rayleigh_density_ratio_f32
 
-=head2 rayleigh_density_ratio_f32
+Call: C<rayleigh_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_density_ratio($gamma, $mach)>. Returns one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_density_ratio(1.4, 2), rayleigh_density_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_density_ratio(1.4, 2), rayleigh_density_ratio_f32(1.4, 2);
 
-=head2 rayleigh_velocity_ratio
+=head2 rayleigh_velocity_ratio / rayleigh_velocity_ratio_f32
 
-=head2 rayleigh_velocity_ratio_f32
+Call: C<rayleigh_velocity_ratio($gamma, $mach)>. Returns one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_velocity_ratio($gamma, $mach)>. Returns one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_velocity_ratio(1.4, 2), rayleigh_velocity_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_velocity_ratio(1.4, 2), rayleigh_velocity_ratio_f32(1.4, 2);
 
-=head2 rayleigh_total_temperature_ratio
+=head2 rayleigh_total_temperature_ratio / rayleigh_total_temperature_ratio_f32
 
-=head2 rayleigh_total_temperature_ratio_f32
+Call: C<rayleigh_total_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_total_temperature_ratio($gamma, $mach)>. Returns one Perl number. The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_total_temperature_ratio(1.4, 2), rayleigh_total_temperature_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_total_temperature_ratio(1.4, 2), rayleigh_total_temperature_ratio_f32(1.4, 2);
 
-=head2 rayleigh_total_pressure_ratio
+=head2 rayleigh_total_pressure_ratio / rayleigh_total_pressure_ratio_f32
 
-=head2 rayleigh_total_pressure_ratio_f32
+Call: C<rayleigh_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
-Call: C<rayleigh_total_pressure_ratio($gamma, $mach)>. Returns one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). C<mach>: It is finite and at least 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_total_pressure_ratio(1.4, 2), rayleigh_total_pressure_ratio_f32(1.4, 2);>.
+    printf "%.6f %.6f\n", rayleigh_total_pressure_ratio(1.4, 2), rayleigh_total_pressure_ratio_f32(1.4, 2);
 
-=head2 rayleigh_mach_from_total_temperature_ratio
+=head2 rayleigh_mach_from_total_temperature_ratio / rayleigh_mach_from_total_temperature_ratio_f32
 
-=head2 rayleigh_mach_from_total_temperature_ratio_f32
+Call: C<rayleigh_mach_from_total_temperature_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: The subsonic range is [0, 1]. The supersonic range is ((gamma^2 - 1) / gamma^2, 1]. Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<rayleigh_mach_from_total_temperature_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: The subsonic range is [0, 1]. The supersonic range is ((gamma^2 - 1) / gamma^2, 1]. Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_mach_from_total_temperature_ratio(1.4, 0.8, 'supersonic'), rayleigh_mach_from_total_temperature_ratio_f32(1.4, 0.8, 'supersonic');>.
+    printf "%.6f %.6f\n", rayleigh_mach_from_total_temperature_ratio(1.4, 0.8, 'supersonic'), rayleigh_mach_from_total_temperature_ratio_f32(1.4, 0.8, 'supersonic');
 
-=head2 rayleigh_mach_from_total_pressure_ratio
+=head2 rayleigh_mach_from_total_pressure_ratio / rayleigh_mach_from_total_pressure_ratio_f32
 
-=head2 rayleigh_mach_from_total_pressure_ratio_f32
+Call: C<rayleigh_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. On the subsonic branch it cannot exceed rayleigh_total_pressure_ratio(gamma, 0). Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
-Call: C<rayleigh_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. On the subsonic branch it cannot exceed rayleigh_total_pressure_ratio(gamma, 0). Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>). Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_mach_from_total_pressure_ratio(1.4, 1.2, 'subsonic'), rayleigh_mach_from_total_pressure_ratio_f32(1.4, 1.2, 'subsonic');>.
+    printf "%.6f %.6f\n", rayleigh_mach_from_total_pressure_ratio(1.4, 1.2, 'subsonic'), rayleigh_mach_from_total_pressure_ratio_f32(1.4, 1.2, 'subsonic');
 
-=head2 rayleigh_mach_from_pressure_ratio
+=head2 rayleigh_mach_from_pressure_ratio / rayleigh_mach_from_pressure_ratio_f32
 
-=head2 rayleigh_mach_from_pressure_ratio_f32
+Call: C<rayleigh_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and below gamma + 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or at least gamma + 1 gives C<Error::NoValue>.
 
-Call: C<rayleigh_mach_from_pressure_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and below gamma + 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or at least gamma + 1 gives C<Error::NoValue>. Example (f64, then f32): C<printf "%.6f %.6f\n", rayleigh_mach_from_pressure_ratio(1.4, 0.5), rayleigh_mach_from_pressure_ratio_f32(1.4, 0.5);>.
+    printf "%.6f %.6f\n", rayleigh_mach_from_pressure_ratio(1.4, 0.5), rayleigh_mach_from_pressure_ratio_f32(1.4, 0.5);
 
 =head1 ERRORS
 
