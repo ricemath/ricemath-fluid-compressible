@@ -188,6 +188,7 @@ func firstMarkedExample(t *testing.T, source string) (want, output string) {
 func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
 	readme := readmeFile(t, "README.md")
 	source := readmeFile(t, "example_test.go")
+	_, readme, _ = strings.Cut(readme, "\n## Quick start\n")
 	_, goBlock, ok := strings.Cut(readme, "```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
