@@ -44,12 +44,12 @@ fn examples(page: &str) -> Vec<Example> {
 }
 
 fn static_library() -> PathBuf {
-    // The test binary is in target/<profile>/deps; cargo builds the static library one level up.
+    // Cargo builds the static library in target/<profile>; look in each folder above the test binary.
     let exe = std::env::current_exe().expect("test binary path");
-    let dir = exe.parent().and_then(|p| p.parent()).expect("target profile folder");
-    let lib = dir.join("libricemath_fluid_compressible_capi.a");
-    assert!(lib.exists(), "missing {}", lib.display());
-    lib
+    exe.ancestors()
+        .map(|dir| dir.join("libricemath_fluid_compressible_capi.a"))
+        .find(|lib| lib.exists())
+        .unwrap_or_else(|| panic!("no static library above {}", exe.display()))
 }
 
 #[test]
