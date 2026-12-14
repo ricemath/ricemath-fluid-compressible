@@ -106,8 +106,9 @@ await test("Given the guide, when read, then required sections and owner steps a
   assert.match(document, /These are owner steps; the gate does not run them/);
   assert.ok(!document.includes("TODO"));
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(
-    readme.split("\n").filter((line): boolean => line === "- [Excel add-in](docs/excel.md)").length,
-    1,
+  assert.ok(
+    readme.includes(
+      "[Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md)",
+    ),
   );
 });
