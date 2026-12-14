@@ -1,178 +1,90 @@
-# Perl bindings
+# Math::RiceMath::FluidCompressible, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
 
-The distribution `Math::RiceMath::FluidCompressible` lives in [perl/](../perl/).
-Version 0.1.1 is not on CPAN. It exposes all 50 perfect-gas compressible-flow
-functions in f64 and f32. No CPAN upload is part of the gate.
+This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
 
-## Why this route
+The Perl distribution `Math::RiceMath::FluidCompressible` gives you all 50 functions, each in a double-precision
+form (f64) and in a single-precision form (f32). It calls the C library of this project, so the answers are the
+same as the answers of the Rust library.
 
-FFI::Platypus 2.00 calls the existing [C library](c-api.md), so Perl needs no
-compiled extension of its own. The Rust core supplies the mathematics and uses
-`libm` for transcendental operations. FFI::Platypus is the only runtime dependency
-outside the Perl core; tests use Test2::V0. The distribution requires Perl 5.20
-or later and the separately built shared C library.
+## Install
 
-## Setup
+This distribution is in this repository. It is not on CPAN. You build it from a checkout.
 
-Install FFI::Platypus 2.00 or later and Test2::V0 in your Perl environment.
-From the repository root:
+- **Perl:** version 5.20 or later.
+- **Perl module:** FFI::Platypus 2.00 or later. It is the only runtime dependency. The tests use Test2::V0.
+- **Platforms:** Linux (the loader looks for `.so`) and macOS (it looks for `.dylib`). The tests of this repository run on Linux.
+- **Tool:** a Rust toolchain, to build the C library.
+
+From the repository root, build the C library and run a program:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-fluid-compressible-capi
+cargo build --release -p ricemath-fluid-compressible-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The loader defaults to `target/release/libricemath_fluid_compressible_capi.so`
-under this checkout, or the `.dylib` file on macOS. Set
-`RICEMATH_FLUID_COMPRESSIBLE_LIB` to the shared library's full path to override
-that default before loading the module:
+The module looks for `target/release/libricemath_fluid_compressible_capi.so` under the checkout (`.dylib` on macOS).
+To use another file, set the variable `RICEMATH_FLUID_COMPRESSIBLE_LIB` to its full path before you load the module:
 
 ```sh
 export RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
-perl -Iperl/lib perl/examples/example.pl
 ```
 
-An explicit path must exist; it does not fall back to the default. The FFI
-object and functions are cached at module load. Changing the variable afterward
-does not switch the library. A missing library throws `Error::LibraryNotFound`.
-`$Math::RiceMath::FluidCompressible::VERSION` is the binding version.
+The file must exist. If it does not, the module does not fall back to the default path. The module loads the library once.
+A change of the variable after the load has no effect. If the module cannot find the library, it throws `Error::LibraryNotFound`.
+`$Math::RiceMath::FluidCompressible::VERSION` is the version of the binding (0.1.1).
 
-To install the Perl files locally, run `perl Makefile.PL`, `make`, and
-`make install` inside `perl/`, with your usual MakeMaker installation prefix.
-The dist tarball contains Perl files, not the C library; installed copies need
-the explicit library path. Building or testing the dist does not publish it.
+To install the Perl files, run `perl Makefile.PL`, `make` and `make install` inside `perl/`. The installed copy does not
+contain the C library. Set `RICEMATH_FLUID_COMPRESSIBLE_LIB` for it.
 
-## API
-
-Functions are free functions, imported explicitly with
-`use Math::RiceMath::FluidCompressible qw(function_name);`. Nothing is exported
-by default. Every name in `@EXPORT_OK` appears below. Arguments are positional
-and their count is checked before the C call. Each function returns one Perl
-number or throws an exception. Unsuffixed names use f64. Names ending `_f32`
-round floating inputs to f32, compute in f32, and widen the result exactly to
-a Perl number. Use a Perl build with double-precision numbers for equal-bit replay.
-
-Mach numbers, gamma and ratios have no units; all angles are in radians.
-`gamma` must be finite and greater than 1. Inputs must be finite and satisfy
-the domains in the [function index](../README.md#function-index) and [specs](../spec/).
-A star denotes the sonic state of the same Fanno or Rayleigh flow; index 0 denotes
-stagnation quantities. For shock ratios, 1 is upstream and 2 is downstream.
-The Fanno friction parameter uses the Fanning factor f (the Darcy factor is 4 f).
-
-For `regime`, pass 0 or `'subsonic'`, or 1 or `'supersonic'`. For `branch`,
-pass 0 or `'weak'`, or 1 or `'strong'`. Names are case insensitive. The caller
-chooses the branch. `ratio` and `value` refer to the corresponding forward
-relation; `mach2` is the downstream Mach number, `nu` the Prandtl–Meyer angle,
-`beta` the wave angle, `theta` the deflection, and `turn` the expansion angle.
-
-| Function (f64 / f32) | Arguments in order | Result |
-|---|---|---|
-| `isentropic_temperature_ratio`, `isentropic_temperature_ratio_f32` | `(gamma, mach)` | T0/T |
-| `isentropic_pressure_ratio`, `isentropic_pressure_ratio_f32` | `(gamma, mach)` | p0/p |
-| `isentropic_density_ratio`, `isentropic_density_ratio_f32` | `(gamma, mach)` | rho0/rho |
-| `isentropic_area_ratio`, `isentropic_area_ratio_f32` | `(gamma, mach)` | A/A* |
-| `fanno_temperature_ratio`, `fanno_temperature_ratio_f32` | `(gamma, mach)` | T/T* |
-| `fanno_pressure_ratio`, `fanno_pressure_ratio_f32` | `(gamma, mach)` | p/p* |
-| `fanno_density_ratio`, `fanno_density_ratio_f32` | `(gamma, mach)` | rho/rho* |
-| `fanno_velocity_ratio`, `fanno_velocity_ratio_f32` | `(gamma, mach)` | V/V* |
-| `fanno_total_pressure_ratio`, `fanno_total_pressure_ratio_f32` | `(gamma, mach)` | p0/p0* |
-| `fanno_friction_parameter`, `fanno_friction_parameter_f32` | `(gamma, mach)` | 4 f L* / D |
-| `fanno_mach_from_friction_parameter`, `fanno_mach_from_friction_parameter_f32` | `(gamma, value, regime)` | Mach number |
-| `fanno_mach_from_total_pressure_ratio`, `fanno_mach_from_total_pressure_ratio_f32` | `(gamma, ratio, regime)` | Mach number |
-| `fanno_mach_from_temperature_ratio`, `fanno_mach_from_temperature_ratio_f32` | `(gamma, ratio)` | Mach number |
-| `fanno_mach_from_pressure_ratio`, `fanno_mach_from_pressure_ratio_f32` | `(gamma, ratio)` | Mach number |
-| `isentropic_mach_from_temperature_ratio`, `isentropic_mach_from_temperature_ratio_f32` | `(gamma, ratio)` | Mach number |
-| `isentropic_mach_from_pressure_ratio`, `isentropic_mach_from_pressure_ratio_f32` | `(gamma, ratio)` | Mach number |
-| `isentropic_mach_from_density_ratio`, `isentropic_mach_from_density_ratio_f32` | `(gamma, ratio)` | Mach number |
-| `isentropic_mach_from_area_ratio`, `isentropic_mach_from_area_ratio_f32` | `(gamma, ratio, regime)` | Mach number |
-| `normal_shock_mach`, `normal_shock_mach_f32` | `(gamma, mach)` | Downstream Mach number |
-| `normal_shock_pressure_ratio`, `normal_shock_pressure_ratio_f32` | `(gamma, mach)` | p2/p1 |
-| `normal_shock_density_ratio`, `normal_shock_density_ratio_f32` | `(gamma, mach)` | rho2/rho1 |
-| `normal_shock_temperature_ratio`, `normal_shock_temperature_ratio_f32` | `(gamma, mach)` | T2/T1 |
-| `normal_shock_total_pressure_ratio`, `normal_shock_total_pressure_ratio_f32` | `(gamma, mach)` | p02/p01 |
-| `normal_shock_pitot_ratio`, `normal_shock_pitot_ratio_f32` | `(gamma, mach)` | p02/p1 |
-| `normal_shock_mach_from_pressure_ratio`, `normal_shock_mach_from_pressure_ratio_f32` | `(gamma, ratio)` | Upstream Mach number |
-| `normal_shock_mach_from_density_ratio`, `normal_shock_mach_from_density_ratio_f32` | `(gamma, ratio)` | Upstream Mach number |
-| `normal_shock_mach_from_temperature_ratio`, `normal_shock_mach_from_temperature_ratio_f32` | `(gamma, ratio)` | Upstream Mach number |
-| `normal_shock_mach_from_downstream_mach`, `normal_shock_mach_from_downstream_mach_f32` | `(gamma, mach2)` | Upstream Mach number |
-| `normal_shock_mach_from_total_pressure_ratio`, `normal_shock_mach_from_total_pressure_ratio_f32` | `(gamma, ratio)` | Upstream Mach number |
-| `oblique_shock_deflection`, `oblique_shock_deflection_f32` | `(gamma, mach, beta)` | Deflection theta (rad) |
-| `oblique_shock_downstream_mach`, `oblique_shock_downstream_mach_f32` | `(gamma, mach, beta)` | Downstream Mach number |
-| `oblique_shock_max_deflection`, `oblique_shock_max_deflection_f32` | `(gamma, mach)` | Maximum deflection theta (rad) |
-| `oblique_shock_max_deflection_wave_angle`, `oblique_shock_max_deflection_wave_angle_f32` | `(gamma, mach)` | Wave angle beta at maximum deflection (rad) |
-| `oblique_shock_sonic_wave_angle`, `oblique_shock_sonic_wave_angle_f32` | `(gamma, mach)` | Wave angle beta at downstream Mach 1 (rad) |
-| `oblique_shock_sonic_deflection`, `oblique_shock_sonic_deflection_f32` | `(gamma, mach)` | Deflection theta at downstream Mach 1 (rad) |
-| `oblique_shock_wave_angle`, `oblique_shock_wave_angle_f32` | `(gamma, mach, theta, branch)` | Wave angle beta (rad) |
-| `prandtl_meyer_angle`, `prandtl_meyer_angle_f32` | `(gamma, mach)` | Prandtl–Meyer angle nu (rad) |
-| `prandtl_meyer_max_angle`, `prandtl_meyer_max_angle_f32` | `(gamma)` | Limiting nu as Mach tends to infinity (rad) |
-| `prandtl_meyer_mach`, `prandtl_meyer_mach_f32` | `(gamma, nu)` | Mach number from nu |
-| `expansion_fan_mach`, `expansion_fan_mach_f32` | `(gamma, mach, turn)` | Mach number after expansion by turn |
-| `mach_angle`, `mach_angle_f32` | `(mach)` | Mach angle (rad) |
-| `rayleigh_pressure_ratio`, `rayleigh_pressure_ratio_f32` | `(gamma, mach)` | p/p* |
-| `rayleigh_temperature_ratio`, `rayleigh_temperature_ratio_f32` | `(gamma, mach)` | T/T* |
-| `rayleigh_density_ratio`, `rayleigh_density_ratio_f32` | `(gamma, mach)` | rho/rho* |
-| `rayleigh_velocity_ratio`, `rayleigh_velocity_ratio_f32` | `(gamma, mach)` | V/V* |
-| `rayleigh_total_temperature_ratio`, `rayleigh_total_temperature_ratio_f32` | `(gamma, mach)` | T0/T0* |
-| `rayleigh_total_pressure_ratio`, `rayleigh_total_pressure_ratio_f32` | `(gamma, mach)` | p0/p0* |
-| `rayleigh_mach_from_total_temperature_ratio`, `rayleigh_mach_from_total_temperature_ratio_f32` | `(gamma, ratio, regime)` | Mach number |
-| `rayleigh_mach_from_total_pressure_ratio`, `rayleigh_mach_from_total_pressure_ratio_f32` | `(gamma, ratio, regime)` | Mach number |
-| `rayleigh_mach_from_pressure_ratio`, `rayleigh_mach_from_pressure_ratio_f32` | `(gamma, ratio)` | Mach number |
-
-## Errors
-
-Computing functions throw objects derived from
-`Math::RiceMath::FluidCompressible::Error`. Catch with `eval`, save `$@`
-immediately, then check `ref` and `->isa` as in the example. Rethrow errors you
-do not handle. The subclasses are `Error::InvalidInput`, `Error::NoValue`,
-`Error::NoConvergence`, `Error::NullPointer`, `Error::Panic`,
-`Error::UnknownError`, and `Error::LibraryNotFound`, all under the module's
-namespace. Incorrect Perl argument counts throw a normal Carp string error.
-
-`status` is the encoded C error, `kind` its low eight bits, and `kind_name`
-its C name. `position` is the zero-based C argument index, or -1 when no argument
-applies. `field` is the core input name and `reason` explains the failure.
-`message` is the string representation. `expected`, `found`, `index`,
-`expected_value` and `found_value` are numbers only when marked set in the C
-detail, otherwise `undef`. Library-not-found errors have a reason and kind name
-but no C status or detail. See [C error details](c-api.md#error-details).
-Each call owns a separate detail record, so later calls preserve earlier errors.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the repository root. A passing run ends
-with `GATE GREEN`. Perl steps compile every source with `perl -c`, check module
-POD with `podchecker`, run `perlcritic` at severity 3 using `perl/.perlcriticrc`,
-and compare `perltidy -st` output using `perl/.perltidyrc`.
-Lint exceptions must name a policy and a reason:
-`## no critic (Policy::Name) -- reason`.
-
-The gate builds the C library and reference results, then runs
-`prove -I perl/lib -r perl/t`. Tests use Test2::V0. The fixture replay compares
-f64 and f32 result bits, codes and error fields with the Rust core.
-`20-docs.t` compares this document's script and output with the running example,
-reports mismatches by output line number, and checks every exported name.
-`21-dist.t` copies the MANIFEST files to a temporary directory outside the tree,
-runs `perl Makefile.PL`, `make distcheck` and `make dist`, and inspects the tarball
-for each listed file. It cleans the temporary copy and skips with a reason if
-`make` is unavailable. No dist build output is left in the checkout.
-
-Run just the document and dist checks after building the C library:
+The import line names each function you want. The module exports nothing by default:
 
 ```sh
-prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
+use Math::RiceMath::FluidCompressible qw(isentropic_pressure_ratio normal_shock_mach);
 ```
 
-The gate reports missing optional lint tools or Perl dependencies as skipped;
-install those tools and dependencies to exercise all Perl checks.
+## Quick start
 
-## Example
+A program that gets a result:
 
-[perl/examples/example.pl](../perl/examples/example.pl) makes five typical
-calls, including a branch choice and f32 calculation, then catches an invalid
-input. Run it with `perl -Iperl/lib perl/examples/example.pl` from the root.
-The test keeps the script below identical to that file.
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_pressure_ratio);
+
+printf "p0/p at Mach 2: %.6f\n", isentropic_pressure_ratio( 1.4, 2 );
+```
+
+```text
+p0/p at Mach 2: 7.824449
+```
+
+A program that shows an error. A function that cannot give an answer throws an error object. Catch it with `eval`,
+save `$@` at once, and read its fields:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_pressure_ratio);
+
+my $ok = eval { isentropic_pressure_ratio( 0.5, 2 ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    printf "class:     %s\n", ref $error;
+    printf "field:     %s\n", $error->field;
+    printf "position:  %d\n", $error->position;
+}
+```
+
+```text
+class:     Math::RiceMath::FluidCompressible::Error::InvalidInput
+field:     gamma
+position:  0
+```
+
+A longer program, with five calls (one with a branch choice, one in f32) and a caught error. The file is
+[perl/examples/example.pl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/perl/examples/example.pl):
 
 ```perl
 package main;
@@ -214,3 +126,1937 @@ Fanno 4fL*/D (f32): 0.304997
 Rayleigh T0/T0*: 0.793388
 Caught InvalidInput: gamma at argument 0
 ```
+
+## Functions
+
+All functions are free functions. Arguments are positional, and the module checks their count before the call.
+Each function returns one Perl number or throws an error object.
+
+- A name that ends in `_f32` rounds its floating inputs to f32, computes in f32 and widens the result exactly to a Perl number.
+  Use a Perl built with double-precision numbers if you want to compare bits.
+- Mach numbers, gamma and ratios have no unit. All angles are in radians.
+- `gamma` is the ratio of specific heats. It must be finite and greater than 1.
+- A star (for example `T*`) marks the sonic state of the same Fanno or Rayleigh flow. Index 0 marks the stagnation state.
+- In a shock ratio, 1 is upstream and 2 is downstream.
+- The Fanno friction parameter uses the Fanning friction factor f. The Darcy factor is 4 f.
+- For `regime`, pass 0 or `'subsonic'`, or 1 or `'supersonic'`. For `branch`, pass 0 or `'weak'`, or 1 or `'strong'`.
+  The names do not depend on case. You choose the branch.
+- A `ratio` or `value` input is the result of the matching forward function.
+
+Index of the functions:
+
+- [`isentropic_temperature_ratio`](#isentropic_temperature_ratio) and `isentropic_temperature_ratio_f32`
+- [`isentropic_pressure_ratio`](#isentropic_pressure_ratio) and `isentropic_pressure_ratio_f32`
+- [`isentropic_density_ratio`](#isentropic_density_ratio) and `isentropic_density_ratio_f32`
+- [`isentropic_area_ratio`](#isentropic_area_ratio) and `isentropic_area_ratio_f32`
+- [`fanno_temperature_ratio`](#fanno_temperature_ratio) and `fanno_temperature_ratio_f32`
+- [`fanno_pressure_ratio`](#fanno_pressure_ratio) and `fanno_pressure_ratio_f32`
+- [`fanno_density_ratio`](#fanno_density_ratio) and `fanno_density_ratio_f32`
+- [`fanno_velocity_ratio`](#fanno_velocity_ratio) and `fanno_velocity_ratio_f32`
+- [`fanno_total_pressure_ratio`](#fanno_total_pressure_ratio) and `fanno_total_pressure_ratio_f32`
+- [`fanno_friction_parameter`](#fanno_friction_parameter) and `fanno_friction_parameter_f32`
+- [`fanno_mach_from_friction_parameter`](#fanno_mach_from_friction_parameter) and `fanno_mach_from_friction_parameter_f32`
+- [`fanno_mach_from_total_pressure_ratio`](#fanno_mach_from_total_pressure_ratio) and `fanno_mach_from_total_pressure_ratio_f32`
+- [`fanno_mach_from_temperature_ratio`](#fanno_mach_from_temperature_ratio) and `fanno_mach_from_temperature_ratio_f32`
+- [`fanno_mach_from_pressure_ratio`](#fanno_mach_from_pressure_ratio) and `fanno_mach_from_pressure_ratio_f32`
+- [`isentropic_mach_from_temperature_ratio`](#isentropic_mach_from_temperature_ratio) and `isentropic_mach_from_temperature_ratio_f32`
+- [`isentropic_mach_from_pressure_ratio`](#isentropic_mach_from_pressure_ratio) and `isentropic_mach_from_pressure_ratio_f32`
+- [`isentropic_mach_from_density_ratio`](#isentropic_mach_from_density_ratio) and `isentropic_mach_from_density_ratio_f32`
+- [`isentropic_mach_from_area_ratio`](#isentropic_mach_from_area_ratio) and `isentropic_mach_from_area_ratio_f32`
+- [`normal_shock_mach`](#normal_shock_mach) and `normal_shock_mach_f32`
+- [`normal_shock_pressure_ratio`](#normal_shock_pressure_ratio) and `normal_shock_pressure_ratio_f32`
+- [`normal_shock_density_ratio`](#normal_shock_density_ratio) and `normal_shock_density_ratio_f32`
+- [`normal_shock_temperature_ratio`](#normal_shock_temperature_ratio) and `normal_shock_temperature_ratio_f32`
+- [`normal_shock_total_pressure_ratio`](#normal_shock_total_pressure_ratio) and `normal_shock_total_pressure_ratio_f32`
+- [`normal_shock_pitot_ratio`](#normal_shock_pitot_ratio) and `normal_shock_pitot_ratio_f32`
+- [`normal_shock_mach_from_pressure_ratio`](#normal_shock_mach_from_pressure_ratio) and `normal_shock_mach_from_pressure_ratio_f32`
+- [`normal_shock_mach_from_density_ratio`](#normal_shock_mach_from_density_ratio) and `normal_shock_mach_from_density_ratio_f32`
+- [`normal_shock_mach_from_temperature_ratio`](#normal_shock_mach_from_temperature_ratio) and `normal_shock_mach_from_temperature_ratio_f32`
+- [`normal_shock_mach_from_downstream_mach`](#normal_shock_mach_from_downstream_mach) and `normal_shock_mach_from_downstream_mach_f32`
+- [`normal_shock_mach_from_total_pressure_ratio`](#normal_shock_mach_from_total_pressure_ratio) and `normal_shock_mach_from_total_pressure_ratio_f32`
+- [`oblique_shock_deflection`](#oblique_shock_deflection) and `oblique_shock_deflection_f32`
+- [`oblique_shock_downstream_mach`](#oblique_shock_downstream_mach) and `oblique_shock_downstream_mach_f32`
+- [`oblique_shock_max_deflection`](#oblique_shock_max_deflection) and `oblique_shock_max_deflection_f32`
+- [`oblique_shock_max_deflection_wave_angle`](#oblique_shock_max_deflection_wave_angle) and `oblique_shock_max_deflection_wave_angle_f32`
+- [`oblique_shock_sonic_wave_angle`](#oblique_shock_sonic_wave_angle) and `oblique_shock_sonic_wave_angle_f32`
+- [`oblique_shock_sonic_deflection`](#oblique_shock_sonic_deflection) and `oblique_shock_sonic_deflection_f32`
+- [`oblique_shock_wave_angle`](#oblique_shock_wave_angle) and `oblique_shock_wave_angle_f32`
+- [`prandtl_meyer_angle`](#prandtl_meyer_angle) and `prandtl_meyer_angle_f32`
+- [`prandtl_meyer_max_angle`](#prandtl_meyer_max_angle) and `prandtl_meyer_max_angle_f32`
+- [`prandtl_meyer_mach`](#prandtl_meyer_mach) and `prandtl_meyer_mach_f32`
+- [`expansion_fan_mach`](#expansion_fan_mach) and `expansion_fan_mach_f32`
+- [`mach_angle`](#mach_angle) and `mach_angle_f32`
+- [`rayleigh_pressure_ratio`](#rayleigh_pressure_ratio) and `rayleigh_pressure_ratio_f32`
+- [`rayleigh_temperature_ratio`](#rayleigh_temperature_ratio) and `rayleigh_temperature_ratio_f32`
+- [`rayleigh_density_ratio`](#rayleigh_density_ratio) and `rayleigh_density_ratio_f32`
+- [`rayleigh_velocity_ratio`](#rayleigh_velocity_ratio) and `rayleigh_velocity_ratio_f32`
+- [`rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio) and `rayleigh_total_temperature_ratio_f32`
+- [`rayleigh_total_pressure_ratio`](#rayleigh_total_pressure_ratio) and `rayleigh_total_pressure_ratio_f32`
+- [`rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio) and `rayleigh_mach_from_total_temperature_ratio_f32`
+- [`rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio) and `rayleigh_mach_from_total_pressure_ratio_f32`
+- [`rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio) and `rayleigh_mach_from_pressure_ratio_f32`
+
+### `isentropic_temperature_ratio`
+
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+- **Call:** `isentropic_temperature_ratio($gamma, $mach)`. Single precision: `isentropic_temperature_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio T0/T, the stagnation temperature over the local temperature (no unit). `isentropic_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_temperature_ratio isentropic_temperature_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_temperature_ratio(1.4, 2);
+printf "f32: %.6f\n", isentropic_temperature_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.800000
+f32: 1.800000
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_pressure_ratio`
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+- **Call:** `isentropic_pressure_ratio($gamma, $mach)`. Single precision: `isentropic_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio p0/p, the stagnation pressure over the local pressure (no unit). `isentropic_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_pressure_ratio isentropic_pressure_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", isentropic_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 7.824449
+f32: 7.824450
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_density_ratio`
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+- **Call:** `isentropic_density_ratio($gamma, $mach)`. Single precision: `isentropic_density_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio rho0/rho, the stagnation density over the local density (no unit). `isentropic_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_density_ratio isentropic_density_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_density_ratio(1.4, 2);
+printf "f32: %.6f\n", isentropic_density_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 4.346916
+f32: 4.346916
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_area_ratio`
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+- **Call:** `isentropic_area_ratio($gamma, $mach)`. Single precision: `isentropic_area_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio A/A*, the flow area over the throat area (no unit). `isentropic_area_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_area_ratio isentropic_area_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_area_ratio(1.4, 2);
+printf "f32: %.6f\n", isentropic_area_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.687500
+f32: 1.687500
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_temperature_ratio`
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `fanno_temperature_ratio($gamma, $mach)`. Single precision: `fanno_temperature_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). `fanno_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_temperature_ratio fanno_temperature_ratio_f32);
+
+printf "f64: %.6f\n", fanno_temperature_ratio(1.4, 2);
+printf "f32: %.6f\n", fanno_temperature_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.666667
+f32: 0.666667
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `fanno_pressure_ratio($gamma, $mach)`. Single precision: `fanno_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). `fanno_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_pressure_ratio fanno_pressure_ratio_f32);
+
+printf "f64: %.6f\n", fanno_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", fanno_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.408248
+f32: 0.408248
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `fanno_density_ratio($gamma, $mach)`. Single precision: `fanno_density_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). `fanno_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_density_ratio fanno_density_ratio_f32);
+
+printf "f64: %.6f\n", fanno_density_ratio(1.4, 2);
+printf "f32: %.6f\n", fanno_density_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.612372
+f32: 0.612372
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `fanno_velocity_ratio($gamma, $mach)`. Single precision: `fanno_velocity_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). `fanno_velocity_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_velocity_ratio fanno_velocity_ratio_f32);
+
+printf "f64: %.6f\n", fanno_velocity_ratio(1.4, 2);
+printf "f32: %.6f\n", fanno_velocity_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.632993
+f32: 1.632993
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+- **Call:** `fanno_total_pressure_ratio($gamma, $mach)`. Single precision: `fanno_total_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). `fanno_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_total_pressure_ratio fanno_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", fanno_total_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", fanno_total_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.687500
+f32: 1.687500
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_friction_parameter`
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+- **Call:** `fanno_friction_parameter($gamma, $mach)`. Single precision: `fanno_friction_parameter_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit). `fanno_friction_parameter_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_friction_parameter fanno_friction_parameter_f32);
+
+printf "f64: %.6f\n", fanno_friction_parameter(1.4, 2);
+printf "f32: %.6f\n", fanno_friction_parameter_f32(1.4, 2);
+```
+
+```text
+f64: 0.304997
+f32: 0.304997
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_mach_from_friction_parameter`
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `fanno_mach_from_friction_parameter($gamma, $value, $regime)`. Single precision: `fanno_mach_from_friction_parameter_f32($gamma, $value, $regime)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `value` | number | none | the friction parameter. | It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma. |
+  | `regime` | string or integer | none | Which of the two possible answers you want. | `'subsonic'` or 0; `'supersonic'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The Mach number (no unit) on the branch that you chose. `fanno_mach_from_friction_parameter_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or the input value is outside its allowed range (`Error::InvalidInput`). A supersonic value at or above the limit gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_mach_from_friction_parameter fanno_mach_from_friction_parameter_f32);
+
+printf "f64: %.6f\n", fanno_mach_from_friction_parameter(1.4, 0.3, 'subsonic');
+printf "f32: %.6f\n", fanno_mach_from_friction_parameter_f32(1.4, 0.3, 'subsonic');
+```
+
+```text
+f64: 0.659170
+f32: 0.659170
+```
+
+- **Method:** Finds the root of the friction parameter formula with a bracketing solver.
+
+### `fanno_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `fanno_mach_from_total_pressure_ratio($gamma, $ratio, $regime)`. Single precision: `fanno_mach_from_total_pressure_ratio_f32($gamma, $ratio, $regime)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 1. |
+  | `regime` | string or integer | none | Which of the two possible answers you want. | `'subsonic'` or 0; `'supersonic'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The Mach number (no unit) on the branch that you chose. `fanno_mach_from_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_mach_from_total_pressure_ratio fanno_mach_from_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", fanno_mach_from_total_pressure_ratio(1.4, 1.5, 'subsonic');
+printf "f32: %.6f\n", fanno_mach_from_total_pressure_ratio_f32(1.4, 1.5, 'subsonic');
+```
+
+```text
+f64: 0.430262
+f32: 0.430262
+```
+
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `fanno_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+- **Call:** `fanno_mach_from_temperature_ratio($gamma, $ratio)`. Single precision: `fanno_mach_from_temperature_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | T/T*, the temperature over that at Mach 1. | It is finite, above 0 and below (gamma + 1) / 2. |
+
+- **Result:** one Perl number. The Mach number (no unit). `fanno_mach_from_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or above (gamma + 1) / 2 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_mach_from_temperature_ratio fanno_mach_from_temperature_ratio_f32);
+
+printf "f64: %.6f\n", fanno_mach_from_temperature_ratio(1.4, 1.1);
+printf "f32: %.6f\n", fanno_mach_from_temperature_ratio_f32(1.4, 1.1);
+```
+
+```text
+f64: 0.674200
+f32: 0.674200
+```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `fanno_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:** `fanno_mach_from_pressure_ratio($gamma, $ratio)`. Single precision: `fanno_mach_from_pressure_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p/p*, the pressure over that at Mach 1. | It is finite and above 0. |
+
+- **Result:** one Perl number. The Mach number (no unit). `fanno_mach_from_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(fanno_mach_from_pressure_ratio fanno_mach_from_pressure_ratio_f32);
+
+printf "f64: %.6f\n", fanno_mach_from_pressure_ratio(1.4, 1.5);
+printf "f32: %.6f\n", fanno_mach_from_pressure_ratio_f32(1.4, 1.5);
+```
+
+```text
+f64: 0.697194
+f32: 0.697194
+```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `isentropic_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+- **Call:** `isentropic_mach_from_temperature_ratio($gamma, $ratio)`. Single precision: `isentropic_mach_from_temperature_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | T0/T, the stagnation temperature over the local temperature. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach number (no unit), at least 0. `isentropic_mach_from_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_mach_from_temperature_ratio isentropic_mach_from_temperature_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_mach_from_temperature_ratio(1.4, 1.8);
+printf "f32: %.6f\n", isentropic_mach_from_temperature_ratio_f32(1.4, 1.8);
+```
+
+```text
+f64: 2.000000
+f32: 2.000000
+```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `isentropic_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+- **Call:** `isentropic_mach_from_pressure_ratio($gamma, $ratio)`. Single precision: `isentropic_mach_from_pressure_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p0/p, the stagnation pressure over the local pressure. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach number (no unit), at least 0. `isentropic_mach_from_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_mach_from_pressure_ratio isentropic_mach_from_pressure_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_mach_from_pressure_ratio(1.4, 7.8);
+printf "f32: %.6f\n", isentropic_mach_from_pressure_ratio_f32(1.4, 7.8);
+```
+
+```text
+f64: 1.997988
+f32: 1.997988
+```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `isentropic_mach_from_density_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+- **Call:** `isentropic_mach_from_density_ratio($gamma, $ratio)`. Single precision: `isentropic_mach_from_density_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | rho0/rho, the stagnation density over the local density. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach number (no unit), at least 0. `isentropic_mach_from_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_mach_from_density_ratio isentropic_mach_from_density_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_mach_from_density_ratio(1.4, 4.3);
+printf "f32: %.6f\n", isentropic_mach_from_density_ratio_f32(1.4, 4.3);
+```
+
+```text
+f64: 1.990231
+f32: 1.990231
+```
+
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `isentropic_mach_from_area_ratio`
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+- **Call:** `isentropic_mach_from_area_ratio($gamma, $ratio, $regime)`. Single precision: `isentropic_mach_from_area_ratio_f32($gamma, $ratio, $regime)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | A/A*, the flow area over the throat area. | It is finite and at least 1. |
+  | `regime` | string or integer | none | Which of the two possible answers you want. | `'subsonic'` or 0; `'supersonic'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The Mach number (no unit) on the branch that you chose. `isentropic_mach_from_area_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(isentropic_mach_from_area_ratio isentropic_mach_from_area_ratio_f32);
+
+printf "f64: %.6f\n", isentropic_mach_from_area_ratio(1.4, 1.6875, 'supersonic');
+printf "f32: %.6f\n", isentropic_mach_from_area_ratio_f32(1.4, 1.6875, 'supersonic');
+```
+
+```text
+f64: 2.000000
+f32: 2.000000
+```
+
+- **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
+
+### `normal_shock_mach`
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+- **Call:** `normal_shock_mach($gamma, $mach)`. Single precision: `normal_shock_mach_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio the Mach number after the shock (no unit). `normal_shock_mach_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach normal_shock_mach_f32);
+
+printf "f64: %.6f\n", normal_shock_mach(1.4, 2);
+printf "f32: %.6f\n", normal_shock_mach_f32(1.4, 2);
+```
+
+```text
+f64: 0.577350
+f32: 0.577350
+```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_pressure_ratio`
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+- **Call:** `normal_shock_pressure_ratio($gamma, $mach)`. Single precision: `normal_shock_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). `normal_shock_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_pressure_ratio normal_shock_pressure_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", normal_shock_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 4.500000
+f32: 4.500000
+```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_density_ratio`
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+- **Call:** `normal_shock_density_ratio($gamma, $mach)`. Single precision: `normal_shock_density_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio rho2/rho1, the density after the shock over the density before it (no unit). `normal_shock_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_density_ratio normal_shock_density_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_density_ratio(1.4, 2);
+printf "f32: %.6f\n", normal_shock_density_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 2.666667
+f32: 2.666667
+```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_temperature_ratio`
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+- **Call:** `normal_shock_temperature_ratio($gamma, $mach)`. Single precision: `normal_shock_temperature_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). `normal_shock_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_temperature_ratio normal_shock_temperature_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_temperature_ratio(1.4, 2);
+printf "f32: %.6f\n", normal_shock_temperature_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.687500
+f32: 1.687500
+```
+
+- **Method:** Closed formula, the pressure ratio divided by the density ratio.
+
+### `normal_shock_total_pressure_ratio`
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+- **Call:** `normal_shock_total_pressure_ratio($gamma, $mach)`. Single precision: `normal_shock_total_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). `normal_shock_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_total_pressure_ratio normal_shock_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_total_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", normal_shock_total_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.720874
+f32: 0.720874
+```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
+
+### `normal_shock_pitot_ratio`
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+- **Call:** `normal_shock_pitot_ratio($gamma, $mach)`. Single precision: `normal_shock_pitot_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). `normal_shock_pitot_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_pitot_ratio normal_shock_pitot_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_pitot_ratio(1.4, 2);
+printf "f32: %.6f\n", normal_shock_pitot_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 5.640441
+f32: 5.640441
+```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_mach_from_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+- **Call:** `normal_shock_mach_from_pressure_ratio($gamma, $ratio)`. Single precision: `normal_shock_mach_from_pressure_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p2/p1, the pressure after the shock over that before it. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach number before the shock (no unit), at least 1. `normal_shock_mach_from_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach_from_pressure_ratio normal_shock_mach_from_pressure_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_mach_from_pressure_ratio(1.4, 4.5);
+printf "f32: %.6f\n", normal_shock_mach_from_pressure_ratio_f32(1.4, 4.5);
+```
+
+```text
+f64: 2.000000
+f32: 2.000000
+```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `normal_shock_mach_from_density_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+- **Call:** `normal_shock_mach_from_density_ratio($gamma, $ratio)`. Single precision: `normal_shock_mach_from_density_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | rho2/rho1, the density after the shock over that before it. | It is finite, at least 1 and below (gamma + 1) / (gamma - 1). |
+
+- **Result:** one Perl number. The Mach number before the shock (no unit), at least 1. `normal_shock_mach_from_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach_from_density_ratio normal_shock_mach_from_density_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_mach_from_density_ratio(1.4, 2.6);
+printf "f32: %.6f\n", normal_shock_mach_from_density_ratio_f32(1.4, 2.6);
+```
+
+```text
+f64: 1.955385
+f32: 1.955384
+```
+
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `normal_shock_mach_from_temperature_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+- **Call:** `normal_shock_mach_from_temperature_ratio($gamma, $ratio)`. Single precision: `normal_shock_mach_from_temperature_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | T2/T1, the temperature after the shock over that before it (absolute temperatures). | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach number before the shock (no unit), at least 1. `normal_shock_mach_from_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach_from_temperature_ratio normal_shock_mach_from_temperature_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_mach_from_temperature_ratio(1.4, 1.6);
+printf "f32: %.6f\n", normal_shock_mach_from_temperature_ratio_f32(1.4, 1.6);
+```
+
+```text
+f64: 1.889822
+f32: 1.889823
+```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `normal_shock_mach_from_downstream_mach`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+- **Call:** `normal_shock_mach_from_downstream_mach($gamma, $mach2)`. Single precision: `normal_shock_mach_from_downstream_mach_f32($gamma, $mach2)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach2` | number | none | the Mach number after the shock. | It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. |
+
+- **Result:** one Perl number. The Mach number before the shock (no unit), at least 1. `normal_shock_mach_from_downstream_mach_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach2` is outside its allowed range (`Error::InvalidInput`). A `mach2` outside the interval gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach_from_downstream_mach normal_shock_mach_from_downstream_mach_f32);
+
+printf "f64: %.6f\n", normal_shock_mach_from_downstream_mach(1.4, 0.5774);
+printf "f32: %.6f\n", normal_shock_mach_from_downstream_mach_f32(1.4, 0.5774);
+```
+
+```text
+f64: 1.999709
+f32: 1.999709
+```
+
+- **Method:** Inverts the closed formula of the downstream Mach number.
+
+### `normal_shock_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+- **Call:** `normal_shock_mach_from_total_pressure_ratio($gamma, $ratio)`. Single precision: `normal_shock_mach_from_total_pressure_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p02/p01, the stagnation pressure after the shock over that before it. | It is finite, above 0 and at most 1. |
+
+- **Result:** one Perl number. The Mach number before the shock (no unit), at least 1. `normal_shock_mach_from_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or above 1 gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(normal_shock_mach_from_total_pressure_ratio normal_shock_mach_from_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", normal_shock_mach_from_total_pressure_ratio(1.4, 0.72);
+printf "f32: %.6f\n", normal_shock_mach_from_total_pressure_ratio_f32(1.4, 0.72);
+```
+
+```text
+f64: 2.001870
+f32: 2.001870
+```
+
+- **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
+
+### `oblique_shock_deflection`
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+- **Call:** `oblique_shock_deflection($gamma, $mach, $beta)`. Single precision: `oblique_shock_deflection_f32($gamma, $mach, $beta)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `beta` | number | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+
+- **Result:** one Perl number. The flow turning angle (radian). `oblique_shock_deflection_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The shock angle is below the Mach angle, so no shock exists (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_deflection oblique_shock_deflection_f32);
+
+printf "f64: %.6f\n", oblique_shock_deflection(1.4, 2, 0.6);
+printf "f32: %.6f\n", oblique_shock_deflection_f32(1.4, 2, 0.6);
+```
+
+```text
+f64: 0.088697
+f32: 0.088697
+```
+
+- **Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
+
+### `oblique_shock_downstream_mach`
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+- **Call:** `oblique_shock_downstream_mach($gamma, $mach, $beta)`. Single precision: `oblique_shock_downstream_mach_f32($gamma, $mach, $beta)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `beta` | number | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+
+- **Result:** one Perl number. The Mach number after the shock (no unit). `oblique_shock_downstream_mach_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The shock angle is below the Mach angle, so no shock exists (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_downstream_mach oblique_shock_downstream_mach_f32);
+
+printf "f64: %.6f\n", oblique_shock_downstream_mach(1.4, 2, 0.6);
+printf "f32: %.6f\n", oblique_shock_downstream_mach_f32(1.4, 2, 0.6);
+```
+
+```text
+f64: 1.818337
+f32: 1.818337
+```
+
+- **Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
+
+### `oblique_shock_max_deflection`
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+- **Call:** `oblique_shock_max_deflection($gamma, $mach)`. Single precision: `oblique_shock_max_deflection_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The largest turning angle (radian). `oblique_shock_max_deflection_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_max_deflection oblique_shock_max_deflection_f32);
+
+printf "f64: %.6f\n", oblique_shock_max_deflection(1.4, 2);
+printf "f32: %.6f\n", oblique_shock_max_deflection_f32(1.4, 2);
+```
+
+```text
+f64: 0.400964
+f32: 0.400964
+```
+
+- **Method:** Closed formula for the maximum of the turning angle.
+
+### `oblique_shock_max_deflection_wave_angle`
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+- **Call:** `oblique_shock_max_deflection_wave_angle($gamma, $mach)`. Single precision: `oblique_shock_max_deflection_wave_angle_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The shock angle (radian) at the largest turn. `oblique_shock_max_deflection_wave_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_max_deflection_wave_angle oblique_shock_max_deflection_wave_angle_f32);
+
+printf "f64: %.6f\n", oblique_shock_max_deflection_wave_angle(1.4, 2);
+printf "f32: %.6f\n", oblique_shock_max_deflection_wave_angle_f32(1.4, 2);
+```
+
+```text
+f64: 1.128687
+f32: 1.128687
+```
+
+- **Method:** Closed formula for the shock angle at the maximum turn.
+
+### `oblique_shock_sonic_wave_angle`
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+- **Call:** `oblique_shock_sonic_wave_angle($gamma, $mach)`. Single precision: `oblique_shock_sonic_wave_angle_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The shock angle (radian) at which the Mach number after the shock is 1. `oblique_shock_sonic_wave_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_sonic_wave_angle oblique_shock_sonic_wave_angle_f32);
+
+printf "f64: %.6f\n", oblique_shock_sonic_wave_angle(1.4, 2);
+printf "f32: %.6f\n", oblique_shock_sonic_wave_angle_f32(1.4, 2);
+```
+
+```text
+f64: 1.073122
+f32: 1.073122
+```
+
+- **Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
+
+### `oblique_shock_sonic_deflection`
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+- **Call:** `oblique_shock_sonic_deflection($gamma, $mach)`. Single precision: `oblique_shock_sonic_deflection_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The turning angle (radian) at which the Mach number after the shock is 1. `oblique_shock_sonic_deflection_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_sonic_deflection oblique_shock_sonic_deflection_f32);
+
+printf "f64: %.6f\n", oblique_shock_sonic_deflection(1.4, 2);
+printf "f32: %.6f\n", oblique_shock_sonic_deflection_f32(1.4, 2);
+```
+
+```text
+f64: 0.396294
+f32: 0.396294
+```
+
+- **Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+### `oblique_shock_wave_angle`
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+- **Call:** `oblique_shock_wave_angle($gamma, $mach, $theta, $branch)`. Single precision: `oblique_shock_wave_angle_f32($gamma, $mach, $theta, $branch)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `theta` | number | radian | the angle by which the flow turns. | It is finite and at least 0. |
+  | `branch` | string or integer | none | Which of the two possible shocks you want. | `'weak'` or 0; `'strong'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The shock angle (radian) of the branch that you chose. `oblique_shock_wave_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma`, `mach` or `theta` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - `theta` is above the largest turn, so the shock is detached (`Error::NoValue`). Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(oblique_shock_wave_angle oblique_shock_wave_angle_f32);
+
+printf "f64: %.6f\n", oblique_shock_wave_angle(1.4, 2, 0.1, 'weak');
+printf "f32: %.6f\n", oblique_shock_wave_angle_f32(1.4, 2, 0.1, 'weak');
+```
+
+```text
+f64: 0.610587
+f32: 0.610587
+```
+
+- **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
+
+### `prandtl_meyer_angle`
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+- **Call:** `prandtl_meyer_angle($gamma, $mach)`. Single precision: `prandtl_meyer_angle_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Prandtl-Meyer angle (radian). It is 0 at Mach 1. `prandtl_meyer_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(prandtl_meyer_angle prandtl_meyer_angle_f32);
+
+printf "f64: %.6f\n", prandtl_meyer_angle(1.4, 2);
+printf "f32: %.6f\n", prandtl_meyer_angle_f32(1.4, 2);
+```
+
+```text
+f64: 0.460414
+f32: 0.460414
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `prandtl_meyer_max_angle`
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+- **Call:** `prandtl_meyer_max_angle($gamma)`. Single precision: `prandtl_meyer_max_angle_f32($gamma)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+
+- **Result:** one Perl number. The limit angle (radian). `prandtl_meyer_max_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is not finite (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(prandtl_meyer_max_angle prandtl_meyer_max_angle_f32);
+
+printf "f64: %.6f\n", prandtl_meyer_max_angle(1.4);
+printf "f32: %.6f\n", prandtl_meyer_max_angle_f32(1.4);
+```
+
+```text
+f64: 2.276853
+f32: 2.276853
+```
+
+- **Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+### `prandtl_meyer_mach`
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+- **Call:** `prandtl_meyer_mach($gamma, $nu)`. Single precision: `prandtl_meyer_mach_f32($gamma, $nu)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `nu` | number | radian | the Prandtl-Meyer angle. | It is finite, at least 0 and below the limit angle. |
+
+- **Result:** one Perl number. The Mach number (no unit), at least 1. `prandtl_meyer_mach_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `nu` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - `nu` is at or above the limit angle (`Error::NoValue`). Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(prandtl_meyer_mach prandtl_meyer_mach_f32);
+
+printf "f64: %.6f\n", prandtl_meyer_mach(1.4, 0.4);
+printf "f32: %.6f\n", prandtl_meyer_mach_f32(1.4, 0.4);
+```
+
+```text
+f64: 1.876461
+f32: 1.876461
+```
+
+- **Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+### `expansion_fan_mach`
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+- **Call:** `expansion_fan_mach($gamma, $mach, $turn)`. Single precision: `expansion_fan_mach_f32($gamma, $mach, $turn)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the Mach number before the corner. | It is finite and at least 1. |
+  | `turn` | number | radian | the angle of the corner. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The Mach number after the corner (no unit). `expansion_fan_mach_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (`Error::NoValue`). Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(expansion_fan_mach expansion_fan_mach_f32);
+
+printf "f64: %.6f\n", expansion_fan_mach(1.4, 2, 0.1);
+printf "f32: %.6f\n", expansion_fan_mach_f32(1.4, 2, 0.1);
+```
+
+```text
+f64: 2.214567
+f32: 2.214567
+```
+
+- **Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
+
+### `mach_angle`
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+- **Call:** `mach_angle($mach)`. Single precision: `mach_angle_f32($mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+- **Result:** one Perl number. The Mach angle (radian). It is pi / 2 at Mach 1. `mach_angle_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is not finite (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(mach_angle mach_angle_f32);
+
+printf "f64: %.6f\n", mach_angle(2);
+printf "f32: %.6f\n", mach_angle_f32(2);
+```
+
+```text
+f64: 0.523599
+f32: 0.523599
+```
+
+- **Method:** The arcsine of one over the Mach number.
+
+### `rayleigh_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `rayleigh_pressure_ratio($gamma, $mach)`. Single precision: `rayleigh_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). `rayleigh_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_pressure_ratio rayleigh_pressure_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.363636
+f32: 0.363636
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_temperature_ratio`
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `rayleigh_temperature_ratio($gamma, $mach)`. Single precision: `rayleigh_temperature_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). `rayleigh_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_temperature_ratio rayleigh_temperature_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_temperature_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_temperature_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.528926
+f32: 0.528926
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `rayleigh_density_ratio($gamma, $mach)`. Single precision: `rayleigh_density_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+- **Result:** one Perl number. The ratio rho/rho*, the density over the density at Mach 1 (no unit). `rayleigh_density_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_density_ratio rayleigh_density_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_density_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_density_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.687500
+f32: 0.687500
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `rayleigh_velocity_ratio($gamma, $mach)`. Single precision: `rayleigh_velocity_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio u/u*, the speed over the speed at Mach 1 (no unit). `rayleigh_velocity_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_velocity_ratio rayleigh_velocity_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_velocity_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_velocity_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.454545
+f32: 1.454545
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_temperature_ratio`
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+- **Call:** `rayleigh_total_temperature_ratio($gamma, $mach)`. Single precision: `rayleigh_total_temperature_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). `rayleigh_total_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_total_temperature_ratio rayleigh_total_temperature_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_total_temperature_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_total_temperature_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 0.793388
+f32: 0.793388
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `rayleigh_total_pressure_ratio($gamma, $mach)`. Single precision: `rayleigh_total_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | number | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+- **Result:** one Perl number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). `rayleigh_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - The result is too large for the number type (`Error::NoValue`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_total_pressure_ratio rayleigh_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_total_pressure_ratio(1.4, 2);
+printf "f32: %.6f\n", rayleigh_total_pressure_ratio_f32(1.4, 2);
+```
+
+```text
+f64: 1.503096
+f32: 1.503096
+```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_mach_from_total_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `rayleigh_mach_from_total_temperature_ratio($gamma, $ratio, $regime)`. Single precision: `rayleigh_mach_from_total_temperature_ratio_f32($gamma, $ratio, $regime)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | T0/T0*, the stagnation temperature over that at Mach 1. | It is finite and at least 0. The branch gives the upper limit. |
+  | `regime` | string or integer | none | Which of the two possible answers you want. | `'subsonic'` or 0; `'supersonic'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The Mach number (no unit) on the branch that you chose. `rayleigh_mach_from_total_temperature_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range of the branch gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_mach_from_total_temperature_ratio rayleigh_mach_from_total_temperature_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_mach_from_total_temperature_ratio(1.4, 0.8, 'supersonic');
+printf "f32: %.6f\n", rayleigh_mach_from_total_temperature_ratio_f32(1.4, 0.8, 'supersonic');
+```
+
+```text
+f64: 1.967379
+f32: 1.967379
+```
+
+- **Method:** Finds the root of the total temperature formula with a bracketing solver.
+
+### `rayleigh_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `rayleigh_mach_from_total_pressure_ratio($gamma, $ratio, $regime)`. Single precision: `rayleigh_mach_from_total_pressure_ratio_f32($gamma, $ratio, $regime)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 0. The branch gives the range. |
+  | `regime` | string or integer | none | Which of the two possible answers you want. | `'subsonic'` or 0; `'supersonic'` or 1. Case does not matter. |
+
+- **Result:** one Perl number. The Mach number (no unit) on the branch that you chose. `rayleigh_mach_from_total_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range of the branch gives `Error::NoValue`. Correct the input and call again.
+  - The solver does not finish (`Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_mach_from_total_pressure_ratio rayleigh_mach_from_total_pressure_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_mach_from_total_pressure_ratio(1.4, 1.2, 'subsonic');
+printf "f32: %.6f\n", rayleigh_mach_from_total_pressure_ratio_f32(1.4, 1.2, 'subsonic');
+```
+
+```text
+f64: 0.296359
+f32: 0.296359
+```
+
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `rayleigh_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:** `rayleigh_mach_from_pressure_ratio($gamma, $ratio)`. Single precision: `rayleigh_mach_from_pressure_ratio_f32($gamma, $ratio)`.
+- **Inputs:** each number is a Perl number.
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | number | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | number | none | p/p*, the pressure over that at Mach 1. | It is finite, above 0 and below gamma + 1. |
+
+- **Result:** one Perl number. The Mach number (no unit). `rayleigh_mach_from_pressure_ratio_f32` rounds each input to f32, computes in f32 and widens the result exactly to a Perl number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  A wrong argument count dies first with a plain Carp message.
+  - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or at least gamma + 1 gives `Error::NoValue`. Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible qw(rayleigh_mach_from_pressure_ratio rayleigh_mach_from_pressure_ratio_f32);
+
+printf "f64: %.6f\n", rayleigh_mach_from_pressure_ratio(1.4, 0.5);
+printf "f32: %.6f\n", rayleigh_mach_from_pressure_ratio_f32(1.4, 0.5);
+```
+
+```text
+f64: 1.647509
+f32: 1.647509
+```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+## Errors
+
+A function that has no answer throws an object. Its class is under `Math::RiceMath::FluidCompressible::`. Catch it with
+`eval`, save `$@` at once, test it with `ref` and `->isa`, and throw again the errors that you do not handle.
+
+| Class | Meaning |
+|---|---|
+| `Error::InvalidInput` | An input is outside its allowed range. |
+| `Error::NoValue` | No answer exists, or it is too large for the number type. |
+| `Error::NoConvergence` | The solver did not finish. |
+| `Error::NullPointer` | The C library got a null pointer. You should not see this one. |
+| `Error::Panic` | The C library caught an internal fault. |
+| `Error::UnknownError` | The C library gave a code that the binding does not know. |
+| `Error::LibraryNotFound` | The shared C library was not found. |
+
+All of them are subclasses of `Math::RiceMath::FluidCompressible::Error`. A wrong number of arguments is not one of these:
+it dies with a normal Carp string.
+
+Fields of the error object:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `status` | integer | The encoded C error. |
+| `kind` | integer | The low eight bits of `status`. |
+| `kind_name` | string | The C name of the kind. |
+| `position` | integer | The zero-based index of the argument at fault, or -1 when no argument applies. |
+| `field` | string | The name of the input of the core library that is at fault. |
+| `reason` | string | Why the call failed. |
+| `message` | string | The text form of the error. |
+| `expected`, `found`, `index`, `expected_value`, `found_value` | number or `undef` | Extra detail. A value is a number only when the C detail marks it as set. Otherwise it is `undef`. |
+
+`Error::LibraryNotFound` has a reason and a kind name, but no status and no detail. Each call owns its detail record, so a
+later call does not change an earlier error.
+
+## Number types
+
+- Every input and result is a Perl number. Perl numbers are double-precision floats on a normal Perl build.
+- A name without a suffix calculates in f64.
+- A name that ends in `_f32` rounds each floating input to f32, calculates in f32 and widens the result exactly to a Perl number.
+  The result has about 7 digits.
+- `regime` and `branch` accept an integer or a string.
+- Inputs must be finite. NaN and infinity give `Error::InvalidInput`.
+
+## Accuracy
+
+The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) covers all 50 functions, each in f64 and in f32.
+The results of the library were compared with a high-precision reference (mpmath at 70 digits), and also with numpy and
+scipy. The report states the error as `|result - reference| / (eps * scale)`, where eps is the rounding unit of the
+number type. The largest value in the report is 127.9. This is a measured value, not a guarantee.
+The Perl tests replay the same checks through the binding, and the f64 and f32 results match the Rust library bit for bit.
+The results were not compared with the printed tables of NACA Report 1135 or with another gas-dynamics package.
+
+## Release notes
+
+Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md) has the full list.
+
+- **Unreleased:** the Perl distribution `Math::RiceMath::FluidCompressible` (version 0.1.1) is in this repository. It has all 50
+  functions in f64 and f32 and an error object for each failure. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **0.1.1 for Rust, Python and JavaScript (2026-12-08 to 2026-12-13):** these releases are for other languages. They do not change the Perl page.
+
+## Help
+
+If you find a fault or have a question, open an issue: https://github.com/ricemath/ricemath-fluid-compressible/issues
+
+## Technical notes
+
+This part is for people who maintain the binding.
+
+### Why this route
+
+FFI::Platypus 2.00 calls the existing [C library](c-api.md), so Perl needs no
+compiled extension of its own. The Rust core supplies the mathematics and uses
+`libm` for transcendental operations. FFI::Platypus is the only runtime dependency
+outside the Perl core; tests use Test2::V0. The distribution requires Perl 5.20
+or later and the separately built shared C library.
+
+### Lint and tests
+
+Run `nice -n 10 tools/gate.sh` from the repository root. A passing run ends
+with `GATE GREEN`. Perl steps compile every source with `perl -c`, check module
+POD with `podchecker`, run `perlcritic` at severity 3 using `perl/.perlcriticrc`,
+and compare `perltidy -st` output using `perl/.perltidyrc`.
+Lint exceptions must name a policy and a reason:
+`## no critic (Policy::Name) -- reason`.
+
+The gate builds the C library and reference results, then runs
+`prove -I perl/lib -r perl/t`. Tests use Test2::V0. The fixture replay compares
+f64 and f32 result bits, codes and error fields with the Rust core.
+`20-docs.t` compares this document's script and output with the running example,
+reports mismatches by output line number, and checks every exported name.
+`21-dist.t` copies the MANIFEST files to a temporary directory outside the tree,
+runs `perl Makefile.PL`, `make distcheck` and `make dist`, and inspects the tarball
+for each listed file. It cleans the temporary copy and skips with a reason if
+`make` is unavailable. No dist build output is left in the checkout.
+
+Run just the document and dist checks after building the C library:
+
+```sh
+prove -I perl/lib perl/t/20-docs.t perl/t/21-dist.t
+```
+
+The gate reports missing optional lint tools or Perl dependencies as skipped;
+install those tools and dependencies to exercise all Perl checks.
+
+`20-docs.t` runs every Perl example block of this page and compares its output with the text block after it. It also checks
+that the long program equals `perl/examples/example.pl` and that every exported name is documented.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
