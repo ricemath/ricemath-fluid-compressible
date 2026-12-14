@@ -26,9 +26,17 @@ fn readme_languages_line_and_description_come_before_install() {
     let install = heading_position("## Install").expect("## Install");
     let start = &README[..install];
     let languages = start.find("**Languages:** ").expect("Languages line");
-    let description = start.find("This library does the arithmetic of gas flow").expect("plain description");
+    let description = start
+        .find("This library does the arithmetic of gas flow")
+        .expect("plain description");
     assert!(languages < description);
-    assert_eq!(README.lines().nth(2).map(|line| line.starts_with("**Languages:** ")), Some(true));
+    assert_eq!(
+        README
+            .lines()
+            .nth(2)
+            .map(|line| line.starts_with("**Languages:** ")),
+        Some(true)
+    );
     assert!(start.contains("calculates one-dimensional compressible flow"));
 }
 

@@ -3,20 +3,20 @@
 use ricemath_fluid_compressible::{
     Regime, ShockBranch, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
-    fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio,
-    fanno_pressure_ratio, fanno_temperature_ratio, fanno_total_pressure_ratio,
-    fanno_velocity_ratio, isentropic_area_ratio, isentropic_density_ratio,
-    isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,
-    isentropic_mach_from_pressure_ratio, isentropic_mach_from_temperature_ratio,
-    isentropic_pressure_ratio, isentropic_temperature_ratio, mach_angle, normal_shock_density_ratio,
-    normal_shock_mach, normal_shock_mach_from_density_ratio,
-    normal_shock_mach_from_downstream_mach, normal_shock_mach_from_pressure_ratio,
-    normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_total_pressure_ratio,
-    normal_shock_pitot_ratio, normal_shock_pressure_ratio, normal_shock_temperature_ratio,
-    normal_shock_total_pressure_ratio, oblique_shock_deflection, oblique_shock_downstream_mach,
-    oblique_shock_max_deflection, oblique_shock_max_deflection_wave_angle,
-    oblique_shock_sonic_deflection, oblique_shock_sonic_wave_angle, oblique_shock_wave_angle,
-    prandtl_meyer_angle, prandtl_meyer_mach, prandtl_meyer_max_angle, rayleigh_density_ratio,
+    fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio, fanno_pressure_ratio,
+    fanno_temperature_ratio, fanno_total_pressure_ratio, fanno_velocity_ratio,
+    isentropic_area_ratio, isentropic_density_ratio, isentropic_mach_from_area_ratio,
+    isentropic_mach_from_density_ratio, isentropic_mach_from_pressure_ratio,
+    isentropic_mach_from_temperature_ratio, isentropic_pressure_ratio,
+    isentropic_temperature_ratio, mach_angle, normal_shock_density_ratio, normal_shock_mach,
+    normal_shock_mach_from_density_ratio, normal_shock_mach_from_downstream_mach,
+    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_temperature_ratio,
+    normal_shock_mach_from_total_pressure_ratio, normal_shock_pitot_ratio,
+    normal_shock_pressure_ratio, normal_shock_temperature_ratio, normal_shock_total_pressure_ratio,
+    oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection,
+    oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
+    oblique_shock_sonic_wave_angle, oblique_shock_wave_angle, prandtl_meyer_angle,
+    prandtl_meyer_mach, prandtl_meyer_max_angle, rayleigh_density_ratio,
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio, rayleigh_pressure_ratio,
     rayleigh_temperature_ratio, rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio,
@@ -148,25 +148,47 @@ fn call_by_name(name: &str, args: &[&str]) -> String {
         "isentropic_pressure_ratio" => run!(isentropic_pressure_ratio, num 0, num 1),
         "isentropic_density_ratio" => run!(isentropic_density_ratio, num 0, num 1),
         "isentropic_area_ratio" => run!(isentropic_area_ratio, num 0, num 1),
-        "isentropic_mach_from_temperature_ratio" => run!(isentropic_mach_from_temperature_ratio, num 0, num 1),
-        "isentropic_mach_from_pressure_ratio" => run!(isentropic_mach_from_pressure_ratio, num 0, num 1),
-        "isentropic_mach_from_density_ratio" => run!(isentropic_mach_from_density_ratio, num 0, num 1),
-        "isentropic_mach_from_area_ratio" => run!(isentropic_mach_from_area_ratio, num 0, num 1, regime 2),
+        "isentropic_mach_from_temperature_ratio" => {
+            run!(isentropic_mach_from_temperature_ratio, num 0, num 1)
+        }
+        "isentropic_mach_from_pressure_ratio" => {
+            run!(isentropic_mach_from_pressure_ratio, num 0, num 1)
+        }
+        "isentropic_mach_from_density_ratio" => {
+            run!(isentropic_mach_from_density_ratio, num 0, num 1)
+        }
+        "isentropic_mach_from_area_ratio" => {
+            run!(isentropic_mach_from_area_ratio, num 0, num 1, regime 2)
+        }
         "normal_shock_mach" => run!(normal_shock_mach, num 0, num 1),
         "normal_shock_pressure_ratio" => run!(normal_shock_pressure_ratio, num 0, num 1),
         "normal_shock_density_ratio" => run!(normal_shock_density_ratio, num 0, num 1),
         "normal_shock_temperature_ratio" => run!(normal_shock_temperature_ratio, num 0, num 1),
-        "normal_shock_total_pressure_ratio" => run!(normal_shock_total_pressure_ratio, num 0, num 1),
+        "normal_shock_total_pressure_ratio" => {
+            run!(normal_shock_total_pressure_ratio, num 0, num 1)
+        }
         "normal_shock_pitot_ratio" => run!(normal_shock_pitot_ratio, num 0, num 1),
-        "normal_shock_mach_from_pressure_ratio" => run!(normal_shock_mach_from_pressure_ratio, num 0, num 1),
-        "normal_shock_mach_from_density_ratio" => run!(normal_shock_mach_from_density_ratio, num 0, num 1),
-        "normal_shock_mach_from_temperature_ratio" => run!(normal_shock_mach_from_temperature_ratio, num 0, num 1),
-        "normal_shock_mach_from_downstream_mach" => run!(normal_shock_mach_from_downstream_mach, num 0, num 1),
-        "normal_shock_mach_from_total_pressure_ratio" => run!(normal_shock_mach_from_total_pressure_ratio, num 0, num 1),
+        "normal_shock_mach_from_pressure_ratio" => {
+            run!(normal_shock_mach_from_pressure_ratio, num 0, num 1)
+        }
+        "normal_shock_mach_from_density_ratio" => {
+            run!(normal_shock_mach_from_density_ratio, num 0, num 1)
+        }
+        "normal_shock_mach_from_temperature_ratio" => {
+            run!(normal_shock_mach_from_temperature_ratio, num 0, num 1)
+        }
+        "normal_shock_mach_from_downstream_mach" => {
+            run!(normal_shock_mach_from_downstream_mach, num 0, num 1)
+        }
+        "normal_shock_mach_from_total_pressure_ratio" => {
+            run!(normal_shock_mach_from_total_pressure_ratio, num 0, num 1)
+        }
         "oblique_shock_deflection" => run!(oblique_shock_deflection, num 0, num 1, num 2),
         "oblique_shock_downstream_mach" => run!(oblique_shock_downstream_mach, num 0, num 1, num 2),
         "oblique_shock_max_deflection" => run!(oblique_shock_max_deflection, num 0, num 1),
-        "oblique_shock_max_deflection_wave_angle" => run!(oblique_shock_max_deflection_wave_angle, num 0, num 1),
+        "oblique_shock_max_deflection_wave_angle" => {
+            run!(oblique_shock_max_deflection_wave_angle, num 0, num 1)
+        }
         "oblique_shock_sonic_wave_angle" => run!(oblique_shock_sonic_wave_angle, num 0, num 1),
         "oblique_shock_sonic_deflection" => run!(oblique_shock_sonic_deflection, num 0, num 1),
         "oblique_shock_wave_angle" => run!(oblique_shock_wave_angle, num 0, num 1, num 2, branch 3),
@@ -181,9 +203,15 @@ fn call_by_name(name: &str, args: &[&str]) -> String {
         "fanno_velocity_ratio" => run!(fanno_velocity_ratio, num 0, num 1),
         "fanno_total_pressure_ratio" => run!(fanno_total_pressure_ratio, num 0, num 1),
         "fanno_friction_parameter" => run!(fanno_friction_parameter, num 0, num 1),
-        "fanno_mach_from_friction_parameter" => run!(fanno_mach_from_friction_parameter, num 0, num 1, regime 2),
-        "fanno_mach_from_total_pressure_ratio" => run!(fanno_mach_from_total_pressure_ratio, num 0, num 1, regime 2),
-        "fanno_mach_from_temperature_ratio" => run!(fanno_mach_from_temperature_ratio, num 0, num 1),
+        "fanno_mach_from_friction_parameter" => {
+            run!(fanno_mach_from_friction_parameter, num 0, num 1, regime 2)
+        }
+        "fanno_mach_from_total_pressure_ratio" => {
+            run!(fanno_mach_from_total_pressure_ratio, num 0, num 1, regime 2)
+        }
+        "fanno_mach_from_temperature_ratio" => {
+            run!(fanno_mach_from_temperature_ratio, num 0, num 1)
+        }
         "fanno_mach_from_pressure_ratio" => run!(fanno_mach_from_pressure_ratio, num 0, num 1),
         "rayleigh_pressure_ratio" => run!(rayleigh_pressure_ratio, num 0, num 1),
         "rayleigh_temperature_ratio" => run!(rayleigh_temperature_ratio, num 0, num 1),
@@ -191,9 +219,15 @@ fn call_by_name(name: &str, args: &[&str]) -> String {
         "rayleigh_velocity_ratio" => run!(rayleigh_velocity_ratio, num 0, num 1),
         "rayleigh_total_temperature_ratio" => run!(rayleigh_total_temperature_ratio, num 0, num 1),
         "rayleigh_total_pressure_ratio" => run!(rayleigh_total_pressure_ratio, num 0, num 1),
-        "rayleigh_mach_from_total_temperature_ratio" => run!(rayleigh_mach_from_total_temperature_ratio, num 0, num 1, regime 2),
-        "rayleigh_mach_from_total_pressure_ratio" => run!(rayleigh_mach_from_total_pressure_ratio, num 0, num 1, regime 2),
-        "rayleigh_mach_from_pressure_ratio" => run!(rayleigh_mach_from_pressure_ratio, num 0, num 1),
+        "rayleigh_mach_from_total_temperature_ratio" => {
+            run!(rayleigh_mach_from_total_temperature_ratio, num 0, num 1, regime 2)
+        }
+        "rayleigh_mach_from_total_pressure_ratio" => {
+            run!(rayleigh_mach_from_total_pressure_ratio, num 0, num 1, regime 2)
+        }
+        "rayleigh_mach_from_pressure_ratio" => {
+            run!(rayleigh_mach_from_pressure_ratio, num 0, num 1)
+        }
         other => panic!("the README example calls an unknown function {other}"),
     }
 }
