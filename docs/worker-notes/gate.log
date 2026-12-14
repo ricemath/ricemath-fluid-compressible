@@ -1714,3 +1714,428 @@ test replay_deflection_f32 ... ok
 test replay_max_deflection_wave_angle_f64 ... ok
 test replay_downstream_mach_f32 ... ok
 values.tsv oblique_shock_sonic_deflection: Report { rows: 68, error_rows: 8, x_rows: 59, mono_steps: 0, worst: 2.2636942613178292 }
+values_f32.tsv oblique_shock_sonic_wave_angle: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.6741616560522578 }
+test replay_sonic_wave_angle_f32 ... ok
+test replay_sonic_deflection_f64 ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/oblique_wave.rs (target/debug/build/ricemath-fluid-compressible/311bf1a27a73ee3c/out/oblique_wave-311bf1a27a73ee3c)
+
+running 7 tests
+test common::tests::parsing_branches_and_bounds ... ok
+test common::tests::field_rejects_missing_column - should panic ... ok
+test round_trip_branches_and_detached ... ok
+test zero_deflection_at_mach_two ... ok
+values_f32.tsv oblique_shock_wave_angle: Report { rows: 779, error_rows: 107, x_rows: 612, mono_steps: 0, worst: 51.932667325081546 }
+test replay_wave_angle_f32 ... ok
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values.tsv oblique_shock_wave_angle: Report { rows: 779, error_rows: 107, x_rows: 612, mono_steps: 0, worst: 127.87014783825454 }
+test replay_wave_angle_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-fluid-compressible/f4e740c3da3713ac/out/oracle_density-f4e740c3da3713ac)
+
+running 1 test
+test density_grids_and_cli_preserve_defaults_and_protect_fixtures ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/prandtl_meyer.rs (target/debug/build/ricemath-fluid-compressible/6cc5c577331eed11/out/prandtl_meyer-6cc5c577331eed11)
+
+running 11 tests
+test maximum_excludes_finite_inverse ... ok
+test input_checks_follow_argument_order ... ok
+test inverse_round_trip ... ok
+test sonic_angle_and_maximum ... ok
+test expansion_turn_increases_mach ... ok
+test common::tests::parsing_branches_and_bounds ... ok
+test known_mach_angles ... ok
+test common::tests::field_rejects_missing_column - should panic ... ok
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values.tsv prandtl_meyer_angle: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 2.802522697160659 }
+values.tsv prandtl_meyer_max_angle: Report { rows: 10, error_rows: 4, x_rows: 6, mono_steps: 0, worst: 0.7198020309856769 }
+values_f32.tsv prandtl_meyer_angle: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 2.494958875257175 }
+values_f32.tsv prandtl_meyer_max_angle: Report { rows: 10, error_rows: 4, x_rows: 6, mono_steps: 0, worst: 0.6715720998281075 }
+values.tsv prandtl_meyer_mach: Report { rows: 73, error_rows: 13, x_rows: 60, mono_steps: 0, worst: 0.5585467411211585 }
+values_f32.tsv prandtl_meyer_mach: Report { rows: 73, error_rows: 13, x_rows: 60, mono_steps: 0, worst: 1.242893737320012 }
+values.tsv expansion_fan_mach: Report { rows: 191, error_rows: 41, x_rows: 150, mono_steps: 0, worst: 1.002731096079887 }
+values_f32.tsv expansion_fan_mach: Report { rows: 191, error_rows: 41, x_rows: 150, mono_steps: 0, worst: 1.2667799876683405 }
+values.tsv mach_angle: Report { rows: 23, error_rows: 11, x_rows: 12, mono_steps: 11, worst: 0.7812369787977241 }
+test replay_f64 ... ok
+values_f32.tsv mach_angle: Report { rows: 23, error_rows: 11, x_rows: 12, mono_steps: 11, worst: 0.3903574728908554 }
+test replay_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/rayleigh.rs (target/debug/build/ricemath-fluid-compressible/739c73b9d40d248f/out/rayleigh-739c73b9d40d248f)
+
+running 11 tests
+test common::tests::field_rejects_missing_column - should panic ... ok
+test mach_zero ... ok
+test common::tests::parsing_branches_and_bounds ... ok
+test mass_flux_and_total_temperature_below_one ... ok
+test total_pressure_at_mach_zero ... ok
+test gamma_is_checked_before_mach ... ok
+test temperature_ratio_maximum ... ok
+test sonic_state_is_one ... ok
+values.tsv rayleigh_pressure_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 1.163090787702545 }
+values_f32.tsv rayleigh_pressure_ratio: Report { rows: 115, error_rows: 7, x_rows: 108, mono_steps: 102, worst: 1.3915662604150714 }
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values.tsv rayleigh_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 3.030981214555765 }
+values_f32.tsv rayleigh_temperature_ratio: Report { rows: 115, error_rows: 7, x_rows: 108, mono_steps: 0, worst: 2.4535331477669704 }
+values_f32.tsv rayleigh_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 1.1738935556200962 }
+values.tsv rayleigh_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 1.200959900632132 }
+values_f32.tsv rayleigh_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.9957367826656253 }
+values.tsv rayleigh_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.9991317373934757 }
+values_f32.tsv rayleigh_total_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 2.499995708466855 }
+values.tsv rayleigh_total_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 1.9560551755370557 }
+values_f32.tsv rayleigh_total_pressure_ratio: Report { rows: 121, error_rows: 22, x_rows: 99, mono_steps: 0, worst: 1.478005214196467 }
+test replay_f32 ... ok
+values.tsv rayleigh_total_pressure_ratio: Report { rows: 121, error_rows: 16, x_rows: 105, mono_steps: 0, worst: 1.4918447437187958 }
+test replay_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/rayleigh_inverse.rs (target/debug/build/ricemath-fluid-compressible/eedd99ee4ea993a1/out/rayleigh_inverse-eedd99ee4ea993a1)
+
+running 8 tests
+test common::tests::field_rejects_missing_column - should panic ... ok
+test common::tests::parsing_branches_and_bounds ... ok
+test round_trips ... ok
+test unattainable_temperature ... ok
+test sonic_and_zero_endpoints ... ok
+values.tsv rayleigh_mach_from_total_temperature_ratio: Report { rows: 133, error_rows: 25, x_rows: 108, mono_steps: 0, worst: 1.3443806151602238 }
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values_f32.tsv rayleigh_mach_from_total_temperature_ratio: Report { rows: 133, error_rows: 25, x_rows: 108, mono_steps: 0, worst: 1.5468929543376846 }
+values.tsv rayleigh_mach_from_total_pressure_ratio: Report { rows: 139, error_rows: 29, x_rows: 104, mono_steps: 0, worst: 7.549747199999999 }
+values_f32.tsv rayleigh_mach_from_total_pressure_ratio: Report { rows: 136, error_rows: 29, x_rows: 107, mono_steps: 0, worst: 8.367248907555432 }
+values.tsv rayleigh_mach_from_pressure_ratio: Report { rows: 127, error_rows: 20, x_rows: 106, mono_steps: 0, worst: 0.8695652173913042 }
+test replay_f64 ... ok
+values_f32.tsv rayleigh_mach_from_pressure_ratio: Report { rows: 127, error_rows: 20, x_rows: 107, mono_steps: 0, worst: 0.9995001074432399 }
+test replay_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-fluid-compressible/57b28b6a5d67ec53/out/readme_for_users-57b28b6a5d67ec53)
+
+running 8 tests
+test readme_first_line_is_the_crate_name ... ok
+test readme_languages_line_and_description_come_before_install ... ok
+test readme_function_sections_have_every_part ... ok
+test readme_sections_follow_the_requested_order ... ok
+test readme_install_section_has_cargo_add_and_import ... ok
+test readme_links_are_absolute_or_inside_the_page ... ok
+test readme_has_release_notes_with_dates_and_the_footer ... ok
+test readme_has_no_repository_work_text ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-fluid-compressible/8f1e7ac4afa82ce4/out/replay_guard-8f1e7ac4afa82ce4)
+
+running 13 tests
+test common::tests::parsing_branches_and_bounds ... ok
+test common::tests::field_rejects_missing_column - should panic ... ok
+test f32_arguments_are_f32_values ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+test replay_rejects_a_value_where_there_is_none - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_power_form_near_gamma_one - should panic ... ok
+values.tsv expansion_fan_mach: Report { rows: 191, error_rows: 41, x_rows: 150, mono_steps: 0, worst: 0.0 }
+values_f32.tsv expansion_fan_mach: Report { rows: 191, error_rows: 41, x_rows: 150, mono_steps: 0, worst: 0.30022893624395025 }
+values.tsv fanno_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 0.0 }
+values_f32.tsv fanno_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 0.38094468273955834 }
+values.tsv fanno_friction_parameter: Report { rows: 122, error_rows: 14, x_rows: 98, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_friction_parameter: Report { rows: 122, error_rows: 14, x_rows: 100, mono_steps: 0, worst: 0.48379650586123746 }
+values.tsv fanno_mach_from_friction_parameter: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_mach_from_friction_parameter: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.39157905855124786 }
+values.tsv fanno_mach_from_pressure_ratio: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_mach_from_pressure_ratio: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.2596793866382956 }
+values.tsv fanno_mach_from_temperature_ratio: Report { rows: 127, error_rows: 20, x_rows: 106, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_mach_from_temperature_ratio: Report { rows: 127, error_rows: 21, x_rows: 106, mono_steps: 0, worst: 0.18633541541399368 }
+values.tsv fanno_mach_from_total_pressure_ratio: Report { rows: 121, error_rows: 19, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values.tsv fanno_pressure_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 0.0 }
+values_f32.tsv fanno_mach_from_total_pressure_ratio: Report { rows: 118, error_rows: 19, x_rows: 99, mono_steps: 0, worst: 0.1916197104482937 }
+values.tsv fanno_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.0 }
+values_f32.tsv fanno_pressure_ratio: Report { rows: 117, error_rows: 14, x_rows: 103, mono_steps: 97, worst: 0.49999959766873836 }
+values.tsv fanno_total_pressure_ratio: Report { rows: 122, error_rows: 23, x_rows: 99, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_temperature_ratio: Report { rows: 117, error_rows: 7, x_rows: 110, mono_steps: 104, worst: 0.4997501132666949 }
+values.tsv fanno_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.0 }
+values_f32.tsv fanno_total_pressure_ratio: Report { rows: 122, error_rows: 29, x_rows: 93, mono_steps: 0, worst: 0.4710861600845926 }
+values.tsv isentropic_area_ratio: Report { rows: 122, error_rows: 23, x_rows: 99, mono_steps: 0, worst: 0.0 }
+values_f32.tsv fanno_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.49999959766873836 }
+values.tsv isentropic_density_ratio: Report { rows: 121, error_rows: 16, x_rows: 105, mono_steps: 99, worst: 0.0 }
+values_f32.tsv isentropic_area_ratio: Report { rows: 122, error_rows: 29, x_rows: 93, mono_steps: 0, worst: 0.4710861600845926 }
+values.tsv isentropic_mach_from_area_ratio: Report { rows: 121, error_rows: 19, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values_f32.tsv isentropic_density_ratio: Report { rows: 121, error_rows: 22, x_rows: 99, mono_steps: 93, worst: 0.48807441047248706 }
+values.tsv isentropic_mach_from_density_ratio: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values_f32.tsv isentropic_mach_from_area_ratio: Report { rows: 118, error_rows: 19, x_rows: 99, mono_steps: 0, worst: 0.1916197104482937 }
+values.tsv isentropic_mach_from_pressure_ratio: Report { rows: 115, error_rows: 13, x_rows: 102, mono_steps: 0, worst: 0.0 }
+values_f32.tsv isentropic_mach_from_density_ratio: Report { rows: 112, error_rows: 13, x_rows: 99, mono_steps: 0, worst: 0.22636462243952846 }
+values.tsv isentropic_mach_from_temperature_ratio: Report { rows: 121, error_rows: 13, x_rows: 108, mono_steps: 0, worst: 0.0 }
+values_f32.tsv isentropic_mach_from_pressure_ratio: Report { rows: 110, error_rows: 13, x_rows: 97, mono_steps: 0, worst: 0.26124397576225566 }
+values.tsv isentropic_pressure_ratio: Report { rows: 121, error_rows: 16, x_rows: 105, mono_steps: 99, worst: 0.0 }
+values_f32.tsv isentropic_mach_from_temperature_ratio: Report { rows: 121, error_rows: 13, x_rows: 108, mono_steps: 0, worst: 0.15841580500585462 }
+values.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.0 }
+values_f32.tsv isentropic_pressure_ratio: Report { rows: 121, error_rows: 24, x_rows: 97, mono_steps: 91, worst: 0.45259658630767646 }
+values.tsv mach_angle: Report { rows: 23, error_rows: 11, x_rows: 12, mono_steps: 11, worst: 0.0 }
+values_f32.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 11, x_rows: 110, mono_steps: 104, worst: 0.4997501132666949 }
+values.tsv normal_shock_density_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values_f32.tsv mach_angle: Report { rows: 23, error_rows: 11, x_rows: 12, mono_steps: 11, worst: 0.3452895184897265 }
+values.tsv normal_shock_mach: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values_f32.tsv normal_shock_density_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.49629871156876487 }
+values.tsv normal_shock_mach_from_density_ratio: Report { rows: 73, error_rows: 19, x_rows: 54, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_mach: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.4999947696955225 }
+values.tsv normal_shock_mach_from_downstream_mach: Report { rows: 73, error_rows: 19, x_rows: 54, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_mach_from_density_ratio: Report { rows: 73, error_rows: 19, x_rows: 54, mono_steps: 0, worst: 0.327195210260975 }
+values.tsv normal_shock_mach_from_pressure_ratio: Report { rows: 79, error_rows: 13, x_rows: 66, mono_steps: 0, worst: 0.0 }
+values.tsv normal_shock_mach_from_temperature_ratio: Report { rows: 79, error_rows: 13, x_rows: 66, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_mach_from_downstream_mach: Report { rows: 73, error_rows: 19, x_rows: 54, mono_steps: 0, worst: 0.24999760836603668 }
+values.tsv normal_shock_mach_from_total_pressure_ratio: Report { rows: 71, error_rows: 19, x_rows: 39, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_mach_from_pressure_ratio: Report { rows: 79, error_rows: 13, x_rows: 66, mono_steps: 0, worst: 0.3355405296112401 }
+values.tsv normal_shock_pitot_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values_f32.tsv normal_shock_mach_from_temperature_ratio: Report { rows: 79, error_rows: 13, x_rows: 66, mono_steps: 0, worst: 0.1999987363830197 }
+values_f32.tsv normal_shock_mach_from_total_pressure_ratio: Report { rows: 71, error_rows: 19, x_rows: 39, mono_steps: 0, worst: 0.13144054212490364 }
+values.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values_f32.tsv normal_shock_pitot_ratio: Report { rows: 122, error_rows: 56, x_rows: 66, mono_steps: 60, worst: 0.4192972612044092 }
+values.tsv normal_shock_temperature_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values_f32.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 56, x_rows: 66, mono_steps: 60, worst: 0.4444432670691132 }
+values.tsv normal_shock_total_pressure_ratio: Report { rows: 113, error_rows: 50, x_rows: 52, mono_steps: 57, worst: 0.0 }
+values.tsv oblique_shock_deflection: Report { rows: 397, error_rows: 61, x_rows: 336, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_temperature_ratio: Report { rows: 122, error_rows: 54, x_rows: 68, mono_steps: 62, worst: 0.47619070030763433 }
+values.tsv oblique_shock_downstream_mach: Report { rows: 397, error_rows: 61, x_rows: 336, mono_steps: 0, worst: 0.0 }
+values_f32.tsv normal_shock_total_pressure_ratio: Report { rows: 107, error_rows: 50, x_rows: 46, mono_steps: 51, worst: 0.03930449834849854 }
+values.tsv oblique_shock_max_deflection: Report { rows: 68, error_rows: 8, x_rows: 59, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_deflection: Report { rows: 397, error_rows: 61, x_rows: 336, mono_steps: 0, worst: 0.257565129998832 }
+values.tsv oblique_shock_max_deflection_wave_angle: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_downstream_mach: Report { rows: 397, error_rows: 61, x_rows: 336, mono_steps: 0, worst: 0.22955644920790746 }
+values.tsv oblique_shock_sonic_deflection: Report { rows: 68, error_rows: 8, x_rows: 59, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_max_deflection: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.4346254796566719 }
+values.tsv oblique_shock_sonic_wave_angle: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_max_deflection_wave_angle: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.4244762088738084 }
+values.tsv oblique_shock_wave_angle: Report { rows: 779, error_rows: 107, x_rows: 612, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_sonic_deflection: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.4140400934463007 }
+values.tsv prandtl_meyer_angle: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.0 }
+values.tsv prandtl_meyer_mach: Report { rows: 73, error_rows: 13, x_rows: 60, mono_steps: 0, worst: 0.0 }
+values_f32.tsv oblique_shock_sonic_wave_angle: Report { rows: 68, error_rows: 8, x_rows: 60, mono_steps: 0, worst: 0.4063374213781511 }
+values_f32.tsv oblique_shock_wave_angle: Report { rows: 779, error_rows: 107, x_rows: 612, mono_steps: 0, worst: 0.4393413226101165 }
+values.tsv prandtl_meyer_max_angle: Report { rows: 10, error_rows: 4, x_rows: 6, mono_steps: 0, worst: 0.0 }
+values_f32.tsv prandtl_meyer_angle: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 0.43483944017885845 }
+values.tsv rayleigh_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 0.0 }
+values_f32.tsv prandtl_meyer_mach: Report { rows: 73, error_rows: 13, x_rows: 60, mono_steps: 0, worst: 0.3915181702403348 }
+values.tsv rayleigh_mach_from_pressure_ratio: Report { rows: 127, error_rows: 20, x_rows: 106, mono_steps: 0, worst: 0.0 }
+values_f32.tsv prandtl_meyer_max_angle: Report { rows: 10, error_rows: 4, x_rows: 6, mono_steps: 0, worst: 0.2591015501065245 }
+values.tsv rayleigh_mach_from_total_pressure_ratio: Report { rows: 139, error_rows: 29, x_rows: 104, mono_steps: 0, worst: 0.0 }
+values_f32.tsv rayleigh_density_ratio: Report { rows: 122, error_rows: 14, x_rows: 108, mono_steps: 102, worst: 0.48730080544267057 }
+values.tsv rayleigh_mach_from_total_temperature_ratio: Report { rows: 133, error_rows: 25, x_rows: 108, mono_steps: 0, worst: 0.0 }
+values_f32.tsv rayleigh_mach_from_pressure_ratio: Report { rows: 127, error_rows: 20, x_rows: 107, mono_steps: 0, worst: 0.2458710497278541 }
+values.tsv rayleigh_pressure_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.0 }
+values_f32.tsv rayleigh_mach_from_total_pressure_ratio: Report { rows: 136, error_rows: 29, x_rows: 107, mono_steps: 0, worst: 0.13331905092837923 }
+values.tsv rayleigh_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 0.0 }
+values_f32.tsv rayleigh_mach_from_total_temperature_ratio: Report { rows: 133, error_rows: 25, x_rows: 108, mono_steps: 0, worst: 0.28629802334802057 }
+values.tsv rayleigh_total_pressure_ratio: Report { rows: 121, error_rows: 16, x_rows: 105, mono_steps: 0, worst: 0.0 }
+values_f32.tsv rayleigh_pressure_ratio: Report { rows: 115, error_rows: 7, x_rows: 108, mono_steps: 102, worst: 0.4997501132666949 }
+values.tsv rayleigh_total_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 0.0 }
+values_f32.tsv rayleigh_temperature_ratio: Report { rows: 115, error_rows: 7, x_rows: 108, mono_steps: 0, worst: 0.4406318056789298 }
+values_f32.tsv rayleigh_total_pressure_ratio: Report { rows: 121, error_rows: 22, x_rows: 99, mono_steps: 0, worst: 0.48032744961107265 }
+values.tsv rayleigh_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.0 }
+values_f32.tsv rayleigh_total_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 0, worst: 0.4728641942094306 }
+test helpers_accept_the_f64_oracle ... ok
+values_f32.tsv rayleigh_velocity_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.45055316029149384 }
+test helpers_accept_the_f32_oracle ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.85s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-fluid-compressible/ba6a49a5c214a602/out/sverif-ba6a49a5c214a602)
+
+running 35 tests
+test density_limit_adjacent_f32 ... ok
+test bit_pattern_edges_f32 ... ok
+test common::tests::parsing_branches_and_bounds ... ok
+test every_argument_rejects_bad_values_f32 ... ok
+test bit_pattern_edges_f64 ... ok
+test fanno_rayleigh_properties_f32 ... ok
+test every_argument_rejects_bad_values_f64 ... ok
+test float_trait_items_f32_f64 ... ok
+test fanno_rayleigh_properties_f64 ... ok
+test gamma_to_one_limit_f32 ... ok
+test gamma_to_one_limit_f64 ... ok
+test function_docs_name_precision_rule ... ok
+test invalid_inputs_name_the_argument ... ok
+test manifest_has_only_libm ... ok
+test density_limit_adjacent_f64 ... ok
+test invalid_input_precedes_no_value_and_gamma_is_first ... ok
+test no_value_and_special_values ... ok
+test normal_shock_properties_f32 ... ok
+test common::tests::field_rejects_missing_column - should panic ... ok
+test oblique_max_and_sonic_at_very_large_mach_f32 ... ignored, finding F3 of docs/sverif/report.md: f32 oblique maximum and sonic functions at very large Mach
+test normal_shock_properties_f64 ... ok
+test prandtl_meyer_properties_f64 ... ok
+test prandtl_meyer_properties_f32 ... ok
+test public_error_branch_types_and_version ... ok
+test range_ends_f32 ... ok
+test oblique_properties_f32 ... ok
+test rayleigh_tiny_total_temperature_f64 ... ok
+test range_ends_f64 ... ok
+test rayleigh_tiny_total_temperature_f32 ... ok
+test round_trips_and_gas_law ... ok
+test oblique_properties_f64 ... ok
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test fresh_points_worst_error_in_bound_units ... ok
+
+test result: ok. 34 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.44s
+
+   Doc-tests ricemath_fluid_compressible
+
+running 52 tests
+test src/fanno.rs - fanno::fanno_density_ratio (line 161) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_pressure_ratio (line 245) ... ok
+test src/fanno.rs - fanno::fanno_temperature_ratio (line 77) ... ok
+test src/fanno.rs - fanno::fanno_friction_parameter (line 306) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_temperature_ratio (line 198) ... ok
+test src/fanno.rs - fanno::fanno_pressure_ratio (line 119) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_total_pressure_ratio (line 136) ... ok
+test src/isentropic.rs - isentropic::isentropic_area_ratio (line 179) ... ok
+test src/fanno.rs - fanno::fanno_total_pressure_ratio (line 248) ... ok
+test src/isentropic.rs - isentropic::isentropic_pressure_ratio (line 93) ... ok
+test src/isentropic.rs - isentropic::isentropic_density_ratio (line 134) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_area_ratio (line 201) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_friction_parameter (line 71) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_pressure_ratio (line 110) ... ok
+test src/isentropic.rs - isentropic::isentropic_temperature_ratio (line 52) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/fanno.rs - fanno::fanno_velocity_ratio (line 204) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_temperature_ratio (line 66) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_density_ratio (line 139) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_mach (line 66) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_density_ratio (line 115) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_pressure_ratio (line 102) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_temperature_ratio (line 175) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_pitot_ratio (line 270) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_downstream_mach (line 224) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_temperature_ratio (line 174) ... ok
+test src/oblique.rs - oblique::oblique_shock_deflection (line 137) ... ok
+test src/oblique.rs - oblique::oblique_shock_downstream_mach (line 174) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_total_pressure_ratio (line 217) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio (line 273) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_pressure_ratio (line 72) ... ok
+test src/oblique.rs - oblique::oblique_shock_max_deflection_wave_angle (line 247) ... ok
+test src/oblique.rs - oblique::oblique_shock_sonic_wave_angle (line 280) ... ok
+test src/oblique_wave.rs - oblique_wave::oblique_shock_wave_angle (line 67) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::expansion_fan_mach (line 229) ... ok
+test src/oblique.rs - oblique::oblique_shock_sonic_deflection (line 313) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_angle (line 70) ... ok
+test src/oblique.rs - oblique::oblique_shock_max_deflection (line 215) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_mach (line 172) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_max_angle (line 132) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_density_ratio (line 154) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_density_ratio (line 151) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::mach_angle (line 276) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_total_temperature_ratio (line 237) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_pressure_ratio (line 70) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio (line 147) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_temperature_ratio (line 110) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_total_pressure_ratio (line 289) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_velocity_ratio (line 192) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio (line 71) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_pressure_ratio (line 221) ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 0.85s; merged doctests compilation took 0.81s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-124784-6755e9479ddc41099eb8be34ac8dc048/demand-9b2b1099f9be4873aace5ed9e9d4ca7f-20261214-032659/work/target/doc/ricemath_fluid_compressible/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+checks: 166
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.07s
+types check: 3 exports, 7 declarations, 56 members match
+wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks
+TAP version 13
+# Subtest: sections are in order, links are https, no line names the old repository
+ok 1 - sections are in order, links are https, no line names the old repository
+  ---
+  duration_ms: 6.319741
+  type: 'test'
+  ...
+# Subtest: the check fails and names a line with the old repository
+ok 2 - the check fails and names a line with the old repository
+  ---
+  duration_ms: 2.526009
+  type: 'test'
+  ...
+# Subtest: the first Node example prints the output of its comments
+ok 3 - the first Node example prints the output of its comments
+  ---
+  duration_ms: 176.099344
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 354.123292
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: wheel (maturin layout: pyo3 module and ctypes layer), install and replay
+    Finished `release` profile [optimized] target(s) in 0.02s
+maturin is not installed: tools/python/build_wheel.py writes the maturin layout
+    Finished `release` profile [optimized] target(s) in 0.48s
+target/wheels/pyrmathfluidcompressible-0.1.1-cp311-abi3-linux_x86_64.whl
+wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
+..........                                                               [100%]
+============================= slowest 5 durations ==============================
+0.90s call     ::test_fallback_to_the_ctypes_layer
+0.55s call     ::test_fixture_rows_replay
+0.54s call     ::test_replay_through_pyo3_is_bit_equal
+0.39s call     ::test_replay_through_ctypes_is_bit_equal
+0.06s call     ::test_every_function_covered
+10 passed in 2.52s
+
+== Python: pyo3 package (python/pyo3, outside the root workspace): clippy, build and tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+    Finished `release` profile [optimized] target(s) in 0.29s
+...........................                                              [100%]
+============================= slowest 5 durations ==============================
+0.46s call     tests/test_bdd_pyo3_parity.py::test_gil_is_released_around_pure_math
+0.24s call     tests/test_bdd_pyo3_errors.py::test_pyo3_package_builds_outside_the_root_workspace
+0.17s call     tests/test_bdd_pyo3_parity.py::test_f64_and_f32_forms_match_ctypes
+0.03s call     tests/test_bdd_pyo3_parity.py::test_stubs_match_the_pyo3_module
+0.02s call     tests/test_bdd_pyo3_parity.py::test_signatures_match
+27 passed in 1.04s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
