@@ -4,7 +4,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Caller;
-with AUnit.Test_Fixtures;
+
 with Fixture_Reader;
 with Replay;
 
@@ -12,7 +12,11 @@ package body Fixture_Tests is
    use AUnit.Assertions;
    use Fixture_Reader;
 
-   type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
+
+   function Data_Lines (Path : String) return Natural;
+   function Header_Rows (Path : String) return Natural;
+   function Zero_Call
+     (Branch : String; Args : Replay.Arg_Array) return Replay.Outcome;
 
    --  The count is the number of lines that are not comments, less the header.
    function Data_Lines (Path : String) return Natural is
@@ -58,18 +62,18 @@ package body Fixture_Tests is
 
    procedure Row_Counts (Object : in out Test) is
       pragma Unreferenced (Object);
-      Files : constant array (1 .. 2) of access constant String :=
-        [new String'("tests/fixtures/values.tsv"),
-         new String'("tests/fixtures/values_f32.tsv")];
    begin
-      for Path of Files loop
+      for Which in 1 .. 2 loop
          declare
-            Item : constant Table := Read (Path.all);
+            Path : constant String :=
+              (if Which = 1 then "tests/fixtures/values.tsv"
+               else "tests/fixtures/values_f32.tsv");
+            Item : constant Table := Read (Path);
          begin
-            Assert (Natural (Item.Rows.Length) = Data_Lines (Path.all),
-                    Path.all & ": row count");
-            Assert (Natural (Item.Rows.Length) = Header_Rows (Path.all),
-                    Path.all & ": header row count");
+            Assert (Natural (Item.Rows.Length) = Data_Lines (Path),
+                    Path & ": row count");
+            Assert (Natural (Item.Rows.Length) = Header_Rows (Path),
+                    Path & ": header row count");
             Assert (Col (Item, "function") = 1, "column function");
             Assert (Col (Item, "missing") = 0, "absent column");
          end;
@@ -136,8 +140,9 @@ package body Fixture_Tests is
       pragma Unreferenced (Report);
       Failed : Boolean := False;
    begin
-      Assert (Replay.Within (1.0, 1.0) and not Replay.Within (Number ("nan"), 1.0),
-              "within");
+      Assert
+        (Replay.Within (1.0, 1.0) and not Replay.Within (Number ("nan"), 1.0),
+         "within");
       begin
          Report := Zero_Run (Item, "no_such_function", 2.0**(-52));
       exception
@@ -148,7 +153,8 @@ package body Fixture_Tests is
       Assert (Failed, "unknown function");
       Failed := False;
       begin
-         Report := Zero_Run (Item, "isentropic_temperature_ratio", 2.0**(-52));
+         Report :=
+           Zero_Run (Item, "isentropic_temperature_ratio", 2.0**(-52));
       exception
          when Replay.Replay_Failed =>
             Failed := True;
@@ -166,7 +172,8 @@ package body Fixture_Tests is
       Tests.Add_Test (Caller.Create ("Bad row names line", Bad_Row'Access));
       Tests.Add_Test (Caller.Create ("Number fields", Numbers'Access));
       Tests.Add_Test
-        (Caller.Create ("Replay rejects wrong results", Replay_Rejects'Access));
+        (Caller.Create
+           ("Replay rejects wrong results", Replay_Rejects'Access));
       return Tests;
    end Suite;
 end Fixture_Tests;
