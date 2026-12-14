@@ -1,0 +1,108 @@
+# CPAN distribution of Math::RiceMath::FluidCompressible (perl/).
+# The test job builds the C library, builds the tarball, unpacks it outside the repository and tests it.
+# The publish job runs only on a pushed `v*` or `perl-v*` tag. It checks MetaCPAN for a duplicate and
+# uploads with cpan-upload, using the secrets PAUSE_USER and PAUSE_PASSWORD in the environment `cpan`.
+# A manual run (workflow_dispatch) tests only. It never uploads.
+name: cpan
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "perl-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test the CPAN tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-fluid-compressible-capi
+
+      - name: Install the Perl modules for the tests
+        run: sudo cpanm --notest FFI::Platypus Test2::V0
+
+      - name: Build the tarball in perl/
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_COMPRESSIBLE_LIB: ${{ github.workspace }}/target/release/libricemath_fluid_compressible_capi.so
+        run: |
+          set -eu
+          unpack_dir="$RUNNER_TEMP/cpan-unpack"
+          mkdir -p "$unpack_dir"
+          tar -xzf perl/Math-RiceMath-FluidCompressible-*.tar.gz -C "$unpack_dir"
+          cd "$unpack_dir"/Math-RiceMath-FluidCompressible-*
+          perl Makefile.PL
+          make test
+
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-FluidCompressible-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-tarball
+          path: dist
+
+      - name: Verify the tag version and check MetaCPAN
+        id: check
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          tag_ver="${TAG#perl-}"
+          tag_ver="${tag_ver#v}"
+          tarball=$(ls dist/Math-RiceMath-FluidCompressible-*.tar.gz)
+          base=$(basename "$tarball" .tar.gz)
+          tar_ver="${base#Math-RiceMath-FluidCompressible-}"
+          if [ "${tar_ver#v}" != "$tag_ver" ]; then
+            echo "Tag version $tag_ver does not match tarball version ${tar_ver#v}" >&2
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://fastapi.metacpan.org/v1/release/Math-RiceMath-FluidCompressible-${tar_ver}")
+          echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "200" ]; then
+            echo "Release ${tar_ver} is already on MetaCPAN. Nothing to upload."
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "upload=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install CPAN::Uploader
+        if: steps.check.outputs.upload == 'true'
+        run: sudo cpanm --notest CPAN::Uploader
+
+      - name: Upload to CPAN
+        if: steps.check.outputs.upload == 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+          TARBALL: ${{ steps.check.outputs.tarball }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" "$TARBALL"
