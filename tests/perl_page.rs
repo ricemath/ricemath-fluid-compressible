@@ -81,34 +81,51 @@ macro_rules! three {
 macro_rules! regime {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f($a[0].n() as f32, $a[1].n() as f32, $a[2].regime()).map(f64::from)
+            Some($f($a[0].f(), $a[1].f(), $a[2].regime()).map(f64::from))
         } else {
-            $f($a[0].n(), $a[1].n(), $a[2].regime())
+            Some($f($a[0].n(), $a[1].n(), $a[2].regime()))
         }
     };
 }
 macro_rules! branch {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f(
-                $a[0].n() as f32,
-                $a[1].n() as f32,
-                $a[2].n() as f32,
-                $a[3].branch(),
-            )
-            .map(f64::from)
+            Some($f($a[0].f(), $a[1].f(), $a[2].f(), $a[3].branch()).map(f64::from))
         } else {
-            $f($a[0].n(), $a[1].n(), $a[2].n(), $a[3].branch())
+            Some($f($a[0].n(), $a[1].n(), $a[2].n(), $a[3].branch()))
         }
     };
 }
 
 fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
+    call_isentropic(name, a, single)
+        .or_else(|| call_fanno(name, a, single))
+        .or_else(|| call_normal(name, a, single))
+        .or_else(|| call_oblique(name, a, single))
+        .or_else(|| call_rayleigh(name, a, single))
+        .unwrap_or_else(|| panic!("unknown function {name}"))
+}
+
+fn call_isentropic(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
     match name {
         "isentropic_temperature_ratio" => two!(isentropic_temperature_ratio, a, single),
         "isentropic_pressure_ratio" => two!(isentropic_pressure_ratio, a, single),
         "isentropic_density_ratio" => two!(isentropic_density_ratio, a, single),
         "isentropic_area_ratio" => two!(isentropic_area_ratio, a, single),
+        "isentropic_mach_from_temperature_ratio" => {
+            two!(isentropic_mach_from_temperature_ratio, a, single)
+        }
+        "isentropic_mach_from_pressure_ratio" => {
+            two!(isentropic_mach_from_pressure_ratio, a, single)
+        }
+        "isentropic_mach_from_density_ratio" => two!(isentropic_mach_from_density_ratio, a, single),
+        "isentropic_mach_from_area_ratio" => regime!(isentropic_mach_from_area_ratio, a, single),
+        _ => None,
+    }
+}
+
+fn call_fanno(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    match name {
         "fanno_temperature_ratio" => two!(fanno_temperature_ratio, a, single),
         "fanno_pressure_ratio" => two!(fanno_pressure_ratio, a, single),
         "fanno_density_ratio" => two!(fanno_density_ratio, a, single),
@@ -123,14 +140,12 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         }
         "fanno_mach_from_temperature_ratio" => two!(fanno_mach_from_temperature_ratio, a, single),
         "fanno_mach_from_pressure_ratio" => two!(fanno_mach_from_pressure_ratio, a, single),
-        "isentropic_mach_from_temperature_ratio" => {
-            two!(isentropic_mach_from_temperature_ratio, a, single)
-        }
-        "isentropic_mach_from_pressure_ratio" => {
-            two!(isentropic_mach_from_pressure_ratio, a, single)
-        }
-        "isentropic_mach_from_density_ratio" => two!(isentropic_mach_from_density_ratio, a, single),
-        "isentropic_mach_from_area_ratio" => regime!(isentropic_mach_from_area_ratio, a, single),
+        _ => None,
+    }
+}
+
+fn call_normal(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    match name {
         "normal_shock_mach" => two!(normal_shock_mach, a, single),
         "normal_shock_pressure_ratio" => two!(normal_shock_pressure_ratio, a, single),
         "normal_shock_density_ratio" => two!(normal_shock_density_ratio, a, single),
@@ -152,6 +167,12 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         "normal_shock_mach_from_total_pressure_ratio" => {
             two!(normal_shock_mach_from_total_pressure_ratio, a, single)
         }
+        _ => None,
+    }
+}
+
+fn call_oblique(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    match name {
         "oblique_shock_deflection" => three!(oblique_shock_deflection, a, single),
         "oblique_shock_downstream_mach" => three!(oblique_shock_downstream_mach, a, single),
         "oblique_shock_max_deflection" => two!(oblique_shock_max_deflection, a, single),
@@ -166,6 +187,12 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         "prandtl_meyer_mach" => two!(prandtl_meyer_mach, a, single),
         "expansion_fan_mach" => three!(expansion_fan_mach, a, single),
         "mach_angle" => one!(mach_angle, a, single),
+        _ => None,
+    }
+}
+
+fn call_rayleigh(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    match name {
         "rayleigh_pressure_ratio" => two!(rayleigh_pressure_ratio, a, single),
         "rayleigh_temperature_ratio" => two!(rayleigh_temperature_ratio, a, single),
         "rayleigh_density_ratio" => two!(rayleigh_density_ratio, a, single),
@@ -179,7 +206,7 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
             regime!(rayleigh_mach_from_total_pressure_ratio, a, single)
         }
         "rayleigh_mach_from_pressure_ratio" => two!(rayleigh_mach_from_pressure_ratio, a, single),
-        _ => panic!("unknown function {name}"),
+        _ => None,
     }
 }
 
