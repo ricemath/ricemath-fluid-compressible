@@ -1,7 +1,8 @@
+with Ricemath_Fluid_Compressible.IEEE_Bits;
+
 generic
    type Real is digits <>;
 package Ricemath_Fluid_Compressible.Numerics with SPARK_Mode => Off is
-   pragma Elaborate_Body;
    --  Floating-point constants and IEEE NaN bits are outside SPARK proof.
    Zero            : constant Real := 0.0;
    One             : constant Real := 1.0;
@@ -15,8 +16,7 @@ package Ricemath_Fluid_Compressible.Numerics with SPARK_Mode => Off is
    Max             : constant Real := Real'Last;
    Min_Positive    : constant Real := Real'Model_Small;
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-   function Quiet_NaN return Real;
-   NaN             : constant Real;
+   NaN             : constant Real := Real (IEEE_Bits.Quiet_NaN);
 
    type Result
      (Ok            : Boolean;
