@@ -44,7 +44,11 @@ impl Arg {
 
 macro_rules! one {
     ($f:ident, $a:expr, $s:expr) => {
-        if $s { $f($a[0].n() as f32).map(f64::from) } else { $f($a[0].n()) }
+        if $s {
+            $f($a[0].n() as f32).map(f64::from)
+        } else {
+            $f($a[0].n())
+        }
     };
 }
 macro_rules! two {
@@ -77,7 +81,13 @@ macro_rules! regime {
 macro_rules! branch {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f($a[0].n() as f32, $a[1].n() as f32, $a[2].n() as f32, $a[3].branch()).map(f64::from)
+            $f(
+                $a[0].n() as f32,
+                $a[1].n() as f32,
+                $a[2].n() as f32,
+                $a[3].branch(),
+            )
+            .map(f64::from)
         } else {
             $f($a[0].n(), $a[1].n(), $a[2].n(), $a[3].branch())
         }
@@ -96,12 +106,20 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         "fanno_velocity_ratio" => two!(fanno_velocity_ratio, a, single),
         "fanno_total_pressure_ratio" => two!(fanno_total_pressure_ratio, a, single),
         "fanno_friction_parameter" => two!(fanno_friction_parameter, a, single),
-        "fanno_mach_from_friction_parameter" => regime!(fanno_mach_from_friction_parameter, a, single),
-        "fanno_mach_from_total_pressure_ratio" => regime!(fanno_mach_from_total_pressure_ratio, a, single),
+        "fanno_mach_from_friction_parameter" => {
+            regime!(fanno_mach_from_friction_parameter, a, single)
+        }
+        "fanno_mach_from_total_pressure_ratio" => {
+            regime!(fanno_mach_from_total_pressure_ratio, a, single)
+        }
         "fanno_mach_from_temperature_ratio" => two!(fanno_mach_from_temperature_ratio, a, single),
         "fanno_mach_from_pressure_ratio" => two!(fanno_mach_from_pressure_ratio, a, single),
-        "isentropic_mach_from_temperature_ratio" => two!(isentropic_mach_from_temperature_ratio, a, single),
-        "isentropic_mach_from_pressure_ratio" => two!(isentropic_mach_from_pressure_ratio, a, single),
+        "isentropic_mach_from_temperature_ratio" => {
+            two!(isentropic_mach_from_temperature_ratio, a, single)
+        }
+        "isentropic_mach_from_pressure_ratio" => {
+            two!(isentropic_mach_from_pressure_ratio, a, single)
+        }
         "isentropic_mach_from_density_ratio" => two!(isentropic_mach_from_density_ratio, a, single),
         "isentropic_mach_from_area_ratio" => regime!(isentropic_mach_from_area_ratio, a, single),
         "normal_shock_mach" => two!(normal_shock_mach, a, single),
@@ -110,15 +128,27 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         "normal_shock_temperature_ratio" => two!(normal_shock_temperature_ratio, a, single),
         "normal_shock_total_pressure_ratio" => two!(normal_shock_total_pressure_ratio, a, single),
         "normal_shock_pitot_ratio" => two!(normal_shock_pitot_ratio, a, single),
-        "normal_shock_mach_from_pressure_ratio" => two!(normal_shock_mach_from_pressure_ratio, a, single),
-        "normal_shock_mach_from_density_ratio" => two!(normal_shock_mach_from_density_ratio, a, single),
-        "normal_shock_mach_from_temperature_ratio" => two!(normal_shock_mach_from_temperature_ratio, a, single),
-        "normal_shock_mach_from_downstream_mach" => two!(normal_shock_mach_from_downstream_mach, a, single),
-        "normal_shock_mach_from_total_pressure_ratio" => two!(normal_shock_mach_from_total_pressure_ratio, a, single),
+        "normal_shock_mach_from_pressure_ratio" => {
+            two!(normal_shock_mach_from_pressure_ratio, a, single)
+        }
+        "normal_shock_mach_from_density_ratio" => {
+            two!(normal_shock_mach_from_density_ratio, a, single)
+        }
+        "normal_shock_mach_from_temperature_ratio" => {
+            two!(normal_shock_mach_from_temperature_ratio, a, single)
+        }
+        "normal_shock_mach_from_downstream_mach" => {
+            two!(normal_shock_mach_from_downstream_mach, a, single)
+        }
+        "normal_shock_mach_from_total_pressure_ratio" => {
+            two!(normal_shock_mach_from_total_pressure_ratio, a, single)
+        }
         "oblique_shock_deflection" => three!(oblique_shock_deflection, a, single),
         "oblique_shock_downstream_mach" => three!(oblique_shock_downstream_mach, a, single),
         "oblique_shock_max_deflection" => two!(oblique_shock_max_deflection, a, single),
-        "oblique_shock_max_deflection_wave_angle" => two!(oblique_shock_max_deflection_wave_angle, a, single),
+        "oblique_shock_max_deflection_wave_angle" => {
+            two!(oblique_shock_max_deflection_wave_angle, a, single)
+        }
         "oblique_shock_sonic_wave_angle" => two!(oblique_shock_sonic_wave_angle, a, single),
         "oblique_shock_sonic_deflection" => two!(oblique_shock_sonic_deflection, a, single),
         "oblique_shock_wave_angle" => branch!(oblique_shock_wave_angle, a, single),
@@ -133,8 +163,12 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         "rayleigh_velocity_ratio" => two!(rayleigh_velocity_ratio, a, single),
         "rayleigh_total_temperature_ratio" => two!(rayleigh_total_temperature_ratio, a, single),
         "rayleigh_total_pressure_ratio" => two!(rayleigh_total_pressure_ratio, a, single),
-        "rayleigh_mach_from_total_temperature_ratio" => regime!(rayleigh_mach_from_total_temperature_ratio, a, single),
-        "rayleigh_mach_from_total_pressure_ratio" => regime!(rayleigh_mach_from_total_pressure_ratio, a, single),
+        "rayleigh_mach_from_total_temperature_ratio" => {
+            regime!(rayleigh_mach_from_total_temperature_ratio, a, single)
+        }
+        "rayleigh_mach_from_total_pressure_ratio" => {
+            regime!(rayleigh_mach_from_total_pressure_ratio, a, single)
+        }
         "rayleigh_mach_from_pressure_ratio" => two!(rayleigh_mach_from_pressure_ratio, a, single),
         _ => panic!("unknown function {name}"),
     }
@@ -167,7 +201,10 @@ fn run_call(text: &str) -> Result<f64, Error> {
     let open = text.find('(').expect("call");
     let close = text.rfind(')').expect("call");
     let full = text[..open].trim();
-    let args: Vec<Arg> = split_top(&text[open + 1..close]).iter().map(|s| Arg::parse(s)).collect();
+    let args: Vec<Arg> = split_top(&text[open + 1..close])
+        .iter()
+        .map(|s| Arg::parse(s))
+        .collect();
     match full.strip_suffix("_f32") {
         Some(name) => call(name, &args, true),
         None => call(full, &args, false),
@@ -195,7 +232,9 @@ fn render(code: &str) -> String {
     let mut out = String::new();
     for line in code.lines() {
         let t = line.trim();
-        let Some(rest) = t.strip_prefix("printf \"") else { continue };
+        let Some(rest) = t.strip_prefix("printf \"") else {
+            continue;
+        };
         if t.contains("$error") && error.is_none() {
             continue;
         }
@@ -257,7 +296,10 @@ fn pairs(page: &str) -> Vec<(String, String, usize, usize)> {
         while lines[k].is_empty() || lines[k].starts_with("<!--") {
             k += 1;
         }
-        assert_eq!(lines[k], "```text", "a Perl block needs a text block: {code}");
+        assert_eq!(
+            lines[k], "```text",
+            "a Perl block needs a text block: {code}"
+        );
         let mut e = k + 1;
         while lines[e] != "```" {
             e += 1;
@@ -305,9 +347,23 @@ fn every_function_has_a_section_with_an_example() {
     assert_eq!(page.matches("\n### `").count(), 50);
     for block in page.split("\n### `").skip(1) {
         let name = block.split('`').next().expect("name");
-        assert!(block.contains(&format!("printf \"f64: %.6f\\n\", {name}(")), "{name}");
-        assert!(block.contains(&format!("printf \"f32: %.6f\\n\", {name}_f32(")), "{name}");
-        for part in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+        assert!(
+            block.contains(&format!("printf \"f64: %.6f\\n\", {name}(")),
+            "{name}"
+        );
+        assert!(
+            block.contains(&format!("printf \"f32: %.6f\\n\", {name}_f32(")),
+            "{name}"
+        );
+        for part in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
             assert!(block.contains(part), "{name} lacks {part}");
         }
     }
