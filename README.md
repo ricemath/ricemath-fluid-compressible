@@ -2257,6 +2257,234 @@ Ok(1.647508942095828)
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
+**Batch calculations (Rust only)**
+
+The batch functions take equally sized `gamma`, `mach`, and output slices.
+Empty slices are valid. Each output lane holds the scalar value or its error.
+Values have the same bits as the scalar call in `f32` and `f64`.
+A length error returns `BatchError::LengthMismatch` before any output changes.
+The library uses no allocation and works with `no_std`.
+
+### `isentropic_temperature_ratio_batch`
+
+**In plain words:** Calculates the temperature ratio for many flow states in one call.
+
+**Call:**
+
+```rust
+pub fn isentropic_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 0 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `isentropic_temperature_ratio`. Other lanes still run.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::isentropic_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = isentropic_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+**Method:** Calls `isentropic_temperature_ratio` for each lane in stack chunks of at most 64 lanes.
+
+
+### `normal_shock_mach_batch`
+
+**In plain words:** Calculates the downstream Mach number for many normal shocks in one call.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_mach`. Other lanes still run.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::normal_shock_mach_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_mach_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+**Method:** Calls `normal_shock_mach` for each lane in stack chunks of at most 64 lanes.
+
+
+### `normal_shock_pressure_ratio_batch`
+
+**In plain words:** Calculates the pressure ratio for many normal shocks in one call.
+
+**Call:**
+
+```rust
+pub fn normal_shock_pressure_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_pressure_ratio`. Other lanes still run.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::normal_shock_pressure_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_pressure_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+**Method:** Calls `normal_shock_pressure_ratio` for each lane in stack chunks of at most 64 lanes.
+
+
+### `normal_shock_density_ratio_batch`
+
+**In plain words:** Calculates the density ratio for many normal shocks in one call.
+
+**Call:**
+
+```rust
+pub fn normal_shock_density_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_density_ratio`. Other lanes still run.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::normal_shock_density_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_density_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+**Method:** Calls `normal_shock_density_ratio` for each lane in stack chunks of at most 64 lanes.
+
+
+### `normal_shock_temperature_ratio_batch`
+
+**In plain words:** Calculates the temperature ratio for many normal shocks in one call.
+
+**Call:**
+
+```rust
+pub fn normal_shock_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_temperature_ratio`. Other lanes still run.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::normal_shock_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+**Method:** Calls `normal_shock_temperature_ratio` for each lane in stack chunks of at most 64 lanes.
+
+
+### `batch_kernel`
+
+**In plain words:** Tells you which implementation the batch functions use.
+
+**Call:** `pub const fn batch_kernel() -> &'static str`
+
+**Inputs:** None.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+
+**Result:** The name `"scalar"`.
+
+**Errors:** This function cannot fail.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::batch_kernel;
+let result = batch_kernel();
+println!("{result:?}");
+```
+
+```text
+"scalar"
+```
+
+**Method:** Returns the name of the scalar implementation.
+
+
 ## Errors
 
 On failure, every function returns the non-exhaustive [Error](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/src/error.rs) enum:
@@ -2305,116 +2533,6 @@ the Prandtl-Meyer integral and the Fanno and Rayleigh relations, as textbooks gi
 We did not read NACA Report 1135, and we did not port code from another gas-dynamics library.
 We used mpmath, sympy, numpy and scipy to make reference values for the tests only. We did not read their source code.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/PROVENANCE.md) lists each source, its version and licence, and what was read.
-
-## Batch calculations (Rust only)
-
-The batch functions take equally sized `gamma`, `mach`, and output slices.
-Empty slices are valid. Each output lane holds the scalar value or its error.
-Values have the same bits as the scalar call in `f32` and `f64`.
-A length error returns `BatchError::LengthMismatch` before any output changes.
-The library uses no allocation and works with `no_std`.
-
-### `isentropic_temperature_ratio_batch`
-
-**In plain words:** Calculates the temperature ratio for many flow states in one call.
-
-Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
-
-```rust
-use ricemath_fluid_compressible::isentropic_temperature_ratio_batch;
-let mut out = [Ok(0.0_f64); 0];
-let result = isentropic_temperature_ratio_batch(&[], &[], &mut out);
-println!("{result:?}");
-```
-
-```text
-Ok(())
-```
-
-### `normal_shock_mach_batch`
-
-**In plain words:** Calculates the downstream Mach number for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_mach` for each lane.
-
-```rust
-use ricemath_fluid_compressible::normal_shock_mach_batch;
-let mut out = [Ok(0.0_f64); 0];
-let result = normal_shock_mach_batch(&[], &[], &mut out);
-println!("{result:?}");
-```
-
-```text
-Ok(())
-```
-
-### `normal_shock_pressure_ratio_batch`
-
-**In plain words:** Calculates the pressure ratio for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
-
-```rust
-use ricemath_fluid_compressible::normal_shock_pressure_ratio_batch;
-let mut out = [Ok(0.0_f64); 0];
-let result = normal_shock_pressure_ratio_batch(&[], &[], &mut out);
-println!("{result:?}");
-```
-
-```text
-Ok(())
-```
-
-### `normal_shock_density_ratio_batch`
-
-**In plain words:** Calculates the density ratio for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_density_ratio` for each lane.
-
-```rust
-use ricemath_fluid_compressible::normal_shock_density_ratio_batch;
-let mut out = [Ok(0.0_f64); 0];
-let result = normal_shock_density_ratio_batch(&[], &[], &mut out);
-println!("{result:?}");
-```
-
-```text
-Ok(())
-```
-
-### `normal_shock_temperature_ratio_batch`
-
-**In plain words:** Calculates the temperature ratio for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_temperature_ratio` for each lane.
-
-```rust
-use ricemath_fluid_compressible::normal_shock_temperature_ratio_batch;
-let mut out = [Ok(0.0_f64); 0];
-let result = normal_shock_temperature_ratio_batch(&[], &[], &mut out);
-println!("{result:?}");
-```
-
-```text
-Ok(())
-```
-
-### `batch_kernel`
-
-**In plain words:** Tells you which implementation the batch functions use.
-
-This version returns `"scalar"`.
-
-```rust
-use ricemath_fluid_compressible::batch_kernel;
-let result = batch_kernel();
-println!("{result:?}");
-```
-
-```text
-"scalar"
-```
-
 
 ## Release notes
 
