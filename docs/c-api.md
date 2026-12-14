@@ -211,7 +211,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_temperature_ratio`
 
-- **In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -252,7 +253,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_pressure_ratio`
 
-- **In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -293,7 +295,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_density_ratio`
 
-- **In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -334,7 +337,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_velocity_ratio`
 
-- **In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_velocity_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -375,7 +379,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_total_pressure_ratio`
 
-- **In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -416,7 +421,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_friction_parameter`
 
-- **In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_friction_parameter(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -457,7 +463,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_mach_from_temperature_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -497,7 +504,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_mach_from_pressure_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -537,7 +545,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_mach_from_friction_parameter`
 
-- **In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_mach_from_friction_parameter(double gamma, double value, int32_t regime, double *out, rm_comp_error_detail *detail);
@@ -580,7 +589,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `fanno_mach_from_total_pressure_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_fanno_mach_from_total_pressure_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
@@ -623,7 +633,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_temperature_ratio`
 
-- **In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -664,7 +675,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_pressure_ratio`
 
-- **In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -705,7 +717,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_density_ratio`
 
-- **In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -746,7 +759,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_area_ratio`
 
-- **In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_area_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -787,7 +801,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_mach_from_temperature_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -827,7 +842,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_mach_from_pressure_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -867,7 +883,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_mach_from_density_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_mach_from_density_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -907,7 +924,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `isentropic_mach_from_area_ratio`
 
-- **In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_isentropic_mach_from_area_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
@@ -950,7 +968,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach`
 
-- **In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -991,7 +1010,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_pressure_ratio`
 
-- **In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1032,7 +1052,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_density_ratio`
 
-- **In plain words:** Tells you how much denser the gas gets across a straight shock.
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1073,7 +1094,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_temperature_ratio`
 
-- **In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1114,7 +1136,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_total_pressure_ratio`
 
-- **In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1155,7 +1178,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_pitot_ratio`
 
-- **In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_pitot_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1196,7 +1220,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach_from_pressure_ratio`
 
-- **In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -1236,7 +1261,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach_from_density_ratio`
 
-- **In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach_from_density_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -1276,7 +1302,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach_from_temperature_ratio`
 
-- **In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -1316,7 +1343,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach_from_total_pressure_ratio`
 
-- **In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach_from_total_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -1358,7 +1386,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `normal_shock_mach_from_downstream_mach`
 
-- **In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_normal_shock_mach_from_downstream_mach(double gamma, double mach2, double *out, rm_comp_error_detail *detail);
@@ -1398,7 +1427,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_deflection`
 
-- **In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_deflection(double gamma, double mach, double beta, double *out, rm_comp_error_detail *detail);
@@ -1440,7 +1470,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_downstream_mach`
 
-- **In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_downstream_mach(double gamma, double mach, double beta, double *out, rm_comp_error_detail *detail);
@@ -1482,7 +1513,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_max_deflection`
 
-- **In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_max_deflection(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1523,7 +1555,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_max_deflection_wave_angle`
 
-- **In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_max_deflection_wave_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1564,7 +1597,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_sonic_wave_angle`
 
-- **In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_sonic_wave_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1605,7 +1639,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_sonic_deflection`
 
-- **In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_sonic_deflection(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1646,7 +1681,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `oblique_shock_wave_angle`
 
-- **In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_oblique_shock_wave_angle(double gamma, double mach, double theta, int32_t branch, double *out, rm_comp_error_detail *detail);
@@ -1691,7 +1727,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `prandtl_meyer_angle`
 
-- **In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
 - **Call:**
   ```c
   int32_t rm_comp_prandtl_meyer_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1732,7 +1769,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `prandtl_meyer_max_angle`
 
-- **In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
 - **Call:**
   ```c
   int32_t rm_comp_prandtl_meyer_max_angle(double gamma, double *out, rm_comp_error_detail *detail);
@@ -1772,7 +1810,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `prandtl_meyer_mach`
 
-- **In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
 - **Call:**
   ```c
   int32_t rm_comp_prandtl_meyer_mach(double gamma, double nu, double *out, rm_comp_error_detail *detail);
@@ -1815,7 +1854,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `expansion_fan_mach`
 
-- **In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
 - **Call:**
   ```c
   int32_t rm_comp_expansion_fan_mach(double gamma, double mach, double turn, double *out, rm_comp_error_detail *detail);
@@ -1859,7 +1899,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `mach_angle`
 
-- **In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
 - **Call:**
   ```c
   int32_t rm_comp_mach_angle(double mach, double *out, rm_comp_error_detail *detail);
@@ -1899,7 +1940,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_pressure_ratio`
 
-- **In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1940,7 +1982,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_temperature_ratio`
 
-- **In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -1981,7 +2024,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_density_ratio`
 
-- **In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -2022,7 +2066,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_velocity_ratio`
 
-- **In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_velocity_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -2063,7 +2108,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_total_temperature_ratio`
 
-- **In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_total_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -2104,7 +2150,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_total_pressure_ratio`
 
-- **In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
@@ -2145,7 +2192,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_mach_from_pressure_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
@@ -2185,7 +2233,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_mach_from_total_temperature_ratio`
 
-- **In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_mach_from_total_temperature_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
@@ -2228,7 +2277,8 @@ The `_f32` partner of each function takes the same arguments with every `double`
 
 ### `rayleigh_mach_from_total_pressure_ratio`
 
-- **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
 - **Call:**
   ```c
   int32_t rm_comp_rayleigh_mach_from_total_pressure_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
