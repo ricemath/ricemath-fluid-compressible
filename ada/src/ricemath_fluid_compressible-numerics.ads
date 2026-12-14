@@ -21,8 +21,8 @@ package Ricemath_Fluid_Compressible.Numerics with SPARK_Mode => Off is
    type Result
      (Ok            : Boolean;
       Kind          : Error_Kind;
-      Name_Length   : Natural;
-      Reason_Length : Natural)
+      Name_Length   : Text_Length;
+      Reason_Length : Text_Length)
    is record
       case Ok is
          when True =>
