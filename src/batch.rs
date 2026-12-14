@@ -3,7 +3,8 @@
 //! All slices must have the output length. Inputs are checked per lane, gamma first.
 //! A lane error does not stop other lanes. No memory is allocated. Work uses stack
 //! chunks of at most 64 lanes. Results have the same bits as the scalar functions.
-//! The scalar specifications are in `spec/isentropic.yaml` and `spec/normal_shock.yaml`.
+//! Specification: `spec/batch.yaml`; scalar formulas: `spec/isentropic.yaml` and
+//! `spec/normal_shock.yaml`.
 
 use crate::{Error, Float};
 use core::fmt;
@@ -40,9 +41,17 @@ impl core::error::Error for BatchError {}
 
 /// Returns the kernel used by the batch API.
 ///
+/// # Usage
+/// Inspect the batch implementation. This version always returns `"scalar"`.
+///
+/// # Examples
+///
 /// ```
 /// assert_eq!(ricemath_fluid_compressible::batch_kernel(), "scalar");
 /// ```
+///
+/// # See also
+/// [`isentropic_temperature_ratio_batch`] uses this kernel.
 #[must_use]
 pub const fn batch_kernel() -> &'static str {
     "scalar"
@@ -71,6 +80,8 @@ macro_rules! batch_relation {
     ($batch:ident, $scalar:ident) => {
         #[doc = concat!("Batch form of [`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
         ///
+        /// # Usage
+        ///
         /// `gamma`, `mach`, and `out` must have equal lengths. Empty slices are valid.
         /// Each output is the scalar result for that lane, with the same bits or error.
         ///
@@ -88,6 +99,9 @@ macro_rules! batch_relation {
         #[doc = concat!(stringify!($batch), "(&[1.4, 1.4], &[1.0, 2.0], &mut out).unwrap();")]
         #[doc = concat!("assert_eq!(out[1], ", stringify!($scalar), "(1.4, 2.0));")]
         /// ```
+        ///
+        /// # See also
+        #[doc = concat!("[`", stringify!($scalar), "`](crate::", stringify!($scalar), ") is the scalar definition.")]
         pub fn $batch<T: Float>(
             gamma: &[T], mach: &[T], out: &mut [Result<T, Error>],
         ) -> Result<(), BatchError> {

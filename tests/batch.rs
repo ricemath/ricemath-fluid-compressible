@@ -63,6 +63,13 @@ fn equal<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
 fn fixture_lanes<T: Bits>() {
     let table = common::Table::read::<T>();
     for (name, scalar, batch) in relations::<T>() {
+        // Given oracle rows, replay the batch lane against routes O, X and P.
+        let report = common::replay::<T, _>(name, |_, args| {
+            let mut lane = [Ok(T::ZERO)];
+            assert_eq!(batch(&[args[0]], &[args[1]], &mut lane), Ok(()));
+            lane[0]
+        });
+        assert!(report.rows > 0);
         let mut gamma = Vec::new();
         let mut mach = Vec::new();
         for row in &table.rows {
