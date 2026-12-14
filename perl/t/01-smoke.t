@@ -40,7 +40,7 @@ if ( !defined $lib ) {
 }
 else {
     my $ratio = Math::RiceMath::FluidCompressible::isentropic_temperature_ratio( 1.4, 1.0 );
-    ok( abs( $ratio - 1 / 1.2 ) < 1e-12, 'isentropic temperature ratio at Mach 1' );
+    ok( abs( $ratio - 1.2 ) < 1e-12, 'isentropic temperature ratio at Mach 1' );
     my $m = Math::RiceMath::FluidCompressible::mach_angle(2.0);
     ok( abs( $m - atan2( 1, sqrt 3 ) ) < 1e-12, 'Mach angle at Mach 2' );
     my $err = dies { Math::RiceMath::FluidCompressible::isentropic_temperature_ratio( 0.5, 1.0 ) };
