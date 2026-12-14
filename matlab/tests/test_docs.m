@@ -5,22 +5,24 @@ function test_docs(document)
     if nargin == 0
         document = fileread(fullfile(root, 'docs', 'matlab.md'));
     end
-    marker = '<!-- expected output of matlab/examples/example.m -->';
     blocks = regexp(document, '```matlab\n(.*?)```', 'tokens');
     script = fileread(fullfile(root, 'matlab', 'examples', 'example.m'));
     assert(any(cellfun(@(b) strcmp(b{1}, script), blocks)), ...
            'documented MATLAB block differs from example.m');
-    tail = strsplit(document, marker);
-    assert(numel(tail), 2, 'expected exactly one example output marker');
-    block = regexp(tail{2}, '^\s*```text\n(.*?)```', 'tokens', 'once');
-    assert(~isempty(block), 'missing example output block');
-    actual = evalc(script);
-    expected = strsplit(block{1}, sprintf('\n'), 'CollapseDelimiters', false);
-    actual = strsplit(actual, sprintf('\n'), 'CollapseDelimiters', false);
-    for i = 1:max(numel(expected), numel(actual))
-        assert(i <= numel(expected) && i <= numel(actual) && ...
-               strcmp(expected{i}, actual{i}), ...
-               sprintf('example output line %d differs from docs/matlab.md', i));
+    % Each matlab block that a marker comment and a text block follow is run;
+    % its printed output must equal the text block.
+    pairs = regexp(document, ['```matlab\n((?:(?!```).)*)```\s*' ...
+                              '<!-- expected output[^>]*-->\s*```text\n((?:(?!```).)*)```'], ...
+                   'tokens');
+    assert(numel(pairs) >= 52, 'expected an example for each function and the quick start');
+    for k = 1:numel(pairs)
+        actual = strsplit(evalc(pairs{k}{1}), sprintf('\n'), 'CollapseDelimiters', false);
+        expected = strsplit(pairs{k}{2}, sprintf('\n'), 'CollapseDelimiters', false);
+        for i = 1:max(numel(expected), numel(actual))
+            assert(i <= numel(expected) && i <= numel(actual) && ...
+                   strcmp(expected{i}, actual{i}), ...
+                   sprintf('example output line %d differs from docs/matlab.md', i));
+        end
     end
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
     quote = char(39);
