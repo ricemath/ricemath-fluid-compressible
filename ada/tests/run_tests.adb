@@ -23,7 +23,8 @@ procedure Run_Tests is
       generic
          type Value_Type is private;
       procedure Check_Equal (Actual, Expected : Value_Type; Message : String);
-      procedure Check_Equal (Actual, Expected : Value_Type; Message : String) is
+      procedure Check_Equal (Actual, Expected : Value_Type; Message : String)
+      is
       begin
          Assert (Actual = Expected, Message);
       end Check_Equal;
@@ -57,7 +58,8 @@ procedure Run_Tests is
          Invalid     : constant Error := (Invalid_Input, 4, 1, "x", "mach");
          Missing     : constant Error := (No_Value, 0, 1, "r");
          Failed      : constant Error := (No_Convergence, 0, 1, "r");
-         Shape       : constant Batch_Error := (Length_Mismatch, 4, "mach", 3, 2);
+         Shape       : constant Batch_Error :=
+           (Length_Mismatch, 4, "mach", 3, 2);
          Large_Shape : constant Batch_Error :=
            (Length_Mismatch, 0, "", 0, 16#FFFF_FFFF_FFFF_FFFF#);
          Empty       : constant Error := (Invalid_Input, 0, 0, "", "");

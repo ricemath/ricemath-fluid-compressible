@@ -620,6 +620,9 @@ test("Given project paths, when built, then output stays under target/ada", () =
     assert.ok(project.includes(`"${flag}"`), flag);
   }
   const files = readdirSync("ada", { recursive: true });
+  const units = new Set(files.filter((name) => /\.[a-z]+$/.test(name))
+    .map((name) => name.replace(/\.ad[bs]$/, ".ada")));
+  assert.equal(units.size, 6, "six Ada files, counting spec and body as one");
   assert.deepEqual(files.filter((name) => /\.(?:o|ali|a|lexch|bexch)$/.test(name)), []);
   assert.ok(files.every((name) => !resolve("ada", name).includes("/ada/obj/")));
 });
