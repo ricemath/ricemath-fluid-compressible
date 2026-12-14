@@ -83,13 +83,23 @@ await test("Given metadata, when the guide is read, then every id and argument i
     assert.ok(start >= 0, fn.id);
     const ends = [document.indexOf("\n## ", start + 1), document.indexOf("\n### `", start + 1)];
     const section = document.slice(start, Math.min(...ends.filter((n): boolean => n > 0)));
-    for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section.includes(`**${label}:**`), `${fn.id}: ${label}`);
     }
     assert.ok(section.includes(`\`=COMPRESSIBLE.${fn.id}(`), fn.id);
     assert.ok(document.includes(`(#${fn.id.toLowerCase()})`), `${fn.id}: index link`);
     for (const param of fn.parameters) {
-      const row = section.split("\n").find((line): boolean => line.includes(`| \`${param.name}\` |`));
+      const row = section
+        .split("\n")
+        .find((line): boolean => line.includes(`| \`${param.name}\` |`));
       assert.ok(row, `${fn.id}: ${param.name}`);
       const limit = /^.*? \([^)]*\)(?:, |: )(.*)$/.exec(param.description)?.[1];
       assert.ok(limit !== undefined && row.includes(limit), `${fn.id}: ${param.name} limits`);
@@ -148,7 +158,13 @@ await test("Given the guide, when read, then required sections and owner steps a
   ]) {
     assert.ok(document.includes(`\n## ${section}\n`), section);
   }
-  for (const section of ["Status", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`\n### ${section}\n`), section);
   }
   assert.ok(document.includes("<!-- user-page -->"));
