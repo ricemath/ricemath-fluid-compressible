@@ -1,97 +1,1371 @@
-# Excel Office.js add-in
+# ricemath-fluid-compressible, for Excel
 
-Perfect-gas compressible flow as worksheet formulas in the `COMPRESSIBLE` namespace.
-The add-in calls the same Rust functions as the [WebAssembly wrapper](wasm.md).
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
 
-## Status
+This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
 
+In Excel you type a formula in a cell, for example `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4, 2)`. All 50 functions of the library are there. They give double precision numbers.
+
+## Install
+
+The library is in this repository only. It is in no package registry and not in the Office store. Build it from a checkout. There are two add-ins. Both use the same names. Load only one of them.
+
+| | Office add-in | XLL add-in |
+| --- | --- | --- |
+| Works in | Excel on the web, on Mac and on Windows | 64-bit desktop Excel for Windows only |
+| Needs | A local HTTPS web server for the files | No server |
+| Choose it when | You use Excel on the web or on a Mac | You use Windows desktop Excel and want native speed |
+| Install steps | Below, and in the technical notes | [The XLL page](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md) |
+
+Choose the XLL add-in on Windows desktop Excel. Choose the Office add-in in all other cases.
+
+**Office add-in.** Run these commands from the repository root. They need the Rust `wasm32-unknown-unknown` target and Node.js.
+
+```sh
+cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-fluid-compressible-wasm
+node excel/tools/addin.mjs build target/excel/dist
+```
+
+Then do these steps:
+
+1. Serve `target/excel/dist` over HTTPS on `localhost:3000`. Use a certificate that Excel trusts.
+2. In Excel, choose **Insert > Add-ins > Upload My Add-in**. Select `target/excel/dist/manifest.xml`.
+3. Type `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2)` in a cell. The result must be `7.82444906687`.
+
+**XLL add-in.** The page [Excel XLL](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md) shows how to build `ricemath_fluidcompressible.xll` and how to load it. In short: put the file in a trusted folder, unblock it in its file properties, then choose **File > Options > Add-ins > Excel Add-ins > Go > Browse**. The XLL is not code-signed. Windows may warn about it.
+
+Supported: the Office add-in runs where Excel has custom functions and a shared runtime. The XLL runs on 64-bit Windows. There is no import line. The formulas work in every sheet after the add-in is loaded.
+
+## Quick start
+
+Type this formula in a cell. It gives a result. The argument separator can be a semicolon in your region.
+
+```text
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2) = 7.82444906687
+```
+
+The next formulas have a wrong input. In the first one, `gamma` must be greater than 1. In the second one, the branch must be 0 or 1. Excel shows the error code in the cell. The text after the code is the message that Excel shows when you hover over the cell.
+
+```text
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!: invalid_input (status 1): gamma: must be finite and greater than 1
+=COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE(1.4,2,0.2,2) = #VALUE!: bad_call (status 100): an explicit valid branch is required
+```
+
+The first formula shows `#NUM!`. The second one shows `#VALUE!`.
+
+## Functions
+
+Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
+
+| Name | What it does |
+| --- | --- |
+| [`EXPANSION_FAN_MACH`](#expansion_fan_mach) | Tells you the Mach number after a flow turns around a convex corner. |
+| [`FANNO_DENSITY_RATIO`](#fanno_density_ratio) | Tells you how the density compares with its value at Mach 1 in a duct with friction. |
+| [`FANNO_FRICTION_PARAMETER`](#fanno_friction_parameter) | Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. |
+| [`FANNO_MACH_FROM_FRICTION_PARAMETER`](#fanno_mach_from_friction_parameter) | Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. |
+| [`FANNO_MACH_FROM_PRESSURE_RATIO`](#fanno_mach_from_pressure_ratio) | Tells you the Mach number when you know the pressure compared with its value at Mach 1. |
+| [`FANNO_MACH_FROM_TEMPERATURE_RATIO`](#fanno_mach_from_temperature_ratio) | Tells you the Mach number when you know the temperature compared with its value at Mach 1. |
+| [`FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO`](#fanno_mach_from_total_pressure_ratio) | Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. |
+| [`FANNO_PRESSURE_RATIO`](#fanno_pressure_ratio) | Tells you how the pressure compares with its value at Mach 1 in a duct with friction. |
+| [`FANNO_TEMPERATURE_RATIO`](#fanno_temperature_ratio) | Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction. |
+| [`FANNO_TOTAL_PRESSURE_RATIO`](#fanno_total_pressure_ratio) | Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. |
+| [`FANNO_VELOCITY_RATIO`](#fanno_velocity_ratio) | Tells you how the gas speed compares with its value at Mach 1 in a duct with friction. |
+| [`ISENTROPIC_AREA_RATIO`](#isentropic_area_ratio) | Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). |
+| [`ISENTROPIC_DENSITY_RATIO`](#isentropic_density_ratio) | Tells you how much less dense the moving gas is than the same gas at rest. |
+| [`ISENTROPIC_MACH_FROM_AREA_RATIO`](#isentropic_mach_from_area_ratio) | Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. |
+| [`ISENTROPIC_MACH_FROM_DENSITY_RATIO`](#isentropic_mach_from_density_ratio) | Tells you the Mach number when you know the ratio of tank density to local density. |
+| [`ISENTROPIC_MACH_FROM_PRESSURE_RATIO`](#isentropic_mach_from_pressure_ratio) | Tells you the Mach number when you know the ratio of tank pressure to local pressure. |
+| [`ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO`](#isentropic_mach_from_temperature_ratio) | Tells you the Mach number when you know the ratio of tank temperature to local temperature. |
+| [`ISENTROPIC_PRESSURE_RATIO`](#isentropic_pressure_ratio) | Tells you how much lower the pressure is in the moving gas than in the same gas at rest. |
+| [`ISENTROPIC_TEMPERATURE_RATIO`](#isentropic_temperature_ratio) | Tells you how much colder the moving gas is than the same gas at rest. |
+| [`MACH_ANGLE`](#mach_angle) | Tells you the angle of the faint wave that a supersonic flow makes. |
+| [`NORMAL_SHOCK_DENSITY_RATIO`](#normal_shock_density_ratio) | Tells you how much denser the gas gets across a straight shock. |
+| [`NORMAL_SHOCK_MACH`](#normal_shock_mach) | Tells you how fast the gas moves after a straight shock, as a Mach number. |
+| [`NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO`](#normal_shock_mach_from_density_ratio) | Tells you how fast the flow was before a straight shock, when you know the density jump. |
+| [`NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH`](#normal_shock_mach_from_downstream_mach) | Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock. |
+| [`NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO`](#normal_shock_mach_from_pressure_ratio) | Tells you how fast the flow was before a straight shock, when you know the pressure jump. |
+| [`NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO`](#normal_shock_mach_from_temperature_ratio) | Tells you how fast the flow was before a straight shock, when you know the temperature jump. |
+| [`NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO`](#normal_shock_mach_from_total_pressure_ratio) | Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost. |
+| [`NORMAL_SHOCK_PITOT_RATIO`](#normal_shock_pitot_ratio) | Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. |
+| [`NORMAL_SHOCK_PRESSURE_RATIO`](#normal_shock_pressure_ratio) | Tells you how much the pressure rises across a straight shock. |
+| [`NORMAL_SHOCK_TEMPERATURE_RATIO`](#normal_shock_temperature_ratio) | Tells you how much hotter the gas gets across a straight shock. |
+| [`NORMAL_SHOCK_TOTAL_PRESSURE_RATIO`](#normal_shock_total_pressure_ratio) | Tells you how much of the stagnation pressure a straight shock destroys. |
+| [`OBLIQUE_SHOCK_DEFLECTION`](#oblique_shock_deflection) | Tells you how far a slanted shock turns the flow, when you know the angle of the shock. |
+| [`OBLIQUE_SHOCK_DOWNSTREAM_MACH`](#oblique_shock_downstream_mach) | Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock. |
+| [`OBLIQUE_SHOCK_MAX_DEFLECTION`](#oblique_shock_max_deflection) | Tells you the largest turn that an attached slanted shock can make at a given Mach number. |
+| [`OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE`](#oblique_shock_max_deflection_wave_angle) | Tells you the angle of the shock when the turn is the largest one possible. |
+| [`OBLIQUE_SHOCK_SONIC_DEFLECTION`](#oblique_shock_sonic_deflection) | Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1. |
+| [`OBLIQUE_SHOCK_SONIC_WAVE_ANGLE`](#oblique_shock_sonic_wave_angle) | Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. |
+| [`OBLIQUE_SHOCK_WAVE_ANGLE`](#oblique_shock_wave_angle) | Tells you the angle of the shock that a wedge makes, when you know the wedge turn. |
+| [`PRANDTL_MEYER_ANGLE`](#prandtl_meyer_angle) | Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. |
+| [`PRANDTL_MEYER_MACH`](#prandtl_meyer_mach) | Tells you the Mach number that goes with a given Prandtl-Meyer angle. |
+| [`PRANDTL_MEYER_MAX_ANGLE`](#prandtl_meyer_max_angle) | Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give. |
+| [`RAYLEIGH_DENSITY_RATIO`](#rayleigh_density_ratio) | Tells you how the density compares with its value at Mach 1 in a duct with heating. |
+| [`RAYLEIGH_MACH_FROM_PRESSURE_RATIO`](#rayleigh_mach_from_pressure_ratio) | Tells you the Mach number when you know the pressure compared with its value at Mach 1. |
+| [`RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO`](#rayleigh_mach_from_total_pressure_ratio) | Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. |
+| [`RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO`](#rayleigh_mach_from_total_temperature_ratio) | Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. |
+| [`RAYLEIGH_PRESSURE_RATIO`](#rayleigh_pressure_ratio) | Tells you how the pressure compares with its value at Mach 1 in a duct with heating. |
+| [`RAYLEIGH_TEMPERATURE_RATIO`](#rayleigh_temperature_ratio) | Tells you how the temperature compares with its value at Mach 1 in a duct with heating. |
+| [`RAYLEIGH_TOTAL_PRESSURE_RATIO`](#rayleigh_total_pressure_ratio) | Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating. |
+| [`RAYLEIGH_TOTAL_TEMPERATURE_RATIO`](#rayleigh_total_temperature_ratio) | Tells you how much heat the flow can still take before it reaches Mach 1. |
+| [`RAYLEIGH_VELOCITY_RATIO`](#rayleigh_velocity_ratio) | Tells you how the gas speed compares with its value at Mach 1 in a duct with heating. |
+
+Arguments:
+
+- Ratios, Mach numbers and gamma have no unit. Angles are in radians.
+- Each input is one cell with one number. Do not pass a range of many cells.
+- Every number must be finite.
+- A star (`*`) is the sonic state of the same Fanno or Rayleigh flow. A zero (`p0`) is the stagnation state.
+- In `4 f L* / D`, `f` is the Fanning friction factor. The Darcy factor is `4 f`.
+- `regime` must be the whole number `0` (subsonic) or `1` (supersonic). `branch` must be `0` (weak) or `1` (strong). There is no default.
+
+### `EXPANSION_FAN_MACH`
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+- **Call:** `=COMPRESSIBLE.EXPANSION_FAN_MACH(gamma, mach, turn)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The Mach number before the corner. | finite and at least 1. |
+  | `turn` | number | radians | The angle of the corner. | finite, at least 0; prandtl_meyer_angle + turn below its limit. |
+
+- **Result:** A number. The Mach number after the corner (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (cell `#NUM!`). Change the inputs, because no answer exists for them.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.EXPANSION_FAN_MACH(1.4,2,0.2) = 2.44550485239
+  ```
+
+- **Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
+
+### `FANNO_DENSITY_RATIO`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `=COMPRESSIBLE.FANNO_DENSITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_DENSITY_RATIO(1.4,2) = 0.612372435696
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `FANNO_FRICTION_PARAMETER`
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+- **Call:** `=COMPRESSIBLE.FANNO_FRICTION_PARAMETER(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_FRICTION_PARAMETER(1.4,2) = 0.304996502581
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `FANNO_MACH_FROM_FRICTION_PARAMETER`
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER(gamma, value, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `value` | number | no unit | The friction parameter. | finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** A number. The Mach number (no unit) on the branch that you chose.
+- **Errors:**
+  - `gamma` or the input value is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A supersonic value at or above the limit gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `regime` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER(1.4,0.3,0) = 0.659170298928
+  ```
+
+- **Method:** Finds the root of the friction parameter formula with a bracketing solver.
+
+### `FANNO_MACH_FROM_PRESSURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P/p*, the pressure over that at Mach 1. | finite and greater than 0. |
+
+- **Result:** A number. The Mach number (no unit).
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio of 0 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO(1.4,0.4) = 2.02839302840
+  ```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `FANNO_MACH_FROM_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T/T*, the temperature over that at Mach 1. | finite, greater than 0, at most (gamma + 1)/2. |
+
+- **Result:** A number. The Mach number (no unit).
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio of 0 or above (gamma + 1) / 2 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO(1.4,1) = 1.00000000000
+  ```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO(gamma, ratio, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p0*, the stagnation pressure over that at Mach 1. | finite and at least 1. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** A number. The Mach number (no unit) on the branch that you chose.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `regime` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO(1.4,1.5,0) = 0.430261732118
+  ```
+
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `FANNO_PRESSURE_RATIO`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `=COMPRESSIBLE.FANNO_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_PRESSURE_RATIO(1.4,2) = 0.408248290464
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `FANNO_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `=COMPRESSIBLE.FANNO_TEMPERATURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_TEMPERATURE_RATIO(1.4,2) = 0.666666666667
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `FANNO_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+- **Call:** `=COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO(1.4,2) = 1.68750000000
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `FANNO_VELOCITY_RATIO`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+- **Call:** `=COMPRESSIBLE.FANNO_VELOCITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_VELOCITY_RATIO(1.4,2) = 1.63299316186
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `ISENTROPIC_AREA_RATIO`
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_AREA_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio A/A*, the flow area over the throat area (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_AREA_RATIO(1.4,2) = 1.68750000000
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `ISENTROPIC_DENSITY_RATIO`
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio rho0/rho, the stagnation density over the local density (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO(1.4,2) = 4.34691614826
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `ISENTROPIC_MACH_FROM_AREA_RATIO`
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO(gamma, ratio, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | A/A*, the flow area over the throat area. | finite and at least 1. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** A number. The Mach number (no unit) on the branch that you chose.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `regime` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO(1.4,1.5,0) = 0.430261732118
+  ```
+
+- **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
+
+### `ISENTROPIC_MACH_FROM_DENSITY_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | Rho0/rho, the stagnation density over the local density. | finite and at least 1. |
+
+- **Result:** A number. The Mach number (no unit), at least 0.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO(1.4,2) = 1.26393811315
+  ```
+
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `ISENTROPIC_MACH_FROM_PRESSURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p, the stagnation pressure over the local pressure. | finite and at least 1. |
+
+- **Result:** A number. The Mach number (no unit), at least 0.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO(1.4,2) = 1.04645509747
+  ```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T0/T, the stagnation temperature over the local temperature. | finite and at least 1. |
+
+- **Result:** A number. The Mach number (no unit), at least 0.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO(1.4,1.5) = 1.58113883008
+  ```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `ISENTROPIC_PRESSURE_RATIO`
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio p0/p, the stagnation pressure over the local pressure (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2) = 7.82444906687
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `ISENTROPIC_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio T0/T, the stagnation temperature over the local temperature (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO(1.4,2) = 1.80000000000
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `MACH_ANGLE`
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+- **Call:** `=COMPRESSIBLE.MACH_ANGLE(mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The Mach angle (radian). It is pi / 2 at Mach 1.
+- **Errors:**
+  - `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is not finite (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.MACH_ANGLE(2) = 0.523598775598
+  ```
+
+- **Method:** The arcsine of one over the Mach number.
+
+### `NORMAL_SHOCK_DENSITY_RATIO`
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio rho2/rho1, the density after the shock over the density before it (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO(1.4,2) = 2.66666666667
+  ```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `NORMAL_SHOCK_MACH`
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio the Mach number after the shock (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH(1.4,2) = 0.577350269190
+  ```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | Rho2/rho1, the density after the shock over that before it. | finite and at least 1; below (gamma + 1)/(gamma - 1). |
+
+- **Result:** A number. The Mach number before the shock (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio outside the range gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO(1.4,3) = 2.23606797750
+  ```
+
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH(gamma, mach2)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach2` | number | no unit | The Mach number after the shock. | finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1. |
+
+- **Result:** A number. The Mach number before the shock (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `mach2` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A `mach2` outside the interval gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH(1.4,0.8) = 1.27306309945
+  ```
+
+- **Method:** Inverts the closed formula of the downstream Mach number.
+
+### `NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P2/p1, the pressure after the shock over that before it. | finite and at least 1. |
+
+- **Result:** A number. The Mach number before the shock (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO(1.4,4.5) = 2.00000000000
+  ```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T2/T1, the temperature after the shock over that before it (absolute temperatures). | finite and at least 1. |
+
+- **Result:** A number. The Mach number before the shock (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio below 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO(1.4,1.7) = 2.01533579312
+  ```
+
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P02/p01, the stagnation pressure after the shock over that before it. | finite, 0 < ratio <= 1. |
+
+- **Result:** A number. The Mach number before the shock (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio of 0 or above 1 gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO(1.4,0.7) = 2.04466586386
+  ```
+
+- **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
+
+### `NORMAL_SHOCK_PITOT_RATIO`
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO(1.4,2) = 5.64044081282
+  ```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `NORMAL_SHOCK_PRESSURE_RATIO`
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio p2/p1, the pressure after the shock over the pressure before it (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO(1.4,2) = 4.50000000000
+  ```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `NORMAL_SHOCK_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio T2/T1, the temperature after the shock over the temperature before it (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO(1.4,2) = 1.68750000000
+  ```
+
+- **Method:** Closed formula, the pressure ratio divided by the density ratio.
+
+### `NORMAL_SHOCK_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+
+- **Result:** A number. The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO(1.4,2) = 0.720873861485
+  ```
+
+- **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
+
+### `OBLIQUE_SHOCK_DEFLECTION`
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `beta` | number | radians | The angle between the shock wave and the flow direction. | finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. |
+
+- **Result:** A number. The flow turning angle (radian).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The shock angle is below the Mach angle, so no shock exists (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION(1.4,2,0.7) = 0.187078802971
+  ```
+
+- **Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
+
+### `OBLIQUE_SHOCK_DOWNSTREAM_MACH`
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `beta` | number | radians | The angle between the shock wave and the flow direction. | finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. |
+
+- **Result:** A number. The Mach number after the shock (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The shock angle is below the Mach angle, so no shock exists (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH(1.4,2,0.7) = 1.61372581626
+  ```
+
+- **Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
+
+### `OBLIQUE_SHOCK_MAX_DEFLECTION`
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The largest turning angle (radian).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION(1.4,2) = 0.400963770040
+  ```
+
+- **Method:** Closed formula for the maximum of the turning angle.
+
+### `OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE`
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The shock angle (radian) at the largest turn.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE(1.4,2) = 1.12868662195
+  ```
+
+- **Method:** Closed formula for the shock angle at the maximum turn.
+
+### `OBLIQUE_SHOCK_SONIC_DEFLECTION`
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The turning angle (radian) at which the Mach number after the shock is 1.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION(1.4,2) = 0.396294228747
+  ```
+
+- **Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+### `OBLIQUE_SHOCK_SONIC_WAVE_ANGLE`
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The shock angle (radian) at which the Mach number after the shock is 1.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE(1.4,2) = 1.07312217698
+  ```
+
+- **Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
+
+### `OBLIQUE_SHOCK_WAVE_ANGLE`
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE(gamma, mach, theta, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `theta` | number | radians | The angle by which the flow turns. | finite, at least 0, at most oblique_shock_max_deflection. |
+  | `branch` | whole number | no unit | Which of the two possible shocks you want. | 0 weak, 1 strong; finite whole number. |
+
+- **Result:** A number. The shock angle (radian) of the branch that you chose.
+- **Errors:**
+  - `gamma`, `mach` or `theta` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - `theta` is above the largest turn, so the shock is detached (cell `#NUM!`). Change the inputs, because no answer exists for them.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `branch` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE(1.4,2,0.2,0) = 0.714650878526
+  ```
+
+- **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
+
+### `PRANDTL_MEYER_ANGLE`
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_ANGLE(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+
+- **Result:** A number. The Prandtl-Meyer angle (radian). It is 0 at Mach 1.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_ANGLE(1.4,2) = 0.460413682083
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `PRANDTL_MEYER_MACH`
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MACH(gamma, nu)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `nu` | number | radians | The Prandtl-Meyer angle. | finite, at least 0 and below prandtl_meyer_max_angle. |
+
+- **Result:** A number. The Mach number (no unit), at least 1.
+- **Errors:**
+  - `gamma` or `nu` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - `nu` is at or above the limit angle (cell `#NUM!`). Change the inputs, because no answer exists for them.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_MACH(1.4,0.5) = 2.08326364916
+  ```
+
+- **Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+### `PRANDTL_MEYER_MAX_ANGLE`
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE(gamma)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** A number. The limit angle (radian).
+- **Errors:**
+  - `gamma` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is not finite (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE(1.4) = 2.27685316369
+  ```
+
+- **Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+### `RAYLEIGH_DENSITY_RATIO`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+
+- **Result:** A number. The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO(1.4,2) = 0.687500000000
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `RAYLEIGH_MACH_FROM_PRESSURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO(gamma, ratio)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P/p*, the pressure over that at Mach 1. | finite, 0 < ratio <= gamma + 1. |
+
+- **Result:** A number. The Mach number (no unit).
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio of 0 or at least gamma + 1 gives `#NUM!`.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO(1.4,0.8) = 1.19522860933
+  ```
+
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO(gamma, ratio, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p0*, the stagnation pressure over that at Mach 1. | finite, at least 1; subsonic: at most the ratio at Mach 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** A number. The Mach number (no unit) on the branch that you chose.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio outside the range of the branch gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `regime` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO(1.4,1.1,0) = 0.534675752211
+  ```
+
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO(gamma, ratio, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T0/T0*, the stagnation temperature over that at Mach 1. | finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1]. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** A number. The Mach number (no unit) on the branch that you chose.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits. A ratio outside the range of the branch gives `#NUM!`.
+  - The solver does not finish (cell `#VALUE!`). Change the inputs and try again.
+  - `regime` is not the whole number 0 or 1 (cell `#VALUE!`). Use 0 or 1.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO(1.4,0.8,0) = 0.583049169070
+  ```
+
+- **Method:** Finds the root of the total temperature formula with a bracketing solver.
+
+### `RAYLEIGH_PRESSURE_RATIO`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO(1.4,2) = 0.363636363636
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `RAYLEIGH_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO(1.4,2) = 0.528925619835
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `RAYLEIGH_TOTAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO(1.4,2) = 1.50309597853
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `RAYLEIGH_TOTAL_TEMPERATURE_RATIO`
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO(1.4,2) = 0.793388429752
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `RAYLEIGH_VELOCITY_RATIO`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+
+- **Result:** A number. The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The result is too large for the number type (cell `#NUM!`). Change the inputs, because no answer exists for them.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO(1.4,2) = 1.45454545455
+  ```
+
+- **Method:** Closed formula of the Mach number and gamma.
+
+## Errors
+
+A formula that fails shows an error code in the cell. Hover over the cell to read the message.
+
+| Cause | Cell |
+| --- | --- |
+| An input is out of range (`invalid_input`) | `#NUM!` |
+| No physical value exists, or the result is too large (`no_value`) | `#NUM!` |
+| The solver did not finish (`no_convergence`) | `#VALUE!` |
+| `regime` or `branch` is not 0 or 1, or the call is bad (`bad_call`) | `#VALUE!` |
+
+The XLL add-in shows `#NUM!` for a wrong `regime` or `branch`, and it does not show the message text. Excel itself can show `#VALUE!` before the call, for example when a cell holds text instead of a number.
+
+## Number types
+
+- Excel functions use double precision (`f64`) only. The single precision (`f32`) functions of the library are not in Excel.
+- Inputs are numbers in cells. `regime` and `branch` are whole numbers.
+- Excel shows a number with the format of the cell. The examples in this page show 12 significant digits.
+
+## Accuracy
+
+The library results were compared with the same formulas computed by the mpmath tool at 70 digits, and with numpy and scipy. The report has 6,653 rows for `f64` over the 50 functions. The Excel add-ins use the same Rust code as the other languages, so they give the same numbers. The largest measured error is 127.9, for `OBLIQUE_SHOCK_WAVE_ANGLE`. It is measured in units of the machine epsilon times a scale that each row defines. It is not a bound on the relative error. See the [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json).
+
+## Release notes
+
+- **Unreleased:** The library can be used from Excel. There is an Office add-in and an XLL add-in. Both are in this repository and in no package registry. Build them from a checkout.
+- Releases of other languages: see the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
+
+## Technical notes
+
+### Status
 The five Office.js parts are implemented: dispatch, forward functions, inverse functions,
 metadata and runtime build, and this checked guide and example. Nothing is published to
 AppSource or npm. The Excel XLL chain follows; see [the XLL guide](excel-xll.md) for that binding.
 
-## Functions
-
-Use `=COMPRESSIBLE.<ID>(arguments)` in a worksheet. The table lists every metadata id,
-arguments in call order, and the corresponding Rust function. Computation is double precision
-(`f64`) only. Ratios, Mach numbers and gamma have no unit; angles are in radians.
-All numeric inputs must be finite. A star denotes the sonic state of the same Fanno or
-Rayleigh flow; index 0 denotes stagnation conditions. For `4 f L* / D`, `f` is the Fanning
-friction factor (the Darcy factor is `4 f`).
-
-Choose `regime` explicitly: `0` subsonic or `1` supersonic. Choose the oblique shock
-`branch` explicitly: `0` weak or `1` strong. These arguments must be whole numbers;
-there is no default. Use Excel's local argument separator if it differs from the commas below.
-
-| Excel name | Arguments, units and ranges | Rust function |
-| --- | --- | --- |
-| `COMPRESSIBLE.EXPANSION_FAN_MACH` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1.; `turn`: Turn (radians), finite, at least 0; prandtl_meyer_angle + turn below its limit. | `expansion_fan_mach` |
-| `COMPRESSIBLE.FANNO_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `fanno_density_ratio` |
-| `COMPRESSIBLE.FANNO_FRICTION_PARAMETER` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `fanno_friction_parameter` |
-| `COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `value`: Friction parameter 4 f L* / D (no unit), finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma.; `regime`: Branch (no unit): 0 subsonic, 1 supersonic; finite whole number. | `fanno_mach_from_friction_parameter` |
-| `COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Pressure ratio p/p* (no unit), finite and greater than 0. | `fanno_mach_from_pressure_ratio` |
-| `COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Temperature ratio T/T* (no unit), finite, greater than 0, at most (gamma + 1)/2. | `fanno_mach_from_temperature_ratio` |
-| `COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Total pressure ratio p0/p0* (no unit), finite and at least 1.; `regime`: Branch (no unit): 0 subsonic, 1 supersonic; finite whole number. | `fanno_mach_from_total_pressure_ratio` |
-| `COMPRESSIBLE.FANNO_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `fanno_pressure_ratio` |
-| `COMPRESSIBLE.FANNO_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `fanno_temperature_ratio` |
-| `COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `fanno_total_pressure_ratio` |
-| `COMPRESSIBLE.FANNO_VELOCITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `fanno_velocity_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_AREA_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `isentropic_area_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `isentropic_density_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Area ratio A/A* (no unit), finite and at least 1.; `regime`: Branch (no unit): 0 subsonic, 1 supersonic; finite whole number. | `isentropic_mach_from_area_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Density ratio rho0/rho (no unit), finite and at least 1. | `isentropic_mach_from_density_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Pressure ratio p0/p (no unit), finite and at least 1. | `isentropic_mach_from_pressure_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Temperature ratio T0/T (no unit), finite and at least 1. | `isentropic_mach_from_temperature_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `isentropic_pressure_ratio` |
-| `COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `isentropic_temperature_ratio` |
-| `COMPRESSIBLE.MACH_ANGLE` | `mach`: Mach number (no unit), finite and at least 1. | `mach_angle` |
-| `COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_density_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_mach` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Density ratio rho2/rho1 (no unit), finite and at least 1; below (gamma + 1)/(gamma - 1). | `normal_shock_mach_from_density_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach2`: Downstream Mach (no unit), finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1. | `normal_shock_mach_from_downstream_mach` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Pressure ratio p2/p1 (no unit), finite and at least 1. | `normal_shock_mach_from_pressure_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Temperature ratio T2/T1 (no unit), finite and at least 1. | `normal_shock_mach_from_temperature_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: Total pressure ratio p02/p01 (no unit), finite, 0 < ratio <= 1. | `normal_shock_mach_from_total_pressure_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_pitot_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_pressure_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_temperature_ratio` |
-| `COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Upstream Mach number (no unit), finite and at least 1. | `normal_shock_total_pressure_ratio` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1.; `beta`: Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. | `oblique_shock_deflection` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1.; `beta`: Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. | `oblique_shock_downstream_mach` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1. | `oblique_shock_max_deflection` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1. | `oblique_shock_max_deflection_wave_angle` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1. | `oblique_shock_sonic_deflection` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1. | `oblique_shock_sonic_wave_angle` |
-| `COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1.; `theta`: Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.; `branch`: Shock branch (no unit): 0 weak, 1 strong; finite whole number. | `oblique_shock_wave_angle` |
-| `COMPRESSIBLE.PRANDTL_MEYER_ANGLE` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 1. | `prandtl_meyer_angle` |
-| `COMPRESSIBLE.PRANDTL_MEYER_MACH` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `nu`: Angle (radians), finite, at least 0 and below prandtl_meyer_max_angle. | `prandtl_meyer_mach` |
-| `COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1. | `prandtl_meyer_max_angle` |
-| `COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and greater than 0. | `rayleigh_density_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: p/p* (no unit), finite, 0 < ratio <= gamma + 1. | `rayleigh_mach_from_pressure_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: p0/p0* (no unit), finite, at least 1; subsonic: at most the ratio at Mach 0.; `regime`: Branch (no unit): 0 subsonic, 1 supersonic; finite whole number. | `rayleigh_mach_from_total_pressure_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `ratio`: T0/T0* (no unit), finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1].; `regime`: Branch (no unit): 0 subsonic, 1 supersonic; finite whole number. | `rayleigh_mach_from_total_temperature_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `rayleigh_pressure_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `rayleigh_temperature_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `rayleigh_total_pressure_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `rayleigh_total_temperature_ratio` |
-| `COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO` | `gamma`: Ratio of specific heats (no unit), finite and greater than 1.; `mach`: Mach number (no unit), finite and at least 0. | `rayleigh_velocity_ratio` |
-
-## Errors
-
-| Failure | Worksheet cell |
-| --- | --- |
-| Invalid input (`invalid_input`, status 1) | `#NUM!` |
-| No physical value or unrepresentable result (`no_value`, status 2) | `#NUM!` |
-| Solver did not converge (`no_convergence`, status 3) | `#VALUE!` |
-| Other `CompressibleError`, including invalid branch or bad call (status 100) | `#VALUE!` |
-
-Hover over the error cell to read its message. The wrapper retains the status text and
-number, input name when present, and reason; for example invalid gamma says that `gamma`
-must be finite and greater than one. The browser runtime creates a `CustomFunctions.Error`
-with that message. In Node the default error factory produces an `Error` prefixed with the
-cell code. `#N/A` is supported by the host error factory but is not currently emitted by
-these mappings. Other JavaScript exceptions and wasm traps propagate as exceptions.
-
-## How it works
+### How it works
 
 `excel/src/functions.html` is the shared runtime page. It loads Office.js and the compiled
 `register.js` module. On `Office.onReady`, registration fetches the wasm asset, calls
@@ -105,7 +1379,7 @@ calls the plain ABI in `wasm/`, which uses `capi/` and the core Rust crate. Ther
 runtime npm dependency. The manifest declares the `COMPRESSIBLE` namespace and a shared
 runtime with long lifetime. One wasm instance serves that runtime.
 
-## Build and sideload
+### Build and sideload
 
 These are owner steps; the gate does not run them as a sideload or install anything.
 The gate does check the build separately. Run from the repository root with the Rust wasm
@@ -134,7 +1408,7 @@ The online `office-addin-manifest validate target/excel/dist/manifest.xml` comma
 owner check, separate from the offline gate. The gate checks XML, resources and namespace
 locally; it does not prove Excel host compatibility or perform a real sideload.
 
-## Lint and tests
+### Lint and tests
 
 Install host tools once as an owner step (the gate never runs `npm install`):
 
@@ -168,7 +1442,7 @@ To run only the documentation tests after building the wasm module:
 RICEMATH_FLUID_COMPRESSIBLE_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_fluid_compressible_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-## Example
+### Example
 
 Run the checked Node example from the repository root, passing the module path as its
 first argument. It prints five formulas from different flow modules with 12 significant
@@ -241,3 +1515,12 @@ show("=COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE(1.4,2,0.2,2)", (): number =>
   flow.oblique_shock_wave_angle(1.4, 2, 0.2, 2),
 );
 ```
+
+The page [Excel XLL](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md) holds the install and technical text of the XLL add-in.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
