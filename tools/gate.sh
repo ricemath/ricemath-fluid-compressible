@@ -519,7 +519,6 @@ const gate = readFileSync("tools/gate.sh", "utf8");
 const start = gate.indexOf('\nstep "Ada: build with warnings as errors"');
 const end = gate.indexOf("\nperl_files()", start);
 assert.ok(start > 0 && end > start, "Ada steps follow Go");
-const block = gate.slice(start, end);
 const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"];
 function run({ missing = [], fail = "" } = {}) {
   // Shell functions model optional tools without a compiler or temporary files.
@@ -532,7 +531,7 @@ command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P ada/tests/tests.gpr --closure" && "$AUNIT" == yes ]]; }
 timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
-${block}
+${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
 `;
   return spawnSync("/bin/bash", ["-c", script], {
