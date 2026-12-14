@@ -28,11 +28,11 @@ go build ./...
 go test ./...
 ```
 
-To call the package from your own module, add these lines to the `go.mod` file of your module. Replace the path with the path of your checkout:
+To call the package from your own module, run these commands in the folder of your module. Replace the path with the path of your checkout:
 
-```text
-require ricemath.com/fluid-compressible v0.0.0
-replace ricemath.com/fluid-compressible => /path/to/ricemath-fluid-compressible/go
+```sh
+go mod edit -require=ricemath.com/fluid-compressible@v0.0.0
+go mod edit -replace=ricemath.com/fluid-compressible=/path/to/ricemath-fluid-compressible/go
 ```
 
 - Go version: Go 1.24 or newer.

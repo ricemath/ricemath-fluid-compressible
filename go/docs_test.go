@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"reflect"
 	"runtime"
 	"strings"
@@ -223,9 +224,15 @@ func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
 	}
 }
 
+var (
+	codeFence = regexp.MustCompile("(?s)```.*?```")
+	codeSpan  = regexp.MustCompile("`[^`\n]*`")
+)
+
 func TestPackageDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		text := readmeFile(t, name)
+		text := codeFence.ReplaceAllString(readmeFile(t, name), "")
+		text = codeSpan.ReplaceAllString(text, "")
 		for rest := text; ; {
 			_, after, ok := strings.Cut(rest, "](")
 			if !ok {
