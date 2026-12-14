@@ -1,5 +1,6 @@
 //! Executable README examples and checks that the landing page matches the public API.
 
+use core::cell::RefCell;
 use ricemath_fluid_compressible::{
     Regime, ShockBranch, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
@@ -22,7 +23,6 @@ use ricemath_fluid_compressible::{
     rayleigh_temperature_ratio, rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio,
     rayleigh_velocity_ratio,
 };
-use std::cell::RefCell;
 
 thread_local! {
     static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -35,7 +35,7 @@ fn record(text: &str) {
 
 /// Returns and clears the text that a quick start program printed.
 fn take_output() -> String {
-    OUT.with(|out| std::mem::take(&mut *out.borrow_mut()))
+    OUT.with(|out| core::mem::take(&mut *out.borrow_mut()))
 }
 
 /// The quick start programs of README.md. Their `println!` stores text so that a test can read it.
@@ -137,6 +137,10 @@ fn branch(args: &[&str], index: usize) -> ShockBranch {
 }
 
 /// Calls the function with this name on the arguments of an example and prints its `Debug` text.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match arm for each public function"
+)]
 fn call_by_name(name: &str, args: &[&str]) -> String {
     macro_rules! run {
         ($f:ident, $($kind:ident $index:literal),+) => {
