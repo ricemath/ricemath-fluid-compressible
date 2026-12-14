@@ -265,7 +265,7 @@ Call: C<fanno_friction_parameter_f32($gamma, $mach)>. This is the single-precisi
 
 =head2 fanno_mach_from_friction_parameter
 
-Call: C<fanno_mach_from_friction_parameter($gamma, $value, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<value>: It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma. Errors: C<gamma> or the input value is outside its allowed range (C<Error::InvalidInput>). A supersonic value at or above the limit gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
+Call: C<fanno_mach_from_friction_parameter($gamma, $value, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<value>: It is finite and at least 0. On the supersonic branch it is below (gamma + 1) / (2 gamma) * ln((gamma + 1) / (gamma - 1)) - 1 / gamma. Zero gives Mach 1. The factor f in 4 f L* / D is the Fanning factor. The Darcy factor is 4 f. Errors: C<gamma> or the input value is outside its allowed range (C<Error::InvalidInput>). A supersonic value at or above the limit gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
     printf "%.6f %.6f\n", fanno_mach_from_friction_parameter(1.4, 0.3, 'subsonic'), fanno_mach_from_friction_parameter_f32(1.4, 0.3, 'subsonic');
 
@@ -285,7 +285,7 @@ Call: C<fanno_mach_from_total_pressure_ratio_f32($gamma, $ratio, $regime)>. This
 
 =head2 fanno_mach_from_temperature_ratio
 
-Call: C<fanno_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and below (gamma + 1) / 2. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above (gamma + 1) / 2 gives C<Error::NoValue>.
+Call: C<fanno_mach_from_temperature_ratio($gamma, $ratio)>. Returns one Perl number. The Mach number (no unit). C<ratio>: It is finite, above 0 and at most (gamma + 1) / 2. The upper endpoint gives Mach 0. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio of 0 or above (gamma + 1) / 2 gives C<Error::NoValue>.
 
     printf "%.6f %.6f\n", fanno_mach_from_temperature_ratio(1.4, 1.1), fanno_mach_from_temperature_ratio_f32(1.4, 1.1);
 
@@ -635,7 +635,7 @@ Call: C<rayleigh_total_pressure_ratio_f32($gamma, $mach)>. This is the single-pr
 
 =head2 rayleigh_mach_from_total_temperature_ratio
 
-Call: C<rayleigh_mach_from_total_temperature_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 0. The branch gives the upper limit. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
+Call: C<rayleigh_mach_from_total_temperature_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: The subsonic range is [0, 1]. The supersonic range is ((gamma^2 - 1) / gamma^2, 1]. Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
     printf "%.6f %.6f\n", rayleigh_mach_from_total_temperature_ratio(1.4, 0.8, 'supersonic'), rayleigh_mach_from_total_temperature_ratio_f32(1.4, 0.8, 'supersonic');
 
@@ -645,7 +645,7 @@ Call: C<rayleigh_mach_from_total_temperature_ratio_f32($gamma, $ratio, $regime)>
 
 =head2 rayleigh_mach_from_total_pressure_ratio
 
-Call: C<rayleigh_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 0. The branch gives the range. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
+Call: C<rayleigh_mach_from_total_pressure_ratio($gamma, $ratio, $regime)>. Returns one Perl number. The Mach number (no unit) on the branch that you chose. C<ratio>: It is finite and at least 1. On the subsonic branch it cannot exceed rayleigh_total_pressure_ratio(gamma, 0). Both branches give Mach 1 at ratio 1. Errors: C<gamma> or C<ratio> is outside its allowed range (C<Error::InvalidInput>). A ratio outside the range of the branch gives C<Error::NoValue>. The solver does not finish (C<Error::NoConvergence>).
 
     printf "%.6f %.6f\n", rayleigh_mach_from_total_pressure_ratio(1.4, 1.2, 'subsonic'), rayleigh_mach_from_total_pressure_ratio_f32(1.4, 1.2, 'subsonic');
 
@@ -701,7 +701,7 @@ The shared C library was not found. This can occur when you load the module. It 
 
 Catch an error with C<eval>. Save C<$@> at once. Use C<ref> and C<< ->isa >> to test its class. Throw again any error that you do not handle.
 
-All error objects have read accessors. C<status> is the encoded C error. C<kind> is its low eight bits. C<kind_name> is the C kind name. C<position> is the zero-based argument index, or -1 when no argument applies. C<field> names the core input at fault. C<reason> explains the failure. C<message> returns the text used when the object is converted to a string. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numbers only when the C detail marks them as set. Otherwise they return C<undef>. Each call owns its detail record. Later calls do not change earlier errors.
+All error objects have read accessors. Fields without a supplied value return C<undef>. C<status> is the encoded C error. C<kind> is its low eight bits. C<kind_name> is the C kind name. C<position> is the zero-based argument index, or -1 when no argument applies. C<field> names the core input at fault. C<reason> explains the failure. C<message> returns the text used when the object is converted to a string. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numbers only when the C detail marks them as set. Otherwise they return C<undef>. Each call owns its detail record. Later calls do not change earlier errors.
 
 C<new(%fields)> builds an error from key/value pairs. C<throw(%fields)> dies with that object. If C<message> is absent, the constructor joins the defined, non-empty C<kind_name>, C<field> and C<reason> with colons. See L<Math::RiceMath::FluidCompressible::Error>.
 
