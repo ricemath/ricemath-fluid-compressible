@@ -5,7 +5,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -34,8 +33,7 @@ func pageBlocks(t *testing.T) []pageBlock {
 }
 
 func goToolPath() string {
-	path := filepath.Join(runtime.GOROOT(), "bin", "go")
-	if _, err := os.Stat(path); err == nil {
+	if path, err := exec.LookPath("go"); err == nil {
 		return path
 	}
 	return "go"
