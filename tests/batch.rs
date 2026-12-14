@@ -79,16 +79,15 @@ fn exceptional_lanes<T: Float>() {
 
 fn wrong_lengths<T: Float>() {
     for (_, _, batch) in relations::<T>() {
-        for (ng, nm, no, input, expected, actual) in [
-            (1, 2, 2, "gamma", 2, 1),
-            (3, 2, 2, "gamma", 2, 3),
-            (2, 1, 2, "mach", 2, 1),
-            (2, 3, 2, "mach", 2, 3),
-            (2, 2, 1, "gamma", 1, 2),
-            (2, 2, 3, "gamma", 3, 2),
-            (0, 1, 0, "mach", 0, 1),
-            (1, 0, 0, "gamma", 0, 1),
-        ] {
+        for (ng, nm, no) in
+            (0..4).flat_map(|g| (0..4).flat_map(move |m| (0..4).map(move |o| (g, m, o))))
+        {
+            let Some((input, actual)) = [("gamma", ng), ("mach", nm)]
+                .into_iter()
+                .find(|(_, n)| *n != no)
+            else {
+                continue;
+            };
             let gamma = vec![T::NAN; ng];
             let mach = vec![T::NAN; nm];
             let sentinel = Err(Error::NoValue {
@@ -97,7 +96,7 @@ fn wrong_lengths<T: Float>() {
             let mut out = vec![sentinel; no];
             let error = BatchError::LengthMismatch {
                 input,
-                expected,
+                expected: no,
                 actual,
             };
             assert_eq!(batch(&gamma, &mach, &mut out), Err(error));

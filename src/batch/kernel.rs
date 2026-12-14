@@ -26,7 +26,9 @@ pub(super) fn scalar<T: Float>(
         for ((g, m), lane) in gamma.iter().zip(mach).zip(&mut lanes) {
             *lane = relation(*g, *m);
         }
-        out.copy_from_slice(&lanes[..out.len()]);
+        for (target, lane) in out.iter_mut().zip(lanes) {
+            *target = lane;
+        }
     }
     Ok(())
 }
