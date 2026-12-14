@@ -53,8 +53,16 @@ mod tests {
     fn static_library() -> PathBuf {
         // Cargo builds the static library in target/<profile>; look in each folder above the test binary.
         let exe = std::env::current_exe().expect("test binary path");
+        // The gate builds the release library; a plain test run may have only the debug one.
+        let name = "libricemath_fluid_compressible_capi.a";
         exe.ancestors()
-            .map(|dir| dir.join("libricemath_fluid_compressible_capi.a"))
+            .flat_map(|dir| {
+                [
+                    dir.join(name),
+                    dir.join("release").join(name),
+                    dir.join("debug").join(name),
+                ]
+            })
             .find(|lib| lib.exists())
             .unwrap_or_else(|| panic!("no static library above {}", exe.display()))
     }
