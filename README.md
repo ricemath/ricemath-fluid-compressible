@@ -145,6 +145,12 @@ Click a name to go to its section.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
+| [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_mach_batch`](#normal_shock_mach_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_density_ratio_batch`](#normal_shock_density_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_temperature_ratio_batch`](#normal_shock_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Always scalar |
 | [`fanno_density_ratio`](#fanno_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
 | [`fanno_friction_parameter`](#fanno_friction_parameter) | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
 | [`fanno_pressure_ratio`](#fanno_pressure_ratio) | p/p* (1) | g (1), M (1) | M > 0 |
@@ -2308,41 +2314,106 @@ Values have the same bits as the scalar call in `f32` and `f64`.
 A length error returns `BatchError::LengthMismatch` before any output changes.
 The library uses no allocation and works with `no_std`.
 
-### isentropic_temperature_ratio_batch
+### `isentropic_temperature_ratio_batch`
 
 **In plain words:** Calculates the temperature ratio for many flow states in one call.
 
 Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
 
-### normal_shock_mach_batch
+```rust
+use ricemath_fluid_compressible::isentropic_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = isentropic_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+### `normal_shock_mach_batch`
 
 **In plain words:** Calculates the downstream Mach number for many normal shocks in one call.
 
 Use the input ranges and units of `normal_shock_mach` for each lane.
 
-### normal_shock_pressure_ratio_batch
+```rust
+use ricemath_fluid_compressible::normal_shock_mach_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_mach_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+### `normal_shock_pressure_ratio_batch`
 
 **In plain words:** Calculates the pressure ratio for many normal shocks in one call.
 
 Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
 
-### normal_shock_density_ratio_batch
+```rust
+use ricemath_fluid_compressible::normal_shock_pressure_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_pressure_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+### `normal_shock_density_ratio_batch`
 
 **In plain words:** Calculates the density ratio for many normal shocks in one call.
 
 Use the input ranges and units of `normal_shock_density_ratio` for each lane.
 
-### normal_shock_temperature_ratio_batch
+```rust
+use ricemath_fluid_compressible::normal_shock_density_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_density_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+### `normal_shock_temperature_ratio_batch`
 
 **In plain words:** Calculates the temperature ratio for many normal shocks in one call.
 
 Use the input ranges and units of `normal_shock_temperature_ratio` for each lane.
 
-### batch_kernel
+```rust
+use ricemath_fluid_compressible::normal_shock_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+
+```text
+Ok(())
+```
+
+### `batch_kernel`
 
 **In plain words:** Tells you which implementation the batch functions use.
 
 This version returns `"scalar"`.
+
+```rust
+use ricemath_fluid_compressible::batch_kernel;
+let result = batch_kernel();
+println!("{result:?}");
+```
+
+```text
+"scalar"
+```
 
 
 ## Release notes

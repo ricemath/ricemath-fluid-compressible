@@ -140,7 +140,36 @@ fn branch(args: &[&str], index: usize) -> ShockBranch {
 fn call_by_name(name: &str, args: &[&str]) -> String {
     call_first_half(name, args)
         .or_else(|| call_second_half(name, args))
+        .or_else(|| call_batch(name, args))
         .unwrap_or_else(|| panic!("the README example calls an unknown function {name}"))
+}
+
+/// Executes the slice examples, including their documented empty-input behavior.
+fn call_batch(name: &str, args: &[&str]) -> Option<String> {
+    if name == "batch_kernel" {
+        return Some(format!("{:?}", ricemath_fluid_compressible::batch_kernel()));
+    }
+    macro_rules! run {
+        ($($batch:ident),+) => {
+            match name {
+                $(stringify!($batch) => {
+                    assert_eq!(args, ["&[]", "&[]", "&mut out"]);
+                    let mut out = [Ok(0.0_f64); 0];
+                    Some(format!("{:?}", ricemath_fluid_compressible::$batch(
+                        &[], &[], &mut out,
+                    )))
+                },)+
+                _ => None,
+            }
+        };
+    }
+    run!(
+        isentropic_temperature_ratio_batch,
+        normal_shock_mach_batch,
+        normal_shock_pressure_ratio_batch,
+        normal_shock_density_ratio_batch,
+        normal_shock_temperature_ratio_batch
+    )
 }
 
 /// Calls the isentropic, normal shock and oblique shock functions.
