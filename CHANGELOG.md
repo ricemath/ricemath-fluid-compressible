@@ -5,6 +5,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
+
 - The library can be used from more languages. These are in this repository and in no package registry yet. Build each one from a checkout:
   - C: a static and a shared library with a header, `capi/include/ricemath_fluid_compressible.h`. Every function is there in `f64` and `f32`. See [docs/c-api.md](docs/c-api.md).
   - Go: see [docs/go.md](docs/go.md). `go get` does not work yet.

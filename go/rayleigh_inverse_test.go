@@ -20,14 +20,17 @@ func TestRayleighMachFromTotalTemperatureRatioReplayAndRoundTrips(t *testing.T) 
 	require(t, must(RayleighMachFromPressureRatio(1.4, 2.4)) == 0, "zero Mach")
 }
 
-// Compare the root re-exports with concrete Go function values so additions fail until ported.
+// Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	source := string(repoFile(t, "src/lib.rs"))
-	exports := regexp.MustCompile(`(?s)(?m)^pub use [a-z_]+::([^;]+);`)
+	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_]+)::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	rust := make(map[string]bool)
 	for _, export := range exports.FindAllStringSubmatch(source, -1) {
-		for _, name := range identifiers.FindAllString(export[1], -1) {
+		if export[1] == "batch" {
+			continue
+		}
+		for _, name := range identifiers.FindAllString(export[2], -1) {
 			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" {
 				rust[name] = true
 			}

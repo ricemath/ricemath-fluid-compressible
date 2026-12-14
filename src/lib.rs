@@ -69,6 +69,7 @@ mod float;
 mod regime;
 mod solve;
 
+pub mod batch;
 pub mod fanno;
 pub mod fanno_inverse;
 pub mod isentropic;
@@ -81,6 +82,9 @@ pub mod prandtl_meyer;
 pub mod rayleigh;
 pub mod rayleigh_inverse;
 
+pub use batch::{
+    BatchError, batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch,
+};
 pub use error::Error;
 pub use float::Float;
 pub use regime::{Regime, ShockBranch};

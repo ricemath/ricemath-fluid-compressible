@@ -14,6 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "batch",
     "isentropic",
     "isentropic_inverse",
     "normal_shock",
@@ -75,7 +76,10 @@ def _check_fixture(
             errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             fixture_functions.update(ks)
-            errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+            for f in listed:
+                key = f.removesuffix("_batch") if top["module"] == "batch" else f
+                if f != "batch_kernel" and key not in ks:
+                    errors.append(f"{where}: {f} has no rows in {parts[0]}")
 
 
 def _check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:
@@ -126,7 +130,11 @@ def _functions(errors: list[str]) -> dict[str, str]:
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        for name in re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
+        source = path.read_text(encoding="utf-8")
+        names = re.findall(r"^pub (?:const )?fn (\w+)", source, re.MULTILINE)
+        if mod == "batch":
+            names += re.findall(r"^batch_relation!\(\s*(\w+)", source, re.MULTILINE)
+        for name in names:
             fns[name] = mod
     return fns
 
@@ -152,7 +160,7 @@ def _check_functions(
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if not re.search(rf"pub (?:const )?fn {re.escape(f)}[<(]", text):
             errors.append(f"{where}: signatures do not name pub fn {f}")
     return listed
 

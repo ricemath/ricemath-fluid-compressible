@@ -1653,6 +1653,10 @@ Every Go result is inside the allowed error of its row. The largest error that t
 
 Go results can differ from the results of the Rust library in the last bits. Go computes the sine, the logarithm and other such functions with its own code. For `float32`, it computes them in `float64` and then rounds. The results are not bit for bit the same on all platforms.
 
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
+
 ## Release notes
 
 The newest release is first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
