@@ -55,7 +55,6 @@ if ( -f $cargo ) {
     ( my $bare = $version ) =~ s{\Av}{}msx;
     is( $bare, $cargo_version, 'VERSION equals Cargo.toml' );
 }
-is( $Math::RiceMath::FluidCompressible::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 ok( Math::RiceMath::FluidCompressible->can('import'), 'the module loads' );
 
 done_testing;
