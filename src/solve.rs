@@ -481,7 +481,7 @@ mod mutants_9_tests {
     #[test]
     fn exact_root_stops_before_testing_its_residual_sign() {
         for falling in [false, true] {
-            for target in [0.0_f64, 0.5, 1.0] {
+            for (target, evaluations) in [(0.0_f64, 2), (0.5, 3), (1.0, 2)] {
                 let calls = Cell::new(0);
                 let result = solve_monotone(
                     |x: f64| {
@@ -495,7 +495,7 @@ mod mutants_9_tests {
                 );
                 let root = if falling { 1.0 - target } else { target };
                 assert_eq!(result, Ok(root));
-                assert_eq!(calls.get(), if target == 0.5 { 3 } else { 2 });
+                assert_eq!(calls.get(), evaluations);
             }
         }
     }
