@@ -8,7 +8,7 @@ use ricemath_fluid_compressible::*;
 const PAGE: &str = "docs/perl.md";
 
 enum Arg {
-    Num(f64),
+    Num(f64, f32),
     Word(String),
 }
 
@@ -17,12 +17,21 @@ impl Arg {
         let s = s.trim();
         match s.strip_prefix('\'') {
             Some(w) => Arg::Word(w.trim_end_matches('\'').to_lowercase()),
-            None => Arg::Num(s.parse().unwrap_or_else(|_| panic!("number expected: {s}"))),
+            None => Arg::Num(
+                s.parse().unwrap_or_else(|_| panic!("number expected: {s}")),
+                s.parse().unwrap_or_else(|_| panic!("number expected: {s}")),
+            ),
         }
     }
     fn n(&self) -> f64 {
         match self {
-            Arg::Num(v) => *v,
+            Arg::Num(v, _) => *v,
+            Arg::Word(w) => panic!("number expected: {w}"),
+        }
+    }
+    fn f(&self) -> f32 {
+        match self {
+            Arg::Num(_, v) => *v,
             Arg::Word(w) => panic!("number expected: {w}"),
         }
     }
@@ -45,27 +54,27 @@ impl Arg {
 macro_rules! one {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f($a[0].n() as f32).map(f64::from)
+            Some($f($a[0].f()).map(f64::from))
         } else {
-            $f($a[0].n())
+            Some($f($a[0].n()))
         }
     };
 }
 macro_rules! two {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f($a[0].n() as f32, $a[1].n() as f32).map(f64::from)
+            Some($f($a[0].f(), $a[1].f()).map(f64::from))
         } else {
-            $f($a[0].n(), $a[1].n())
+            Some($f($a[0].n(), $a[1].n()))
         }
     };
 }
 macro_rules! three {
     ($f:ident, $a:expr, $s:expr) => {
         if $s {
-            $f($a[0].n() as f32, $a[1].n() as f32, $a[2].n() as f32).map(f64::from)
+            Some($f($a[0].f(), $a[1].f(), $a[2].f()).map(f64::from))
         } else {
-            $f($a[0].n(), $a[1].n(), $a[2].n())
+            Some($f($a[0].n(), $a[1].n(), $a[2].n()))
         }
     };
 }
