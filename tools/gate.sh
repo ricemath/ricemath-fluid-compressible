@@ -520,45 +520,34 @@ const start = gate.indexOf('\nstep "Ada: build with warnings as errors"');
 const end = gate.indexOf("\nperl_files()", start);
 assert.ok(start > 0 && end > start, "Ada steps follow Go");
 const block = gate.slice(start, end);
-const skipped = "SKIPPED" + ": ";
 const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"];
-function run({ missing = [], fail = "", installed = true } = {}) {
+function run({ missing = [], fail = "" } = {}) {
   // Shell functions model optional tools without a compiler or temporary files.
   const script = `
 set -euo pipefail
 step() { :; }
 ada_skip() { printf '%s: %s\\n' SKIPPED "$1"; }
 export ADA_BUILD_DIR="$PWD/target/ada"
-command() {
-  if [[ "$1" == -v ]]; then
-    case " $MISSING " in *" $2 "*) return 1 ;; esac
-    [[ "$INSTALLED" == yes ]]
-  else builtin command "$@"; fi
-}
-nice() {
-  shift 2
-  printf 'CALL %s\\n' "$*"
-  [[ "$1" != "$FAIL" ]]
-}
+command() { [[ " $MISSING " != *" $2 "* ]]; }
+nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P ada/tests/tests.gpr --closure" && "$AUNIT" == yes ]]; }
 timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
 ${block}
 printf 'GATE GREEN\\n'
 `;
   return spawnSync("/bin/bash", ["-c", script], {
-    encoding: "utf8",
-    timeout: 900,
+    encoding: "utf8", timeout: 900,
     env: { ...process.env, PATH: "/nonexistent", MISSING: missing.join(" "),
-      FAIL: fail, INSTALLED: installed ? "yes" : "no",
+      FAIL: fail,
       AUNIT: missing.includes("AUnit") ? "no" : "yes" },
   });
 }
 test("Given optional tools, when steps run, then skip or fail correctly", () => {
-  for (const options of [{ missing: ["gprbuild"] }, { installed: false }]) {
+  for (const options of [{ missing: ["gprbuild"] }, { missing: tools }]) {
     const result = run(options);
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(result.stdout.trim().split("\n"), [
-      ...tools.map((tool) => `${skipped}${tool}`), "GATE GREEN",
+      ...tools.map((tool) => "SKIPPED" + ": " + tool), "GATE GREEN",
     ]);
   }
   for (const tool of tools) {
@@ -568,7 +557,7 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     if (tool === "gprbuild") continue;
     const missing = run({ missing: [tool] });
     assert.equal(missing.status, 0, missing.stderr);
-    assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${skipped}${tool}`]);
+    assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
   }
   const result = run();
   assert.equal(result.status, 0, result.stderr);
