@@ -43,7 +43,7 @@ fn fixture_lanes<T: Float>() {
         assert!(report.rows > 0);
         let (gamma, mach): (Vec<_>, Vec<_>) = inputs.into_inner().into_iter().unzip();
         // Given fixture lanes, chunk boundaries and repeated inputs retain scalar bits.
-        for count in [0, 1, 63, 64, 65, 200, gamma.len()] {
+        for count in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200, gamma.len()] {
             let g: Vec<_> = gamma.iter().copied().cycle().take(count).collect();
             let m: Vec<_> = mach.iter().copied().cycle().take(count).collect();
             let mut out = vec![Ok(T::ZERO); count];
@@ -121,5 +121,13 @@ fn isolated_errors() {
 fn length_errors_write_nothing() {
     wrong_lengths::<f64>();
     wrong_lengths::<f32>();
-    assert_eq!(r::batch_kernel(), "scalar");
+    let expected = if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
+        && option_env!("RICEMATH_FORCE_SCALAR").is_none()
+    {
+        #[cfg(target_arch = "x86_64")]
+        { if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" } }
+        #[cfg(not(target_arch = "x86_64"))]
+        { "scalar" }
+    } else { "scalar" };
+    assert_eq!(r::batch_kernel(), expected);
 }
