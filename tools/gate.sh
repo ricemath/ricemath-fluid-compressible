@@ -548,14 +548,9 @@ printf 'GATE GREEN\\n'
   return spawnSync("/bin/bash", ["-c", script], {
     encoding: "utf8",
     timeout: 900,
-    env: {
-      ...process.env,
-      PATH: "/nonexistent",
-      MISSING: missing.join(" "),
-      FAIL: fail,
-      INSTALLED: installed ? "yes" : "no",
-      AUNIT: missing.includes("AUnit") ? "no" : "yes",
-    },
+    env: { ...process.env, PATH: "/nonexistent", MISSING: missing.join(" "),
+      FAIL: fail, INSTALLED: installed ? "yes" : "no",
+      AUNIT: missing.includes("AUnit") ? "no" : "yes" },
   });
 }
 test("Given optional tools, when steps run, then skip or fail correctly", () => {

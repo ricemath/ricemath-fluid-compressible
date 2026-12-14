@@ -15,11 +15,9 @@ procedure Run_Tests is
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
    end Contracts;
-
    package body Contracts is
       use AUnit.Assertions;
       use Ricemath_Fluid_Compressible;
-
       generic
          type Value_Type is private;
       procedure Check_Equal (Actual, Expected : Value_Type; Message : String);
@@ -33,7 +31,6 @@ procedure Run_Tests is
       procedure Check_Bits is new Check_Equal (Positive);
       procedure Check_Regime is new Check_Equal (Regime);
       procedure Check_Branch is new Check_Equal (Shock_Branch);
-
       procedure Version_Matches_Cargo (Object : in out Test) is
          pragma Unreferenced (Object);
          File  : Ada.Text_IO.File_Type;
@@ -52,7 +49,6 @@ procedure Run_Tests is
          Ada.Text_IO.Close (File);
          Assert (Found, "Version equals Cargo.toml package version");
       end Version_Matches_Cargo;
-
       procedure Error_Texts (Object : in out Test) is
          pragma Unreferenced (Object);
          Invalid     : constant Error := (Invalid_Input, 4, 1, "x", "mach");
@@ -75,7 +71,6 @@ procedure Run_Tests is
          Check_Regime (Regime'Succ (Subsonic), Supersonic, "regimes");
          Check_Branch (Shock_Branch'Succ (Weak), Strong, "shock branches");
       end Error_Texts;
-
       procedure Constants_And_Results (Object : in out Test) is
          pragma Unreferenced (Object);
          package F32 renames Ricemath_Fluid_Compressible.Float_32;
