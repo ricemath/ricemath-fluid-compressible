@@ -21,7 +21,7 @@ my $text = <$in>;
 close $in or croak "close $doc: $!";
 
 my @pairs;
-while ( $text =~ m{^```perl\n(.*?)^```\n\s*```text\n(.*?)^```$}gmsx ) {
+while ( $text =~ m{^```perl\n((?:(?!```).*\n)*)```\n\s*```text\n((?:(?!```).*\n)*)```$}gmx ) {
     push @pairs, [ $1, $2 ];
 }
 ok( scalar(@pairs) >= 50, 'page has at least one example per function' );
