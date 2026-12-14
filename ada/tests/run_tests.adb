@@ -29,8 +29,6 @@ procedure Run_Tests is
       procedure Check_32 is new Check_Equal (Float);
       procedure Check_64 is new Check_Equal (Long_Float);
       procedure Check_Bits is new Check_Equal (Positive);
-      procedure Check_Regime is new Check_Equal (Regime);
-      procedure Check_Branch is new Check_Equal (Shock_Branch);
       procedure Version_Matches_Cargo (Object : in out Test) is
          pragma Unreferenced (Object);
          File  : Ada.Text_IO.File_Type;
@@ -68,8 +66,8 @@ procedure Run_Tests is
            (Display (Large_Shape) = " length 18446744073709551615, expected 0",
             "batch count bounds");
          Assert (Display (Empty) = "invalid input : ", "empty strings");
-         Check_Regime (Regime'Succ (Subsonic), Supersonic, "regimes");
-         Check_Branch (Shock_Branch'Succ (Weak), Strong, "shock branches");
+         Check_Bits (Regime'Pos (Supersonic), 1, "regimes");
+         Check_Bits (Shock_Branch'Pos (Strong), 1, "shock branches");
       end Error_Texts;
       procedure Constants_And_Results (Object : in out Test) is
          pragma Unreferenced (Object);

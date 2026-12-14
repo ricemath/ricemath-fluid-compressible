@@ -12,9 +12,8 @@ is
    subtype Text_Length is Natural range 0 .. Natural'Last / 4;
    --  Length discriminants keep error text in the value, without allocation.
    type Error
-     (Kind          : Error_Kind;
-      Name_Length   : Text_Length;
-      Reason_Length : Text_Length)
+     (Kind                       : Error_Kind;
+      Name_Length, Reason_Length : Text_Length)
    is record
       Reason : String (1 .. Reason_Length);
       case Kind is
@@ -32,9 +31,8 @@ is
      (Kind         : Batch_Error_Kind;
       Input_Length : Text_Length)
    is record
-      Input    : String (1 .. Input_Length);
-      Expected : Interfaces.Unsigned_64;
-      Actual   : Interfaces.Unsigned_64;
+      Input            : String (1 .. Input_Length);
+      Expected, Actual : Interfaces.Unsigned_64;
    end record;
    function Display (Item : Batch_Error) return String;
    type Regime is (Subsonic, Supersonic);
@@ -65,10 +63,9 @@ is
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
       NaN             : constant Real := Real (IEEE_Bits.Quiet_NaN);
       type Result
-        (Ok            : Boolean;
-         Kind          : Error_Kind;
-         Name_Length   : Text_Length;
-         Reason_Length : Text_Length)
+        (Ok                         : Boolean;
+         Kind                       : Error_Kind;
+         Name_Length, Reason_Length : Text_Length)
       is record
          case Ok is
             when True =>
