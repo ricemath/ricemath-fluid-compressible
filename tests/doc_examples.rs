@@ -137,14 +137,17 @@ fn branch(args: &[&str], index: usize) -> ShockBranch {
 }
 
 /// Calls the function with this name on the arguments of an example and prints its `Debug` text.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one match arm for each public function"
-)]
 fn call_by_name(name: &str, args: &[&str]) -> String {
+    call_first_half(name, args)
+        .or_else(|| call_second_half(name, args))
+        .unwrap_or_else(|| panic!("the README example calls an unknown function {name}"))
+}
+
+/// Calls the isentropic, normal shock and oblique shock functions.
+fn call_first_half(name: &str, args: &[&str]) -> Option<String> {
     macro_rules! run {
         ($f:ident, $($kind:ident $index:literal),+) => {
-            format!("{:?}", $f($($kind(args, $index)),+))
+            Some(format!("{:?}", $f($($kind(args, $index)),+)))
         };
     }
     match name {
@@ -196,6 +199,18 @@ fn call_by_name(name: &str, args: &[&str]) -> String {
         "oblique_shock_sonic_wave_angle" => run!(oblique_shock_sonic_wave_angle, num 0, num 1),
         "oblique_shock_sonic_deflection" => run!(oblique_shock_sonic_deflection, num 0, num 1),
         "oblique_shock_wave_angle" => run!(oblique_shock_wave_angle, num 0, num 1, num 2, branch 3),
+        _ => None,
+    }
+}
+
+/// Calls the Prandtl-Meyer, Fanno and Rayleigh functions.
+fn call_second_half(name: &str, args: &[&str]) -> Option<String> {
+    macro_rules! run {
+        ($f:ident, $($kind:ident $index:literal),+) => {
+            Some(format!("{:?}", $f($($kind(args, $index)),+)))
+        };
+    }
+    match name {
         "prandtl_meyer_angle" => run!(prandtl_meyer_angle, num 0, num 1),
         "prandtl_meyer_max_angle" => run!(prandtl_meyer_max_angle, num 0),
         "prandtl_meyer_mach" => run!(prandtl_meyer_mach, num 0, num 1),
@@ -232,7 +247,7 @@ fn call_by_name(name: &str, args: &[&str]) -> String {
         "rayleigh_mach_from_pressure_ratio" => {
             run!(rayleigh_mach_from_pressure_ratio, num 0, num 1)
         }
-        other => panic!("the README example calls an unknown function {other}"),
+        _ => None,
     }
 }
 
