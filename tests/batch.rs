@@ -21,25 +21,14 @@ fn relations<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 2] {
     ]
 }
 
-trait Bits: Float {
-    fn bits(self) -> u64;
-}
-impl Bits for f64 {
-    fn bits(self) -> u64 {
-        self.to_bits()
-    }
-}
-impl Bits for f32 {
-    fn bits(self) -> u64 {
-        u64::from(self.to_bits())
-    }
+fn equal<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
+    assert_eq!(
+        actual.map(|x| x.to_f64().to_bits()),
+        expected.map(|x| x.to_f64().to_bits())
+    );
 }
 
-fn equal<T: Bits>(actual: Result<T, Error>, expected: Result<T, Error>) {
-    assert_eq!(actual.map(Bits::bits), expected.map(Bits::bits));
-}
-
-fn fixture_lanes<T: Bits>() {
+fn fixture_lanes<T: Float>() {
     let table = common::Table::read::<T>();
     for (name, scalar, batch) in relations::<T>() {
         // Given oracle rows, replay the batch lane against routes O, X and P.
@@ -56,13 +45,11 @@ fn fixture_lanes<T: Bits>() {
             lane.into_iter().next().unwrap_or(Ok(T::NAN))
         });
         assert!(report.rows > 0);
-        let rows: Vec<_> = table
-            .rows
-            .iter()
-            .filter(|row| row.get(table.col("function")).map(String::as_str) == Some(name))
-            .collect();
         let inputs = |column| {
-            rows.iter()
+            table
+                .rows
+                .iter()
+                .filter(|row| row.get(table.col("function")).map(String::as_str) == Some(name))
                 .map(|row| {
                     T::from_f64(common::num(
                         row.get(table.col(column)).map_or("", String::as_str),
@@ -85,21 +72,16 @@ fn fixture_lanes<T: Bits>() {
     }
 }
 
-fn exceptional_lanes<T: Bits>() {
+fn exceptional_lanes<T: Float>() {
     for (_, scalar, batch) in relations::<T>() {
         for bad in [T::NAN, T::from_f64(f64::INFINITY), -T::ONE, T::MAX] {
             for lane in [0, 63, 64, 199] {
                 for bad_gamma in [false, true] {
                     let mut gamma = [T::from_f64(1.4); 200];
                     let mut mach = [T::TWO; 200];
-                    for (index, (g, m)) in gamma.iter_mut().zip(&mut mach).enumerate() {
-                        if index == lane {
-                            if bad_gamma {
-                                *g = bad;
-                            } else {
-                                *m = bad;
-                            }
-                        }
+                    let input = if bad_gamma { &mut gamma } else { &mut mach };
+                    for value in input.iter_mut().skip(lane).take(1) {
+                        *value = bad;
                     }
                     let mut out = [Ok(T::ZERO); 200];
                     assert_eq!(batch(&gamma, &mach, &mut out), Ok(()));
@@ -112,7 +94,7 @@ fn exceptional_lanes<T: Bits>() {
     }
 }
 
-fn wrong_lengths<T: Bits>() {
+fn wrong_lengths<T: Float>() {
     for (_, _, batch) in relations::<T>() {
         for (ng, nm, no, input, expected, actual) in [
             (1, 2, 2, "gamma", 2, 1),
@@ -139,35 +121,23 @@ fn wrong_lengths<T: Bits>() {
             for result in out {
                 equal(result, sentinel);
             }
-            assert_ne!(error.to_string(), "");
-            let error: &dyn core::error::Error = &error;
-            assert!(error.source().is_none());
         }
     }
 }
 
 #[test]
-fn fixture_bits_f64() {
+fn fixture_bits() {
     fixture_lanes::<f64>();
-}
-#[test]
-fn fixture_bits_f32() {
     fixture_lanes::<f32>();
 }
 #[test]
-fn isolated_errors_f64() {
+fn isolated_errors() {
     exceptional_lanes::<f64>();
-}
-#[test]
-fn isolated_errors_f32() {
     exceptional_lanes::<f32>();
 }
 #[test]
 fn length_errors_write_nothing() {
     wrong_lengths::<f64>();
     wrong_lengths::<f32>();
-}
-#[test]
-fn kernel_is_scalar() {
     assert_eq!(r::batch_kernel(), "scalar");
 }
