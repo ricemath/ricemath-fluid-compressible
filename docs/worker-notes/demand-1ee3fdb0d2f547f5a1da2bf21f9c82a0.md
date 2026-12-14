@@ -1,0 +1,1 @@
+- Plan: rewrite wasm/js/README.md from docs/pages/functions.md with a generator in /tmp (per-function sections, real outputs from running the wasm), then extend wasm/tests/readme.mjs to run each example block and compare with the output block after it. Keep Technical notes at the end.
