@@ -15,13 +15,13 @@ type pageBlock struct{ lang, text string }
 func pageBlocks(t *testing.T) []pageBlock {
 	t.Helper()
 	var blocks []pageBlock
-	var cur []string
+	cur := make([]string, 0, 16)
 	lang, indent, open := "", "", false
 	for line := range strings.SplitSeq(readmeFile(t, "README.md"), "\n") {
 		trimmed := strings.TrimLeft(line, " ")
 		switch {
 		case !open && strings.HasPrefix(trimmed, "```"):
-			lang, indent, open, cur = strings.TrimPrefix(trimmed, "```"), line[:len(line)-len(trimmed)], true, nil
+			lang, indent, open, cur = strings.TrimPrefix(trimmed, "```"), line[:len(line)-len(trimmed)], true, cur[:0]
 		case open && trimmed == "```":
 			blocks = append(blocks, pageBlock{lang, strings.Join(cur, "\n")})
 			open = false
@@ -30,13 +30,6 @@ func pageBlocks(t *testing.T) []pageBlock {
 		}
 	}
 	return blocks
-}
-
-func goToolPath() string {
-	if path, err := exec.LookPath("go"); err == nil {
-		return path
-	}
-	return "go"
 }
 
 func runPageProgram(t *testing.T, source string) string {
@@ -51,7 +44,7 @@ func runPageProgram(t *testing.T, source string) string {
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(goToolPath(), "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOPROXY=off", "GOWORK=off", "GOTOOLCHAIN=local")
 	out, err := cmd.CombinedOutput()
