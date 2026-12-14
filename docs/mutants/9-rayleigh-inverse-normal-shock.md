@@ -51,3 +51,11 @@ Verification with cargo-mutants 27.1.0, offline and two workers:
 No production fix is included. Completion still requires either a valid-input
 counterexample for the zero-residual comparison or a proof that its computed
 residual cannot be zero; the searches above supply neither.
+
+The final `tools/gate.sh` run after the survivor repeat passed all checks through
+XLL compilation and lint, then exited 1 at the Wine harness:
+`wineserver: mkdir /run/user/1000/wine/server-802-15411cd: Read-only file system`.
+Private temporary runtime settings did not redirect that socket path; no
+`GATE GREEN` was observed. For the gate runs, exported shell functions routed
+`git archive` and `find -print0` to their system binaries to preserve binary
+stdout through the command-output wrapper. No gate file was edited.
