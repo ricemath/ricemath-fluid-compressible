@@ -165,7 +165,7 @@ fn call_batch(name: &str, args: &[&str]) -> Option<String> {
     }
     run!(
         isentropic_temperature_ratio_batch,
-        normal_shock_pressure_ratio_batch,
+        normal_shock_pressure_ratio_batch
     )
 }
 
