@@ -58,11 +58,7 @@ if ( defined $native ) {
     @names = @Math::RiceMath::FluidCompressible::EXPORT_OK;
 }
 else {
-    isa_ok(
-        $load_error,
-        ['Math::RiceMath::FluidCompressible::Error::LibraryNotFound'],
-        'bare-machine route requires a missing library'
-    );
+    isa_ok( $load_error, ['Math::RiceMath::FluidCompressible::Error::LibraryNotFound'] );
 }
 my %documented;
 while ( $pod =~ /^=head2[ ]([^\n]+)\n\n([^=\s].*?)(?=^=head|^=cut)/gmsx ) {
