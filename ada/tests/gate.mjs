@@ -29,7 +29,7 @@ nice() {
   printf 'CALL %s\\n' "$*"
   [[ "$1" != "$FAIL" ]]
 }
-gprls() { [[ "$AUNIT" == yes ]]; }
+gprls() { [[ "$*" == "-P ada/tests/tests.gpr --closure" && "$AUNIT" == yes ]]; }
 timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
 ${block}
 printf 'GATE GREEN\\n'
@@ -77,7 +77,7 @@ test("Given all tools, when steps run, then strict checks and AUnit run", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
   assert.match(result.stdout, /gnatformat --check/);
-  assert.match(result.stdout, /gnatcheck .*--rules -from=ada\/gnatcheck.rules/);
+  assert.match(result.stdout, /gnatcheck .*-rules -from=ada\/gnatcheck.rules/);
   assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
   assert.match(result.stdout, /--checks-as-errors=on --warnings=error/);
   assert.match(result.stdout, /RUN 60 .*target\/ada\/bin\/run_tests/);

@@ -508,6 +508,7 @@ rm -rf "$go_tmp"
 # Ada tools are optional. All generated files stay outside ada/.
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
 export ADA_BUILD_DIR="$PWD/target/ada"
+mkdir -p "$ADA_BUILD_DIR/bin" "$ADA_BUILD_DIR/tests"
 
 step "Ada: gate contract tests"
 node --test ada/tests/gate.mjs
@@ -529,7 +530,7 @@ fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   nice -n 10 gnatcheck -P ada/ricemath_fluid_compressible.gpr -U \
-    -o "$ADA_BUILD_DIR/gnatcheck.out" --rules -from=ada/gnatcheck.rules
+    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from=ada/gnatcheck.rules
 else
   ada_skip gnatcheck
 fi
@@ -544,7 +545,7 @@ fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
-   gprls -P aunit >/dev/null 2>&1; then
+   gprls -P ada/tests/tests.gpr --closure >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 "$ADA_BUILD_DIR/bin/run_tests"
 else
