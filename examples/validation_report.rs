@@ -129,15 +129,9 @@ fn append_batch(body: &mut String) {
         isentropic_temperature_ratio,
         isentropic_temperature_ratio_batch
     );
-    batch!(normal_shock_mach, normal_shock_mach_batch);
     batch!(
         normal_shock_pressure_ratio,
         normal_shock_pressure_ratio_batch
-    );
-    batch!(normal_shock_density_ratio, normal_shock_density_ratio_batch);
-    batch!(
-        normal_shock_temperature_ratio,
-        normal_shock_temperature_ratio_batch
     );
     body.push_str(&entries);
 }
@@ -219,8 +213,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     text.push_str("]\n");
     let entries = text.lines().filter(|line| line.starts_with('{')).count();
     assert_eq!(
-        entries, 110,
-        "one entry for each of 55 computing functions and f64, f32"
+        entries, 104,
+        "one entry for each of 52 computing functions and f64, f32"
     );
     std::fs::write(&path, text)?;
     Ok(())

@@ -114,13 +114,7 @@ batch_relation!(
     isentropic_temperature_ratio_batch,
     isentropic_temperature_ratio
 );
-batch_relation!(normal_shock_mach_batch, normal_shock_mach);
 batch_relation!(
     normal_shock_pressure_ratio_batch,
     normal_shock_pressure_ratio
-);
-batch_relation!(normal_shock_density_ratio_batch, normal_shock_density_ratio);
-batch_relation!(
-    normal_shock_temperature_ratio_batch,
-    normal_shock_temperature_ratio
 );

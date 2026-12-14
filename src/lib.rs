@@ -83,9 +83,8 @@ pub mod rayleigh;
 pub mod rayleigh_inverse;
 
 pub use batch::{
-    BatchError, batch_kernel, isentropic_temperature_ratio_batch, normal_shock_density_ratio_batch,
-    normal_shock_mach_batch, normal_shock_pressure_ratio_batch,
-    normal_shock_temperature_ratio_batch,
+    BatchError, batch_kernel, isentropic_temperature_ratio_batch,
+    normal_shock_pressure_ratio_batch, normal_shock_temperature_ratio_batch,
 };
 pub use error::Error;
 pub use float::Float;

@@ -130,7 +130,7 @@ fn readme_links_are_absolute_or_inside_the_page() {
 fn readme_function_sections_have_every_part() {
     // Given each function section, when its parts are listed, then each part is there in order.
     let sections: Vec<_> = README.split("\n### `").skip(1).collect();
-    assert_eq!(sections.len(), 56);
+    assert_eq!(sections.len(), 53);
     for section in sections {
         let name = section.split('`').next().unwrap_or_default();
         let mut at = 0;

@@ -2425,7 +2425,7 @@ The full report is [docs/validation-report.json](https://github.com/ricemath/ric
 
 The batch functions and `batch_kernel` are in the Rust library only.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_mach_batch, normal_shock_pressure_ratio_batch, normal_shock_density_ratio_batch, normal_shock_temperature_ratio_batch
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
 
 ## Release notes
 

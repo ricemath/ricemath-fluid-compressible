@@ -889,29 +889,11 @@ The library uses no allocation and works with `no_std`.
 
 Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
 
-### normal_shock_mach_batch
-
-**In plain words:** Calculates the downstream Mach number for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_mach` for each lane.
-
 ### normal_shock_pressure_ratio_batch
 
 **In plain words:** Calculates the pressure ratio for many normal shocks in one call.
 
 Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
-
-### normal_shock_density_ratio_batch
-
-**In plain words:** Calculates the density ratio for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_density_ratio` for each lane.
-
-### normal_shock_temperature_ratio_batch
-
-**In plain words:** Calculates the temperature ratio for many normal shocks in one call.
-
-Use the input ranges and units of `normal_shock_temperature_ratio` for each lane.
 
 ### batch_kernel
 
