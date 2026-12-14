@@ -4,6 +4,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 with Ada.Text_IO;
+with Fixture_Tests;
 with AUnit.Assertions;
 with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Compressible;
@@ -122,6 +123,7 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Both float contracts", Contracts.Constants_And_Results'Access));
+      Tests.Add_Test (Fixture_Tests.Suite);
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
