@@ -1,10 +1,4 @@
-"""Check the user pages (standard library only). Use --self-test to test the checker itself.
-
-docs/pages/functions.md holds the plain words of each public function. A page with the line
-<!-- user-page --> must have the Languages line, the footer, "## Release notes", no banned text
-outside a last "## Technical notes" section, and the exact plain words of each function that it
-documents. A page may leave out a function only with a line "Not in this language: <names>".
-"""
+"""Check the user pages against docs/pages/functions.md (standard library; --self-test)."""
 
 import re
 import sys
@@ -31,8 +25,7 @@ PHP{u}={c}php
 Swift{u}={c}swift
 Visual Basic{u}={c}vb"""
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n}]({BASE}{p})"
-    for n, p in (x.format(u=_UC, c=UC).split("=") for x in _LANG.splitlines())
+    f"[{n}]({BASE}{p})" for n, p in (x.format(u=_UC, c=UC).split("=") for x in _LANG.splitlines())
 )
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -42,21 +35,11 @@ FOOTER = (
     f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
-]
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
+BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 SPECIAL = ("functions.md", "under-construction.md")
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-PAGES += ["docs/*.md", "docs/pages/*.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md"]
+PAGES += ["docs/pages/*.md"]
 
 
 def norm(name: str) -> str:
@@ -108,20 +91,12 @@ def check_functions(text: str, funcs: list[str]) -> list[str]:
     return faults
 
 
-def skipped(text: str) -> set[str]:
-    """Return the names that 'Not in this language' lines leave out."""
+def check_function_words(text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
+    """Check that a page documents each function with the exact plain words."""
+    words = plain_words(text)
     skip: set[str] = set()
     for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
         skip |= {norm(n.strip("` .")) for n in m.group(1).split(",")}
-    return skip
-
-
-def check_function_words(
-    text: str, funcs: list[str], ref: dict[str, str]
-) -> list[str]:
-    """Check that a page documents each function with the exact plain words."""
-    words = plain_words(text)
-    skip = skipped(text)
     faults = []
     for fn in funcs:
         key = lookup(words, fn)
@@ -147,7 +122,7 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
     special = name.endswith(SPECIAL)
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
-    body = text.split("\n## Technical notes")[0]
+    body = text.split("\n## Technical notes", maxsplit=1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
     if not special:
         faults += check_function_words(text, funcs, ref)
@@ -186,16 +161,9 @@ def self_test() -> int:
     assert check_functions(ref_text.replace("### slope_factor", "#### other"), funcs)
     short = ref_text.replace("Tells you the answer of rafter_length in plain words.", "Short.")
     assert check_functions(short, funcs)
-    good = (
-        LANGUAGES
-        + "\n\n### RafterLength\n\n"
-        + ref["rafterlength"]
-        + "\n\n### NewSlopeFactor\n\n"
-        + ref["slopefactor"]
-        + "\n\n## Release notes\n\nNew.\n\n## Technical notes\n\nfixture mutants\n\n"
-        + FOOTER
-        + "\n"
-    )
+    good = f"{LANGUAGES}\n\n### RafterLength\n\n{ref['rafterlength']}\n\n"
+    good += f"### NewSlopeFactor\n\n{ref['slopefactor']}\n\n## Release notes\n\nNew.\n\n"
+    good += f"## Technical notes\n\nfixture mutants\n\n{FOOTER}\n"
     assert check_user_page("a.md", good, funcs, ref) == []
     assert check_user_page("a.md", "no marker, no checks", funcs, ref) == []
     left = good.replace(
