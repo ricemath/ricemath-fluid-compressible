@@ -2237,3 +2237,44 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 48 column 5
 
+test_pkg.m: 1 of 1 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-124784-6755e9479ddc41099eb8be34ac8dc048/demand-9b2b1099f9be4873aace5ed9e9d4ca7f-20261214-032659/work/matlab/tests/test_replay.m
+Octave replay: 13262 rows (f64 6653, f32 6609), 0 differences
+test_replay.m: 2 of 2 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given metadata, when checked, then all 50 functions match
+ok 1 - Given metadata, when checked, then all 50 functions match
+  ---
+  duration_ms: 124.372515
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the function and line are named
+ok 2 - Given changed param text, when checked, then the function and line are named
+  ---
+  duration_ms: 373.857174
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then bad namespace, resources and XML fail
+ok 3 - Given a manifest, when checked, then bad namespace, resources and XML fail
+  ---
+  duration_ms: 557.794269
+  type: 'test'
+  ...
+# Subtest: Given registration, when readied in Node, then exactly the metadata ids associate
+ok 4 - Given registration, when readied in Node, then exactly the metadata ids associate
+  ---
+  duration_ms: 39.694121
+  type: 'test'
+  ...
