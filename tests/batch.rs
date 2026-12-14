@@ -144,3 +144,37 @@ fn length_errors_write_nothing() {
     };
     assert_eq!(r::batch_kernel(), expected);
 }
+
+fn generated_bits<T: Float>() {
+    // Given deterministic bit patterns, vector lanes and scalar tails retain every result bit.
+    let mut state = 0x1234_5678_9abc_def0_u64;
+    let mut gamma = Vec::new();
+    let mut mach = Vec::new();
+    for _ in 0..513 {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        let raw = if T::MANTISSA_DIGITS == 24 {
+            f64::from(f32::from_bits(u32::try_from(state >> 32).unwrap_or(0)))
+        } else {
+            f64::from_bits(state)
+        };
+        gamma.push(T::from_f64(
+            1.0 + f64::from_bits((state >> 12) | (1023_u64 << 52)),
+        ));
+        mach.push(T::from_f64(raw));
+    }
+    for (_, scalar, batch) in relations::<T>() {
+        let mut out = vec![Ok(T::ZERO); gamma.len()];
+        assert_eq!(batch(&gamma, &mach, &mut out), Ok(()));
+        for ((g, m), actual) in gamma.iter().zip(&mach).zip(out) {
+            equal(actual, scalar(*g, *m));
+        }
+    }
+}
+
+#[test]
+fn generated_lane_bits() {
+    generated_bits::<f32>();
+    generated_bits::<f64>();
+}
