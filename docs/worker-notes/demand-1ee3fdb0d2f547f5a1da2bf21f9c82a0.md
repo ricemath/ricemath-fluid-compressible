@@ -2,3 +2,4 @@
 - 2026-12-14T09:11:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1ee3fdb0d2f547f5a1da2bf21f9c82a0.md.
 - 2026-12-14T09:12:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-1ee3fdb0d2f547f5a1da2bf21f9c82a0.md.
 - Done: README generated, readme.mjs extended (5 tests pass), check_pages ok. Next: run tools/gate.sh.
+- 2026-12-14T09:14:29Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-1ee3fdb0d2f547f5a1da2bf21f9c82a0.md, wasm/js/README.md, wasm/tests/readme.mjs.
