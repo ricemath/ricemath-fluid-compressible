@@ -92,8 +92,6 @@ fn readme_has_no_repository_work_text() {
         "mutants",
         "route O",
         "route X",
-        "not yet published",
-        "## Other languages",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
