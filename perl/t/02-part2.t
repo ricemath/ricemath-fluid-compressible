@@ -104,7 +104,7 @@ for my $row ( split /\n/msx, $CASES ) {
 
 # Missing library: the class names the path of the variable.
 {
-    local $ENV{RICEMATH_COMPRESSIBLE_LIB}        = undef;
+    local $ENV{RICEMATH_COMPRESSIBLE_LIB}       = undef;
     local $ENV{RICEMATH_FLUID_COMPRESSIBLE_LIB} = '/nonexistent/lib.so';
     my $err = dies { Math::RiceMath::FluidCompressible::FFI::library_path() };
     isa_ok( $err, ["${E}::LibraryNotFound"], 'LibraryNotFound' );
