@@ -30,7 +30,7 @@ nice() {
   [[ "$1" != "$FAIL" ]]
 }
 gprls() { [[ "$AUNIT" == yes ]]; }
-timeout() { printf 'RUN %s\\n' "$*"; }
+timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
 ${block}
 printf 'GATE GREEN\\n'
 `;
@@ -83,7 +83,7 @@ test("Given all tools, when steps run, then strict checks and AUnit run", () => 
   assert.match(result.stdout, /RUN 60 .*target\/ada\/bin\/run_tests/);
 });
 
-for (const tool of tools.slice(0, 4)) {
+for (const tool of tools) {
   test(`Given failing ${tool}, when steps run, then the gate fails`, () => {
     const result = run({ fail: tool });
     assert.equal(result.status, 1, result.stderr);

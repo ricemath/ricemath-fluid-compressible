@@ -44,11 +44,13 @@ package body Contracts is
       Invalid : constant Error := (Invalid_Input, 4, 1, "x", "mach");
       Missing : constant Error := (No_Value, 0, 1, "r");
       Failed  : constant Error := (No_Convergence, 0, 1, "r");
+      Shape   : constant Batch_Error := (Length_Mismatch, 4, "mach", 3, 2);
       Empty   : constant Error := (Invalid_Input, 0, 0, "", "");
    begin
       Assert (Display (Invalid) = "invalid input mach: x", "invalid input");
       Assert (Display (Missing) = "no value: r", "no value");
       Assert (Display (Failed) = "no convergence: r", "no convergence");
+      Assert (Display (Shape) = "mach length 2, expected 3", "batch shape");
       Assert (Display (Empty) = "invalid input : ", "empty strings");
       Check_Regime (Regime'Succ (Subsonic), Supersonic, "regimes");
       Check_Branch (Shock_Branch'Succ (Weak), Strong, "shock branches");

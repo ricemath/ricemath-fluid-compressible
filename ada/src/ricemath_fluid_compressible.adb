@@ -14,4 +14,16 @@ is
             return "no convergence: " & Item.Reason;
       end case;
    end Display;
+   function Display (Item : Batch_Error) return String is
+      Actual   : constant String := Interfaces.Unsigned_64'Image (Item.Actual);
+      Expected : constant String :=
+        Interfaces.Unsigned_64'Image (Item.Expected);
+   begin
+      return
+        Item.Input
+        & " length "
+        & Actual (2 .. Actual'Last)
+        & ", expected "
+        & Expected (2 .. Expected'Last);
+   end Display;
 end Ricemath_Fluid_Compressible;

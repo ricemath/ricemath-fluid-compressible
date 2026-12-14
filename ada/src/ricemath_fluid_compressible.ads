@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
 
+with Interfaces;
+
 package Ricemath_Fluid_Compressible
   with SPARK_Mode => On
 is
@@ -28,6 +30,19 @@ is
    end record;
 
    function Display (Item : Error) return String;
+
+   --  Batch shape errors are separate from per-lane computation errors.
+   type Batch_Error_Kind is (Length_Mismatch);
+   type Batch_Error
+     (Kind         : Batch_Error_Kind;
+      Input_Length : Text_Length)
+   is record
+      Input    : String (1 .. Input_Length);
+      Expected : Interfaces.Unsigned_64;
+      Actual   : Interfaces.Unsigned_64;
+   end record;
+
+   function Display (Item : Batch_Error) return String;
 
    type Regime is (Subsonic, Supersonic);
    type Shock_Branch is (Weak, Strong);
