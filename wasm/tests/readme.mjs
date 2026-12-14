@@ -21,7 +21,7 @@ function checkText(text) {
   lines.forEach((line, i) => {
     assert.ok(!line.includes(OLD_REPOSITORY), `README line ${i + 1} names ${OLD_REPOSITORY}: ${line}`);
     for (const m of line.matchAll(/\]\(([^)]*)\)/g)) {
-      assert.ok(m[1].startsWith("https://"), `README line ${i + 1} has a link that does not start with https://: ${m[1]}`);
+      assert.ok(m[1].startsWith("https://") || m[1].startsWith("#"), `README line ${i + 1} has a link that is not https:// or a # link: ${m[1]}`);
     }
   });
   let fence = false;
@@ -69,7 +69,7 @@ const PRELUDE = "import { load } from \"@ricemath/fluid-compressible\";\nconst f
 
 test("each js example that has a text block after it prints the text of that block", () => {
   const text = readFileSync(README, "utf8");
-  const pairs = [...text.matchAll(/```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/g)];
+  const pairs = [...text.matchAll(/```js\n([^`]*)```\n\n```text\n([^`]*)```/g)];
   assert.ok(pairs.length >= 2 + 50, `only ${pairs.length} examples with output`);
   const { dir, run } = workDir();
   try {

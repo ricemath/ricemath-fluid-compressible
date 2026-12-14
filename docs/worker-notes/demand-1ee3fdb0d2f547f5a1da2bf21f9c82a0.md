@@ -1,3 +1,4 @@
 - Plan: rewrite wasm/js/README.md from docs/pages/functions.md with a generator in /tmp (per-function sections, real outputs from running the wasm), then extend wasm/tests/readme.mjs to run each example block and compare with the output block after it. Keep Technical notes at the end.
 - 2026-12-14T09:11:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1ee3fdb0d2f547f5a1da2bf21f9c82a0.md.
 - 2026-12-14T09:12:29Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-1ee3fdb0d2f547f5a1da2bf21f9c82a0.md.
+- Done: README generated, readme.mjs extended (5 tests pass), check_pages ok. Next: run tools/gate.sh.
