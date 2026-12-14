@@ -21,7 +21,7 @@ sub read_text {
     return $text;
 }
 
-my $text = read_text($doc);
+my $text   = read_text($doc);
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ( $before, $after ) = split /\Q$marker\E/msx, $text, 2;
 my ($source) = ( $before // q{} ) =~ m{^```perl\n((?:(?!```).*\n)*)```\n\s*\z}mx;

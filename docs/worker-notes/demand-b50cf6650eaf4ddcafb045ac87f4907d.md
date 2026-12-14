@@ -1,0 +1,4 @@
+- docs/perl.md already has all sections and 50 function sections from the earlier row; check_pages.py is ok.
+- Missing piece: a test that runs every example block. Added perl/t/22-page-examples.t (53 blocks pass).
+- Fixed perl/t/20-docs.t: it took the first perl block, now the block before the example.pl marker.
+- Perltidy and perlcritic are clean for both tests. Ran prove with FFI::Platypus from ~/perl5.
