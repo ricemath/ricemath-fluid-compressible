@@ -255,7 +255,7 @@ Call: C<fanno_total_pressure_ratio_f32($gamma, $mach)>. This is the single-preci
 
 =head2 fanno_friction_parameter
 
-Call: C<fanno_friction_parameter($gamma, $mach)>. Returns one Perl number. The friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
+Call: C<fanno_friction_parameter($gamma, $mach)>. Returns one Perl number. The friction parameter 4 f L* / D (no unit), a measure of the duct length that is left before Mach 1 (no unit). C<mach>: It is finite and greater than 0. Errors: C<gamma> or C<mach> is outside its allowed range (C<Error::InvalidInput>). The result is too large for the number type (C<Error::NoValue>).
 
     printf "%.6f %.6f\n", fanno_friction_parameter(1.4, 2), fanno_friction_parameter_f32(1.4, 2);
 
