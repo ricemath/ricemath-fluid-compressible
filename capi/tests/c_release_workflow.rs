@@ -77,7 +77,10 @@ fn problems(wf: &str, doc: &str) -> Vec<String> {
 
 #[test]
 fn workflow_and_docs_are_correct() {
-    let p = problems(&read(".github/workflows/c-release.yml"), &read("docs/c-api.md"));
+    let p = problems(
+        &read(".github/workflows/c-release.yml"),
+        &read("docs/c-api.md"),
+    );
     assert!(p.is_empty(), "{p:?}");
 }
 
@@ -89,7 +92,11 @@ fn removed_pin_is_detected() {
         "actions/checkout@v4",
         1,
     );
-    assert!(problems(&bad, &read("docs/c-api.md")).iter().any(|s| s.contains("not pinned")));
+    assert!(
+        problems(&bad, &read("docs/c-api.md"))
+            .iter()
+            .any(|s| s.contains("not pinned"))
+    );
 }
 
 #[test]
