@@ -21,40 +21,57 @@ fn readme_first_line_is_the_crate_name() {
 }
 
 #[test]
-fn readme_intro_describes_the_calculation() {
-    // Given the README, when the first paragraph is read, then it says what the crate calculates.
-    let intro = README
-        .lines()
-        .skip(2)
-        .take_while(|line| !line.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    assert!(intro.contains("calculates"), "{intro}");
-    assert!(intro.contains("compressible flow"), "{intro}");
-}
-
-#[test]
-fn readme_install_example_and_citations_are_in_order() {
-    // Given the README, when the headings are found, then Install, Example and Citations are in order.
+fn readme_languages_line_and_description_come_before_install() {
+    // Given the README, when its start is read, then the Languages line and a plain description come before Install.
     let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    let citations = heading_position("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example, "Install must come before Example");
-    assert!(
-        example < citations,
-        "Example must come before Citations and licence"
+    let start = &README[..install];
+    let languages = start.find("**Languages:** ").expect("Languages line");
+    let description = start
+        .find("This library does the arithmetic of gas flow")
+        .expect("plain description");
+    assert!(languages < description);
+    assert_eq!(
+        README
+            .lines()
+            .nth(2)
+            .map(|line| line.starts_with("**Languages:** ")),
+        Some(true)
     );
-    if let Some(other) = heading_position("## Other languages") {
-        assert!(example < other, "Other languages must come after Example");
-    }
+    assert!(start.contains("calculates one-dimensional compressible flow"));
 }
 
 #[test]
-fn readme_install_section_has_cargo_add() {
-    // Given the README, when the Install section is read, then it has the cargo add command.
+fn readme_sections_follow_the_requested_order() {
+    // Given the README, when the headings are read, then the sections appear in the requested order.
+    let headings: Vec<_> = README
+        .lines()
+        .filter(|line| line.starts_with("## "))
+        .collect();
+    assert_eq!(
+        headings,
+        [
+            "## Install",
+            "## Quick start",
+            "## Functions",
+            "## Errors",
+            "## Number types",
+            "## Accuracy",
+            "## Sources",
+            "## Release notes",
+            "## Help",
+        ]
+    );
+}
+
+#[test]
+fn readme_install_section_has_cargo_add_and_import() {
+    // Given the README, when the Install section is read, then it has the command and the import line.
     let install = heading_position("## Install").expect("## Install");
-    let example = heading_position("## Example").expect("## Example");
-    assert!(README[install..example].contains("cargo add ricemath-fluid-compressible"));
+    let quick = heading_position("## Quick start").expect("## Quick start");
+    let section = &README[install..quick];
+    assert!(section.contains("cargo add ricemath-fluid-compressible"));
+    assert!(section.contains("use ricemath_fluid_compressible::isentropic_pressure_ratio;"));
+    assert!(section.contains("Rust 1.85"));
 }
 
 #[test]
@@ -70,49 +87,67 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "PLAN.md",
+        "fixture",
+        "mutants",
+        "route O",
+        "route X",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
 }
 
 #[test]
-fn readme_other_languages_have_status_and_link() {
-    // Given the README, when Other languages is read, then each language has a header, status and link.
-    let start = heading_position("## Other languages").expect("## Other languages");
-    let section = &README[start..];
-    let section = &section[..section[3..]
-        .find("\n## ")
-        .map_or(section.len(), |end| end + 3)];
-    let expected = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let headers: Vec<_> = section
-        .lines()
-        .filter(|line| line.starts_with("### "))
-        .collect();
-    assert_eq!(headers, expected.map(|(header, _)| header));
-    let blocks: Vec<_> = section.split("\n### ").skip(1).collect();
-    for ((header, document), block) in expected.iter().zip(blocks) {
-        let status = block
-            .lines()
-            .find_map(|line| line.strip_prefix("Status: "))
-            .unwrap_or_else(|| panic!("{header} has no status"));
+fn readme_has_release_notes_with_dates_and_the_footer() {
+    // Given the README, when it is searched, then it has dated release notes and the footer.
+    let notes = heading_position("## Release notes").expect("## Release notes");
+    let help = heading_position("## Help").expect("## Help");
+    let section = &README[notes..help];
+    assert!(section.contains("### 0.1.1 (2026-12-08)"));
+    assert!(section.contains("### 0.1.0 (2026-12-08)"));
+    assert!(section.find("### Unreleased") < section.find("### 0.1.1"));
+    assert!(section.contains("/CHANGELOG.md"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.contains("LICENSE-MIT"));
+    assert!(README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given the README, when each link is read, then it is an https link or a link to a heading.
+    for rest in README.split("](").skip(1) {
+        let link = rest.split(')').next().unwrap_or_default();
         assert!(
-            status.starts_with("complete, not yet published.")
-                || status.starts_with("complete, published on npm.")
-                || status.starts_with("partial."),
-            "{header}: {status}"
+            link.starts_with("https://") || link.starts_with('#'),
+            "relative link {link}"
         );
-        assert!(
-            block.contains(&format!("[{document}]({document})")),
-            "{header}"
-        );
+    }
+}
+
+#[test]
+fn readme_function_sections_have_every_part() {
+    // Given each function section, when its parts are listed, then each part is there in order.
+    let sections: Vec<_> = README.split("\n### `").skip(1).collect();
+    assert_eq!(sections.len(), 50);
+    for section in sections {
+        let name = section.split('`').next().unwrap_or_default();
+        let mut at = 0;
+        for part in [
+            "**In plain words:**",
+            "**Call:**",
+            "**Inputs:**",
+            "| Name | Type | Unit | Meaning | Limits |",
+            "**Result:**",
+            "**Errors:**",
+            "**Example:**",
+            "**Method:**",
+        ] {
+            let found = section[at..]
+                .find(part)
+                .unwrap_or_else(|| panic!("{name}: no {part}"));
+            at += found;
+        }
     }
 }
