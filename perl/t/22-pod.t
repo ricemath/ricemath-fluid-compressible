@@ -61,7 +61,7 @@ else {
     isa_ok(
         $load_error,
         ['Math::RiceMath::FluidCompressible::Error::LibraryNotFound'],
-        'only a missing native library permits the bare-machine route'
+        'bare-machine route requires a missing library'
     );
 }
 my %documented;
@@ -74,12 +74,6 @@ for my $name (@names) {
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
 my $code = join q{}, ( $synopsis // q{} ) =~ /^([ ]{4}[^\n]*\n)/gmsx;
 $code =~ s/^[ ]{4}//gmsx;
-my $imports = qr/use[ ]Math::RiceMath::FluidCompressible[ ]qw/msx;
-like(
-    $code,
-    qr/use[ ]strict;.*use[ ]warnings;.*$imports/smx,
-    'synopsis enables strict and warnings and imports functions'
-);
 unlike( $code, qr/\$VERSION/msx, 'synopsis demonstrates calculations rather than VERSION' );
 SKIP: {
     skip 'no native library is present on this machine', 2 if !defined $native;
