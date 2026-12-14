@@ -39,3 +39,15 @@ the Mach-one-million underflow boundary, and supersonic overflow bracketing.
 the result and evaluation count for both endpoint roots and a refinement root,
 with increasing and decreasing functions. These tests protect the stated code
 facts; they do not distinguish equivalent mutations.
+
+Verification with cargo-mutants 27.1.0, offline and two workers:
+
+- Full five-file run: 742 tested, 621 caught, 106 unviable, 15 missed, no timeouts.
+- Repeat with `--iterate`: 15 tested, all 15 missed, no timeouts; the baseline
+  includes the new tests.
+- The focused integration tests and the solver unit test pass; the solver test
+  also passes with `--no-default-features`. Each new test finishes below 0.01 s.
+
+No production fix is included. Completion still requires either a valid-input
+counterexample for the zero-residual comparison or a proof that its computed
+residual cannot be zero; the searches above supply neither.
