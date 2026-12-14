@@ -76,9 +76,10 @@ for my $name (@names) {
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
 my $code = join q{}, ( $synopsis // q{} ) =~ /^([ ]{4}[^\n]*\n)/gmsx;
 $code =~ s/^[ ]{4}//gmsx;
+my $imports = qr/use[ ]Math::RiceMath::FluidCompressible[ ]qw/msx;
 like(
     $code,
-    qr/use[ ]strict;.*use[ ]warnings;.*use[ ]Math::RiceMath::FluidCompressible[ ]qw/smx,
+    qr/use[ ]strict;.*use[ ]warnings;.*$imports/smx,
     'synopsis enables strict and warnings and imports functions'
 );
 unlike( $code, qr/\$VERSION/msx, 'synopsis demonstrates calculations rather than VERSION' );
