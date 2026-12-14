@@ -6,9 +6,12 @@ with Interfaces;
 
 package body Fixture_Reader is
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
    function From_Bits is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
+   procedure Fail (Name : String; Line : Positive; Text : String)
+   with No_Return;
    procedure Fail (Name : String; Line : Positive; Text : String) is
    begin
       raise Ada.IO_Exceptions.Data_Error

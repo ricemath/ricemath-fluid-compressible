@@ -8,7 +8,8 @@ package Fixture_Reader is
    package Field_Vectors is new
      Ada.Containers.Indefinite_Vectors (Positive, String);
    package Row_Vectors is new
-     Ada.Containers.Vectors (Positive, Field_Vectors.Vector, Field_Vectors."=");
+     Ada.Containers.Vectors
+       (Positive, Field_Vectors.Vector, Field_Vectors."=");
    type Table is record
       Name    : Ada.Strings.Unbounded.Unbounded_String;
       Columns : Field_Vectors.Vector;
@@ -21,7 +22,8 @@ package Fixture_Reader is
    function Split (Line : String) return Field_Vectors.Vector;
    --  The column index, or 0 when the column is absent.
    function Col (Item : Table; Name : String) return Natural;
-   function Field (Item : Table; Row : Positive; Column : String) return String;
+   function Field
+     (Item : Table; Row : Positive; Column : String) return String;
    --  A number field: nan, inf, -inf or a decimal text.
    function Number (Text : String) return Long_Float;
    function Is_Absent (Text : String) return Boolean is (Text = "-");

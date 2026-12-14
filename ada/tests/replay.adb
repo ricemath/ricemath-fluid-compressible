@@ -28,6 +28,11 @@ package body Replay is
       Count    : Natural := 0;
       Last     : Step_Maps.Map;
 
+      procedure Fail (Row : Positive; Text : String);
+      function Args_Of (Row : Positive) return Arg_Array;
+      procedure Check_Error (Row : Positive; Want : String; Got : Outcome);
+      procedure Check_Value (Row : Positive; Y : Long_Float);
+
       procedure Fail (Row : Positive; Text : String) is
       begin
          Count := Count + 1;
@@ -65,11 +70,13 @@ package body Replay is
          Valid  : Boolean;
       begin
          if Want'Length > Prefix'Length
-           and then Want (Want'First .. Want'First + Prefix'Length - 1) = Prefix
+           and then Want (Want'First .. Want'First + Prefix'Length - 1)
+                    = Prefix
          then
             Valid :=
               not Got.Ok
-              and then Got.Name = Want (Want'First + Prefix'Length .. Want'Last);
+              and then Got.Name
+                       = Want (Want'First + Prefix'Length .. Want'Last);
          else
             Valid := not Got.Ok and then Got.Name_Length = 0;
          end if;
@@ -112,7 +119,9 @@ package body Replay is
                     (if Way = "up" then Y - Before.Y else Before.Y - Y);
                begin
                   Result.Mono_Steps := Result.Mono_Steps + 1;
-                  if not Within (-Move, 2.0 * Long_Float'Max (Bound, Before.Bound))
+                  if not Within
+                           (-Move,
+                            2.0 * Long_Float'Max (Bound, Before.Bound))
                   then
                      Fail (Row, "route P: not " & Way);
                   end if;
