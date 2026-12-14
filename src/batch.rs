@@ -85,7 +85,7 @@ macro_rules! batch_relation {
         #[doc = concat!("use ricemath_fluid_compressible::", stringify!($batch), ";")]
         /// let mut out = [Ok(0.0_f64); 1];
         #[doc = concat!(stringify!($batch), "(&[1.4], &[1.0], &mut out).unwrap();")]
-        /// assert_eq!(out, [Ok(1.0)]);
+        #[doc = concat!("assert_eq!(out, [ricemath_fluid_compressible::", stringify!($scalar), "(1.4_f64, 1.0)]);")]
         /// ```
         /// # See also
         #[doc = concat!("[`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
