@@ -64,7 +64,7 @@ else {
 }
 ok( scalar @names, 'public export names found' );
 for my $name (@names) {
-    like( $pod, qr/^=head2[ ]\Q$name\E\n\s*\S.*?(?=^=head[12]|^=cut|\z)/msx,
+    ok( $pod =~ /^=head2[ ]\Q$name\E\n(?:(?!^=head[12]|^=cut)\s)*[^=\s]/msx,
         "$name has a heading and non-empty documentation" );
 }
 my ($synopsis) = $pod =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1)/msx;
