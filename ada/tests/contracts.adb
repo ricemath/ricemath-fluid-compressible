@@ -41,16 +41,21 @@ package body Contracts is
 
    procedure Error_Texts (Object : in out Test) is
       pragma Unreferenced (Object);
-      Invalid : constant Error := (Invalid_Input, 4, 1, "x", "mach");
-      Missing : constant Error := (No_Value, 0, 1, "r");
-      Failed  : constant Error := (No_Convergence, 0, 1, "r");
-      Shape   : constant Batch_Error := (Length_Mismatch, 4, "mach", 3, 2);
-      Empty   : constant Error := (Invalid_Input, 0, 0, "", "");
+      Invalid     : constant Error := (Invalid_Input, 4, 1, "x", "mach");
+      Missing     : constant Error := (No_Value, 0, 1, "r");
+      Failed      : constant Error := (No_Convergence, 0, 1, "r");
+      Shape       : constant Batch_Error := (Length_Mismatch, 4, "mach", 3, 2);
+      Large_Shape : constant Batch_Error :=
+        (Length_Mismatch, 0, "", 0, 16#FFFF_FFFF_FFFF_FFFF#);
+      Empty       : constant Error := (Invalid_Input, 0, 0, "", "");
    begin
       Assert (Display (Invalid) = "invalid input mach: x", "invalid input");
       Assert (Display (Missing) = "no value: r", "no value");
       Assert (Display (Failed) = "no convergence: r", "no convergence");
       Assert (Display (Shape) = "mach length 2, expected 3", "batch shape");
+      Assert
+        (Display (Large_Shape) = " length 18446744073709551615, expected 0",
+         "batch count bounds");
       Assert (Display (Empty) = "invalid input : ", "empty strings");
       Check_Regime (Regime'Succ (Subsonic), Supersonic, "regimes");
       Check_Branch (Shock_Branch'Succ (Weak), Strong, "shock branches");
@@ -72,6 +77,10 @@ package body Contracts is
       Check_64 (F64.Two, 2.0, "f64 two");
       Check_32 (F32.Half, 0.5, "f32 half");
       Check_64 (F64.Half, 0.5, "f64 half");
+      Check_64 (F32.Pi_64, 16#3.243F6A8885A30#, "f32 source pi");
+      Check_64 (F64.Pi_64, 16#3.243F6A8885A30#, "f64 source pi");
+      Check_64 (F32.Half_Pi_64, 16#1.921FB54442D18#, "f32 source half pi");
+      Check_64 (F64.Half_Pi_64, 16#1.921FB54442D18#, "f64 source half pi");
       Check_32 (F32.Pi, 16#3.243F6C#, "f32 pi bits");
       Check_64 (F64.Pi, 16#3.243F6A8885A30#, "f64 pi bits");
       Check_32 (F32.Frac_Pi_2, 16#1.921FB6#E+0, "f32 half pi bits");
