@@ -121,13 +121,26 @@ fn isolated_errors() {
 fn length_errors_write_nothing() {
     wrong_lengths::<f64>();
     wrong_lengths::<f32>();
-    let expected = if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
-        && option_env!("RICEMATH_FORCE_SCALAR").is_none()
+    let expected = if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && option_env!("RICEMATH_FORCE_SCALAR").is_none()
     {
         #[cfg(target_arch = "x86_64")]
-        { if std::is_x86_feature_detected!("avx2") { "avx2" } else { "scalar" } }
+        {
+            if std::is_x86_feature_detected!("avx2") {
+                "avx2"
+            } else {
+                "scalar"
+            }
+        }
         #[cfg(not(target_arch = "x86_64"))]
-        { "scalar" }
-    } else { "scalar" };
+        {
+            "scalar"
+        }
+    } else {
+        "scalar"
+    };
     assert_eq!(r::batch_kernel(), expected);
 }

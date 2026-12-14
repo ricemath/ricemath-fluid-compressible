@@ -10,6 +10,14 @@ use core::fmt;
 
 mod kernel;
 
+#[cfg(all(feature = "simd", target_arch = "x86_64"))]
+#[path = "simd/x86_64.rs"]
+#[expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics are isolated here and guarded by runtime detection"
+)]
+mod x86_64;
+
 /// A batch shape error. Lane errors are stored in the output slice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -43,17 +51,21 @@ impl core::error::Error for BatchError {}
 /// Inspect the implementation.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_fluid_compressible::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_fluid_compressible::batch_kernel()));
 /// ```
 /// # See also
 /// [`isentropic_temperature_ratio_batch`].
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if option_env!("RICEMATH_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2") {
+        return "avx2";
+    }
     "scalar"
 }
 
 macro_rules! batch_relation {
-    ($batch:ident, $scalar:ident) => {
+    ($batch:ident, $scalar:ident, $shock:expr) => {
         #[doc = concat!("Batch form of [`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
         /// # Usage
         /// Pass equally sized gamma, Mach and output slices. Empty slices are valid.
@@ -73,6 +85,10 @@ macro_rules! batch_relation {
         pub fn $batch<T: Float>(
             gamma: &[T], mach: &[T], out: &mut [Result<T, Error>],
         ) -> Result<(), BatchError> {
+            #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+            if batch_kernel() == "avx2" {
+                return x86_64::batch(gamma, mach, out, $shock, crate::$scalar);
+            }
             kernel::scalar(gamma, mach, out, crate::$scalar)
         }
     };
@@ -80,9 +96,11 @@ macro_rules! batch_relation {
 
 batch_relation!(
     isentropic_temperature_ratio_batch,
-    isentropic_temperature_ratio
+    isentropic_temperature_ratio,
+    false
 );
 batch_relation!(
     normal_shock_pressure_ratio_batch,
-    normal_shock_pressure_ratio
+    normal_shock_pressure_ratio,
+    true
 );
