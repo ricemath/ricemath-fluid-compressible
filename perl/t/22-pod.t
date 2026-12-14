@@ -92,6 +92,5 @@ like(
     qr/(?<![\d.])v?\Q$version\E(?![\d.])/msx,
     'Changes exists and mentions the current version'
 );
-
 done_testing;
 1;

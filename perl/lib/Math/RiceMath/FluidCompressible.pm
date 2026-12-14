@@ -471,9 +471,7 @@ C<InvalidInput>: An input is outside its allowed range. NaN and infinity are inv
 
 Catch an error with C<eval>. Save C<$@> at once. Use C<ref> and C<< ->isa >> to test its class. Throw again any error that you do not handle.
 
-All error objects have read accessors. Fields without a supplied value return C<undef>. C<status> is the encoded C error. C<kind> is its low eight bits. C<kind_name> is the C kind name. C<position> is the zero-based argument index, or -1 when no argument applies. C<field> names the core input at fault. C<reason> explains the failure. C<message> returns the text used when the object is converted to a string. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numbers only when the C detail marks them as set. Otherwise they return C<undef>. Each call owns its detail record. Later calls do not change earlier errors.
-
-C<new(%fields)> builds an error from key/value pairs. C<throw(%fields)> dies with that object. If C<message> is absent, the constructor joins the defined, non-empty C<kind_name>, C<field> and C<reason> with colons. See L<Math::RiceMath::FluidCompressible::Error>.
+All error objects have read accessors. Fields without a supplied value return C<undef>. C<status> is the encoded C error. C<kind> is its low eight bits. C<kind_name> is the C kind name. C<position> is the zero-based argument index, or -1 when no argument applies. C<field> names the core input at fault. C<reason> explains the failure. C<message> returns the text used when the object is converted to a string. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return numbers only when the C detail marks them as set. Otherwise they return C<undef>. Each call owns its detail record. Later calls do not change earlier errors. C<new(%fields)> builds an error from key/value pairs. C<throw(%fields)> dies with that object. If C<message> is absent, the constructor joins the defined, non-empty C<kind_name>, C<field> and C<reason> with colons. See L<Math::RiceMath::FluidCompressible::Error>.
 
 =head1 NUMBER TYPES AND ACCURACY
 
