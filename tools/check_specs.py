@@ -76,7 +76,10 @@ def _check_fixture(
             errors.append(f"{where}: fixture key {parts[1]} has no rows in {parts[0]}")
         else:
             fixture_functions.update(ks)
-            errors += [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
+            for f in listed:
+                key = f.removesuffix("_batch") if top["module"] == "batch" else f
+                if f != "batch_kernel" and key not in ks:
+                    errors.append(f"{where}: {f} has no rows in {parts[0]}")
 
 
 def _check_validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:

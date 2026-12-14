@@ -123,23 +123,39 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
                     ($t:ty) => {{
                         let report = common::replay::<$t, _>(stringify!($scalar), |_, a| {
                             let mut out = [Ok(<$t>::ZERO)];
-                            ricemath_fluid_compressible::$batch(
-                                &[argument(a, 0)?], &[argument(a, 1)?], &mut out,
-                            ).unwrap();
-                            out.into_iter().next().unwrap()
+                            let result = ricemath_fluid_compressible::$batch(
+                                &[argument(a, 0)?],
+                                &[argument(a, 1)?],
+                                &mut out,
+                            );
+                            assert!(result.is_ok());
+                            out.into_iter().next().unwrap_or(Ok(<$t>::NAN))
                         });
                         push_entry(&mut body, stringify!($batch), ty, &report);
                     }};
                 }
-                if ty == "f64" { entry!(f64); } else { entry!(f32); }
+                if ty == "f64" {
+                    entry!(f64);
+                } else {
+                    entry!(f32);
+                }
             }
         };
     }
-    batch!(isentropic_temperature_ratio, isentropic_temperature_ratio_batch);
+    batch!(
+        isentropic_temperature_ratio,
+        isentropic_temperature_ratio_batch
+    );
     batch!(normal_shock_mach, normal_shock_mach_batch);
-    batch!(normal_shock_pressure_ratio, normal_shock_pressure_ratio_batch);
+    batch!(
+        normal_shock_pressure_ratio,
+        normal_shock_pressure_ratio_batch
+    );
     batch!(normal_shock_density_ratio, normal_shock_density_ratio_batch);
-    batch!(normal_shock_temperature_ratio, normal_shock_temperature_ratio_batch);
+    batch!(
+        normal_shock_temperature_ratio,
+        normal_shock_temperature_ratio_batch
+    );
 
     // Module order of src/lib.rs, then the order of the functions in each module.
     two!(body, fanno_temperature_ratio);

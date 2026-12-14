@@ -66,8 +66,15 @@ fn fixture_lanes<T: Bits>() {
         // Given oracle rows, replay the batch lane against routes O, X and P.
         let report = common::replay::<T, _>(name, |_, args| {
             let mut lane = [Ok(T::ZERO)];
-            assert_eq!(batch(&[args[0]], &[args[1]], &mut lane), Ok(()));
-            lane[0]
+            assert_eq!(
+                batch(
+                    &[args.first().copied().unwrap_or(T::NAN)],
+                    &[args.get(1).copied().unwrap_or(T::NAN)],
+                    &mut lane,
+                ),
+                Ok(())
+            );
+            lane.into_iter().next().unwrap_or(Ok(T::NAN))
         });
         assert!(report.rows > 0);
         let mut gamma = Vec::new();
