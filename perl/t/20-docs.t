@@ -8,7 +8,8 @@ use File::Spec                        ();
 use FindBin                           ();
 use Math::RiceMath::FluidCompressible ();
 
-my $root   = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required' if !-e File::Spec->catfile( $root, '.git' );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
 

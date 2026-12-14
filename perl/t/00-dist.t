@@ -7,6 +7,7 @@ use Test2::V0;
 use File::Find ();
 use File::Spec ();
 use FindBin    ();
+use version    ();
 
 my $perl_dir = File::Spec->catdir( $FindBin::Bin, File::Spec->updir );
 
@@ -19,6 +20,7 @@ File::Find::find(
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gmsx;
             return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile\.old)}msx;
+            return if $rel =~ m{\AMETA[.](?:yml|json)\z}msx;
             $on_disk{$rel} = 1;
         },
     },
@@ -29,26 +31,35 @@ open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFES
 my %listed;
 while ( my $line = <$fh> ) {
     chomp $line;
+    $line =~ s{\s\s+.*\z}{}msx;
     next if $line eq q{};
     $listed{$line} = 1;
 }
 close $fh or croak "close: $!";
 
 is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
-is( [ grep { !-f File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
-    [], 'every MANIFEST line exists' );
+is( [   grep { !-f File::Spec->catfile( $perl_dir, $_ ) && $_ !~ m{\AMETA[.](?:yml|json)\z}msx }
+        sort keys %listed
+    ],
+    [],
+    'every MANIFEST line exists'
+);
 
-# $VERSION equals the version of Cargo.toml.
+# $VERSION is strict and equals the version of Cargo.toml (only in a repository checkout).
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
-open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
-my $cargo_version;
-while ( my $line = <$cfh> ) {
-    if ( $line =~ m{\A version \s* = \s* "([^"]+)"}msx ) { $cargo_version = $1; last; }
-}
-close $cfh or croak "close: $!";
-
 require Math::RiceMath::FluidCompressible;
-is( $Math::RiceMath::FluidCompressible::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
+my $version = $Math::RiceMath::FluidCompressible::VERSION;
+ok( version::is_strict($version), 'VERSION is a strict version' );
+if ( -f $cargo ) {
+    open my $cfh, '<', $cargo or croak "Cargo.toml: $!";
+    my $cargo_version;
+    while ( my $line = <$cfh> ) {
+        if ( $line =~ m{\A version \s* = \s* "([^"]+)"}msx ) { $cargo_version = $1; last; }
+    }
+    close $cfh or croak "close: $!";
+    ( my $bare = $version ) =~ s{\Av}{}msx;
+    is( $bare, $cargo_version, 'VERSION equals Cargo.toml' );
+}
 ok( Math::RiceMath::FluidCompressible->can('import'), 'the module loads' );
 
 done_testing;

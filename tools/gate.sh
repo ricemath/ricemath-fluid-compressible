@@ -535,6 +535,26 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+perl_repo=$PWD
+perl_src=$(mktemp -d)
+perl_out=$(mktemp -d)
+cp -R perl/. "$perl_src/"
+(
+  cd "$perl_src"
+  perl Makefile.PL
+  make distcheck
+  make dist
+  test -f Math-RiceMath-FluidCompressible-v0.1.1.tar.gz
+  tar -xzf Math-RiceMath-FluidCompressible-v0.1.1.tar.gz -C "$perl_out"
+)
+(
+  cd "$perl_out/Math-RiceMath-FluidCompressible-v0.1.1"
+  perl Makefile.PL
+  RICEMATH_COMPRESSIBLE_LIB="$perl_repo/target/release/libricemath_fluid_compressible_capi.so" make test
+)
+rm -rf "$perl_src" "$perl_out"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

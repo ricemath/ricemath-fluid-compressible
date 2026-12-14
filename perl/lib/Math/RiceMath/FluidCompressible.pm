@@ -5,7 +5,7 @@ use feature 'state';
 use Carp qw(croak);
 use Math::RiceMath::FluidCompressible::Error;
 use Math::RiceMath::FluidCompressible::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
 use Exporter 'import';
 our @EXPORT_OK;
 
