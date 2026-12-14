@@ -72,7 +72,7 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     close $wfh or croak "close: $!";
     like( $yml, qr{^ \s* - \s* "v\*" # }msx,                        'triggers on v* tags' );
     like( $yml, qr{^ \s* - \s* "perl-v\*" # }msx,                   'triggers on perl-v* tags' );
-    like( $yml, qr{^  workflow_dispatch: }msx,                'triggers on workflow_dispatch' );
+    like( $yml, qr{^\s{2}workflow_dispatch:}msx,                'triggers on workflow_dispatch' );
     like( $yml, qr{ubuntu-24[.]04}msx,                       'tests on ubuntu-24.04' );
     like( $yml, qr{ricemath-fluid-compressible-capi}msx,     'builds the C library' );
     like( $yml, qr{make \s+ dist}msx,                            'builds the tarball' );
