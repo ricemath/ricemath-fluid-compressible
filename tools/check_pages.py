@@ -34,60 +34,69 @@ LANGUAGES = "**Languages:** " + " | ".join(
     f"[{n}]({BASE}{p})"
     for n, p in (x.format(u=_UC, c=UC).split("=") for x in _LANG.splitlines())
 )
-_LIC = "[MIT licence](" + BASE + "LICENSE-MIT) or the "
 FOOTER = (
-    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
-    + _LIC
-    + "[Apache Licence 2.0]("
-    + BASE
-    + "LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
+    f"[MIT licence]({BASE}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = "factory-progress,dev-0,PLAN.md,mutants,lint standard,fixture,route O,route X,not yet published,names no overlap".split(
-    ","
-)
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
 SPECIAL = ("functions.md", "under-construction.md")
-PAGES = "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md".split()
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES += ["docs/*.md", "docs/pages/*.md"]
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Compare names without case and without underscores."""
     return name.lower().replace("_", "")
 
 
-def crate_functions(lib_text):
-    names = []
+def crate_functions(lib_text: str) -> list[str]:
+    """Return the public function names that the crate root re-exports."""
+    names: list[str] = []
     for m in re.finditer(r"pub use \w+::(\{[^}]*\}|\w+);", lib_text):
-        names += [
-            n
-            for n in re.findall(r"\w+", m.group(1))
-            if re.fullmatch(r"[a-z][a-z0-9_]*", n)
-        ]
+        found = re.findall(r"\w+", m.group(1))
+        names += [n for n in found if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
     return names
 
 
-def plain_words(text):
-    """Map normalised function name -> the In plain words paragraph under its header."""
-    out, cur = {}, None
+def plain_words(text: str) -> dict[str, str]:
+    """Map normalised function name to the In plain words paragraph under its header."""
+    out: dict[str, str] = {}
+    cur = None
     for line in text.splitlines():
         h = re.match(r"#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)", line)
         if h:
             cur = h.group(1)
-            continue
-        if cur and line.startswith("**In plain words:**"):
+        elif cur and line.startswith("**In plain words:**"):
             out[norm(cur)] = line.strip()
             cur = None
     return out
 
 
-def lookup(table, name):
+def lookup(table: dict[str, str], name: str) -> str | None:
+    """Find a function in a table; allow a New prefix (Go)."""
     key = norm(name)
     if key in table:
         return key
     return "new" + key if "new" + key in table else None
 
 
-def check_functions(text, funcs):
+def check_functions(text: str, funcs: list[str]) -> list[str]:
+    """Check that functions.md has a header and plain words for each function."""
     words = plain_words(text)
     faults = []
     for fn in funcs:
@@ -99,26 +108,21 @@ def check_functions(text, funcs):
     return faults
 
 
-def check_user_page(name, text, funcs, ref):
-    if MARK not in text:
-        return []
-    faults = []
-    if LANGUAGES not in text:
-        faults.append("the Languages line is missing or changed")
-    if FOOTER not in text:
-        faults.append("the footer text is missing or changed")
-    if not name.endswith(SPECIAL) and "## Release notes" not in text:
-        faults.append("## Release notes is missing")
-    body = text.split("\n## Technical notes")[0]
-    for b in BANNED:
-        if b in body:
-            faults.append(f"banned text {b!r}")
-    if name.endswith(SPECIAL):
-        return faults
-    words = plain_words(text)
-    skip = set()
+def skipped(text: str) -> set[str]:
+    """Return the names that 'Not in this language' lines leave out."""
+    skip: set[str] = set()
     for m in re.finditer(r"^Not in this language:\s*(.+)$", text, re.MULTILINE):
         skip |= {norm(n.strip("` .")) for n in m.group(1).split(",")}
+    return skip
+
+
+def check_function_words(
+    text: str, funcs: list[str], ref: dict[str, str]
+) -> list[str]:
+    """Check that a page documents each function with the exact plain words."""
+    words = plain_words(text)
+    skip = skipped(text)
+    faults = []
     for fn in funcs:
         key = lookup(words, fn)
         if key is None:
@@ -127,27 +131,42 @@ def check_user_page(name, text, funcs, ref):
                     f"function {fn} is neither documented nor in a 'Not in this language' line"
                 )
         elif ref.get(norm(fn)) != words[key]:
-            faults.append(
-                f"function {fn}: the In plain words paragraph differs from functions.md"
-            )
+            faults.append(f"function {fn}: the In plain words paragraph differs from functions.md")
     return faults
 
 
-def run(root):
+def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str]) -> list[str]:
+    """Return the faults of one page; a page without the user-page line has none."""
+    if MARK not in text:
+        return []
+    faults = []
+    if LANGUAGES not in text:
+        faults.append("the Languages line is missing or changed")
+    if FOOTER not in text:
+        faults.append("the footer text is missing or changed")
+    special = name.endswith(SPECIAL)
+    if not special and "## Release notes" not in text:
+        faults.append("## Release notes is missing")
+    body = text.split("\n## Technical notes")[0]
+    faults += [f"banned text {b!r}" for b in BANNED if b in body]
+    if not special:
+        faults += check_function_words(text, funcs, ref)
+    return faults
+
+
+def run(root: Path) -> int:
+    """Check functions.md and every user page; print each fault."""
     funcs = crate_functions((root / "src/lib.rs").read_text())
     ref_text = (root / "docs/pages/functions.md").read_text()
     faults = [("docs/pages/functions.md", f) for f in check_functions(ref_text, funcs)]
     ref = plain_words(ref_text)
-    seen = set()
+    seen: set[str] = set()
     for pattern in PAGES:
         for path in sorted(root.glob(pattern)):
             rel = str(path.relative_to(root))
-            if rel in seen:
-                continue
-            seen.add(rel)
-            faults += [
-                (rel, f) for f in check_user_page(rel, path.read_text(), funcs, ref)
-            ]
+            if rel not in seen:
+                seen.add(rel)
+                faults += [(rel, f) for f in check_user_page(rel, path.read_text(), funcs, ref)]
     for page, fault in faults:
         print(f"FAIL {page}: {fault}")
     if not faults:
@@ -155,7 +174,8 @@ def run(root):
     return 1 if faults else 0
 
 
-def self_test():
+def self_test() -> int:
+    """Test each fault case."""
     funcs = ["rafter_length", "slope_factor"]
     ref_text = "# T\n" + "".join(
         f"### {n}\n\n**In plain words:** Tells you the answer of {n} in plain words.\n\n"
@@ -164,12 +184,8 @@ def self_test():
     ref = plain_words(ref_text)
     assert check_functions(ref_text, funcs) == []
     assert check_functions(ref_text.replace("### slope_factor", "#### other"), funcs)
-    assert check_functions(
-        ref_text.replace(
-            "Tells you the answer of rafter_length in plain words.", "Short."
-        ),
-        funcs,
-    )
+    short = ref_text.replace("Tells you the answer of rafter_length in plain words.", "Short.")
+    assert check_functions(short, funcs)
     good = (
         LANGUAGES
         + "\n\n### RafterLength\n\n"
@@ -183,8 +199,7 @@ def self_test():
     assert check_user_page("a.md", good, funcs, ref) == []
     assert check_user_page("a.md", "no marker, no checks", funcs, ref) == []
     left = good.replace(
-        "### NewSlopeFactor\n\n" + ref["slopefactor"],
-        "Not in this language: slope_factor",
+        "### NewSlopeFactor\n\n" + ref["slopefactor"], "Not in this language: slope_factor"
     )
     assert check_user_page("a.md", left, funcs, ref) == []
     bad = {
@@ -192,25 +207,16 @@ def self_test():
         "changed words": good.replace("answer of rafter_length", "answer"),
         "missing footer": good.replace("home page of", "home of"),
         "banned text": good.replace("New.", "See PLAN.md."),
-        "missing languages": good.replace("| Go |", "| Gone |").replace(
-            "[Go]", "[Gone]"
-        ),
+        "missing languages": good.replace("[Go]", "[Gone]"),
         "missing release notes": good.replace("## Release notes", "## News"),
-        "banned in last section only": good.replace(
-            "\n## Technical notes", "\n## Other notes"
-        ),
+        "banned in a middle section": good.replace("\n## Technical notes", "\n## Other notes"),
     }
     for case, text in bad.items():
         assert check_user_page("a.md", text, funcs, ref), case
-    assert (
-        check_user_page(
-            "functions.md", good.replace("## Release notes", "## News"), funcs, ref
-        )
-        == []
-    )
-    assert crate_functions(
-        "pub use a::{x_one, Y, z};\npub use b::w_two;\npub use error::Error;"
-    ) == ["x_one", "z", "w_two"]
+    no_notes = good.replace("## Release notes", "## News")
+    assert check_user_page("functions.md", no_notes, funcs, ref) == []
+    lib = "pub use a::{x_one, Y, z};\npub use b::w_two;\npub use error::Error;"
+    assert crate_functions(lib) == ["x_one", "z", "w_two"]
     print("check_pages: self-test ok")
     return 0
 
