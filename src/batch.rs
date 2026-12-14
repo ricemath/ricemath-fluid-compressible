@@ -1,4 +1,4 @@
-//! Batch forms of arithmetic flow relations. Each lane calls its scalar definition.
+//! Batch forms of arithmetic flow relations. Each lane follows its scalar definition.
 //!
 //! All slices must have the output length. Inputs are checked per lane, gamma first.
 //! A lane error does not stop other lanes. No memory is allocated. Work uses stack
