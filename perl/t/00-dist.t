@@ -41,7 +41,9 @@ is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in
 is( [   grep { !-f File::Spec->catfile( $perl_dir, $_ ) && $_ !~ m{\AMETA[.](?:yml|json)\z}msx }
         sort keys %listed
     ],
-    [], 'every MANIFEST line exists' );
+    [],
+    'every MANIFEST line exists'
+);
 
 # $VERSION is strict and equals the version of Cargo.toml (only in a repository checkout).
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
