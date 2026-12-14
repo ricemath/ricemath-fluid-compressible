@@ -7,15 +7,19 @@ with Contracts;
 
 procedure Run_Tests is
    package Caller is new AUnit.Test_Caller (Contracts.Test);
+   function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Tests : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
       Tests.Add_Test
-        (Caller.Create ("Version matches Cargo", Contracts.Version_Matches_Cargo'Access));
-      Tests.Add_Test (Caller.Create ("Rust error texts", Contracts.Error_Texts'Access));
+        (Caller.Create
+           ("Version matches Cargo", Contracts.Version_Matches_Cargo'Access));
       Tests.Add_Test
-        (Caller.Create ("Both float contracts", Contracts.Constants_And_Results'Access));
+        (Caller.Create ("Rust error texts", Contracts.Error_Texts'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Both float contracts", Contracts.Constants_And_Results'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
