@@ -29,36 +29,19 @@ fn equal<T: Float>(actual: Result<T, Error>, expected: Result<T, Error>) {
 }
 
 fn fixture_lanes<T: Float>() {
-    let table = common::Table::read::<T>();
     for (name, scalar, batch) in relations::<T>() {
+        let inputs = core::cell::RefCell::new(Vec::new());
         // Given oracle rows, replay the batch lane against routes O, X and P.
         let report = common::replay::<T, _>(name, |_, args| {
             let mut lane = [Ok(T::ZERO)];
-            assert_eq!(
-                batch(
-                    &[args.first().copied().unwrap_or(T::NAN)],
-                    &[args.get(1).copied().unwrap_or(T::NAN)],
-                    &mut lane,
-                ),
-                Ok(())
-            );
+            let g = args.first().copied().unwrap_or(T::NAN);
+            let m = args.get(1).copied().unwrap_or(T::NAN);
+            inputs.borrow_mut().push((g, m));
+            assert_eq!(batch(&[g], &[m], &mut lane), Ok(()));
             lane.into_iter().next().unwrap_or(Ok(T::NAN))
         });
         assert!(report.rows > 0);
-        let inputs = |column| {
-            table
-                .rows
-                .iter()
-                .filter(|row| row.get(table.col("function")).map(String::as_str) == Some(name))
-                .map(|row| {
-                    T::from_f64(common::num(
-                        row.get(table.col(column)).map_or("", String::as_str),
-                    ))
-                })
-                .collect::<Vec<_>>()
-        };
-        let gamma = inputs("gamma");
-        let mach = inputs("a1");
+        let (gamma, mach): (Vec<_>, Vec<_>) = inputs.into_inner().into_iter().unzip();
         // Given fixture lanes, chunk boundaries and repeated inputs retain scalar bits.
         for count in [0, 1, 63, 64, 65, 200, gamma.len()] {
             let g: Vec<_> = gamma.iter().copied().cycle().take(count).collect();

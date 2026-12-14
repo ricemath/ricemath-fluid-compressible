@@ -52,25 +52,6 @@ pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-fn apply<T: Float>(
-    gamma: &[T],
-    mach: &[T],
-    out: &mut [Result<T, Error>],
-    scalar: fn(T, T) -> Result<T, Error>,
-) -> Result<(), BatchError> {
-    for (input, actual) in [("gamma", gamma.len()), ("mach", mach.len())] {
-        if actual != out.len() {
-            return Err(BatchError::LengthMismatch {
-                input,
-                expected: out.len(),
-                actual,
-            });
-        }
-    }
-    kernel::scalar(gamma, mach, out, scalar);
-    Ok(())
-}
-
 macro_rules! batch_relation {
     ($batch:ident, $scalar:ident) => {
         #[doc = concat!("Batch form of [`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
@@ -92,7 +73,7 @@ macro_rules! batch_relation {
         pub fn $batch<T: Float>(
             gamma: &[T], mach: &[T], out: &mut [Result<T, Error>],
         ) -> Result<(), BatchError> {
-            apply(gamma, mach, out, crate::$scalar)
+            kernel::scalar(gamma, mach, out, crate::$scalar)
         }
     };
 }
