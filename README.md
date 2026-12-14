@@ -54,7 +54,7 @@ The repository of this crate also has ports and bindings for other languages. Ea
 - JavaScript and TypeScript: `npm install @ricemath/fluid-compressible`. Use Node 22 or later. This is a WebAssembly module with types, in `f64` and `f32`. See [WebAssembly guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/wasm.md).
 - Go: package `fluidcompressible`, standard library only. `go get` does not work yet. Build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
 - C: a static and a shared library with `f64` and `f32` entry points. In a checkout, run `cargo build --release -p ricemath-fluid-compressible-capi`. See the [C guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md).
-- Perl (FFI::Platypus, `f64` and `f32`): build from a checkout. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
+- Perl (FFI::Platypus, `f64` and `f32`): `cpanm Math::RiceMath::FluidCompressible`, or build from a checkout. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
 - MATLAB and Octave (double and single): build from a checkout. See the [MATLAB guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md).
 - Excel: an Office.js add-in over the WebAssembly module, and an XLL add-in for 64-bit Excel for Windows. Build from a checkout. See the [Excel add-in guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) and the [XLL guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md).
 

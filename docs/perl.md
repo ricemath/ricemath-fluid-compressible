@@ -10,7 +10,31 @@ same as the answers of the Rust library.
 
 ## Install
 
-This distribution is in this repository. It is not on CPAN. You build it from a checkout.
+There are two ways to install the Perl module. Use the CPAN install first. Build from a checkout only when you
+change the code.
+
+### Install from CPAN
+
+The Perl module is on CPAN: [Math::RiceMath::FluidCompressible](https://metacpan.org/pod/Math::RiceMath::FluidCompressible).
+Install it with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::FluidCompressible
+```
+
+The CPAN distribution does not contain the C library. Get the library first:
+
+1. Download the prebuilt C library from the releases page: <https://github.com/ricemath/ricemath-fluid-compressible/releases>.
+2. Put the file on your system. Or install it in a system directory.
+3. Set `RICEMATH_COMPRESSIBLE_LIB` to the full path of the file before you load the module:
+
+```sh
+export RICEMATH_COMPRESSIBLE_LIB=/path/to/libricemath_fluid_compressible_capi.so
+```
+
+### Build from a checkout
+
+This distribution is in this repository. You build it from a checkout.
 
 - **Perl:** version 5.20 or later.
 - **Perl module:** FFI::Platypus 2.00 or later. It is the only runtime dependency. The tests use Test2::V0.
