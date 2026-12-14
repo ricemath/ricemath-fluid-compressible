@@ -25,7 +25,12 @@ fn examples(page: &str) -> Vec<Example> {
         }
         let indent = lines[i].len() - lines[i].trim_start().len();
         let block = |start: usize, fence: &str| -> (String, usize) {
-            assert_eq!(lines[start].trim(), fence, "line {} must open {fence}", start + 1);
+            assert_eq!(
+                lines[start].trim(),
+                fence,
+                "line {} must open {fence}",
+                start + 1
+            );
             let mut text = String::new();
             let mut j = start + 1;
             while lines[j].trim() != "```" {
@@ -57,7 +62,11 @@ fn every_c_example_prints_what_the_page_shows() {
     // Given docs/c-api.md, when each example is compiled and run, then its output equals the block after it.
     let page = std::fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
     let list = examples(&page);
-    assert!(list.len() >= 52, "expected 2 programs and 50 function examples, found {}", list.len());
+    assert!(
+        list.len() >= 52,
+        "expected 2 programs and 50 function examples, found {}",
+        list.len()
+    );
     let work = std::env::temp_dir().join(format!("c-page-examples-{}", std::process::id()));
     std::fs::create_dir_all(&work).expect("work folder");
     let lib = static_library();
