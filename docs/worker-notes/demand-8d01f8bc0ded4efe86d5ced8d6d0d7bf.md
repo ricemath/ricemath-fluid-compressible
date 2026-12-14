@@ -23,3 +23,6 @@ The worker-notes directory was absent, so I created it for the required session 
 - 2026-12-14T21:53:40Z launcher: no commit for 60 s; 1375 s elapsed. Files changed so far: .github/workflows/cpan.yml, docs/worker-notes/demand-8d01f8bc0ded4efe86d5ced8d6d0d7bf.md, perl/t/00-dist.t.
 - 2026-12-14T21:54:40Z launcher: no commit for 60 s; 1435 s elapsed. Files changed so far: .github/workflows/cpan.yml, docs/worker-notes/demand-8d01f8bc0ded4efe86d5ced8d6d0d7bf.md, perl/t/00-dist.t.
 - 2026-12-14T21:55:41Z launcher: no commit for 60 s; 1496 s elapsed. Files changed so far: .github/workflows/cpan.yml, docs/worker-notes/demand-8d01f8bc0ded4efe86d5ced8d6d0d7bf.md, perl/t/00-dist.t.
+Final verification passed the pin check, Perl syntax/critic/tidy/prove, and standalone CPAN tarball test; all other gate sections passed before XLL Wine.
+Two full gate runs reached the XLL Wine harness, which fails to create /run/user/1000/wine/server because that runtime path is read-only; WINEPREFIX and XDG_RUNTIME_DIR overrides did not change Wine's fixed path.
+No project files beyond the requested workflow/test correction and this note are changed; final gate status is unavailable because the runner detached before printing GATE GREEN.
