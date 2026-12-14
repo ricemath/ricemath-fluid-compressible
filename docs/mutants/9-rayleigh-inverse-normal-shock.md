@@ -24,7 +24,9 @@ Locations refer to the production source; tests are appended after it.
 | `src/rayleigh_inverse.rs:368:44` | `p0.1 < 0` to `p0.1 <= 0` | These differ when `ratio == p0.0` and the computed residual `p0.1` is zero; a mathematical endpoint that is not dyadic does not prove that this computed residual cannot round to zero. |
 
 An exhaustive optimized probe checked every f32 gamma strictly above 1 and below
-32 without finding a zero residual. A wider filtered probe is being evaluated.
+32 without finding a zero residual. A second probe checked f32 inputs below
+2^28, using an f64 evaluation to select endpoint distances below 1e-12 for
+full double-double evaluation, and also found no zero residual.
 Neither a finite sample nor the absence of a failing test establishes equivalence
 for the unresolved mutation. The probes are temporary investigation code and are
 not retained as regression tests.
