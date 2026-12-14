@@ -47,6 +47,10 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// Returns the batch kernel name.
+///
+/// With `simd`, `std`, and an AVX2 processor, this returns `"avx2"`.
+/// Other builds return `"scalar"`. For tests, set `RICEMATH_FORCE_SCALAR`
+/// at compile time to force the scalar kernel.
 /// # Usage
 /// Inspect the implementation.
 /// # Examples
