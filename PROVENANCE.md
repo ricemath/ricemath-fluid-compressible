@@ -10,6 +10,19 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | scipy (`scipy.optimize.brentq`) | 1.16.3 | BSD-3-Clause | documentation | route X values of the inverse functions; source not read |
 | NACA Report 1135 | as published | public domain | text | named by the plan as the source of the relations and of a verification table; not read for the seed (`read: none`), not on the machine of the seed session |
 
+## Citations in the specifications
+
+The files in `spec/` cite these sources. The "Read" column says what was read. `none` means that no text of the source was read.
+
+| Source | Used for | Read | Locator |
+|---|---|---|---|
+| The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as textbooks give them | the formulas of every function | none | missing |
+| NACA Report 1135 (public domain) | named as the source of the relations; no table or text was used | none | missing |
+| numpy 2.3.5 | reference values of the textbook forms in float64 | none | reference values only; source not read |
+| scipy 1.16.3, `scipy.optimize.brentq` | reference values of the inverse functions | none | reference values only; source not read |
+
+## How the code was written
+
 The Rust code is written new from the mathematical relations (the energy, mass and momentum equations of a
 perfect gas, the isentropic relations, the theta-beta-M relation, the Prandtl-Meyer integral, the Fanno and
 Rayleigh relations). No upstream code is ported. The stable forms of the stub docs (for example the series

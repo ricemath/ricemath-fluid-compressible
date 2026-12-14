@@ -46,7 +46,7 @@ mod quick_start {
         };
     }
 
-    pub mod result {
+    pub(crate) mod result {
         // README quick start result begin
         use ricemath_fluid_compressible::{Error, isentropic_pressure_ratio};
 
@@ -57,12 +57,12 @@ mod quick_start {
         }
         // README quick start result end
 
-        pub fn run() {
+        pub(crate) fn run() {
             main().expect("the quick start program gives a result");
         }
     }
 
-    pub mod error {
+    pub(crate) mod error {
         // README quick start error begin
         use ricemath_fluid_compressible::isentropic_pressure_ratio;
 
@@ -74,7 +74,7 @@ mod quick_start {
         }
         // README quick start error end
 
-        pub fn run() {
+        pub(crate) fn run() {
             main();
         }
     }
