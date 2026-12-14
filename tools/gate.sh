@@ -505,6 +505,51 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
+# Ada tools are optional. All generated files stay outside ada/.
+ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+export ADA_BUILD_DIR="$PWD/target/ada"
+
+step "Ada: gate contract tests"
+node --test ada/tests/gate.mjs
+
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
+else
+  ada_skip gprbuild
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+else
+  ada_skip gnatformat
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_fluid_compressible.gpr -U --rules -from=ada/gnatcheck.rules
+else
+  ada_skip gnatcheck
+fi
+
+step "Ada: gnatprove level 2 silver"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -j2 -P ada/ricemath_fluid_compressible.gpr --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error
+else
+  ada_skip gnatprove
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
+   gprls -P aunit >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  timeout 60 "$ADA_BUILD_DIR/bin/run_tests"
+else
+  ada_skip AUnit
+fi
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
