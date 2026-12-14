@@ -12,13 +12,16 @@ my $E   = 'Math::RiceMath::FluidCompressible::Error';
 # Given a platform name, the loader lists the file names of that platform.
 is( [ $FFI->can('library_names')->('linux') ],
     ['libricemath_fluid_compressible_capi.so'],
-    'Linux file name' );
+    'Linux file name'
+);
 is( [ $FFI->can('library_names')->('darwin') ],
     ['libricemath_fluid_compressible_capi.dylib'],
-    'macOS file name' );
+    'macOS file name'
+);
 is( [ $FFI->can('library_names')->('MSWin32') ],
     [qw(ricemath_fluid_compressible_capi.dll libricemath_fluid_compressible_capi.dll)],
-    'Windows file names' );
+    'Windows file names'
+);
 
 # Given a missing path in the variable, the loader throws at once.
 {
@@ -26,7 +29,7 @@ is( [ $FFI->can('library_names')->('MSWin32') ],
     my $err = dies { $FFI->can('library_path')->() };
     isa_ok( $err, ["${E}::LibraryNotFound"], 'LibraryNotFound' );
     like( "$err", qr{RICEMATH_COMPRESSIBLE_LIB}msx, 'names the variable' );
-    like( "$err", qr{https://github[.]com/ricemath/ricemath-fluid-compressible/releases}msx,
+    ok( index( "$err", 'https://github.com/ricemath/ricemath-fluid-compressible/releases' ) >= 0,
         'names the release URL' );
 }
 

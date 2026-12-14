@@ -53,7 +53,7 @@ sub _scan {
 
 sub _path_dirs {
     my ($os) = @_;
-    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my $sep  = $os eq 'MSWin32' ? q{;}     : q{:};
     my @vars = $os eq 'MSWin32' ? ('PATH') : qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     return map { split /\Q$sep\E/msx, $_ // q{} } map { $ENV{$_} } @vars;
 }
@@ -89,7 +89,7 @@ sub _not_found {
 }
 
 sub library_path {
-    my ($os)  = @_;
+    my ($os) = @_;
     $os //= $^O;
     my @names = library_names($os);
     my $root  = File::Spec->catdir( File::Basename::dirname(__FILE__), ( File::Spec->updir ) x 5 );
@@ -107,7 +107,8 @@ sub library_path {
     my $found = _alien( \@names );
     return $found if defined $found;
     $found = _scan( \@names,
-        map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-FluidCompressible) ) } @INC );
+        map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-FluidCompressible) ) }
+            @INC );
     return $found if defined $found;
     $found = _checklib();
     return $found if defined $found;

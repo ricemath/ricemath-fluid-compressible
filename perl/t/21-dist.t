@@ -60,8 +60,12 @@ unlike(
 run_in_temp( $make, 'dist' );
 my @archives = glob File::Spec->catfile( $temp, '*.tar.gz' );
 is( scalar @archives, 1, 'one dist tarball was built' );
-like( $archives[0] // q{}, qr{Math-RiceMath-FluidCompressible-v0[.]1[.]1[.]tar[.]gz\z}msx,
-    'tarball name has the strict version' );
+like(
+    $archives[0] // q{},
+    qr{Math-RiceMath-FluidCompressible-v0[.]1[.]1[.]tar[.]gz\z}msx,
+    'tarball name has the strict version'
+);
+
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     ok( $archive, 'dist tarball can be read' );

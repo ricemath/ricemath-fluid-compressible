@@ -19,7 +19,8 @@ File::Find::find(
             return if !-f $_;
             my $rel = File::Spec->abs2rel( $_, $perl_dir );
             $rel =~ s{\\}{/}gmsx;
-            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|META\.(?:yml|json)\z|Makefile\.old)}msx;
+            return if $rel =~ m{\A(?:blib|pm_to_blib|Makefile\z|MYMETA|Makefile\.old)}msx;
+            return if $rel =~ m{\AMETA[.](?:yml|json)\z}msx;
             $on_disk{$rel} = 1;
         },
     },
