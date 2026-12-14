@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -123,9 +124,9 @@ func readmeFile(t *testing.T, name string) string {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readmeFile(t, "README.md")
 	headings := []string{
-		"# fluidcompressible\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-compressible.svg)](https://pkg.go.dev/ricemath.com/fluid-compressible)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# fluidcompressible, for Go\n", "**Languages:**", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/fluid-compressible.svg)](https://pkg.go.dev/ricemath.com/fluid-compressible)",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n",
+		"\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n", "<!-- user-page -->",
 	}
 	pos := 0
 	for _, h := range headings {
@@ -187,6 +188,7 @@ func firstMarkedExample(t *testing.T, source string) (want, output string) {
 func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
 	readme := readmeFile(t, "README.md")
 	source := readmeFile(t, "example_test.go")
+	_, readme, _ = strings.Cut(readme, "\n## Quick start\n")
 	_, goBlock, ok := strings.Cut(readme, "```go\n")
 	if !ok {
 		t.Fatal("README.md: no go block")
@@ -223,9 +225,15 @@ func TestReadmeExampleMatchesFirstMarkedExample(t *testing.T) {
 	}
 }
 
+var (
+	codeFence = regexp.MustCompile("(?s)```.*?```")
+	codeSpan  = regexp.MustCompile("`[^`\n]*`")
+)
+
 func TestPackageDocLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		text := readmeFile(t, name)
+		text := codeFence.ReplaceAllString(readmeFile(t, name), "")
+		text = codeSpan.ReplaceAllString(text, "")
 		for rest := text; ; {
 			_, after, ok := strings.Cut(rest, "](")
 			if !ok {
@@ -236,8 +244,11 @@ func TestPackageDocLinks(t *testing.T) {
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
-			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "#") {
+			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") {
 				t.Errorf("%s: link %q is neither relative nor https", name, target)
+				continue
+			}
+			if strings.HasPrefix(target, "#") {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")

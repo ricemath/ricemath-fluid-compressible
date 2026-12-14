@@ -20,10 +20,12 @@
 
 Use Go 1.24 or newer. The module path is `ricemath.com/fluid-compressible`; the package name is `fluidcompressible`. It uses the standard library only, with no third-party module. The pure Go package needs no Rust toolchain or C compiler.
 
-Install the module from the module proxy:
+The module has no release today, so `go get` does not work yet. Build it from a checkout:
 
 ```sh
-go get ricemath.com/fluid-compressible@latest
+git clone https://github.com/ricemath/ricemath-fluid-compressible
+cd ricemath-fluid-compressible/go
+go test ./...
 ```
 
 See [go/README.md](../go/README.md) for the package overview and [go/INSTALL.md](../go/INSTALL.md) for more ways to install.
