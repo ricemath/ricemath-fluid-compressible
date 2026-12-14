@@ -74,7 +74,7 @@ fn fixture_lanes<T: Bits>() {
                 }
             }
         }
-        assert!(!gamma.is_empty());
+        assert_ne!(gamma.len(), 0);
         let mut out = vec![Ok(T::ZERO); gamma.len()];
         assert_eq!(batch(&gamma, &mach, &mut out), Ok(()));
         for ((g, m), result) in gamma.iter().zip(&mach).zip(out) {
@@ -147,7 +147,7 @@ fn wrong_lengths<T: Bits>() {
             for result in out {
                 equal(result, sentinel);
             }
-            assert!(!error.to_string().is_empty());
+            assert_ne!(error.to_string(), "");
             let error: &dyn core::error::Error = &error;
             assert!(error.source().is_none());
         }
