@@ -563,49 +563,38 @@ printf 'GATE GREEN\\n'
   });
 }
 
-test("Given no gprbuild, when Ada steps run, then every step skips", () => {
-  const result = run({ missing: ["gprbuild"] });
-  assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split("\n"), [
-    ...tools.map((tool) => `${skipped}${tool}`),
-    "GATE GREEN",
-  ]);
-});
-
-test("Given no Ada tools, when steps run, then the gate stays green", () => {
-  const result = run({ installed: false });
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.match(/SKIPPED\x3a/g).length, 5);
-  assert.ok(result.stdout.endsWith("GATE GREEN\n"));
-});
-
-for (const tool of tools.slice(1)) {
-  test(`Given missing ${tool}, when Ada steps run, then only it skips`, () => {
-    const result = run({ missing: [tool] });
+for (const options of [{ missing: ["gprbuild"] }, { installed: false }]) {
+  test(`Given ${JSON.stringify(options)}, when steps run, then all skip`, () => {
+    const result = run(options);
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(result.stdout.match(/SKIPPED\x3a .*/g), [`${skipped}${tool}`]);
+    assert.deepEqual(result.stdout.trim().split("\n"), [
+      ...tools.map((tool) => `${skipped}${tool}`), "GATE GREEN",
+    ]);
   });
 }
-
-test("Given all tools, when steps run, then strict checks and AUnit run", () => {
-  const result = run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.doesNotMatch(result.stdout, /SKIPPED/);
-  assert.match(result.stdout, /gnatformat --check/);
-  assert.match(result.stdout, /gnatcheck .*-rules -from=ada\/gnatcheck.rules/);
-  assert.match(result.stdout, /gnatprove .*--level=2 --mode=silver/);
-  assert.match(result.stdout, /--checks-as-errors=on --warnings=error/);
-  assert.match(result.stdout, /RUN 60 .*target\/ada\/bin\/run_tests/);
-});
-
 for (const tool of tools) {
   test(`Given failing ${tool}, when steps run, then the gate fails`, () => {
     const result = run({ fail: tool });
     assert.equal(result.status, 1, result.stderr);
     assert.doesNotMatch(result.stdout, /GATE GREEN/);
   });
+  if (tool === "gprbuild") continue;
+  test(`Given missing ${tool}, when steps run, then only it skips`, () => {
+    const result = run({ missing: [tool] });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.match(/SKIPPED\x3a .*/g), [`${skipped}${tool}`]);
+  });
 }
-
+test("Given all tools, when steps run, then strict checks and AUnit run", () => {
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
+  for (const pattern of [/gnatformat --check/,
+    /gnatcheck .*-rules -from=ada\/gnatcheck.rules/,
+    /gnatprove .*--level=2 --mode=silver/,
+    /--checks-as-errors=on --warnings=error/,
+    /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
+});
 test("Given project paths, when built, then output stays under target/ada", () => {
   const project = readFileSync("ada/ricemath_fluid_compressible.gpr", "utf8");
   const tests = readFileSync("ada/tests/tests.gpr", "utf8");
