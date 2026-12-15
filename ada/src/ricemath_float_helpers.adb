@@ -56,10 +56,10 @@ is
          A := Real'Copy_Sign ((if abs X = Infinity then 1.0 else 0.0), X);
          B := Real'Copy_Sign ((if abs Y = Infinity then 1.0 else 0.0), Y);
       end if;
-      if A = 0.0 then
-         return
-           Real'Copy_Sign
-             ((if Real'Copy_Sign (1.0, B) < 0.0 then Pi else 0.0), A);
+      if A = 0.0 and then Real'Copy_Sign (1.0, B) < 0.0 then
+         return Real'Copy_Sign (Pi, A);
+      elsif A = 0.0 then
+         return A;
       end if;
       return Math.Arctan (Y => A, X => B);
    end Atan2;

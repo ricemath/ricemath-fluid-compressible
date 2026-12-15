@@ -131,12 +131,10 @@ procedure Run_Tests is
          end Evaluate;
          Counted : Natural;
       begin
-         --  Reading and replay retain Go counts and O/X/P.
          Assert (T.Rows = Count, "Go reader row count");
          T.Rows := 4;
          Counted := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
          Assert (Counted > 0, "replay covers rows");
-         --  Given float helpers, identities agree within the fixture bound.
          Assert
            (F.Sqrt (9.0) = 3.0
             and F.Exp (0.0) = 1.0
@@ -176,7 +174,6 @@ procedure Run_Tests is
       begin
          Narrow;
          Wide;
-         --  Given a malformed row, the error names its physical line.
          T.Columns.Append ("bad");
          T.Cells.Append ("bad");
          T.Lines.Append (" 4");
