@@ -22,3 +22,4 @@ The full project gate remains in progress; focused Ada tests and formatting are 
 The full project gate remains in progress; focused Ada tests and formatting are green. Continue waiting for its exit status before handoff.
 The full project gate remains in progress; focused Ada tests and formatting are green. Continue waiting for its exit status before handoff.
 The full project gate remains in progress; focused Ada tests and formatting are green. Continue waiting for its exit status before handoff.
+The gate is still running its remaining language-port checks. No reported failure; the focused Ada suite passes.
