@@ -3,7 +3,12 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
 
+   use type Ada.Containers.Count_Type;
+
    Tab : constant Character := Character'Val (9);
+
+   function Split (Text : String) return Field_Vectors.Vector;
+   function Image (Value : Natural) return String;
 
    function Split (Text : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;

@@ -16,6 +16,8 @@ procedure Run_Tests is
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
+      procedure Fixture_Row_Counts (Object : in out Test);
+      procedure Fixture_Bad_Row (Object : in out Test);
    end Contracts;
    package body Contracts is
       use AUnit.Assertions;
@@ -109,6 +111,47 @@ procedure Run_Tests is
            (not Bad.Ok and then Display (Bad.Failure) = "no value: r",
             "failure value");
       end Constants_And_Results;
+      procedure Fixture_Row_Counts (Object : in out Test) is
+         pragma Unreferenced (Object);
+         --  Counts equal those of the Go reader (data rows, no header).
+         Wide   : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read ("tests/fixtures/values.tsv");
+         Narrow : constant Fixture_Reader.Table :=
+           Fixture_Reader.Read ("tests/fixtures/values_f32.tsv");
+      begin
+         Check_Bits (Wide.Rows, 6653, "values.tsv rows");
+         Check_Bits (Narrow.Rows, 6609, "values_f32.tsv rows");
+         Check_Bits (Fixture_Reader.Col (Wide, "function"), 1, "first column");
+         Check_Bits (Fixture_Reader.Col (Wide, "mono"), 12, "last column");
+         Assert (Fixture_Reader.Col (Wide, "absent") = 0, "absent column");
+         Assert
+           (Fixture_Reader.Field (Wide, 1, 1) = "isentropic_temperature_ratio",
+            "first field");
+      end Fixture_Row_Counts;
+      procedure Fixture_Bad_Row (Object : in out Test) is
+         pragma Unreferenced (Object);
+         Path : constant String := "target/ada/bad_fixture.tsv";
+         File : Ada.Text_IO.File_Type;
+      begin
+         Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+         Ada.Text_IO.Put_Line (File, "# comment");
+         Ada.Text_IO.Put_Line (File, "a" & Character'Val (9) & "b");
+         Ada.Text_IO.Put_Line (File, "1" & Character'Val (9) & "2");
+         Ada.Text_IO.Put_Line (File, "3");
+         Ada.Text_IO.Close (File);
+         declare
+            Unused : constant Fixture_Reader.Table :=
+              Fixture_Reader.Read (Path);
+         begin
+            Assert (False, "bad row must raise");
+         end;
+      exception
+         when Error : Fixture_Reader.Fixture_Error =>
+            Assert
+              (Ada.Exceptions.Exception_Message (Error)
+               = "fixture line 4: got 1 fields, want 2",
+               "bad row names the line");
+      end Fixture_Bad_Row;
    end Contracts;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -124,6 +167,12 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Both float contracts", Contracts.Constants_And_Results'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Fixture row counts", Contracts.Fixture_Row_Counts'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
