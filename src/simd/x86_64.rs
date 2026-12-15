@@ -1,4 +1,8 @@
 //! AVX2 arithmetic in scalar operation order. No fused operations are used.
+#![expect(
+    unsafe_code,
+    reason = "AVX2 intrinsics require unsafe; callers check CPU support, types and bounds"
+)]
 use core::arch::x86_64::{
     _mm256_add_pd, _mm256_add_ps, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
     _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd,

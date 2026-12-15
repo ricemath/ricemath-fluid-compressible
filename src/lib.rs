@@ -72,10 +72,6 @@ mod solve;
 
 #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
 #[path = "simd/x86_64.rs"]
-#[expect(
-    unsafe_code,
-    reason = "AVX2 intrinsics are confined to this module with checked CPU support and slice bounds"
-)]
 mod x86_64;
 
 pub mod batch;

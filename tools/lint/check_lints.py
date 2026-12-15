@@ -249,8 +249,13 @@ def check_rust_settings(root: Path, fault: Callable[[str, str], None]) -> None:
         relative = path.relative_to(root).as_posix()
         if path.name == "Cargo.toml" and load_toml(path).get("lints") != {"workspace": True}:
             fault(relative, "must inherit workspace lints without local lint tables")
-    if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text():
-        fault("src/lib.rs", "missing forbid(unsafe_code)")
+    source = (root / "src/lib.rs").read_text()
+    for rule in (
+        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+        '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+    ):
+        if rule not in source:
+            fault("src/lib.rs", f"missing {rule}")
 
 
 def check_fixed_configs(root: Path, fault: Callable[[str, str], None]) -> None:
@@ -391,6 +396,16 @@ def self_test() -> int:
         if check(root):
             return 1
         mutations = [
+            (
+                "src/lib.rs",
+                lambda text: text.replace('forbid(unsafe_code)', 'deny(unsafe_code)'),
+                "missing default unsafe forbid",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text.replace('deny(unsafe_code)', 'warn(unsafe_code)'),
+                "missing SIMD unsafe deny",
+            ),
             (
                 "src/lib.rs",
                 lambda text: text + "\n#[allow(dead_code)]\nfn lint_probe() {}\n",
