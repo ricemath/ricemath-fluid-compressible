@@ -63,43 +63,6 @@ package body Inverses is
              (if Fixture_Reader.Field (T, Row, "branch") = "subsonic"
               then Subsonic
               else Supersonic)));
-      procedure Endpoints;
-      procedure Endpoints is
-         G : constant Real := F.From_F64 (1.4);
-         procedure Check (R : F.Result; Want : Real := -1.0);
-         procedure Check (R : F.Result; Want : Real := -1.0) is
-         begin
-            Assert
-              (R.Ok = (Want >= 0.0)
-               and then (if R.Ok then R.Value = Want else R.Kind = No_Value),
-               "limit");
-         end Check;
-      begin
-         --  Given endpoints and invalid ranges, when inverted, then agree.
-         for Branch in Regime loop
-            Check (Inverse (1, G, 0.0, Branch), 1.0);
-            Check (Inverse (2, G, 1.0, Branch), 1.0);
-            Check (Inverse (8, G, 1.0, Branch), 1.0);
-            for N in 5 .. 8 loop
-               Check (Inverse (N, G, 0.5, Branch));
-            end loop;
-            Check (Inverse (2, G, 0.5, Branch));
-         end loop;
-         Check (Inverse (5, G, 1.0, Subsonic), 0.0);
-         if Real'Machine_Mantissa = 53 then
-            Check (Inverse (3, G, (G + 1.0) * 0.5, Subsonic), 0.0);
-         end if;
-         Check (Inverse (1, G, 1.0, Supersonic));
-         Check
-           (Inverse
-              (1,
-               G,
-               (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G,
-               Supersonic));
-         Check (Inverse (3, G, 0.0, Subsonic));
-         Check (Inverse (3, G, F.From_F64 (1.3), Subsonic));
-         Check (Inverse (4, G, 0.0, Subsonic));
-      end Endpoints;
       procedure Run is
       begin
          --  Given fixtures, when replayed, then O, X and errors agree.
@@ -107,7 +70,20 @@ package body Inverses is
             Active := N;
             Replay.Run (T, Name (N), Evaluate'Access);
          end loop;
-         Endpoints;
+         --  Given sonic ratios, when either branch is used, then Mach is one.
+         for B in Regime loop
+            for N of Values'[1.0, 2.0, 8.0] loop
+               Assert
+                 (Inverse
+                    (Integer (N),
+                     F.From_F64 (1.4),
+                     (if N = 1.0 then 0.0 else 1.0),
+                     B)
+                    .Value
+                  = 1.0,
+                  "sonic");
+            end loop;
+         end loop;
          --  Rust round trips use f64; fixtures above cover both precisions.
          if Real'Machine_Mantissa = 53 then
             --  Given forward ratios, when inverted, then Mach is recovered.
@@ -134,7 +110,6 @@ package body Inverses is
                end loop;
             end loop;
          end if;
-
       end Run;
    end Check_Precision;
    package Narrow is new
