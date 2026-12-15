@@ -230,9 +230,9 @@ package body Ricemath_Fanno is
       return Finish (Target, X, Y);
    end Solve;
    function Branch_Mach
-     (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result;
+     (G, R : Real; Op : Inverse_Kind; Branch : Regime) return F.Result;
    function Branch_Mach
-     (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result
+     (G, R : Real; Op : Inverse_Kind; Branch : Regime) return F.Result
    is
       Limit : constant Real :=
         (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G;
@@ -275,7 +275,7 @@ package body Ricemath_Fanno is
       end;
    end Branch_Mach;
    function Compute
-     (G, R : Real; Op : Inverse_Operation; Branch : Regime := Subsonic)
+     (G, R : Real; Op : Inverse_Kind; Branch : Regime := Subsonic)
       return F.Result
    is
       Checked : constant F.Result :=
