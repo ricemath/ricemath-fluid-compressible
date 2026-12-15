@@ -20,14 +20,9 @@ procedure Inverses (Object : in out Contracts.Test) is
       package C is new Ricemath_Fanno (Real, F);
       package D is new Ricemath_Isentropic (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
-      G1           : constant Long_Float := 1.4;
-      G2           : constant Long_Float := 1.1;
-      G3           : constant Long_Float := 5.0 / 3.0;
       type Values is array (Positive range <>) of Real;
-      T            : constant Fixture_Reader.Table :=
-        Fixture_Reader.Read (Path);
-      Active       : Positive := 1;
-      Tolerance_64 : constant Long_Float := 1.0E-10;
+      T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      Active : Positive := 1;
       function Name (N : Positive) return String
       is ((if N <= 4 then "fanno_mach_from_" else "isentropic_mach_from_")
           & (case N is
@@ -90,8 +85,7 @@ procedure Inverses (Object : in out Contracts.Test) is
                           (if M < 1.0 then Subsonic else Supersonic));
                   begin
                      Assert
-                       (R.Ok
-                        and then abs (R.Value - M) <= Real (Tolerance_64) * M,
+                       (R.Ok and then abs (R.Value - M) <= 1.0E-10 * M,
                         Name (N));
                   end;
                end loop;
