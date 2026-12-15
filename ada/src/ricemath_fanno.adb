@@ -195,9 +195,6 @@ package body Ricemath_Fanno is
         Failure
           ("the bracketing solver reached its step limit", No_Convergence);
    end Refine;
-   generic
-      with function Evaluate (X : Real) return Real;
-   function Solve (Target : Real; Branch : Regime) return F.Result;
    function Solve (Target : Real; Branch : Regime) return F.Result is
       function Finish is new Refine (Evaluate);
       X      : Pair := (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
