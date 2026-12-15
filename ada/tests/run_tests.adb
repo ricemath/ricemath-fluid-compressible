@@ -1,4 +1,6 @@
 with Ada.Command_Line;
+with Ada.Exceptions;
+with Fixture_Reader;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
