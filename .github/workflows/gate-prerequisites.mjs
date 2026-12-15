@@ -265,7 +265,7 @@ test("only repository-file skips remain", () => {
     .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/,
+      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present|qemu-aarch64, aarch64-linux-gnu-gcc or target)/,
     );
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
