@@ -91,14 +91,19 @@ fn relation<T: Float>(
     ty: &str,
     scalar: Scalar<T>,
     batch: Batch<T>,
+    bits: fn(T) -> u64,
 ) -> Result<(), Box<dyn core::error::Error>> {
     for size in SIZES {
         // Vary both inputs. All lanes use the finite, valid arithmetic path.
-        let gamma: Vec<_> = (0..size)
-            .map(|i| T::from_f64(1.1 + f64::from(u32::try_from(i % 31).unwrap_or_default()) / 100.0))
+        let gamma: Vec<_> = (0_u32..31)
+            .map(|i| T::from_f64(1.1 + f64::from(i) / 100.0))
+            .cycle()
+            .take(size)
             .collect();
-        let mach: Vec<_> = (0..size)
-            .map(|i| T::from_f64(1.0 + f64::from(u32::try_from(i % 101).unwrap_or_default()) / 20.0))
+        let mach: Vec<_> = (0_u32..101)
+            .map(|i| T::from_f64(1.0 + f64::from(i) / 20.0))
+            .cycle()
+            .take(size)
             .collect();
         let mut out = vec![Ok(T::ZERO); size];
         let scalar_time = measure(|| {
@@ -110,16 +115,30 @@ fn relation<T: Float>(
         let expected = out.clone();
         batch(&gamma, &mach, &mut out)?;
         for (actual, expected) in out.iter().zip(expected) {
-            assert_eq!(actual.as_ref().map(|x| x.to_bits_u64()), expected.map(Float::to_bits_u64).as_ref());
+            assert_eq!(
+                actual.as_ref().map(|x| bits(*x)),
+                expected.map(bits).as_ref()
+            );
         }
         let batch_time = measure(|| {
-            black_box(batch(black_box(&gamma), black_box(&mach), black_box(&mut out)))
-                .unwrap_or_else(|error| assert!(false, "{error}"));
+            assert!(
+                black_box(batch(
+                    black_box(&gamma),
+                    black_box(&mach),
+                    black_box(&mut out)
+                ))
+                .is_ok()
+            );
             black_box(&out);
         });
         let elements = f64::from(u32::try_from(size)?);
-        writeln!(output, "| {name} | {ty} | {size} | {:.3} | {} | {:.3} |",
-            scalar_time / elements, batch_kernel(), batch_time / elements)?;
+        writeln!(
+            output,
+            "| {name} | {ty} | {size} | {:.3} | {} | {:.3} |",
+            scalar_time / elements,
+            batch_kernel(),
+            batch_time / elements
+        )?;
     }
     Ok(())
 }
@@ -128,15 +147,38 @@ fn relation<T: Float>(
 #[ignore = "manual release timing; see docs/benchmarks.md"]
 fn benchmark_batches() -> Result<(), Box<dyn core::error::Error>> {
     let mut output = io::stdout().lock();
-    writeln!(output, "| Function | Type | Elements | Scalar loop ns/element | Kernel | Batch ns/element |")?;
+    writeln!(
+        output,
+        "| Function | Type | Elements | Scalar loop ns/element | Kernel | Batch ns/element |"
+    )?;
     writeln!(output, "|---|---|---:|---:|---|---:|")?;
     macro_rules! run {
         ($scalar:ident, $batch:ident) => {
-            relation(&mut output, stringify!($batch), "f32", $scalar::<f32>, $batch::<f32>)?;
-            relation(&mut output, stringify!($batch), "f64", $scalar::<f64>, $batch::<f64>)?;
+            relation(
+                &mut output,
+                stringify!($batch),
+                "f32",
+                $scalar::<f32>,
+                $batch::<f32>,
+                |x| u64::from(x.to_bits()),
+            )?;
+            relation(
+                &mut output,
+                stringify!($batch),
+                "f64",
+                $scalar::<f64>,
+                $batch::<f64>,
+                f64::to_bits,
+            )?;
         };
     }
-    run!(isentropic_temperature_ratio, isentropic_temperature_ratio_batch);
-    run!(normal_shock_pressure_ratio, normal_shock_pressure_ratio_batch);
+    run!(
+        isentropic_temperature_ratio,
+        isentropic_temperature_ratio_batch
+    );
+    run!(
+        normal_shock_pressure_ratio,
+        normal_shock_pressure_ratio_batch
+    );
     Ok(())
 }

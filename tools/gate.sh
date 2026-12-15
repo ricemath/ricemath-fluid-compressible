@@ -350,6 +350,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "AVX2 feature lint and tests, detected and forced scalar"
 cargo clippy --offline --locked $J --workspace --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --workspace --features simd
