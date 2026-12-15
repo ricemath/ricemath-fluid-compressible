@@ -70,8 +70,7 @@ package body Fixture_Reader is
       return 0;
    end Col;
    function Field (Item : Table; Row, Column : Positive) return String
-   is (To_String
-         (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column)));
+   is (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column));
    function Num (Text : String) return Long_Float
    is (if Text = "nan"
        then Ricemath_Fluid_Compressible.IEEE_Bits.Quiet_NaN
