@@ -39,7 +39,8 @@ package body Ricemath_Normal_Shock_Inverse is
       Name                            : constant String :=
         (if Op = 4 then "mach2" else "ratio");
       Density_Limit                   : constant String :=
-        "a density ratio at or above (gamma + 1) / (gamma - 1) is not a normal shock";
+        "a density ratio at or above (gamma + 1) / (gamma - 1) "
+        & "is not a normal shock";
    begin
       if not F.Is_Finite (G) or else G <= 1.0 then
          return Failure ("must be finite and greater than 1", "gamma");
@@ -60,7 +61,8 @@ package body Ricemath_Normal_Shock_Inverse is
       elsif Op = 4 and then (R > 1.0 or else R * R <= D / (2.0 * G)) then
          return
            Failure
-             ("downstream Mach above 1 or at or below its lower limit is not a normal shock");
+             ("downstream Mach above 1 or at or below its lower limit "
+              & "is not a normal shock");
       elsif Op = 5 and then (R = 0.0 or R > 1.0) then
          return
            Failure
