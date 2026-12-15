@@ -9,3 +9,4 @@ AUnit passes in 0.89 seconds after fixing absent a2 handling. It replays 1,066 o
 The named Oblique replay and properties AUnit test passes; all eight AUnit cases finish in 0.66 seconds. Full gate is still compiling the Rust workspace; no fixture or shared core file changed.
 Continuation scope: add Ricemath_Oblique_Wave with bounded weak/strong solves using Deflection_Of; add Ricemath_Prandtl_Meyer with all five public functions, series and inverse solves; replay both fixture files and port the remaining Rust property tests.
 - 2026-12-15T09:54:22Z launcher: no commit for 62 s; 347 s elapsed. Files changed so far: ada/src/ricemath_oblique.adb, ada/src/ricemath_oblique.ads, ada/tests/run_tests-oblique_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-a9fd2f219f3c48ac987efffbeb6530b9.md.
+All Ada formatting checks pass. The full gate has reached cargo test and is still compiling, with no failure reported; continue to wait for the required gate result.
