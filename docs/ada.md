@@ -1,0 +1,1567 @@
+# Ricemath Fluid Compressible for Ada
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
+
+This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `Isentropic_Pressure_Ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
+
+The crate is `ricemath_fluid_compressible`. It is written in Ada 2022. It has no dependency. It does not allocate memory in the numeric code. Every function works for `Float` and for `Long_Float`.
+
+## Words to know
+
+- **Mach number:** the speed of the flow divided by the speed of sound in the same gas. Mach 1 is the speed of sound.
+- **`Gamma`:** the ratio of specific heats. It is about 1.4 for air. It must be greater than 1.
+- **Radian:** a unit of angle. 180 degrees are pi radians. All angles are in radians.
+- **Ratio:** a number with no unit. It is one value divided by another value of the same kind.
+
+## Install
+
+Use Alire (the Ada package manager). In your crate, run:
+
+```sh
+alr with ricemath_fluid_compressible
+```
+
+To build from a clone of the repository, run:
+
+```sh
+git clone https://github.com/ricemath/ricemath-fluid-compressible
+cd ricemath-fluid-compressible/ada
+alr with ricemath_fluid_compressible --use=.
+```
+
+Without Alire, add `with "ricemath_fluid_compressible.gpr";` to your project file. Use a compiler that supports Ada 2022 (GNAT 13 or newer).
+
+## How to call a function
+
+Each module is a generic package. Pick a number type, then instantiate the module with the numeric package of that type:
+
+```ada
+with Ricemath_Fluid_Compressible;
+with Ricemath_Isentropic;
+
+package F renames Ricemath_Fluid_Compressible.Float_64;
+package Isentropic is new Ricemath_Isentropic (Long_Float, F);
+```
+
+Use `Float_32` and `Float` for single precision. The library has these modules:
+
+| Package | Instance in the examples |
+| --- | --- |
+| `Ricemath_Fanno` | `package Fanno is new Ricemath_Fanno (Long_Float, F);` |
+| `Ricemath_Fanno_Inverse` | `package Fanno_Inverse is new Ricemath_Fanno_Inverse (Long_Float, F);` |
+| `Ricemath_Isentropic` | `package Isentropic is new Ricemath_Isentropic (Long_Float, F);` |
+| `Ricemath_Isentropic_Inverse` | `package Isentropic_Inverse is new Ricemath_Isentropic_Inverse (Long_Float, F);` |
+| `Ricemath_Normal_Shock` | `package Normal_Shock is new Ricemath_Normal_Shock (Long_Float, F);` |
+| `Ricemath_Normal_Shock_Inverse` | `package Normal_Shock_Inverse is new Ricemath_Normal_Shock_Inverse (Long_Float, F);` |
+| `Ricemath_Oblique` | `package Oblique is new Ricemath_Oblique (Long_Float, F);` |
+| `Ricemath_Oblique_Wave` | `package Oblique_Wave is new Ricemath_Oblique_Wave (Long_Float, F);` |
+| `Ricemath_Prandtl_Meyer` | `package Prandtl_Meyer is new Ricemath_Prandtl_Meyer (Long_Float, F);` |
+| `Ricemath_Rayleigh` | `package Rayleigh is new Ricemath_Rayleigh (Long_Float, F);` |
+| `Ricemath_Rayleigh_Inverse` | `package Rayleigh_Inverse is new Ricemath_Rayleigh_Inverse (Long_Float, F);` |
+
+A function returns `F.Result`. If `R.Ok` is true, the number is `R.Value`. If not, `R.Failure` holds the error. Test `R.Ok` before you use `R.Value`.
+
+## Errors
+
+`Gamma` must be finite and greater than 1. Checks run in argument order, with `Gamma` first. There are three kinds of error:
+
+| Kind | Meaning |
+| --- | --- |
+| `Invalid_Input` | An argument is outside its domain. `Name` tells which one. `Reason` tells why. |
+| `No_Value` | The inputs are valid, but the result is not a finite number. |
+| `No_Convergence` | The solver reached its step limit. |
+
+`Display (R.Failure)` returns the same text as the Rust error: `invalid input gamma: must be finite and greater than 1`, `no value: <reason>` or `no convergence: <reason>`. `Regime` is `Subsonic` or `Supersonic`. `Shock_Branch` is `Weak` or `Strong`. `Version` is the version text of the crate.
+
+## Units
+
+Ratios, Mach numbers and `Gamma` have no unit. Angles (`Beta`, `Theta`, `Nu`, `Turn` and angle results) are in radians. The Fanno parameter `4 f L* / D` uses the Fanning friction factor `f`; the Darcy factor is `4 f`. A star means the sonic state of the same flow.
+
+## Functions
+
+There are 50 functions. Each one takes `Gamma` first when it needs it, then its numbers, then a `Regime` or a `Shock_Branch` when it needs one. The example of each function is a call that you can paste after the instantiation above.
+
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
+
+### Fanno_Temperature_Ratio
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Temperature_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Temperature_Ratio (1.4, 2.0);
+```
+
+### Fanno_Pressure_Ratio
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Pressure_Ratio (1.4, 2.0);
+```
+
+### Fanno_Density_Ratio
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Density_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Density_Ratio (1.4, 2.0);
+```
+
+### Fanno_Velocity_Ratio
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Velocity_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Velocity_Ratio (1.4, 2.0);
+```
+
+### Fanno_Total_Pressure_Ratio
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Total_Pressure_Ratio (1.4, 2.0);
+```
+
+### Fanno_Friction_Parameter
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Fanno`):
+
+```ada
+function Fanno_Friction_Parameter (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno.Fanno_Friction_Parameter (1.4, 2.0);
+```
+
+### Fanno_Mach_From_Friction_Parameter
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Value` (no unit): the friction parameter. It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma.
+- `regime` (`Regime::Subsonic` or `Regime::Supersonic`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Types:** `Gamma`: `Real`, `Value`: `Real`, `Branch`: `Regime`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+**It fails when:**
+- `Gamma` or the input value is outside its allowed range (`Invalid_Input`). A supersonic value at or above the limit gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Fanno_Inverse`):
+
+```ada
+function Fanno_Mach_From_Friction_Parameter (Gamma, Value : Real; Branch : Regime) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno_Inverse.Fanno_Mach_From_Friction_Parameter (1.4, 0.3, Subsonic);
+```
+
+### Fanno_Mach_From_Total_Pressure_Ratio
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p0/p0*, the stagnation pressure over that at Mach 1. It is finite and at least 1.
+- `regime` (`Regime::Subsonic` or `Regime::Supersonic`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`, `Branch`: `Regime`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Fanno_Inverse`):
+
+```ada
+function Fanno_Mach_From_Total_Pressure_Ratio (Gamma, Ratio : Real; Branch : Regime) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno_Inverse.Fanno_Mach_From_Total_Pressure_Ratio (1.4, 0.9, Subsonic);
+```
+
+### Fanno_Mach_From_Temperature_Ratio
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): T/T*, the temperature over that at Mach 1. It is finite, above 0 and below (gamma + 1) / 2.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit).
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio of 0 or above (gamma + 1) / 2 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Fanno_Inverse`):
+
+```ada
+function Fanno_Mach_From_Temperature_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno_Inverse.Fanno_Mach_From_Temperature_Ratio (1.4, 1.1);
+```
+
+### Fanno_Mach_From_Pressure_Ratio
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p/p*, the pressure over that at Mach 1. It is finite and above 0.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit).
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio of 0 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Fanno_Inverse`):
+
+```ada
+function Fanno_Mach_From_Pressure_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Fanno_Inverse.Fanno_Mach_From_Pressure_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Temperature_Ratio
+
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio T0/T, the stagnation temperature over the local temperature (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Isentropic`):
+
+```ada
+function Isentropic_Temperature_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic.Isentropic_Temperature_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Pressure_Ratio
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p0/p, the stagnation pressure over the local pressure (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Isentropic`):
+
+```ada
+function Isentropic_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic.Isentropic_Pressure_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Density_Ratio
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio rho0/rho, the stagnation density over the local density (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Isentropic`):
+
+```ada
+function Isentropic_Density_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic.Isentropic_Density_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Area_Ratio
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio A/A*, the flow area over the throat area (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Isentropic`):
+
+```ada
+function Isentropic_Area_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic.Isentropic_Area_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Mach_From_Temperature_Ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): T0/T, the stagnation temperature over the local temperature. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit), at least 0.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Isentropic_Inverse`):
+
+```ada
+function Isentropic_Mach_From_Temperature_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic_Inverse.Isentropic_Mach_From_Temperature_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Mach_From_Pressure_Ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p0/p, the stagnation pressure over the local pressure. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit), at least 0.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Isentropic_Inverse`):
+
+```ada
+function Isentropic_Mach_From_Pressure_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic_Inverse.Isentropic_Mach_From_Pressure_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Mach_From_Density_Ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): rho0/rho, the stagnation density over the local density. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit), at least 0.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Isentropic_Inverse`):
+
+```ada
+function Isentropic_Mach_From_Density_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic_Inverse.Isentropic_Mach_From_Density_Ratio (1.4, 2.0);
+```
+
+### Isentropic_Mach_From_Area_Ratio
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): A/A*, the flow area over the throat area. It is finite and at least 1.
+- `regime` (`Regime::Subsonic` or `Regime::Supersonic`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`, `Branch`: `Regime`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Isentropic_Inverse`):
+
+```ada
+function Isentropic_Mach_From_Area_Ratio (Gamma, Ratio : Real; Branch : Regime) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Isentropic_Inverse.Isentropic_Mach_From_Area_Ratio (1.4, 2.0, Subsonic);
+```
+
+### Normal_Shock_Mach
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio the Mach number after the shock (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Mach (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Mach (1.4, 2.0);
+```
+
+### Normal_Shock_Pressure_Ratio
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p2/p1, the pressure after the shock over the pressure before it (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Pressure_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Density_Ratio
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio rho2/rho1, the density after the shock over the density before it (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Density_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Density_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Temperature_Ratio
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio T2/T1, the temperature after the shock over the temperature before it (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Temperature_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Temperature_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Total_Pressure_Ratio
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Total_Pressure_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Pitot_Ratio
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Normal_Shock`):
+
+```ada
+function Normal_Shock_Pitot_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock.Normal_Shock_Pitot_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Mach_From_Pressure_Ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p2/p1, the pressure after the shock over that before it. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Normal_Shock_Inverse`):
+
+```ada
+function Normal_Shock_Mach_From_Pressure_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock_Inverse.Normal_Shock_Mach_From_Pressure_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Mach_From_Density_Ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): rho2/rho1, the density after the shock over that before it. It is finite, at least 1 and below (gamma + 1) / (gamma - 1).
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio outside the range gives `No_Value`.
+
+**Ada call** (package `Ricemath_Normal_Shock_Inverse`):
+
+```ada
+function Normal_Shock_Mach_From_Density_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock_Inverse.Normal_Shock_Mach_From_Density_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Mach_From_Temperature_Ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): T2/T1, the temperature after the shock over that before it (absolute temperatures). It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio below 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Normal_Shock_Inverse`):
+
+```ada
+function Normal_Shock_Mach_From_Temperature_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock_Inverse.Normal_Shock_Mach_From_Temperature_Ratio (1.4, 2.0);
+```
+
+### Normal_Shock_Mach_From_Downstream_Mach
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach2` (no unit): the Mach number after the shock. It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1.
+
+**Types:** `Gamma`: `Real`, `Mach2`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Mach2` is outside its allowed range (`Invalid_Input`). A `Mach2` outside the interval gives `No_Value`.
+
+**Ada call** (package `Ricemath_Normal_Shock_Inverse`):
+
+```ada
+function Normal_Shock_Mach_From_Downstream_Mach (Gamma, Mach2 : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock_Inverse.Normal_Shock_Mach_From_Downstream_Mach (1.4, 0.6);
+```
+
+### Normal_Shock_Mach_From_Total_Pressure_Ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p02/p01, the stagnation pressure after the shock over that before it. It is finite, above 0 and at most 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio of 0 or above 1 gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Normal_Shock_Inverse`):
+
+```ada
+function Normal_Shock_Mach_From_Total_Pressure_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Normal_Shock_Inverse.Normal_Shock_Mach_From_Total_Pressure_Ratio (1.4, 0.9);
+```
+
+### Oblique_Shock_Deflection
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `Beta` (radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`, `Beta`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The flow turning angle (radian).
+
+**It fails when:**
+- An input is outside its allowed range (`Invalid_Input`).
+- The shock angle is below the Mach angle, so no shock exists (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Deflection (Gamma, Mach, Beta : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Deflection (1.4, 2.0, 1.0);
+```
+
+### Oblique_Shock_Downstream_Mach
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `Beta` (radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`, `Beta`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number after the shock (no unit).
+
+**It fails when:**
+- An input is outside its allowed range (`Invalid_Input`).
+- The shock angle is below the Mach angle, so no shock exists (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Downstream_Mach (Gamma, Mach, Beta : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Downstream_Mach (1.4, 2.0, 1.0);
+```
+
+### Oblique_Shock_Max_Deflection
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The largest turning angle (radian).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Max_Deflection (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Max_Deflection (1.4, 2.0);
+```
+
+### Oblique_Shock_Max_Deflection_Wave_Angle
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The shock angle (radian) at the largest turn.
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Max_Deflection_Wave_Angle (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Max_Deflection_Wave_Angle (1.4, 2.0);
+```
+
+### Oblique_Shock_Sonic_Wave_Angle
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The shock angle (radian) at which the Mach number after the shock is 1.
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Sonic_Wave_Angle (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Sonic_Wave_Angle (1.4, 2.0);
+```
+
+### Oblique_Shock_Sonic_Deflection
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The turning angle (radian) at which the Mach number after the shock is 1.
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Oblique`):
+
+```ada
+function Oblique_Shock_Sonic_Deflection (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique.Oblique_Shock_Sonic_Deflection (1.4, 2.0);
+```
+
+### Oblique_Shock_Wave_Angle
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `Theta` (radian): the angle by which the flow turns. It is finite and at least 0.
+- `Branch` (`ShockBranch::Weak` or `ShockBranch::Strong`): which of the two possible shocks you want. The weak shock is the usual one.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`, `Theta`: `Real`, `Branch`: `Shock_Branch`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The shock angle (radian) of the branch that you chose.
+
+**It fails when:**
+- `Gamma`, `Mach` or `Theta` is outside its allowed range (`Invalid_Input`).
+- `Theta` is above the largest turn, so the shock is detached (`No_Value`).
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Oblique_Wave`):
+
+```ada
+function Oblique_Shock_Wave_Angle (Gamma, Mach, Theta : Real; Branch : Shock_Branch) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Oblique_Wave.Oblique_Shock_Wave_Angle (1.4, 2.0, 0.1, Weak);
+```
+
+### Prandtl_Meyer_Angle
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Prandtl-Meyer angle (radian). It is 0 at Mach 1.
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Prandtl_Meyer`):
+
+```ada
+function Prandtl_Meyer_Angle (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Prandtl_Meyer.Prandtl_Meyer_Angle (1.4, 2.0);
+```
+
+### Prandtl_Meyer_Max_Angle
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+
+**Types:** `Gamma`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The limit angle (radian).
+
+**It fails when:**
+- `Gamma` is outside its allowed range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Prandtl_Meyer`):
+
+```ada
+function Prandtl_Meyer_Max_Angle (Gamma : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Prandtl_Meyer.Prandtl_Meyer_Max_Angle (1.4);
+```
+
+### Prandtl_Meyer_Mach
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Nu` (radian): the Prandtl-Meyer angle. It is finite, at least 0 and below the limit angle.
+
+**Types:** `Gamma`: `Real`, `Nu`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit), at least 1.
+
+**It fails when:**
+- `Gamma` or `Nu` is outside its allowed range (`Invalid_Input`).
+- `Nu` is at or above the limit angle (`No_Value`).
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Prandtl_Meyer`):
+
+```ada
+function Prandtl_Meyer_Mach (Gamma, Nu : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Prandtl_Meyer.Prandtl_Meyer_Mach (1.4, 0.3);
+```
+
+### Expansion_Fan_Mach
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the Mach number before the corner. It is finite and at least 1.
+- `Turn` (radian): the angle of the corner. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`, `Turn`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number after the corner (no unit).
+
+**It fails when:**
+- An input is outside its allowed range (`Invalid_Input`).
+- The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (`No_Value`).
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Prandtl_Meyer`):
+
+```ada
+function Expansion_Fan_Mach (Gamma, Mach, Turn : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Prandtl_Meyer.Expansion_Fan_Mach (1.4, 2.0, 0.1);
+```
+
+### Mach_Angle
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+**Inputs and units:**
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Types:** `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach angle (radian). It is pi / 2 at Mach 1.
+
+**It fails when:**
+- `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Prandtl_Meyer`):
+
+```ada
+function Mach_Angle (Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Prandtl_Meyer.Mach_Angle (2.0);
+```
+
+### Rayleigh_Pressure_Ratio
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Pressure_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Temperature_Ratio
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Temperature_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Temperature_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Density_Ratio
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Density_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Density_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Velocity_Ratio
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Velocity_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Velocity_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Total_Temperature_Ratio
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Total_Temperature_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Total_Temperature_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Total_Pressure_Ratio
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Types:** `Gamma`: `Real`, `Mach`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+
+**It fails when:**
+- `Gamma` or `Mach` is outside its allowed range (`Invalid_Input`).
+- The result is too large for the number type (`No_Value`).
+
+**Ada call** (package `Ricemath_Rayleigh`):
+
+```ada
+function Rayleigh_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh.Rayleigh_Total_Pressure_Ratio (1.4, 2.0);
+```
+
+### Rayleigh_Mach_From_Total_Temperature_Ratio
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): T0/T0*, the stagnation temperature over that at Mach 1. It is finite and at least 0. The branch gives the upper limit.
+- `regime` (`Regime::Subsonic` or `Regime::Supersonic`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`, `Branch`: `Regime`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio outside the range of the branch gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Rayleigh_Inverse`):
+
+```ada
+function Rayleigh_Mach_From_Total_Temperature_Ratio (Gamma, Ratio : Real; Branch : Regime) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh_Inverse.Rayleigh_Mach_From_Total_Temperature_Ratio (1.4, 0.8, Subsonic);
+```
+
+### Rayleigh_Mach_From_Total_Pressure_Ratio
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p0/p0*, the stagnation pressure over that at Mach 1. It is finite and at least 0. The branch gives the range.
+- `regime` (`Regime::Subsonic` or `Regime::Supersonic`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`, `Branch`: `Regime`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio outside the range of the branch gives `No_Value`.
+- The solver does not finish (`No_Convergence`).
+
+**Ada call** (package `Ricemath_Rayleigh_Inverse`):
+
+```ada
+function Rayleigh_Mach_From_Total_Pressure_Ratio (Gamma, Ratio : Real; Branch : Regime) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh_Inverse.Rayleigh_Mach_From_Total_Pressure_Ratio (1.4, 0.9, Subsonic);
+```
+
+### Rayleigh_Mach_From_Pressure_Ratio
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+**Inputs and units:**
+- `Gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `Ratio` (no unit): p/p*, the pressure over that at Mach 1. It is finite, above 0 and below gamma + 1.
+
+**Types:** `Gamma`: `Real`, `Ratio`: `Real`. `Real` is `Float` or `Long_Float`; the result is `F.Result`.
+
+**Result:** The Mach number (no unit).
+
+**It fails when:**
+- `Gamma` or `Ratio` is outside its allowed range (`Invalid_Input`). A ratio of 0 or at least gamma + 1 gives `No_Value`.
+
+**Ada call** (package `Ricemath_Rayleigh_Inverse`):
+
+```ada
+function Rayleigh_Mach_From_Pressure_Ratio (Gamma, Ratio : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := Rayleigh_Inverse.Rayleigh_Mach_From_Pressure_Ratio (1.4, 1.5);
+```
+
+## Example
+
+The program below is `ada/examples/example_report.adb`. It uses three modules and shows one error. The AUnit test `Docs` compares this code and this output with the files.
+
+<!-- ada/examples/example_report.adb -->
+```ada
+with Ada.Long_Float_Text_IO;
+with Ada.Strings.Fixed;
+with Ricemath_Fluid_Compressible;
+with Ricemath_Isentropic;
+with Ricemath_Normal_Shock;
+with Ricemath_Rayleigh;
+
+function Example_Report return String is
+   package F renames Ricemath_Fluid_Compressible.Float_64;
+   package Isentropic is new Ricemath_Isentropic (Long_Float, F);
+   package Shock is new Ricemath_Normal_Shock (Long_Float, F);
+   package Heat is new Ricemath_Rayleigh (Long_Float, F);
+   New_Line : constant Character := Character'Val (10);
+   Gamma    : constant Long_Float := 1.4;
+   Mach     : constant Long_Float := 2.0;
+
+   function Image (Item : F.Result) return String;
+
+   function Image (Item : F.Result) return String is
+      Text : String (1 .. 12);
+   begin
+      if not Item.Ok then
+         return Ricemath_Fluid_Compressible.Display (Item.Failure);
+      end if;
+      Ada.Long_Float_Text_IO.Put (Text, Item.Value, Aft => 6, Exp => 0);
+      return Ada.Strings.Fixed.Trim (Text, Ada.Strings.Both);
+   end Image;
+begin
+   return
+     "T0/T: "
+     & Image (Isentropic.Isentropic_Temperature_Ratio (Gamma, Mach))
+     & New_Line
+     & "p0/p: "
+     & Image (Isentropic.Isentropic_Pressure_Ratio (Gamma, Mach))
+     & New_Line
+     & "p2/p1: "
+     & Image (Shock.Normal_Shock_Pressure_Ratio (Gamma, Mach))
+     & New_Line
+     & "Rayleigh T/T*: "
+     & Image (Heat.Rayleigh_Temperature_Ratio (Gamma, Mach))
+     & New_Line
+     & "Error: "
+     & Image (Isentropic.Isentropic_Temperature_Ratio (1.0, Mach));
+end Example_Report;
+```
+
+<!-- expected output of example_report -->
+```text
+T0/T: 1.800000
+p0/p: 7.824449
+p2/p1: 4.500000
+Rayleigh T/T*: 0.528926
+Error: invalid input gamma: must be finite and greater than 1
+```
+
+Gamma 1.4 and Mach 2.0 are the inputs; the last line passes `gamma` = 1.0, which is not allowed. Build and run it with `gprbuild -P ada/examples/examples.gpr`.
+
+## Release notes
+
+The newest release is first.
+
+### Unreleased
+
+- The Ada port has all 50 functions. It has `Float` and `Long_Float` versions, one page, one checked example and the Alire description.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
