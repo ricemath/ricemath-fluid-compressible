@@ -22,16 +22,19 @@ procedure Isentropic_Tests is
          I.Isentropic_Pressure_Ratio'Access,
          I.Isentropic_Density_Ratio'Access,
          I.Isentropic_Area_Ratio'Access);
-      Names : constant array (1 .. 4) of access constant String :=
-        (new String'("temperature"), new String'("pressure"),
-         new String'("density"), new String'("area"));
-      T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      Active : Positive := 1;
+      Names     : constant array (1 .. 4) of access constant String :=
+        (new String'("temperature"),
+         new String'("pressure"),
+         new String'("density"),
+         new String'("area"));
+      T         : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      Active    : Positive := 1;
       function Evaluate (Row : Positive) return F.Result is
       begin
-         return Functions (Active)
-           (F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
-            F.From_F64 (Fixture_Reader.Number (T, Row, "a1")));
+         return
+           Functions (Active)
+             (F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
+              F.From_F64 (Fixture_Reader.Number (T, Row, "a1")));
       end Evaluate;
       function Value (N : Positive; G, M : Real) return Real is
          R : constant F.Result := Functions (N) (G, M);
@@ -54,8 +57,8 @@ procedure Isentropic_Tests is
          for N in Functions'Range loop
             Active := N;
             declare
-               Name : constant String := "isentropic_" & Names (N).all
-                 & "_ratio";
+               Name         : constant String :=
+                 "isentropic_" & Names (N).all & "_ratio";
                Rows, Errors : Natural := 0;
             begin
                for Row in 1 .. T.Rows loop
@@ -75,13 +78,16 @@ procedure Isentropic_Tests is
       end Replay_All;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
-         Gammas : constant Values :=
-           (F.From_F64 (1.4), F.From_F64 (1.1),
-            F.From_F64 (5.0 / 3.0), 1.0 + 1.0 / 1_048_576.0);
-         Machs : constant Values := (0.01, 0.3, 1.0, 2.5, 7.0);
-         Sides : constant array (1 .. 2, 1 .. 5) of Real :=
-           ((0.01, 0.1, 0.5, 0.9, 0.999),
-            (1.001, 1.1, 2.0, 5.0, 20.0));
+         Gammas                       : constant Values :=
+           (F.From_F64 (1.4),
+            F.From_F64 (1.1),
+            F.From_F64 (5.0 / 3.0),
+            1.0 + 1.0 / 1_048_576.0);
+         Machs                        : constant Values :=
+           (0.01, 0.3, 1.0, 2.5, 7.0);
+         Sides                        :
+           constant array (1 .. 2, 1 .. 5) of Real :=
+             ((0.01, 0.1, 0.5, 0.9, 0.999), (1.001, 1.1, 2.0, 5.0, 20.0));
          Previous, A, Temp, P, Rho, K : Real;
       begin
          for G of Gammas loop
@@ -95,28 +101,33 @@ procedure Isentropic_Tests is
                P := Value (2, G, M);
                Rho := Value (3, G, M);
                K := 64.0 * (1.0 + abs F.Ln (P));
-               Assert (abs (Rho * Temp - P) <= K * F.Epsilon * abs P,
-                       "gas law");
+               Assert
+                 (abs (Rho * Temp - P) <= K * F.Epsilon * abs P, "gas law");
             end loop;
             for Side in 1 .. 2 loop
                Previous := (if Side = 1 then F.Max else 1.0);
                for J in 1 .. 5 loop
                   A := Value (4, G, Sides (Side, J));
-                  Assert (A > 1.0 and then
-                    (if Side = 1 then A < Previous else A > Previous),
-                    "area minimum and both branches");
+                  Assert
+                    (A > 1.0
+                     and then (if Side = 1
+                               then A < Previous
+                               else A > Previous),
+                     "area minimum and both branches");
                   Previous := A;
                end loop;
             end loop;
          end loop;
          for M of Values'(0.1, 1.0, 3.0) loop
             P := Value (2, Gammas (4), M);
-            Assert (abs (P / F.Exp (M * M / 2.0) - 1.0)
-                    < 1.0E-5 * (1.0 + M**4), "gamma near one");
+            Assert
+              (abs (P / F.Exp (M * M / 2.0) - 1.0) < 1.0E-5 * (1.0 + M**4),
+               "gamma near one");
          end loop;
          Temp := Value (1, F.From_F64 (1.4), 1.0E10);
-         Assert (abs (Temp / 2.0E19 - 1.0) < 4.0 * F.Epsilon,
-                 "large Mach temperature");
+         Assert
+           (abs (Temp / 2.0E19 - 1.0) < 4.0 * F.Epsilon,
+            "large Mach temperature");
       end Properties;
       procedure Errors is
          type Values is array (Positive range <>) of Real;
@@ -124,25 +135,40 @@ procedure Isentropic_Tests is
       begin
          for Fn of Functions loop
             for G of Values'(0.5, 1.0, -1.0, F.NaN, Inf, -Inf) loop
-               Error_Is (Fn (G, -1.0), Invalid_Input, "gamma",
-                         "must be finite and greater than 1");
+               Error_Is
+                 (Fn (G, -1.0),
+                  Invalid_Input,
+                  "gamma",
+                  "must be finite and greater than 1");
             end loop;
          end loop;
          for N in Functions'Range loop
             for M of Values'(-1.0, F.NaN, Inf, -Inf) loop
-               Error_Is (Functions (N) (F.From_F64 (1.4), M),
-                 Invalid_Input, "mach", (if N = 4
+               Error_Is
+                 (Functions (N) (F.From_F64 (1.4), M),
+                  Invalid_Input,
+                  "mach",
+                  (if N = 4
                    then "must be finite and greater than 0"
                    else "must be finite and at least 0"));
             end loop;
-            Error_Is (Functions (N) (F.From_F64 (1.4), F.Max),
-              No_Value, "", "the result is not a finite value of the type");
+            Error_Is
+              (Functions (N) (F.From_F64 (1.4), F.Max),
+               No_Value,
+               "",
+               "the result is not a finite value of the type");
          end loop;
-         Error_Is (Functions (4) (F.From_F64 (1.4), 0.0),
-           Invalid_Input, "mach", "must be finite and greater than 0");
+         Error_Is
+           (Functions (4) (F.From_F64 (1.4), 0.0),
+            Invalid_Input,
+            "mach",
+            "must be finite and greater than 0");
          if Real'Machine_Mantissa = 24 then
-            Error_Is (Functions (2) (F.From_F64 (1.4), 1.0E20),
-              No_Value, "", "the result is not a finite value of the type");
+            Error_Is
+              (Functions (2) (F.From_F64 (1.4), 1.0E20),
+               No_Value,
+               "",
+               "the result is not a finite value of the type");
          end if;
       end Errors;
    begin
@@ -150,10 +176,10 @@ procedure Isentropic_Tests is
       Properties;
       Errors;
    end Check;
-   procedure Narrow is new Check
-     (Float, Float_32, "tests/fixtures/values_f32.tsv", "LYW^");
-   procedure Wide is new Check
-     (Long_Float, Float_64, "tests/fixtures/values.tsv", "HQQX");
+   procedure Narrow is new
+     Check (Float, Float_32, "tests/fixtures/values_f32.tsv", "LYW^");
+   procedure Wide is new
+     Check (Long_Float, Float_64, "tests/fixtures/values.tsv", "HQQX");
    procedure Compare_Precisions is
       package F32 renames Float_32;
       package F64 renames Float_64;
@@ -176,12 +202,14 @@ procedure Isentropic_Tests is
             for N in A'Range loop
                declare
                   X : constant F32.Result := A (N) (G, M);
-                  Y : constant F64.Result := B (N) (Long_Float (G),
-                                                   Long_Float (M));
+                  Y : constant F64.Result :=
+                    B (N) (Long_Float (G), Long_Float (M));
                begin
                   Assert (X.Ok and Y.Ok, "precision comparison values");
-                  Assert (abs (Long_Float (X.Value) - Y.Value) / Y.Value
-                    < 64.0 * Long_Float (F32.Epsilon), "f32 agrees with f64");
+                  Assert
+                    (abs (Long_Float (X.Value) - Y.Value) / Y.Value
+                     < 64.0 * Long_Float (F32.Epsilon),
+                     "f32 agrees with f64");
                end;
             end loop;
          end loop;
