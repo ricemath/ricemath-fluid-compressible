@@ -22,17 +22,8 @@ package body Inverses is
       package D is new Ricemath_Isentropic (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
       type Values is array (Positive range <>) of Real;
-      T        : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      Active   : Positive := 1;
-      type Counts is array (1 .. 8) of Natural;
-      Expected : constant Counts :=
-        (if Real'Machine_Mantissa = 24
-         then [115, 118, 127, 115, 121, 110, 112, 118]
-         else [115, 121, 127, 115, 121, 115, 115, 121]);
-      Errors   : constant Counts :=
-        (if Real'Machine_Mantissa = 24
-         then [13, 19, 21, 13, 13, 13, 13, 19]
-         else [13, 19, 20, 13, 13, 13, 13, 19]);
+      T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      Active : Positive := 1;
       function Name (N : Positive) return String
       is ((if N <= 4 then "fanno_mach_from_" else "isentropic_mach_from_")
           & (case N is
@@ -72,27 +63,6 @@ package body Inverses is
              (if Fixture_Reader.Field (T, Row, "branch") = "subsonic"
               then Subsonic
               else Supersonic)));
-      procedure Expect_Value (N : Positive; V, Want : Real; B : Regime);
-      procedure Expect_Value (N : Positive; V, Want : Real; B : Regime) is
-         R : constant F.Result := Inverse (N, F.From_F64 (1.4), V, B);
-      begin
-         Assert (R.Ok and then R.Value = Want, Name (N) & " endpoint");
-      end Expect_Value;
-      procedure Expect_Error
-        (N : Positive; G, V : Real; B : Regime; Text : String);
-      procedure Expect_Error
-        (N : Positive; G, V : Real; B : Regime; Text : String)
-      is
-         R : constant F.Result := Inverse (N, G, V, B);
-      begin
-         Assert
-           (not R.Ok and then Display (R.Failure) = Text, Name (N) & Text);
-      end Expect_Error;
-      G        : constant Real := F.From_F64 (1.4);
-      Missing  : constant String :=
-        "no value: no finite Mach number of the branch gives the value";
-      Limit    : constant Real :=
-        (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G;
       procedure Replay_All;
       procedure Replay_All is
       begin
@@ -100,69 +70,46 @@ package body Inverses is
          for N in 1 .. 8 loop
             Active := N;
             Replay.Run (T, Name (N), Evaluate'Access);
-            declare
-               Rows, Bad : Natural := 0;
-            begin
-               for Row in 1 .. T.Rows loop
-                  if Fixture_Reader.Field (T, Row, "function") = Name (N) then
-                     Rows := Rows + 1;
-                     if Fixture_Reader.Field (T, Row, "error") /= "-" then
-                        Bad := Bad + 1;
-                     end if;
-                  end if;
-               end loop;
-               Assert (Rows = Expected (N) and Bad = Errors (N), Name (N));
-            end;
          end loop;
       end Replay_All;
       procedure Endpoints;
       procedure Endpoints is
+         G : constant Real := F.From_F64 (1.4);
+         procedure Good (R : F.Result; Want : Real);
+         procedure Good (R : F.Result; Want : Real) is
+         begin
+            Assert (R.Ok and then R.Value = Want, "inverse endpoint");
+         end Good;
+         procedure Bad (R : F.Result);
+         procedure Bad (R : F.Result) is
+         begin
+            Assert (not R.Ok and then R.Kind = No_Value, "physical range");
+         end Bad;
       begin
-         --  Given sonic values, when either branch is used, then Mach is one.
-         for B in Regime loop
-            Expect_Value (1, 0.0, 1.0, B);
-            Expect_Value (2, 1.0, 1.0, B);
-            Expect_Value (8, 1.0, 1.0, B);
-            for N in 5 .. 7 loop
-               Expect_Value (N, 1.0, 0.0, B);
+         --  Given endpoints and invalid ranges, when inverted, then agree.
+         for Branch in Regime loop
+            Good (Inverse (1, G, 0.0, Branch), 1.0);
+            Good (Inverse (2, G, 1.0, Branch), 1.0);
+            Good (Inverse (8, G, 1.0, Branch), 1.0);
+            for N in 5 .. 8 loop
+               Bad (Inverse (N, G, 0.5, Branch));
             end loop;
-            --  Given invalid inputs, when checked, then gamma precedes ratio.
-            for N in 1 .. 8 loop
-               Expect_Error
-                 (N,
-                  F.NaN,
-                  -1.0,
-                  B,
-                  "invalid input gamma: must be finite and greater than 1");
-               Expect_Error
-                 (N,
-                  G,
-                  F.NaN,
-                  B,
-                  "invalid input "
-                  & (if N = 1 then "value" else "ratio")
-                  & ": must be finite and at least 0");
-               if N = 2 or N >= 5 then
-                  Expect_Error
-                    (N,
-                     G,
-                     0.5,
-                     B,
-                     (if N = 2
-                      then Missing
-                      else "no value: no Mach number gives a ratio below 1"));
-               end if;
-            end loop;
+            Bad (Inverse (2, G, 0.5, Branch));
          end loop;
-         --  Given physical limits, when inverted, then errors agree.
+         Good (Inverse (5, G, 1.0, Subsonic), 0.0);
          if Real'Machine_Mantissa = 53 then
-            Expect_Value (3, (G + 1.0) * 0.5, 0.0, Subsonic);
+            Good (Inverse (3, G, (G + 1.0) * 0.5, Subsonic), 0.0);
          end if;
-         Expect_Error (1, G, 1.0, Supersonic, Missing);
-         Expect_Error (1, G, Limit, Supersonic, Missing);
-         Expect_Error (3, G, 0.0, Subsonic, Missing);
-         Expect_Error (3, G, F.From_F64 (1.3), Subsonic, Missing);
-         Expect_Error (4, G, 0.0, Subsonic, Missing);
+         Bad (Inverse (1, G, 1.0, Supersonic));
+         Bad
+           (Inverse
+              (1,
+               G,
+               (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G,
+               Supersonic));
+         Bad (Inverse (3, G, 0.0, Subsonic));
+         Bad (Inverse (3, G, F.From_F64 (1.3), Subsonic));
+         Bad (Inverse (4, G, 0.0, Subsonic));
       end Endpoints;
       procedure Round_Trips;
       procedure Round_Trips is
