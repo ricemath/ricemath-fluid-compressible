@@ -8,12 +8,12 @@ is
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Exp (X : Real) return Real is
    begin
-      if (X /= X) or else X = Infinity then
-         return X;
-      elsif X = -Infinity then
-         return 0.0;
-      end if;
-      return Math.Exp (X);
+      return
+        (if X /= X or else X = Infinity
+         then X
+         elsif X = -Infinity
+         then 0.0
+         else Math.Exp (X));
    exception
       when Constraint_Error =>
          return (if X < 0.0 then 0.0 else Infinity);
@@ -36,17 +36,15 @@ is
    function Ln_1p (X : Real) return Real is
       U : constant Real := 1.0 + X;
    begin
-      if X < -1.0 or else (X /= X) then
-         return NaN;
-      elsif X = -1.0 then
-         return -Infinity;
-      elsif U = 1.0 then
-         return X;
-      elsif X = Infinity then
-         return X;
-      end if;
       --  Correct the rounding error in the addition before taking log.
-      return Math.Log (U) - ((U - 1.0) - X) / U;
+      return
+        (if X < -1.0 or else X /= X
+         then NaN
+         elsif X = -1.0
+         then -Infinity
+         elsif U = 1.0 or else X = Infinity
+         then X
+         else Math.Log (U) - ((U - 1.0) - X) / U);
    end Ln_1p;
    function Atan2 (X, Y : Real) return Real is
       A : Real := X;
@@ -61,10 +59,7 @@ is
       if A = 0.0 then
          return
            Real'Copy_Sign
-             ((if B < 0.0 or else Real'Copy_Sign (1.0, B) < 0.0
-               then Pi
-               else 0.0),
-              A);
+             ((if Real'Copy_Sign (1.0, B) < 0.0 then Pi else 0.0), A);
       end if;
       return Math.Arctan (Y => A, X => B);
    end Atan2;

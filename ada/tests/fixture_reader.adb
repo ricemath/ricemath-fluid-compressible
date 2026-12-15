@@ -58,15 +58,8 @@ package body Fixture_Reader is
          end if;
          raise;
    end Read;
-   function Col (Item : Table; Name : String) return Natural is
-   begin
-      for I in 1 .. Natural (Item.Columns.Length) loop
-         if Item.Columns (I) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Col;
+   function Col (Item : Table; Name : String) return Natural
+   is (Natural (Item.Columns.Find_Index (Name)));
    function Field (Item : Table; Row, Column : Positive) return String
    is (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column));
    function Num (Text : String) return Long_Float
