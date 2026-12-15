@@ -55,3 +55,88 @@ fn readme_explains_simd_and_equal_bits() -> Result<(), Box<dyn core::error::Erro
     assert!(readme.contains("docs/benchmarks.md"));
     Ok(())
 }
+
+use core::hint::black_box;
+use ricemath_fluid_compressible::{
+    BatchError, Error, Float, batch_kernel, isentropic_temperature_ratio,
+    isentropic_temperature_ratio_batch, normal_shock_pressure_ratio,
+    normal_shock_pressure_ratio_batch,
+};
+use std::io::{self, Write};
+use std::time::{Duration, Instant};
+
+type Scalar<T> = fn(T, T) -> Result<T, Error>;
+type Batch<T> = fn(&[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
+
+// Warm up once, then report the median of five samples of at least 10 ms each.
+fn measure(mut run: impl FnMut()) -> f64 {
+    run();
+    let mut samples = [0.0; 5];
+    for sample in &mut samples {
+        let start = Instant::now();
+        let mut calls = 0_u32;
+        while start.elapsed() < Duration::from_millis(10) {
+            run();
+            calls += 1;
+        }
+        *sample = start.elapsed().as_secs_f64() * 1e9 / f64::from(calls);
+    }
+    samples.sort_by(f64::total_cmp);
+    samples.into_iter().nth(2).unwrap_or_default()
+}
+
+fn relation<T: Float>(
+    output: &mut impl Write,
+    name: &str,
+    ty: &str,
+    scalar: Scalar<T>,
+    batch: Batch<T>,
+) -> Result<(), Box<dyn core::error::Error>> {
+    for size in SIZES {
+        // Vary both inputs. All lanes use the finite, valid arithmetic path.
+        let gamma: Vec<_> = (0..size)
+            .map(|i| T::from_f64(1.1 + f64::from(u32::try_from(i % 31).unwrap_or_default()) / 100.0))
+            .collect();
+        let mach: Vec<_> = (0..size)
+            .map(|i| T::from_f64(1.0 + f64::from(u32::try_from(i % 101).unwrap_or_default()) / 20.0))
+            .collect();
+        let mut out = vec![Ok(T::ZERO); size];
+        let scalar_time = measure(|| {
+            for ((&g, &m), lane) in black_box(&gamma).iter().zip(black_box(&mach)).zip(&mut out) {
+                *lane = scalar(g, m);
+            }
+            black_box(&out);
+        });
+        let expected = out.clone();
+        batch(&gamma, &mach, &mut out)?;
+        for (actual, expected) in out.iter().zip(expected) {
+            assert_eq!(actual.as_ref().map(|x| x.to_bits_u64()), expected.map(Float::to_bits_u64).as_ref());
+        }
+        let batch_time = measure(|| {
+            black_box(batch(black_box(&gamma), black_box(&mach), black_box(&mut out)))
+                .unwrap_or_else(|error| assert!(false, "{error}"));
+            black_box(&out);
+        });
+        let elements = f64::from(u32::try_from(size)?);
+        writeln!(output, "| {name} | {ty} | {size} | {:.3} | {} | {:.3} |",
+            scalar_time / elements, batch_kernel(), batch_time / elements)?;
+    }
+    Ok(())
+}
+
+#[test]
+#[ignore = "manual release timing; see docs/benchmarks.md"]
+fn benchmark_batches() -> Result<(), Box<dyn core::error::Error>> {
+    let mut output = io::stdout().lock();
+    writeln!(output, "| Function | Type | Elements | Scalar loop ns/element | Kernel | Batch ns/element |")?;
+    writeln!(output, "|---|---|---:|---:|---|---:|")?;
+    macro_rules! run {
+        ($scalar:ident, $batch:ident) => {
+            relation(&mut output, stringify!($batch), "f32", $scalar::<f32>, $batch::<f32>)?;
+            relation(&mut output, stringify!($batch), "f64", $scalar::<f64>, $batch::<f64>)?;
+        };
+    }
+    run!(isentropic_temperature_ratio, isentropic_temperature_ratio_batch);
+    run!(normal_shock_pressure_ratio, normal_shock_pressure_ratio_batch);
+    Ok(())
+}
