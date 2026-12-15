@@ -138,13 +138,12 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     );
   });
 
-const setup = readFileSync(
-  new URL("./gate-setup.sh", import.meta.url),
-  "utf8",
-);
+const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 // The runner image ubuntu-24.04 has these tools: the setup does not install them.
 const imageTools = new Set(
-  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(" "),
+  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(
+    " ",
+  ),
 );
 // Tool name: text that the setup must hold to install it.
 const installedBy = {
@@ -465,7 +464,10 @@ test("crates.io package: list of this repository passes", () => {
   assert.equal(repositoryPackage.status, 0, repositoryPackage.stderr);
   const result = checkPackage(repositoryPackage.stdout);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+  assert.match(
+    result.stdout,
+    /^crates\.io package: \d+ files, archive \d+ bytes$/m,
+  );
 });
 
 test("crates.io package: an extra path fails and is named", () => {
@@ -511,7 +513,7 @@ function checkReleaseWorkflow(workflow) {
   assert.equal(cargoPublish.length, 1, "exactly one cargo publish step");
   assert.match(
     cargoPublish[0],
-    /^if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN }\}\n?$/,
+    /^if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
   );
   assert.match(top, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(top, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
