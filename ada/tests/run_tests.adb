@@ -16,6 +16,7 @@ procedure Run_Tests is
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
+      procedure Float_Helpers (Object : in out Test);
       procedure Fixture_Row_Counts (Object : in out Test);
       procedure Fixture_Bad_Row (Object : in out Test);
    end Contracts;
@@ -111,6 +112,51 @@ procedure Run_Tests is
            (not Bad.Ok and then Display (Bad.Failure) = "no value: r",
             "failure value");
       end Constants_And_Results;
+      procedure Float_Helpers (Object : in out Test) is
+         pragma Unreferenced (Object);
+         generic
+            type Real is digits <>;
+         procedure Check_Helpers;
+         procedure Check_Helpers is
+            package F is new Numerics (Real);
+            procedure Near (Actual, Expected : Real) is
+            begin
+               Assert (abs (Actual - Expected) <= 8.0 * F.Epsilon
+                       * abs Expected, "helper tolerance");
+            end Near;
+         begin
+            Near (F.Sqrt (4.0), 2.0);
+            Near (F.Exp (0.0), 1.0);
+            Near (F.Ln (1.0), 0.0);
+            Near (F.Exp_M1 (F.Epsilon), F.Epsilon);
+            Near (F.Ln_1p (F.Epsilon), F.Epsilon);
+            Near (F.Exp_M1 (-F.Epsilon), -F.Epsilon);
+            Near (F.Ln_1p (-F.Epsilon), -F.Epsilon);
+            Near (F.Sin (0.0), 0.0);
+            Near (F.Cos (0.0), 1.0);
+            Near (F.Tan (0.0), 0.0);
+            Near (F.Asin (0.0), 0.0);
+            Near (F.Atan (0.0), 0.0);
+            Near (F.Atan2 (1.0, 0.0), F.Frac_Pi_2);
+            Near (F.Atan2 (0.0, 1.0), 0.0);
+            Near (F.Abs_Value (-2.5), 2.5);
+            Near (F.From_F64 (0.5), 0.5);
+            Assert (F.To_F64 (0.5) = 0.5, "exact widening");
+            Near (F.Minimum (F.NaN, 2.0), 2.0);
+            Near (F.Maximum (F.NaN, 2.0), 2.0);
+            Assert (F.Is_NaN (F.Sqrt (-1.0)), "sqrt domain");
+            Assert (F.Is_NaN (F.Ln (-1.0)), "log domain");
+            Assert (F.Is_NaN (F.Asin (2.0)), "asin domain");
+            Assert (not F.Is_Finite (F.Ln (0.0)), "log zero");
+            Assert (not F.Is_Finite (F.Exp (F.Max)), "exp overflow");
+            Assert (F.Is_Finite (F.Max), "largest finite");
+         end Check_Helpers;
+         procedure Check_32_Helpers is new Check_Helpers (Float);
+         procedure Check_64_Helpers is new Check_Helpers (Long_Float);
+      begin
+         Check_32_Helpers;
+         Check_64_Helpers;
+      end Float_Helpers;
       procedure Fixture_Row_Counts (Object : in out Test) is
          pragma Unreferenced (Object);
          --  Counts equal those of the Go reader (data rows, no header).
@@ -173,6 +219,8 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
+      Tests.Add_Test
+        (Caller.Create ("Float helpers", Contracts.Float_Helpers'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
