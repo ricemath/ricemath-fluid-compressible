@@ -22,24 +22,18 @@ package body Ricemath_Fanno is
           Nonfinite'Length,
           (No_Value, 0, Nonfinite'Length, Nonfinite)));
    function Inputs
-     (Gamma, Mach : Real; Positive : Boolean := False) return F.Result;
-   function Inputs
-     (Gamma, Mach : Real; Positive : Boolean := False) return F.Result is
-   begin
-      if not F.Is_Finite (Gamma) or else Gamma <= F.One then
-         return Invalid ("gamma", "must be finite and greater than 1");
-      elsif not F.Is_Finite (Mach)
-        or else (if Positive then Mach <= F.Zero else Mach < F.Zero)
-      then
-         return
-           Invalid
-             ("mach",
-              (if Positive
-               then "must be finite and greater than 0"
-               else "must be finite and at least 0"));
-      end if;
-      return (True, No_Value, 0, 0, F.Zero);
-   end Inputs;
+     (Gamma, Mach : Real; Positive : Boolean := False) return F.Result
+   is (if not F.Is_Finite (Gamma) or else Gamma <= F.One
+       then Invalid ("gamma", "must be finite and greater than 1")
+       elsif not F.Is_Finite (Mach)
+         or else (if Positive then Mach <= F.Zero else Mach < F.Zero)
+       then
+         Invalid
+           ("mach",
+            (if Positive
+             then "must be finite and greater than 0"
+             else "must be finite and at least 0"))
+       else (True, No_Value, 0, 0, F.Zero));
    function Half_Gamma_Minus_One_Mach_Squared (Gamma, Mach : Real) return Real
    is ((Gamma - F.One) * Mach * Mach * F.Half);
    function Fanno_Temperature_Ratio (Gamma, Mach : Real) return F.Result is
