@@ -398,12 +398,12 @@ def self_test() -> int:
         mutations = [
             (
                 "src/lib.rs",
-                lambda text: text.replace('forbid(unsafe_code)', 'deny(unsafe_code)'),
+                lambda text: text.replace("forbid(unsafe_code)", "deny(unsafe_code)"),
                 "missing default unsafe forbid",
             ),
             (
                 "src/lib.rs",
-                lambda text: text.replace('deny(unsafe_code)', 'warn(unsafe_code)'),
+                lambda text: text.replace("deny(unsafe_code)", "warn(unsafe_code)"),
                 "missing SIMD unsafe deny",
             ),
             (
