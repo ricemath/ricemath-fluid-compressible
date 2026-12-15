@@ -31,6 +31,10 @@ procedure Run_Tests is
       procedure Run;
    end Oblique_Tests;
    package body Oblique_Tests is separate;
+   package Rayleigh_Tests is
+      procedure Run;
+   end Rayleigh_Tests;
+   package body Rayleigh_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -41,6 +45,7 @@ procedure Run_Tests is
       procedure Fanno (Object : in out Test);
       procedure Inverse_Relations (Object : in out Test);
       procedure Oblique (Object : in out Test);
+      procedure Rayleigh (Object : in out Test);
    end Contracts;
    package body Contracts is
       procedure Inverse_Relations (Object : in out Test) is
@@ -49,6 +54,11 @@ procedure Run_Tests is
          Inverses.Run;
          Shocks.Run;
       end Inverse_Relations;
+      procedure Rayleigh (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Rayleigh_Tests.Run;
+      end Rayleigh;
       procedure Oblique (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -264,6 +274,9 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Oblique replay and properties", Contracts.Oblique'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Rayleigh replay and properties", Contracts.Rayleigh'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
