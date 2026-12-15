@@ -33,6 +33,8 @@ is
       end loop;
       return Sum;
    end Exp_M1;
+   function Ln_1p (X : Real) return Real is
+      U : constant Real := 1.0 + X;
    begin
       if X < -1.0 or else (X /= X) then
          return NaN;
@@ -46,6 +48,8 @@ is
       --  Correct the rounding error in the addition before taking log.
       return Math.Log (U) - ((U - 1.0) - X) / U;
    end Ln_1p;
+   function Atan2 (X, Y : Real) return Real is
+      A : Real := X;
       B : Real := Y;
    begin
       if (X /= X) or else (Y /= Y) then

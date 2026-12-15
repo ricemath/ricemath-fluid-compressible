@@ -127,7 +127,10 @@ procedure Run_Tests is
                return (True, No_Value, 0, 0, F.NaN);
             end if;
             declare
-               E : constant String := Fixture_Reader.Field (T, Row, 6);
+               E :
+                 constant String
+                            (1 .. Fixture_Reader.Field (T, Row, 6)'Length) :=
+                   Fixture_Reader.Field (T, Row, 6);
             begin
                if E = "NoValue" then
                   return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
@@ -137,7 +140,7 @@ procedure Run_Tests is
                      Invalid_Input,
                      E'Length - 13,
                      0,
-                     (Invalid_Input, E'Length - 13, 0, "", E (E'First + 13 .. E'Last)));
+                     (Invalid_Input, E'Length - 13, 0, "", E (14 .. E'Last)));
                end if;
             end;
             return
