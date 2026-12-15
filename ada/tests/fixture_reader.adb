@@ -135,6 +135,145 @@ package body Fixture_Reader is
    end Number;
 
    package body Replays is
+      type Previous is record
+         Row          : Natural := 0;
+         Value, Bound : Long_Float := 0.0;
+      end record;
+      type Previous_Array is array (Positive range <>) of Previous;
+      type State (Capacity : Natural) is record
+         Result   : Report;
+         Failures : Unbounded_String;
+         Last     : Previous_Array (1 .. Capacity);
+         Used     : Natural := 0;
+      end record;
+      function Text
+        (Item : Table; Row : Positive; Column : String) return String;
+      procedure Fail
+        (Item : Table; Ctx : in out State; Row : Positive; Reason : String);
+      procedure Check_Value
+        (Item : Table; Ctx : in out State; Row : Positive; Y : Long_Float);
+
+      function Text
+        (Item : Table; Row : Positive; Column : String) return String
+      is (Field (Item, Row, Col (Item, Column)));
+      procedure Fail
+        (Item : Table; Ctx : in out State; Row : Positive; Reason : String) is
+      begin
+         Append
+           (Ctx.Failures,
+            "fixture line "
+            & To_String (Item.Lines (Row))
+            & ": "
+            & Reason
+            & Character'Val (10));
+      end Fail;
+      procedure Check_Value
+        (Item : Table; Ctx : in out State; Row : Positive; Y : Long_Float)
+      is
+         O     : constant Long_Float := Number (Item, Row, "o");
+         Unit  : constant Long_Float :=
+           Long_Float (F.Epsilon) * Number (Item, Row, "scale");
+         Bound : constant Long_Float := Number (Item, Row, "k") * Unit;
+         Slot  : Positive := Ctx.Used + 1;
+      begin
+         if Unit > 0.0 then
+            Ctx.Result.Worst :=
+              Long_Float'Max (Ctx.Result.Worst, abs (Y - O) / Unit);
+         end if;
+         if not (abs (Y - O) <= Bound) then
+            Fail (Item, Ctx, Row, "route O");
+         end if;
+         if Text (Item, Row, "x") /= "-" then
+            Ctx.Result.X_Rows := Ctx.Result.X_Rows + 1;
+            declare
+               X : constant Long_Float := Number (Item, Row, "x");
+            begin
+               if not (abs (Y - X) <= Bound + abs (X - O)) then
+                  Fail (Item, Ctx, Row, "route X");
+               end if;
+            end;
+         end if;
+         if Text (Item, Row, "mono") = "-" then
+            return;
+         end if;
+         for Index in 1 .. Ctx.Used loop
+            if Text (Item, Ctx.Last (Index).Row, "gamma")
+              = Text (Item, Row, "gamma")
+            then
+               Slot := Index;
+               exit;
+            end if;
+         end loop;
+         if Slot <= Ctx.Used then
+            Ctx.Result.Mono_Steps := Ctx.Result.Mono_Steps + 1;
+            declare
+               Step : constant Long_Float :=
+                 (if Text (Item, Row, "mono") = "up"
+                  then Y - Ctx.Last (Slot).Value
+                  else Ctx.Last (Slot).Value - Y);
+            begin
+               if not (-Step
+                       <= 2.0 * Long_Float'Max (Bound, Ctx.Last (Slot).Bound))
+               then
+                  Fail (Item, Ctx, Row, "route P");
+               end if;
+            end;
+         else
+            Ctx.Used := Ctx.Used + 1;
+         end if;
+         Ctx.Last (Slot) := (Row, Y, Bound);
+      end Check_Value;
+      procedure Check_Row
+        (Item     : Table;
+         Ctx      : in out State;
+         Row      : Positive;
+         Evaluate :
+           not null access function
+             (Branch : String; Args : Arguments) return F.Result)
+      is
+         Args     : Arguments (1 .. 3);
+         Count    : Natural := 0;
+         Expected : constant String := Text (Item, Row, "error");
+         Columns  : constant Field_Vectors.Vector :=
+           Split ("gamma" & Tab & "a1" & Tab & "a2");
+      begin
+         Ctx.Result.Rows := Ctx.Result.Rows + 1;
+         for Column of Columns loop
+            if Text (Item, Row, To_String (Column)) /= "-" then
+               Count := Count + 1;
+               Args (Count) :=
+                 F.From_F64 (Number (Item, Row, To_String (Column)));
+            end if;
+         end loop;
+         declare
+            Got : constant F.Result :=
+              Evaluate (Text (Item, Row, "branch"), Args (1 .. Count));
+            use Ricemath_Fluid_Compressible;
+         begin
+            if Expected /= "-" then
+               Ctx.Result.Error_Rows := Ctx.Result.Error_Rows + 1;
+               if Got.Ok then
+                  Fail (Item, Ctx, Row, "expected " & Expected);
+               elsif Expected = "NoValue" then
+                  if Got.Failure.Kind /= No_Value then
+                     Fail (Item, Ctx, Row, "expected NoValue");
+                  end if;
+               elsif Got.Failure.Kind /= Invalid_Input
+                 or else Expected /= "InvalidInput:" & Got.Failure.Name
+               then
+                  Fail (Item, Ctx, Row, "expected " & Expected);
+               end if;
+            elsif not Got.Ok then
+               Fail
+                 (Item,
+                  Ctx,
+                  Row,
+                  "unexpected error: " & Display (Got.Failure));
+            else
+               Check_Value (Item, Ctx, Row, F.To_F64 (Got.Value));
+            end if;
+         end;
+      end Check_Row;
       function Run
         (Item     : Table;
          Name     : String;
@@ -142,134 +281,20 @@ package body Fixture_Reader is
            not null access function
              (Branch : String; Args : Arguments) return F.Result) return Report
       is
-         Result   : Report;
-         Failures : Unbounded_String;
-         type Previous is record
-            Row          : Natural := 0;
-            Value, Bound : Long_Float := 0.0;
-         end record;
-         Last     : array (1 .. Item.Rows) of Previous;
-         Used     : Natural := 0;
-         function Text (Row : Positive; Column : String) return String;
-         procedure Fail (Row : Positive; Reason : String);
-         procedure Check_Value (Row : Positive; Y : Long_Float);
-         procedure Check_Row (Row : Positive);
-         function Text (Row : Positive; Column : String) return String
-         is (Field (Item, Row, Col (Item, Column)));
-         procedure Fail (Row : Positive; Reason : String) is
-         begin
-            Append
-              (Failures,
-               "fixture line "
-               & To_String (Item.Lines (Row))
-               & ": "
-               & Reason
-               & Character'Val (10));
-         end Fail;
-         procedure Check_Value (Row : Positive; Y : Long_Float) is
-            O     : constant Long_Float := Number (Item, Row, "o");
-            Unit  : constant Long_Float :=
-              Long_Float (F.Epsilon) * Number (Item, Row, "scale");
-            Bound : constant Long_Float := Number (Item, Row, "k") * Unit;
-            Slot  : Positive := Used + 1;
-         begin
-            if Unit > 0.0 then
-               Result.Worst :=
-                 Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-            end if;
-            if not (abs (Y - O) <= Bound) then
-               Fail (Row, "route O");
-            end if;
-            if Text (Row, "x") /= "-" then
-               Result.X_Rows := Result.X_Rows + 1;
-               declare
-                  X : constant Long_Float := Number (Item, Row, "x");
-               begin
-                  if not (abs (Y - X) <= Bound + abs (X - O)) then
-                     Fail (Row, "route X");
-                  end if;
-               end;
-            end if;
-            if Text (Row, "mono") = "-" then
-               return;
-            end if;
-            for Index in 1 .. Used loop
-               if Text (Last (Index).Row, "gamma") = Text (Row, "gamma") then
-                  Slot := Index;
-                  exit;
-               end if;
-            end loop;
-            if Slot <= Used then
-               Result.Mono_Steps := Result.Mono_Steps + 1;
-               declare
-                  Step : constant Long_Float :=
-                    (if Text (Row, "mono") = "up"
-                     then Y - Last (Slot).Value
-                     else Last (Slot).Value - Y);
-               begin
-                  if not (-Step
-                          <= 2.0 * Long_Float'Max (Bound, Last (Slot).Bound))
-                  then
-                     Fail (Row, "route P");
-                  end if;
-               end;
-            else
-               Used := Used + 1;
-            end if;
-            Last (Slot) := (Row, Y, Bound);
-         end Check_Value;
-         procedure Check_Row (Row : Positive) is
-            Args     : Arguments (1 .. 3);
-            Count    : Natural := 0;
-            Expected : constant String := Text (Row, "error");
-            Columns  : constant Field_Vectors.Vector :=
-              Split ("gamma" & Tab & "a1" & Tab & "a2");
-         begin
-            Result.Rows := Result.Rows + 1;
-            for Column of Columns loop
-               if Text (Row, To_String (Column)) /= "-" then
-                  Count := Count + 1;
-                  Args (Count) :=
-                    F.From_F64 (Number (Item, Row, To_String (Column)));
-               end if;
-            end loop;
-            declare
-               Got : constant F.Result :=
-                 Evaluate (Text (Row, "branch"), Args (1 .. Count));
-               use Ricemath_Fluid_Compressible;
-            begin
-               if Expected /= "-" then
-                  Result.Error_Rows := Result.Error_Rows + 1;
-                  if Got.Ok then
-                     Fail (Row, "expected " & Expected);
-                  elsif Expected = "NoValue" then
-                     if Got.Failure.Kind /= No_Value then
-                        Fail (Row, "expected NoValue");
-                     end if;
-                  elsif Got.Failure.Kind /= Invalid_Input
-                    or else Expected /= "InvalidInput:" & Got.Failure.Name
-                  then
-                     Fail (Row, "expected " & Expected);
-                  end if;
-               elsif not Got.Ok then
-                  Fail (Row, "unexpected error: " & Display (Got.Failure));
-               else
-                  Check_Value (Row, F.To_F64 (Got.Value));
-               end if;
-            end;
-         end Check_Row;
+         Ctx : State (Item.Rows);
       begin
          for Row in 1 .. Item.Rows loop
-            if Text (Row, "function") = Name then
-               Check_Row (Row);
+            if Text (Item, Row, "function") = Name then
+               Check_Row (Item, Ctx, Row, Evaluate);
             end if;
          end loop;
-         if Result.Rows = 0 then
+         if Ctx.Result.Rows = 0 then
             raise Fixture_Error with "no rows of " & Name;
-         elsif Length (Failures) > 0 then
-            raise Fixture_Error with "failed rows: " & To_String (Failures);
+         elsif Length (Ctx.Failures) > 0 then
+            raise Fixture_Error
+              with "failed rows: " & To_String (Ctx.Failures);
          end if;
-         return Result;
+         return Ctx.Result;
       end Run;
    end Replays;
 end Fixture_Reader;
