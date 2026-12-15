@@ -23,6 +23,10 @@ pub(super) fn scalar<T: Float>(
     if crate::x86_64::apply(gamma, mach, out, shock) {
         return Ok(());
     }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    if crate::aarch64::apply(gamma, mach, out, shock) {
+        return Ok(());
+    }
     for ((gamma, mach), out) in gamma
         .chunks(64)
         .zip(mach.chunks(64))

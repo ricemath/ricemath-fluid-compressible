@@ -74,6 +74,10 @@ mod solve;
 #[path = "simd/x86_64.rs"]
 mod x86_64;
 
+#[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+#[path = "simd/aarch64.rs"]
+mod aarch64;
+
 pub mod batch;
 pub mod fanno;
 pub mod fanno_inverse;

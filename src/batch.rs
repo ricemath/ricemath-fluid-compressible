@@ -54,6 +54,10 @@ pub fn batch_kernel() -> &'static str {
     if crate::x86_64::available() {
         return "avx2";
     }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    if crate::aarch64::available() {
+        return "neon";
+    }
     "scalar"
 }
 
