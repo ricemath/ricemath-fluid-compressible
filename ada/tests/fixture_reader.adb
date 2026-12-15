@@ -229,6 +229,13 @@ package body Fixture_Reader is
          Row      : Positive;
          Evaluate :
            not null access function
+             (Branch : String; Args : Arguments) return F.Result);
+      procedure Check_Row
+        (Item     : Table;
+         Ctx      : in out State;
+         Row      : Positive;
+         Evaluate :
+           not null access function
              (Branch : String; Args : Arguments) return F.Result)
       is
          Args     : Arguments (1 .. 3);
