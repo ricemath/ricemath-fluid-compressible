@@ -1,5 +1,5 @@
 --  Copyright (c) 2026 Kevin J. Rice
-with Ricemath_Fluid_Compressible;
+with Ricemath_Fluid_Compressible; use Ricemath_Fluid_Compressible;
 
 generic
    type Real is digits <>;
@@ -30,8 +30,6 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    type Inverse_Kind is
      (Friction, P0, Temp, Press, Total_T, Total_P, Total_Rho, Area);
    function Compute
-     (G, R   : Real;
-      Op     : Inverse_Kind;
-      Branch : Ricemath_Fluid_Compressible.Regime :=
-        Ricemath_Fluid_Compressible.Subsonic) return F.Result;
+     (G, R : Real; Op : Inverse_Kind; Branch : Regime := Subsonic)
+      return F.Result;
 end Ricemath_Fanno;

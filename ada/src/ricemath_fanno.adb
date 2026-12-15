@@ -2,7 +2,6 @@
 with Ricemath_Isentropic;
 
 package body Ricemath_Fanno is
-   use Ricemath_Fluid_Compressible;
    package I is new Ricemath_Isentropic (Real, F);
    function Invalid (Name, Reason : String) return F.Result
    is (False,
