@@ -32,7 +32,6 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    function Compute
      (G, R : Real; Op : Inverse_Kind; Branch : Regime := Subsonic)
       return F.Result;
-   --  Shared bracketing solver for monotone forward relations.
    generic
       with function Evaluate (X : Real) return Real;
    function Solve (Target : Real; Branch : Regime) return F.Result;
