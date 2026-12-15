@@ -290,10 +290,12 @@ procedure Run_Tests is
            (Fixture_Reader.Num ("inf") > Long_Float'Last
             and Fixture_Reader.Num ("-inf") < -Long_Float'Last,
             "infinity parsing");
-         declare
-            Unused : constant Long_Float := Fixture_Reader.Num ("bad");
          begin
-            Assert (False, "invalid number accepted");
+            declare
+               Unused : constant Long_Float := Fixture_Reader.Num ("bad");
+            begin
+               Assert (False, "invalid number accepted");
+            end;
          exception
             when Fixture_Reader.Fixture_Error =>
                null;
