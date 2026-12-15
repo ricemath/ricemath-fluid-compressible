@@ -1,5 +1,6 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ricemath_Fluid_Compressible; use Ricemath_Fluid_Compressible;
+
 generic
    type Real is digits <>;
    with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
