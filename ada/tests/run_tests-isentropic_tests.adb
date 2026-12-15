@@ -4,6 +4,7 @@ with Fixture_Reader;
 with Ricemath_Fluid_Compressible;
 with Ricemath_Isentropic;
 
+separate (Run_Tests)
 package body Isentropic_Tests is
    type Counts is array (1 .. 4) of Natural;
    use AUnit.Assertions;

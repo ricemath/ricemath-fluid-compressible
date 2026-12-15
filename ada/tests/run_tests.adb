@@ -1,6 +1,5 @@
 with Ada.Exceptions;
 with Fixture_Reader;
-with Isentropic_Tests;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -12,6 +11,10 @@ with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Compressible;
 
 procedure Run_Tests is
+   package Isentropic_Tests is
+      procedure Run;
+   end Isentropic_Tests;
+   package body Isentropic_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
