@@ -137,7 +137,7 @@ procedure Run_Tests is
                      Invalid_Input,
                      E'Length - 13,
                      0,
-                     (Invalid_Input, E'Length - 13, 0, "", E (14 .. E'Last)));
+                     (Invalid_Input, E'Length - 13, 0, "", E (E'First + 13 .. E'Last)));
                end if;
             end;
             return

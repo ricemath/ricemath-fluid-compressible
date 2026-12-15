@@ -1,3 +1,4 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Float_Helpers;
 --  Copyright (c) 2026 Kevin J. Rice
 with Ada.Unchecked_Conversion;
@@ -64,8 +65,9 @@ is
       Min_Positive    : constant Real := Real'Model_Small;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
       NaN             : constant Real := Real (IEEE_Bits.Quiet_NaN);
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       package Helpers is new
-        Ricemath_Float_Helpers (Real, IEEE_Bits.Quiet_NaN, IEEE_Bits.Infinity);
+        Ricemath_Float_Helpers (Real, NaN, Real'Base (IEEE_Bits.Infinity), Pi);
       function From_F64 (X : Long_Float) return Real
       is (Real'Base (X));
       function To_F64 (X : Real) return Long_Float
@@ -80,16 +82,33 @@ is
       is (X /= X);
       function Is_Finite (X : Real) return Boolean
       is (X >= -Max and then X <= Max);
-      function Sqrt (X : Real) return Real renames Helpers.Sqrt;
+      function Sqrt (X : Real) return Real
+      is (if X < 0.0 or else Is_NaN (X)
+          then NaN
+          elsif not Is_Finite (X)
+          then X
+          else Math.Sqrt (X));
       function Exp (X : Real) return Real renames Helpers.Exp;
       function Exp_M1 (X : Real) return Real renames Helpers.Exp_M1;
-      function Ln (X : Real) return Real renames Helpers.Ln;
+      function Ln (X : Real) return Real
+      is (if X < 0.0 or else Is_NaN (X)
+          then NaN
+          elsif X = 0.0
+          then -Real'Base (IEEE_Bits.Infinity)
+          elsif not Is_Finite (X)
+          then X
+          else Math.Log (X));
       function Ln_1p (X : Real) return Real renames Helpers.Ln_1p;
-      function Sin (X : Real) return Real renames Helpers.Sin;
-      function Cos (X : Real) return Real renames Helpers.Cos;
-      function Tan (X : Real) return Real renames Helpers.Tan;
-      function Asin (X : Real) return Real renames Helpers.Asin;
-      function Atan (X : Real) return Real renames Helpers.Atan;
+      function Sin (X : Real) return Real
+      is (if Is_Finite (X) then Math.Sin (X) else NaN);
+      function Cos (X : Real) return Real
+      is (if Is_Finite (X) then Math.Cos (X) else NaN);
+      function Tan (X : Real) return Real
+      is (if Is_Finite (X) then Math.Tan (X) else NaN);
+      function Asin (X : Real) return Real
+      is (if abs X <= 1.0 then Math.Arcsin (X) else NaN);
+      function Atan (X : Real) return Real
+      is (Helpers.Atan2 (X, 1.0));
       function Atan2 (X, Y : Real) return Real renames Helpers.Atan2;
       type Result
         (Ok                         : Boolean;
