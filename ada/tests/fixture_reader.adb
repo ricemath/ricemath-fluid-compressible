@@ -10,11 +10,11 @@ package body Fixture_Reader is
    begin
       for I in Text'Range loop
          if Text (I) = Character'Val (9) then
-            Result.Append (To_Unbounded_String (Text (First .. I - 1)));
+            Result.Append (Text (First .. I - 1));
             First := I + 1;
          end if;
       end loop;
-      Result.Append (To_Unbounded_String (Text (First .. Text'Last)));
+      Result.Append (Text (First .. Text'Last));
       return Result;
    end Split;
    function Read (Path : String) return Table is
@@ -44,7 +44,7 @@ package body Fixture_Reader is
             else
                Result.Cells.Append_Vector (Fields);
                Result.Rows := Result.Rows + 1;
-               Result.Lines.Append (To_Unbounded_String (Line'Image));
+               Result.Lines.Append (Line'Image);
             end if;
          end;
       end loop;
@@ -63,7 +63,7 @@ package body Fixture_Reader is
    function Col (Item : Table; Name : String) return Natural is
    begin
       for I in 1 .. Natural (Item.Columns.Length) loop
-         if To_String (Item.Columns (I)) = Name then
+         if Item.Columns (I) = Name then
             return I;
          end if;
       end loop;
@@ -87,19 +87,14 @@ package body Fixture_Reader is
    exception
       when Constraint_Error =>
          raise Fixture_Error
-           with
-             "fixture line"
-             & To_String (Item.Lines (Row))
-             & ": bad number in "
-             & Name;
+           with "fixture line" & Item.Lines (Row) & ": bad number in " & Name;
    end Number;
    package body Replays is
       function Run
         (Item     : Table;
          Name     : String;
-         Evaluate :
-           not null access function
-             (Branch : String; Args : Arguments) return F.Result) return Report
+         Evaluate : not null access function (Row : Positive) return F.Result)
+         return Report
       is
          Result : Report;
          Row    : Positive := 1;
@@ -119,11 +114,7 @@ package body Fixture_Reader is
          begin
             if not Ok then
                raise Fixture_Error
-                 with
-                   "fixture line"
-                   & To_String (Item.Lines (Row))
-                   & ": "
-                   & Reason;
+                 with "fixture line" & Item.Lines (Row) & ": " & Reason;
             end if;
          end Require;
          procedure Check (Y : Long_Float) is
@@ -169,42 +160,25 @@ package body Fixture_Reader is
          end Check;
          procedure Replay_Row;
          procedure Replay_Row is
-            Args  : Arguments (1 .. 3);
-            Count : Natural := 0;
-            E     : constant String := Text ("error");
+            E   : constant String := Text ("error");
+            Got : constant F.Result := Evaluate (Row);
+            use Ricemath_Fluid_Compressible;
          begin
             Result.Rows := Result.Rows + 1;
-            for C of
-              Split
-                ("gamma" & Character'Val (9) & "a1" & Character'Val (9) & "a2")
-            loop
-               if Text (To_String (C)) /= "-" then
-                  Count := Count + 1;
-                  Args (Count) := F.From_F64 (N (To_String (C)));
-               end if;
-            end loop;
-            declare
-               Got : constant F.Result :=
-                 Evaluate (Text ("branch"), Args (1 .. Count));
-               use Ricemath_Fluid_Compressible;
-            begin
-               if E /= "-" then
-                  Result.Error_Rows := Result.Error_Rows + 1;
-                  Require
-                    (not Got.Ok
-                     and then (if E = "NoValue"
-                               then Got.Failure.Kind = No_Value
-                               else
-                                 Got.Failure.Kind = Invalid_Input
-                                 and then E
-                                          = "InvalidInput:"
-                                            & Got.Failure.Name),
-                     "expected " & E);
-               else
-                  Require (Got.Ok, "unexpected error");
-                  Check (F.To_F64 (Got.Value));
-               end if;
-            end;
+            if E /= "-" then
+               Result.Error_Rows := Result.Error_Rows + 1;
+               Require
+                 (not Got.Ok
+                  and then (if E = "NoValue"
+                            then Got.Failure.Kind = No_Value
+                            else
+                              Got.Failure.Kind = Invalid_Input
+                              and then E = "InvalidInput:" & Got.Failure.Name),
+                  "expected " & E);
+            else
+               Require (Got.Ok, "unexpected error");
+               Check (F.To_F64 (Got.Value));
+            end if;
          end Replay_Row;
       begin
          for I in 1 .. Item.Rows loop

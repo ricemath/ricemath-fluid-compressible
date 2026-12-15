@@ -1,5 +1,4 @@
 with Ada.Exceptions;
-with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
@@ -120,26 +119,15 @@ procedure Run_Tests is
          package F is new Numerics (Real);
          package R is new Fixture_Reader.Replays (Real, F);
          T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-         Cursor : Natural := 0;
          Broken : Boolean := False;
-         function Evaluate
-           (Branch : String; Args : R.Arguments) return F.Result;
-         function Evaluate
-           (Branch : String; Args : R.Arguments) return F.Result
-         is
-            pragma Unreferenced (Branch, Args);
+         function Evaluate (Row : Positive) return F.Result;
+         function Evaluate (Row : Positive) return F.Result is
          begin
-            loop
-               Cursor := Cursor + 1;
-               exit when
-                 Fixture_Reader.Field (T, Cursor, 1)
-                 = "isentropic_temperature_ratio";
-            end loop;
             if Broken then
                return (True, No_Value, 0, 0, F.NaN);
             end if;
             declare
-               E : constant String := Fixture_Reader.Field (T, Cursor, 6);
+               E : constant String := Fixture_Reader.Field (T, Row, 6);
             begin
                if E = "NoValue" then
                   return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
@@ -157,11 +145,11 @@ procedure Run_Tests is
                No_Value,
                0,
                0,
-               F.From_F64 (Fixture_Reader.Number (T, Cursor, "o")));
+               F.From_F64 (Fixture_Reader.Number (T, Row, "o")));
          end Evaluate;
          Report : R.Report;
       begin
-         --  Given both fixtures, reading and replay retain Go counts and O/X/P.
+         --  Reading and replay retain Go counts and O/X/P.
          Assert (T.Rows = Count, "Go reader row count");
          Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
          Assert
@@ -192,7 +180,6 @@ procedure Run_Tests is
             and not F.Is_Finite (F.Exp (F.Max))
             and F.To_F64 (F.Abs_Value (-0.5)) = 0.5,
             "IEEE helpers");
-         Cursor := 0;
          Broken := True;
          Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
          Assert (False, "NaN must fail replay");
@@ -211,9 +198,9 @@ procedure Run_Tests is
          Narrow;
          Wide;
          --  Given a malformed row, the error names its physical line.
-         T.Columns.Append (Ada.Strings.Unbounded.To_Unbounded_String ("bad"));
-         T.Cells.Append (Ada.Strings.Unbounded.To_Unbounded_String ("bad"));
-         T.Lines.Append (Ada.Strings.Unbounded.To_Unbounded_String ("4"));
+         T.Columns.Append ("bad");
+         T.Cells.Append ("bad");
+         T.Lines.Append (" 4");
          declare
             Unused : constant Long_Float :=
               Fixture_Reader.Number (T, 1, "bad");
