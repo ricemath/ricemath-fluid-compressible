@@ -170,7 +170,8 @@ procedure Run_Tests is
          procedure Check_Replay (Path : String) is
             package F is new Numerics (Real);
             package R is new Fixture_Reader.Replays (Real, F);
-            Item   : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+            Item   : constant Fixture_Reader.Table :=
+              Fixture_Reader.Read (Path);
             Mode   : Natural := 0;
             Seen   : Natural := 0;
             function Evaluate
