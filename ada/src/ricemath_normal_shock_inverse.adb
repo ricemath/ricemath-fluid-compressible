@@ -13,12 +13,7 @@ package body Ricemath_Normal_Shock_Inverse is
           0,
           Reason'Length,
           (No_Value, 0, Reason'Length, Reason))
-       else
-         (False,
-          Invalid_Input,
-          Name'Length,
-          Reason'Length,
-          (Invalid_Input, Name'Length, Reason'Length, Reason, Name)));
+       else Solver.Invalid (Name, Reason));
    function Value (X : Real) return F.Result renames Solver.Value;
    function Total (G, R : Real) return F.Result;
    function Total (G, R : Real) return F.Result is
