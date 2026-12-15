@@ -148,29 +148,30 @@ package body Ricemath_Fanno is
       Target   : Real;
       Branch   : Regime) return F.Result
    is
+      L                      : constant Boolean := False;
+      H                      : constant Boolean := True;
       type Pair is array (Boolean) of Real;
       X                      : Pair :=
         (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
       Y, G, W                : Pair;
       Moving                 : constant Boolean := Branch = Supersonic;
       Last                   : Integer := 0;
-      Old_Width, Prev_Width  : Real := X (True) - X (False);
+      Old_Width, Prev_Width  : Real := X (H) - X (L);
       Width, Point, Residual : Real;
       Side                   : Boolean;
       function Narrow return Boolean
-      is (X (True) - X (False)
-          <= 2.0 * F.Epsilon * F.Maximum (abs X (False), abs X (True)));
+      is (X (H) - X (L) <= 2.0 * F.Epsilon * F.Maximum (abs X (L), abs X (H)));
       function Best return F.Result
-      is (Value (X (abs G (False) > abs G (True))));
+      is (Value (X (abs G (L) > abs G (H))));
    begin
-      Y := [Evaluate (X (False)), Evaluate (X (True))];
-      if F.Is_NaN (Y (False)) or else F.Is_NaN (Y (True)) then
+      Y := [Evaluate (X (L)), Evaluate (X (H))];
+      if F.Is_NaN (Y (L)) or else F.Is_NaN (Y (H)) then
          return Value (F.NaN);
       end if;
       for Step in 1 .. 2201 loop
          exit when
-           (Y (False) <= Target and then Target <= Y (True))
-           or else (Y (True) <= Target and then Target <= Y (False));
+           (Y (L) <= Target and then Target <= Y (H))
+           or else (Y (H) <= Target and then Target <= Y (L));
          X (not Moving) := X (Moving);
          Y (not Moving) := Y (Moving);
          X (Moving) := X (Moving) * (if Moving then 2.0 else 0.5);
@@ -185,9 +186,9 @@ package body Ricemath_Fanno is
             return Value (F.NaN);
          end if;
       end loop;
-      G := [Y (False) - Target, Y (True) - Target];
+      G := [Y (L) - Target, Y (H) - Target];
       W := G;
-      Old_Width := X (True) - X (False);
+      Old_Width := X (H) - X (L);
       Prev_Width := Old_Width;
       for End_Point in Boolean loop
          if Y (End_Point) = Target then
@@ -195,17 +196,17 @@ package body Ricemath_Fanno is
          end if;
       end loop;
       for Step in 1 .. 200 loop
-         Width := X (True) - X (False);
+         Width := X (H) - X (L);
          exit when Narrow;
-         Point := X (True) - W (True) * (Width / (W (True) - W (False)));
-         if not (Point > X (False) and then Point < X (True))
+         Point := X (H) - W (H) * (Width / (W (H) - W (L)));
+         if not (Point > X (L) and then Point < X (H))
            or else Width > 0.5 * Old_Width
          then
-            Point := X (False) + Width * 0.5;
+            Point := X (L) + Width * 0.5;
          end if;
          Old_Width := Prev_Width;
          Prev_Width := Width;
-         exit when Point <= X (False) or else Point >= X (True);
+         exit when Point <= X (L) or else Point >= X (H);
          Residual := Evaluate (Point);
          if F.Is_NaN (Residual) then
             return Value (F.NaN);
@@ -213,7 +214,7 @@ package body Ricemath_Fanno is
             return Value (Point);
          end if;
          Residual := Residual - Target;
-         Side := (Residual < 0.0) /= (G (False) < 0.0);
+         Side := (Residual < 0.0) /= (G (L) < 0.0);
          X (Side) := Point;
          G (Side) := Residual;
          W (Side) := Residual;
@@ -222,8 +223,7 @@ package body Ricemath_Fanno is
          end if;
          Last := Boolean'Pos (Side) + 1;
       end loop;
-      if Narrow or else X (False) + (X (True) - X (False)) * 0.5 <= X (False)
-      then
+      if Narrow or else X (L) + (X (H) - X (L)) * 0.5 <= X (L) then
          return Best;
       end if;
       return
@@ -295,27 +295,21 @@ package body Ricemath_Fanno is
                then "no finite Mach number of the branch gives the value"
                else "no Mach number gives a ratio below 1"));
       end if;
-      case Op is
-         when Friction | P0 | Area =>
-            return Branch_Mach (G, R, Op, Branch);
-
-         when Temp                 =>
-            C := (G + 1.0) * 0.5;
-            Q := (C / R - 1.0) * 2.0 / (G - 1.0);
-
-         when Press                =>
-            C := (G + 1.0) * 0.5;
-            Q := R * R;
-            Q :=
-              2.0 * C / (Q * (1.0 + F.Sqrt (1.0 + 2.0 * (G - 1.0) * C / Q)));
-
-         when Total_T              =>
-            Q := (R - 1.0) * 2.0 / (G - 1.0);
-
-         when Total_P | Total_Rho  =>
-            E := (if Op = Total_P then (G - 1.0) / G else G - 1.0) * F.Ln (R);
-            Q := 2.0 / (G - 1.0) * F.Exp_M1 (E);
-      end case;
+      if Op = Friction or else Op = P0 or else Op = Area then
+         return Branch_Mach (G, R, Op, Branch);
+      elsif Op = Temp then
+         C := (G + 1.0) * 0.5;
+         Q := (C / R - 1.0) * 2.0 / (G - 1.0);
+      elsif Op = Press then
+         C := (G + 1.0) * 0.5;
+         Q := R * R;
+         Q := 2.0 * C / (Q * (1.0 + F.Sqrt (1.0 + 2.0 * (G - 1.0) * C / Q)));
+      elsif Op = Total_T then
+         Q := (R - 1.0) * 2.0 / (G - 1.0);
+      else
+         E := (if Op = Total_P then (G - 1.0) / G else G - 1.0) * F.Ln (R);
+         Q := 2.0 / (G - 1.0) * F.Exp_M1 (E);
+      end if;
       return Value (F.Sqrt (Q));
    end Compute;
 end Ricemath_Fanno;

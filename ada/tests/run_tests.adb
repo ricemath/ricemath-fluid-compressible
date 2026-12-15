@@ -19,10 +19,6 @@ procedure Run_Tests is
       procedure Run;
    end Fanno_Tests;
    package body Fanno_Tests is separate;
-   package Inverse_Tests is
-      procedure Run;
-   end Inverse_Tests;
-   package body Inverse_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -31,14 +27,8 @@ procedure Run_Tests is
       procedure Fixture_Contracts (Object : in out Test);
       procedure Isentropic (Object : in out Test);
       procedure Fanno (Object : in out Test);
-      procedure Inverses (Object : in out Test);
    end Contracts;
    package body Contracts is
-      procedure Inverses (Object : in out Test) is
-         pragma Unreferenced (Object);
-      begin
-         Inverse_Tests.Run;
-      end Inverses;
       procedure Fanno (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -219,6 +209,7 @@ procedure Run_Tests is
                "line diagnostic");
       end Fixture_Contracts;
    end Contracts;
+   procedure Inverses (Object : in out Contracts.Test) is separate;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -243,8 +234,7 @@ procedure Run_Tests is
         (Caller.Create
            ("Fanno replay and properties", Contracts.Fanno'Access));
       Tests.Add_Test
-        (Caller.Create
-           ("Inverse replay and properties", Contracts.Inverses'Access));
+        (Caller.Create ("Inverse replay and properties", Inverses'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
