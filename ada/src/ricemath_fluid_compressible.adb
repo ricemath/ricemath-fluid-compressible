@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Fluid_Compressible
   with SPARK_Mode => On
 is
@@ -124,7 +125,8 @@ is
          elsif abs X = Infinity then
             if abs Y = Infinity then
                return
-                 Math.Arctan (Real'Copy_Sign (One, X), Real'Copy_Sign (One, Y));
+                 Math.Arctan
+                   (Real'Copy_Sign (One, X), Real'Copy_Sign (One, Y));
             end if;
             return Real'Copy_Sign (Frac_Pi_2, X);
          elsif abs Y = Infinity then

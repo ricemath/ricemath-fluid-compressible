@@ -119,18 +119,20 @@ procedure Run_Tests is
       procedure Check_Fixtures is
          package F is new Numerics (Real);
          package R is new Fixture_Reader.Replays (Real, F);
-         T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
          Cursor : Natural := 0;
          Broken : Boolean := False;
          function Evaluate
            (Branch : String; Args : R.Arguments) return F.Result;
          function Evaluate
-           (Branch : String; Args : R.Arguments) return F.Result is
+           (Branch : String; Args : R.Arguments) return F.Result
+         is
             pragma Unreferenced (Branch, Args);
          begin
             loop
                Cursor := Cursor + 1;
-               exit when Fixture_Reader.Field (T, Cursor, 1)
+               exit when
+                 Fixture_Reader.Field (T, Cursor, 1)
                  = "isentropic_temperature_ratio";
             end loop;
             if Broken then
@@ -142,35 +144,54 @@ procedure Run_Tests is
                if E = "NoValue" then
                   return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
                elsif E /= "-" then
-                  return (False, Invalid_Input, E'Length - 13, 0,
-                    (Invalid_Input, E'Length - 13, 0, "", E (14 .. E'Last)));
+                  return
+                    (False,
+                     Invalid_Input,
+                     E'Length - 13,
+                     0,
+                     (Invalid_Input, E'Length - 13, 0, "", E (14 .. E'Last)));
                end if;
             end;
-            return (True, No_Value, 0, 0,
-              F.From_F64 (Fixture_Reader.Number (T, Cursor, "o")));
+            return
+              (True,
+               No_Value,
+               0,
+               0,
+               F.From_F64 (Fixture_Reader.Number (T, Cursor, "o")));
          end Evaluate;
          Report : R.Report;
       begin
          --  Given both fixtures, reading and replay retain Go counts and O/X/P.
          Assert (T.Rows = Count, "Go reader row count");
          Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
-         Assert (Report.Error_Rows > 0 and Report.X_Rows > 0
-           and Report.Mono_Steps > 0, "replay routes");
+         Assert
+           (Report.Error_Rows > 0
+            and Report.X_Rows > 0
+            and Report.Mono_Steps > 0,
+            "replay routes");
          --  Given float helpers, identities agree within the fixture bound.
-         Assert (F.Sqrt (9.0) = 3.0 and F.Exp (0.0) = 1.0
-           and F.Ln (1.0) = 0.0 and F.Sin (0.0) = 0.0
-           and F.Cos (0.0) = 1.0 and F.Tan (0.0) = 0.0
-           and F.Asin (0.0) = 0.0 and F.Atan (0.0) = 0.0
-           and F.Atan2 (-0.0, -1.0) = -F.Pi, "elementary helpers");
-         Assert (abs (F.Exp_M1 (F.Epsilon) - F.Epsilon)
-           <= 4.0 * F.Epsilon ** 2
-           and abs (F.Ln_1p (F.Epsilon) - F.Epsilon)
-           <= 4.0 * F.Epsilon ** 2, "small arguments");
-         Assert (F.Minimum (F.NaN, 2.0) = 2.0
-           and F.Maximum (F.NaN, 2.0) = 2.0
-           and F.Is_NaN (F.Sqrt (-1.0))
-           and not F.Is_Finite (F.Exp (F.Max))
-           and F.To_F64 (F.Abs_Value (-0.5)) = 0.5, "IEEE helpers");
+         Assert
+           (F.Sqrt (9.0) = 3.0
+            and F.Exp (0.0) = 1.0
+            and F.Ln (1.0) = 0.0
+            and F.Sin (0.0) = 0.0
+            and F.Cos (0.0) = 1.0
+            and F.Tan (0.0) = 0.0
+            and F.Asin (0.0) = 0.0
+            and F.Atan (0.0) = 0.0
+            and F.Atan2 (-0.0, -1.0) = -F.Pi,
+            "elementary helpers");
+         Assert
+           (abs (F.Exp_M1 (F.Epsilon) - F.Epsilon) <= 4.0 * F.Epsilon**2
+            and abs (F.Ln_1p (F.Epsilon) - F.Epsilon) <= 4.0 * F.Epsilon**2,
+            "small arguments");
+         Assert
+           (F.Minimum (F.NaN, 2.0) = 2.0
+            and F.Maximum (F.NaN, 2.0) = 2.0
+            and F.Is_NaN (F.Sqrt (-1.0))
+            and not F.Is_Finite (F.Exp (F.Max))
+            and F.To_F64 (F.Abs_Value (-0.5)) = 0.5,
+            "IEEE helpers");
          Cursor := 0;
          Broken := True;
          Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
@@ -181,10 +202,10 @@ procedure Run_Tests is
       end Check_Fixtures;
       procedure Fixture_Contracts (Object : in out Test) is
          pragma Unreferenced (Object);
-         procedure Narrow is new Check_Fixtures
-           (Float, "tests/fixtures/values_f32.tsv", 6609);
-         procedure Wide is new Check_Fixtures
-           (Long_Float, "tests/fixtures/values.tsv", 6653);
+         procedure Narrow is new
+           Check_Fixtures (Float, "tests/fixtures/values_f32.tsv", 6609);
+         procedure Wide is new
+           Check_Fixtures (Long_Float, "tests/fixtures/values.tsv", 6653);
          T : Fixture_Reader.Table;
       begin
          Narrow;
@@ -194,14 +215,17 @@ procedure Run_Tests is
          T.Cells.Append (Ada.Strings.Unbounded.To_Unbounded_String ("bad"));
          T.Lines.Append (Ada.Strings.Unbounded.To_Unbounded_String ("4"));
          declare
-            Unused : constant Long_Float := Fixture_Reader.Number (T, 1, "bad");
+            Unused : constant Long_Float :=
+              Fixture_Reader.Number (T, 1, "bad");
          begin
             Assert (False, "bad number must fail");
          end;
       exception
          when E : Fixture_Reader.Fixture_Error =>
-            Assert (Ada.Exceptions.Exception_Message (E)
-              = "fixture line 4: bad number in bad", "line diagnostic");
+            Assert
+              (Ada.Exceptions.Exception_Message (E)
+               = "fixture line 4: bad number in bad",
+               "line diagnostic");
       end Fixture_Contracts;
    end Contracts;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
@@ -219,7 +243,8 @@ procedure Run_Tests is
         (Caller.Create
            ("Both float contracts", Contracts.Constants_And_Results'Access));
       Tests.Add_Test
-        (Caller.Create ("Fixture contracts", Contracts.Fixture_Contracts'Access));
+        (Caller.Create
+           ("Fixture contracts", Contracts.Fixture_Contracts'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
