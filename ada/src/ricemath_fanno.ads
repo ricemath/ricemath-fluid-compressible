@@ -32,14 +32,7 @@ package Ricemath_Fanno with SPARK_Mode => Off is
        range Ricemath_Fluid_Compressible.No_Value
              .. Ricemath_Fluid_Compressible.No_Convergence;
    type Inverse_Operation is
-     (Friction,
-      Fanno_P0,
-      Temperature,
-      Pressure,
-      Total_T,
-      Total_P,
-      Total_Rho,
-      Area);
+     (Friction, P0, Temp, Press, Total_T, Total_P, Total_Rho, Area);
    function Compute
      (G, R   : Real;
       Op     : Inverse_Operation;

@@ -230,15 +230,13 @@ package body Ricemath_Fanno is
         Failure
           ("the bracketing solver reached its step limit", No_Convergence);
    end Solve;
-   function Compute
-     (G, R : Real; Op : Inverse_Operation; Branch : Regime := Subsonic)
-      return F.Result
+   function Branch_Mach
+     (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result;
+   function Branch_Mach
+     (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result
    is
-      Missing        : constant String :=
-        (if Op <= Pressure
-         then "no finite Mach number of the branch gives the value"
-         else "no Mach number gives a ratio below 1");
-      C, Q, Exponent : Real;
+      Limit : constant Real :=
+        (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G;
       function Evaluate (Mach : Real) return Real;
       function Evaluate (Mach : Real) return Real is
          Y : constant F.Result :=
@@ -256,74 +254,68 @@ package body Ricemath_Fanno is
             else F.From_F64 (IEEE_Bits.Infinity));
       end Evaluate;
    begin
+      if R = (if Op = Friction then 0.0 else 1.0) then
+         return Value (1.0);
+      elsif Op = Friction and then Branch = Supersonic and then R >= Limit then
+         return
+           Failure ("no finite Mach number of the branch gives the value");
+      end if;
       declare
-         Checked : constant F.Result :=
-           Inputs (G, R, Name => (if Op = Friction then "value" else "ratio"));
+         Root : constant F.Result := Solve (Evaluate'Access, R, Branch);
       begin
-         if not Checked.Ok then
-            return Checked;
+         if not Root.Ok or else Op /= Area then
+            return Root;
          end if;
+         declare
+            Forward : constant F.Result :=
+              I.Isentropic_Area_Ratio (G, Root.Value);
+         begin
+            return (if Forward.Ok then Root else Forward);
+         end;
       end;
-      if (Op >= Total_T or else Op = Fanno_P0) and then R < 1.0 then
-         return Failure (Missing);
+   end Branch_Mach;
+   function Compute
+     (G, R : Real; Op : Inverse_Operation; Branch : Regime := Subsonic)
+      return F.Result
+   is
+      Checked : constant F.Result :=
+        Inputs (G, R, Name => (if Op = Friction then "value" else "ratio"));
+      C, Q, E : Real;
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      if ((Op >= Total_T or else Op = P0) and then R < 1.0)
+        or else ((Op = Temp or else Op = Press) and then R = 0.0)
+        or else (Op = Temp and then R > 1.0 and then (R - 1.0) * 2.0 > G - 1.0)
+      then
+         return
+           Failure
+             ((if Op <= Press
+               then "no finite Mach number of the branch gives the value"
+               else "no Mach number gives a ratio below 1"));
       end if;
       case Op is
-         when Friction | Fanno_P0 | Area =>
-            if R = (if Op = Friction then 0.0 else 1.0) then
-               return Value (1.0);
-            end if;
-            if Op = Friction
-              and then Branch = Supersonic
-              and then R
-                       >= (G + 1.0)
-                          / (2.0 * G)
-                          * F.Ln ((G + 1.0) / (G - 1.0))
-                          - 1.0 / G
-            then
-               return Failure (Missing);
-            end if;
-            declare
-               Root : constant F.Result := Solve (Evaluate'Access, R, Branch);
-            begin
-               if not Root.Ok or else Op /= Area then
-                  return Root;
-               end if;
-               declare
-                  Forward : constant F.Result :=
-                    I.Isentropic_Area_Ratio (G, Root.Value);
-               begin
-                  return (if Forward.Ok then Root else Forward);
-               end;
-            end;
+         when Friction | P0 | Area =>
+            return Branch_Mach (G, R, Op, Branch);
 
-         when Temperature | Pressure     =>
+         when Temp                 =>
             C := (G + 1.0) * 0.5;
-            if R = 0.0
-              or else (Op = Temperature
-                       and then R > 1.0
-                       and then (R - 1.0) * 2.0 > G - 1.0)
-            then
-               return Failure (Missing);
-            end if;
+            Q := (C / R - 1.0) * 2.0 / (G - 1.0);
+
+         when Press                =>
+            C := (G + 1.0) * 0.5;
             Q := R * R;
-            return
-              Value
-                (F.Sqrt
-                   ((if Op = Temperature
-                     then (C / R - 1.0) * 2.0 / (G - 1.0)
-                     else
-                       2.0
-                       * C
-                       / (Q
-                          * (1.0 + F.Sqrt (1.0 + 2.0 * (G - 1.0) * C / Q))))));
+            Q :=
+              2.0 * C / (Q * (1.0 + F.Sqrt (1.0 + 2.0 * (G - 1.0) * C / Q)));
 
-         when Total_T                    =>
-            return Value (F.Sqrt ((R - 1.0) * 2.0 / (G - 1.0)));
+         when Total_T              =>
+            Q := (R - 1.0) * 2.0 / (G - 1.0);
 
-         when Total_P | Total_Rho        =>
-            Exponent :=
-              (if Op = Total_P then (G - 1.0) / G else G - 1.0) * F.Ln (R);
-            return Value (F.Sqrt (2.0 / (G - 1.0) * F.Exp_M1 (Exponent)));
+         when Total_P | Total_Rho  =>
+            E := (if Op = Total_P then (G - 1.0) / G else G - 1.0) * F.Ln (R);
+            Q := 2.0 / (G - 1.0) * F.Exp_M1 (E);
       end case;
+      return Value (F.Sqrt (Q));
    end Compute;
 end Ricemath_Fanno;
