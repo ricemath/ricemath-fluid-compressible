@@ -34,3 +34,4 @@ The gate retry uses a writable Wine runtime directory under target/xll and conti
 The gate retry uses a writable Wine runtime directory under target/xll and continues through cached checks; focused Ada validation remains green.
 The gate retry uses a writable Wine runtime directory under target/xll and continues through cached checks; focused Ada validation remains green.
 The gate retry uses a writable Wine runtime directory under target/xll and continues through cached checks; focused Ada validation remains green.
+Final: completed six oblique relations and Deflection_Of with formula/unit/error comments, both-precision fixture replay and Rust property ports. Two full gate attempts passed all preceding checks but stopped in Wine: wineserver cannot create /run/user/1000/wine/server-fc02-1466169f on the read-only filesystem; XDG_RUNTIME_DIR did not redirect it. No GATE GREEN claim. Wave-angle and Prandtl-Meyer remain for continuation under the 400-line provision.
