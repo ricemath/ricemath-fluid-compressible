@@ -13,8 +13,10 @@ procedure Inverses (Object : in out Contracts.Test) is
       type Real is digits <>;
       with package F is new Numerics (Real);
       Path : String;
-   procedure Check_Precision;
-   procedure Check_Precision is
+   package Check_Precision is
+      procedure Run;
+   end Check_Precision;
+   package body Check_Precision is
       package A is new Ricemath_Fanno_Inverse (Real, F);
       package B is new Ricemath_Isentropic_Inverse (Real, F);
       package C is new Ricemath_Fanno (Real, F);
@@ -92,99 +94,119 @@ procedure Inverses (Object : in out Contracts.Test) is
         "no value: no finite Mach number of the branch gives the value";
       Limit    : constant Real :=
         (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G;
-   begin
-      --  Given fixtures, when replayed, then O, X and errors agree.
-      for N in 1 .. 8 loop
-         Active := N;
-         Replay.Run (T, Name (N), Evaluate'Access);
-         declare
-            Rows, Bad : Natural := 0;
-         begin
-            for Row in 1 .. T.Rows loop
-               if Fixture_Reader.Field (T, Row, "function") = Name (N) then
-                  Rows := Rows + 1;
-                  if Fixture_Reader.Field (T, Row, "error") /= "-" then
-                     Bad := Bad + 1;
-                  end if;
-               end if;
-            end loop;
-            Assert (Rows = Expected (N) and Bad = Errors (N), Name (N));
-         end;
-      end loop;
-      --  Given sonic values, when either branch is used, then Mach is one.
-      for B in Regime loop
-         Expect_Value (1, 0.0, 1.0, B);
-         Expect_Value (2, 1.0, 1.0, B);
-         Expect_Value (8, 1.0, 1.0, B);
-         for N in 5 .. 7 loop
-            Expect_Value (N, 1.0, 0.0, B);
-         end loop;
-         --  Given invalid inputs, when checked, then gamma precedes ratio.
+      procedure Replay_All;
+      procedure Replay_All is
+      begin
+         --  Given fixtures, when replayed, then O, X and errors agree.
          for N in 1 .. 8 loop
-            Expect_Error
-              (N,
-               F.NaN,
-               -1.0,
-               B,
-               "invalid input gamma: must be finite and greater than 1");
-            Expect_Error
-              (N,
-               G,
-               F.NaN,
-               B,
-               "invalid input "
-               & (if N = 1 then "value" else "ratio")
-               & ": must be finite and at least 0");
-            if N = 2 or N >= 5 then
+            Active := N;
+            Replay.Run (T, Name (N), Evaluate'Access);
+            declare
+               Rows, Bad : Natural := 0;
+            begin
+               for Row in 1 .. T.Rows loop
+                  if Fixture_Reader.Field (T, Row, "function") = Name (N) then
+                     Rows := Rows + 1;
+                     if Fixture_Reader.Field (T, Row, "error") /= "-" then
+                        Bad := Bad + 1;
+                     end if;
+                  end if;
+               end loop;
+               Assert (Rows = Expected (N) and Bad = Errors (N), Name (N));
+            end;
+         end loop;
+      end Replay_All;
+      procedure Endpoints;
+      procedure Endpoints is
+      begin
+         --  Given sonic values, when either branch is used, then Mach is one.
+         for B in Regime loop
+            Expect_Value (1, 0.0, 1.0, B);
+            Expect_Value (2, 1.0, 1.0, B);
+            Expect_Value (8, 1.0, 1.0, B);
+            for N in 5 .. 7 loop
+               Expect_Value (N, 1.0, 0.0, B);
+            end loop;
+            --  Given invalid inputs, when checked, then gamma precedes ratio.
+            for N in 1 .. 8 loop
+               Expect_Error
+                 (N,
+                  F.NaN,
+                  -1.0,
+                  B,
+                  "invalid input gamma: must be finite and greater than 1");
                Expect_Error
                  (N,
                   G,
-                  0.5,
+                  F.NaN,
                   B,
-                  (if N = 2
-                   then Missing
-                   else "no value: no Mach number gives a ratio below 1"));
-            end if;
-         end loop;
-      end loop;
-      --  Given physical limits, when inverted, then endpoints or errors agree.
-      Expect_Value (3, (G + 1.0) * 0.5, 0.0, Subsonic);
-      Expect_Error (1, G, 1.0, Supersonic, Missing);
-      Expect_Error (1, G, Limit, Supersonic, Missing);
-      Expect_Error (3, G, 0.0, Subsonic, Missing);
-      Expect_Error (3, G, F.From_F64 (1.3), Subsonic, Missing);
-      Expect_Error (4, G, 0.0, Subsonic, Missing);
-      --  Rust round trips use f64; fixtures above cover both precisions.
-      if Real'Machine_Mantissa = 53 then
-         --  Given forward ratios, when inverted, then Mach is recovered.
-         for G of
-           Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
-         loop
-            for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
-               for N in 1 .. 8 loop
-                  declare
-                     R : constant F.Result :=
-                       Inverse
-                         (N,
-                          G,
-                          Forward (N, G, M).Value,
-                          (if M < 1.0 then Subsonic else Supersonic));
-                  begin
-                     Assert
-                       (R.Ok and then abs (R.Value - M) <= 1.0E-10 * M,
-                        Name (N));
-                  end;
-               end loop;
+                  "invalid input "
+                  & (if N = 1 then "value" else "ratio")
+                  & ": must be finite and at least 0");
+               if N = 2 or N >= 5 then
+                  Expect_Error
+                    (N,
+                     G,
+                     0.5,
+                     B,
+                     (if N = 2
+                      then Missing
+                      else "no value: no Mach number gives a ratio below 1"));
+               end if;
             end loop;
          end loop;
-      end if;
+         --  Given physical limits, when inverted, then endpoints or errors agree.
+         if Real'Machine_Mantissa = 53 then
+            Expect_Value (3, (G + 1.0) * 0.5, 0.0, Subsonic);
+         end if;
+         Expect_Error (1, G, 1.0, Supersonic, Missing);
+         Expect_Error (1, G, Limit, Supersonic, Missing);
+         Expect_Error (3, G, 0.0, Subsonic, Missing);
+         Expect_Error (3, G, F.From_F64 (1.3), Subsonic, Missing);
+         Expect_Error (4, G, 0.0, Subsonic, Missing);
+      end Endpoints;
+      procedure Round_Trips;
+      procedure Round_Trips is
+      begin
+         --  Rust round trips use f64; fixtures above cover both precisions.
+         if Real'Machine_Mantissa = 53 then
+            --  Given forward ratios, when inverted, then Mach is recovered.
+            for G of
+              Values'
+                [F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
+            loop
+               for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
+                  for N in 1 .. 8 loop
+                     declare
+                        R : constant F.Result :=
+                          Inverse
+                            (N,
+                             G,
+                             Forward (N, G, M).Value,
+                             (if M < 1.0 then Subsonic else Supersonic));
+                     begin
+                        Assert
+                          (R.Ok and then abs (R.Value - M) <= 1.0E-10 * M,
+                           Name (N));
+                     end;
+                  end loop;
+               end loop;
+            end loop;
+         end if;
 
+      end Round_Trips;
+      procedure Run is
+      begin
+         Replay_All;
+         Endpoints;
+         Round_Trips;
+      end Run;
    end Check_Precision;
-   procedure Narrow is new
+   package Narrow is new
      Check_Precision (Float, Float_32, "tests/fixtures/values_f32.tsv");
-   procedure Wide is new
+   package Wide is new
      Check_Precision (Long_Float, Float_64, "tests/fixtures/values.tsv");
 begin
-   Narrow;
-   Wide;
+   Narrow.Run;
+   Wide.Run;
 end Inverses;
