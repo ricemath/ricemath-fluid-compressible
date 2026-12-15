@@ -90,10 +90,12 @@ package body Inverse_Tests is
       procedure Round_Trips is
          Gammas : constant Values :=
            [F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)];
-         Bound  : constant Real :=
-           (if Real'Machine_Mantissa = 24
-            then F.From_F64 (2.0E-4)
-            else F.From_F64 (1.0E-10));
+         --  In f32 the forward ratio loses digits near zero Mach.
+         --  Propagate its rounding through dM/dr, proportional to 1/M.
+         function Bound (G, M : Real) return Real
+         is (if Real'Machine_Mantissa = 24
+             then 4.0 * F.Epsilon * (1.0 + M * M) / ((G - 1.0) * M)
+             else F.From_F64 (1.0E-10) * M);
       begin
          --  Given forward ratios, when inverted, then Mach is recovered.
          for G of Gammas loop
@@ -110,7 +112,7 @@ package body Inverse_Tests is
                   begin
                      Assert (R.Ok, "round trip returns a value");
                      Assert
-                       (abs (R.Value - M) <= Bound * M,
+                       (abs (R.Value - M) <= Bound (G, M),
                         Name (N)
                         & " g="
                         & G'Image
@@ -143,7 +145,7 @@ package body Inverse_Tests is
       begin
          --  Given sonic inputs, when inverted, then branches meet at one.
          for Branch in Regime loop
-            for N of Counts'[1, 2, 8, 3, 4, 3, 4, 8] loop
+            for N of Counts'[1, 2, 3, 4, 8, 1, 2, 8] loop
                declare
                   R : constant F.Result :=
                     Inverse (N, G, (if N = 1 then 0.0 else 1.0), Branch);
