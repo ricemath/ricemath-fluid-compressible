@@ -5,8 +5,7 @@ with Ricemath_Fanno_Inverse;
 with Ricemath_Isentropic_Inverse;
 
 separate (Run_Tests)
-procedure Inverses (Object : in out Contracts.Test) is
-   pragma Unreferenced (Object);
+package body Inverses is
    use AUnit.Assertions;
    use Ricemath_Fluid_Compressible;
    generic
@@ -206,7 +205,9 @@ procedure Inverses (Object : in out Contracts.Test) is
      Check_Precision (Float, Float_32, "tests/fixtures/values_f32.tsv");
    package Wide is new
      Check_Precision (Long_Float, Float_64, "tests/fixtures/values.tsv");
-begin
-   Narrow.Run;
-   Wide.Run;
+   procedure Run is
+   begin
+      Narrow.Run;
+      Wide.Run;
+   end Run;
 end Inverses;
