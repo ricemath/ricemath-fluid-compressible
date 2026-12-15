@@ -505,6 +505,119 @@ tar -xf "$go_tmp/go.tar" -C "$go_tmp"
 )
 rm -rf "$go_tmp"
 
+# Ada tools are optional. All generated files stay outside ada/.
+ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+export ADA_BUILD_DIR="$PWD/target/ada"
+mkdir -p "$ADA_BUILD_DIR/bin" "$ADA_BUILD_DIR/tests"
+step "Ada: gate contract tests"
+node --input-type=module <<'JS_ADA_GATE'
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+const gate = readFileSync("tools/gate.sh", "utf8");
+const start = gate.indexOf('\nstep "Ada: build with warnings as errors"');
+const end = gate.indexOf("\nperl_files()", start);
+assert.ok(start > 0 && end > start, "Ada steps follow Go");
+const tools = ["gprbuild", "gnatformat", "gnatcheck", "gnatprove", "AUnit"];
+function run({ missing = [], fail = "" } = {}) {
+  // Shell functions model optional tools without a compiler or temporary files.
+  const script = `
+set -euo pipefail
+step() { :; }
+ada_skip() { printf '%s: %s\\n' SKIPPED "$1"; }
+export ADA_BUILD_DIR="$PWD/target/ada"
+command() { [[ " $MISSING " != *" $2 "* ]]; }
+nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
+gprls() { [[ "$*" == "-P ada/tests/tests.gpr --closure" && "$AUNIT" == yes ]]; }
+timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
+${gate.slice(start, end)}
+printf 'GATE GREEN\\n'
+`;
+  return spawnSync("/bin/bash", ["-c", script], {
+    encoding: "utf8", timeout: 900,
+    env: { ...process.env, PATH: "/nonexistent", MISSING: missing.join(" "),
+      FAIL: fail,
+      AUNIT: missing.includes("AUnit") ? "no" : "yes" },
+  });
+}
+test("Given optional tools, when steps run, then skip or fail correctly", () => {
+  for (const options of [{ missing: ["gprbuild"] }, { missing: tools }]) {
+    const result = run(options);
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(result.stdout.trim().split("\n"), [
+      ...tools.map((tool) => "SKIPPED" + ": " + tool), "GATE GREEN",
+    ]);
+  }
+  for (const tool of tools) {
+    const failed = run({ fail: tool });
+    assert.equal(failed.status, 1, failed.stderr);
+    assert.doesNotMatch(failed.stdout, /GATE GREEN/);
+    if (tool === "gprbuild") continue;
+    const missing = run({ missing: [tool] });
+    assert.equal(missing.status, 0, missing.stderr);
+    assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
+  }
+  const result = run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /SKIPPED/);
+  for (const pattern of [/gnatformat --check/,
+    /gnatcheck .*-rules -from=ada\/gnatcheck.rules/,
+    /gnatprove .*--level=2 --mode=silver/,
+    /--checks-as-errors=on --warnings=error/,
+    /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
+});
+test("Given project paths, when built, then output stays under target/ada", () => {
+  const project = readFileSync("ada/ricemath_fluid_compressible.gpr", "utf8");
+  const tests = readFileSync("ada/tests/tests.gpr", "utf8");
+  assert.match(gate.slice(0, start), /export ADA_BUILD_DIR="\$PWD\/target\/ada"/);
+  for (const text of [project, tests]) {
+    assert.match(text, /external \("ADA_BUILD_DIR", "(?:\.\.\/)+target\/ada"\)/);
+    assert.match(text, /for Object_Dir use Build_Dir/);
+  }
+  assert.match(project, /for Library_Dir use Build_Dir/);
+  assert.match(tests, /for Exec_Dir use Build_Dir/);
+  for (const flag of ["-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa",
+    "-gnatVF", "-ffp-contract=off", "-gnaty", "-O1"]) assert.ok(project.includes(`"${flag}"`));
+  assert.deepEqual(readdirSync("ada", { recursive: true })
+    .filter((name) => /\.(?:o|ali|a|lexch|bexch)$/.test(name)), []);
+});
+JS_ADA_GATE
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
+else
+  ada_skip gprbuild
+fi
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+else
+  ada_skip gnatformat
+fi
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_fluid_compressible.gpr -U \
+    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+else
+  ada_skip gnatcheck
+fi
+step "Ada: gnatprove level 2 silver"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -j2 -P ada/ricemath_fluid_compressible.gpr --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error
+else
+  ada_skip gnatprove
+fi
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
+   gprls -P ada/tests/tests.gpr --closure >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  timeout 60 "$ADA_BUILD_DIR/bin/run_tests"
+else
+  ada_skip AUnit
+fi
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
