@@ -52,8 +52,13 @@ package body Oblique_Tests is
       function Evaluate (Row : Positive) return F.Result is
          function Input (Column : String) return Real
          is (F.From_F64 (Fixture_Reader.Number (T, Row, Column)));
-         G : constant Real := Input ("gamma");
-         A : constant Real := Input ("a1");
+         function Optional (Column : String) return Real
+         is (if Fixture_Reader.Field (T, Row, Column) = "-"
+             then 0.0
+             else Input (Column));
+         --  Max angle has no a1 and mach angle has no gamma: read '-' as 0.
+         G : constant Real := Optional ("gamma");
+         A : constant Real := Optional ("a1");
       begin
          case Active is
             when 7      =>
