@@ -3,6 +3,7 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
+   subtype Wide is Long_Float;
    package Bits renames Ricemath_Fluid_Compressible.IEEE_Bits;
    function Split (Text : String) return Field_Vectors.Vector;
    function Split (Text : String) return Field_Vectors.Vector is
@@ -62,10 +63,8 @@ package body Fixture_Reader is
    is (Item.Cells
          ((Row - 1)
           * Natural (Item.Columns.Length)
-          + Natural (Item.Columns.Find_Index (Name))));
-   function Number
-     (Item : Table; Row : Positive; Name : String) return Long_Float
-   is
+          + Item.Columns.Find_Index (Name)));
+   function Number (Item : Table; Row : Positive; Name : String) return Wide is
       Text : constant String := Field (Item, Row, Name);
    begin
       return
@@ -75,7 +74,7 @@ package body Fixture_Reader is
          then Bits.Infinity
          elsif Text = "-inf"
          then -Bits.Infinity
-         else Long_Float'Value (Text));
+         else Wide'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error
@@ -91,13 +90,13 @@ package body Fixture_Reader is
          Count  : Natural := 0;
          Row    : Positive := 1;
          type History is record
-            Value, Bound : Long_Float := 0.0;
+            Value, Bound : Wide := 0.0;
          end record;
          Last   : array (1 .. Item.Rows) of History;
          Groups : Field_Vectors.Vector;
          function Text (Column : String) return String
          is (Field (Item, Row, Column));
-         function N (Column : String) return Long_Float
+         function N (Column : String) return Wide
          is (Number (Item, Row, Column));
          procedure Require (Ok : Boolean; Reason : String);
          procedure Require (Ok : Boolean; Reason : String) is
@@ -107,11 +106,11 @@ package body Fixture_Reader is
                  with "fixture line" & Item.Lines (Row) & ": " & Reason;
             end if;
          end Require;
-         procedure Check (Y : Long_Float);
-         procedure Check (Y : Long_Float) is
-            O     : constant Long_Float := N ("o");
-            Bound : constant Long_Float :=
-              N ("k") * (Long_Float (F.Epsilon) * N ("scale"));
+         procedure Check (Y : Wide);
+         procedure Check (Y : Wide) is
+            O     : constant Wide := N ("o");
+            Bound : constant Wide :=
+              N ("k") * (Wide (F.Epsilon) * N ("scale"));
             Slot  : Natural := Natural (Groups.Find_Index (Text ("gamma")));
          begin
             Require (abs (Y - O) <= Bound, "route O");
@@ -130,7 +129,7 @@ package body Fixture_Reader is
                  ((if Text ("mono") = "up"
                    then Last (Slot).Value - Y
                    else Y - Last (Slot).Value)
-                  <= 2.0 * Long_Float'Max (Bound, Last (Slot).Bound),
+                  <= 2.0 * Wide'Max (Bound, Last (Slot).Bound),
                   "route P");
             end if;
             Last (Slot) := (Y, Bound);
