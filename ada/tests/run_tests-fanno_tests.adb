@@ -20,8 +20,9 @@ package body Fanno_Tests is
    package body Precision_Tests is
       package I is new Ricemath_Fanno (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
+      type Values is array (Positive range <>) of Real;
       type Operation is access function (G, M : Real) return F.Result;
-      Functions    : constant array (1 .. 6) of Operation :=
+      Functions          : constant array (1 .. 6) of Operation :=
         [I.Fanno_Temperature_Ratio'Access,
          I.Fanno_Pressure_Ratio'Access,
          I.Fanno_Density_Ratio'Access,
@@ -37,27 +38,31 @@ package body Fanno_Tests is
                when 4      => "velocity_ratio",
                when 5      => "total_pressure_ratio",
                when others => "friction_parameter"));
-      T            : constant Fixture_Reader.Table :=
+      T                  : constant Fixture_Reader.Table :=
         Fixture_Reader.Read (Path);
-      Active       : Positive := 1;
-      Rows, Errors : Counts := [others => 0];
+      Active             : Positive := 1;
+      Rows, Error_Counts : Counts := [others => 0];
+      function Evaluate (Row : Positive) return F.Result;
       function Evaluate (Row : Positive) return F.Result is
       begin
          Rows (Active) := Rows (Active) + 1;
          if Fixture_Reader.Field (T, Row, "error") /= "-" then
-            Errors (Active) := Errors (Active) + 1;
+            Error_Counts (Active) := Error_Counts (Active) + 1;
          end if;
          return
            Functions (Active)
              (F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
               F.From_F64 (Fixture_Reader.Number (T, Row, "a1")));
       end Evaluate;
+      function Value (N : Positive; G, M : Real) return Real;
       function Value (N : Positive; G, M : Real) return Real is
          R : constant F.Result := Functions (N) (G, M);
       begin
          Assert (R.Ok, "property needs a finite value");
          return R.Value;
       end Value;
+      procedure Error_Is
+        (R : F.Result; Kind : Error_Kind; Name, Reason : String);
       procedure Error_Is
         (R : F.Result; Kind : Error_Kind; Name, Reason : String) is
       begin
@@ -67,6 +72,7 @@ package body Fanno_Tests is
             Assert (R.Failure.Name = Name, "first invalid input");
          end if;
       end Error_Is;
+      procedure Replay_All;
       procedure Replay_All is
       begin
          for N in Functions'Range loop
@@ -74,10 +80,10 @@ package body Fanno_Tests is
             Replay.Run (T, Name (N), Evaluate'Access);
          end loop;
          Assert (Rows = Expected_Rows, "replay counts");
-         Assert (Errors = Expected_Errors, "replay error counts");
+         Assert (Error_Counts = Expected_Errors, "replay error counts");
       end Replay_All;
+      procedure Properties;
       procedure Properties is
-         type Values is array (Positive range <>) of Real;
          Gammas          : constant Values :=
            [F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)];
          Temp, P, Rho, V : Real;
@@ -104,8 +110,8 @@ package body Fanno_Tests is
             end loop;
          end loop;
       end Properties;
+      procedure Friction;
       procedure Friction is
-         type Values is array (Positive range <>) of Real;
          G              : constant Real := F.From_F64 (1.4);
          H              : constant Real := (G - 1.0) * 0.5;
          Limit          : constant Real :=
@@ -132,18 +138,21 @@ package body Fanno_Tests is
                "series matches logarithm");
          end loop;
       end Friction;
+      procedure Errors;
       procedure Errors is
-         type Values is array (Positive range <>) of Real;
-         Inf : constant Real := F.From_F64 (IEEE_Bits.Infinity);
-         G   : constant Real := F.From_F64 (1.4);
+         Gamma_Reason       : constant String :=
+           "must be finite and greater than 1";
+         Positive_Reason    : constant String :=
+           "must be finite and greater than 0";
+         Nonnegative_Reason : constant String :=
+           "must be finite and at least 0";
+         Inf                : constant Real := F.From_F64 (IEEE_Bits.Infinity);
+         G                  : constant Real := F.From_F64 (1.4);
       begin
          for Fn of Functions loop
             for Bad_G of Values'[0.0, 0.5, 1.0, -1.0, F.NaN, Inf, -Inf] loop
                Error_Is
-                 (Fn (Bad_G, F.NaN),
-                  Invalid_Input,
-                  "gamma",
-                  "must be finite and greater than 1");
+                 (Fn (Bad_G, F.NaN), Invalid_Input, "gamma", Gamma_Reason);
             end loop;
          end loop;
          for N in Functions'Range loop
@@ -153,8 +162,8 @@ package body Fanno_Tests is
                   Invalid_Input,
                   "mach",
                   (if N = 1 or N = 4
-                   then "must be finite and at least 0"
-                   else "must be finite and greater than 0"));
+                   then Nonnegative_Reason
+                   else Positive_Reason));
             end loop;
             for M of Values'[0.0, Real'Copy_Sign (0.0, -1.0)] loop
                if N = 1 then
@@ -168,7 +177,7 @@ package body Fanno_Tests is
                     (Functions (N) (G, M),
                      Invalid_Input,
                      "mach",
-                     "must be finite and greater than 0");
+                     Positive_Reason);
                end if;
             end loop;
          end loop;
