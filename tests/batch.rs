@@ -43,7 +43,7 @@ fn fixture_lanes<T: Float>() {
         assert!(report.rows > 0);
         let (gamma, mach): (Vec<_>, Vec<_>) = inputs.into_inner().into_iter().unzip();
         // Given fixture lanes, chunk boundaries and repeated inputs retain scalar bits.
-        for count in [0, 1, 63, 64, 65, 200, gamma.len()] {
+        for count in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200, gamma.len()] {
             let g: Vec<_> = gamma.iter().copied().cycle().take(count).collect();
             let m: Vec<_> = mach.iter().copied().cycle().take(count).collect();
             let mut out = vec![Ok(T::ZERO); count];
@@ -121,5 +121,21 @@ fn isolated_errors() {
 fn length_errors_write_nothing() {
     wrong_lengths::<f64>();
     wrong_lengths::<f32>();
-    assert_eq!(r::batch_kernel(), "scalar");
+    assert_eq!(r::batch_kernel(), expected_kernel());
+}
+
+fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RICEMATH_COMPRESSIBLE_FORCE_SCALAR").is_none()
+    {
+        return "avx2";
+    }
+    "scalar"
+}
+
+#[test]
+fn runtime_dispatch() {
+    // Given the feature and CPU, when dispatch is queried, then it selects the supported kernel.
+    assert_eq!(r::batch_kernel(), expected_kernel());
 }
