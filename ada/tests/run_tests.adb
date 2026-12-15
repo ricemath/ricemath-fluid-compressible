@@ -243,7 +243,8 @@ procedure Run_Tests is
         (Caller.Create
            ("Fanno replay and properties", Contracts.Fanno'Access));
       Tests.Add_Test
-        (Caller.Create ("Inverse replay and properties", Contracts.Inverses'Access));
+        (Caller.Create
+           ("Inverse replay and properties", Contracts.Inverses'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
