@@ -61,13 +61,18 @@
 //! assert!(rayleigh_total_temperature_ratio(gamma, 2.0).is_ok());
 //! assert_eq!(rayleigh_mach_from_pressure_ratio(gamma, 2.4), Ok(0.0));
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
 mod regime;
 mod solve;
+
+#[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+#[path = "simd/x86_64.rs"]
+mod x86_64;
 
 pub mod batch;
 pub mod fanno;
