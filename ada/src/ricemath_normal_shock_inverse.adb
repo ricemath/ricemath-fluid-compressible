@@ -55,8 +55,8 @@ package body Ricemath_Normal_Shock_Inverse is
              ("a "
               & (case Op is
                    when 1      => "pressure",
-                   when 2      => "density",
-                   when others => "temperature")
+      elsif Op = 2 then "density",
+                             when others => "temperature")
               & " ratio below 1 is not a normal shock");
       elsif Op = 4 and then (R > 1.0 or else R * R <= D / (2.0 * G)) then
          return
@@ -70,11 +70,9 @@ package body Ricemath_Normal_Shock_Inverse is
       elsif R = 1.0 then
          return Value (1.0);
       end if;
-      case Op is
-         when 1      =>
+      if Op = 1 then
             return Value (F.Sqrt (1.0 + C / (2.0 * G) * (R - 1.0)));
-
-         when 2      =>
+      elsif Op = 2 then
             Denom := C - D * R;
             if Denom <= C * F.Epsilon then
                Rm1 := R - 1.0;
@@ -85,19 +83,17 @@ package body Ricemath_Normal_Shock_Inverse is
                return Failure (Density_Limit);
             end if;
             return Value (F.Sqrt (2.0 * R / Denom));
-
-         when 3      =>
+      elsif Op = 3 then
             Nb := 2.0 * (D * D) + (R - 1.0) * (C * C);
             Disc := Nb * Nb + 16.0 * G * (D * D);
             return Value (F.Sqrt ((Nb + F.Sqrt (Disc)) / (4.0 * G * D)));
-
-         when 4      =>
+      elsif Op = 4 then
             return
               Value (F.Sqrt ((2.0 + D * (R * R)) / (2.0 * G * (R * R) - D)));
 
-         when others =>
+      else
             return Total (G, R);
-      end case;
+      end if;
    end Compute;
    function Normal_Shock_Mach_From_Pressure_Ratio
      (Gamma, Ratio : Real) return F.Result

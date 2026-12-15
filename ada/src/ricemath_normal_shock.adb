@@ -24,41 +24,36 @@ package body Ricemath_Normal_Shock is
       D := G - 1.0;
       C := G + 1.0;
       R := 1.0 / (M * M);
-      case Op is
-         when 1      =>
-            Y := F.Sqrt ((2.0 * R + D) / (2.0 * G - D * R));
+      if Op = 1 then
+         Y := F.Sqrt ((2.0 * R + D) / (2.0 * G - D * R));
+      elsif Op = 2 then
+         W := (M - 1.0) * (M + 1.0);
+         Y := 1.0 + 2.0 * G / (G + 1.0) * W;
+      elsif Op = 3 then
+         Y := C / (D + 2.0 * R);
+      elsif Op = 4 then
+         A := 2.0 * G * M - D / M;
+         B := (D + 2.0 * R) / (C * C);
+         Y := (A * B) * M;
+      elsif Op = 5 then
+         W := (M - 1.0) * (M + 1.0);
+         A :=
+           (if M < Real (Large_64)
+            then 2.0 * W / (2.0 + D * M * M)
+            else 2.0 * (1.0 - R) / (2.0 * R + D));
+         if D < Real (Small_64) and M < Real (Large_64) then
+            Q := 2.0 * W * (G + R) / (C * C);
+            Y := F.Exp (F.Ln_1p (A) - F.Ln_1p (D * Q) / D);
+         else
+            B := 2.0 * G * W / (G + 1.0);
+            Y := F.Exp (G / D * F.Ln_1p (A) - F.Ln_1p (B) / D);
+         end if;
 
-         when 2      =>
-            W := (M - 1.0) * (M + 1.0);
-            Y := 1.0 + 2.0 * G / (G + 1.0) * W;
-
-         when 3      =>
-            Y := C / (D + 2.0 * R);
-
-         when 4      =>
-            A := 2.0 * G * M - D / M;
-            B := (D + 2.0 * R) / (C * C);
-            Y := (A * B) * M;
-
-         when 5      =>
-            W := (M - 1.0) * (M + 1.0);
-            A :=
-              (if M < Real (Large_64)
-               then 2.0 * W / (2.0 + D * M * M)
-               else 2.0 * (1.0 - R) / (2.0 * R + D));
-            if D < Real (Small_64) and M < Real (Large_64) then
-               Q := 2.0 * W * (G + R) / (C * C);
-               Y := F.Exp (F.Ln_1p (A) - F.Ln_1p (D * Q) / D);
-            else
-               B := 2.0 * G * W / (G + 1.0);
-               Y := F.Exp (G / D * F.Ln_1p (A) - F.Ln_1p (B) / D);
-            end if;
-
-         when others =>
-            Q := (D + 2.0 * R) / (Real (Four_64) * G - 2.0 * D * R);
-            B := (2.0 * G * M * M - D) / (G + 1.0);
-            Y := F.Exp (G / D * F.Ln_1p (D * Q)) * B;
-      end case;
+      else
+         Q := (D + 2.0 * R) / (Real (Four_64) * G - 2.0 * D * R);
+         B := (2.0 * G * M * M - D) / (G + 1.0);
+         Y := F.Exp (G / D * F.Ln_1p (D * Q)) * B;
+      end if;
       return
         (if F.Is_Finite (Y)
          then (True, No_Value, 0, 0, Y)
