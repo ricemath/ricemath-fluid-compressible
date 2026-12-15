@@ -143,61 +143,59 @@ The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/m
 
 Click a name to go to its section.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
-| [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
-| [`batch_kernel`](#batch_kernel) | Kernel name | None | Scalar, AVX2 or NEON |
-| [`fanno_density_ratio`](#fanno_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
-| [`fanno_friction_parameter`](#fanno_friction_parameter) | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
-| [`fanno_pressure_ratio`](#fanno_pressure_ratio) | p/p* (1) | g (1), M (1) | M > 0 |
-| [`fanno_temperature_ratio`](#fanno_temperature_ratio) | T/T* (1) | g (1), M (1) | M >= 0 |
-| [`fanno_total_pressure_ratio`](#fanno_total_pressure_ratio) | p0/p0* (1) | g (1), M (1) | M > 0 |
-| [`fanno_velocity_ratio`](#fanno_velocity_ratio) | V/V* (1) | g (1), M (1) | M >= 0 |
-| [`fanno_mach_from_friction_parameter`](#fanno_mach_from_friction_parameter) | Mach from 4 f L* / D (1) | g (1), 4 f L* / D (1), regime | input >= 0; within chosen branch range |
-| [`fanno_mach_from_pressure_ratio`](#fanno_mach_from_pressure_ratio) | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
-| [`fanno_mach_from_temperature_ratio`](#fanno_mach_from_temperature_ratio) | Mach from T/T* (1) | g (1), T/T* (1) | ratio >= 0; within forward range |
-| [`fanno_mach_from_total_pressure_ratio`](#fanno_mach_from_total_pressure_ratio) | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | input >= 0; within chosen branch range |
-| [`isentropic_area_ratio`](#isentropic_area_ratio) | A/A* (1) | g (1), M (1) | M > 0 |
-| [`isentropic_density_ratio`](#isentropic_density_ratio) | rho0/rho (1) | g (1), M (1) | M >= 0 |
-| [`isentropic_pressure_ratio`](#isentropic_pressure_ratio) | p0/p (1) | g (1), M (1) | M >= 0 |
-| [`isentropic_temperature_ratio`](#isentropic_temperature_ratio) | T0/T (1) | g (1), M (1) | M >= 0 |
-| [`isentropic_mach_from_area_ratio`](#isentropic_mach_from_area_ratio) | Mach from A/A* (1) | g (1), A/A* (1), regime | ratio >= 1 |
-| [`isentropic_mach_from_density_ratio`](#isentropic_mach_from_density_ratio) | Mach from rho0/rho (1) | g (1), rho0/rho (1) | ratio >= 1 |
-| [`isentropic_mach_from_pressure_ratio`](#isentropic_mach_from_pressure_ratio) | Mach from p0/p (1) | g (1), p0/p (1) | ratio >= 1 |
-| [`isentropic_mach_from_temperature_ratio`](#isentropic_mach_from_temperature_ratio) | Mach from T0/T (1) | g (1), T0/T (1) | ratio >= 1 |
-| [`normal_shock_density_ratio`](#normal_shock_density_ratio) | rho2/rho1 (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_mach`](#normal_shock_mach) | Downstream Mach M2 (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_pitot_ratio`](#normal_shock_pitot_ratio) | p02/p1 (Pitot ratio) (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_pressure_ratio`](#normal_shock_pressure_ratio) | p2/p1 (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_temperature_ratio`](#normal_shock_temperature_ratio) | T2/T1 (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_total_pressure_ratio`](#normal_shock_total_pressure_ratio) | p02/p01 (1) | g (1), M (1) | M >= 1 |
-| [`normal_shock_mach_from_density_ratio`](#normal_shock_mach_from_density_ratio) | Upstream Mach from rho2/rho1 (1) | g (1), rho2/rho1 (1) | input >= 0; within forward range |
-| [`normal_shock_mach_from_downstream_mach`](#normal_shock_mach_from_downstream_mach) | Upstream Mach from M2 (1) | g (1), M2 (1) | input >= 0; within forward range |
-| [`normal_shock_mach_from_pressure_ratio`](#normal_shock_mach_from_pressure_ratio) | Upstream Mach from p2/p1 (1) | g (1), p2/p1 (1) | input >= 0; within forward range |
-| [`normal_shock_mach_from_temperature_ratio`](#normal_shock_mach_from_temperature_ratio) | Upstream Mach from T2/T1 (1) | g (1), T2/T1 (1) | input >= 0; within forward range |
-| [`normal_shock_mach_from_total_pressure_ratio`](#normal_shock_mach_from_total_pressure_ratio) | Upstream Mach from p02/p01 (1) | g (1), p02/p01 (1) | input >= 0; within forward range |
-| [`oblique_shock_deflection`](#oblique_shock_deflection) | Deflection theta from beta (rad) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
-| [`oblique_shock_downstream_mach`](#oblique_shock_downstream_mach) | Downstream Mach from beta (1) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
-| [`oblique_shock_max_deflection`](#oblique_shock_max_deflection) | Maximum deflection theta (rad) | g (1), M (1) | M >= 1 |
-| [`oblique_shock_max_deflection_wave_angle`](#oblique_shock_max_deflection_wave_angle) | Wave angle at maximum deflection (rad) | g (1), M (1) | M >= 1 |
-| [`oblique_shock_sonic_deflection`](#oblique_shock_sonic_deflection) | Deflection at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
-| [`oblique_shock_sonic_wave_angle`](#oblique_shock_sonic_wave_angle) | Wave angle at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
-| [`oblique_shock_wave_angle`](#oblique_shock_wave_angle) | Wave angle beta from theta (weak or strong) (rad) | g (1), M (1), theta (rad), branch | M >= 1; 0 <= theta <= theta_max |
-| [`expansion_fan_mach`](#expansion_fan_mach) | Mach after an expansion turn (1) | g (1), M (1), turn (rad) | M >= 1; turn >= 0; nu(M) + turn < nu_max |
-| [`mach_angle`](#mach_angle) | Mach angle (rad) | M (1) | M >= 1 |
-| [`prandtl_meyer_angle`](#prandtl_meyer_angle) | Prandtl-Meyer angle nu(M) (rad) | g (1), M (1) | M >= 1 |
-| [`prandtl_meyer_mach`](#prandtl_meyer_mach) | Mach from nu (1) | g (1), nu (rad) | 0 <= nu < nu_max |
-| [`prandtl_meyer_max_angle`](#prandtl_meyer_max_angle) | Maximum nu as Mach tends to infinity (rad) | g (1) | gamma > 1 |
-| [`rayleigh_density_ratio`](#rayleigh_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
-| [`rayleigh_pressure_ratio`](#rayleigh_pressure_ratio) | p/p* (1) | g (1), M (1) | M >= 0 |
-| [`rayleigh_temperature_ratio`](#rayleigh_temperature_ratio) | T/T* (1) | g (1), M (1) | M >= 0 |
-| [`rayleigh_total_pressure_ratio`](#rayleigh_total_pressure_ratio) | p0/p0* (1) | g (1), M (1) | M >= 0 |
-| [`rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio) | T0/T0* (1) | g (1), M (1) | M >= 0 |
-| [`rayleigh_velocity_ratio`](#rayleigh_velocity_ratio) | V/V* (1) | g (1), M (1) | M >= 0 |
-| [`rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio) | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
-| [`rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio) | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | ratio >= 0; within chosen branch range |
-| [`rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio) | Mach from T0/T0* (1) | g (1), T0/T0* (1), regime | ratio >= 0; within chosen branch range |
+- [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
+- [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Scalar, AVX2 or NEON.
+- [`fanno_density_ratio`](#fanno_density_ratio): returns rho/rho* (1); inputs g (1), M (1). M > 0.
+- [`fanno_friction_parameter`](#fanno_friction_parameter): returns 4 f L* / D (Fanning factor f) (1); inputs g (1), M (1). M > 0.
+- [`fanno_pressure_ratio`](#fanno_pressure_ratio): returns p/p* (1); inputs g (1), M (1). M > 0.
+- [`fanno_temperature_ratio`](#fanno_temperature_ratio): returns T/T* (1); inputs g (1), M (1). M >= 0.
+- [`fanno_total_pressure_ratio`](#fanno_total_pressure_ratio): returns p0/p0* (1); inputs g (1), M (1). M > 0.
+- [`fanno_velocity_ratio`](#fanno_velocity_ratio): returns V/V* (1); inputs g (1), M (1). M >= 0.
+- [`fanno_mach_from_friction_parameter`](#fanno_mach_from_friction_parameter): returns Mach from 4 f L* / D (1); inputs g (1), 4 f L* / D (1), regime. Input >= 0; within chosen branch range.
+- [`fanno_mach_from_pressure_ratio`](#fanno_mach_from_pressure_ratio): returns Mach from p/p* (1); inputs g (1), p/p* (1). Ratio >= 0; within forward range.
+- [`fanno_mach_from_temperature_ratio`](#fanno_mach_from_temperature_ratio): returns Mach from T/T* (1); inputs g (1), T/T* (1). Ratio >= 0; within forward range.
+- [`fanno_mach_from_total_pressure_ratio`](#fanno_mach_from_total_pressure_ratio): returns Mach from p0/p0* (1); inputs g (1), p0/p0* (1), regime. Input >= 0; within chosen branch range.
+- [`isentropic_area_ratio`](#isentropic_area_ratio): returns A/A* (1); inputs g (1), M (1). M > 0.
+- [`isentropic_density_ratio`](#isentropic_density_ratio): returns rho0/rho (1); inputs g (1), M (1). M >= 0.
+- [`isentropic_pressure_ratio`](#isentropic_pressure_ratio): returns p0/p (1); inputs g (1), M (1). M >= 0.
+- [`isentropic_temperature_ratio`](#isentropic_temperature_ratio): returns T0/T (1); inputs g (1), M (1). M >= 0.
+- [`isentropic_mach_from_area_ratio`](#isentropic_mach_from_area_ratio): returns Mach from A/A* (1); inputs g (1), A/A* (1), regime. Ratio >= 1.
+- [`isentropic_mach_from_density_ratio`](#isentropic_mach_from_density_ratio): returns Mach from rho0/rho (1); inputs g (1), rho0/rho (1). Ratio >= 1.
+- [`isentropic_mach_from_pressure_ratio`](#isentropic_mach_from_pressure_ratio): returns Mach from p0/p (1); inputs g (1), p0/p (1). Ratio >= 1.
+- [`isentropic_mach_from_temperature_ratio`](#isentropic_mach_from_temperature_ratio): returns Mach from T0/T (1); inputs g (1), T0/T (1). Ratio >= 1.
+- [`normal_shock_density_ratio`](#normal_shock_density_ratio): returns rho2/rho1 (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_mach`](#normal_shock_mach): returns Downstream Mach M2 (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_pitot_ratio`](#normal_shock_pitot_ratio): returns p02/p1 (Pitot ratio) (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_pressure_ratio`](#normal_shock_pressure_ratio): returns p2/p1 (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_temperature_ratio`](#normal_shock_temperature_ratio): returns T2/T1 (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_total_pressure_ratio`](#normal_shock_total_pressure_ratio): returns p02/p01 (1); inputs g (1), M (1). M >= 1.
+- [`normal_shock_mach_from_density_ratio`](#normal_shock_mach_from_density_ratio): returns Upstream Mach from rho2/rho1 (1); inputs g (1), rho2/rho1 (1). Input >= 0; within forward range.
+- [`normal_shock_mach_from_downstream_mach`](#normal_shock_mach_from_downstream_mach): returns Upstream Mach from M2 (1); inputs g (1), M2 (1). Input >= 0; within forward range.
+- [`normal_shock_mach_from_pressure_ratio`](#normal_shock_mach_from_pressure_ratio): returns Upstream Mach from p2/p1 (1); inputs g (1), p2/p1 (1). Input >= 0; within forward range.
+- [`normal_shock_mach_from_temperature_ratio`](#normal_shock_mach_from_temperature_ratio): returns Upstream Mach from T2/T1 (1); inputs g (1), T2/T1 (1). Input >= 0; within forward range.
+- [`normal_shock_mach_from_total_pressure_ratio`](#normal_shock_mach_from_total_pressure_ratio): returns Upstream Mach from p02/p01 (1); inputs g (1), p02/p01 (1). Input >= 0; within forward range.
+- [`oblique_shock_deflection`](#oblique_shock_deflection): returns Deflection theta from beta (rad); inputs g (1), M (1), beta (rad). M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1.
+- [`oblique_shock_downstream_mach`](#oblique_shock_downstream_mach): returns Downstream Mach from beta (1); inputs g (1), M (1), beta (rad). M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1.
+- [`oblique_shock_max_deflection`](#oblique_shock_max_deflection): returns Maximum deflection theta (rad); inputs g (1), M (1). M >= 1.
+- [`oblique_shock_max_deflection_wave_angle`](#oblique_shock_max_deflection_wave_angle): returns Wave angle at maximum deflection (rad); inputs g (1), M (1). M >= 1.
+- [`oblique_shock_sonic_deflection`](#oblique_shock_sonic_deflection): returns Deflection at M2 = 1 (rad); inputs g (1), M (1). M >= 1.
+- [`oblique_shock_sonic_wave_angle`](#oblique_shock_sonic_wave_angle): returns Wave angle at M2 = 1 (rad); inputs g (1), M (1). M >= 1.
+- [`oblique_shock_wave_angle`](#oblique_shock_wave_angle): returns Wave angle beta from theta (weak or strong) (rad); inputs g (1), M (1), theta (rad), branch. M >= 1; 0 <= theta <= theta_max.
+- [`expansion_fan_mach`](#expansion_fan_mach): returns Mach after an expansion turn (1); inputs g (1), M (1), turn (rad). M >= 1; turn >= 0; nu(M) + turn < nu_max.
+- [`mach_angle`](#mach_angle): returns Mach angle (rad); inputs M (1). M >= 1.
+- [`prandtl_meyer_angle`](#prandtl_meyer_angle): returns Prandtl-Meyer angle nu(M) (rad); inputs g (1), M (1). M >= 1.
+- [`prandtl_meyer_mach`](#prandtl_meyer_mach): returns Mach from nu (1); inputs g (1), nu (rad). 0 <= nu < nu_max.
+- [`prandtl_meyer_max_angle`](#prandtl_meyer_max_angle): returns Maximum nu as Mach tends to infinity (rad); inputs g (1). gamma > 1.
+- [`rayleigh_density_ratio`](#rayleigh_density_ratio): returns rho/rho* (1); inputs g (1), M (1). M > 0.
+- [`rayleigh_pressure_ratio`](#rayleigh_pressure_ratio): returns p/p* (1); inputs g (1), M (1). M >= 0.
+- [`rayleigh_temperature_ratio`](#rayleigh_temperature_ratio): returns T/T* (1); inputs g (1), M (1). M >= 0.
+- [`rayleigh_total_pressure_ratio`](#rayleigh_total_pressure_ratio): returns p0/p0* (1); inputs g (1), M (1). M >= 0.
+- [`rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio): returns T0/T0* (1); inputs g (1), M (1). M >= 0.
+- [`rayleigh_velocity_ratio`](#rayleigh_velocity_ratio): returns V/V* (1); inputs g (1), M (1). M >= 0.
+- [`rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio): returns Mach from p/p* (1); inputs g (1), p/p* (1). Ratio >= 0; within forward range.
+- [`rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio): returns Mach from p0/p0* (1); inputs g (1), p0/p0* (1), regime. Ratio >= 0; within chosen branch range.
+- [`rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio): returns Mach from T0/T0* (1); inputs g (1), T0/T0* (1), regime. Ratio >= 0; within chosen branch range.
 
 ### `isentropic_temperature_ratio`
 
@@ -206,17 +204,18 @@ Click a name to go to its section.
 **Call:**
 
 ```rust
-pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn isentropic_temperature_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio T0/T, the stagnation temperature over the local temperature (no unit). On failure the result is `Err(Error)`.
 
@@ -247,17 +246,18 @@ Ok(1.7999999999999998)
 **Call:**
 
 ```rust
-pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn isentropic_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio p0/p, the stagnation pressure over the local pressure (no unit). On failure the result is `Err(Error)`.
 
@@ -288,17 +288,18 @@ Ok(7.824449066867264)
 **Call:**
 
 ```rust
-pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn isentropic_density_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio rho0/rho, the stagnation density over the local density (no unit). On failure the result is `Err(Error)`.
 
@@ -329,17 +330,18 @@ Ok(4.3469161482595915)
 **Call:**
 
 ```rust
-pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn isentropic_area_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio A/A*, the flow area over the throat area (no unit). On failure the result is `Err(Error)`.
 
@@ -370,17 +372,18 @@ Ok(1.6875)
 **Call:**
 
 ```rust
-pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn isentropic_mach_from_temperature_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | T0/T, the stagnation temperature over the local temperature. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): T0/T, the stagnation temperature over the local temperature. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
 
@@ -391,7 +394,9 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{isentropic_mach_from_temperature_ratio};
+use ricemath_fluid_compressible::{
+    isentropic_mach_from_temperature_ratio,
+};
 
 let result = isentropic_mach_from_temperature_ratio(1.4_f64, 1.8);
 println!("{result:?}");
@@ -410,17 +415,18 @@ Ok(2.0)
 **Call:**
 
 ```rust
-pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn isentropic_mach_from_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p0/p, the stagnation pressure over the local pressure. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p0/p, the stagnation pressure over the local pressure. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
 
@@ -450,17 +456,18 @@ Ok(1.9979880056720705)
 **Call:**
 
 ```rust
-pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn isentropic_mach_from_density_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | rho0/rho, the stagnation density over the local density. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): rho0/rho, the stagnation density over the local density. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
 
@@ -490,18 +497,20 @@ Ok(1.9902308310533225)
 **Call:**
 
 ```rust
-pub fn isentropic_mach_from_area_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+pub fn isentropic_mach_from_area_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | A/A*, the flow area over the throat area. | It is finite and at least 1. |
-| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): A/A*, the flow area over the throat area. It is finite and at least 1.
+- `regime` (`Regime`, choice): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. Limits: none.
 
 **Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -515,9 +524,12 @@ pub fn isentropic_mach_from_area_ratio<T: Float>(gamma: T, ratio: T, regime: Reg
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{isentropic_mach_from_area_ratio, Regime};
+use ricemath_fluid_compressible::{
+    isentropic_mach_from_area_ratio, Regime,
+};
 
-let result = isentropic_mach_from_area_ratio(1.4_f64, 2.0, Regime::Supersonic);
+let result =
+    isentropic_mach_from_area_ratio(1.4_f64, 2.0, Regime::Supersonic);
 println!("{result:?}");
 ```
 
@@ -534,17 +546,18 @@ Ok(2.1971981216521863)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_mach<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio the Mach number after the shock (no unit). On failure the result is `Err(Error)`.
 
@@ -575,17 +588,18 @@ Ok(0.5773502691896257)
 **Call:**
 
 ```rust
-pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). On failure the result is `Err(Error)`.
 
@@ -616,17 +630,18 @@ Ok(4.5)
 **Call:**
 
 ```rust
-pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_density_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio rho2/rho1, the density after the shock over the density before it (no unit). On failure the result is `Err(Error)`.
 
@@ -657,17 +672,18 @@ Ok(2.666666666666667)
 **Call:**
 
 ```rust
-pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_temperature_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). On failure the result is `Err(Error)`.
 
@@ -698,17 +714,18 @@ Ok(1.6874999999999998)
 **Call:**
 
 ```rust
-pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_total_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). On failure the result is `Err(Error)`.
 
@@ -739,17 +756,18 @@ Ok(0.7208738614847452)
 **Call:**
 
 ```rust
-pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn normal_shock_pitot_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). On failure the result is `Err(Error)`.
 
@@ -780,17 +798,18 @@ Ok(5.640440812823318)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn normal_shock_mach_from_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p2/p1, the pressure after the shock over that before it. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p2/p1, the pressure after the shock over that before it. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -801,7 +820,9 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{normal_shock_mach_from_pressure_ratio};
+use ricemath_fluid_compressible::{
+    normal_shock_mach_from_pressure_ratio,
+};
 
 let result = normal_shock_mach_from_pressure_ratio(1.4_f64, 4.5);
 println!("{result:?}");
@@ -820,17 +841,18 @@ Ok(2.0)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn normal_shock_mach_from_density_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | rho2/rho1, the density after the shock over that before it. | It is finite, at least 1 and below (gamma + 1) / (gamma - 1). |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): rho2/rho1, the density after the shock over that before it. It is finite, at least 1 and below (gamma + 1) / (gamma - 1).
 
 **Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -860,17 +882,18 @@ Ok(1.889822365046136)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn normal_shock_mach_from_temperature_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | T2/T1, the temperature after the shock over that before it (absolute temperatures). | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): T2/T1, the temperature after the shock over that before it (absolute temperatures). It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -881,7 +904,9 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{normal_shock_mach_from_temperature_ratio};
+use ricemath_fluid_compressible::{
+    normal_shock_mach_from_temperature_ratio,
+};
 
 let result = normal_shock_mach_from_temperature_ratio(1.4_f64, 1.7);
 println!("{result:?}");
@@ -900,17 +925,18 @@ Ok(2.0153357931184264)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error>
+pub fn normal_shock_mach_from_downstream_mach<T: Float>(
+    gamma: T,
+    mach2: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach2` | `f32` or `f64` | no unit | the Mach number after the shock. | It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach2` (`f32` or `f64`, no unit): the Mach number after the shock. It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1.
 
 **Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -921,7 +947,9 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{normal_shock_mach_from_downstream_mach};
+use ricemath_fluid_compressible::{
+    normal_shock_mach_from_downstream_mach,
+};
 
 let result = normal_shock_mach_from_downstream_mach(1.4_f64, 0.6);
 println!("{result:?}");
@@ -940,17 +968,18 @@ Ok(1.877848713148555)
 **Call:**
 
 ```rust
-pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p02/p01, the stagnation pressure after the shock over that before it. | It is finite, above 0 and at most 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p02/p01, the stagnation pressure after the shock over that before it. It is finite, above 0 and at most 1.
 
 **Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -962,7 +991,9 @@ pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T)
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{normal_shock_mach_from_total_pressure_ratio};
+use ricemath_fluid_compressible::{
+    normal_shock_mach_from_total_pressure_ratio,
+};
 
 let result = normal_shock_mach_from_total_pressure_ratio(1.4_f64, 0.72);
 println!("{result:?}");
@@ -981,18 +1012,20 @@ Ok(2.001870227637117)
 **Call:**
 
 ```rust
-pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+pub fn oblique_shock_deflection<T: Float>(
+    gamma: T,
+    mach: T,
+    beta: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
-| `beta` | `f32` or `f64` | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `beta` (`f32` or `f64`, radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
 
 **Result:** `Ok(T)`: The flow turning angle (radian). On failure the result is `Err(Error)`.
 
@@ -1023,18 +1056,20 @@ Ok(0.08869651149690076)
 **Call:**
 
 ```rust
-pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+pub fn oblique_shock_downstream_mach<T: Float>(
+    gamma: T,
+    mach: T,
+    beta: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
-| `beta` | `f32` or `f64` | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `beta` (`f32` or `f64`, radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
 
 **Result:** `Ok(T)`: The Mach number after the shock (no unit). On failure the result is `Err(Error)`.
 
@@ -1065,17 +1100,18 @@ Ok(1.818337431884434)
 **Call:**
 
 ```rust
-pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn oblique_shock_max_deflection<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The largest turning angle (radian). On failure the result is `Err(Error)`.
 
@@ -1106,17 +1142,18 @@ Ok(0.4009637700398578)
 **Call:**
 
 ```rust
-pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn oblique_shock_max_deflection_wave_angle<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The shock angle (radian) at the largest turn. On failure the result is `Err(Error)`.
 
@@ -1128,7 +1165,9 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{oblique_shock_max_deflection_wave_angle};
+use ricemath_fluid_compressible::{
+    oblique_shock_max_deflection_wave_angle,
+};
 
 let result = oblique_shock_max_deflection_wave_angle(1.4_f64, 2.0);
 println!("{result:?}");
@@ -1147,17 +1186,18 @@ Ok(1.1286866219494172)
 **Call:**
 
 ```rust
-pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn oblique_shock_sonic_wave_angle<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The shock angle (radian) at which the Mach number after the shock is 1. On failure the result is `Err(Error)`.
 
@@ -1188,17 +1228,18 @@ Ok(1.0731221769839805)
 **Call:**
 
 ```rust
-pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn oblique_shock_sonic_deflection<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The turning angle (radian) at which the Mach number after the shock is 1. On failure the result is `Err(Error)`.
 
@@ -1229,19 +1270,22 @@ Ok(0.39629422874683873)
 **Call:**
 
 ```rust
-pub fn oblique_shock_wave_angle<T: Float>(gamma: T, mach: T, theta: T, branch: ShockBranch) -> Result<T, Error>
+pub fn oblique_shock_wave_angle<T: Float>(
+    gamma: T,
+    mach: T,
+    theta: T,
+    branch: ShockBranch,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
-| `theta` | `f32` or `f64` | radian | the angle by which the flow turns. | It is finite and at least 0. |
-| `branch` | `ShockBranch` | choice | which of the two possible shocks you want. The weak shock is the usual one. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `theta` (`f32` or `f64`, radian): the angle by which the flow turns. It is finite and at least 0.
+- `branch` (`ShockBranch`, choice): which of the two possible shocks you want. The weak shock is the usual one. Limits: none.
 
 **Result:** `Ok(T)`: The shock angle (radian) of the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -1256,9 +1300,12 @@ pub fn oblique_shock_wave_angle<T: Float>(gamma: T, mach: T, theta: T, branch: S
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{oblique_shock_wave_angle, ShockBranch};
+use ricemath_fluid_compressible::{
+    oblique_shock_wave_angle, ShockBranch,
+};
 
-let result = oblique_shock_wave_angle(1.4_f64, 2.0, 0.2, ShockBranch::Weak);
+let result =
+    oblique_shock_wave_angle(1.4_f64, 2.0, 0.2, ShockBranch::Weak);
 println!("{result:?}");
 ```
 
@@ -1275,17 +1322,18 @@ Ok(0.7146508785260833)
 **Call:**
 
 ```rust
-pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn prandtl_meyer_angle<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Prandtl-Meyer angle (radian). It is 0 at Mach 1. On failure the result is `Err(Error)`.
 
@@ -1323,9 +1371,7 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
 
 **Result:** `Ok(T)`: The limit angle (radian). On failure the result is `Err(Error)`.
 
@@ -1363,10 +1409,8 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `nu` | `f32` or `f64` | radian | the Prandtl-Meyer angle. | It is finite, at least 0 and below the limit angle. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `nu` (`f32` or `f64`, radian): the Prandtl-Meyer angle. It is finite, at least 0 and below the limit angle.
 
 **Result:** `Ok(T)`: The Mach number (no unit), at least 1. On failure the result is `Err(Error)`.
 
@@ -1398,18 +1442,20 @@ Ok(1.8764605003493822)
 **Call:**
 
 ```rust
-pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error>
+pub fn expansion_fan_mach<T: Float>(
+    gamma: T,
+    mach: T,
+    turn: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the Mach number before the corner. | It is finite and at least 1. |
-| `turn` | `f32` or `f64` | radian | the angle of the corner. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the Mach number before the corner. It is finite and at least 1.
+- `turn` (`f32` or `f64`, radian): the angle of the corner. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The Mach number after the corner (no unit). On failure the result is `Err(Error)`.
 
@@ -1448,9 +1494,7 @@ pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
 
 **Result:** `Ok(T)`: The Mach angle (radian). It is pi / 2 at Mach 1. On failure the result is `Err(Error)`.
 
@@ -1481,17 +1525,18 @@ Ok(0.5235987755982989)
 **Call:**
 
 ```rust
-pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_temperature_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1522,17 +1567,18 @@ Ok(0.6666666666666667)
 **Call:**
 
 ```rust
-pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1563,17 +1609,18 @@ Ok(0.408248290463863)
 **Call:**
 
 ```rust
-pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_density_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio rho/rho*, the density over the density at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1604,17 +1651,18 @@ Ok(0.6123724356957945)
 **Call:**
 
 ```rust
-pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_velocity_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio u/u*, the speed over the speed at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1645,17 +1693,18 @@ Ok(1.632993161855452)
 **Call:**
 
 ```rust
-pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_total_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1686,17 +1735,18 @@ Ok(1.6875)
 **Call:**
 
 ```rust
-pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn fanno_friction_parameter<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1727,18 +1777,20 @@ Ok(0.3049965025814797)
 **Call:**
 
 ```rust
-pub fn fanno_mach_from_friction_parameter<T: Float>(gamma: T, value: T, regime: Regime) -> Result<T, Error>
+pub fn fanno_mach_from_friction_parameter<T: Float>(
+    gamma: T,
+    value: T,
+    regime: Regime,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `value` | `f32` or `f64` | no unit | the friction parameter. | It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma. |
-| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `value` (`f32` or `f64`, no unit): the friction parameter. It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma.
+- `regime` (`Regime`, choice): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. Limits: none.
 
 **Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -1750,9 +1802,12 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(gamma: T, value: T, regime: 
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{fanno_mach_from_friction_parameter, Regime};
+use ricemath_fluid_compressible::{
+    fanno_mach_from_friction_parameter, Regime,
+};
 
-let result = fanno_mach_from_friction_parameter(1.4_f64, 0.3, Regime::Subsonic);
+let result =
+    fanno_mach_from_friction_parameter(1.4_f64, 0.3, Regime::Subsonic);
 println!("{result:?}");
 ```
 
@@ -1769,18 +1824,20 @@ Ok(0.6591702989282362)
 **Call:**
 
 ```rust
-pub fn fanno_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 1. |
-| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p0/p0*, the stagnation pressure over that at Mach 1. It is finite and at least 1.
+- `regime` (`Regime`, choice): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. Limits: none.
 
 **Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -1792,9 +1849,15 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{fanno_mach_from_total_pressure_ratio, Regime};
+use ricemath_fluid_compressible::{
+    fanno_mach_from_total_pressure_ratio, Regime,
+};
 
-let result = fanno_mach_from_total_pressure_ratio(1.4_f64, 1.5, Regime::Supersonic);
+let result = fanno_mach_from_total_pressure_ratio(
+    1.4_f64,
+    1.5,
+    Regime::Supersonic,
+);
 println!("{result:?}");
 ```
 
@@ -1811,17 +1874,18 @@ Ok(1.8541235267373255)
 **Call:**
 
 ```rust
-pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn fanno_mach_from_temperature_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | T/T*, the temperature over that at Mach 1. | It is finite, above 0 and below (gamma + 1) / 2. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): T/T*, the temperature over that at Mach 1. It is finite, above 0 and below (gamma + 1) / 2.
 
 **Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
 
@@ -1851,17 +1915,18 @@ Ok(1.2909944487358056)
 **Call:**
 
 ```rust
-pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn fanno_mach_from_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p/p*, the pressure over that at Mach 1. | It is finite and above 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p/p*, the pressure over that at Mach 1. It is finite and above 0.
 
 **Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
 
@@ -1891,17 +1956,18 @@ Ok(1.7320508075688772)
 **Call:**
 
 ```rust
-pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1932,17 +1998,18 @@ Ok(0.36363636363636365)
 **Call:**
 
 ```rust
-pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_temperature_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -1973,17 +2040,18 @@ Ok(0.5289256198347108)
 **Call:**
 
 ```rust
-pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_density_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
 
 **Result:** `Ok(T)`: The ratio rho/rho*, the density over the density at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -2014,17 +2082,18 @@ Ok(0.6875)
 **Call:**
 
 ```rust
-pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_velocity_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio u/u*, the speed over the speed at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -2055,17 +2124,18 @@ Ok(1.4545454545454546)
 **Call:**
 
 ```rust
-pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_total_temperature_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -2096,17 +2166,18 @@ Ok(0.7933884297520661)
 **Call:**
 
 ```rust
-pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+pub fn rayleigh_total_pressure_ratio<T: Float>(
+    gamma: T,
+    mach: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `mach` (`f32` or `f64`, no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
 
 **Result:** `Ok(T)`: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
 
@@ -2137,18 +2208,20 @@ Ok(1.5030959785260412)
 **Call:**
 
 ```rust
-pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | T0/T0*, the stagnation temperature over that at Mach 1. The branch gives the upper limit. | It is finite and at least 0. |
-| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): T0/T0*, the stagnation temperature over that at Mach 1. The branch gives the upper limit. It is finite and at least 0.
+- `regime` (`Regime`, choice): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. Limits: none.
 
 **Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -2160,9 +2233,15 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(gamma: T, ratio: T, 
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{rayleigh_mach_from_total_temperature_ratio, Regime};
+use ricemath_fluid_compressible::{
+    rayleigh_mach_from_total_temperature_ratio, Regime,
+};
 
-let result = rayleigh_mach_from_total_temperature_ratio(1.4_f64, 0.8, Regime::Subsonic);
+let result = rayleigh_mach_from_total_temperature_ratio(
+    1.4_f64,
+    0.8,
+    Regime::Subsonic,
+);
 println!("{result:?}");
 ```
 
@@ -2179,18 +2258,20 @@ Ok(0.58304916906964)
 **Call:**
 
 ```rust
-pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+    regime: Regime,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p0/p0*, the stagnation pressure over that at Mach 1. The branch gives the range. | It is finite and at least 0. |
-| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p0/p0*, the stagnation pressure over that at Mach 1. The branch gives the range. It is finite and at least 0.
+- `regime` (`Regime`, choice): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. Limits: none.
 
 **Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
 
@@ -2202,9 +2283,15 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, reg
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::{rayleigh_mach_from_total_pressure_ratio, Regime};
+use ricemath_fluid_compressible::{
+    rayleigh_mach_from_total_pressure_ratio, Regime,
+};
 
-let result = rayleigh_mach_from_total_pressure_ratio(1.4_f64, 1.1, Regime::Supersonic);
+let result = rayleigh_mach_from_total_pressure_ratio(
+    1.4_f64,
+    1.1,
+    Regime::Supersonic,
+);
 println!("{result:?}");
 ```
 
@@ -2221,17 +2308,18 @@ Ok(1.453751965743672)
 **Call:**
 
 ```rust
-pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+pub fn rayleigh_mach_from_pressure_ratio<T: Float>(
+    gamma: T,
+    ratio: T,
+) -> Result<T, Error>
 ```
 
 `T` is `f32` or `f64`. All `T` arguments of one call have the same type.
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
-| `ratio` | `f32` or `f64` | no unit | p/p*, the pressure over that at Mach 1. | It is finite, above 0 and below gamma + 1. |
+- `gamma` (`f32` or `f64`, no unit): the ratio of specific heats of the gas. Air is about 1.4. It is finite and greater than 1.
+- `ratio` (`f32` or `f64`, no unit): p/p*, the pressure over that at Mach 1. It is finite, above 0 and below gamma + 1.
 
 **Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
 
@@ -2277,14 +2365,16 @@ See [batch benchmarks](https://github.com/ricemath/ricemath-fluid-compressible/b
 **In plain words:** Calculates the temperature ratio for many flow states in one call.
 **Call:**
 ```rust
-pub fn isentropic_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn isentropic_temperature_ratio_batch<T: Float>(
+    gamma: &[T],
+    mach: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 **Inputs:**
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
-| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 0 |
-| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+- `gamma` (`&[T]`, no unit): Specific heat ratios. Each finite and greater than 1.
+- `mach` (`&[T]`, no unit): Mach numbers. Each finite and at least 0.
+- `out` (`&mut [Result<T, Error>]`, no unit): Lane results. All slices have equal lengths.
 **Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
 **Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `isentropic_temperature_ratio`. Other lanes still run.
 **Example:**
@@ -2302,14 +2392,16 @@ Ok(())
 **In plain words:** Calculates the pressure ratio for many normal shocks in one call.
 **Call:**
 ```rust
-pub fn normal_shock_pressure_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn normal_shock_pressure_ratio_batch<T: Float>(
+    gamma: &[T],
+    mach: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 **Inputs:**
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
-| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
-| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+- `gamma` (`&[T]`, no unit): Specific heat ratios. Each finite and greater than 1.
+- `mach` (`&[T]`, no unit): Mach numbers. Each finite and at least 1.
+- `out` (`&mut [Result<T, Error>]`, no unit): Lane results. All slices have equal lengths.
 **Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
 **Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_pressure_ratio`. Other lanes still run.
 **Example:**
@@ -2327,8 +2419,6 @@ Ok(())
 **In plain words:** Tells you which implementation the batch functions use.
 **Call:** `pub fn batch_kernel() -> &'static str`
 **Inputs:** None.
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
 **Result:** The name `"scalar"`, `"avx2"` or `"neon"`.
 **Errors:** This function cannot fail.
 **Example:**

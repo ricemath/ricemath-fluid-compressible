@@ -311,21 +311,26 @@ fn readme_function_examples_run_and_print_their_result() {
     let examples = examples_with_output();
     let mut seen = Vec::new();
     for (code, expected) in examples.iter().skip(2) {
+        // A call may be broken over several lines; join it up to its `;`.
         let call = code
-            .lines()
-            .find_map(|line| line.strip_prefix("let result = "))
+            .split_once("let result =")
+            .and_then(|(_, rest)| rest.split_once(';'))
+            .map(|(call, _)| call.split_whitespace().collect::<Vec<_>>().join(" "))
             .unwrap_or_else(|| panic!("no call in {code}"));
         let (name, args) = call
-            .trim_end_matches(';')
             .trim_end_matches(')')
             .split_once('(')
             .unwrap_or_else(|| panic!("bad call {call}"));
         assert!(
-            code.lines().next().unwrap_or_default().contains(name),
+            code.split(';').next().unwrap_or_default().contains(name),
             "the use line must import {name}"
         );
         assert!(code.contains("println!(\"{result:?}\");"), "{name}");
-        let args: Vec<&str> = args.split(", ").collect();
+        let args: Vec<&str> = args
+            .split(',')
+            .map(str::trim)
+            .filter(|arg| !arg.is_empty())
+            .collect();
         let expected = expected.clone();
         if name == "batch_kernel" {
             assert_eq!(expected, "\"scalar\"");
@@ -374,7 +379,9 @@ fn readme_indexes_every_root_function() {
         for name in names.split([',', '}']).map(str::trim) {
             if name.starts_with(char::is_lowercase) {
                 assert_eq!(
-                    readme.matches(&format!("| [`{name}`](#{name}) |")).count(),
+                    readme
+                        .matches(&format!("\n- [`{name}`](#{name}): returns "))
+                        .count(),
                     1,
                     "{name}"
                 );
