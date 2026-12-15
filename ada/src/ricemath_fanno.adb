@@ -143,16 +143,10 @@ package body Ricemath_Fanno is
    L         : constant Boolean := False;
    H         : constant Boolean := True;
    type Pair is array (Boolean) of Real;
-   function Refine
-     (Evaluate : not null access function (X : Real) return Real;
-      Target   : Real;
-      X        : in out Pair;
-      Y        : Pair) return F.Result;
-   function Refine
-     (Evaluate : not null access function (X : Real) return Real;
-      Target   : Real;
-      X        : in out Pair;
-      Y        : Pair) return F.Result
+   generic
+      with function Evaluate (X : Real) return Real;
+   function Refine (Target : Real; X : in out Pair; Y : Pair) return F.Result;
+   function Refine (Target : Real; X : in out Pair; Y : Pair) return F.Result
    is
       G, W                   : Pair := [Y (L) - Target, Y (H) - Target];
       Last                   : Integer := 0;
@@ -202,15 +196,11 @@ package body Ricemath_Fanno is
         Failure
           ("the bracketing solver reached its step limit", No_Convergence);
    end Refine;
-   function Solve
-     (Evaluate : not null access function (X : Real) return Real;
-      Target   : Real;
-      Branch   : Regime) return F.Result;
-   function Solve
-     (Evaluate : not null access function (X : Real) return Real;
-      Target   : Real;
-      Branch   : Regime) return F.Result
-   is
+   generic
+      with function Evaluate (X : Real) return Real;
+   function Solve (Target : Real; Branch : Regime) return F.Result;
+   function Solve (Target : Real; Branch : Regime) return F.Result is
+      function Finish is new Refine (Evaluate);
       X      : Pair := (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
       Y      : Pair;
       Moving : constant Boolean := Branch = Supersonic;
@@ -237,7 +227,7 @@ package body Ricemath_Fanno is
             return Value (F.NaN);
          end if;
       end loop;
-      return Refine (Evaluate, Target, X, Y);
+      return Finish (Target, X, Y);
    end Solve;
    function Branch_Mach
      (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result;
@@ -262,6 +252,7 @@ package body Ricemath_Fanno is
             then F.Max
             else F.From_F64 (IEEE_Bits.Infinity));
       end Evaluate;
+      function Find is new Solve (Evaluate);
    begin
       if R = (if Op = Friction then 0.0 else 1.0) then
          return Value (1.0);
@@ -270,7 +261,7 @@ package body Ricemath_Fanno is
            Failure ("no finite Mach number of the branch gives the value");
       end if;
       declare
-         Root : constant F.Result := Solve (Evaluate'Access, R, Branch);
+         Root : constant F.Result := Find (R, Branch);
       begin
          if not Root.Ok or else Op /= Area then
             return Root;

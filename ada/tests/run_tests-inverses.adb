@@ -76,7 +76,9 @@ procedure Inverses (Object : in out Contracts.Test) is
       --  Rust round trips use f64; fixtures above cover both precisions.
       if Real'Machine_Mantissa = 53 then
          --  Given forward ratios, when inverted, then Mach is recovered.
-         for G of Values'[Real (G1), Real (G2), Real (G3)] loop
+         for G of
+           Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
+         loop
             for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
                for N in 1 .. 8 loop
                   declare
