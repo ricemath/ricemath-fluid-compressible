@@ -57,13 +57,14 @@ fn readme_explains_simd_and_equal_bits() -> Result<(), Box<dyn core::error::Erro
 }
 
 use core::hint::black_box;
+use core::time::Duration;
 use ricemath_fluid_compressible::{
     BatchError, Error, Float, batch_kernel, isentropic_temperature_ratio,
     isentropic_temperature_ratio_batch, normal_shock_pressure_ratio,
     normal_shock_pressure_ratio_batch,
 };
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 type Scalar<T> = fn(T, T) -> Result<T, Error>;
 type Batch<T> = fn(&[T], &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
@@ -117,7 +118,7 @@ fn relation<T: Float>(
         for (actual, expected) in out.iter().zip(expected) {
             assert_eq!(
                 actual.as_ref().map(|x| bits(*x)),
-                expected.map(bits).as_ref()
+                expected.as_ref().map(|x| bits(*x))
             );
         }
         let batch_time = measure(|| {
