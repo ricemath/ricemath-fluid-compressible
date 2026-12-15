@@ -27,6 +27,10 @@ procedure Run_Tests is
       procedure Run;
    end Shocks;
    package body Shocks is separate;
+   package Oblique_Tests is
+      procedure Run;
+   end Oblique_Tests;
+   package body Oblique_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -36,6 +40,7 @@ procedure Run_Tests is
       procedure Isentropic (Object : in out Test);
       procedure Fanno (Object : in out Test);
       procedure Inverse_Relations (Object : in out Test);
+      procedure Oblique (Object : in out Test);
    end Contracts;
    package body Contracts is
       procedure Inverse_Relations (Object : in out Test) is
@@ -44,6 +49,11 @@ procedure Run_Tests is
          Inverses.Run;
          Shocks.Run;
       end Inverse_Relations;
+      procedure Oblique (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Oblique_Tests.Run;
+      end Oblique;
       procedure Fanno (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -251,6 +261,9 @@ procedure Run_Tests is
         (Caller.Create
            ("Inverse replay and properties",
             Contracts.Inverse_Relations'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Oblique replay and properties", Contracts.Oblique'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

@@ -141,10 +141,6 @@ package body Ricemath_Fanno is
    is (False, Kind, 0, Reason'Length, (Kind, 0, Reason'Length, Reason));
    L         : constant Boolean := False;
    H         : constant Boolean := True;
-   type Pair is array (Boolean) of Real;
-   generic
-      with function Evaluate (X : Real) return Real;
-   function Refine (Target : Real; X : in out Pair; Y : Pair) return F.Result;
    function Refine (Target : Real; X : in out Pair; Y : Pair) return F.Result
    is
       G, W                   : Pair := [Y (L) - Target, Y (H) - Target];
