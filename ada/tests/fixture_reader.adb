@@ -31,9 +31,9 @@ package body Fixture_Reader is
    end Image;
 
    function Read (Path : String) return Table is
-      File   : Ada.Text_IO.File_Type;
-      Result : Table;
-      Line_No : Natural := 0;
+      File        : Ada.Text_IO.File_Type;
+      Result      : Table;
+      Line_No     : Natural := 0;
       Have_Header : Boolean := False;
    begin
       begin
@@ -64,8 +64,12 @@ package body Fixture_Reader is
                   if Fields.Length /= Result.Columns.Length then
                      Ada.Text_IO.Close (File);
                      raise Fixture_Error
-                       with "fixture line " & Image (Line_No) & ": got "
-                         & Image (Natural (Fields.Length)) & " fields, want "
+                       with
+                         "fixture line "
+                         & Image (Line_No)
+                         & ": got "
+                         & Image (Natural (Fields.Length))
+                         & " fields, want "
                          & Image (Natural (Result.Columns.Length));
                   end if;
                   for Item of Fields loop

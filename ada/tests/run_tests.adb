@@ -119,10 +119,12 @@ procedure Run_Tests is
          procedure Check_Helpers;
          procedure Check_Helpers is
             package F is new Numerics (Real);
+            procedure Near (Actual, Expected : Real);
             procedure Near (Actual, Expected : Real) is
             begin
-               Assert (abs (Actual - Expected) <= 8.0 * F.Epsilon
-                       * abs Expected, "helper tolerance");
+               Assert
+                 (abs (Actual - Expected) <= 8.0 * F.Epsilon * abs Expected,
+                  "helper tolerance");
             end Near;
          begin
             Near (F.Sqrt (4.0), 2.0);
@@ -217,8 +219,7 @@ procedure Run_Tests is
         (Caller.Create
            ("Fixture row counts", Contracts.Fixture_Row_Counts'Access));
       Tests.Add_Test
-        (Caller.Create
-           ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
+        (Caller.Create ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
       Tests.Add_Test
         (Caller.Create ("Float helpers", Contracts.Float_Helpers'Access));
       return Tests;

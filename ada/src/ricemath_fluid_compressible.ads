@@ -43,6 +43,7 @@ is
       --  IEEE bit conversion creates a quiet NaN without invalid arithmetic.
       function From_Bits is new
         Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
+      Infinity  : constant Long_Float := From_Bits (16#7FF0_0000_0000_0000#);
       Quiet_NaN : constant Long_Float := From_Bits (16#7FF8_0000_0000_0000#);
    end IEEE_Bits;
    generic
@@ -62,6 +63,24 @@ is
       Min_Positive    : constant Real := Real'Model_Small;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
       NaN             : constant Real := Real (IEEE_Bits.Quiet_NaN);
+      function From_F64 (X : Long_Float) return Real;
+      function To_F64 (X : Real) return Long_Float;
+      function Abs_Value (X : Real) return Real;
+      function Minimum (X, Y : Real) return Real;
+      function Maximum (X, Y : Real) return Real;
+      function Is_NaN (X : Real) return Boolean;
+      function Is_Finite (X : Real) return Boolean;
+      function Sqrt (X : Real) return Real;
+      function Exp (X : Real) return Real;
+      function Exp_M1 (X : Real) return Real;
+      function Ln (X : Real) return Real;
+      function Ln_1p (X : Real) return Real;
+      function Sin (X : Real) return Real;
+      function Cos (X : Real) return Real;
+      function Tan (X : Real) return Real;
+      function Asin (X : Real) return Real;
+      function Atan (X : Real) return Real;
+      function Atan2 (X, Y : Real) return Real;
       type Result
         (Ok                         : Boolean;
          Kind                       : Error_Kind;
