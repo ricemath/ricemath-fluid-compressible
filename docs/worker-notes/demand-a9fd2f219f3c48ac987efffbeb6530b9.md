@@ -4,3 +4,4 @@ Keep the row within 400 added lines and eight new Ada files; record any continua
 Run focused Ada tests and the declared project gate without publishing or changing plans.
 - 2026-12-15T09:50:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a9fd2f219f3c48ac987efffbeb6530b9.md.
 The first AUnit build failed because Ricemath_Oblique did not exist, as required. The full scope exceeds 400 lines; implement oblique and its shared deflection helper first, leaving wave-angle and Prandtl-Meyer for continuation.
+The oblique package now builds with warnings as errors after renaming an Ada reserved identifier. The six relations preserve the Rust operations and error text; next run the shared fixture replay and property checks.
