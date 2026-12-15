@@ -9,8 +9,7 @@ package Fixture_Reader is
    end record;
    Fixture_Error : exception;
    function Read (Path : String) return Table;
-   function Col (Item : Table; Name : String) return Natural;
-   function Field (Item : Table; Row, Column : Positive) return String;
+   function Field (Item : Table; Row : Positive; Name : String) return String;
    function Number (Item : Table; Row : Positive; Name : String)
       return Long_Float;
    generic

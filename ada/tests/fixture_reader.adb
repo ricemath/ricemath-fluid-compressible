@@ -58,14 +58,15 @@ package body Fixture_Reader is
          end if;
          raise;
    end Read;
-   function Col (Item : Table; Name : String) return Natural
-   is (Natural (Item.Columns.Find_Index (Name)));
-   function Field (Item : Table; Row, Column : Positive) return String
-   is (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column));
+   function Field (Item : Table; Row : Positive; Name : String) return String
+   is (Item.Cells
+         ((Row - 1)
+          * Natural (Item.Columns.Length)
+          + Natural (Item.Columns.Find_Index (Name))));
    function Number
      (Item : Table; Row : Positive; Name : String) return Long_Float
    is
-      Text : constant String := Field (Item, Row, Col (Item, Name));
+      Text : constant String := Field (Item, Row, Name);
    begin
       return
         (if Text = "nan"
@@ -95,7 +96,7 @@ package body Fixture_Reader is
          Last   : array (1 .. Item.Rows) of History;
          Groups : Field_Vectors.Vector;
          function Text (Column : String) return String
-         is (Field (Item, Row, Col (Item, Column)));
+         is (Field (Item, Row, Column));
          function N (Column : String) return Long_Float
          is (Number (Item, Row, Column));
          procedure Require (Ok : Boolean; Reason : String);
@@ -109,9 +110,8 @@ package body Fixture_Reader is
          procedure Check (Y : Long_Float);
          procedure Check (Y : Long_Float) is
             O     : constant Long_Float := N ("o");
-            Unit  : constant Long_Float :=
-              Long_Float (F.Epsilon) * N ("scale");
-            Bound : constant Long_Float := N ("k") * Unit;
+            Bound : constant Long_Float :=
+              N ("k") * (Long_Float (F.Epsilon) * N ("scale"));
             Slot  : Natural := Natural (Groups.Find_Index (Text ("gamma")));
          begin
             Require (abs (Y - O) <= Bound, "route O");
@@ -145,11 +145,12 @@ package body Fixture_Reader is
             if E /= "-" then
                Require
                  (not Got.Ok
-                  and then (if E = "NoValue"
-                            then Got.Failure.Kind = No_Value
-                            else
-                              Got.Failure.Kind = Invalid_Input
-                              and then E = "InvalidInput:" & Got.Failure.Name),
+                  and then E
+                           = (if Got.Failure.Kind = Invalid_Input
+                              then "InvalidInput:" & Got.Failure.Name
+                              elsif Got.Failure.Kind = No_Value
+                              then "NoValue"
+                              else ""),
                   "expected " & E);
             else
                Require (Got.Ok, "unexpected error");

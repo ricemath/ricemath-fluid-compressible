@@ -1,9 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Float_Helpers
-  with SPARK_Mode => Off
-is
+package body Ricemath_Float_Helpers is
    --  Elementary functions and IEEE arithmetic are outside SPARK proof.
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Exp (X : Real) return Real is
