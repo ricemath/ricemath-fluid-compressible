@@ -7,8 +7,9 @@ with Ricemath_Isentropic;
 with Ricemath_Fanno_Inverse;
 with Ricemath_Isentropic_Inverse;
 
-separate (Run_Tests)
-package body Inverse_Tests is
+separate (Run_Tests.Contracts)
+procedure Inverses (Object : in out Test) is
+   pragma Unreferenced (Object);
    use AUnit.Assertions;
    use Ricemath_Fluid_Compressible;
    generic
@@ -35,49 +36,35 @@ package body Inverse_Tests is
                when 7      => "density_ratio",
                when others => "area_ratio"));
       function Inverse
-        (N : Positive; G, V : Real; Branch : Regime) return F.Result;
-      function Inverse
-        (N : Positive; G, V : Real; Branch : Regime) return F.Result is
-      begin
-         return
-           (case N is
-              when 1      =>
-                A.Fanno_Mach_From_Friction_Parameter (G, V, Branch),
-              when 2      =>
-                A.Fanno_Mach_From_Total_Pressure_Ratio (G, V, Branch),
-              when 3      => A.Fanno_Mach_From_Temperature_Ratio (G, V),
-              when 4      => A.Fanno_Mach_From_Pressure_Ratio (G, V),
-              when 5      => B.Isentropic_Mach_From_Temperature_Ratio (G, V),
-              when 6      => B.Isentropic_Mach_From_Pressure_Ratio (G, V),
-              when 7      => B.Isentropic_Mach_From_Density_Ratio (G, V),
-              when others => B.Isentropic_Mach_From_Area_Ratio (G, V, Branch));
-      end Inverse;
-      function Forward (N : Positive; G, M : Real) return F.Result;
-      function Forward (N : Positive; G, M : Real) return F.Result is
-      begin
-         return
-           (case N is
-              when 1      => C.Fanno_Friction_Parameter (G, M),
-              when 2      => C.Fanno_Total_Pressure_Ratio (G, M),
-              when 3      => C.Fanno_Temperature_Ratio (G, M),
-              when 4      => C.Fanno_Pressure_Ratio (G, M),
-              when 5      => D.Isentropic_Temperature_Ratio (G, M),
-              when 6      => D.Isentropic_Pressure_Ratio (G, M),
-              when 7      => D.Isentropic_Density_Ratio (G, M),
-              when others => D.Isentropic_Area_Ratio (G, M));
-      end Forward;
-      function Evaluate (Row : Positive) return F.Result;
-      function Evaluate (Row : Positive) return F.Result is
-      begin
-         return
-           Inverse
-             (Active,
-              F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
-              F.From_F64 (Fixture_Reader.Number (T, Row, "a1")),
-              (if Fixture_Reader.Field (T, Row, "branch") = "subsonic"
-               then Subsonic
-               else Supersonic));
-      end Evaluate;
+        (N : Positive; G, V : Real; Branch : Regime) return F.Result
+      is (case N is
+            when 1      => A.Fanno_Mach_From_Friction_Parameter (G, V, Branch),
+            when 2      =>
+              A.Fanno_Mach_From_Total_Pressure_Ratio (G, V, Branch),
+            when 3      => A.Fanno_Mach_From_Temperature_Ratio (G, V),
+            when 4      => A.Fanno_Mach_From_Pressure_Ratio (G, V),
+            when 5      => B.Isentropic_Mach_From_Temperature_Ratio (G, V),
+            when 6      => B.Isentropic_Mach_From_Pressure_Ratio (G, V),
+            when 7      => B.Isentropic_Mach_From_Density_Ratio (G, V),
+            when others => B.Isentropic_Mach_From_Area_Ratio (G, V, Branch));
+      function Forward (N : Positive; G, M : Real) return F.Result
+      is (case N is
+            when 1      => C.Fanno_Friction_Parameter (G, M),
+            when 2      => C.Fanno_Total_Pressure_Ratio (G, M),
+            when 3      => C.Fanno_Temperature_Ratio (G, M),
+            when 4      => C.Fanno_Pressure_Ratio (G, M),
+            when 5      => D.Isentropic_Temperature_Ratio (G, M),
+            when 6      => D.Isentropic_Pressure_Ratio (G, M),
+            when 7      => D.Isentropic_Density_Ratio (G, M),
+            when others => D.Isentropic_Area_Ratio (G, M));
+      function Evaluate (Row : Positive) return F.Result
+      is (Inverse
+            (Active,
+             F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
+             F.From_F64 (Fixture_Reader.Number (T, Row, "a1")),
+             (if Fixture_Reader.Field (T, Row, "branch") = "subsonic"
+              then Subsonic
+              else Supersonic)));
       procedure Round_Trips;
       procedure Round_Trips is
          Gammas : constant Values :=
@@ -121,9 +108,7 @@ package body Inverse_Tests is
      Check_Precision (Float, Float_32, "tests/fixtures/values_f32.tsv");
    procedure Wide is new
      Check_Precision (Long_Float, Float_64, "tests/fixtures/values.tsv");
-   procedure Run is
-   begin
-      Narrow;
-      Wide;
-   end Run;
-end Inverse_Tests;
+begin
+   Narrow;
+   Wide;
+end Inverses;
