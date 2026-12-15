@@ -43,10 +43,10 @@ package body Oblique_Tests is
       function Name_All (N : Positive) return String
       is (case N is
             when 1 .. 7 => Name (N),
-            when 8 => "prandtl_meyer_angle",
-            when 9 => "prandtl_meyer_max_angle",
-            when 10 => "prandtl_meyer_mach",
-            when 11 => "expansion_fan_mach",
+            when 8      => "prandtl_meyer_angle",
+            when 9      => "prandtl_meyer_max_angle",
+            when 10     => "prandtl_meyer_mach",
+            when 11     => "expansion_fan_mach",
             when others => "mach_angle");
       function Evaluate (Row : Positive) return F.Result is
          function Input (Column : String) return Real
@@ -55,25 +55,41 @@ package body Oblique_Tests is
          A : constant Real := Input ("a1");
       begin
          case Active is
-            when 7 =>
-               return W.Oblique_Shock_Wave_Angle
-                 (G, A, Input ("a2"),
-                  (if Fixture_Reader.Field (T, Row, "branch") = "weak"
-                   then Weak else Strong));
-            when 8 => return P.Prandtl_Meyer_Angle (G, A);
-            when 9 => return P.Prandtl_Meyer_Max_Angle (G);
-            when 10 => return P.Prandtl_Meyer_Mach (G, A);
-            when 11 => return P.Expansion_Fan_Mach (G, A, Input ("a2"));
-            when 12 => return P.Mach_Angle (A);
+            when 7      =>
+               return
+                 W.Oblique_Shock_Wave_Angle
+                   (G,
+                    A,
+                    Input ("a2"),
+                    (if Fixture_Reader.Field (T, Row, "branch") = "weak"
+                     then Weak
+                     else Strong));
+
+            when 8      =>
+               return P.Prandtl_Meyer_Angle (G, A);
+
+            when 9      =>
+               return P.Prandtl_Meyer_Max_Angle (G);
+
+            when 10     =>
+               return P.Prandtl_Meyer_Mach (G, A);
+
+            when 11     =>
+               return P.Expansion_Fan_Mach (G, A, Input ("a2"));
+
+            when 12     =>
+               return P.Mach_Angle (A);
+
             when others =>
-               return Call (Active, G, A,
-                 (if Active <= 2 then Input ("a2") else 0.0));
+               return
+                 Call
+                   (Active, G, A, (if Active <= 2 then Input ("a2") else 0.0));
          end case;
       end Evaluate;
       procedure Replay_Added is
-         Counts : constant array (7 .. 12) of Positive :=
+         Counts     : constant array (7 .. 12) of Positive :=
            [779, 122, 10, 73, 191, 23];
-         Errors : constant array (7 .. 12) of Natural :=
+         Errors     : constant array (7 .. 12) of Natural :=
            [107, 50, 4, 13, 41, 11];
          Count, Bad : Natural;
       begin

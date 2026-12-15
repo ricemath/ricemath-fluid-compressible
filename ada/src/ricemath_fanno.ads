@@ -35,6 +35,11 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    --  Shared result constructors and monotone solver.
    function Invalid (Name, Reason : String) return F.Result;
    function Value (X : Real) return F.Result;
+   --  Fixed-bracket refinement shared by the oblique wave inverse.
+   type Pair is array (Boolean) of Real;
+   generic
+      with function Evaluate (X : Real) return Real;
+   function Refine (Target : Real; X : in out Pair; Y : Pair) return F.Result;
    generic
       with function Evaluate (X : Real) return Real;
    function Solve (Target : Real; Branch : Regime) return F.Result;
