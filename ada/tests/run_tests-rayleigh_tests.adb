@@ -21,31 +21,32 @@ package body Rayleigh_Tests is
       package Replay is new Fixture_Reader.Replays (Real, F);
       T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Active : Positive := 1;
+      type Values is array (Positive range <>) of Real;
       function Name (N : Positive) return String
       is ("rayleigh_"
           & (case N is
-               when 1 => "pressure_ratio",
-               when 2 => "temperature_ratio",
-               when 3 => "density_ratio",
-               when 4 => "velocity_ratio",
-               when 5 => "total_temperature_ratio",
-               when 6 => "total_pressure_ratio",
-               when 7 => "mach_from_total_temperature_ratio",
-               when 8 => "mach_from_total_pressure_ratio",
+               when 1      => "pressure_ratio",
+               when 2      => "temperature_ratio",
+               when 3      => "density_ratio",
+               when 4      => "velocity_ratio",
+               when 5      => "total_temperature_ratio",
+               when 6      => "total_pressure_ratio",
+               when 7      => "mach_from_total_temperature_ratio",
+               when 8      => "mach_from_total_pressure_ratio",
                when others => "mach_from_pressure_ratio"));
-      function Call (N : Positive; G, V : Real; Branch : Regime)
-        return F.Result
+      function Call
+        (N : Positive; G, V : Real; Branch : Regime) return F.Result
       is (case N is
-            when 1 => A.Rayleigh_Pressure_Ratio (G, V),
-            when 2 => A.Rayleigh_Temperature_Ratio (G, V),
-            when 3 => A.Rayleigh_Density_Ratio (G, V),
-            when 4 => A.Rayleigh_Velocity_Ratio (G, V),
-            when 5 => A.Rayleigh_Total_Temperature_Ratio (G, V),
-            when 6 => A.Rayleigh_Total_Pressure_Ratio (G, V),
-            when 7 => B.Rayleigh_Mach_From_Total_Temperature_Ratio
-                        (G, V, Branch),
-            when 8 => B.Rayleigh_Mach_From_Total_Pressure_Ratio
-                        (G, V, Branch),
+            when 1      => A.Rayleigh_Pressure_Ratio (G, V),
+            when 2      => A.Rayleigh_Temperature_Ratio (G, V),
+            when 3      => A.Rayleigh_Density_Ratio (G, V),
+            when 4      => A.Rayleigh_Velocity_Ratio (G, V),
+            when 5      => A.Rayleigh_Total_Temperature_Ratio (G, V),
+            when 6      => A.Rayleigh_Total_Pressure_Ratio (G, V),
+            when 7      =>
+              B.Rayleigh_Mach_From_Total_Temperature_Ratio (G, V, Branch),
+            when 8      =>
+              B.Rayleigh_Mach_From_Total_Pressure_Ratio (G, V, Branch),
             when others => B.Rayleigh_Mach_From_Pressure_Ratio (G, V));
       function Evaluate (Row : Positive) return F.Result
       is (Call
@@ -53,12 +54,16 @@ package body Rayleigh_Tests is
              F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
              F.From_F64 (Fixture_Reader.Number (T, Row, "a1")),
              (if Active in 7 | 8
-                and then Fixture_Reader.Field (T, Row, "branch")
-                         = "supersonic"
+                and then Fixture_Reader.Field (T, Row, "branch") = "supersonic"
               then Supersonic
               else Subsonic)));
       function Dd_Close (X : B.DD; Expected : Real) return Boolean
       is (abs ((X.Hi - Expected) + X.Lo) < 1.0E-12 * Expected);
+      procedure Near (Y : F.Result; M : Real; Text : String);
+      procedure Near (Y : F.Result; M : Real; Text : String) is
+      begin
+         Assert (Y.Ok and then abs (Y.Value - M) <= 1.0E-6 * M, Text);
+      end Near;
       procedure Run is
          G  : constant Real := F.From_F64 (1.4);
          Gs : constant Real := F.From_F64 (3.0);
@@ -93,8 +98,8 @@ package body Rayleigh_Tests is
          --  Given endpoints, when inverted, then one and zero come back.
          for Rg in Regime loop
             Assert
-              (B.Rayleigh_Mach_From_Total_Temperature_Ratio (G, 1.0, Rg)
-                 .Value = 1.0,
+              (B.Rayleigh_Mach_From_Total_Temperature_Ratio (G, 1.0, Rg).Value
+               = 1.0,
                "T0 one");
             Assert
               (B.Rayleigh_Mach_From_Total_Pressure_Ratio (G, 1.0, Rg).Value
@@ -103,49 +108,59 @@ package body Rayleigh_Tests is
          end loop;
          Assert
            (B.Rayleigh_Mach_From_Total_Temperature_Ratio (G, 0.0, Subsonic)
-              .Value = 0.0,
+              .Value
+            = 0.0,
             "T0 zero");
          --  Given unattainable ratios, then No_Value comes back.
          Assert
            (B.Rayleigh_Mach_From_Total_Temperature_Ratio (G, 1.5, Subsonic)
-              .Kind = No_Value
+              .Kind
+            = No_Value
             and then not B.Rayleigh_Mach_From_Pressure_Ratio (G, 0.0).Ok
             and then not B.Rayleigh_Mach_From_Pressure_Ratio (G, 2.5).Ok
             and then not B.Rayleigh_Mach_From_Total_Pressure_Ratio
-                           (G, 0.5, Supersonic).Ok,
+                           (G, 0.5, Supersonic)
+                           .Ok,
             "unattainable");
          --  Given Mach values, when inverted, then Mach is recovered.
          if Real'Machine_Mantissa = 53 then
-            for M of [0.05, 0.5, 0.9, 2.0, 5.0] loop
+            for M of Values'[0.05, 0.5, 0.9, 2.0, 5.0] loop
                declare
-                  Rg : constant Regime :=
+                  Rg      : constant Regime :=
                     (if M < 1.0 then Subsonic else Supersonic);
-                  Back : constant array (7 .. 9) of F.Result :=
-                    [B.Rayleigh_Mach_From_Total_Temperature_Ratio
-                       (G, A.Rayleigh_Total_Temperature_Ratio (G, M).Value, Rg),
-                     B.Rayleigh_Mach_From_Total_Pressure_Ratio
-                       (G, A.Rayleigh_Total_Pressure_Ratio (G, M).Value, Rg),
-                     B.Rayleigh_Mach_From_Pressure_Ratio
-                       (G, A.Rayleigh_Pressure_Ratio (G, M).Value)];
+                  Total_T : constant F.Result :=
+                    A.Rayleigh_Total_Temperature_Ratio (G, M);
+                  Total_P : constant F.Result :=
+                    A.Rayleigh_Total_Pressure_Ratio (G, M);
+                  Static  : constant F.Result :=
+                    A.Rayleigh_Pressure_Ratio (G, M);
                begin
-                  for N in Back'Range loop
-                     Assert
-                       (Back (N).Ok
-                        and then abs (Back (N).Value - M) <= 1.0E-6 * M,
-                        Name (N));
-                  end loop;
+                  Near
+                    (B.Rayleigh_Mach_From_Total_Temperature_Ratio
+                       (G, Total_T.Value, Rg),
+                     M,
+                     Name (7));
+                  Near
+                    (B.Rayleigh_Mach_From_Total_Pressure_Ratio
+                       (G, Total_P.Value, Rg),
+                     M,
+                     Name (8));
+                  Near
+                    (B.Rayleigh_Mach_From_Pressure_Ratio (G, Static.Value),
+                     M,
+                     Name (9));
                end;
             end loop;
          end if;
          --  Given double-double values, when combined, then parts are kept.
          declare
-            P : constant B.DD := B.DD_Mul
-              (B.DD_Exp ((0.5, 0.0)), B.DD_Exp ((-0.5, 0.0)));
-            X : Real := 0.0;
+            P     : constant B.DD :=
+              B.DD_Mul (B.DD_Exp ((0.5, 0.0)), B.DD_Exp ((-0.5, 0.0)));
+            X     : Real := 0.0;
             Third : constant B.DD := B.DD_Div ((1.0, 0.0), (3.0, 0.0));
          begin
             Assert (Dd_Close (P, 1.0), "exp reciprocals");
-            for V of [0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] loop
+            for V of Values'[0.0, 0.5, 1.0, 3.0, 15.0, 1023.0] loop
                X := V;
                Assert
                  (Dd_Close (B.DD_Exp (B.DD_Ln1p ((X, 0.0))), 1.0 + X),
@@ -169,8 +184,7 @@ package body Rayleigh_Tests is
    function Bits32 is new
      Ada.Unchecked_Conversion (Interfaces.Unsigned_32, Float);
    procedure Run is
-      use type Interfaces.Unsigned_64;
-      use type Interfaces.Unsigned_32;
+      type Ints is array (Positive range <>) of Integer;
       package W is new Ricemath_Rayleigh_Inverse (Long_Float, Float_64);
       package N is new Ricemath_Rayleigh_Inverse (Float, Float_32);
       Lower64 : constant Long_Float := Bits64 (16#3FF6_A09E_667F_3BCC#);
@@ -185,7 +199,7 @@ package body Rayleigh_Tests is
       Narrow.Run;
       Wide.Run;
       --  Given the split product of 1 + 2^-27, then the residual is exact.
-      for E in [0, 100, -100] loop
+      for E of Ints'[0, 100, -100] loop
          declare
             P : constant W.DD :=
               W.Two_Prod (Split * 2.0**E, Split * 2.0**(-E));
@@ -193,7 +207,7 @@ package body Rayleigh_Tests is
             Assert (P.Hi = Exact64 and then P.Lo = Tiny, "f64 split product");
          end;
       end loop;
-      for E in [0, 20, -20] loop
+      for E of Ints'[0, 20, -20] loop
          declare
             P : constant N.DD :=
               N.Two_Prod (Split32 * 2.0**E, Split32 * 2.0**(-E));
@@ -216,17 +230,13 @@ package body Rayleigh_Tests is
       Assert (N.Ratio_Above_Mach0_Total_Pressure (3.0, Upper32), "u32");
       --  Given exact dyadic limits, then equal is not above, next is above.
       declare
-         type Bits is array (1 .. 2) of Interfaces.Unsigned_64;
          Gamma : constant array (1 .. 2) of Long_Float := [0.0, 0.75];
          Exact : constant array (1 .. 2) of Long_Float :=
            [1.0, 2401.0 / 2048.0];
-         Raw : Bits;
-         pragma Unreferenced (Raw);
       begin
          for I in 1 .. 2 loop
             declare
-               Next : constant Long_Float :=
-                 Long_Float'Succ (Exact (I));
+               Next : constant Long_Float := Long_Float'Succ (Exact (I));
             begin
                Assert
                  (not W.Ratio_Above_Mach0_Total_Pressure (Gamma (I), Exact (I))
