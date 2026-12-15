@@ -5,8 +5,8 @@ generic
    type Real is digits <>;
    with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
 package Ricemath_Normal_Shock with SPARK_Mode => Off is
-   --  IEEE arithmetic and elementary functions are outside SPARK proof.
-   --  All inputs and results have no units. g = gamma, r = ratio.
+   --  IEEE math is outside SPARK proof. All values have no units.
+   --  g = gamma, r = ratio.
    --  Invalid_Input: finite gamma > 1, then finite mach >= 1.
    --  No_Value: the result is not finite.
    --  M2 = sqrt((2/M^2+g-1)/(2*g-(g-1)/M^2)).

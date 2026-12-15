@@ -57,7 +57,7 @@ package body Shocks is
       is (Ops (N) (G, M).Value);
       procedure Properties;
       procedure Properties is
-         G, P, Rho, Temp, Total, Pitot, Limit : Real;
+         G, Limit : Real;
       begin
          G := F.From_F64 (1.4);
          Assert
@@ -93,21 +93,19 @@ package body Shocks is
                         "round trip");
                   end if;
                end loop;
-               P := V (2, G, M);
-               Rho := V (3, G, M);
-               Temp := V (4, G, M);
-               Total := V (5, G, M);
-               Pitot := V (6, G, M);
                Assert
                  (V (1, G, M) < 1.0
-                  and (M < 1.5 or Total < 1.0)
-                  and Rho < (G + 1.0) / (G - 1.0),
+                  and (M < 1.5 or V (5, G, M) < 1.0)
+                  and V (3, G, M) < (G + 1.0) / (G - 1.0),
                   "shock bounds");
                Assert
-                 (abs (Temp / (P / Rho) - 1.0) <= 16.0 * F.Epsilon, "gas law");
+                 (abs (V (4, G, M) / (V (2, G, M) / V (3, G, M)) - 1.0)
+                  <= 16.0 * F.Epsilon,
+                  "gas law");
                Assert
-                 (abs (Pitot
-                       / (Total * Iso.Isentropic_Pressure_Ratio (G, M).Value)
+                 (abs (V (6, G, M)
+                       / (V (5, G, M)
+                          * Iso.Isentropic_Pressure_Ratio (G, M).Value)
                        - 1.0)
                   <= 512.0 * F.Epsilon,
                   "stagnation identity");
