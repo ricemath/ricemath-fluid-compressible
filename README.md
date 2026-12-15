@@ -147,7 +147,7 @@ Click a name to go to its section.
 |---|---|---|---|
 | [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
 | [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
-| [`batch_kernel`](#batch_kernel) | Kernel name | None | Always scalar |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Scalar, AVX2 or NEON |
 | [`fanno_density_ratio`](#fanno_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
 | [`fanno_friction_parameter`](#fanno_friction_parameter) | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
 | [`fanno_pressure_ratio`](#fanno_pressure_ratio) | p/p* (1) | g (1), M (1) | M > 0 |
@@ -2260,6 +2260,19 @@ Empty slices are valid. Each output lane holds the scalar value or its error.
 Values have the same bits as the scalar call in `f32` and `f64`.
 A length error returns `BatchError::LengthMismatch` before any output changes.
 The library uses no allocation and works with `no_std`.
+
+SIMD is off by default. Turn it on with:
+
+```sh
+cargo add ricemath-fluid-compressible --features simd
+```
+
+With `std`, this feature uses AVX2 on supported x86-64 processors and NEON on ARM64.
+Other targets, and builds without `std`, use scalar code.
+Results have the same bits as the scalar functions. Lane errors also stay the same.
+The measured gain depends on the function, type and batch size.
+See [batch benchmarks](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/benchmarks.md) for measurements and repeat commands.
+
 ### `isentropic_temperature_ratio_batch`
 **In plain words:** Calculates the temperature ratio for many flow states in one call.
 **Call:**
@@ -2284,7 +2297,7 @@ println!("{result:?}");
 ```text
 Ok(())
 ```
-**Method:** Calls `isentropic_temperature_ratio` for each lane in stack chunks of at most 64 lanes.
+**Method:** Uses the selected batch kernel. The scalar kernel calls `isentropic_temperature_ratio` in stack chunks of at most 64 lanes.
 ### `normal_shock_pressure_ratio_batch`
 **In plain words:** Calculates the pressure ratio for many normal shocks in one call.
 **Call:**
@@ -2309,14 +2322,14 @@ println!("{result:?}");
 ```text
 Ok(())
 ```
-**Method:** Calls `normal_shock_pressure_ratio` for each lane in stack chunks of at most 64 lanes.
+**Method:** Uses the selected batch kernel. The scalar kernel calls `normal_shock_pressure_ratio` in stack chunks of at most 64 lanes.
 ### `batch_kernel`
 **In plain words:** Tells you which implementation the batch functions use.
-**Call:** `pub const fn batch_kernel() -> &'static str`
+**Call:** `pub fn batch_kernel() -> &'static str`
 **Inputs:** None.
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-**Result:** The name `"scalar"`.
+**Result:** The name `"scalar"`, `"avx2"` or `"neon"`.
 **Errors:** This function cannot fail.
 **Example:**
 ```rust
@@ -2327,7 +2340,7 @@ println!("{result:?}");
 ```text
 "scalar"
 ```
-**Method:** Returns the name of the scalar implementation.
+**Method:** Reports the kernel selected by the features and processor support. The example shows the default build.
 
 
 ## Errors
