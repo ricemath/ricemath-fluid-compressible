@@ -5,8 +5,7 @@ generic
    type Real is digits <>;
    with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
 package Ricemath_Isentropic_Inverse with SPARK_Mode => Off is
-   --  IEEE arithmetic and elementary functions are outside SPARK proof.
-   --  All inputs and outputs have no units.
+   --  IEEE math is outside SPARK proof. Inputs and outputs have no units.
    --  Invalid_Input: gamma finite > 1 first, then ratio finite >= 0.
    --  No_Value: ratio < 1 or a nonfinite result.
    --  M = sqrt((ratio - 1)*2/(gamma - 1)), ratio = T0/T.
@@ -18,8 +17,7 @@ package Ricemath_Isentropic_Inverse with SPARK_Mode => Off is
    --  M = sqrt(2/(gamma - 1)*expm1((gamma - 1)*ln(ratio))), rho0/rho.
    function Isentropic_Mach_From_Density_Ratio
      (Gamma, Ratio : Real) return F.Result;
-   --  Solve A/A* = ratio on Branch. One gives Mach one.
-   --  No_Value: no finite root. No_Convergence: solver step limit.
+   --  Solve A/A* = ratio; one gives one. No_Convergence: solver step limit.
    function Isentropic_Mach_From_Area_Ratio
      (Gamma, Ratio : Real; Branch : Regime) return F.Result;
 end Ricemath_Isentropic_Inverse;

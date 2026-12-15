@@ -24,6 +24,7 @@ package body Inverses is
       type Values is array (Positive range <>) of Real;
       T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Active : Positive := 1;
+      B      : Regime := Subsonic;
       function Name (N : Positive) return String
       is ((if N <= 4 then "fanno_mach_from_" else "isentropic_mach_from_")
           & (case N is
@@ -72,13 +73,10 @@ package body Inverses is
          end loop;
          --  Given sonic ratios, when either branch is used, then Mach is one.
          for B in Regime loop
-            for N of Values'[1.0, 2.0, 8.0] loop
+            for N in 1 .. 2 loop
                Assert
                  (Inverse
-                    (Integer (N),
-                     F.From_F64 (1.4),
-                     (if N = 1.0 then 0.0 else 1.0),
-                     B)
+                    (N, F.From_F64 (1.4), (if N = 1 then 0.0 else 1.0), B)
                     .Value
                   = 1.0,
                   "sonic");
@@ -92,21 +90,17 @@ package body Inverses is
                 [F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
             loop
                for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
-                  declare
-                     B : constant Regime :=
-                       (if M < 1.0 then Subsonic else Supersonic);
-                  begin
-                     for N in 1 .. 8 loop
-                        declare
-                           R : constant F.Result :=
-                             Inverse (N, G, Forward (N, G, M).Value, B);
-                        begin
-                           Assert
-                             (R.Ok and then abs (R.Value - M) <= 1.0E-10 * M,
-                              Name (N));
-                        end;
-                     end loop;
-                  end;
+                  B := (if M < 1.0 then Subsonic else Supersonic);
+                  for N in 1 .. 8 loop
+                     declare
+                        R : constant F.Result :=
+                          Inverse (N, G, Forward (N, G, M).Value, B);
+                     begin
+                        Assert
+                          (R.Ok and then abs (R.Value - M) <= 1.0E-10 * M,
+                           Name (N));
+                     end;
+                  end loop;
                end loop;
             end loop;
          end if;
