@@ -11,14 +11,24 @@ with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Compressible;
 
 procedure Run_Tests is
+   package Isentropic_Tests is
+      procedure Run;
+   end Isentropic_Tests;
+   package body Isentropic_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
       procedure Fixture_Contracts (Object : in out Test);
+      procedure Isentropic (Object : in out Test);
    end Contracts;
    package body Contracts is
+      procedure Isentropic (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Isentropic_Tests.Run;
+      end Isentropic;
       use AUnit.Assertions;
       use Ricemath_Fluid_Compressible;
       generic
@@ -206,6 +216,9 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Fixture contracts", Contracts.Fixture_Contracts'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Isentropic replay and properties", Contracts.Isentropic'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
