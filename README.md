@@ -2271,7 +2271,7 @@ With `std`, this feature uses AVX2 on supported x86-64 processors and NEON on AR
 Other targets, and builds without `std`, use scalar code.
 Results have the same bits as the scalar functions. Lane errors also stay the same.
 The measured gain depends on the function, type and batch size.
-See [batch benchmarks](docs/benchmarks.md) for measurements and repeat commands.
+See [batch benchmarks](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/benchmarks.md) for measurements and repeat commands.
 
 ### `isentropic_temperature_ratio_batch`
 **In plain words:** Calculates the temperature ratio for many flow states in one call.
