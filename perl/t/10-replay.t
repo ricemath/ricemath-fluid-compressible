@@ -2,11 +2,15 @@ package main;
 use strict;
 use warnings;
 
-die "RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set\n"
-    if !length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{} );
-
 use Test2::V0;
-use FindBin ();
+use File::Spec ();
+use FindBin    ();
+
+if ( !length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{} ) ) {
+    plan skip_all => 'repository checkout required: RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set'
+        if !-e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
+    die "RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set\n";
+}
 use lib "$FindBin::Bin/lib";
 use Replay ();
 

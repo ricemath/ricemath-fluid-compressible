@@ -79,35 +79,101 @@ await test("Given metadata, when the guide is read, then every id and argument i
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string; parameters: { name: string; description: string }[] }[] };
   for (const fn of metadata.functions) {
-    const row = document
-      .split("\n")
-      .find((line): boolean => line.startsWith(`| \`COMPRESSIBLE.${fn.id}\` |`));
-    assert.ok(row, fn.id);
-    assert.ok(row.includes(`\`${fn.id.toLowerCase()}\``), fn.id);
-    for (const param of fn.parameters) {
-      assert.ok(row.includes(`\`${param.name}\`: ${param.description}`), `${fn.id}: ${param.name}`);
+    const start = document.indexOf(`\n### \`${fn.id}\`\n`);
+    assert.ok(start >= 0, fn.id);
+    const ends = [document.indexOf("\n## ", start + 1), document.indexOf("\n### `", start + 1)];
+    const section = document.slice(start, Math.min(...ends.filter((n): boolean => n > 0)));
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`**${label}:**`), `${fn.id}: ${label}`);
     }
+    assert.ok(section.includes(`\`=COMPRESSIBLE.${fn.id}(`), fn.id);
+    assert.ok(document.includes(`(#${fn.id.toLowerCase()})`), `${fn.id}: index link`);
+    for (const param of fn.parameters) {
+      const row = section
+        .split("\n")
+        .find((line): boolean => line.includes(`| \`${param.name}\` |`));
+      assert.ok(row, `${fn.id}: ${param.name}`);
+      const limit = /^.*? \([^)]*\)(?:, |: )(.*)$/.exec(param.description)?.[1];
+      assert.ok(limit !== undefined && row.includes(limit), `${fn.id}: ${param.name} limits`);
+    }
+  }
+});
+
+await test("Given the guide, when each example is replayed, then the shown result is the same", async (): Promise<void> => {
+  const module = process.env.RICEMATH_FLUID_COMPRESSIBLE_WASM;
+  assert.ok(module, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
+  const { load } = await import("../../wasm/js/compressible.js");
+  const { setEngine } = await import("../src/engine.ts");
+  const flow = (await import("../src/functions.ts")) as unknown as Record<
+    string,
+    (...args: number[]) => number
+  >;
+  setEngine(await load(readFileSync(module)));
+  const document = guide().split("\n## Technical notes\n")[0] ?? "";
+  const shown = new Set<string>();
+  for (const line of document.split("\n")) {
+    const match = /^\s*(=COMPRESSIBLE\.(\w+)\(([^)]*)\)) = (.*)$/.exec(line);
+    if (match === null) continue;
+    const [, formula = "", id = "", args = "", expected = ""] = match;
+    const fn = flow[id.toLowerCase()];
+    assert.ok(fn, `${id} is not a function`);
+    let actual: string;
+    try {
+      actual = fn(...args.split(",").map(Number)).toPrecision(12);
+    } catch (error: unknown) {
+      if (!(error instanceof Error)) throw error;
+      actual = error.message;
+    }
+    assert.equal(actual, expected, `docs/excel.md example ${formula}`);
+    shown.add(id);
+  }
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const fn of metadata.functions) {
+    assert.ok(shown.has(fn.id), `${fn.id} has no example`);
   }
 });
 
 await test("Given the guide, when read, then required sections and owner steps are present", (): void => {
   const document = guide();
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ]) {
+    assert.ok(document.includes(`\n## ${section}\n`), section);
+  }
+  for (const section of [
+    "Status",
     "How it works",
     "Build and sideload",
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(document.includes(`\n## ${section}\n`), section);
+    assert.ok(document.includes(`\n### ${section}\n`), section);
   }
+  assert.ok(document.includes("<!-- user-page -->"));
   assert.match(document, /These are owner steps; the gate does not run them/);
   assert.ok(!document.includes("TODO"));
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(
-    readme.split("\n").filter((line): boolean => line === "- [Excel add-in](docs/excel.md)").length,
-    1,
+  assert.ok(
+    readme.includes(
+      "[Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md)",
+    ),
   );
 });

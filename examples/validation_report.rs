@@ -53,12 +53,15 @@ fn argument<T: Float>(args: &[T], index: usize) -> Result<T, Error> {
 }
 
 macro_rules! replay_both {
-    ($out:ident, $name:ident, |$branch:tt, $args:ident| $call:expr) => {{
+    ($out:ident, $name:ident, |$branch:tt, $args:ident| $call:expr) => {
+        replay_both!($out, $name, stringify!($name), |$branch, $args| $call);
+    };
+    ($out:ident, $name:ident, $label:expr, |$branch:tt, $args:ident| $call:expr) => {{
         let name = stringify!($name);
         let report_f64 = common::replay::<f64, _>(name, |$branch, $args| $call);
         let report_f32 = common::replay::<f32, _>(name, |$branch, $args| $call);
-        push_entry(&mut $out, name, "f64", &report_f64);
-        push_entry(&mut $out, name, "f32", &report_f32);
+        push_entry(&mut $out, $label, "f64", &report_f64);
+        push_entry(&mut $out, $label, "f32", &report_f32);
     }};
 }
 
@@ -105,6 +108,34 @@ macro_rules! wave {
     };
 }
 
+// Replay the scalar oracle keys through batch calls, with batch report names.
+fn append_batch(body: &mut String) {
+    let mut entries = String::new();
+    macro_rules! batch {
+        ($scalar:ident, $batch:ident) => {
+            replay_both!(entries, $scalar, stringify!($batch), |_, a| {
+                let mut out = [Ok(0.0)];
+                let result = ricemath_fluid_compressible::$batch(
+                    &[argument(a, 0)?],
+                    &[argument(a, 1)?],
+                    &mut out,
+                );
+                assert!(result.is_ok());
+                out.into_iter().next().unwrap_or(Ok(0.0))
+            });
+        };
+    }
+    batch!(
+        isentropic_temperature_ratio,
+        isentropic_temperature_ratio_batch
+    );
+    batch!(
+        normal_shock_pressure_ratio,
+        normal_shock_pressure_ratio_batch
+    );
+    body.push_str(&entries);
+}
+
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
         let _ = writeln!(
@@ -114,6 +145,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
         std::process::exit(2);
     });
     let mut body = String::new();
+
+    append_batch(&mut body);
 
     // Module order of src/lib.rs, then the order of the functions in each module.
     two!(body, fanno_temperature_ratio);
@@ -180,8 +213,8 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     text.push_str("]\n");
     let entries = text.lines().filter(|line| line.starts_with('{')).count();
     assert_eq!(
-        entries, 100,
-        "one entry for each of 50 functions and f64, f32"
+        entries, 104,
+        "one entry for each of 52 computing functions and f64, f32"
     );
     std::fs::write(&path, text)?;
     Ok(())

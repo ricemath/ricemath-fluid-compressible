@@ -11,6 +11,8 @@ use File::Temp   qw(tempdir);
 use FindBin      ();
 use Archive::Tar ();
 
+my $git = File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );
+plan skip_all => 'repository checkout required' if !-e $git;
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path;
 plan skip_all => 'make is not installed; cannot check the distribution' if !$make;
@@ -58,6 +60,12 @@ unlike(
 run_in_temp( $make, 'dist' );
 my @archives = glob File::Spec->catfile( $temp, '*.tar.gz' );
 is( scalar @archives, 1, 'one dist tarball was built' );
+like(
+    $archives[0] // q{},
+    qr{Math-RiceMath-FluidCompressible-v0[.]1[.]2[.]tar[.]gz\z}msx,
+    'tarball name has the strict version'
+);
+
 if (@archives) {
     my $archive = Archive::Tar->new( $archives[0], 1 );
     ok( $archive, 'dist tarball can be read' );

@@ -4,23 +4,45 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathfluidcompressible"
-version = "0.1.1"
-description = "Compressible flow of a perfect gas: isentropic, normal and oblique shock, Prandtl-Meyer, Fanno and Rayleigh."
+version = "0.1.2"
+description = "Calculate high-speed gas flow in Python: nozzles, shock waves, friction and heating."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
-keywords = ["compressible-flow", "shock", "gas-dynamics", "aerospace"]
+keywords = [
+    "compressible-flow",
+    "shock",
+    "gas-dynamics",
+    "aerospace",
+    "aerodynamics",
+    "mach-number",
+    "nozzle",
+    "isentropic",
+    "normal-shock",
+    "oblique-shock",
+    "prandtl-meyer",
+    "fanno",
+    "rayleigh",
+]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
+    "Natural Language :: English",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
@@ -28,7 +50,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-fluid-compressible"
 Documentation = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-fluid-compressible-rust"
+Repository = "https://github.com/ricemath/ricemath-fluid-compressible"
 Issues = "https://github.com/ricemath/ricemath-fluid-compressible/issues"
 Install = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python-wheels.md"

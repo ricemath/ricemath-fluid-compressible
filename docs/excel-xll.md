@@ -1,5 +1,9 @@
 # Excel XLL
 
+The main Excel page, with a section for every function, is
+[Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md).
+This page keeps the install and technical text of the XLL add-in.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
