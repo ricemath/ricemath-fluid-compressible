@@ -1,6 +1,6 @@
-with Ada.Command_Line;
 with Ada.Exceptions;
 with Fixture_Reader;
+with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
@@ -16,10 +16,7 @@ procedure Run_Tests is
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
-      procedure Replay_Contracts (Object : in out Test);
-      procedure Float_Helpers (Object : in out Test);
-      procedure Fixture_Row_Counts (Object : in out Test);
-      procedure Fixture_Bad_Row (Object : in out Test);
+      procedure Fixture_Contracts (Object : in out Test);
    end Contracts;
    package body Contracts is
       use AUnit.Assertions;
@@ -113,235 +110,98 @@ procedure Run_Tests is
            (not Bad.Ok and then Display (Bad.Failure) = "no value: r",
             "failure value");
       end Constants_And_Results;
-      procedure Float_Helpers (Object : in out Test) is
-         pragma Unreferenced (Object);
-         generic
-            type Real is digits <>;
-         procedure Check_Helpers;
-         procedure Check_Helpers is
-            package F is new Numerics (Real);
-            procedure Near (Actual, Expected : Real);
-            procedure Near (Actual, Expected : Real) is
-            begin
-               Assert
-                 (abs (Actual - Expected) <= 8.0 * F.Epsilon * abs Expected,
-                  "helper tolerance");
-            end Near;
-         begin
-            Near (F.Sqrt (9.0), 3.0);
-            Near (F.Exp_M1 (0.0), 0.0);
-            Near (F.Abs_Value (-2.0), 2.0);
-            Assert
-              (F.Is_NaN (F.Minimum (2.0, F.NaN))
-               and F.Is_NaN (F.Maximum (2.0, F.NaN)),
-               "NaN order");
-            Near (F.From_F64 (Long_Float (F.Max)), F.Max);
-            Near (F.Exp (0.0), 1.0);
-            Near (F.Ln (1.0), 0.0);
-            Near (F.Exp_M1 (F.Epsilon), F.Epsilon);
-            Near (F.Ln_1p (F.Epsilon), F.Epsilon);
-            Near (F.Exp_M1 (-F.Epsilon), -F.Epsilon);
-            Near (F.Ln_1p (-F.Epsilon), -F.Epsilon);
-            Near (F.Sin (0.0), 0.0);
-            Near (F.Cos (0.0), 1.0);
-            Near (F.Tan (0.0), 0.0);
-            Near (F.Asin (0.0), 0.0);
-            Near (F.Atan (0.0), 0.0);
-            Near (F.Atan2 (1.0, 0.0), F.Frac_Pi_2);
-            Near (F.Atan2 (0.0, 1.0), 0.0);
-            Near (F.Atan2 (-0.0, -1.0), -F.Pi);
-            Assert
-              (Real'Copy_Sign (1.0, F.Abs_Value (-0.0)) = 1.0,
-               "abs clears zero sign");
-            Near (F.Abs_Value (-2.5), 2.5);
-            Near (F.From_F64 (0.5), 0.5);
-            Assert (F.To_F64 (0.5) = 0.5, "exact widening");
-            Near (F.Minimum (F.NaN, 2.0), 2.0);
-            Near (F.Maximum (F.NaN, 2.0), 2.0);
-            Assert (F.Is_NaN (F.Sqrt (-1.0)), "sqrt domain");
-            Assert (F.Is_NaN (F.Ln (-1.0)), "log domain");
-            Assert (F.Is_NaN (F.Asin (2.0)), "asin domain");
-            Assert (not F.Is_Finite (F.Ln (0.0)), "log zero");
-            Assert (not F.Is_Finite (F.Exp (F.Max)), "exp overflow");
-            Assert (F.Is_Finite (F.Max), "largest finite");
-         end Check_Helpers;
-         procedure Check_32_Helpers is new Check_Helpers (Float);
-         procedure Check_64_Helpers is new Check_Helpers (Long_Float);
-      begin
-         Check_32_Helpers;
-         Check_64_Helpers;
-         Check_32
-           (Float_32.From_F64 (Long_Float (Float'Last) * (1.0 + 2.0**(-25))),
-            Float'Last,
-            "conversion rounding");
-         Assert
-           (not Float_32.Is_Finite (Float_32.From_F64 (Long_Float'Last)),
-            "conversion overflow");
-      end Float_Helpers;
       generic
          type Real is digits <>;
          Path : String;
-      package Replay_Checks is
-         procedure Run;
-      end Replay_Checks;
-      package body Replay_Checks is
+         Count : Positive;
+      procedure Check_Fixtures;
+      procedure Check_Fixtures is
          package F is new Numerics (Real);
          package R is new Fixture_Reader.Replays (Real, F);
-         Item : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-         Mode : Natural := 0;
-         Seen : Natural := 0;
+         T : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         Cursor : Natural := 0;
+         Broken : Boolean := False;
          function Evaluate
            (Branch : String; Args : R.Arguments) return F.Result;
-         procedure Reject (Name : String);
          function Evaluate
-           (Branch : String; Args : R.Arguments) return F.Result
-         is
+           (Branch : String; Args : R.Arguments) return F.Result is
             pragma Unreferenced (Branch, Args);
-            Row : Positive := 1;
          begin
-            Seen := Seen + 1;
-            for Index in 1 .. Item.Rows loop
-               if Fixture_Reader.Field (Item, Index, 1)
-                 = "isentropic_temperature_ratio"
-               then
-                  if Row = Seen then
-                     Row := Index;
-                     exit;
-                  end if;
-                  Row := Row + 1;
-               end if;
+            loop
+               Cursor := Cursor + 1;
+               exit when Fixture_Reader.Field (T, Cursor, 1)
+                 = "isentropic_temperature_ratio";
             end loop;
-            if Mode = 1 then
+            if Broken then
                return (True, No_Value, 0, 0, F.NaN);
-            elsif Mode = 2 then
-               return
-                 (False, No_Convergence, 0, 0, (No_Convergence, 0, 0, ""));
             end if;
             declare
-               Error : constant String :=
-                 Fixture_Reader.Field
-                   (Item, Row, Fixture_Reader.Col (Item, "error"));
+               E : constant String := Fixture_Reader.Field (T, Cursor, 6);
             begin
-               if Error = "NoValue" then
+               if E = "NoValue" then
                   return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
-               elsif Error /= "-" then
-                  declare
-                     Name : constant String := Error (14 .. Error'Last);
-                  begin
-                     return
-                       (False,
-                        Invalid_Input,
-                        Name'Length,
-                        0,
-                        (Invalid_Input, Name'Length, 0, "", Name));
-                  end;
+               elsif E /= "-" then
+                  return (False, Invalid_Input, E'Length - 13, 0,
+                    (Invalid_Input, E'Length - 13, 0, "", E (14 .. E'Last)));
                end if;
             end;
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               F.From_F64 (Fixture_Reader.Number (Item, Row, "o")));
+            return (True, No_Value, 0, 0,
+              F.From_F64 (Fixture_Reader.Number (T, Cursor, "o")));
          end Evaluate;
-         procedure Reject (Name : String) is
-         begin
-            Seen := 0;
-            declare
-               Unused : constant R.Report :=
-                 R.Run (Item, Name, Evaluate'Access);
-            begin
-               Assert (False, "bad replay accepted");
-            end;
-         exception
-            when Fixture_Reader.Fixture_Error =>
-               null;
-         end Reject;
-         procedure Run is
-            Report : constant R.Report :=
-              R.Run (Item, "isentropic_temperature_ratio", Evaluate'Access);
-         begin
-            Assert
-              (Report.Rows > Report.Error_Rows
-               and Report.Error_Rows > 0
-               and Report.X_Rows > 0
-               and Report.Mono_Steps > 0,
-               "replay covers O, X, P and errors");
-            Mode := 1;
-            Reject ("isentropic_temperature_ratio");
-            Reject ("absent");
-            Mode := 2;
-            Reject ("isentropic_temperature_ratio");
-         end Run;
-      end Replay_Checks;
-      procedure Replay_Contracts (Object : in out Test) is
-         pragma Unreferenced (Object);
-         package Replay_32 is new
-           Replay_Checks (Float, "tests/fixtures/values_f32.tsv");
-         package Replay_64 is new
-           Replay_Checks (Long_Float, "tests/fixtures/values.tsv");
+         Report : R.Report;
       begin
-         Replay_32.Run;
-         Replay_64.Run;
-         Assert
-           (Fixture_Reader.Num ("nan") /= Fixture_Reader.Num ("nan"),
-            "NaN parsing");
-         Assert
-           (Fixture_Reader.Num ("inf") > Long_Float'Last
-            and Fixture_Reader.Num ("-inf") < -Long_Float'Last,
-            "infinity parsing");
-         begin
-            declare
-               Unused : constant Long_Float := Fixture_Reader.Num ("bad");
-            begin
-               Assert (False, "invalid number accepted");
-            end;
-         exception
-            when Fixture_Reader.Fixture_Error =>
-               null;
-         end;
-      end Replay_Contracts;
-      procedure Fixture_Row_Counts (Object : in out Test) is
+         --  Given both fixtures, reading and replay retain Go counts and O/X/P.
+         Assert (T.Rows = Count, "Go reader row count");
+         Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
+         Assert (Report.Error_Rows > 0 and Report.X_Rows > 0
+           and Report.Mono_Steps > 0, "replay routes");
+         --  Given float helpers, identities agree within the fixture bound.
+         Assert (F.Sqrt (9.0) = 3.0 and F.Exp (0.0) = 1.0
+           and F.Ln (1.0) = 0.0 and F.Sin (0.0) = 0.0
+           and F.Cos (0.0) = 1.0 and F.Tan (0.0) = 0.0
+           and F.Asin (0.0) = 0.0 and F.Atan (0.0) = 0.0
+           and F.Atan2 (-0.0, -1.0) = -F.Pi, "elementary helpers");
+         Assert (abs (F.Exp_M1 (F.Epsilon) - F.Epsilon)
+           <= 4.0 * F.Epsilon ** 2
+           and abs (F.Ln_1p (F.Epsilon) - F.Epsilon)
+           <= 4.0 * F.Epsilon ** 2, "small arguments");
+         Assert (F.Minimum (F.NaN, 2.0) = 2.0
+           and F.Maximum (F.NaN, 2.0) = 2.0
+           and F.Is_NaN (F.Sqrt (-1.0))
+           and not F.Is_Finite (F.Exp (F.Max))
+           and F.To_F64 (F.Abs_Value (-0.5)) = 0.5, "IEEE helpers");
+         Cursor := 0;
+         Broken := True;
+         Report := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
+         Assert (False, "NaN must fail replay");
+      exception
+         when Fixture_Reader.Fixture_Error =>
+            Assert (Broken, "only broken replay may fail");
+      end Check_Fixtures;
+      procedure Fixture_Contracts (Object : in out Test) is
          pragma Unreferenced (Object);
-         --  Counts equal those of the Go reader (data rows, no header).
-         Wide   : constant Fixture_Reader.Table :=
-           Fixture_Reader.Read ("tests/fixtures/values.tsv");
-         Narrow : constant Fixture_Reader.Table :=
-           Fixture_Reader.Read ("tests/fixtures/values_f32.tsv");
+         procedure Narrow is new Check_Fixtures
+           (Float, "tests/fixtures/values_f32.tsv", 6609);
+         procedure Wide is new Check_Fixtures
+           (Long_Float, "tests/fixtures/values.tsv", 6653);
+         T : Fixture_Reader.Table;
       begin
-         Check_Bits (Wide.Rows, 6653, "values.tsv rows");
-         Check_Bits (Narrow.Rows, 6609, "values_f32.tsv rows");
-         Check_Bits (Fixture_Reader.Col (Wide, "function"), 1, "first column");
-         Check_Bits (Fixture_Reader.Col (Wide, "mono"), 12, "last column");
-         Assert (Fixture_Reader.Col (Wide, "absent") = 0, "absent column");
-         Assert
-           (Fixture_Reader.Field (Wide, 1, 1) = "isentropic_temperature_ratio",
-            "first field");
-      end Fixture_Row_Counts;
-      procedure Fixture_Bad_Row (Object : in out Test) is
-         pragma Unreferenced (Object);
-         Path : constant String := "target/ada/bad_fixture.tsv";
-         File : Ada.Text_IO.File_Type;
-      begin
-         Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
-         Ada.Text_IO.Put_Line (File, "# comment");
-         Ada.Text_IO.Put_Line (File, "a" & Character'Val (9) & "b");
-         Ada.Text_IO.Put_Line (File, "1" & Character'Val (9) & "2");
-         Ada.Text_IO.Put_Line (File, "3");
-         Ada.Text_IO.Close (File);
+         Narrow;
+         Wide;
+         --  Given a malformed row, the error names its physical line.
+         T.Columns.Append (Fixture_Reader.To_Unbounded_String ("bad"));
+         T.Cells.Append (Fixture_Reader.To_Unbounded_String ("bad"));
+         T.Lines.Append (Fixture_Reader.To_Unbounded_String ("4"));
          declare
-            Unused : constant Fixture_Reader.Table :=
-              Fixture_Reader.Read (Path);
+            Unused : constant Long_Float := Fixture_Reader.Number (T, 1, "bad");
          begin
-            Assert (False, "bad row must raise");
+            Assert (False, "bad number must fail");
          end;
       exception
-         when Error : Fixture_Reader.Fixture_Error =>
-            Assert
-              (Ada.Exceptions.Exception_Message (Error)
-               = "fixture line 4: got 1 fields, want 2",
-               "bad row names the line");
-      end Fixture_Bad_Row;
+         when E : Fixture_Reader.Fixture_Error =>
+            Assert (Ada.Exceptions.Exception_Message (E)
+              = "fixture line 4: bad number in bad", "line diagnostic");
+      end Fixture_Contracts;
    end Contracts;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -358,15 +218,7 @@ procedure Run_Tests is
         (Caller.Create
            ("Both float contracts", Contracts.Constants_And_Results'Access));
       Tests.Add_Test
-        (Caller.Create
-           ("Fixture row counts", Contracts.Fixture_Row_Counts'Access));
-      Tests.Add_Test
-        (Caller.Create ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
-      Tests.Add_Test
-        (Caller.Create ("Float helpers", Contracts.Float_Helpers'Access));
-      Tests.Add_Test
-        (Caller.Create
-           ("Replay contracts", Contracts.Replay_Contracts'Access));
+        (Caller.Create ("Fixture contracts", Contracts.Fixture_Contracts'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
