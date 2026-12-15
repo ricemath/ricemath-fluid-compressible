@@ -5,3 +5,4 @@ Run focused Ada tests and the declared project gate without publishing or changi
 - 2026-12-15T09:50:06Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-a9fd2f219f3c48ac987efffbeb6530b9.md.
 The first AUnit build failed because Ricemath_Oblique did not exist, as required. The full scope exceeds 400 lines; implement oblique and its shared deflection helper first, leaving wave-angle and Prandtl-Meyer for continuation.
 The oblique package now builds with warnings as errors after renaming an Ada reserved identifier. The six relations preserve the Rust operations and error text; next run the shared fixture replay and property checks.
+AUnit passes in 0.89 seconds after fixing absent a2 handling. It replays 1,066 oblique rows per precision, including 154 error rows, and verifies Rust sonic, peak, and domain properties; fixture bounds are unchanged.

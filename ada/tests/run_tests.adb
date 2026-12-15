@@ -40,6 +40,7 @@ procedure Run_Tests is
       procedure Isentropic (Object : in out Test);
       procedure Fanno (Object : in out Test);
       procedure Inverse_Relations (Object : in out Test);
+      procedure Oblique (Object : in out Test);
    end Contracts;
    package body Contracts is
       procedure Inverse_Relations (Object : in out Test) is
@@ -47,8 +48,12 @@ procedure Run_Tests is
       begin
          Inverses.Run;
          Shocks.Run;
-         Oblique_Tests.Run;
       end Inverse_Relations;
+      procedure Oblique (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Oblique_Tests.Run;
+      end Oblique;
       procedure Fanno (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -256,6 +261,9 @@ procedure Run_Tests is
         (Caller.Create
            ("Inverse replay and properties",
             Contracts.Inverse_Relations'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Oblique replay and properties", Contracts.Oblique'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
