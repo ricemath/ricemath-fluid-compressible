@@ -315,8 +315,10 @@ fn readme_function_examples_run_and_print_their_result() {
         let call = code
             .split_once("let result =")
             .and_then(|(_, rest)| rest.split_once(';'))
-            .map(|(call, _)| call.split_whitespace().collect::<Vec<_>>().join(" "))
-            .unwrap_or_else(|| panic!("no call in {code}"));
+            .map_or_else(
+                || panic!("no call in {code}"),
+                |(call, _)| call.split_whitespace().collect::<Vec<_>>().join(" "),
+            );
         let (name, args) = call
             .trim_end_matches(')')
             .split_once('(')
