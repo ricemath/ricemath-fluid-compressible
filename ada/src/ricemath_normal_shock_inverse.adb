@@ -55,8 +55,8 @@ package body Ricemath_Normal_Shock_Inverse is
              ("a "
               & (case Op is
                    when 1      => "pressure",
-      elsif Op = 2 then "density",
-                             when others => "temperature")
+                   when 2      => "density",
+                   when others => "temperature")
               & " ratio below 1 is not a normal shock");
       elsif Op = 4 and then (R > 1.0 or else R * R <= D / (2.0 * G)) then
          return
@@ -71,28 +71,27 @@ package body Ricemath_Normal_Shock_Inverse is
          return Value (1.0);
       end if;
       if Op = 1 then
-            return Value (F.Sqrt (1.0 + C / (2.0 * G) * (R - 1.0)));
+         return Value (F.Sqrt (1.0 + C / (2.0 * G) * (R - 1.0)));
       elsif Op = 2 then
-            Denom := C - D * R;
-            if Denom <= C * F.Epsilon then
-               Rm1 := R - 1.0;
-               Gap := 2.0 - D * Rm1;
-               if (R + 1.0) / Rm1 > G and Gap > 0.0 then
-                  return Value (F.Sqrt (2.0 * R / Gap));
-               end if;
-               return Failure (Density_Limit);
+         Denom := C - D * R;
+         if Denom <= C * F.Epsilon then
+            Rm1 := R - 1.0;
+            Gap := 2.0 - D * Rm1;
+            if (R + 1.0) / Rm1 > G and Gap > 0.0 then
+               return Value (F.Sqrt (2.0 * R / Gap));
             end if;
-            return Value (F.Sqrt (2.0 * R / Denom));
+            return Failure (Density_Limit);
+         end if;
+         return Value (F.Sqrt (2.0 * R / Denom));
       elsif Op = 3 then
-            Nb := 2.0 * (D * D) + (R - 1.0) * (C * C);
-            Disc := Nb * Nb + 16.0 * G * (D * D);
-            return Value (F.Sqrt ((Nb + F.Sqrt (Disc)) / (4.0 * G * D)));
+         Nb := 2.0 * (D * D) + (R - 1.0) * (C * C);
+         Disc := Nb * Nb + 16.0 * G * (D * D);
+         return Value (F.Sqrt ((Nb + F.Sqrt (Disc)) / (4.0 * G * D)));
       elsif Op = 4 then
-            return
-              Value (F.Sqrt ((2.0 + D * (R * R)) / (2.0 * G * (R * R) - D)));
+         return Value (F.Sqrt ((2.0 + D * (R * R)) / (2.0 * G * (R * R) - D)));
 
       else
-            return Total (G, R);
+         return Total (G, R);
       end if;
    end Compute;
    function Normal_Shock_Mach_From_Pressure_Ratio
