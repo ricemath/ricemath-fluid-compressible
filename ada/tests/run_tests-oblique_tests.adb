@@ -1,5 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ricemath_Oblique;
+with Ricemath_Oblique_Wave;
+with Ricemath_Prandtl_Meyer;
 
 separate (Run_Tests)
 package body Oblique_Tests is
@@ -14,6 +16,8 @@ package body Oblique_Tests is
    end Check;
    package body Check is
       package O is new Ricemath_Oblique (Real, F);
+      package W is new Ricemath_Oblique_Wave (Real, F);
+      package P is new Ricemath_Prandtl_Meyer (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
       T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Active : Positive := 1;
@@ -25,7 +29,8 @@ package body Oblique_Tests is
                when 3      => "max_deflection",
                when 4      => "max_deflection_wave_angle",
                when 5      => "sonic_wave_angle",
-               when others => "sonic_deflection"));
+               when 6      => "sonic_deflection",
+               when others => "wave_angle"));
       function Call (N : Positive; G, M, B : Real) return F.Result
       is (case N is
             when 1      => O.Oblique_Shock_Deflection (G, M, B),
@@ -33,20 +38,68 @@ package body Oblique_Tests is
             when 3      => O.Oblique_Shock_Max_Deflection (G, M),
             when 4      => O.Oblique_Shock_Max_Deflection_Wave_Angle (G, M),
             when 5      => O.Oblique_Shock_Sonic_Wave_Angle (G, M),
-            when others => O.Oblique_Shock_Sonic_Deflection (G, M));
-      function Evaluate (Row : Positive) return F.Result
-      is (Call
-            (Active,
-             F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
-             F.From_F64 (Fixture_Reader.Number (T, Row, "a1")),
-             (if Active <= 2
-              then F.From_F64 (Fixture_Reader.Number (T, Row, "a2"))
-              else 0.0)));
+            when 6      => O.Oblique_Shock_Sonic_Deflection (G, M),
+            when others => W.Oblique_Shock_Wave_Angle (G, M, B, Weak));
+      function Name_All (N : Positive) return String
+      is (case N is
+            when 1 .. 7 => Name (N),
+            when 8 => "prandtl_meyer_angle",
+            when 9 => "prandtl_meyer_max_angle",
+            when 10 => "prandtl_meyer_mach",
+            when 11 => "expansion_fan_mach",
+            when others => "mach_angle");
+      function Evaluate (Row : Positive) return F.Result is
+         function Input (Column : String) return Real
+         is (F.From_F64 (Fixture_Reader.Number (T, Row, Column)));
+         G : constant Real := Input ("gamma");
+         A : constant Real := Input ("a1");
+      begin
+         case Active is
+            when 7 =>
+               return W.Oblique_Shock_Wave_Angle
+                 (G, A, Input ("a2"),
+                  (if Fixture_Reader.Field (T, Row, "branch") = "weak"
+                   then Weak else Strong));
+            when 8 => return P.Prandtl_Meyer_Angle (G, A);
+            when 9 => return P.Prandtl_Meyer_Max_Angle (G);
+            when 10 => return P.Prandtl_Meyer_Mach (G, A);
+            when 11 => return P.Expansion_Fan_Mach (G, A, Input ("a2"));
+            when 12 => return P.Mach_Angle (A);
+            when others =>
+               return Call (Active, G, A,
+                 (if Active <= 2 then Input ("a2") else 0.0));
+         end case;
+      end Evaluate;
+      procedure Replay_Added is
+         Counts : constant array (7 .. 12) of Positive :=
+           [779, 122, 10, 73, 191, 23];
+         Errors : constant array (7 .. 12) of Natural :=
+           [107, 50, 4, 13, 41, 11];
+         Count, Bad : Natural;
+      begin
+         --  Given all new fixture rows, replay both precisions at row bounds.
+         for N in 7 .. 12 loop
+            Active := N;
+            Count := 0;
+            Bad := 0;
+            for Row in 1 .. T.Rows loop
+               if Fixture_Reader.Field (T, Row, "function") = Name_All (N) then
+                  Count := Count + 1;
+                  if Fixture_Reader.Field (T, Row, "error") /= "-" then
+                     Bad := Bad + 1;
+                  end if;
+               end if;
+            end loop;
+            Assert (Count = Counts (N) and Bad = Errors (N), "new coverage");
+            Replay.Run (T, Name_All (N), Evaluate'Access);
+         end loop;
+      end Replay_Added;
       type Values is array (Positive range <>) of Real;
       procedure Run is
          Bm, Tm, Bs, Ts, Down : Real;
          Count, Errors        : Natural;
       begin
+         Replay_Added;
          --  Given each fixture row, when replayed, then its bound/error holds.
          for N in 1 .. 6 loop
             Active := N;
