@@ -109,7 +109,15 @@ package body Inverse_Tests is
                           (if M < 1.0 then Subsonic else Supersonic));
                   begin
                      Assert (R.Ok, "round trip returns a value");
-                     Assert (abs (R.Value - M) <= Bound * M, Name (N));
+                     Assert
+                       (abs (R.Value - M) <= Bound * M,
+                        Name (N)
+                        & " g="
+                        & G'Image
+                        & " m="
+                        & M'Image
+                        & " actual="
+                        & R.Value'Image);
                   end;
                end loop;
             end loop;
