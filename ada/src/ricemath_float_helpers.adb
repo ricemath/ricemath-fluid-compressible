@@ -17,11 +17,7 @@ is
    Frac_Pi_2 : constant Real := Real (Pi_64 / 2.0);
    Infinity  : constant Real := Real'Base (Wide_Infinity);
    function From_F64 (X : Long_Float) return Real
-   is (if X > Long_Float (Max)
-       then Infinity
-       elsif X < -Long_Float (Max)
-       then -Infinity
-       else Real (X));
+   is (Real'Base (X));
    function To_F64 (X : Real) return Long_Float
    is (Long_Float (X));
    function Abs_Value (X : Real) return Real

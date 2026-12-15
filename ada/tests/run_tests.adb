@@ -131,6 +131,11 @@ procedure Run_Tests is
             Near (F.Sqrt (9.0), 3.0);
             Near (F.Exp_M1 (0.0), 0.0);
             Near (F.Abs_Value (-2.0), 2.0);
+            Assert
+              (F.Is_NaN (F.Minimum (2.0, F.NaN))
+               and F.Is_NaN (F.Maximum (2.0, F.NaN)),
+               "NaN order");
+            Near (F.From_F64 (Long_Float (F.Max)), F.Max);
             Near (F.Exp (0.0), 1.0);
             Near (F.Ln (1.0), 0.0);
             Near (F.Exp_M1 (F.Epsilon), F.Epsilon);
@@ -161,6 +166,13 @@ procedure Run_Tests is
       begin
          Check_32_Helpers;
          Check_64_Helpers;
+         Check_32
+           (Float_32.From_F64 (Long_Float (Float'Last) * (1.0 + 2.0**(-25))),
+            Float'Last,
+            "conversion rounding");
+         Assert
+           (not Float_32.Is_Finite (Float_32.From_F64 (Long_Float'Last)),
+            "conversion overflow");
       end Float_Helpers;
       generic
          type Real is digits <>;
