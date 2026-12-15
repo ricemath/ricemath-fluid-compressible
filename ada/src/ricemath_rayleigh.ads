@@ -23,6 +23,5 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
      (Gamma, Mach : Real) return F.Result;
    --  p0/p0* = exp(gamma/(gamma-1)*ln_1p((gamma-1)*(mach^2-1)/(gamma+1))
    --  + ln(p/p*)). Mach >= 0.
-   function Rayleigh_Total_Pressure_Ratio
-     (Gamma, Mach : Real) return F.Result;
+   function Rayleigh_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result;
 end Ricemath_Rayleigh;

@@ -57,7 +57,7 @@ package body Ricemath_Rayleigh is
    function Rayleigh_Total_Temperature_Ratio
      (Gamma, Mach : Real) return F.Result
    is
-      Checked : constant F.Result := Inputs (Gamma, Mach);
+      Checked    : constant F.Result := Inputs (Gamma, Mach);
       D, Q, R, H : Real;
    begin
       if not Checked.Ok then
@@ -76,8 +76,7 @@ package body Ricemath_Rayleigh is
         S.Value
           (F.Two * (Gamma + F.One) * (R + H) / ((R + Gamma) * (R + Gamma)));
    end Rayleigh_Total_Temperature_Ratio;
-   function Rayleigh_Total_Pressure_Ratio
-     (Gamma, Mach : Real) return F.Result
+   function Rayleigh_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result
    is
       Checked : constant F.Result := Inputs (Gamma, Mach);
       W, P, X : Real;
@@ -87,7 +86,9 @@ package body Ricemath_Rayleigh is
       end if;
       W := (Mach - F.One) * (Mach + F.One);
       P := (Gamma + F.One) / (F.One + Gamma * Mach * Mach);
-      X := Gamma / (Gamma - F.One)
+      X :=
+        Gamma
+        / (Gamma - F.One)
         * F.Ln_1p ((Gamma - F.One) * W / (Gamma + F.One));
       return S.Value (F.Exp (X + F.Ln (P)));
    end Rayleigh_Total_Pressure_Ratio;

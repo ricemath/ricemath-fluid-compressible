@@ -5,6 +5,12 @@ with Ricemath_Rayleigh;
 package body Ricemath_Rayleigh_Inverse is
    package S is new Ricemath_Fanno (Real, F);
    package R is new Ricemath_Rayleigh (Real, F);
+   function Inputs (Gamma, Ratio : Real) return F.Result;
+   function Failure (Reason : String) return F.Result;
+   function Split (X : Real) return DD;
+   function DD_Add (X, Y : DD) return DD;
+   function DD_Sub (X, Y : DD) return DD;
+   function DD_Ln2 return DD;
    function Inputs (Gamma, Ratio : Real) return F.Result
    is (if not F.Is_Finite (Gamma) or else Gamma <= F.One
        then S.Invalid ("gamma", "must be finite and greater than 1")
@@ -12,7 +18,11 @@ package body Ricemath_Rayleigh_Inverse is
        then S.Invalid ("ratio", "must be finite and at least 0")
        else (True, No_Value, 0, 0, F.Zero));
    function Failure (Reason : String) return F.Result
-   is (False, No_Value, 0, Reason'Length, (No_Value, 0, Reason'Length, Reason));
+   is (False,
+       No_Value,
+       0,
+       Reason'Length,
+       (No_Value, 0, Reason'Length, Reason));
    function Two_Sum (A, B : Real) return DD is
       Sum : constant Real := A + B;
       V   : constant Real := Sum - A;
@@ -28,11 +38,14 @@ package body Ricemath_Rayleigh_Inverse is
       return (Hi, X - Hi);
    end Split;
    function Two_Prod (A, B : Real) return DD is
-      P      : constant Real := A * B;
-      Ah, Bh : constant DD := (Split (A), Split (B));
+      P  : constant Real := A * B;
+      Ah : constant DD := Split (A);
+      Bh : constant DD := Split (B);
    begin
-      return (P, ((Ah.Hi * Bh.Hi - P) + Ah.Hi * Bh.Lo + Ah.Lo * Bh.Hi)
-                 + Ah.Lo * Bh.Lo);
+      return
+        (P,
+         ((Ah.Hi * Bh.Hi - P) + Ah.Hi * Bh.Lo + Ah.Lo * Bh.Hi)
+         + Ah.Lo * Bh.Lo);
    end Two_Prod;
    function DD_Add (X, Y : DD) return DD is
       Sum : DD := Two_Sum (X.Hi, Y.Hi);
@@ -55,11 +68,11 @@ package body Ricemath_Rayleigh_Inverse is
       return Two_Sum (Q, E.Hi / Y.Hi);
    end DD_Div;
    function DD_Artanh_Series (Z : DD) return DD is
-      Z2   : constant DD := DD_Mul (Z, Z);
-      Term : DD := Z;
-      Sum  : DD := Z;
-      Odd  : Real := F.One;
-      Stop : constant Real := F.Epsilon * F.Epsilon;
+      Z2    : constant DD := DD_Mul (Z, Z);
+      Term  : DD := Z;
+      Sum   : DD := Z;
+      Odd   : Real := F.One;
+      Stop  : constant Real := F.Epsilon * F.Epsilon;
       Piece : DD;
    begin
       for Unused in 1 .. 40 loop
@@ -72,7 +85,8 @@ package body Ricemath_Rayleigh_Inverse is
       return DD_Add (Sum, Sum);
    end DD_Artanh_Series;
    function DD_Ln2 return DD
-   is (DD_Artanh_Series (DD_Div ((F.One, F.Zero), (F.From_F64 (3.0), F.Zero))));
+   is (DD_Artanh_Series
+         (DD_Div ((F.One, F.Zero), (F.From_F64 (3.0), F.Zero))));
    function DD_Ln1p (X : DD) return DD is
       Arg   : DD := X;
       K     : Real := F.Zero;
@@ -111,16 +125,14 @@ package body Ricemath_Rayleigh_Inverse is
       U  : constant DD :=
         DD_Mul (DD_Sub ((Gamma, F.Zero), (F.One, F.Zero)), (F.Half, F.Zero));
       Sl : constant DD := DD_Div (DD_Ln1p (U), DD_Add (U, U));
-      P0 : constant DD :=
-        DD_Mul ((F.Two, F.Zero), DD_Exp ((-Sl.Hi, -Sl.Lo)));
+      P0 : constant DD := DD_Mul ((F.Two, F.Zero), DD_Exp ((-Sl.Hi, -Sl.Lo)));
    begin
       return Ratio > P0.Hi or else (Ratio = P0.Hi and then P0.Lo < F.Zero);
    end Ratio_Above_Mach0_Total_Pressure;
    --  Rust solve_monotone with a fixed bracket (Grow No or Up).
    generic
       with function Evaluate (X : Real) return Real;
-   function Solve_Fixed
-     (Target : Real; Up : Boolean) return F.Result;
+   function Solve_Fixed (Target : Real; Up : Boolean) return F.Result;
    function Solve_Fixed (Target : Real; Up : Boolean) return F.Result is
       function Finish is new S.Refine (Evaluate);
       X      : S.Pair := (if Up then [1.0, 2.0] else [0.0, 1.0]);
@@ -158,8 +170,10 @@ package body Ricemath_Rayleigh_Inverse is
       Checked : constant F.Result := Inputs (Gamma, Ratio);
       Limit   : Real;
       Scale   : Real;
+      function Evaluate (Mach : Real) return Real;
       function Evaluate (Mach : Real) return Real is
-         Y : constant F.Result := R.Rayleigh_Total_Temperature_Ratio (Gamma, Mach);
+         Y : constant F.Result :=
+           R.Rayleigh_Total_Temperature_Ratio (Gamma, Mach);
       begin
          return (if Y.Ok then Y.Value else F.NaN);
       end Evaluate;
@@ -192,10 +206,17 @@ package body Ricemath_Rayleigh_Inverse is
       Checked : constant F.Result := Inputs (Gamma, Ratio);
       --  A NoValue of the forward function becomes a ceiling, so the
       --  supersonic bracket stays monotone.
+      function Evaluate (Mach : Real) return Real;
       function Evaluate (Mach : Real) return Real is
-         Y : constant F.Result := R.Rayleigh_Total_Pressure_Ratio (Gamma, Mach);
+         Y : constant F.Result :=
+           R.Rayleigh_Total_Pressure_Ratio (Gamma, Mach);
       begin
-         return (if Y.Ok then Y.Value elsif Y.Kind = No_Value then F.Max else F.NaN);
+         return
+           (if Y.Ok
+            then Y.Value
+            elsif Y.Kind = No_Value
+            then F.Max
+            else F.NaN);
       end Evaluate;
       function Find is new Solve_Fixed (Evaluate);
    begin
@@ -216,7 +237,9 @@ package body Ricemath_Rayleigh_Inverse is
          Root : constant F.Result := Find (Ratio, Branch = Supersonic);
       begin
          --  f(0) can sit one ulp under the true limit: Mach is zero.
-         if not Root.Ok and then Root.Kind = No_Value and then Branch = Subsonic
+         if not Root.Ok
+           and then Root.Kind = No_Value
+           and then Branch = Subsonic
          then
             return S.Value (F.Zero);
          end if;
@@ -239,7 +262,6 @@ package body Ricemath_Rayleigh_Inverse is
       then
          return Failure ("no finite Mach number gives the pressure ratio");
       end if;
-      return
-        S.Value (F.Sqrt (((Gamma + F.One) / Ratio - F.One) / Gamma));
+      return S.Value (F.Sqrt (((Gamma + F.One) / Ratio - F.One) / Gamma));
    end Rayleigh_Mach_From_Pressure_Ratio;
 end Ricemath_Rayleigh_Inverse;
