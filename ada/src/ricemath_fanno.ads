@@ -26,4 +26,23 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    --  f is the Fanning factor; L* is sonic length; D is hydraulic diameter.
    --  A logarithm remainder series avoids cancellation near Mach one.
    function Fanno_Friction_Parameter (Gamma, Mach : Real) return F.Result;
+   --  Shared checked inverses; formulas are in the inverse package specs.
+   subtype Solve_Error is
+     Ricemath_Fluid_Compressible.Error_Kind
+       range Ricemath_Fluid_Compressible.No_Value
+             .. Ricemath_Fluid_Compressible.No_Convergence;
+   type Inverse_Operation is
+     (Friction,
+      Fanno_P0,
+      Temperature,
+      Pressure,
+      Total_T,
+      Total_P,
+      Total_Rho,
+      Area);
+   function Compute
+     (G, R   : Real;
+      Op     : Operation;
+      Branch : Ricemath_Fluid_Compressible.Regime :=
+        Ricemath_Fluid_Compressible.Subsonic) return F.Result;
 end Ricemath_Fanno;
