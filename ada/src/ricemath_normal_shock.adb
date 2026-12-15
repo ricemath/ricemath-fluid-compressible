@@ -15,6 +15,8 @@ package body Ricemath_Normal_Shock is
       Four_64                : constant Long_Float := 4.0;
       Reason                 : constant String :=
         "the result is not a finite value of the type";
+      Bad                    : constant Error :=
+        (No_Value, 0, Reason'Length, Reason);
    begin
       if not F.Is_Finite (G) or else G <= 1.0 then
          return Failure ("gamma", "must be finite and greater than 1");
@@ -57,12 +59,7 @@ package body Ricemath_Normal_Shock is
       return
         (if F.Is_Finite (Y)
          then (True, No_Value, 0, 0, Y)
-         else
-           (False,
-            No_Value,
-            0,
-            Reason'Length,
-            (No_Value, 0, Reason'Length, Reason)));
+         else (False, No_Value, 0, Reason'Length, Bad));
    end Compute;
    function Normal_Shock_Mach (Gamma, Mach : Real) return F.Result
    is (Compute (Gamma, Mach, 1));

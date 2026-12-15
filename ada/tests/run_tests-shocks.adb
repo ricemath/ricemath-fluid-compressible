@@ -59,6 +59,12 @@ package body Shocks is
       procedure Properties is
          G, P, Rho, Temp, Total, Pitot, Limit : Real;
       begin
+         G := F.From_F64 (1.4);
+         Assert (abs (V (2, G, 2.0) / 4.5 - 1.0) <= 8.0 * F.Epsilon
+                 and abs (V (3, G, 2.0) / (8.0 / 3.0) - 1.0)
+                     <= 8.0 * F.Epsilon
+                 and abs (V (1, G, 2.0) * F.Sqrt (3.0) - 1.0)
+                     <= 8.0 * F.Epsilon, "air at Mach two");
          for Gamma of
            Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
          loop

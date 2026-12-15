@@ -15,6 +15,7 @@ package Ricemath_Normal_Shock_Inverse with SPARK_Mode => Off is
    --  sqrt(2*r/(g+1-(g-1)*r)) from rho2/rho1.
    function Normal_Shock_Mach_From_Density_Ratio
      (Gamma, Ratio : Real) return F.Result;
+   --  nb = 2*(g-1)^2+(r-1)*(g+1)^2.
    --  sqrt((nb+sqrt(nb^2+16*g*(g-1)^2))/(4*g*(g-1))).
    function Normal_Shock_Mach_From_Temperature_Ratio
      (Gamma, Ratio : Real) return F.Result;
