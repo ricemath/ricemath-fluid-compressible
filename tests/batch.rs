@@ -131,6 +131,10 @@ fn expected_kernel() -> &'static str {
     {
         return "avx2";
     }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    if std::env::var_os("RICEMATH_COMPRESSIBLE_FORCE_SCALAR").is_none() {
+        return "neon";
+    }
     "scalar"
 }
 
