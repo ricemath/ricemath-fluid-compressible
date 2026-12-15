@@ -39,14 +39,31 @@ package body Oblique_Tests is
             (Active,
              F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
              F.From_F64 (Fixture_Reader.Number (T, Row, "a1")),
-             F.From_F64 (Fixture_Reader.Number (T, Row, "a2"))));
+             (if Active <= 2
+              then F.From_F64 (Fixture_Reader.Number (T, Row, "a2"))
+              else 0.0)));
       type Values is array (Positive range <>) of Real;
       procedure Run is
          Bm, Tm, Bs, Ts, Down : Real;
+         Count, Errors        : Natural;
       begin
          --  Given each fixture row, when replayed, then its bound/error holds.
          for N in 1 .. 6 loop
             Active := N;
+            Count := 0;
+            Errors := 0;
+            for Row in 1 .. T.Rows loop
+               if Fixture_Reader.Field (T, Row, "function") = Name (N) then
+                  Count := Count + 1;
+                  if Fixture_Reader.Field (T, Row, "error") /= "-" then
+                     Errors := Errors + 1;
+                  end if;
+               end if;
+            end loop;
+            Assert
+              (Count = (if N <= 2 then 397 else 68)
+               and Errors = (if N <= 2 then 61 else 8),
+               "fixture coverage");
             Replay.Run (T, Name (N), Evaluate'Access);
             Assert
               (Call (N, 1.0, F.NaN, F.NaN).Failure.Name = "gamma",
@@ -81,7 +98,8 @@ package body Oblique_Tests is
          --  Given wave inputs, when checked, then domains and shock agree.
          for N in 1 .. 2 loop
             Assert
-              (Call (N, 1.4, 2.0, F.Asin (0.5) / 2.0).Kind = No_Value,
+              (not Call (N, 1.4, 2.0, F.Asin (0.5) / 2.0).Ok
+               and then Call (N, 1.4, 2.0, F.Asin (0.5) / 2.0).Kind = No_Value,
                "below Mach angle");
             Assert (Call (N, 1.4, 2.0, 2.0).Failure.Name = "beta", "beta");
          end loop;
