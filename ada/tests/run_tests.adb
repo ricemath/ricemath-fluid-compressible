@@ -149,6 +149,10 @@ procedure Run_Tests is
             Near (F.Atan (0.0), 0.0);
             Near (F.Atan2 (1.0, 0.0), F.Frac_Pi_2);
             Near (F.Atan2 (0.0, 1.0), 0.0);
+            Near (F.Atan2 (-0.0, -1.0), -F.Pi);
+            Assert
+              (Real'Copy_Sign (1.0, F.Abs_Value (-0.0)) = 1.0,
+               "abs clears zero sign");
             Near (F.Abs_Value (-2.5), 2.5);
             Near (F.From_F64 (0.5), 0.5);
             Assert (F.To_F64 (0.5) = 0.5, "exact widening");
@@ -209,6 +213,9 @@ procedure Run_Tests is
             end loop;
             if Mode = 1 then
                return (True, No_Value, 0, 0, F.NaN);
+            elsif Mode = 2 then
+               return
+                 (False, No_Convergence, 0, 0, (No_Convergence, 0, 0, ""));
             end if;
             declare
                Error : constant String :=
@@ -263,6 +270,8 @@ procedure Run_Tests is
             Mode := 1;
             Reject ("isentropic_temperature_ratio");
             Reject ("absent");
+            Mode := 2;
+            Reject ("isentropic_temperature_ratio");
          end Run;
       end Replay_Checks;
       procedure Replay_Contracts (Object : in out Test) is
@@ -281,6 +290,14 @@ procedure Run_Tests is
            (Fixture_Reader.Num ("inf") > Long_Float'Last
             and Fixture_Reader.Num ("-inf") < -Long_Float'Last,
             "infinity parsing");
+         declare
+            Unused : constant Long_Float := Fixture_Reader.Num ("bad");
+         begin
+            Assert (False, "invalid number accepted");
+         exception
+            when Fixture_Reader.Fixture_Error =>
+               null;
+         end;
       end Replay_Contracts;
       procedure Fixture_Row_Counts (Object : in out Test) is
          pragma Unreferenced (Object);
