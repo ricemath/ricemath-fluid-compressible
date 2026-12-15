@@ -43,7 +43,7 @@ fn fixture_lanes<T: Float>() {
         assert!(report.rows > 0);
         let (gamma, mach): (Vec<_>, Vec<_>) = inputs.into_inner().into_iter().unzip();
         // Given fixture lanes, chunk boundaries and repeated inputs retain scalar bits.
-        for count in [0, 1, 63, 64, 65, 200, gamma.len()] {
+        for count in [0, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200, gamma.len()] {
             let g: Vec<_> = gamma.iter().copied().cycle().take(count).collect();
             let m: Vec<_> = mach.iter().copied().cycle().take(count).collect();
             let mut out = vec![Ok(T::ZERO); count];
@@ -121,5 +121,77 @@ fn isolated_errors() {
 fn length_errors_write_nothing() {
     wrong_lengths::<f64>();
     wrong_lengths::<f32>();
-    assert_eq!(r::batch_kernel(), "scalar");
+    assert_eq!(r::batch_kernel(), expected_kernel());
+}
+
+fn expected_kernel() -> &'static str {
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2")
+        && std::env::var_os("RICEMATH_COMPRESSIBLE_FORCE_SCALAR").is_none()
+    {
+        return "avx2";
+    }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+    if std::env::var_os("RICEMATH_COMPRESSIBLE_FORCE_SCALAR").is_none() {
+        return "neon";
+    }
+    "scalar"
+}
+
+#[test]
+fn runtime_dispatch() {
+    // Given the feature and CPU, when dispatch is queried, then it selects the supported kernel.
+    assert_eq!(r::batch_kernel(), expected_kernel());
+}
+
+#[test]
+fn finite_bit_patterns() {
+    // Given finite inputs across exponent ranges, when vector chunks and tails run,
+    // then every lane has the scalar bits, including overflow and subnormal cases.
+    fn check<T: Float>() {
+        let mut state = 1_u64;
+        let mut next = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            let v = if T::MANTISSA_DIGITS == 24 {
+                f64::from(f32::from_bits(u32::try_from(state >> 32).unwrap()))
+            } else {
+                f64::from_bits(state)
+            };
+            T::from_f64(v).abs()
+        };
+        for (_, scalar, batch) in relations::<T>() {
+            let gamma: Vec<_> = (0..1025)
+                .map(|_| {
+                    let g = next();
+                    if g.is_finite() && g > T::ONE {
+                        g
+                    } else {
+                        T::ONE + T::EPSILON
+                    }
+                })
+                .collect();
+            let mach: Vec<_> = (0..1025)
+                .map(|_| {
+                    let m = next();
+                    if m.is_finite() { m.max(T::ONE) } else { T::ONE }
+                })
+                .collect();
+            let mut out = vec![Ok(T::ZERO); gamma.len()];
+            batch(&gamma, &mach, &mut out).unwrap();
+            for ((&g, &m), o) in gamma.iter().zip(&mach).zip(out) {
+                equal(o, scalar(g, m));
+            }
+            for m in [T::ZERO, -T::ZERO, T::MIN_POSITIVE * T::EPSILON] {
+                let mut out = [Ok(T::ZERO); 9];
+                batch(&[T::TWO; 9], &[m; 9], &mut out).unwrap();
+                for o in out {
+                    equal(o, scalar(T::TWO, m));
+                }
+            }
+        }
+    }
+    check::<f32>();
+    check::<f64>();
 }

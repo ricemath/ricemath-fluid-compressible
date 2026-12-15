@@ -326,7 +326,20 @@ fn readme_function_examples_run_and_print_their_result() {
         );
         assert!(code.contains("println!(\"{result:?}\");"), "{name}");
         let args: Vec<&str> = args.split(", ").collect();
-        assert_eq!(call_by_name(name, &args), *expected, "{name}");
+        let expected = expected.clone();
+        if name == "batch_kernel" {
+            assert_eq!(expected, "\"scalar\"");
+        }
+        #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+        let expected = if name == "batch_kernel"
+            && std::is_x86_feature_detected!("avx2")
+            && std::env::var_os("RICEMATH_COMPRESSIBLE_FORCE_SCALAR").is_none()
+        {
+            "\"avx2\"".to_string()
+        } else {
+            expected
+        };
+        assert_eq!(call_by_name(name, &args), expected, "{name}");
         seen.push(name.to_string());
     }
     let root = include_str!("../src/lib.rs");
