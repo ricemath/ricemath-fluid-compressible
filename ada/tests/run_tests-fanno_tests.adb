@@ -14,10 +14,8 @@ package body Fanno_Tests is
       with package F is new Numerics (Real);
       Path : String;
       Expected_Rows, Expected_Errors : Counts;
-   package Precision_Tests is
-      procedure Run;
-   end Precision_Tests;
-   package body Precision_Tests is
+   procedure Check_Precision;
+   procedure Check_Precision is
       package I is new Ricemath_Fanno (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
       type Values is array (Positive range <>) of Real;
@@ -182,23 +180,21 @@ package body Fanno_Tests is
             end loop;
          end loop;
       end Errors;
-      procedure Run is
-      begin
-         Replay_All;
-         Properties;
-         Friction;
-         Errors;
-      end Run;
-   end Precision_Tests;
-   package Narrow is new
-     Precision_Tests
+   begin
+      Replay_All;
+      Properties;
+      Friction;
+      Errors;
+   end Check_Precision;
+   procedure Narrow is new
+     Check_Precision
        (Float,
         Float_32,
         "tests/fixtures/values_f32.tsv",
         [117, 117, 122, 121, 122, 122],
         [7, 14, 14, 7, 29, 14]);
-   package Wide is new
-     Precision_Tests
+   procedure Wide is new
+     Check_Precision
        (Long_Float,
         Float_64,
         "tests/fixtures/values.tsv",
@@ -206,7 +202,7 @@ package body Fanno_Tests is
         [7, 14, 14, 7, 23, 14]);
    procedure Run is
    begin
-      Narrow.Run;
-      Wide.Run;
+      Narrow;
+      Wide;
    end Run;
 end Fanno_Tests;
