@@ -7,7 +7,7 @@ generic
 package Ricemath_Fanno with SPARK_Mode => Off is
    --  Floating-point arithmetic and elementary functions need IEEE behavior.
    --  c = (gamma + 1)/2; h = (gamma - 1)/2; q = h*mach^2; r = 1/mach^2.
-   --  Ratios have no units. Gamma is checked first: finite and > 1.
+   --  Invalid_Input: gamma finite > 1, checked first. Ratios have no units.
    --  All functions return No_Value if the result is not finite.
    --  T/T* = c / (1 + q).
    --  Invalid_Input: mach must be finite and >= 0.

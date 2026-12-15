@@ -59,16 +59,13 @@ package body Fanno_Tests is
          Assert (R.Ok, "property needs a finite value");
          return R.Value;
       end Value;
-      procedure Error_Is
-        (R : F.Result; Kind : Error_Kind; Name, Reason : String);
-      procedure Error_Is
-        (R : F.Result; Kind : Error_Kind; Name, Reason : String) is
+      procedure Error_Is (R : F.Result; Name, Reason : String);
+      procedure Error_Is (R : F.Result; Name, Reason : String) is
       begin
-         Assert (not R.Ok and then R.Failure.Kind = Kind, "error kind");
+         Assert
+           (not R.Ok and then R.Failure.Kind = Invalid_Input, "error kind");
          Assert (R.Failure.Reason = Reason, "Rust error reason");
-         if Kind = Invalid_Input then
-            Assert (R.Failure.Name = Name, "first invalid input");
-         end if;
+         Assert (R.Failure.Name = Name, "first invalid input");
       end Error_Is;
       procedure Replay_All;
       procedure Replay_All is
@@ -149,15 +146,13 @@ package body Fanno_Tests is
       begin
          for Fn of Functions loop
             for Bad_G of Values'[0.0, 0.5, 1.0, -1.0, F.NaN, Inf, -Inf] loop
-               Error_Is
-                 (Fn (Bad_G, F.NaN), Invalid_Input, "gamma", Gamma_Reason);
+               Error_Is (Fn (Bad_G, F.NaN), "gamma", Gamma_Reason);
             end loop;
          end loop;
          for N in Functions'Range loop
             for M of Values'[-1.0, F.NaN, Inf, -Inf] loop
                Error_Is
                  (Functions (N) (G, M),
-                  Invalid_Input,
                   "mach",
                   (if N = 1 or N = 4
                    then Nonnegative_Reason
@@ -171,11 +166,7 @@ package body Fanno_Tests is
                elsif N = 4 then
                   Assert (Value (N, G, M) = 0.0, "zero Mach velocity");
                else
-                  Error_Is
-                    (Functions (N) (G, M),
-                     Invalid_Input,
-                     "mach",
-                     Positive_Reason);
+                  Error_Is (Functions (N) (G, M), "mach", Positive_Reason);
                end if;
             end loop;
          end loop;
