@@ -155,7 +155,7 @@ procedure Inverses (Object : in out Contracts.Test) is
                end if;
             end loop;
          end loop;
-         --  Given physical limits, when inverted, then endpoints or errors agree.
+         --  Given physical limits, when inverted, then errors agree.
          if Real'Machine_Mantissa = 53 then
             Expect_Value (3, (G + 1.0) * 0.5, 0.0, Subsonic);
          end if;
