@@ -1,4 +1,5 @@
 with Ada.Exceptions;
+with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
@@ -189,9 +190,9 @@ procedure Run_Tests is
          Narrow;
          Wide;
          --  Given a malformed row, the error names its physical line.
-         T.Columns.Append (Fixture_Reader.To_Unbounded_String ("bad"));
-         T.Cells.Append (Fixture_Reader.To_Unbounded_String ("bad"));
-         T.Lines.Append (Fixture_Reader.To_Unbounded_String ("4"));
+         T.Columns.Append (Ada.Strings.Unbounded.To_Unbounded_String ("bad"));
+         T.Cells.Append (Ada.Strings.Unbounded.To_Unbounded_String ("bad"));
+         T.Lines.Append (Ada.Strings.Unbounded.To_Unbounded_String ("4"));
          declare
             Unused : constant Long_Float := Fixture_Reader.Number (T, 1, "bad");
          begin
