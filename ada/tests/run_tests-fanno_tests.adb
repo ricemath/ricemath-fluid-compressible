@@ -32,11 +32,11 @@ package body Fanno_Tests is
       function Name (N : Positive) return String
       is ("fanno_"
           & (case N is
-               when 1 => "temperature_ratio",
-               when 2 => "pressure_ratio",
-               when 3 => "density_ratio",
-               when 4 => "velocity_ratio",
-               when 5 => "total_pressure_ratio",
+               when 1      => "temperature_ratio",
+               when 2      => "pressure_ratio",
+               when 3      => "density_ratio",
+               when 4      => "velocity_ratio",
+               when 5      => "total_pressure_ratio",
                when others => "friction_parameter"));
       T         : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
       Active    : Positive := 1;
@@ -95,15 +95,16 @@ package body Fanno_Tests is
       procedure Properties;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
-         Gammas : constant Values :=
+         Gammas          : constant Values :=
            [F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)];
          Temp, P, Rho, V : Real;
       begin
          --  Given a sonic state, when evaluated, then ratios are one.
          for G of Gammas loop
             for N in 1 .. 5 loop
-               Assert (abs (Value (N, G, 1.0) - 1.0) <= 4.0 * F.Epsilon,
-                       "sonic ratio");
+               Assert
+                 (abs (Value (N, G, 1.0) - 1.0) <= 4.0 * F.Epsilon,
+                  "sonic ratio");
             end loop;
             Assert (Value (6, G, 1.0) = 0.0, "sonic friction");
             --  Given duct states, when evaluated, then mass and gas laws hold.
@@ -112,64 +113,81 @@ package body Fanno_Tests is
                P := Value (2, G, M);
                Rho := Value (3, G, M);
                V := Value (4, G, M);
-               Assert (abs (Rho * Temp - P) <= 16.0 * F.Epsilon * abs P,
-                       "gas law");
-               Assert (abs (V * Rho - 1.0) <= 16.0 * F.Epsilon,
-                       "mass conservation");
+               Assert
+                 (abs (Rho * Temp - P) <= 16.0 * F.Epsilon * abs P, "gas law");
+               Assert
+                 (abs (V * Rho - 1.0) <= 16.0 * F.Epsilon,
+                  "mass conservation");
             end loop;
          end loop;
       end Properties;
       procedure Friction;
       procedure Friction is
          type Values is array (Positive range <>) of Real;
-         G : constant Real := F.From_F64 (1.4);
-         H : constant Real := (G - 1.0) * 0.5;
-         Limit : constant Real :=
+         G              : constant Real := F.From_F64 (1.4);
+         H              : constant Real := (G - 1.0) * 0.5;
+         Limit          : constant Real :=
            (G + 1.0) / (2.0 * G) * F.Ln ((G + 1.0) / (G - 1.0)) - 1.0 / G;
          M, U, Expected : Real;
       begin
          for Mach of Values'[0.5, 2.0] loop
             Assert (Value (6, G, Mach) > 0.0, "positive friction");
          end loop;
-         Assert (Value (6, G, F.From_F64 (1.0E4)) < Limit,
-                 "below supersonic limit");
+         Assert
+           (Value (6, G, F.From_F64 (1.0E4)) < Limit,
+            "below supersonic limit");
          --  Exercise the private remainder series through the public relation.
          for Input_U of Values'[-0.25, -0.1, 0.0, 0.1, 0.25] loop
             M := F.Sqrt ((1.0 + Input_U) / (1.0 - Input_U * H));
             U := ((M - 1.0) * (M + 1.0)) / (1.0 + H * M * M);
-            Expected := (G + 1.0) / (2.0 * G) * (F.Ln_1p (U) - U)
+            Expected :=
+              (G + 1.0)
+              / (2.0 * G)
+              * (F.Ln_1p (U) - U)
               + U * ((M - 1.0) * (M + 1.0)) / (M * M) / G;
-            Assert (abs (Value (6, G, M) - Expected) <= 8.0 * F.Epsilon,
-                    "series matches logarithm");
+            Assert
+              (abs (Value (6, G, M) - Expected) <= 8.0 * F.Epsilon,
+               "series matches logarithm");
          end loop;
       end Friction;
       procedure Errors;
       procedure Errors is
          type Values is array (Positive range <>) of Real;
          Inf : constant Real := F.From_F64 (IEEE_Bits.Infinity);
-         G : constant Real := F.From_F64 (1.4);
+         G   : constant Real := F.From_F64 (1.4);
       begin
          for Fn of Functions loop
             for Bad_G of Values'[0.0, 0.5, 1.0, -1.0, F.NaN, Inf, -Inf] loop
-               Error_Is (Fn (Bad_G, F.NaN), Invalid_Input, "gamma",
-                         "must be finite and greater than 1");
+               Error_Is
+                 (Fn (Bad_G, F.NaN),
+                  Invalid_Input,
+                  "gamma",
+                  "must be finite and greater than 1");
             end loop;
          end loop;
          for N in Functions'Range loop
             for M of Values'[-1.0, F.NaN, Inf, -Inf] loop
-               Error_Is (Functions (N) (G, M), Invalid_Input, "mach",
-                 (if N = 1 or N = 4 then "must be finite and at least 0"
-                  else "must be finite and greater than 0"));
+               Error_Is
+                 (Functions (N) (G, M),
+                  Invalid_Input,
+                  "mach",
+                  (if N = 1 or N = 4
+                   then "must be finite and at least 0"
+                   else "must be finite and greater than 0"));
             end loop;
             for M of Values'[0.0, Real'Copy_Sign (0.0, -1.0)] loop
                if N = 1 then
-                  Assert (Value (N, G, M) = (G + 1.0) * 0.5,
-                          "zero Mach temperature");
+                  Assert
+                    (Value (N, G, M) = (G + 1.0) * 0.5,
+                     "zero Mach temperature");
                elsif N = 4 then
                   Assert (Value (N, G, M) = 0.0, "zero Mach velocity");
                else
-                  Error_Is (Functions (N) (G, M), Invalid_Input, "mach",
-                            "must be finite and greater than 0");
+                  Error_Is
+                    (Functions (N) (G, M),
+                     Invalid_Input,
+                     "mach",
+                     "must be finite and greater than 0");
                end if;
             end loop;
          end loop;
@@ -182,12 +200,20 @@ package body Fanno_Tests is
          Errors;
       end Run;
    end Precision_Tests;
-   package Narrow is new Precision_Tests
-     (Float, Float_32, "tests/fixtures/values_f32.tsv",
-      [117, 117, 122, 121, 122, 122], [7, 14, 14, 7, 29, 14]);
-   package Wide is new Precision_Tests
-     (Long_Float, Float_64, "tests/fixtures/values.tsv",
-      [121, 122, 122, 121, 122, 122], [7, 14, 14, 7, 23, 14]);
+   package Narrow is new
+     Precision_Tests
+       (Float,
+        Float_32,
+        "tests/fixtures/values_f32.tsv",
+        [117, 117, 122, 121, 122, 122],
+        [7, 14, 14, 7, 29, 14]);
+   package Wide is new
+     Precision_Tests
+       (Long_Float,
+        Float_64,
+        "tests/fixtures/values.tsv",
+        [121, 122, 122, 121, 122, 122],
+        [7, 14, 14, 7, 23, 14]);
    procedure Run is
    begin
       Narrow.Run;
