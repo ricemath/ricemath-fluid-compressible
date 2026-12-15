@@ -16,6 +16,7 @@ procedure Run_Tests is
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
+      procedure Replay_Contracts (Object : in out Test);
       procedure Float_Helpers (Object : in out Test);
       procedure Fixture_Row_Counts (Object : in out Test);
       procedure Fixture_Bad_Row (Object : in out Test);
@@ -127,7 +128,9 @@ procedure Run_Tests is
                   "helper tolerance");
             end Near;
          begin
-            Near (F.Sqrt (4.0), 2.0);
+            Near (F.Sqrt (9.0), 3.0);
+            Near (F.Exp_M1 (0.0), 0.0);
+            Near (F.Abs_Value (-2.0), 2.0);
             Near (F.Exp (0.0), 1.0);
             Near (F.Ln (1.0), 0.0);
             Near (F.Exp_M1 (F.Epsilon), F.Epsilon);
@@ -159,6 +162,107 @@ procedure Run_Tests is
          Check_32_Helpers;
          Check_64_Helpers;
       end Float_Helpers;
+      procedure Replay_Contracts (Object : in out Test) is
+         pragma Unreferenced (Object);
+         generic
+            type Real is digits <>;
+         procedure Check_Replay (Path : String);
+         procedure Check_Replay (Path : String) is
+            package F is new Numerics (Real);
+            package R is new Fixture_Reader.Replays (Real, F);
+            Item   : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+            Mode   : Natural := 0;
+            Seen   : Natural := 0;
+            function Evaluate
+              (Branch : String; Args : R.Arguments) return F.Result;
+            procedure Reject (Name : String);
+            function Evaluate
+              (Branch : String; Args : R.Arguments) return F.Result
+            is
+               pragma Unreferenced (Branch, Args);
+               Row : Positive := 1;
+            begin
+               Seen := Seen + 1;
+               for Index in 1 .. Item.Rows loop
+                  if Fixture_Reader.Field (Item, Index, 1)
+                    = "isentropic_temperature_ratio"
+                  then
+                     if Row = Seen then
+                        Row := Index;
+                        exit;
+                     end if;
+                     Row := Row + 1;
+                  end if;
+               end loop;
+               if Mode = 1 then
+                  return (True, No_Value, 0, 0, F.NaN);
+               end if;
+               declare
+                  Error : constant String :=
+                    Fixture_Reader.Field
+                      (Item, Row, Fixture_Reader.Col (Item, "error"));
+               begin
+                  if Error = "NoValue" then
+                     return (False, No_Value, 0, 0, (No_Value, 0, 0, ""));
+                  elsif Error /= "-" then
+                     declare
+                        Name : constant String := Error (14 .. Error'Last);
+                     begin
+                        return
+                          (False,
+                           Invalid_Input,
+                           Name'Length,
+                           0,
+                           (Invalid_Input, Name'Length, 0, "", Name));
+                     end;
+                  end if;
+               end;
+               return
+                 (True,
+                  No_Value,
+                  0,
+                  0,
+                  F.From_F64 (Fixture_Reader.Number (Item, Row, "o")));
+            end Evaluate;
+            procedure Reject (Name : String) is
+            begin
+               Seen := 0;
+               declare
+                  Unused : constant R.Report :=
+                    R.Run (Item, Name, Evaluate'Access);
+               begin
+                  Assert (False, "bad replay accepted");
+               end;
+            exception
+               when Fixture_Reader.Fixture_Error =>
+                  null;
+            end Reject;
+            Report : constant R.Report :=
+              R.Run (Item, "isentropic_temperature_ratio", Evaluate'Access);
+         begin
+            Assert
+              (Report.Rows > Report.Error_Rows
+               and Report.Error_Rows > 0
+               and Report.X_Rows > 0
+               and Report.Mono_Steps > 0,
+               "replay covers O, X, P and errors");
+            Mode := 1;
+            Reject ("isentropic_temperature_ratio");
+            Reject ("absent");
+         end Check_Replay;
+         procedure Replay_32 is new Check_Replay (Float);
+         procedure Replay_64 is new Check_Replay (Long_Float);
+      begin
+         Replay_32 ("tests/fixtures/values_f32.tsv");
+         Replay_64 ("tests/fixtures/values.tsv");
+         Assert
+           (Fixture_Reader.Num ("nan") /= Fixture_Reader.Num ("nan"),
+            "NaN parsing");
+         Assert
+           (Fixture_Reader.Num ("inf") > Long_Float'Last
+            and Fixture_Reader.Num ("-inf") < -Long_Float'Last,
+            "infinity parsing");
+      end Replay_Contracts;
       procedure Fixture_Row_Counts (Object : in out Test) is
          pragma Unreferenced (Object);
          --  Counts equal those of the Go reader (data rows, no header).
@@ -222,6 +326,9 @@ procedure Run_Tests is
         (Caller.Create ("Fixture bad row", Contracts.Fixture_Bad_Row'Access));
       Tests.Add_Test
         (Caller.Create ("Float helpers", Contracts.Float_Helpers'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Replay contracts", Contracts.Replay_Contracts'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
