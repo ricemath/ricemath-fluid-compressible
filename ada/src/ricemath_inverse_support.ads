@@ -6,6 +6,10 @@ generic
    with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
 package Ricemath_Inverse_Support with SPARK_Mode => Off is
    --  IEEE arithmetic and elementary functions are outside SPARK proof.
+   subtype Solve_Error is
+     Ricemath_Fluid_Compressible.Error_Kind
+       range Ricemath_Fluid_Compressible.No_Value
+             .. Ricemath_Fluid_Compressible.No_Convergence;
    type Operation is
      (Friction,
       Total_Pressure,

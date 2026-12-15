@@ -7,7 +7,7 @@ package body Ricemath_Inverse_Support is
    package I is new Ricemath_Isentropic (Real, F);
    package A is new Ricemath_Fanno (Real, F);
    function Failure
-     (Reason : String; Kind : Error_Kind := No_Value) return F.Result
+     (Reason : String; Kind : Solve_Error := No_Value) return F.Result
    is (False, Kind, 0, Reason'Length, (Kind, 0, Reason'Length, Reason));
    function Value (X : Real) return F.Result
    is (if F.Is_Finite (X)
@@ -20,17 +20,17 @@ package body Ricemath_Inverse_Support is
        Reason'Length,
        (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
    function Solve
-     (Evaluate : not null access function (X : Real) return F.Result;
+     (Evaluate : not null access function (X : Real) return Real;
       Target   : Real;
       Branch   : Regime) return F.Result;
    function Solve
-     (Evaluate : not null access function (X : Real) return F.Result;
+     (Evaluate : not null access function (X : Real) return Real;
       Target   : Real;
       Branch   : Regime) return F.Result
    is
       type Pair is array (Boolean) of Real;
       X                      : Pair :=
-        (if Branch = Subsonic then (0.5, 1.0) else (1.0, 2.0));
+        (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
       Y, G, W                : Pair;
       Moving                 : constant Boolean := Branch = Supersonic;
       Last                   : Integer := 0;
@@ -43,16 +43,10 @@ package body Ricemath_Inverse_Support is
       function Best return F.Result
       is (Value (X (abs G (False) > abs G (True))));
    begin
-      for End_Point in Boolean loop
-         declare
-            R : constant F.Result := Evaluate (X (End_Point));
-         begin
-            if not R.Ok then
-               return R;
-            end if;
-            Y (End_Point) := R.Value;
-         end;
-      end loop;
+      Y := [Evaluate (X (False)), Evaluate (X (True))];
+      if F.Is_NaN (Y (False)) or else F.Is_NaN (Y (True)) then
+         return Value (F.NaN);
+      end if;
       for Step in 1 .. 2201 loop
          exit when
            (Y (False) <= Target and then Target <= Y (True))
@@ -66,14 +60,10 @@ package body Ricemath_Inverse_Support is
          then
             return Failure ("no value of the branch gives the target");
          end if;
-         declare
-            R : constant F.Result := Evaluate (X (Moving));
-         begin
-            if not R.Ok then
-               return R;
-            end if;
-            Y (Moving) := R.Value;
-         end;
+         Y (Moving) := Evaluate (X (Moving));
+         if F.Is_NaN (Y (Moving)) then
+            return Value (F.NaN);
+         end if;
       end loop;
       G := [Y (False) - Target, Y (True) - Target];
       W := G;
@@ -96,17 +86,13 @@ package body Ricemath_Inverse_Support is
          Old_Width := Prev_Width;
          Prev_Width := Width;
          exit when Point <= X (False) or else Point >= X (True);
-         declare
-            R : constant F.Result := Evaluate (Point);
-         begin
-            if not R.Ok then
-               return R;
-            end if;
-            if R.Value = Target then
-               return Value (Point);
-            end if;
-            Residual := R.Value - Target;
-         end;
+         Residual := Evaluate (Point);
+         if F.Is_NaN (Residual) then
+            return Value (F.NaN);
+         elsif Residual = Target then
+            return Value (Point);
+         end if;
+         Residual := Residual - Target;
          Side := (Residual < 0.0) /= (G (False) < 0.0);
          X (Side) := Point;
          G (Side) := Residual;
@@ -133,22 +119,21 @@ package body Ricemath_Inverse_Support is
          then "no finite Mach number of the branch gives the value"
          else "no Mach number gives a ratio below 1");
       C, Q, Exponent : Real;
-      function Evaluate (Mach : Real) return F.Result;
-      function Evaluate (Mach : Real) return F.Result is
+      function Evaluate (Mach : Real) return Real;
+      function Evaluate (Mach : Real) return Real is
          R : constant F.Result :=
            (if Op = Friction
             then A.Fanno_Friction_Parameter (Gamma, Mach)
             else I.Isentropic_Area_Ratio (Gamma, Mach));
       begin
-         if Op /= Friction and then not R.Ok and then R.Kind = No_Value then
-            return
-              (True,
-               No_Value,
-               0,
-               0,
-               (if Op = Area then F.Max else F.From_F64 (IEEE_Bits.Infinity)));
-         end if;
-         return R;
+         return
+           (if R.Ok
+            then R.Value
+            elsif Op = Friction
+            then F.NaN
+            elsif Op = Area
+            then F.Max
+            else F.From_F64 (IEEE_Bits.Infinity));
       end Evaluate;
    begin
       if not F.Is_Finite (Gamma) or else Gamma <= 1.0 then
@@ -182,17 +167,15 @@ package body Ricemath_Inverse_Support is
             declare
                R : constant F.Result := Solve (Evaluate'Access, Ratio, Branch);
             begin
-               if Op = Area and then R.Ok then
-                  declare
-                     Forward : constant F.Result :=
-                       I.Isentropic_Area_Ratio (Gamma, R.Value);
-                  begin
-                     if not Forward.Ok then
-                        return Forward;
-                     end if;
-                  end;
+               if not R.Ok or else Op /= Area then
+                  return R;
                end if;
-               return R;
+               declare
+                  Forward : constant F.Result :=
+                    I.Isentropic_Area_Ratio (Gamma, R.Value);
+               begin
+                  return (if Forward.Ok then R else Forward);
+               end;
             end;
 
          when Temperature | Pressure                   =>
