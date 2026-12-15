@@ -88,14 +88,8 @@ package body Ricemath_Fanno is
       R := F.One / (Mach * Mach);
       return Value (F.Sqrt (C / (R + H)));
    end Fanno_Velocity_Ratio;
-   function Fanno_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result is
-      Checked : constant F.Result := Inputs (Gamma, Mach, True);
-   begin
-      if not Checked.Ok then
-         return Checked;
-      end if;
-      return I.Isentropic_Area_Ratio (Gamma, Mach);
-   end Fanno_Total_Pressure_Ratio;
+   function Fanno_Total_Pressure_Ratio (Gamma, Mach : Real) return F.Result
+   renames I.Isentropic_Area_Ratio;
    function Log_Remainder (U : Real) return Real;
    function Log_Remainder (U : Real) return Real is
       Power : Real := -U * U;
