@@ -138,7 +138,6 @@ fn readme_function_sections_have_every_part() {
             "**In plain words:**",
             "**Call:**",
             "**Inputs:**",
-            "| Name | Type | Unit | Meaning | Limits |",
             "**Result:**",
             "**Errors:**",
             "**Example:**",
@@ -148,6 +147,35 @@ fn readme_function_sections_have_every_part() {
                 .find(part)
                 .unwrap_or_else(|| panic!("{name}: no {part}"));
             at += found;
+        }
+        // The inputs are "None." or one list item with a type and a unit for each input.
+        let inputs = section
+            .split_once("**Inputs:**")
+            .and_then(|(_, rest)| rest.split_once("**Result:**"))
+            .map(|(inputs, _)| inputs.trim())
+            .unwrap_or_default();
+        assert!(
+            inputs == "None."
+                || (!inputs.is_empty()
+                    && inputs
+                        .lines()
+                        .all(|line| line.starts_with("- `") && line.contains("): "))),
+            "{name}: bad inputs {inputs}"
+        );
+    }
+}
+
+#[test]
+fn readme_fits_a_narrow_column() {
+    // Given the README, when its tables and Rust blocks are measured, then they fit the column.
+    let mut language = None;
+    for line in README.lines() {
+        if let Some(fence) = line.strip_prefix("```") {
+            language = language.map_or(Some(fence), |_| None);
+        } else if language == Some("rust") {
+            assert!(line.chars().count() <= 72, "long Rust line: {line}");
+        } else if language.is_none() && line.starts_with('|') {
+            assert!(line.matches(" | ").count() < 3, "wide table: {line}");
         }
     }
 }
