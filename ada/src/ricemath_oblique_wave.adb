@@ -10,8 +10,14 @@ package body Ricemath_Oblique_Wave is
    function Oblique_Shock_Wave_Angle
      (Gamma, Mach, Theta : Real; Branch : Shock_Branch) return F.Result
    is
-      Checked : constant F.Result :=
-        O.Oblique_Shock_Max_Deflection_Wave_Angle (Gamma, Mach);
+      function Inputs return F.Result;
+      function Inputs return F.Result
+      is (if not F.Is_Finite (Gamma) or else Gamma <= 1.0
+          then S.Invalid ("gamma", "must be finite and greater than 1")
+          elsif not F.Is_Finite (Mach) or else Mach < 1.0
+          then S.Invalid ("mach", "must be finite and at least 1")
+          else S.Value (0.0));
+      Checked : constant F.Result := Inputs;
       function Evaluate (Beta : Real) return Real;
       function Evaluate (Beta : Real) return Real
       is (O.Deflection_Of (Gamma, Mach, Beta));
@@ -29,19 +35,27 @@ package body Ricemath_Oblique_Wave is
            (if Branch = Weak
             then P.Mach_Angle (Mach)
             else S.Value (F.Frac_Pi_2));
-      elsif Theta > Evaluate (Checked.Value) then
-         return
-           (False,
-            No_Value,
-            0,
-            Reason'Length,
-            (No_Value, 0, Reason'Length, Reason));
       end if;
-      X :=
-        (if Branch = Weak
-         then [P.Mach_Angle (Mach).Value, Checked.Value]
-         else [Checked.Value, F.Frac_Pi_2]);
-      Y := [Evaluate (X (False)), Evaluate (X (True))];
-      return Find (Theta, X, Y);
+      declare
+         Peak : constant F.Result :=
+           O.Oblique_Shock_Max_Deflection_Wave_Angle (Gamma, Mach);
+      begin
+         if not Peak.Ok then
+            return Peak;
+         elsif Theta > Evaluate (Peak.Value) then
+            return
+              (False,
+               No_Value,
+               0,
+               Reason'Length,
+               (No_Value, 0, Reason'Length, Reason));
+         end if;
+         X :=
+           (if Branch = Weak
+            then [P.Mach_Angle (Mach).Value, Peak.Value]
+            else [Peak.Value, F.Frac_Pi_2]);
+         Y := [Evaluate (X (False)), Evaluate (X (True))];
+         return Find (Theta, X, Y);
+      end;
    end Oblique_Shock_Wave_Angle;
 end Ricemath_Oblique_Wave;

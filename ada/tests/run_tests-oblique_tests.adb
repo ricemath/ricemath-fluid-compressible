@@ -48,6 +48,7 @@ package body Oblique_Tests is
             when 10     => "prandtl_meyer_mach",
             when 11     => "expansion_fan_mach",
             when others => "mach_angle");
+      function Evaluate (Row : Positive) return F.Result;
       function Evaluate (Row : Positive) return F.Result is
          function Input (Column : String) return Real
          is (F.From_F64 (Fixture_Reader.Number (T, Row, Column)));
@@ -86,6 +87,7 @@ package body Oblique_Tests is
                    (Active, G, A, (if Active <= 2 then Input ("a2") else 0.0));
          end case;
       end Evaluate;
+      procedure Replay_Added;
       procedure Replay_Added is
          Counts     : constant array (7 .. 12) of Positive :=
            [779, 122, 10, 73, 191, 23];
