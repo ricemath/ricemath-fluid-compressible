@@ -62,18 +62,19 @@ package body Fixture_Reader is
    is (Natural (Item.Columns.Find_Index (Name)));
    function Field (Item : Table; Row, Column : Positive) return String
    is (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column));
-   function Num (Text : String) return Long_Float
-   is (if Text = "nan"
-       then Bits.Quiet_NaN
-       elsif Text = "inf"
-       then Bits.Infinity
-       elsif Text = "-inf"
-       then -Bits.Infinity
-       else Long_Float'Value (Text));
    function Number
-     (Item : Table; Row : Positive; Name : String) return Long_Float is
+     (Item : Table; Row : Positive; Name : String) return Long_Float
+   is
+      Text : constant String := Field (Item, Row, Col (Item, Name));
    begin
-      return Num (Field (Item, Row, Col (Item, Name)));
+      return
+        (if Text = "nan"
+         then Bits.Quiet_NaN
+         elsif Text = "inf"
+         then Bits.Infinity
+         elsif Text = "-inf"
+         then -Bits.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Fixture_Error
@@ -86,20 +87,18 @@ package body Fixture_Reader is
          Evaluate : not null access function (Row : Positive) return F.Result)
          return Natural
       is
-         Count : Natural := 0;
-         Row   : Positive := 1;
+         Count  : Natural := 0;
+         Row    : Positive := 1;
          type History is record
-            Row          : Natural := 0;
             Value, Bound : Long_Float := 0.0;
          end record;
-         Last  : array (1 .. Item.Rows) of History;
-         Used  : Natural := 0;
+         Last   : array (1 .. Item.Rows) of History;
+         Groups : Field_Vectors.Vector;
          function Text (Column : String) return String
          is (Field (Item, Row, Col (Item, Column)));
          function N (Column : String) return Long_Float
          is (Number (Item, Row, Column));
          procedure Require (Ok : Boolean; Reason : String);
-         procedure Check (Y : Long_Float);
          procedure Require (Ok : Boolean; Reason : String) is
          begin
             if not Ok then
@@ -107,12 +106,13 @@ package body Fixture_Reader is
                  with "fixture line" & Item.Lines (Row) & ": " & Reason;
             end if;
          end Require;
+         procedure Check (Y : Long_Float);
          procedure Check (Y : Long_Float) is
             O     : constant Long_Float := N ("o");
             Unit  : constant Long_Float :=
               Long_Float (F.Epsilon) * N ("scale");
             Bound : constant Long_Float := N ("k") * Unit;
-            Slot  : Positive := Used + 1;
+            Slot  : Natural := Natural (Groups.Find_Index (Text ("gamma")));
          begin
             Require (abs (Y - O) <= Bound, "route O");
             if Text ("x") /= "-" then
@@ -122,16 +122,9 @@ package body Fixture_Reader is
             if Text ("mono") = "-" then
                return;
             end if;
-            for I in 1 .. Used loop
-               if Field (Item, Last (I).Row, Col (Item, "gamma"))
-                 = Text ("gamma")
-               then
-                  Slot := I;
-                  exit;
-               end if;
-            end loop;
-            if Slot > Used then
-               Used := Slot;
+            if Slot = 0 then
+               Groups.Append (Text ("gamma"));
+               Slot := Natural (Groups.Length);
             else
                Require
                  ((if Text ("mono") = "up"
@@ -140,7 +133,7 @@ package body Fixture_Reader is
                   <= 2.0 * Long_Float'Max (Bound, Last (Slot).Bound),
                   "route P");
             end if;
-            Last (Slot) := (Row, Y, Bound);
+            Last (Slot) := (Y, Bound);
          end Check;
          procedure Replay_Row;
          procedure Replay_Row is

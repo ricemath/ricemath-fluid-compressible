@@ -4,16 +4,13 @@ package Fixture_Reader is
    package Field_Vectors is new Ada.Containers.Indefinite_Vectors
      (Index_Type => Positive, Element_Type => String);
    type Table is record
-      Columns : Field_Vectors.Vector;
-      Rows    : Natural := 0;
-      Cells   : Field_Vectors.Vector;
-      Lines   : Field_Vectors.Vector;
+      Columns, Cells, Lines : Field_Vectors.Vector;
+      Rows : Natural := 0;
    end record;
    Fixture_Error : exception;
    function Read (Path : String) return Table;
    function Col (Item : Table; Name : String) return Natural;
    function Field (Item : Table; Row, Column : Positive) return String;
-   function Num (Text : String) return Long_Float;
    function Number (Item : Table; Row : Positive; Name : String)
       return Long_Float;
    generic
