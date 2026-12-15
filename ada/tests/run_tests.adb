@@ -15,6 +15,10 @@ procedure Run_Tests is
       procedure Run;
    end Isentropic_Tests;
    package body Isentropic_Tests is separate;
+   package Fanno_Tests is
+      procedure Run;
+   end Fanno_Tests;
+   package body Fanno_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -22,8 +26,14 @@ procedure Run_Tests is
       procedure Constants_And_Results (Object : in out Test);
       procedure Fixture_Contracts (Object : in out Test);
       procedure Isentropic (Object : in out Test);
+      procedure Fanno (Object : in out Test);
    end Contracts;
    package body Contracts is
+      procedure Fanno (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Fanno_Tests.Run;
+      end Fanno;
       procedure Isentropic (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -219,6 +229,9 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Isentropic replay and properties", Contracts.Isentropic'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Fanno replay and properties", Contracts.Fanno'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
