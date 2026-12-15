@@ -1,22 +1,17 @@
 --  Copyright (c) 2026 Kevin J. Rice
 
+with Ricemath_Fanno;
+
 package body Ricemath_Normal_Shock is
+   package Shared is new Ricemath_Fanno (Real, F);
    function Failure (Name, Reason : String) return F.Result
-   is (False,
-       Invalid_Input,
-       Name'Length,
-       Reason'Length,
-       (Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   renames Shared.Invalid;
    function Compute (G, M : Real; Op : Positive) return F.Result;
    function Compute (G, M : Real; Op : Positive) return F.Result is
       D, C, R, W, A, B, Q, Y : Real;
       Large_64               : constant Long_Float := 1.0E6;
       Small_64               : constant Long_Float := 0.01;
       Four_64                : constant Long_Float := 4.0;
-      Reason                 : constant String :=
-        "the result is not a finite value of the type";
-      Bad                    : constant Error :=
-        (No_Value, 0, Reason'Length, Reason);
    begin
       if not F.Is_Finite (G) or else G <= 1.0 then
          return Failure ("gamma", "must be finite and greater than 1");
@@ -56,10 +51,7 @@ package body Ricemath_Normal_Shock is
          B := (2.0 * G * M * M - D) / (G + 1.0);
          Y := F.Exp (G / D * F.Ln_1p (D * Q)) * B;
       end if;
-      return
-        (if F.Is_Finite (Y)
-         then (True, No_Value, 0, 0, Y)
-         else (False, No_Value, 0, Reason'Length, Bad));
+      return Shared.Value (Y);
    end Compute;
    function Normal_Shock_Mach (Gamma, Mach : Real) return F.Result
    is (Compute (Gamma, Mach, 1));

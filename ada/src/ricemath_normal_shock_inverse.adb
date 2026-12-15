@@ -19,10 +19,7 @@ package body Ricemath_Normal_Shock_Inverse is
           Name'Length,
           Reason'Length,
           (Invalid_Input, Name'Length, Reason'Length, Reason, Name)));
-   function Value (X : Real) return F.Result
-   is (if F.Is_Finite (X)
-       then (True, No_Value, 0, 0, X)
-       else Failure ("the result is not a finite value of the type"));
+   function Value (X : Real) return F.Result renames Solver.Value;
    function Total (G, R : Real) return F.Result;
    function Total (G, R : Real) return F.Result is
       function Evaluate (M : Real) return Real

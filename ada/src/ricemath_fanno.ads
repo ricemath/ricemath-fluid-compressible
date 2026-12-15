@@ -32,6 +32,9 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    function Compute
      (G, R : Real; Op : Inverse_Kind; Branch : Regime := Subsonic)
       return F.Result;
+   --  Shared result constructors and monotone solver.
+   function Invalid (Name, Reason : String) return F.Result;
+   function Value (X : Real) return F.Result;
    generic
       with function Evaluate (X : Real) return Real;
    function Solve (Target : Real; Branch : Regime) return F.Result;
