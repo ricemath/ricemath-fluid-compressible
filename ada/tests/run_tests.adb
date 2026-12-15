@@ -23,6 +23,10 @@ procedure Run_Tests is
       procedure Run;
    end Inverses;
    package body Inverses is separate;
+   package Shocks is
+      procedure Run;
+   end Shocks;
+   package body Shocks is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -38,6 +42,7 @@ procedure Run_Tests is
          pragma Unreferenced (Object);
       begin
          Inverses.Run;
+         Shocks.Run;
       end Inverse_Relations;
       procedure Fanno (Object : in out Test) is
          pragma Unreferenced (Object);
