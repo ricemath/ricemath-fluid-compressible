@@ -1,7 +1,4 @@
 --  Copyright (c) 2026 Kevin J. Rice
-with AUnit.Assertions;
-with Fixture_Reader;
-with Ricemath_Fluid_Compressible;
 with Ricemath_Fanno;
 with Ricemath_Isentropic;
 with Ricemath_Fanno_Inverse;
@@ -71,37 +68,31 @@ procedure Inverses (Object : in out Contracts.Test) is
          Active := N;
          Replay.Run (T, Name (N), Evaluate'Access);
       end loop;
-      --  f32 bounds propagate ratio rounding through dM/dr near zero.
-      --  Given forward ratios, when inverted, then Mach is recovered.
-      for G of
-        Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
-      loop
-         for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
-            for N in 1 .. 8 loop
-               declare
-                  V : constant F.Result := Forward (N, G, M);
-                  R : constant F.Result :=
-                    Inverse
-                      (N,
-                       G,
-                       V.Value,
-                       (if M < 1.0 then Subsonic else Supersonic));
-               begin
-                  Assert
-                    (R.Ok
-                     and then abs (R.Value - M)
-                              <= (if Real'Machine_Mantissa = 24
-                                  then
-                                    4.0
-                                    * F.Epsilon
-                                    * (1.0 + M * M)
-                                    / ((G - 1.0) * M)
-                                  else F.From_F64 (1.0E-10) * M),
-                     Name (N));
-               end;
+      --  Rust round trips use f64; fixtures above cover both precisions.
+      if Real'Machine_Mantissa = 53 then
+         --  Given forward ratios, when inverted, then Mach is recovered.
+         for G of
+           Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
+         loop
+            for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
+               for N in 1 .. 8 loop
+                  declare
+                     R : constant F.Result :=
+                       Inverse
+                         (N,
+                          G,
+                          Forward (N, G, M).Value,
+                          (if M < 1.0 then Subsonic else Supersonic));
+                  begin
+                     Assert
+                       (R.Ok
+                        and then abs (R.Value - M) <= F.From_F64 (1.0E-10) * M,
+                        Name (N));
+                  end;
+               end loop;
             end loop;
          end loop;
-      end loop;
+      end if;
 
    end Check_Precision;
    procedure Narrow is new

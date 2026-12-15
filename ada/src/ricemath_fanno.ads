@@ -27,10 +27,6 @@ package Ricemath_Fanno with SPARK_Mode => Off is
    --  A logarithm remainder series avoids cancellation near Mach one.
    function Fanno_Friction_Parameter (Gamma, Mach : Real) return F.Result;
    --  Shared checked inverses; formulas are in the inverse package specs.
-   subtype Solve_Error is
-     Ricemath_Fluid_Compressible.Error_Kind
-       range Ricemath_Fluid_Compressible.No_Value
-             .. Ricemath_Fluid_Compressible.No_Convergence;
    type Inverse_Operation is
      (Friction, P0, Temp, Press, Total_T, Total_P, Total_Rho, Area);
    function Compute

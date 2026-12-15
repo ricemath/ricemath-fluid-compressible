@@ -136,25 +136,26 @@ package body Ricemath_Fanno is
       end if;
       return Value (Result);
    end Fanno_Friction_Parameter;
+   subtype Solve_Error is Error_Kind range No_Value .. No_Convergence;
    function Failure
      (Reason : String; Kind : Solve_Error := No_Value) return F.Result
    is (False, Kind, 0, Reason'Length, (Kind, 0, Reason'Length, Reason));
-   function Solve
+   L         : constant Boolean := False;
+   H         : constant Boolean := True;
+   type Pair is array (Boolean) of Real;
+   function Refine
      (Evaluate : not null access function (X : Real) return Real;
       Target   : Real;
-      Branch   : Regime) return F.Result;
-   function Solve
+      X        : in out Pair;
+      Y        : Pair) return F.Result;
+   function Refine
      (Evaluate : not null access function (X : Real) return Real;
       Target   : Real;
-      Branch   : Regime) return F.Result
+      X        : in out Pair;
+      Y        : Pair) return F.Result
    is
-      L                      : constant Boolean := False;
-      H                      : constant Boolean := True;
-      type Pair is array (Boolean) of Real;
-      X                      : Pair :=
-        (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
-      Y, G, W                : Pair;
-      Moving                 : constant Boolean := Branch = Supersonic;
+      G                      : Pair := [Y (L) - Target, Y (H) - Target];
+      W                      : Pair := G;
       Last                   : Integer := 0;
       Old_Width, Prev_Width  : Real := X (H) - X (L);
       Width, Point, Residual : Real;
@@ -164,32 +165,6 @@ package body Ricemath_Fanno is
       function Best return F.Result
       is (Value (X (abs G (L) > abs G (H))));
    begin
-      Y := [Evaluate (X (L)), Evaluate (X (H))];
-      if F.Is_NaN (Y (L)) or else F.Is_NaN (Y (H)) then
-         return Value (F.NaN);
-      end if;
-      for Step in 1 .. 2201 loop
-         exit when
-           (Y (L) <= Target and then Target <= Y (H))
-           or else (Y (H) <= Target and then Target <= Y (L));
-         X (not Moving) := X (Moving);
-         Y (not Moving) := Y (Moving);
-         X (Moving) := X (Moving) * (if Moving then 2.0 else 0.5);
-         if Step > 2200
-           or else not F.Is_Finite (X (Moving))
-           or else X (Moving) = 0.0
-         then
-            return Failure ("no value of the branch gives the target");
-         end if;
-         Y (Moving) := Evaluate (X (Moving));
-         if F.Is_NaN (Y (Moving)) then
-            return Value (F.NaN);
-         end if;
-      end loop;
-      G := [Y (L) - Target, Y (H) - Target];
-      W := G;
-      Old_Width := X (H) - X (L);
-      Prev_Width := Old_Width;
       for End_Point in Boolean loop
          if Y (End_Point) = Target then
             return Value (X (End_Point));
@@ -229,6 +204,43 @@ package body Ricemath_Fanno is
       return
         Failure
           ("the bracketing solver reached its step limit", No_Convergence);
+   end Refine;
+   function Solve
+     (Evaluate : not null access function (X : Real) return Real;
+      Target   : Real;
+      Branch   : Regime) return F.Result;
+   function Solve
+     (Evaluate : not null access function (X : Real) return Real;
+      Target   : Real;
+      Branch   : Regime) return F.Result
+   is
+      X      : Pair := (if Branch = Subsonic then [0.5, 1.0] else [1.0, 2.0]);
+      Y      : Pair;
+      Moving : constant Boolean := Branch = Supersonic;
+   begin
+      Y := [Evaluate (X (L)), Evaluate (X (H))];
+      if F.Is_NaN (Y (L)) or else F.Is_NaN (Y (H)) then
+         return Value (F.NaN);
+      end if;
+      for Step in 1 .. 2201 loop
+         exit when
+           (Y (L) <= Target and then Target <= Y (H))
+           or else (Y (H) <= Target and then Target <= Y (L));
+         X (not Moving) := X (Moving);
+         Y (not Moving) := Y (Moving);
+         X (Moving) := X (Moving) * (if Moving then 2.0 else 0.5);
+         if Step > 2200
+           or else not F.Is_Finite (X (Moving))
+           or else X (Moving) = 0.0
+         then
+            return Failure ("no value of the branch gives the target");
+         end if;
+         Y (Moving) := Evaluate (X (Moving));
+         if F.Is_NaN (Y (Moving)) then
+            return Value (F.NaN);
+         end if;
+      end loop;
+      return Refine (Evaluate, Target, X, Y);
    end Solve;
    function Branch_Mach
      (G, R : Real; Op : Inverse_Operation; Branch : Regime) return F.Result;
