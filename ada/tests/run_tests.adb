@@ -24,7 +24,7 @@ procedure Run_Tests is
       procedure Isentropic (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
-         Isentropic_Tests;
+         Isentropic_Tests.Run;
       end Isentropic;
       use AUnit.Assertions;
       use Ricemath_Fluid_Compressible;
