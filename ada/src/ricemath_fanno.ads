@@ -42,7 +42,7 @@ package Ricemath_Fanno with SPARK_Mode => Off is
       Area);
    function Compute
      (G, R   : Real;
-      Op     : Operation;
+      Op     : Inverse_Operation;
       Branch : Ricemath_Fluid_Compressible.Regime :=
         Ricemath_Fluid_Compressible.Subsonic) return F.Result;
 end Ricemath_Fanno;
