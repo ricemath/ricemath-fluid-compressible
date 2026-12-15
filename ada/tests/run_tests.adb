@@ -1,5 +1,6 @@
 with Ada.Exceptions;
 with Fixture_Reader;
+with Isentropic_Tests;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -17,8 +18,14 @@ procedure Run_Tests is
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
       procedure Fixture_Contracts (Object : in out Test);
+      procedure Isentropic (Object : in out Test);
    end Contracts;
    package body Contracts is
+      procedure Isentropic (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Isentropic_Tests;
+      end Isentropic;
       use AUnit.Assertions;
       use Ricemath_Fluid_Compressible;
       generic
@@ -206,6 +213,9 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Fixture contracts", Contracts.Fixture_Contracts'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Isentropic replay and properties", Contracts.Isentropic'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
