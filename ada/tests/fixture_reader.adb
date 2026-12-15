@@ -3,6 +3,7 @@ with Ada.Text_IO;
 
 package body Fixture_Reader is
    use type Ada.Containers.Count_Type;
+   package Bits renames Ricemath_Fluid_Compressible.IEEE_Bits;
    function Split (Text : String) return Field_Vectors.Vector;
    function Split (Text : String) return Field_Vectors.Vector is
       Result : Field_Vectors.Vector;
@@ -37,10 +38,7 @@ package body Fixture_Reader is
               or else Fields.Length /= Result.Columns.Length
             then
                raise Fixture_Error
-                 with
-                   "fixture line"
-                   & Line'Image
-                   & ": invalid field count or header";
+                 with "fixture line" & Line'Image & ": bad row";
             else
                Result.Cells.Append_Vector (Fields);
                Result.Rows := Result.Rows + 1;
@@ -73,11 +71,11 @@ package body Fixture_Reader is
    is (Item.Cells ((Row - 1) * Natural (Item.Columns.Length) + Column));
    function Num (Text : String) return Long_Float
    is (if Text = "nan"
-       then Ricemath_Fluid_Compressible.IEEE_Bits.Quiet_NaN
+       then Bits.Quiet_NaN
        elsif Text = "inf"
-       then Ricemath_Fluid_Compressible.IEEE_Bits.Infinity
+       then Bits.Infinity
        elsif Text = "-inf"
-       then -Ricemath_Fluid_Compressible.IEEE_Bits.Infinity
+       then -Bits.Infinity
        else Long_Float'Value (Text));
    function Number
      (Item : Table; Row : Positive; Name : String) return Long_Float is
@@ -93,16 +91,16 @@ package body Fixture_Reader is
         (Item     : Table;
          Name     : String;
          Evaluate : not null access function (Row : Positive) return F.Result)
-         return Report
+         return Natural
       is
-         Result : Report;
-         Row    : Positive := 1;
+         Count : Natural := 0;
+         Row   : Positive := 1;
          type History is record
             Row          : Natural := 0;
             Value, Bound : Long_Float := 0.0;
          end record;
-         Last   : array (1 .. Item.Rows) of History;
-         Used   : Natural := 0;
+         Last  : array (1 .. Item.Rows) of History;
+         Used  : Natural := 0;
          function Text (Column : String) return String
          is (Field (Item, Row, Col (Item, Column)));
          function N (Column : String) return Long_Float
@@ -123,13 +121,8 @@ package body Fixture_Reader is
             Bound : constant Long_Float := N ("k") * Unit;
             Slot  : Positive := Used + 1;
          begin
-            if Unit > 0.0 then
-               Result.Worst :=
-                 Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-            end if;
             Require (abs (Y - O) <= Bound, "route O");
             if Text ("x") /= "-" then
-               Result.X_Rows := Result.X_Rows + 1;
                Require
                  (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), "route X");
             end if;
@@ -147,7 +140,6 @@ package body Fixture_Reader is
             if Slot > Used then
                Used := Slot;
             else
-               Result.Mono_Steps := Result.Mono_Steps + 1;
                Require
                  ((if Text ("mono") = "up"
                    then Last (Slot).Value - Y
@@ -163,9 +155,8 @@ package body Fixture_Reader is
             Got : constant F.Result := Evaluate (Row);
             use Ricemath_Fluid_Compressible;
          begin
-            Result.Rows := Result.Rows + 1;
+            Count := Count + 1;
             if E /= "-" then
-               Result.Error_Rows := Result.Error_Rows + 1;
                Require
                  (not Got.Ok
                   and then (if E = "NoValue"
@@ -186,8 +177,8 @@ package body Fixture_Reader is
                Replay_Row;
             end if;
          end loop;
-         Require (Result.Rows > 0, "no rows of " & Name);
-         return Result;
+         Require (Count > 0, "no rows of " & Name);
+         return Count;
       end Run;
    end Replays;
 end Fixture_Reader;

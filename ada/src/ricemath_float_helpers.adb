@@ -6,16 +6,15 @@ package body Ricemath_Float_Helpers
 is
    --  Elementary functions and IEEE arithmetic are outside SPARK proof.
    package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   Zero      : constant Real := 0.0;
-   One       : constant Real := 1.0;
-   Half      : constant Real := 0.5;
-   Epsilon   : constant Real := Real'Model_Epsilon;
-   Max       : constant Real := Real'Last;
-   NaN       : constant Real := Real'Base (Wide_NaN);
-   Pi_64     : constant Long_Float := 16#3.243F6A8885A30#;
-   Pi        : constant Real := Real (Pi_64);
-   Frac_Pi_2 : constant Real := Real (Pi_64 / 2.0);
-   Infinity  : constant Real := Real'Base (Wide_Infinity);
+   Zero     : constant Real := 0.0;
+   One      : constant Real := 1.0;
+   Half     : constant Real := 0.5;
+   Epsilon  : constant Real := Real'Model_Epsilon;
+   Max      : constant Real := Real'Last;
+   NaN      : constant Real := Real'Base (Wide_NaN);
+   Pi_64    : constant Long_Float := 16#3.243F6A8885A30#;
+   Pi       : constant Real := Real (Pi_64);
+   Infinity : constant Real := Real'Base (Wide_Infinity);
    function Is_NaN (X : Real) return Boolean
    is (X /= X);
    function Is_Finite (X : Real) return Boolean
@@ -85,33 +84,25 @@ is
    function Asin (X : Real) return Real
    is (if abs X <= One then Math.Arcsin (X) else NaN);
    function Atan (X : Real) return Real
-   is (if Is_NaN (X)
-       then NaN
-       elsif X = Infinity
-       then Frac_Pi_2
-       elsif X = -Infinity
-       then -Frac_Pi_2
-       else Math.Arctan (X));
+   is (Atan2 (X, One));
    function Atan2 (X, Y : Real) return Real is
+      A : Real := X;
+      B : Real := Y;
    begin
       if Is_NaN (X) or else Is_NaN (Y) then
          return NaN;
-      elsif X = Zero then
-         return
-           (if Real'Copy_Sign (One, Y) < Zero
-            then Real'Copy_Sign (Pi, X)
-            else X);
-      elsif Y = Zero then
-         return Real'Copy_Sign (Frac_Pi_2, X);
-      elsif abs X = Infinity then
-         if abs Y = Infinity then
-            return
-              Math.Arctan (Real'Copy_Sign (One, X), Real'Copy_Sign (One, Y));
-         end if;
-         return Real'Copy_Sign (Frac_Pi_2, X);
-      elsif abs Y = Infinity then
-         return Real'Copy_Sign ((if Y < Zero then Pi else Zero), X);
+      elsif abs X = Infinity or else abs Y = Infinity then
+         A := Real'Copy_Sign ((if abs X = Infinity then One else Zero), X);
+         B := Real'Copy_Sign ((if abs Y = Infinity then One else Zero), Y);
       end if;
-      return Math.Arctan (Y => X, X => Y);
+      if A = Zero then
+         return
+           Real'Copy_Sign
+             ((if B < Zero or else Real'Copy_Sign (One, B) < Zero
+               then Pi
+               else Zero),
+              A);
+      end if;
+      return Math.Arctan (Y => A, X => B);
    end Atan2;
 end Ricemath_Float_Helpers;

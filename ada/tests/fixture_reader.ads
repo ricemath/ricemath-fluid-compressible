@@ -20,13 +20,9 @@ package Fixture_Reader is
       type Real is digits <>;
       with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
    package Replays is
-      type Report is record
-         Rows, Error_Rows, X_Rows, Mono_Steps : Natural := 0;
-         Worst : Long_Float := 0.0;
-      end record;
       function Run
         (Item : Table; Name : String;
          Evaluate : not null access function
-           (Row : Positive) return F.Result) return Report;
+           (Row : Positive) return F.Result) return Natural;
    end Replays;
 end Fixture_Reader;
