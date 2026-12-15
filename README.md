@@ -1,5 +1,9 @@
 # ricemath-fluid-compressible
 
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
+
+This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
+
 This crate calculates one-dimensional compressible flow of a perfect gas with constant `gamma`.
 It is for engineers and scientists who write Rust.
 It gives isentropic Mach relations, normal and oblique shocks (theta-beta-M), Prandtl-Meyer expansion,
@@ -15,6 +19,8 @@ Ratios have no unit, and angles are in radians.
 
 ## Install
 
+Run this command in your project:
+
 ```sh
 cargo add ricemath-fluid-compressible
 ```
@@ -28,39 +34,69 @@ ricemath-fluid-compressible = "0.1"
 
 For `no_std`, use `ricemath-fluid-compressible = { version = "0.1", default-features = false }`.
 
-## Example
+Supported versions and platforms:
 
-This example calculates the stagnation-to-static temperature, pressure and density ratios at Mach 2.
-It checks the perfect-gas relation between the three ratios.
-Put it in a function that returns `Result<(), Error>`.
+- The crate needs Rust 1.85 or later (edition 2024).
+- It works on every platform that Rust supports. It gives the same result bits on each one.
+- It works without the standard library (`no_std`) and allocates nothing.
+
+Import a function with a line like this one:
 
 ```rust
-use ricemath_fluid_compressible::{
-    Error, isentropic_density_ratio, isentropic_pressure_ratio, isentropic_temperature_ratio,
-};
-let gamma = 1.4_f64;
-let mach = 2.0;
-let temperature_ratio = isentropic_temperature_ratio(gamma, mach)?;
-let pressure_ratio = isentropic_pressure_ratio(gamma, mach)?;
-let density_ratio = isentropic_density_ratio(gamma, mach)?;
-assert!((pressure_ratio / density_ratio - temperature_ratio).abs() < 1e-12);
-Ok::<(), Error>(())
+use ricemath_fluid_compressible::isentropic_pressure_ratio;
 ```
 
-## What you can calculate
+### Use the library from another language
 
-The [guide index](docs/guide/index.md) connects usual questions to these pages.
+The repository of this crate also has ports and bindings for other languages. Each page has its own README or guide.
 
-- [Isentropic ratios and Mach number from nozzle area](docs/guide/isentropic-ratios-and-mach-number.md).
-- [Normal shock ratios and upstream Mach number](docs/guide/normal-shock-ratios-and-mach-number.md).
-- [Oblique shock wave angles and deflection](docs/guide/oblique-shock-wave-angle-and-deflection.md).
-- [Prandtl-Meyer expansion and Mach angle](docs/guide/prandtl-meyer-expansion-and-mach-angle.md).
-- [Fanno flow ratios and friction length](docs/guide/fanno-flow-ratios-and-friction-length.md).
-- [Rayleigh flow ratios and Mach number](docs/guide/rayleigh-flow-ratios-and-mach-number.md).
+- Python: `pip install pyrmathfluidcompressible`. This is a platform wheel with the C library inside. See [Python guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python.md).
+- JavaScript and TypeScript: `npm install @ricemath/fluid-compressible`. Use Node 22 or later. This is a WebAssembly module with types, in `f64` and `f32`. See [WebAssembly guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/wasm.md).
+- Go: package `fluidcompressible`, standard library only. `go get` does not work yet. Build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
+- C: a static and a shared library with `f64` and `f32` entry points. In a checkout, run `cargo build --release -p ricemath-fluid-compressible-capi`. See the [C guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md).
+- Perl (FFI::Platypus, `f64` and `f32`): `cpanm Math::RiceMath::FluidCompressible`, or build from a checkout. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
+- MATLAB and Octave (double and single): build from a checkout. See the [MATLAB guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md).
+- Excel: an Office.js add-in over the WebAssembly module, and an XLL add-in for 64-bit Excel for Windows. Build from a checkout. See the [Excel add-in guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) and the [XLL guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md).
 
-## Function index
+## Quick start
 
-The crate root re-exports all 50 functions below, in [src/lib.rs](src/lib.rs).
+This program gets a result. It calculates the stagnation-to-static pressure ratio at Mach 2 for air (`gamma` is 1.4).
+Put it in `src/main.rs`.
+
+```rust
+use ricemath_fluid_compressible::{Error, isentropic_pressure_ratio};
+
+fn main() -> Result<(), Error> {
+    let pressure_ratio = isentropic_pressure_ratio(1.4_f64, 2.0)?;
+    println!("p0/p = {pressure_ratio:.4}");
+    Ok(())
+}
+```
+
+```text
+p0/p = 7.8244
+```
+
+This program shows an error. A `gamma` of 1 is outside the limit (`gamma` must be greater than 1), so the function returns `Error::InvalidInput`.
+
+```rust
+use ricemath_fluid_compressible::isentropic_pressure_ratio;
+
+fn main() {
+    match isentropic_pressure_ratio(1.0_f64, 2.0) {
+        Ok(ratio) => println!("p0/p = {ratio}"),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
+
+```text
+error: invalid input gamma: must be finite and greater than 1
+```
+
+## Functions
+
+The crate root re-exports all 50 functions below, in [src/lib.rs](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/src/lib.rs).
 Each function returns `Result<T, Error>`, where `T` is `f32` or `f64`.
 The unit `(1)` means no unit. Mach number `M`, the specific-heat ratio `g` (`gamma`) and all ratios have no unit.
 `beta`, `theta`, `nu` and `turn` are angles in radians (`rad`). The inputs are in argument order.
@@ -68,62 +104,2248 @@ The unit `(1)` means no unit. Mach number `M`, the specific-heat ratio `g` (`gam
 Subscript `0` is stagnation, `1` is upstream, `2` is downstream, and `*` is the sonic reference state.
 For isentropic area, `A*` is the critical area. The gas has a constant `gamma`.
 
+### Words to know
+
+- **Mach number:** the speed of the flow divided by the speed of sound in the same gas. Mach 1 is the speed of sound. Below Mach 1 the flow is subsonic. Above Mach 1 it is supersonic.
+- **Ratio of specific heats (`gamma`):** a number that tells how the gas stores heat. It is about 1.4 for air. It must be greater than 1.
+- **Perfect gas:** a gas with simple properties that do not change with temperature.
+- **Stagnation state:** the state of the gas when it is brought to rest without loss. Its values have a zero in the name, for example `p0` and `T0`.
+- **Isentropic flow:** flow with no friction, no heat exchange and no shock.
+- **Throat:** the narrowest part of a nozzle. The Mach number is 1 there in a choked nozzle.
+- **Normal shock:** a thin front that stands square to a supersonic flow. The flow slows down across it.
+- **Oblique shock:** a slanted shock front. It forms when supersonic flow meets a wedge or a corner.
+- **Wave angle (`beta`):** the angle between a shock and the flow direction.
+- **Turning angle (`theta`):** the angle by which a shock turns the flow.
+- **Weak and strong shock:** the two shock angles that fit one turn. The weak shock is the usual one.
+- **Prandtl-Meyer expansion:** a fan of waves that speeds up a supersonic flow around a convex corner.
+- **Mach angle:** the angle of the faint wave that a supersonic flow makes.
+- **Fanno flow:** flow in a constant-area duct with friction and no heat exchange.
+- **Rayleigh flow:** flow in a constant-area duct with heat exchange and no friction.
+- **Subsonic and supersonic branch:** the two possible answers of an inverse function. You choose one with `Regime`.
+- **Radian:** a unit of angle. 180 degrees are pi radians.
+- **Pitot tube:** a probe that faces the flow and measures its stagnation pressure.
+- **Error:** the type that a function returns when it has no answer. `Error::InvalidInput` means that an input is out of range. `Error::NoValue` means that no answer exists. `Error::NoConvergence` means that the solver did not finish.
+
+### Guides
+
+The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/index.md) connects usual questions to these pages.
+
+The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/index.md) connects usual questions to these pages.
+
+- [Isentropic ratios and Mach number from nozzle area](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/isentropic-ratios-and-mach-number.md).
+- [Normal shock ratios and upstream Mach number](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/normal-shock-ratios-and-mach-number.md).
+- [Oblique shock wave angles and deflection](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/oblique-shock-wave-angle-and-deflection.md).
+- [Prandtl-Meyer expansion and Mach angle](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/prandtl-meyer-expansion-and-mach-angle.md).
+- [Fanno flow ratios and friction length](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/fanno-flow-ratios-and-friction-length.md).
+- [Rayleigh flow ratios and Mach number](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/rayleigh-flow-ratios-and-mach-number.md).
+
+### Function index
+
+Click a name to go to its section.
+
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `fanno_density_ratio` | rho/rho* (1) | g (1), M (1) | M > 0 |
-| `fanno_friction_parameter` | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
-| `fanno_pressure_ratio` | p/p* (1) | g (1), M (1) | M > 0 |
-| `fanno_temperature_ratio` | T/T* (1) | g (1), M (1) | M >= 0 |
-| `fanno_total_pressure_ratio` | p0/p0* (1) | g (1), M (1) | M > 0 |
-| `fanno_velocity_ratio` | V/V* (1) | g (1), M (1) | M >= 0 |
-| `fanno_mach_from_friction_parameter` | Mach from 4 f L* / D (1) | g (1), 4 f L* / D (1), regime | input >= 0; within chosen branch range |
-| `fanno_mach_from_pressure_ratio` | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
-| `fanno_mach_from_temperature_ratio` | Mach from T/T* (1) | g (1), T/T* (1) | ratio >= 0; within forward range |
-| `fanno_mach_from_total_pressure_ratio` | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | input >= 0; within chosen branch range |
-| `isentropic_area_ratio` | A/A* (1) | g (1), M (1) | M > 0 |
-| `isentropic_density_ratio` | rho0/rho (1) | g (1), M (1) | M >= 0 |
-| `isentropic_pressure_ratio` | p0/p (1) | g (1), M (1) | M >= 0 |
-| `isentropic_temperature_ratio` | T0/T (1) | g (1), M (1) | M >= 0 |
-| `isentropic_mach_from_area_ratio` | Mach from A/A* (1) | g (1), A/A* (1), regime | ratio >= 1 |
-| `isentropic_mach_from_density_ratio` | Mach from rho0/rho (1) | g (1), rho0/rho (1) | ratio >= 1 |
-| `isentropic_mach_from_pressure_ratio` | Mach from p0/p (1) | g (1), p0/p (1) | ratio >= 1 |
-| `isentropic_mach_from_temperature_ratio` | Mach from T0/T (1) | g (1), T0/T (1) | ratio >= 1 |
-| `normal_shock_density_ratio` | rho2/rho1 (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_mach` | Downstream Mach M2 (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_pitot_ratio` | p02/p1 (Pitot ratio) (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_pressure_ratio` | p2/p1 (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_temperature_ratio` | T2/T1 (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_total_pressure_ratio` | p02/p01 (1) | g (1), M (1) | M >= 1 |
-| `normal_shock_mach_from_density_ratio` | Upstream Mach from rho2/rho1 (1) | g (1), rho2/rho1 (1) | input >= 0; within forward range |
-| `normal_shock_mach_from_downstream_mach` | Upstream Mach from M2 (1) | g (1), M2 (1) | input >= 0; within forward range |
-| `normal_shock_mach_from_pressure_ratio` | Upstream Mach from p2/p1 (1) | g (1), p2/p1 (1) | input >= 0; within forward range |
-| `normal_shock_mach_from_temperature_ratio` | Upstream Mach from T2/T1 (1) | g (1), T2/T1 (1) | input >= 0; within forward range |
-| `normal_shock_mach_from_total_pressure_ratio` | Upstream Mach from p02/p01 (1) | g (1), p02/p01 (1) | input >= 0; within forward range |
-| `oblique_shock_deflection` | Deflection theta from beta (rad) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
-| `oblique_shock_downstream_mach` | Downstream Mach from beta (1) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
-| `oblique_shock_max_deflection` | Maximum deflection theta (rad) | g (1), M (1) | M >= 1 |
-| `oblique_shock_max_deflection_wave_angle` | Wave angle at maximum deflection (rad) | g (1), M (1) | M >= 1 |
-| `oblique_shock_sonic_deflection` | Deflection at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
-| `oblique_shock_sonic_wave_angle` | Wave angle at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
-| `oblique_shock_wave_angle` | Wave angle beta from theta (weak or strong) (rad) | g (1), M (1), theta (rad), branch | M >= 1; 0 <= theta <= theta_max |
-| `expansion_fan_mach` | Mach after an expansion turn (1) | g (1), M (1), turn (rad) | M >= 1; turn >= 0; nu(M) + turn < nu_max |
-| `mach_angle` | Mach angle (rad) | M (1) | M >= 1 |
-| `prandtl_meyer_angle` | Prandtl-Meyer angle nu(M) (rad) | g (1), M (1) | M >= 1 |
-| `prandtl_meyer_mach` | Mach from nu (1) | g (1), nu (rad) | 0 <= nu < nu_max |
-| `prandtl_meyer_max_angle` | Maximum nu as Mach tends to infinity (rad) | g (1) | gamma > 1 |
-| `rayleigh_density_ratio` | rho/rho* (1) | g (1), M (1) | M > 0 |
-| `rayleigh_pressure_ratio` | p/p* (1) | g (1), M (1) | M >= 0 |
-| `rayleigh_temperature_ratio` | T/T* (1) | g (1), M (1) | M >= 0 |
-| `rayleigh_total_pressure_ratio` | p0/p0* (1) | g (1), M (1) | M >= 0 |
-| `rayleigh_total_temperature_ratio` | T0/T0* (1) | g (1), M (1) | M >= 0 |
-| `rayleigh_velocity_ratio` | V/V* (1) | g (1), M (1) | M >= 0 |
-| `rayleigh_mach_from_pressure_ratio` | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
-| `rayleigh_mach_from_total_pressure_ratio` | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | ratio >= 0; within chosen branch range |
-| `rayleigh_mach_from_total_temperature_ratio` | Mach from T0/T0* (1) | g (1), T0/T0* (1), regime | ratio >= 0; within chosen branch range |
+| [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch) | Per-lane scalar results | gamma and Mach slices, output slice | Equal lengths; scalar input ranges |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Scalar, AVX2 or NEON |
+| [`fanno_density_ratio`](#fanno_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
+| [`fanno_friction_parameter`](#fanno_friction_parameter) | 4 f L* / D (Fanning factor f) (1) | g (1), M (1) | M > 0 |
+| [`fanno_pressure_ratio`](#fanno_pressure_ratio) | p/p* (1) | g (1), M (1) | M > 0 |
+| [`fanno_temperature_ratio`](#fanno_temperature_ratio) | T/T* (1) | g (1), M (1) | M >= 0 |
+| [`fanno_total_pressure_ratio`](#fanno_total_pressure_ratio) | p0/p0* (1) | g (1), M (1) | M > 0 |
+| [`fanno_velocity_ratio`](#fanno_velocity_ratio) | V/V* (1) | g (1), M (1) | M >= 0 |
+| [`fanno_mach_from_friction_parameter`](#fanno_mach_from_friction_parameter) | Mach from 4 f L* / D (1) | g (1), 4 f L* / D (1), regime | input >= 0; within chosen branch range |
+| [`fanno_mach_from_pressure_ratio`](#fanno_mach_from_pressure_ratio) | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
+| [`fanno_mach_from_temperature_ratio`](#fanno_mach_from_temperature_ratio) | Mach from T/T* (1) | g (1), T/T* (1) | ratio >= 0; within forward range |
+| [`fanno_mach_from_total_pressure_ratio`](#fanno_mach_from_total_pressure_ratio) | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | input >= 0; within chosen branch range |
+| [`isentropic_area_ratio`](#isentropic_area_ratio) | A/A* (1) | g (1), M (1) | M > 0 |
+| [`isentropic_density_ratio`](#isentropic_density_ratio) | rho0/rho (1) | g (1), M (1) | M >= 0 |
+| [`isentropic_pressure_ratio`](#isentropic_pressure_ratio) | p0/p (1) | g (1), M (1) | M >= 0 |
+| [`isentropic_temperature_ratio`](#isentropic_temperature_ratio) | T0/T (1) | g (1), M (1) | M >= 0 |
+| [`isentropic_mach_from_area_ratio`](#isentropic_mach_from_area_ratio) | Mach from A/A* (1) | g (1), A/A* (1), regime | ratio >= 1 |
+| [`isentropic_mach_from_density_ratio`](#isentropic_mach_from_density_ratio) | Mach from rho0/rho (1) | g (1), rho0/rho (1) | ratio >= 1 |
+| [`isentropic_mach_from_pressure_ratio`](#isentropic_mach_from_pressure_ratio) | Mach from p0/p (1) | g (1), p0/p (1) | ratio >= 1 |
+| [`isentropic_mach_from_temperature_ratio`](#isentropic_mach_from_temperature_ratio) | Mach from T0/T (1) | g (1), T0/T (1) | ratio >= 1 |
+| [`normal_shock_density_ratio`](#normal_shock_density_ratio) | rho2/rho1 (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_mach`](#normal_shock_mach) | Downstream Mach M2 (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_pitot_ratio`](#normal_shock_pitot_ratio) | p02/p1 (Pitot ratio) (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_pressure_ratio`](#normal_shock_pressure_ratio) | p2/p1 (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_temperature_ratio`](#normal_shock_temperature_ratio) | T2/T1 (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_total_pressure_ratio`](#normal_shock_total_pressure_ratio) | p02/p01 (1) | g (1), M (1) | M >= 1 |
+| [`normal_shock_mach_from_density_ratio`](#normal_shock_mach_from_density_ratio) | Upstream Mach from rho2/rho1 (1) | g (1), rho2/rho1 (1) | input >= 0; within forward range |
+| [`normal_shock_mach_from_downstream_mach`](#normal_shock_mach_from_downstream_mach) | Upstream Mach from M2 (1) | g (1), M2 (1) | input >= 0; within forward range |
+| [`normal_shock_mach_from_pressure_ratio`](#normal_shock_mach_from_pressure_ratio) | Upstream Mach from p2/p1 (1) | g (1), p2/p1 (1) | input >= 0; within forward range |
+| [`normal_shock_mach_from_temperature_ratio`](#normal_shock_mach_from_temperature_ratio) | Upstream Mach from T2/T1 (1) | g (1), T2/T1 (1) | input >= 0; within forward range |
+| [`normal_shock_mach_from_total_pressure_ratio`](#normal_shock_mach_from_total_pressure_ratio) | Upstream Mach from p02/p01 (1) | g (1), p02/p01 (1) | input >= 0; within forward range |
+| [`oblique_shock_deflection`](#oblique_shock_deflection) | Deflection theta from beta (rad) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
+| [`oblique_shock_downstream_mach`](#oblique_shock_downstream_mach) | Downstream Mach from beta (1) | g (1), M (1), beta (rad) | M >= 1; 0 < beta <= pi/2; M sin(beta) >= 1 |
+| [`oblique_shock_max_deflection`](#oblique_shock_max_deflection) | Maximum deflection theta (rad) | g (1), M (1) | M >= 1 |
+| [`oblique_shock_max_deflection_wave_angle`](#oblique_shock_max_deflection_wave_angle) | Wave angle at maximum deflection (rad) | g (1), M (1) | M >= 1 |
+| [`oblique_shock_sonic_deflection`](#oblique_shock_sonic_deflection) | Deflection at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
+| [`oblique_shock_sonic_wave_angle`](#oblique_shock_sonic_wave_angle) | Wave angle at M2 = 1 (rad) | g (1), M (1) | M >= 1 |
+| [`oblique_shock_wave_angle`](#oblique_shock_wave_angle) | Wave angle beta from theta (weak or strong) (rad) | g (1), M (1), theta (rad), branch | M >= 1; 0 <= theta <= theta_max |
+| [`expansion_fan_mach`](#expansion_fan_mach) | Mach after an expansion turn (1) | g (1), M (1), turn (rad) | M >= 1; turn >= 0; nu(M) + turn < nu_max |
+| [`mach_angle`](#mach_angle) | Mach angle (rad) | M (1) | M >= 1 |
+| [`prandtl_meyer_angle`](#prandtl_meyer_angle) | Prandtl-Meyer angle nu(M) (rad) | g (1), M (1) | M >= 1 |
+| [`prandtl_meyer_mach`](#prandtl_meyer_mach) | Mach from nu (1) | g (1), nu (rad) | 0 <= nu < nu_max |
+| [`prandtl_meyer_max_angle`](#prandtl_meyer_max_angle) | Maximum nu as Mach tends to infinity (rad) | g (1) | gamma > 1 |
+| [`rayleigh_density_ratio`](#rayleigh_density_ratio) | rho/rho* (1) | g (1), M (1) | M > 0 |
+| [`rayleigh_pressure_ratio`](#rayleigh_pressure_ratio) | p/p* (1) | g (1), M (1) | M >= 0 |
+| [`rayleigh_temperature_ratio`](#rayleigh_temperature_ratio) | T/T* (1) | g (1), M (1) | M >= 0 |
+| [`rayleigh_total_pressure_ratio`](#rayleigh_total_pressure_ratio) | p0/p0* (1) | g (1), M (1) | M >= 0 |
+| [`rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio) | T0/T0* (1) | g (1), M (1) | M >= 0 |
+| [`rayleigh_velocity_ratio`](#rayleigh_velocity_ratio) | V/V* (1) | g (1), M (1) | M >= 0 |
+| [`rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio) | Mach from p/p* (1) | g (1), p/p* (1) | ratio >= 0; within forward range |
+| [`rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio) | Mach from p0/p0* (1) | g (1), p0/p0* (1), regime | ratio >= 0; within chosen branch range |
+| [`rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio) | Mach from T0/T0* (1) | g (1), T0/T0* (1), regime | ratio >= 0; within chosen branch range |
 
-## Errors and input rules
+### `isentropic_temperature_ratio`
 
-On failure, every function returns the non-exhaustive [Error](src/error.rs) enum:
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+**Call:**
+
+```rust
+pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio T0/T, the stagnation temperature over the local temperature (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_temperature_ratio};
+
+let result = isentropic_temperature_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.7999999999999998)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_pressure_ratio`
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+**Call:**
+
+```rust
+pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio p0/p, the stagnation pressure over the local pressure (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_pressure_ratio};
+
+let result = isentropic_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(7.824449066867264)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_density_ratio`
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+**Call:**
+
+```rust
+pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio rho0/rho, the stagnation density over the local density (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_density_ratio};
+
+let result = isentropic_density_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(4.3469161482595915)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_area_ratio`
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+**Call:**
+
+```rust
+pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio A/A*, the flow area over the throat area (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_area_ratio};
+
+let result = isentropic_area_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.6875)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | T0/T, the stagnation temperature over the local temperature. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_mach_from_temperature_ratio};
+
+let result = isentropic_mach_from_temperature_ratio(1.4_f64, 1.8);
+println!("{result:?}");
+```
+
+```text
+Ok(2.0)
+```
+
+**Method:** Inverts the closed formula of the temperature ratio.
+
+### `isentropic_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p0/p, the stagnation pressure over the local pressure. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_mach_from_pressure_ratio};
+
+let result = isentropic_mach_from_pressure_ratio(1.4_f64, 7.8);
+println!("{result:?}");
+```
+
+```text
+Ok(1.9979880056720705)
+```
+
+**Method:** Inverts the closed formula of the pressure ratio.
+
+### `isentropic_mach_from_density_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | rho0/rho, the stagnation density over the local density. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach number (no unit), at least 0. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_mach_from_density_ratio};
+
+let result = isentropic_mach_from_density_ratio(1.4_f64, 4.3);
+println!("{result:?}");
+```
+
+```text
+Ok(1.9902308310533225)
+```
+
+**Method:** Inverts the closed formula of the density ratio.
+
+### `isentropic_mach_from_area_ratio`
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_area_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | A/A*, the flow area over the throat area. | It is finite and at least 1. |
+| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+
+**Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
+
+**Types used:** `Regime` is a public enum with two variants. `Regime::Subsonic` selects the answer below Mach 1. `Regime::Supersonic` selects the answer above Mach 1. The two answers meet at Mach 1.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{isentropic_mach_from_area_ratio, Regime};
+
+let result = isentropic_mach_from_area_ratio(1.4_f64, 2.0, Regime::Supersonic);
+println!("{result:?}");
+```
+
+```text
+Ok(2.1971981216521863)
+```
+
+**Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
+
+### `normal_shock_mach`
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio the Mach number after the shock (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach};
+
+let result = normal_shock_mach(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.5773502691896257)
+```
+
+**Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_pressure_ratio`
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+**Call:**
+
+```rust
+pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_pressure_ratio};
+
+let result = normal_shock_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(4.5)
+```
+
+**Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_density_ratio`
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+**Call:**
+
+```rust
+pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio rho2/rho1, the density after the shock over the density before it (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_density_ratio};
+
+let result = normal_shock_density_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(2.666666666666667)
+```
+
+**Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_temperature_ratio`
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+**Call:**
+
+```rust
+pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_temperature_ratio};
+
+let result = normal_shock_temperature_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.6874999999999998)
+```
+
+**Method:** Closed formula, the pressure ratio divided by the density ratio.
+
+### `normal_shock_total_pressure_ratio`
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+**Call:**
+
+```rust
+pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_total_pressure_ratio};
+
+let result = normal_shock_total_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.7208738614847452)
+```
+
+**Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
+
+### `normal_shock_pitot_ratio`
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+**Call:**
+
+```rust
+pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_pitot_ratio};
+
+let result = normal_shock_pitot_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(5.640440812823318)
+```
+
+**Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_mach_from_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p2/p1, the pressure after the shock over that before it. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach_from_pressure_ratio};
+
+let result = normal_shock_mach_from_pressure_ratio(1.4_f64, 4.5);
+println!("{result:?}");
+```
+
+```text
+Ok(2.0)
+```
+
+**Method:** Inverts the closed formula of the pressure ratio.
+
+### `normal_shock_mach_from_density_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | rho2/rho1, the density after the shock over that before it. | It is finite, at least 1 and below (gamma + 1) / (gamma - 1). |
+
+**Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach_from_density_ratio};
+
+let result = normal_shock_mach_from_density_ratio(1.4_f64, 2.5);
+println!("{result:?}");
+```
+
+```text
+Ok(1.889822365046136)
+```
+
+**Method:** Inverts the closed formula of the density ratio.
+
+### `normal_shock_mach_from_temperature_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | T2/T1, the temperature after the shock over that before it (absolute temperatures). | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach_from_temperature_ratio};
+
+let result = normal_shock_mach_from_temperature_ratio(1.4_f64, 1.7);
+println!("{result:?}");
+```
+
+```text
+Ok(2.0153357931184264)
+```
+
+**Method:** Inverts the closed formula of the temperature ratio.
+
+### `normal_shock_mach_from_downstream_mach`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach2` | `f32` or `f64` | no unit | the Mach number after the shock. | It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. |
+
+**Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach2` is outside its allowed range (`Error::InvalidInput`). A `mach2` outside the interval gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach_from_downstream_mach};
+
+let result = normal_shock_mach_from_downstream_mach(1.4_f64, 0.6);
+println!("{result:?}");
+```
+
+```text
+Ok(1.877848713148555)
+```
+
+**Method:** Inverts the closed formula of the downstream Mach number.
+
+### `normal_shock_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+**Call:**
+
+```rust
+pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p02/p01, the stagnation pressure after the shock over that before it. | It is finite, above 0 and at most 1. |
+
+**Result:** `Ok(T)`: The Mach number before the shock (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or above 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{normal_shock_mach_from_total_pressure_ratio};
+
+let result = normal_shock_mach_from_total_pressure_ratio(1.4_f64, 0.72);
+println!("{result:?}");
+```
+
+```text
+Ok(2.001870227637117)
+```
+
+**Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
+
+### `oblique_shock_deflection`
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+| `beta` | `f32` or `f64` | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+
+**Result:** `Ok(T)`: The flow turning angle (radian). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The shock angle is below the Mach angle, so no shock exists (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_deflection};
+
+let result = oblique_shock_deflection(1.4_f64, 2.0, 0.6);
+println!("{result:?}");
+```
+
+```text
+Ok(0.08869651149690076)
+```
+
+**Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
+
+### `oblique_shock_downstream_mach`
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+| `beta` | `f32` or `f64` | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+
+**Result:** `Ok(T)`: The Mach number after the shock (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The shock angle is below the Mach angle, so no shock exists (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_downstream_mach};
+
+let result = oblique_shock_downstream_mach(1.4_f64, 2.0, 0.6);
+println!("{result:?}");
+```
+
+```text
+Ok(1.818337431884434)
+```
+
+**Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
+
+### `oblique_shock_max_deflection`
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+**Call:**
+
+```rust
+pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The largest turning angle (radian). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_max_deflection};
+
+let result = oblique_shock_max_deflection(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.4009637700398578)
+```
+
+**Method:** Closed formula for the maximum of the turning angle.
+
+### `oblique_shock_max_deflection_wave_angle`
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The shock angle (radian) at the largest turn. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_max_deflection_wave_angle};
+
+let result = oblique_shock_max_deflection_wave_angle(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.1286866219494172)
+```
+
+**Method:** Closed formula for the shock angle at the maximum turn.
+
+### `oblique_shock_sonic_wave_angle`
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The shock angle (radian) at which the Mach number after the shock is 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_sonic_wave_angle};
+
+let result = oblique_shock_sonic_wave_angle(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.0731221769839805)
+```
+
+**Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
+
+### `oblique_shock_sonic_deflection`
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The turning angle (radian) at which the Mach number after the shock is 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_sonic_deflection};
+
+let result = oblique_shock_sonic_deflection(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.39629422874683873)
+```
+
+**Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+### `oblique_shock_wave_angle`
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+**Call:**
+
+```rust
+pub fn oblique_shock_wave_angle<T: Float>(gamma: T, mach: T, theta: T, branch: ShockBranch) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+| `theta` | `f32` or `f64` | radian | the angle by which the flow turns. | It is finite and at least 0. |
+| `branch` | `ShockBranch` | choice | which of the two possible shocks you want. The weak shock is the usual one. | none |
+
+**Result:** `Ok(T)`: The shock angle (radian) of the branch that you chose. On failure the result is `Err(Error)`.
+
+**Types used:** `ShockBranch` is a public enum with two variants. `ShockBranch::Weak` selects the weak shock, the usual one. `ShockBranch::Strong` selects the strong shock. The two shocks meet at the largest turn.
+
+**Errors:**
+
+- `gamma`, `mach` or `theta` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- `theta` is above the largest turn, so the shock is detached (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{oblique_shock_wave_angle, ShockBranch};
+
+let result = oblique_shock_wave_angle(1.4_f64, 2.0, 0.2, ShockBranch::Weak);
+println!("{result:?}");
+```
+
+```text
+Ok(0.7146508785260833)
+```
+
+**Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
+
+### `prandtl_meyer_angle`
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Prandtl-Meyer angle (radian). It is 0 at Mach 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{prandtl_meyer_angle};
+
+let result = prandtl_meyer_angle(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.46041368208269473)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `prandtl_meyer_max_angle`
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+
+**Result:** `Ok(T)`: The limit angle (radian). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is not finite (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{prandtl_meyer_max_angle};
+
+let result = prandtl_meyer_max_angle(1.4_f64);
+println!("{result:?}");
+```
+
+```text
+Ok(2.276853163690696)
+```
+
+**Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+### `prandtl_meyer_mach`
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `nu` | `f32` or `f64` | radian | the Prandtl-Meyer angle. | It is finite, at least 0 and below the limit angle. |
+
+**Result:** `Ok(T)`: The Mach number (no unit), at least 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `nu` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- `nu` is at or above the limit angle (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{prandtl_meyer_mach};
+
+let result = prandtl_meyer_mach(1.4_f64, 0.4);
+println!("{result:?}");
+```
+
+```text
+Ok(1.8764605003493822)
+```
+
+**Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+### `expansion_fan_mach`
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+**Call:**
+
+```rust
+pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the Mach number before the corner. | It is finite and at least 1. |
+| `turn` | `f32` or `f64` | radian | the angle of the corner. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The Mach number after the corner (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{expansion_fan_mach};
+
+let result = expansion_fan_mach(1.4_f64, 2.0, 0.2);
+println!("{result:?}");
+```
+
+```text
+Ok(2.445504852387663)
+```
+
+**Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
+
+### `mach_angle`
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+**Call:**
+
+```rust
+pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+
+**Result:** `Ok(T)`: The Mach angle (radian). It is pi / 2 at Mach 1. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is not finite (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{mach_angle};
+
+let result = mach_angle(2.0_f64);
+println!("{result:?}");
+```
+
+```text
+Ok(0.5235987755982989)
+```
+
+**Method:** The arcsine of one over the Mach number.
+
+### `fanno_temperature_ratio`
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+**Call:**
+
+```rust
+pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_temperature_ratio};
+
+let result = fanno_temperature_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.6666666666666667)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+**Call:**
+
+```rust
+pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_pressure_ratio};
+
+let result = fanno_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.408248290463863)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+**Call:**
+
+```rust
+pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio rho/rho*, the density over the density at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_density_ratio};
+
+let result = fanno_density_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.6123724356957945)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+**Call:**
+
+```rust
+pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio u/u*, the speed over the speed at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_velocity_ratio};
+
+let result = fanno_velocity_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.632993161855452)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+**Call:**
+
+```rust
+pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_total_pressure_ratio};
+
+let result = fanno_total_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.6875)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_friction_parameter`
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+**Call:**
+
+```rust
+pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_friction_parameter};
+
+let result = fanno_friction_parameter(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.3049965025814797)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_mach_from_friction_parameter`
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_friction_parameter<T: Float>(gamma: T, value: T, regime: Regime) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `value` | `f32` or `f64` | no unit | the friction parameter. | It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma. |
+| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+
+**Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or the input value is outside its allowed range (`Error::InvalidInput`). A supersonic value at or above the limit gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_mach_from_friction_parameter, Regime};
+
+let result = fanno_mach_from_friction_parameter(1.4_f64, 0.3, Regime::Subsonic);
+println!("{result:?}");
+```
+
+```text
+Ok(0.6591702989282362)
+```
+
+**Method:** Finds the root of the friction parameter formula with a bracketing solver.
+
+### `fanno_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 1. |
+| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+
+**Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_mach_from_total_pressure_ratio, Regime};
+
+let result = fanno_mach_from_total_pressure_ratio(1.4_f64, 1.5, Regime::Supersonic);
+println!("{result:?}");
+```
+
+```text
+Ok(1.8541235267373255)
+```
+
+**Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `fanno_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | T/T*, the temperature over that at Mach 1. | It is finite, above 0 and below (gamma + 1) / 2. |
+
+**Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or above (gamma + 1) / 2 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_mach_from_temperature_ratio};
+
+let result = fanno_mach_from_temperature_ratio(1.4_f64, 0.9);
+println!("{result:?}");
+```
+
+```text
+Ok(1.2909944487358056)
+```
+
+**Method:** Inverts the closed formula of the temperature ratio.
+
+### `fanno_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p/p*, the pressure over that at Mach 1. | It is finite and above 0. |
+
+**Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{fanno_mach_from_pressure_ratio};
+
+let result = fanno_mach_from_pressure_ratio(1.4_f64, 0.5);
+println!("{result:?}");
+```
+
+```text
+Ok(1.7320508075688772)
+```
+
+**Method:** Inverts the closed formula of the pressure ratio.
+
+### `rayleigh_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+**Call:**
+
+```rust
+pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_pressure_ratio};
+
+let result = rayleigh_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.36363636363636365)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_temperature_ratio`
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+**Call:**
+
+```rust
+pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_temperature_ratio};
+
+let result = rayleigh_temperature_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.5289256198347108)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+**Call:**
+
+```rust
+pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+
+**Result:** `Ok(T)`: The ratio rho/rho*, the density over the density at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_density_ratio};
+
+let result = rayleigh_density_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.6875)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+**Call:**
+
+```rust
+pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio u/u*, the speed over the speed at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_velocity_ratio};
+
+let result = rayleigh_velocity_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.4545454545454546)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_temperature_ratio`
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+**Call:**
+
+```rust
+pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_total_temperature_ratio};
+
+let result = rayleigh_total_temperature_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(0.7933884297520661)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+**Call:**
+
+```rust
+pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `mach` | `f32` or `f64` | no unit | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+
+**Result:** `Ok(T)`: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `mach` is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+- The result is too large for the number type (`Error::NoValue`). What to correct: choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_total_pressure_ratio};
+
+let result = rayleigh_total_pressure_ratio(1.4_f64, 2.0);
+println!("{result:?}");
+```
+
+```text
+Ok(1.5030959785260412)
+```
+
+**Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_mach_from_total_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Call:**
+
+```rust
+pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | T0/T0*, the stagnation temperature over that at Mach 1. The branch gives the upper limit. | It is finite and at least 0. |
+| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+
+**Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range of the branch gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_mach_from_total_temperature_ratio, Regime};
+
+let result = rayleigh_mach_from_total_temperature_ratio(1.4_f64, 0.8, Regime::Subsonic);
+println!("{result:?}");
+```
+
+```text
+Ok(0.58304916906964)
+```
+
+**Method:** Finds the root of the total temperature formula with a bracketing solver.
+
+### `rayleigh_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**Call:**
+
+```rust
+pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(gamma: T, ratio: T, regime: Regime) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p0/p0*, the stagnation pressure over that at Mach 1. The branch gives the range. | It is finite and at least 0. |
+| `regime` | `Regime` | choice | which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. | none |
+
+**Result:** `Ok(T)`: The Mach number (no unit) on the branch that you chose. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range of the branch gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+- The solver does not finish (`Error::NoConvergence`). What to correct: report the inputs in an issue, because this error should be rare.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_mach_from_total_pressure_ratio, Regime};
+
+let result = rayleigh_mach_from_total_pressure_ratio(1.4_f64, 1.1, Regime::Supersonic);
+println!("{result:?}");
+```
+
+```text
+Ok(1.453751965743672)
+```
+
+**Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `rayleigh_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+**Call:**
+
+```rust
+pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `f32` or `f64` | no unit | the ratio of specific heats of the gas. Air is about 1.4. | It is finite and greater than 1. |
+| `ratio` | `f32` or `f64` | no unit | p/p*, the pressure over that at Mach 1. | It is finite, above 0 and below gamma + 1. |
+
+**Result:** `Ok(T)`: The Mach number (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or at least gamma + 1 gives `Error::NoValue`. What to correct: give each input a value inside its limits in the Inputs table; choose inputs that have an answer; check the limits and the branch.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::{rayleigh_mach_from_pressure_ratio};
+
+let result = rayleigh_mach_from_pressure_ratio(1.4_f64, 0.5);
+println!("{result:?}");
+```
+
+```text
+Ok(1.647508942095828)
+```
+
+**Method:** Inverts the closed formula of the pressure ratio.
+
+**Batch calculations (Rust only)**
+The batch functions take equally sized `gamma`, `mach`, and output slices.
+Empty slices are valid. Each output lane holds the scalar value or its error.
+Values have the same bits as the scalar call in `f32` and `f64`.
+A length error returns `BatchError::LengthMismatch` before any output changes.
+The library uses no allocation and works with `no_std`.
+
+SIMD is off by default. Turn it on with:
+
+```sh
+cargo add ricemath-fluid-compressible --features simd
+```
+
+With `std`, this feature uses AVX2 on supported x86-64 processors and NEON on ARM64.
+Other targets, and builds without `std`, use scalar code.
+Results have the same bits as the scalar functions. Lane errors also stay the same.
+The measured gain depends on the function, type and batch size.
+See [batch benchmarks](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/benchmarks.md) for measurements and repeat commands.
+
+### `isentropic_temperature_ratio_batch`
+**In plain words:** Calculates the temperature ratio for many flow states in one call.
+**Call:**
+```rust
+pub fn isentropic_temperature_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 0 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `isentropic_temperature_ratio`. Other lanes still run.
+**Example:**
+```rust
+use ricemath_fluid_compressible::isentropic_temperature_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = isentropic_temperature_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+```text
+Ok(())
+```
+**Method:** Uses the selected batch kernel. The scalar kernel calls `isentropic_temperature_ratio` in stack chunks of at most 64 lanes.
+### `normal_shock_pressure_ratio_batch`
+**In plain words:** Calculates the pressure ratio for many normal shocks in one call.
+**Call:**
+```rust
+pub fn normal_shock_pressure_ratio_batch<T: Float>(gamma: &[T], mach: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+```
+**Inputs:**
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `gamma` | `&[T]` | no unit | Specific heat ratios | Each finite and greater than 1 |
+| `mach` | `&[T]` | no unit | Mach numbers | Each finite and at least 1 |
+| `out` | `&mut [Result<T, Error>]` | no unit | Lane results | All slices have equal lengths |
+**Result:** `Ok(())`, with each scalar result or error in `out`. `T` is `f32` or `f64`.
+**Errors:** `BatchError::LengthMismatch` leaves all output unchanged. Each lane stores the errors of `normal_shock_pressure_ratio`. Other lanes still run.
+**Example:**
+```rust
+use ricemath_fluid_compressible::normal_shock_pressure_ratio_batch;
+let mut out = [Ok(0.0_f64); 0];
+let result = normal_shock_pressure_ratio_batch(&[], &[], &mut out);
+println!("{result:?}");
+```
+```text
+Ok(())
+```
+**Method:** Uses the selected batch kernel. The scalar kernel calls `normal_shock_pressure_ratio` in stack chunks of at most 64 lanes.
+### `batch_kernel`
+**In plain words:** Tells you which implementation the batch functions use.
+**Call:** `pub fn batch_kernel() -> &'static str`
+**Inputs:** None.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+**Result:** The name `"scalar"`, `"avx2"` or `"neon"`.
+**Errors:** This function cannot fail.
+**Example:**
+```rust
+use ricemath_fluid_compressible::batch_kernel;
+let result = batch_kernel();
+println!("{result:?}");
+```
+```text
+"scalar"
+```
+**Method:** Reports the kernel selected by the features and processor support. The example shows the default build.
+
+
+## Errors
+
+On failure, every function returns the non-exhaustive [Error](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/src/error.rs) enum:
 
 - `InvalidInput { name, reason }`: NaN, infinity, or an argument outside its input domain.
   The checks follow argument order. `gamma` is first where it is present. `gamma` must be finite and > 1.
@@ -134,7 +2356,7 @@ On failure, every function returns the non-exhaustive [Error](src/error.rs) enum
   For example, an isentropic inverse ratio in [0, 1) returns `NoValue`, not `InvalidInput`.
 - `NoConvergence { reason }`: an inverse solver did not meet its stop rule within its step limit.
 
-The [specifications](spec/) and the module rustdoc give the full domain and branch rules of each function.
+The [specifications](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/spec/) and the module rustdoc give the full domain and branch rules of each function.
 For the oblique forward functions, M sin(beta) must be >= 1. Expansion angles must stay below nu_max.
 Give `Regime` or `ShockBranch` explicitly when a function takes a branch argument.
 The subsonic and supersonic branches meet at M = 1. The weak and strong shocks meet at theta_max.
@@ -146,86 +2368,58 @@ or `1.4_f64`. All scalar arguments of one call use the same type.
 For `no_std`, set `default-features = false` on the dependency. The core crate allocates nothing.
 It forbids unsafe code. It uses `libm` for transcendental math.
 
-## Accuracy and validation
+## Accuracy
 
-The [validation report](docs/validation-report.json) covers 50 functions.
-It has 6,653 f64 rows and 6,609 f32 rows. Of these, 1,159 f64 rows and 1,212 f32 rows expect an error.
-Route O compares the results with mpmath at 70 digits.
-Route S checks the oracle independently (sympy for the oblique wave-angle cubic).
-Route X gives 5,390 f64 and 5,305 f32 comparisons with numpy and scipy.
-It leaves out float64 references that are not available or not suitable.
-Route P checks identities, limits, monotonicity and inverse round trips in the Rust tests.
-The report does not count route P separately.
-The reported `worst` is the maximum of `|y - o| / (eps * scale)`. It is not a relative-error guarantee.
-Each fixture row defines its scale and bound.
-There is no comparison with the printed NACA Report 1135 tables or with another gas-dynamics package.
-[PLAN.md](PLAN.md) gives the validation limits.
+We compared the results of the crate with independent calculations.
+The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) covers 50 functions.
+It has 6,653 `f64` rows and 6,609 `f32` rows. Of these, 1,159 `f64` rows and 1,212 `f32` rows expect an error.
 
-## Other languages
+- We compared every result with the Python library mpmath, which calculates with 70 digits.
+- We checked the oblique wave-angle cubic a second time with sympy, a Python algebra library.
+- We compared 5,390 `f64` and 5,305 `f32` results with numpy and scipy. We left out cases where a float64 reference is not available or not suitable.
+- The Rust tests check identities, limits, monotonicity and inverse round trips.
 
-### Python
+The report gives, for each row, the error as a multiple of the machine epsilon of the number type, scaled to the size of the answer.
+The largest value in the report is 127.90 for `f64` and 51.93 for `f32`.
+This number is not a guarantee of relative error. Each row has its own scale and bound.
+We did not compare the results with the printed tables of NACA Report 1135 or with another gas-dynamics package.
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathfluidcompressible`).
-Status: complete, not yet published. See [docs/python.md](docs/python.md).
+## Sources
 
-The package `pyrmathfluidcompressible` in `python/` uses ctypes to call the C library
-in f64 and f32; see [docs/python.md](docs/python.md).
-The PyPI package is `pyrmathfluidcompressible` (`pip install pyrmathfluidcompressible`), a platform wheel with the C library inside.
+The code is new. It follows the perfect-gas conservation and isentropic relations, the theta-beta-M relation,
+the Prandtl-Meyer integral and the Fanno and Rayleigh relations, as textbooks give them.
+We did not read NACA Report 1135, and we did not port code from another gas-dynamics library.
+We used mpmath, sympy, numpy and scipy to make reference values for the tests only. We did not read their source code.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/PROVENANCE.md) lists each source, its version and licence, and what was read.
 
-### C
+## Release notes
 
-The repository of this crate also contains a C library over the Rust crate, with f64 and f32 entry points.
-Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
 
-### WebAssembly and JavaScript
+### Unreleased
 
-The repository of this crate also contains a WebAssembly module and a JavaScript wrapper with types, in f64 and f32.
-Install from npm:
+- The README has a section for every function, with its inputs, result, errors and an example.
+- The function descriptions in plain words are in [docs/pages/functions.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/functions.md).
 
-```sh
-npm install @ricemath/fluid-compressible
-```
+### 0.1.1 (2026-12-08)
 
-Use Node 22 or later.
-Status: complete, published on npm. See [docs/wasm.md](docs/wasm.md).
+- The README is written for users of the library.
 
-### Go
+### 0.1.0 (2026-12-08)
 
-The repository of this crate also contains a complete port for Go (package `fluidcompressible`, standard library only).
-Install: `go get ricemath.com/fluid-compressible@latest`.
-Documentation: https://pkg.go.dev/ricemath.com/fluid-compressible.
-Status: complete, not yet published. See [docs/go.md](docs/go.md).
+- First release on crates.io, as `ricemath-fluid-compressible`.
+- All 50 functions work for `f32` and `f64`, and each is available at the crate root.
+- The library has no `unsafe` code and no allocation. It works without the standard library (`no_std`). Its only dependency is `libm`, so results are the same on every platform.
+- Where an inverse function has two answers, you choose one with `Regime` (subsonic or supersonic) or `ShockBranch` (weak or strong).
+- The validation report checks 100 cases (50 functions, both number types) against an independent high-precision calculation.
 
-### Perl
+## Help
 
-The repository of this crate also contains a binding over the C library for Perl (FFI::Platypus, f64 and f32).
-Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
 
-### Excel (Office add-in)
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module.
-Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
 
-- [Excel add-in](docs/excel.md)
-
-### Excel (XLL add-in)
-
-The repository of this crate also contains a binding over the C library for 64-bit Excel for Windows.
-Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (double and single).
-Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specifications](spec/) record the perfect-gas conservation and isentropic relations and
-NACA Report 1135 as `read: none`, with `locator: missing`. No source text or printed table was read.
-They also cite numpy 2.3.5 and scipy 1.16.3 (`scipy.optimize.brentq`) for route X values only,
-with `read: none`. No source code of them was read.
-[PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, sympy 1.14.0, numpy and scipy as sources of
-reference values, with their licences. No upstream gas-dynamics code was ported.
-
-Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml).
-See [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE) and [NOTICE](NOTICE).
+<!-- user-page -->

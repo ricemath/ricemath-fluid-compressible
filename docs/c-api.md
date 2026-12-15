@@ -1,228 +1,106 @@
-# C library
+# ricemath-fluid-compressible, for C
 
-`capi/` is a thin C layer over the Rust crate `ricemath-fluid-compressible`.
-It has no formula of its own: each successful result has the bits of the Rust
-result for the same input type and values. All 50 functions have both f64 and
-f32 entry points. The C library is not published.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link on Linux
+This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
 
-From the repository root, build the static and shared libraries:
+This page is for the C library `capi/`. It is a static and a shared library with one header. Every function exists for `double` (`f64`) and for `float` (`f32`). The header also works in C++: it has `extern "C"` guards, and the gate compiles it as C++11.
+
+## Install
+
+The C library is in this repository and in no package registry. Build it from a checkout. You need a Rust toolchain (version 1.85 or newer) and a C99 compiler.
 
 ```sh
 cargo build --release -p ricemath-fluid-compressible-capi
 ```
 
-Include `ricemath_fluid_compressible.h` from `capi/include`. For a C99 program
-`prog.c`, link the static library with:
+This makes `target/release/libricemath_fluid_compressible_capi.a` (static) and a shared library of the same name in `target/release`. Link a C99 program `prog.c` with the static library like this:
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o prog
 ./prog
 ```
 
-For the shared library:
+To use the shared library:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_compressible_capi -lm -o prog
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
-The C library uses Rust `std`; a `no_std` C library build for microcontrollers
-is not made yet. The core Rust crate supports `no_std`.
+Supported platforms: Linux is checked on every change. The release workflow also builds the static library and runs a C smoke test on macOS (Apple arm64), Windows (x86_64 MSVC) and Linux aarch64. The commands above are for Linux. The C library uses Rust `std`; a build without `std` for microcontrollers does not exist yet.
 
-## Names, arguments and units
+In your program, write this import line:
 
-An f64 entry point is named `rm_comp_<function>` and uses C `double`.
-Its f32 partner ends in `_f32` and uses C `float` for every floating input and
-for `*out`. Both return `int32_t`. Arguments follow the Rust function's order,
-then the output pointer `out` and `rm_comp_error_detail *detail`; regime and shock branch codes are `int32_t`
-in both versions. `mach_angle` has no `gamma` argument.
+```c
+#include "ricemath_fluid_compressible.h"
+```
 
-Ratios have no unit. All angles (`beta`, `theta`, `nu`, `turn`, and angle
-results) are in radians. Mach numbers and `gamma` have no unit.
-The Fanno friction parameter is `4 f L* / D`, with the Fanning factor `f`.
-See [the Rust function table](../README.md#functions) and [specs](../spec/)
-for the physical meanings and domains.
+The header is [capi/include/ricemath_fluid_compressible.h](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/capi/include/ricemath_fluid_compressible.h). It includes `stdint.h` for you.
 
-The table lists all 50 functions by Rust module with their f64 C arguments.
-For **each row**, the `_f32` function takes the same arguments in the same order,
-with every `double` replaced by `float` (including `double *out` to `float *out`);
-the integer arguments stay `int32_t`. Thus the table describes all 100 compute
-entry points declared in [the header](../capi/include/ricemath_fluid_compressible.h).
-Append `rm_comp_error_detail *detail` to every argument list in the table.
+## Quick start
 
-| Module | f64 C function (append `_f32` for f32) | C arguments (f64) |
-|---|---|---|
-| `fanno` | `rm_comp_fanno_temperature_ratio` | `double gamma, double mach, double *out` |
-| `fanno` | `rm_comp_fanno_pressure_ratio` | `double gamma, double mach, double *out` |
-| `fanno` | `rm_comp_fanno_density_ratio` | `double gamma, double mach, double *out` |
-| `fanno` | `rm_comp_fanno_velocity_ratio` | `double gamma, double mach, double *out` |
-| `fanno` | `rm_comp_fanno_total_pressure_ratio` | `double gamma, double mach, double *out` |
-| `fanno` | `rm_comp_fanno_friction_parameter` | `double gamma, double mach, double *out` |
-| `fanno_inverse` | `rm_comp_fanno_mach_from_temperature_ratio` | `double gamma, double ratio, double *out` |
-| `fanno_inverse` | `rm_comp_fanno_mach_from_pressure_ratio` | `double gamma, double ratio, double *out` |
-| `fanno_inverse` | `rm_comp_fanno_mach_from_friction_parameter` | `double gamma, double value, int32_t regime, double *out` |
-| `fanno_inverse` | `rm_comp_fanno_mach_from_total_pressure_ratio` | `double gamma, double ratio, int32_t regime, double *out` |
-| `isentropic` | `rm_comp_isentropic_temperature_ratio` | `double gamma, double mach, double *out` |
-| `isentropic` | `rm_comp_isentropic_pressure_ratio` | `double gamma, double mach, double *out` |
-| `isentropic` | `rm_comp_isentropic_density_ratio` | `double gamma, double mach, double *out` |
-| `isentropic` | `rm_comp_isentropic_area_ratio` | `double gamma, double mach, double *out` |
-| `isentropic_inverse` | `rm_comp_isentropic_mach_from_temperature_ratio` | `double gamma, double ratio, double *out` |
-| `isentropic_inverse` | `rm_comp_isentropic_mach_from_pressure_ratio` | `double gamma, double ratio, double *out` |
-| `isentropic_inverse` | `rm_comp_isentropic_mach_from_density_ratio` | `double gamma, double ratio, double *out` |
-| `isentropic_inverse` | `rm_comp_isentropic_mach_from_area_ratio` | `double gamma, double ratio, int32_t regime, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_mach` | `double gamma, double mach, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_pressure_ratio` | `double gamma, double mach, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_density_ratio` | `double gamma, double mach, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_temperature_ratio` | `double gamma, double mach, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_total_pressure_ratio` | `double gamma, double mach, double *out` |
-| `normal_shock` | `rm_comp_normal_shock_pitot_ratio` | `double gamma, double mach, double *out` |
-| `normal_shock_inverse` | `rm_comp_normal_shock_mach_from_pressure_ratio` | `double gamma, double ratio, double *out` |
-| `normal_shock_inverse` | `rm_comp_normal_shock_mach_from_density_ratio` | `double gamma, double ratio, double *out` |
-| `normal_shock_inverse` | `rm_comp_normal_shock_mach_from_temperature_ratio` | `double gamma, double ratio, double *out` |
-| `normal_shock_inverse` | `rm_comp_normal_shock_mach_from_total_pressure_ratio` | `double gamma, double ratio, double *out` |
-| `normal_shock_inverse` | `rm_comp_normal_shock_mach_from_downstream_mach` | `double gamma, double mach2, double *out` |
-| `oblique` | `rm_comp_oblique_shock_deflection` | `double gamma, double mach, double beta, double *out` |
-| `oblique` | `rm_comp_oblique_shock_downstream_mach` | `double gamma, double mach, double beta, double *out` |
-| `oblique` | `rm_comp_oblique_shock_max_deflection` | `double gamma, double mach, double *out` |
-| `oblique` | `rm_comp_oblique_shock_max_deflection_wave_angle` | `double gamma, double mach, double *out` |
-| `oblique` | `rm_comp_oblique_shock_sonic_wave_angle` | `double gamma, double mach, double *out` |
-| `oblique` | `rm_comp_oblique_shock_sonic_deflection` | `double gamma, double mach, double *out` |
-| `oblique_wave` | `rm_comp_oblique_shock_wave_angle` | `double gamma, double mach, double theta, int32_t branch, double *out` |
-| `prandtl_meyer` | `rm_comp_prandtl_meyer_angle` | `double gamma, double mach, double *out` |
-| `prandtl_meyer` | `rm_comp_prandtl_meyer_max_angle` | `double gamma, double *out` |
-| `prandtl_meyer` | `rm_comp_prandtl_meyer_mach` | `double gamma, double nu, double *out` |
-| `prandtl_meyer` | `rm_comp_expansion_fan_mach` | `double gamma, double mach, double turn, double *out` |
-| `prandtl_meyer` | `rm_comp_mach_angle` | `double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_pressure_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_temperature_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_density_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_velocity_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_total_temperature_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh` | `rm_comp_rayleigh_total_pressure_ratio` | `double gamma, double mach, double *out` |
-| `rayleigh_inverse` | `rm_comp_rayleigh_mach_from_pressure_ratio` | `double gamma, double ratio, double *out` |
-| `rayleigh_inverse` | `rm_comp_rayleigh_mach_from_total_temperature_ratio` | `double gamma, double ratio, int32_t regime, double *out` |
-| `rayleigh_inverse` | `rm_comp_rayleigh_mach_from_total_pressure_ratio` | `double gamma, double ratio, int32_t regime, double *out` |
+Each program below is complete. The text after it is its real output. The gate compiles and runs each block and compares the output.
 
-## Regime and shock branch codes
+### A result
 
-| Argument | Kind | Value |
-|---|---|---:|
-| `regime` | `RM_COMP_SUBSONIC` | 0 |
-| `regime` | `RM_COMP_SUPERSONIC` | 1 |
-| `branch` | `RM_COMP_WEAK` | 0 |
-| `branch` | `RM_COMP_STRONG` | 1 |
+<!-- c-example -->
+```c
+#include <stdio.h>
+#include "ricemath_fluid_compressible.h"
 
-The caller chooses the branch; the library never guesses. Any other code gives
-`RM_COMP_INVALID_INPUT` with the position of `regime` or `branch` encoded in the return code.
+int main(void)
+{
+    double ratio = 0.0;
+    /* Air (gamma 1.4) at Mach 2: how much higher is the tank pressure? */
+    int32_t status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &ratio, NULL);
+    if (status != RM_COMP_OK) {
+        printf("error: %s\n", rm_comp_status_name(status));
+        return 1;
+    }
+    printf("p0/p = %.10g\n", ratio);
+    return 0;
+}
+```
+```text
+p0/p = 7.824449067
+```
 
-## Status and output rules
+### An error
 
-| Kind | Value | `rm_comp_status_name` | Meaning |
-|---|---:|---|---|
-| `RM_COMP_OK` | 0 | `ok` | Success |
-| `RM_COMP_INVALID_INPUT` | 1 | `invalid_input` | An input is outside its domain |
-| `RM_COMP_NO_VALUE` | 2 | `no_value` | No finite value exists for the inputs |
-| `RM_COMP_NO_CONVERGENCE` | 3 | `no_convergence` | The solver did not converge |
-| `RM_COMP_NULL_POINTER` | 4 | `null_pointer` | The output pointer is null |
-| `RM_COMP_PANIC` | 5 | `panic` | The core call panicked |
-| `RM_COMP_UNKNOWN_ERROR` | 6 | `unknown_error` | An unrecognized core error variant |
+<!-- c-example -->
+```c
+#include <stdio.h>
+#include "ricemath_fluid_compressible.h"
 
-Only status 0 writes `*out`. Every other compute status leaves it unchanged.
-A non-null pointer must refer to one aligned, writable value of the correct
-type, with exclusive access during the call. The library checks for null;
-it cannot validate other pointer errors.
+int main(void)
+{
+    double ratio = 0.0;
+    rm_comp_error_detail detail;
+    /* gamma 0.9 is not allowed: it must be greater than 1. */
+    int32_t status = rm_comp_isentropic_pressure_ratio(0.9, 2.0, &ratio, &detail);
+    if (status != RM_COMP_OK) {
+        printf("status %d, kind %s, argument position %d\n", (int)status,
+               rm_comp_error_kind_name(status), (int)(status >> 8) - 1);
+        printf("%s: %s\n", detail.field, detail.reason);
+        return 0;
+    }
+    return 1;
+}
+```
+```text
+status 257, kind invalid_input, argument position 0
+gamma: must be finite and greater than 1
+```
 
-Checks occur in this order: null `out`, regime or branch code if present,
-then the Rust inputs in argument order (`gamma` first where present).
-Inputs must be finite; `gamma` must exceed 1. Further domain restrictions are
-in the specs. A valid input with an unattainable result gives `NO_VALUE`.
+### A larger example
 
-Core panics that unwind are caught at the C boundary and return `RM_COMP_PANIC`
-without writing the output. A panic configured to abort cannot be caught.
-`unsafe` is used only at the C boundary; the core Rust crate forbids unsafe code.
-
-## Error codes and threads
-
-Every computing function returns 0 on success. An error returns
-`kind + 256 * (position + 1)`, where `position` is the zero-based position among
-all C arguments, including output pointers. If no argument applies, the position
-part is zero and the code equals the kind. The kind numbers in the table above
-are unchanged. Both floating-point versions use the same encoding.
-
-The core error name is matched exactly against the C argument names; there are
-no aliases. An unmatched name gives no position. No value and no convergence
-errors have no argument name. Panic returns 5 and an unknown core error returns 6.
-A null output returns kind 4 with the output pointer's position.
-
-| Function group | Positions |
-|---|---|
-| Most functions | `gamma` 0, `mach` / `ratio` / `value` / `nu` / `mach2` 1, `out` 2 |
-| `oblique_shock_deflection`, `oblique_shock_downstream_mach` | `gamma` 0, `mach` 1, `beta` 2, `out` 3 |
-| `expansion_fan_mach` | `gamma` 0, `mach` 1, `turn` 2, `out` 3 |
-| Five functions with `regime` (listed above) | `gamma` 0, `ratio` / `value` 1, `regime` 2, `out` 3 |
-| `oblique_shock_wave_angle` | `gamma` 0, `mach` 1, `theta` 2, `branch` 3, `out` 4 |
-| `mach_angle` | `mach` 0, `out` 1 |
-| `prandtl_meyer_max_angle` | `gamma` 0, `out` 1 |
-
-Decode a returned code with `rm_comp_error_kind(code)` (`code & 255`) and
-`rm_comp_error_kind_name(code)` (a static kind name). The position is
-`(code >> 8) - 1`; -1 means no argument. For example, code 513 means kind 1,
-`invalid_input`, at position 1. The position identifies the argument in the
-function's declaration. The caller-owned detail struct supplies the reason text alongside the code.
-
-The C library stores no error state. A code can be decoded on any thread,
-after any number of later calls. Concurrent calls with separate output storage
-need no shared error-state lock.
-
-`const char *rm_comp_status_name(int32_t status)` still takes a kind alone.
-Both name functions return a static, zero-terminated string; an unrecognized
-kind gives `unknown`. `const char *rm_comp_version(void)` returns the core crate
-version in the same form. Do not free or modify these strings.
-
-## Error details
-
-All 100 computing functions take `rm_comp_error_detail *detail` last.
-A null `detail` is allowed and never changes the return code.
-The four functions `rm_comp_status_name`, `rm_comp_error_kind`,
-`rm_comp_error_kind_name` and `rm_comp_version` have no detail argument.
-
-The C struct has size 208 bytes and this layout:
-
-| Type | Field | Offset (bytes) |
-|---|---|---:|
-| `int32_t` | `code` | 0 |
-| `uint32_t` | `set` | 4 |
-| `uint64_t` | `expected` | 8 |
-| `uint64_t` | `found` | 16 |
-| `uint64_t` | `index` | 24 |
-| `double` | `expected_value` | 32 |
-| `double` | `found_value` | 40 |
-| `char[32]` | `field` | 48 |
-| `char[128]` | `reason` | 80 |
-
-`set` uses `RM_COMP_DETAIL_EXPECTED` (1), `RM_COMP_DETAIL_FOUND` (2),
-`RM_COMP_DETAIL_INDEX` (4), `RM_COMP_DETAIL_EXPECTED_VALUE` (8) and
-`RM_COMP_DETAIL_FOUND_VALUE` (16) to mark valid number fields.
-No core error of this library has a number: `set` and all number fields are 0.
-`code` equals the return code. Its position identifies the C argument;
-`field` gives the core error name, even if it does not match a C argument.
-A null `out` gives field `out` and reason `the pointer is null`.
-A caught panic gives an empty field and reason `the library had an internal error`.
-The text arrays hold NUL-terminated UTF-8, cut at character boundaries if needed.
-
-Every outcome writes a non-null detail struct; success makes every byte zero.
-On success the output is written before the detail struct; on failure the output
-is unchanged. Use one aligned, writable struct with exclusive access for each
-call in progress. It must not overlap another argument. The library keeps no
-stored state or copy of the struct; the caller owns the details after return.
-
-## Example
-
-[capi/examples/example.c](../capi/examples/example.c) calls f64 and f32
+[capi/examples/example.c](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/capi/examples/example.c) calls f64 and f32
 functions, selects both regimes and shock branches, and decodes an invalid-input
 code. It prints f64 with `%.17g` and f32 with `%.9g`.
+Build and run it from the repository root:
+
+
 Build and run it from the repository root:
 
 ```sh
@@ -247,3 +125,2336 @@ shared libraries, and compares each output with the block below.
 0.46041368208269473
 257 invalid_input 0 gamma: must be finite and greater than 1
 ```
+
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: https://github.com/ricemath/ricemath-fluid-compressible/releases
+
+Each archive has one name pattern: `ricemath-fluid-compressible-capi-<version>-<target>.tar.gz`. On Windows the archive is `ricemath-fluid-compressible-capi-<version>-<target>.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the C99 header in `include`, the shared and static libraries in `lib`, and the license files.
+
+Each release also has the file `SHA256SUMS.txt`. Put the archives and this file in one folder. Then verify the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+## Functions
+
+Each function name in the index is a link to its section. Each section also gives the `f32` partner. The section titles use the short name (for example `isentropic_pressure_ratio`). The C name has the prefix `rm_comp_`.
+
+### How a call works
+
+- The f64 function is `rm_comp_<name>` and uses `double`. Its f32 partner ends in `_f32` and uses `float` for every floating input and for `*out`.
+- Every function returns `int32_t`: 0 for success, or an error code (see [Errors](#errors)).
+- The arguments follow the order of the Rust function, then the output pointer `out`, then `rm_comp_error_detail *detail`. `mach_angle` has no `gamma`.
+- `out` must not be null. It must point to one aligned, writable value of the right type that nothing else uses during the call. The caller owns that memory. The library writes `*out` only when it returns 0.
+- `detail` may be null. When it is not null, it must point to one aligned, writable `rm_comp_error_detail` that overlaps no other argument. The caller owns it. The library keeps no copy.
+- The functions `rm_comp_status_name`, `rm_comp_error_kind_name` and `rm_comp_version` return a static string. Do not free or change it.
+- Ratios have no unit. All angles (`beta`, `theta`, `nu`, `turn` and angle results) are in radians. Mach numbers and `gamma` have no unit. The Fanno friction parameter is `4 f L* / D`, with the Fanning friction factor `f`.
+- Inputs must be finite. `gamma` must be greater than 1.
+
+Codes for the `regime` and `branch` arguments:
+
+| Argument | Name | Value | Meaning |
+|---|---|---:|---|
+| `regime` | `RM_COMP_SUBSONIC` | 0 | the answer below Mach 1 |
+| `regime` | `RM_COMP_SUPERSONIC` | 1 | the answer above Mach 1 |
+| `branch` | `RM_COMP_WEAK` | 0 | the weak shock (the usual one) |
+| `branch` | `RM_COMP_STRONG` | 1 | the strong shock |
+
+The caller chooses the branch. The library never guesses. Any other code gives `RM_COMP_INVALID_INPUT` with the position of `regime` or `branch`.
+
+### Index
+
+The `_f32` partner of each function takes the same arguments with every `double` replaced by `float`. Append `rm_comp_error_detail *detail` to each argument list.
+
+| Module | C function | C arguments (f64) |
+|---|---|---|
+| `fanno` | [`rm_comp_fanno_temperature_ratio`](#fanno_temperature_ratio) | `double gamma, double mach, double *out` |
+| `fanno` | [`rm_comp_fanno_pressure_ratio`](#fanno_pressure_ratio) | `double gamma, double mach, double *out` |
+| `fanno` | [`rm_comp_fanno_density_ratio`](#fanno_density_ratio) | `double gamma, double mach, double *out` |
+| `fanno` | [`rm_comp_fanno_velocity_ratio`](#fanno_velocity_ratio) | `double gamma, double mach, double *out` |
+| `fanno` | [`rm_comp_fanno_total_pressure_ratio`](#fanno_total_pressure_ratio) | `double gamma, double mach, double *out` |
+| `fanno` | [`rm_comp_fanno_friction_parameter`](#fanno_friction_parameter) | `double gamma, double mach, double *out` |
+| `fanno_inverse` | [`rm_comp_fanno_mach_from_temperature_ratio`](#fanno_mach_from_temperature_ratio) | `double gamma, double ratio, double *out` |
+| `fanno_inverse` | [`rm_comp_fanno_mach_from_pressure_ratio`](#fanno_mach_from_pressure_ratio) | `double gamma, double ratio, double *out` |
+| `fanno_inverse` | [`rm_comp_fanno_mach_from_friction_parameter`](#fanno_mach_from_friction_parameter) | `double gamma, double value, int32_t regime, double *out` |
+| `fanno_inverse` | [`rm_comp_fanno_mach_from_total_pressure_ratio`](#fanno_mach_from_total_pressure_ratio) | `double gamma, double ratio, int32_t regime, double *out` |
+| `isentropic` | [`rm_comp_isentropic_temperature_ratio`](#isentropic_temperature_ratio) | `double gamma, double mach, double *out` |
+| `isentropic` | [`rm_comp_isentropic_pressure_ratio`](#isentropic_pressure_ratio) | `double gamma, double mach, double *out` |
+| `isentropic` | [`rm_comp_isentropic_density_ratio`](#isentropic_density_ratio) | `double gamma, double mach, double *out` |
+| `isentropic` | [`rm_comp_isentropic_area_ratio`](#isentropic_area_ratio) | `double gamma, double mach, double *out` |
+| `isentropic_inverse` | [`rm_comp_isentropic_mach_from_temperature_ratio`](#isentropic_mach_from_temperature_ratio) | `double gamma, double ratio, double *out` |
+| `isentropic_inverse` | [`rm_comp_isentropic_mach_from_pressure_ratio`](#isentropic_mach_from_pressure_ratio) | `double gamma, double ratio, double *out` |
+| `isentropic_inverse` | [`rm_comp_isentropic_mach_from_density_ratio`](#isentropic_mach_from_density_ratio) | `double gamma, double ratio, double *out` |
+| `isentropic_inverse` | [`rm_comp_isentropic_mach_from_area_ratio`](#isentropic_mach_from_area_ratio) | `double gamma, double ratio, int32_t regime, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_mach`](#normal_shock_mach) | `double gamma, double mach, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_pressure_ratio`](#normal_shock_pressure_ratio) | `double gamma, double mach, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_density_ratio`](#normal_shock_density_ratio) | `double gamma, double mach, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_temperature_ratio`](#normal_shock_temperature_ratio) | `double gamma, double mach, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_total_pressure_ratio`](#normal_shock_total_pressure_ratio) | `double gamma, double mach, double *out` |
+| `normal_shock` | [`rm_comp_normal_shock_pitot_ratio`](#normal_shock_pitot_ratio) | `double gamma, double mach, double *out` |
+| `normal_shock_inverse` | [`rm_comp_normal_shock_mach_from_pressure_ratio`](#normal_shock_mach_from_pressure_ratio) | `double gamma, double ratio, double *out` |
+| `normal_shock_inverse` | [`rm_comp_normal_shock_mach_from_density_ratio`](#normal_shock_mach_from_density_ratio) | `double gamma, double ratio, double *out` |
+| `normal_shock_inverse` | [`rm_comp_normal_shock_mach_from_temperature_ratio`](#normal_shock_mach_from_temperature_ratio) | `double gamma, double ratio, double *out` |
+| `normal_shock_inverse` | [`rm_comp_normal_shock_mach_from_total_pressure_ratio`](#normal_shock_mach_from_total_pressure_ratio) | `double gamma, double ratio, double *out` |
+| `normal_shock_inverse` | [`rm_comp_normal_shock_mach_from_downstream_mach`](#normal_shock_mach_from_downstream_mach) | `double gamma, double mach2, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_deflection`](#oblique_shock_deflection) | `double gamma, double mach, double beta, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_downstream_mach`](#oblique_shock_downstream_mach) | `double gamma, double mach, double beta, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_max_deflection`](#oblique_shock_max_deflection) | `double gamma, double mach, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_max_deflection_wave_angle`](#oblique_shock_max_deflection_wave_angle) | `double gamma, double mach, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_sonic_wave_angle`](#oblique_shock_sonic_wave_angle) | `double gamma, double mach, double *out` |
+| `oblique` | [`rm_comp_oblique_shock_sonic_deflection`](#oblique_shock_sonic_deflection) | `double gamma, double mach, double *out` |
+| `oblique_wave` | [`rm_comp_oblique_shock_wave_angle`](#oblique_shock_wave_angle) | `double gamma, double mach, double theta, int32_t branch, double *out` |
+| `prandtl_meyer` | [`rm_comp_prandtl_meyer_angle`](#prandtl_meyer_angle) | `double gamma, double mach, double *out` |
+| `prandtl_meyer` | [`rm_comp_prandtl_meyer_max_angle`](#prandtl_meyer_max_angle) | `double gamma, double *out` |
+| `prandtl_meyer` | [`rm_comp_prandtl_meyer_mach`](#prandtl_meyer_mach) | `double gamma, double nu, double *out` |
+| `prandtl_meyer` | [`rm_comp_expansion_fan_mach`](#expansion_fan_mach) | `double gamma, double mach, double turn, double *out` |
+| `prandtl_meyer` | [`rm_comp_mach_angle`](#mach_angle) | `double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_pressure_ratio`](#rayleigh_pressure_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_temperature_ratio`](#rayleigh_temperature_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_density_ratio`](#rayleigh_density_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_velocity_ratio`](#rayleigh_velocity_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh` | [`rm_comp_rayleigh_total_pressure_ratio`](#rayleigh_total_pressure_ratio) | `double gamma, double mach, double *out` |
+| `rayleigh_inverse` | [`rm_comp_rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio) | `double gamma, double ratio, double *out` |
+| `rayleigh_inverse` | [`rm_comp_rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio) | `double gamma, double ratio, int32_t regime, double *out` |
+| `rayleigh_inverse` | [`rm_comp_rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio) | `double gamma, double ratio, int32_t regime, double *out` |
+
+### `fanno_temperature_ratio`
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_temperature_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_temperature_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_temperature_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.6666666667
+  0 0.666666687
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.4082482905
+  0 0.408248305
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_density_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio rho/rho*, the density over the density at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_density_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_density_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.6123724357
+  0 0.612372398
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_velocity_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_velocity_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio u/u*, the speed over the speed at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_velocity_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_velocity_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.632993162
+  0 1.63299322
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_total_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_total_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_total_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.6875
+  0 1.68749988
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_friction_parameter`
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_friction_parameter(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_friction_parameter_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_friction_parameter(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_friction_parameter_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.3049965026
+  0 0.30499655
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `fanno_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_mach_from_temperature_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | T/T*, the temperature over that at Mach 1. | It is finite, above 0 and below (gamma + 1) / 2. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio of 0 or above (gamma + 1) / 2 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_mach_from_temperature_ratio(1.4, 0.9, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_mach_from_temperature_ratio_f32(1.4f, 0.9f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.290994449
+  0 1.29099452
+  ```
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `fanno_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_mach_from_pressure_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p/p*, the pressure over that at Mach 1. | It is finite and above 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio of 0 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_mach_from_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_mach_from_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.532805951
+  0 0.53280592
+  ```
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `fanno_mach_from_friction_parameter`
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_mach_from_friction_parameter(double gamma, double value, int32_t regime, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_mach_from_friction_parameter_f32(float gamma, float value, int32_t regime, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `value` | `double` (`float` in f32) | none | the friction parameter. | It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma. |
+  | `regime` | `int32_t` | none | which of the two possible answers you want. | `RM_COMP_SUBSONIC` (0) or `RM_COMP_SUPERSONIC` (1). The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit) on the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or the input value is outside its allowed range (`RM_COMP_INVALID_INPUT`). A supersonic value at or above the limit gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_mach_from_friction_parameter(1.4, 0.3, RM_COMP_SUBSONIC, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_mach_from_friction_parameter_f32(1.4f, 0.3f, RM_COMP_SUBSONIC, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.6591702989
+  0 0.65917027
+  ```
+- **Method:** Finds the root of the friction parameter formula with a bracketing solver.
+
+### `fanno_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_fanno_mach_from_total_pressure_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_fanno_mach_from_total_pressure_ratio_f32(float gamma, float ratio, int32_t regime, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 1. |
+  | `regime` | `int32_t` | none | which of the two possible answers you want. | `RM_COMP_SUBSONIC` (0) or `RM_COMP_SUPERSONIC` (1). The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit) on the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_fanno_mach_from_total_pressure_ratio(1.4, 1.5, RM_COMP_SUBSONIC, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_fanno_mach_from_total_pressure_ratio_f32(1.4f, 1.5f, RM_COMP_SUBSONIC, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.4302617321
+  0 0.430261761
+  ```
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+### `isentropic_temperature_ratio`
+
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_temperature_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio T0/T, the stagnation temperature over the local temperature (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_temperature_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_temperature_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.8
+  0 1.79999995
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_pressure_ratio`
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p0/p, the stagnation pressure over the local pressure (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 7.824449067
+  0 7.82444954
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_density_ratio`
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_density_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio rho0/rho, the stagnation density over the local density (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_density_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_density_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 4.346916148
+  0 4.34691572
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_area_ratio`
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_area_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_area_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio A/A*, the flow area over the throat area (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_area_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_area_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.6875
+  0 1.68749988
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `isentropic_mach_from_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_mach_from_temperature_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | T0/T, the stagnation temperature over the local temperature. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit), at least 0. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_mach_from_temperature_ratio(1.4, 1.8, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_mach_from_temperature_ratio_f32(1.4f, 1.8f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 2
+  0 2
+  ```
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `isentropic_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_mach_from_pressure_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p0/p, the stagnation pressure over the local pressure. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit), at least 0. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_mach_from_pressure_ratio(1.4, 7.8, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_mach_from_pressure_ratio_f32(1.4f, 7.8f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.997988006
+  0 1.99798799
+  ```
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `isentropic_mach_from_density_ratio`
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_mach_from_density_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_mach_from_density_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | rho0/rho, the stagnation density over the local density. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit), at least 0. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_mach_from_density_ratio(1.4, 4.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_mach_from_density_ratio_f32(1.4f, 4.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.924968995
+  0 1.92496896
+  ```
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `isentropic_mach_from_area_ratio`
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isentropic_mach_from_area_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isentropic_mach_from_area_ratio_f32(float gamma, float ratio, int32_t regime, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | A/A*, the flow area over the throat area. | It is finite and at least 1. |
+  | `regime` | `int32_t` | none | which of the two possible answers you want. | `RM_COMP_SUBSONIC` (0) or `RM_COMP_SUPERSONIC` (1). The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit) on the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_isentropic_mach_from_area_ratio(1.4, 1.6875, RM_COMP_SUBSONIC, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_isentropic_mach_from_area_ratio_f32(1.4f, 1.6875f, RM_COMP_SUBSONIC, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.3722444862
+  0 0.372244477
+  ```
+- **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
+
+### `normal_shock_mach`
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio the Mach number after the shock (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.5773502692
+  0 0.577350259
+  ```
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_pressure_ratio`
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p2/p1, the pressure after the shock over the pressure before it (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 4.5
+  0 4.5
+  ```
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_density_ratio`
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_density_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio rho2/rho1, the density after the shock over the density before it (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_density_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_density_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 2.666666667
+  0 2.66666675
+  ```
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_temperature_ratio`
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_temperature_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio T2/T1, the temperature after the shock over the temperature before it (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_temperature_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_temperature_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.6875
+  0 1.68749988
+  ```
+- **Method:** Closed formula, the pressure ratio divided by the density ratio.
+
+### `normal_shock_total_pressure_ratio`
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_total_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_total_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_total_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.7208738615
+  0 0.720874071
+  ```
+- **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
+
+### `normal_shock_pitot_ratio`
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_pitot_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_pitot_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound, before the shock. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_pitot_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_pitot_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 5.640440813
+  0 5.64044094
+  ```
+- **Method:** Closed formula of the Mach number before the shock and gamma.
+
+### `normal_shock_mach_from_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_from_pressure_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p2/p1, the pressure after the shock over that before it. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number before the shock (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach_from_pressure_ratio(1.4, 4.5, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_from_pressure_ratio_f32(1.4f, 4.5f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 2
+  0 2
+  ```
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `normal_shock_mach_from_density_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach_from_density_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_from_density_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | rho2/rho1, the density after the shock over that before it. | It is finite, at least 1 and below (gamma + 1) / (gamma - 1). |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number before the shock (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio outside the range gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach_from_density_ratio(1.4, 2.5, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_from_density_ratio_f32(1.4f, 2.5f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.889822365
+  0 1.88982224
+  ```
+- **Method:** Inverts the closed formula of the density ratio.
+
+### `normal_shock_mach_from_temperature_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach_from_temperature_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_from_temperature_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | T2/T1, the temperature after the shock over that before it (absolute temperatures). | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number before the shock (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio below 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach_from_temperature_ratio(1.4, 1.5, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_from_temperature_ratio_f32(1.4f, 1.5f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.757390518
+  0 1.75739062
+  ```
+- **Method:** Inverts the closed formula of the temperature ratio.
+
+### `normal_shock_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach_from_total_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_from_total_pressure_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p02/p01, the stagnation pressure after the shock over that before it. | It is finite, above 0 and at most 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number before the shock (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio of 0 or above 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach_from_total_pressure_ratio(1.4, 0.8, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_from_total_pressure_ratio_f32(1.4f, 0.8f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.828380985
+  0 1.82838142
+  ```
+- **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
+
+### `normal_shock_mach_from_downstream_mach`
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_normal_shock_mach_from_downstream_mach(double gamma, double mach2, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_normal_shock_mach_from_downstream_mach_f32(float gamma, float mach2, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach2` | `double` (`float` in f32) | none | the Mach number after the shock. | It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number before the shock (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach2` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A `mach2` outside the interval gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_normal_shock_mach_from_downstream_mach(1.4, 0.6, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_normal_shock_mach_from_downstream_mach_f32(1.4f, 0.6f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.877848713
+  0 1.87784874
+  ```
+- **Method:** Inverts the closed formula of the downstream Mach number.
+
+### `oblique_shock_deflection`
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_deflection(double gamma, double mach, double beta, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_deflection_f32(float gamma, float mach, float beta, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `beta` | `double` (`float` in f32) | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The flow turning angle (radian). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - An input is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The shock angle is below the Mach angle, so no shock exists (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_deflection(1.4, 2.0, 0.8, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_deflection_f32(1.4f, 2.0f, 0.8f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.2681158166
+  0 0.268115789
+  ```
+- **Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
+
+### `oblique_shock_downstream_mach`
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_downstream_mach(double gamma, double mach, double beta, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_downstream_mach_f32(float gamma, float mach, float beta, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `beta` | `double` (`float` in f32) | radian | the angle between the shock wave and the flow direction. | It is finite, greater than 0 and at most pi / 2. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number after the shock (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - An input is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The shock angle is below the Mach angle, so no shock exists (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_downstream_mach(1.4, 2.0, 0.8, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_downstream_mach_f32(1.4f, 2.0f, 0.8f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.430588943
+  0 1.43058896
+  ```
+- **Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
+
+### `oblique_shock_max_deflection`
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_max_deflection(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_max_deflection_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The largest turning angle (radian). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_max_deflection(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_max_deflection_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.40096377
+  0 0.400963724
+  ```
+- **Method:** Closed formula for the maximum of the turning angle.
+
+### `oblique_shock_max_deflection_wave_angle`
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_max_deflection_wave_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_max_deflection_wave_angle_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The shock angle (radian) at the largest turn. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_max_deflection_wave_angle(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_max_deflection_wave_angle_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.128686622
+  0 1.12868667
+  ```
+- **Method:** Closed formula for the shock angle at the maximum turn.
+
+### `oblique_shock_sonic_wave_angle`
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_sonic_wave_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_sonic_wave_angle_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The shock angle (radian) at which the Mach number after the shock is 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_sonic_wave_angle(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_sonic_wave_angle_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.073122177
+  0 1.07312214
+  ```
+- **Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
+
+### `oblique_shock_sonic_deflection`
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_sonic_deflection(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_sonic_deflection_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The turning angle (radian) at which the Mach number after the shock is 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_sonic_deflection(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_sonic_deflection_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.3962942287
+  0 0.396294296
+  ```
+- **Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+### `oblique_shock_wave_angle`
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_oblique_shock_wave_angle(double gamma, double mach, double theta, int32_t branch, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_oblique_shock_wave_angle_f32(float gamma, float mach, float theta, int32_t branch, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `theta` | `double` (`float` in f32) | radian | the angle by which the flow turns. | It is finite and at least 0. |
+  | `branch` | `int32_t` | none | which of the two possible shocks you want. | `RM_COMP_WEAK` (0) or `RM_COMP_STRONG` (1). The weak shock is the usual one. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The shock angle (radian) of the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma`, `mach` or `theta` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - `theta` is above the largest turn, so the shock is detached (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_oblique_shock_wave_angle(1.4, 2.0, 0.2, RM_COMP_WEAK, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_oblique_shock_wave_angle_f32(1.4f, 2.0f, 0.2f, RM_COMP_WEAK, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.7146508785
+  0 0.714650869
+  ```
+- **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
+
+### `prandtl_meyer_angle`
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_prandtl_meyer_angle(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_prandtl_meyer_angle_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Prandtl-Meyer angle (radian). It is 0 at Mach 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_prandtl_meyer_angle(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_prandtl_meyer_angle_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.4604136821
+  0 0.460413694
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `prandtl_meyer_max_angle`
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_prandtl_meyer_max_angle(double gamma, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_prandtl_meyer_max_angle_f32(float gamma, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The limit angle (radian). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is not finite (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_prandtl_meyer_max_angle(1.4, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_prandtl_meyer_max_angle_f32(1.4f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 2.276853164
+  0 2.27685332
+  ```
+- **Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+### `prandtl_meyer_mach`
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_prandtl_meyer_mach(double gamma, double nu, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_prandtl_meyer_mach_f32(float gamma, float nu, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `nu` | `double` (`float` in f32) | radian | the Prandtl-Meyer angle. | It is finite, at least 0 and below the limit angle. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit), at least 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `nu` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - `nu` is at or above the limit angle (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_prandtl_meyer_mach(1.4, 0.4, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_prandtl_meyer_mach_f32(1.4f, 0.4f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.8764605
+  0 1.87646067
+  ```
+- **Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+### `expansion_fan_mach`
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_expansion_fan_mach(double gamma, double mach, double turn, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_expansion_fan_mach_f32(float gamma, float mach, float turn, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the Mach number before the corner. | It is finite and at least 1. |
+  | `turn` | `double` (`float` in f32) | radian | the angle of the corner. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number after the corner (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - An input is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The sum of the Prandtl-Meyer angle and the turn reaches the limit angle (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_expansion_fan_mach(1.4, 2.0, 0.1, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_expansion_fan_mach_f32(1.4f, 2.0f, 0.1f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 2.214566751
+  0 2.21456671
+  ```
+- **Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
+
+### `mach_angle`
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_mach_angle(double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_mach_angle_f32(float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach angle (radian). It is pi / 2 at Mach 1. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is not finite (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_mach_angle(2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_mach_angle_f32(2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.5235987756
+  0 0.52359879
+  ```
+- **Method:** The arcsine of one over the Mach number.
+
+### `rayleigh_pressure_ratio`
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p/p*, the pressure over the pressure at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.3636363636
+  0 0.363636374
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_temperature_ratio`
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_temperature_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio T/T*, the temperature over the temperature at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_temperature_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_temperature_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.5289256198
+  0 0.528925657
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_density_ratio`
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_density_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_density_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and greater than 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio rho/rho*, the density over the density at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_density_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_density_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.6875
+  0 0.68749994
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_velocity_ratio`
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_velocity_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_velocity_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio u/u*, the speed over the speed at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_velocity_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_velocity_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.454545455
+  0 1.4545455
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_temperature_ratio`
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_total_temperature_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_total_temperature_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_total_temperature_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_total_temperature_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.7933884298
+  0 0.793388486
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_total_pressure_ratio`
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_total_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_total_pressure_ratio_f32(float gamma, float mach, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `mach` | `double` (`float` in f32) | none | the flow speed divided by the speed of sound. | It is finite and at least 0. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `mach` is outside its allowed range (`RM_COMP_INVALID_INPUT`).
+    - To correct: Correct the input that `detail->field` names.
+  - The result is too large for the number type (`RM_COMP_NO_VALUE`).
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_total_pressure_ratio(1.4, 2.0, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_total_pressure_ratio_f32(1.4f, 2.0f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 1.503095979
+  0 1.50309598
+  ```
+- **Method:** Closed formula of the Mach number and gamma.
+
+### `rayleigh_mach_from_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_mach_from_pressure_ratio(double gamma, double ratio, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_mach_from_pressure_ratio_f32(float gamma, float ratio, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p/p*, the pressure over that at Mach 1. | It is finite, above 0 and below gamma + 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit). The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio of 0 or at least gamma + 1 gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_mach_from_pressure_ratio(1.4, 1.5, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_mach_from_pressure_ratio_f32(1.4f, 1.5f, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.6546536707
+  0 0.654653668
+  ```
+- **Method:** Inverts the closed formula of the pressure ratio.
+
+### `rayleigh_mach_from_total_temperature_ratio`
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_mach_from_total_temperature_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_mach_from_total_temperature_ratio_f32(float gamma, float ratio, int32_t regime, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | T0/T0*, the stagnation temperature over that at Mach 1. | It is finite and at least 0. The branch gives the upper limit. |
+  | `regime` | `int32_t` | none | which of the two possible answers you want. | `RM_COMP_SUBSONIC` (0) or `RM_COMP_SUPERSONIC` (1). The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit) on the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio outside the range of the branch gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_mach_from_total_temperature_ratio(1.4, 0.8, RM_COMP_SUBSONIC, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_mach_from_total_temperature_ratio_f32(1.4f, 0.8f, RM_COMP_SUBSONIC, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.5830491691
+  0 0.583049178
+  ```
+- **Method:** Finds the root of the total temperature formula with a bracketing solver.
+
+### `rayleigh_mach_from_total_pressure_ratio`
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_rayleigh_mach_from_total_pressure_ratio(double gamma, double ratio, int32_t regime, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(float gamma, float ratio, int32_t regime, float *out, rm_comp_error_detail *detail);
+  ```
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gamma` | `double` (`float` in f32) | none | the ratio of specific heats of the gas. | It is finite and greater than 1. Air is about 1.4. |
+  | `ratio` | `double` (`float` in f32) | none | p0/p0*, the stagnation pressure over that at Mach 1. | It is finite and at least 0. The branch gives the range. |
+  | `regime` | `int32_t` | none | which of the two possible answers you want. | `RM_COMP_SUBSONIC` (0) or `RM_COMP_SUPERSONIC` (1). The subsonic answer is below Mach 1. The supersonic answer is above Mach 1. |
+  | `out` | `double *` (`float *` in f32) | see Result | The place that receives the result. | Not null. Caller owns it. |
+  | `detail` | `rm_comp_error_detail *` | none | The place that receives the error detail. | May be null. Caller owns it. |
+
+- **Result:** `int32_t` status. On status 0, `*out` holds the value: The Mach number (no unit) on the branch that you chose. The type is `double` for f64 and `float` for f32. On any other status `*out` does not change.
+- **Errors:**
+  - `gamma` or `ratio` is outside its allowed range (`RM_COMP_INVALID_INPUT`). A ratio outside the range of the branch gives `RM_COMP_NO_VALUE`.
+    - To correct: Correct the input that `detail->field` names.
+    - To correct: Choose inputs for which an answer exists.
+  - The solver does not finish (`RM_COMP_NO_CONVERGENCE`).
+    - To correct: Check that the inputs are in range. If they are, report the inputs as a fault.
+  - `RM_COMP_NULL_POINTER`: `out` is null. To correct: pass a pointer to a variable.
+- **Example:** the body of `main` (with `stdio.h`, `stdint.h` and the library header included):
+
+  <!-- c-example -->
+  ```c
+  double out = 0.0;
+  float outf = 0.0f;
+  int32_t status = rm_comp_rayleigh_mach_from_total_pressure_ratio(1.4, 1.1, RM_COMP_SUBSONIC, &out, NULL);
+  printf("%d %.10g\n", (int)status, out);
+  status = rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(1.4f, 1.1f, RM_COMP_SUBSONIC, &outf, NULL);
+  printf("%d %.9g\n", (int)status, (double)outf);
+  ```
+  ```text
+  0 0.5346757522
+  0 0.534675837
+  ```
+- **Method:** Finds the root of the total pressure formula with a bracketing solver.
+
+## Errors
+
+Every function that computes returns 0 on success. On failure it returns a code: `kind + 256 * (position + 1)`. Here `position` is the zero-based position of the argument among all C arguments (the output pointer counts). If no argument applies, the position part is zero and the code equals the kind.
+
+| Kind | Value | `rm_comp_status_name` | Meaning |
+|---|---:|---|---|
+| `RM_COMP_OK` | 0 | `ok` | Success |
+| `RM_COMP_INVALID_INPUT` | 1 | `invalid_input` | An input is outside its domain |
+| `RM_COMP_NO_VALUE` | 2 | `no_value` | No finite value exists for the inputs |
+| `RM_COMP_NO_CONVERGENCE` | 3 | `no_convergence` | The solver did not converge |
+| `RM_COMP_NULL_POINTER` | 4 | `null_pointer` | The output pointer is null |
+| `RM_COMP_PANIC` | 5 | `panic` | The core call panicked |
+| `RM_COMP_UNKNOWN_ERROR` | 6 | `unknown_error` | An unrecognized core error variant |
+
+
+Only status 0 writes `*out`. Every other status leaves it unchanged. Checks run in this order: null `out`, then the `regime` or `branch` code if present, then the other inputs in argument order (`gamma` first where present). A valid input with an unattainable result gives `RM_COMP_NO_VALUE`.
+
+Read a code with these functions. None of them has a `detail` argument:
+
+- `int32_t rm_comp_error_kind(int32_t code)` gives `code & 255`.
+- `const char *rm_comp_error_kind_name(int32_t code)` gives the kind name as a static string.
+- `const char *rm_comp_status_name(int32_t status)` takes a kind alone and gives the same names. An unknown kind gives `unknown`.
+- `const char *rm_comp_version(void)` gives the version of the core crate.
+- The position is `(code >> 8) - 1`. The value -1 means no argument. For example, code 513 means kind 1 (`invalid_input`) at position 1.
+
+The C library stores no error state. You can decode a code on any thread, after any number of later calls. Calls from several threads with separate output storage need no lock.
+
+Positions of the arguments:
+
+| Function group | Positions |
+|---|---|
+| Most functions | `gamma` 0, `mach` / `ratio` / `value` / `nu` / `mach2` 1, `out` 2 |
+| `oblique_shock_deflection`, `oblique_shock_downstream_mach` | `gamma` 0, `mach` 1, `beta` 2, `out` 3 |
+| `expansion_fan_mach` | `gamma` 0, `mach` 1, `turn` 2, `out` 3 |
+| Five functions with `regime` (listed above) | `gamma` 0, `ratio` / `value` 1, `regime` 2, `out` 3 |
+| `oblique_shock_wave_angle` | `gamma` 0, `mach` 1, `theta` 2, `branch` 3, `out` 4 |
+| `mach_angle` | `mach` 0, `out` 1 |
+| `prandtl_meyer_max_angle` | `gamma` 0, `out` 1 |
+
+
+### Error detail
+
+Pass a pointer to an `rm_comp_error_detail` as the last argument to learn the reason in words. The struct has size 208 bytes:
+
+| Type | Field | Offset (bytes) |
+|---|---|---:|
+| `int32_t` | `code` | 0 |
+| `uint32_t` | `set` | 4 |
+| `uint64_t` | `expected` | 8 |
+| `uint64_t` | `found` | 16 |
+| `uint64_t` | `index` | 24 |
+| `double` | `expected_value` | 32 |
+| `double` | `found_value` | 40 |
+| `char[32]` | `field` | 48 |
+| `char[128]` | `reason` | 80 |
+
+
+`set` marks the valid number fields with `RM_COMP_DETAIL_EXPECTED` (1), `RM_COMP_DETAIL_FOUND` (2), `RM_COMP_DETAIL_INDEX` (4), `RM_COMP_DETAIL_EXPECTED_VALUE` (8) and `RM_COMP_DETAIL_FOUND_VALUE` (16). No error of this library has a number, so `set` and all number fields are 0. `code` equals the return code. `field` names the argument that failed. A null `out` gives field `out` and reason `the pointer is null`. A caught panic gives an empty field and reason `the library had an internal error`. The text arrays hold NUL-terminated UTF-8.
+
+Every call writes a non-null `detail`. On success every byte is zero. On success the output is written before the detail struct. On failure the output does not change.
+
+## Number types
+
+- `double` is the f64 type. `float` is the f32 type. Use the `_f32` function when every input is a `float`.
+- An f32 function computes in single precision. Its result is the same, bit for bit, as the result of the Rust function for `f32` with the same inputs. It is not an f64 result rounded to `float`.
+- `int32_t` holds the status codes, `regime` and `branch`. `uint32_t` and `uint64_t` are used only in `rm_comp_error_detail`.
+- Print an f64 result with `%.17g` to see every bit. Print an f32 result with `%.9g`, after a cast to `double`.
+- Inputs must be finite. A NaN or an infinity gives `RM_COMP_INVALID_INPUT`.
+
+## Accuracy
+
+The C library has no formula of its own. It calls the Rust crate, so each result is the Rust result for the same type and values. The Rust results were compared with reference values:
+
+- The comparison covers all 50 functions. It has 6,653 f64 cases and 6,609 f32 cases. Of these, 1,159 f64 cases and 1,212 f32 cases expect an error.
+- The reference values come from mpmath at 70 digits. A second check with sympy covers the oblique wave angle. Another check with numpy and scipy in double precision covers most cases.
+- The Rust tests also check identities, limits, rising and falling order, and round trips of the inverse functions.
+- The largest error is 127.90 for f64 and 51.93 for f32. The unit is the rounding step of the type, scaled for each case. So the largest error is about one rounding step. This is not a guarantee of relative error.
+- The values were not compared with the printed NACA Report 1135 tables or with another gas-dynamics package.
+- A test checks that the C functions give the same bits as the Rust functions for all these cases.
+
+The full report is [docs/validation-report.json](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json).
+
+The batch functions and `batch_kernel` are in the Rust library only.
+
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
+
+## Release notes
+
+Newest first. Only what a user of the C library can see.
+
+### Unreleased
+
+- The C library is new. It is a static and a shared library with the header `capi/include/ricemath_fluid_compressible.h`. Every function is there in `f64` and `f32`. It is in this repository and in no package registry. Build it from a checkout, as the [Install](#install) section shows.
+
+The Rust crate has releases 0.1.0 and 0.1.1 on crates.io (both on 2026-12-08). The C library has no release of its own yet. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
+
+## Technical notes
+
+For maintainers.
+
+- `capi/` is a thin C layer over the Rust crate. It has no formula of its own. All 50 functions have f64 and f32 entry points, 100 in all.
+- Core panics that unwind are caught at the C boundary and return `RM_COMP_PANIC` without writing the output. A panic set to abort cannot be caught.
+- `unsafe` is used only at the C boundary, each time with a `// SAFETY:` comment. The core Rust crate forbids unsafe code.
+- The core error name is matched exactly against the C argument names, with no aliases. An unmatched name gives no position. No-value and no-convergence errors have no argument name.
+- The gate builds the library, compiles `capi/tests/smoke.c` as C99 with `-Wall -Wextra -Werror -pedantic`, compiles the header as C++11, and compiles `capi/examples/example.c` against the static and the shared library. It compares each output with the block of the larger example above.
+- `capi/tests/c_page_examples.rs` compiles every block that follows a `<!-- c-example -->` line, runs it and compares its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

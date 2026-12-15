@@ -1,0 +1,168 @@
+--  Copyright (c) 2026 Kevin J. Rice
+with Ada.Text_IO;
+
+package body Fixture_Reader is
+   use type Ada.Containers.Count_Type;
+   subtype Wide is Long_Float;
+   package Bits renames Ricemath_Fluid_Compressible.IEEE_Bits;
+   function Split (Text : String) return Field_Vectors.Vector;
+   function Split (Text : String) return Field_Vectors.Vector is
+      Result : Field_Vectors.Vector;
+      First  : Positive := Text'First;
+   begin
+      for I in Text'Range loop
+         if Text (I) = Character'Val (9) then
+            Result.Append (Text (First .. I - 1));
+            First := I + 1;
+         end if;
+      end loop;
+      Result.Append (Text (First .. Text'Last));
+      return Result;
+   end Split;
+   function Read (Path : String) return Table is
+      File   : Ada.Text_IO.File_Type;
+      Result : Table;
+      Line   : Natural := 0;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Line := Line + 1;
+         declare
+            Text   : constant String := Ada.Text_IO.Get_Line (File);
+            Fields : constant Field_Vectors.Vector := Split (Text);
+         begin
+            if Text'Length > 0 and then Text (Text'First) = '#' then
+               null;
+            elsif Result.Columns.Is_Empty and Text /= "" then
+               Result.Columns := Fields;
+            elsif Result.Columns.Is_Empty
+              or else Fields.Length /= Result.Columns.Length
+            then
+               raise Fixture_Error
+                 with "fixture line" & Line'Image & ": bad row";
+            else
+               Result.Cells.Append_Vector (Fields);
+               Result.Rows := Result.Rows + 1;
+               Result.Lines.Append (Line'Image);
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      if Result.Columns.Is_Empty then
+         raise Fixture_Error with "fixture has no header";
+      end if;
+      return Result;
+   exception
+      when others =>
+         if Ada.Text_IO.Is_Open (File) then
+            Ada.Text_IO.Close (File);
+         end if;
+         raise;
+   end Read;
+   function Field (Item : Table; Row : Positive; Name : String) return String
+   is (Item.Cells
+         ((Row - 1)
+          * Natural (Item.Columns.Length)
+          + Item.Columns.Find_Index (Name)));
+   function Number (Item : Table; Row : Positive; Name : String) return Wide is
+      Text : constant String := Field (Item, Row, Name);
+   begin
+      return
+        (if Text = "nan"
+         then Bits.Quiet_NaN
+         elsif Text = "inf"
+         then Bits.Infinity
+         elsif Text = "-inf"
+         then -Bits.Infinity
+         else Wide'Value (Text));
+   exception
+      when Constraint_Error =>
+         raise Fixture_Error
+           with "fixture line" & Item.Lines (Row) & ": bad number in " & Name;
+   end Number;
+   package body Replays is
+      procedure Run
+        (Item     : Table;
+         Name     : String;
+         Evaluate : not null access function (Row : Positive) return F.Result)
+      is
+         Count  : Natural := 0;
+         Row    : Positive := 1;
+         type History is record
+            Value, Bound : Wide := 0.0;
+         end record;
+         Last   : array (1 .. Item.Rows) of History;
+         Groups : Field_Vectors.Vector;
+         function Text (Column : String) return String
+         is (Field (Item, Row, Column));
+         function N (Column : String) return Wide
+         is (Number (Item, Row, Column));
+         procedure Require (Ok : Boolean; Reason : String);
+         procedure Require (Ok : Boolean; Reason : String) is
+         begin
+            if not Ok then
+               raise Fixture_Error
+                 with "fixture line" & Item.Lines (Row) & ": " & Reason;
+            end if;
+         end Require;
+         procedure Check (Y : Wide);
+         procedure Check (Y : Wide) is
+            O     : constant Wide := N ("o");
+            Bound : constant Wide :=
+              N ("k") * (Wide (F.Epsilon) * N ("scale"));
+            Slot  : Natural := Natural (Groups.Find_Index (Text ("gamma")));
+         begin
+            Require (abs (Y - O) <= Bound, "route O");
+            if Text ("x") /= "-" then
+               Require
+                 (abs (Y - N ("x")) <= Bound + abs (N ("x") - O), "route X");
+            end if;
+            if Text ("mono") = "-" then
+               return;
+            end if;
+            if Slot = 0 then
+               Groups.Append (Text ("gamma"));
+               Slot := Natural (Groups.Length);
+            else
+               Require
+                 ((if Text ("mono") = "up"
+                   then Last (Slot).Value - Y
+                   else Y - Last (Slot).Value)
+                  <= 2.0 * Wide'Max (Bound, Last (Slot).Bound),
+                  "route P");
+            end if;
+            Last (Slot) := (Y, Bound);
+         end Check;
+         procedure Replay_Row;
+         procedure Replay_Row is
+            E   : constant String := Text ("error");
+            Got : constant F.Result := Evaluate (Row);
+            use Ricemath_Fluid_Compressible;
+         begin
+            Count := Count + 1;
+            if E /= "-" then
+               Require
+                 (not Got.Ok
+                  and then E
+                           = (if Got.Failure.Kind = Invalid_Input
+                              then "InvalidInput:" & Got.Failure.Name
+                              elsif Got.Failure.Kind = No_Value
+                              then "NoValue"
+                              else ""),
+                  "expected " & E);
+            else
+               Require (Got.Ok, "unexpected error");
+               Check (F.To_F64 (Got.Value));
+            end if;
+         end Replay_Row;
+      begin
+         for I in 1 .. Item.Rows loop
+            Row := I;
+            if Text ("function") = Name then
+               Replay_Row;
+            end if;
+         end loop;
+         Require (Count > 0, "no rows of " & Name);
+      end Run;
+   end Replays;
+end Fixture_Reader;

@@ -1,56 +1,70 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user of `ricemath-fluid-compressible`. The newest release is first.
+The plain-word description of each function is in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Unreleased
 
-- Python package `python/ricemath_fluid_compressible` (ctypes, f64 and f32, equal-bit fixture and thread checks, checked example, not published); see [docs/python.md](docs/python.md).
-- C library `capi/` (static and shared library, header `capi/include/ricemath_fluid_compressible.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/fluid-compressible`, private, not published); every fixture row replays under Node with the bits of the native build.
+- Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
 
-## 0.1.0 (not yet published)
+- The library can be used from more languages. These are in this repository and in no package registry yet. Build each one from a checkout:
+  - C: a static and a shared library with a header, `capi/include/ricemath_fluid_compressible.h`. Every function is there in `f64` and `f32`. See [docs/c-api.md](docs/c-api.md).
+  - Go: see [docs/go.md](docs/go.md). `go get` does not work yet.
+  - Perl: see [docs/perl.md](docs/perl.md).
+  - MATLAB and Octave: see [docs/matlab.md](docs/matlab.md).
+  - Excel: see [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
+- New pages in plain words: [docs/pages/functions.md](docs/pages/functions.md) explains each function. [docs/pages/under-construction.md](docs/pages/under-construction.md) lists the languages that are not ready.
 
-- All 50 functions are implemented for `f32` and `f64`, with root re-exports.
-  The [README function table](README.md#functions) lists their ranges and measured route O errors.
-- Shared API: sealed `Float` trait backed by `libm`, `Error`, `Regime`, `ShockBranch`, and a private
-  bracketing solver; `no_std`, no allocation, no unsafe code, and only the `libm` dependency.
-- Isentropic relations:
+## 0.1.1 for Python (2026-12-13)
+
+- First release on PyPI, as `pyrmathfluidcompressible`. It calls the C library with `ctypes`. It has `f64` and `f32` functions. See [docs/python.md](docs/python.md).
+
+## 0.1.1 for JavaScript (2026-12-12)
+
+- First release on npm, as `@ricemath/fluid-compressible`. It is a WebAssembly module with a JavaScript wrapper. It gives the same results, bit for bit, as the Rust library. See [docs/wasm.md](docs/wasm.md).
+
+## 0.1.1 for Rust (2026-12-08)
+
+- The README is now written for users of the library.
+
+## 0.1.0 for Rust (2026-12-08)
+
+First release on crates.io, as `ricemath-fluid-compressible`.
+
+- All 50 functions work for `f32` and `f64`, and each is available at the crate root.
+  The [README function table](README.md#functions) lists the allowed ranges and the measured errors.
+- The library has no `unsafe` code and no allocation. It works without the standard library (`no_std`). Its only dependency is `libm`, so results are the same on every platform.
+- Isentropic flow (no friction, no heat exchange, no shock):
   `isentropic_temperature_ratio`, `isentropic_pressure_ratio`,
   `isentropic_density_ratio`, `isentropic_area_ratio`.
-- Isentropic inverses:
+  The inverse functions give the Mach number from a ratio:
   `isentropic_mach_from_temperature_ratio`, `isentropic_mach_from_pressure_ratio`,
   `isentropic_mach_from_density_ratio`, `isentropic_mach_from_area_ratio`.
 - Normal shock:
   `normal_shock_mach`, `normal_shock_pressure_ratio`,
   `normal_shock_density_ratio`, `normal_shock_temperature_ratio`,
   `normal_shock_total_pressure_ratio`, `normal_shock_pitot_ratio`.
-- Normal shock inverses:
-  `normal_shock_mach_from_pressure_ratio`, `normal_shock_mach_from_density_ratio`,
+  Inverse functions: `normal_shock_mach_from_pressure_ratio`, `normal_shock_mach_from_density_ratio`,
   `normal_shock_mach_from_temperature_ratio`, `normal_shock_mach_from_downstream_mach`,
   `normal_shock_mach_from_total_pressure_ratio`.
 - Oblique shock:
   `oblique_shock_deflection`, `oblique_shock_downstream_mach`,
   `oblique_shock_max_deflection`, `oblique_shock_max_deflection_wave_angle`,
-  `oblique_shock_sonic_wave_angle`, `oblique_shock_sonic_deflection`.
-- Oblique wave angle:
-  `oblique_shock_wave_angle`.
-- Prandtl-Meyer and expansion:
+  `oblique_shock_sonic_wave_angle`, `oblique_shock_sonic_deflection`, `oblique_shock_wave_angle`.
+- Prandtl-Meyer expansion:
   `prandtl_meyer_angle`, `prandtl_meyer_max_angle`,
-  `prandtl_meyer_mach`, `expansion_fan_mach`,
-  `mach_angle`.
-- Fanno flow:
+  `prandtl_meyer_mach`, `expansion_fan_mach`, `mach_angle`.
+- Fanno flow (friction):
   `fanno_temperature_ratio`, `fanno_pressure_ratio`,
   `fanno_density_ratio`, `fanno_velocity_ratio`,
   `fanno_total_pressure_ratio`, `fanno_friction_parameter`.
-- Fanno inverses:
-  `fanno_mach_from_friction_parameter`, `fanno_mach_from_total_pressure_ratio`,
+  Inverse functions: `fanno_mach_from_friction_parameter`, `fanno_mach_from_total_pressure_ratio`,
   `fanno_mach_from_temperature_ratio`, `fanno_mach_from_pressure_ratio`.
-- Rayleigh flow:
+- Rayleigh flow (heat added):
   `rayleigh_pressure_ratio`, `rayleigh_temperature_ratio`,
   `rayleigh_density_ratio`, `rayleigh_velocity_ratio`,
   `rayleigh_total_temperature_ratio`, `rayleigh_total_pressure_ratio`.
-- Rayleigh inverses:
-  `rayleigh_mach_from_total_temperature_ratio`, `rayleigh_mach_from_total_pressure_ratio`,
+  Inverse functions: `rayleigh_mach_from_total_temperature_ratio`, `rayleigh_mach_from_total_pressure_ratio`,
   `rayleigh_mach_from_pressure_ratio`.
-- [Validation report](docs/validation-report.json): 100 entries (50 functions, both float types),
-  generated by `examples/validation_report.rs` and compared by the gate. Tests replay the mpmath
-  oracle fixtures, numpy/scipy checks and properties; fixture hashes and specs are checked offline.
-- Version metadata set to 0.1.0; publication stays disabled pending the owner's first publish.
+- Where an inverse function has two answers, you choose one with `Regime` (subsonic or supersonic) or `ShockBranch` (weak or strong).
+- The [validation report](docs/validation-report.json) checks 100 cases (50 functions, both number types) against an independent high-precision calculation.

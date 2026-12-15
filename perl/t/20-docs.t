@@ -8,7 +8,8 @@ use File::Spec                        ();
 use FindBin                           ();
 use Math::RiceMath::FluidCompressible ();
 
-my $root   = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
+plan skip_all => 'repository checkout required' if !-e File::Spec->catfile( $root, '.git' );
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
@@ -21,11 +22,11 @@ sub read_text {
     return $text;
 }
 
-my $text = read_text($doc);
-my ($source) = $text =~ m{^```perl\n(.*?)^```$}gmsx;
-is( $source, read_text($script), 'document Perl block equals example script' );
+my $text   = read_text($doc);
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ( $before, $after ) = split /\Q$marker\E/msx, $text, 2;
+my ($source) = ( $before // q{} ) =~ m{^```perl\n((?:(?!```).*\n)*)```\n\s*\z}mx;
+is( $source, read_text($script), 'document Perl block equals example script' );
 my ($expected) = ( $after // q{} ) =~ m{\A\s*```text\n(.*?)^```$}gmsx;
 ok( defined $expected && length $expected, 'expected output block exists' );
 

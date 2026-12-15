@@ -1,0 +1,18 @@
+--  Copyright (c) 2026 Kevin J. Rice
+with Ricemath_Fanno;
+
+package body Ricemath_Isentropic_Inverse is
+   package S is new Ricemath_Fanno (Real, F);
+   function Isentropic_Mach_From_Temperature_Ratio
+     (Gamma, Ratio : Real) return F.Result
+   is (S.Compute (Gamma, Ratio, S.Total_T));
+   function Isentropic_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : Real) return F.Result
+   is (S.Compute (Gamma, Ratio, S.Total_P));
+   function Isentropic_Mach_From_Density_Ratio
+     (Gamma, Ratio : Real) return F.Result
+   is (S.Compute (Gamma, Ratio, S.Total_Rho));
+   function Isentropic_Mach_From_Area_Ratio
+     (Gamma, Ratio : Real; Branch : Regime) return F.Result
+   is (S.Compute (Gamma, Ratio, S.Area, Branch));
+end Ricemath_Isentropic_Inverse;
