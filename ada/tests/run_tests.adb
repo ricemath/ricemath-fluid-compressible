@@ -209,6 +209,7 @@ procedure Run_Tests is
                "line diagnostic");
       end Fixture_Contracts;
    end Contracts;
+   procedure Inverses (Object : in out Contracts.Test);
    procedure Inverses (Object : in out Contracts.Test) is separate;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
