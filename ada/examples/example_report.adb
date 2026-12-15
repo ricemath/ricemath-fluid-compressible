@@ -14,6 +14,8 @@ function Example_Report return String is
    Gamma    : constant Long_Float := 1.4;
    Mach     : constant Long_Float := 2.0;
 
+   function Image (Item : F.Result) return String;
+
    function Image (Item : F.Result) return String is
       Text : String (1 .. 12);
    begin
