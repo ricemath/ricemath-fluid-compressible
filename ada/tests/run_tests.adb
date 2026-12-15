@@ -118,8 +118,8 @@ procedure Run_Tests is
       procedure Check_Fixtures is
          package F is new Numerics (Real);
          package R is new Fixture_Reader.Replays (Real, F);
-         T       : Fixture_Reader.Table := Fixture_Reader.Read (Path);
-         Broken  : Boolean := False;
+         T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         Broken : Boolean := False;
          function Evaluate (Row : Positive) return F.Result;
          function Evaluate (Row : Positive) return F.Result is
             Y : constant Real :=
@@ -129,12 +129,10 @@ procedure Run_Tests is
          begin
             return (True, No_Value, 0, 0, Y);
          end Evaluate;
-         Counted : Natural;
       begin
          Assert (T.Rows = Count, "Go reader row count");
          T.Rows := 4;
-         Counted := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
-         Assert (Counted > 0, "replay covers rows");
+         R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
          Assert
            (F.Sqrt (9.0) = 3.0
             and F.Exp (0.0) = 1.0
@@ -158,7 +156,7 @@ procedure Run_Tests is
             and F.To_F64 (F.Abs_Value (-0.5)) = 0.5,
             "IEEE helpers");
          Broken := True;
-         Counted := R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
+         R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
          Assert (False, "NaN must fail replay");
       exception
          when Fixture_Reader.Fixture_Error =>

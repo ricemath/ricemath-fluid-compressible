@@ -81,11 +81,10 @@ package body Fixture_Reader is
            with "fixture line" & Item.Lines (Row) & ": bad number in " & Name;
    end Number;
    package body Replays is
-      function Run
+      procedure Run
         (Item     : Table;
          Name     : String;
          Evaluate : not null access function (Row : Positive) return F.Result)
-         return Natural
       is
          Count  : Natural := 0;
          Row    : Positive := 1;
@@ -164,7 +163,6 @@ package body Fixture_Reader is
             end if;
          end loop;
          Require (Count > 0, "no rows of " & Name);
-         return Count;
       end Run;
    end Replays;
 end Fixture_Reader;

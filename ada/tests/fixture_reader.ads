@@ -16,9 +16,9 @@ package Fixture_Reader is
       type Real is digits <>;
       with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
    package Replays is
-      function Run
+      procedure Run
         (Item : Table; Name : String;
          Evaluate : not null access function
-           (Row : Positive) return F.Result) return Natural;
+           (Row : Positive) return F.Result);
    end Replays;
 end Fixture_Reader;
