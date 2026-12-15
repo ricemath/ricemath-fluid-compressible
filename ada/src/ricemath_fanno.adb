@@ -154,8 +154,7 @@ package body Ricemath_Fanno is
       X        : in out Pair;
       Y        : Pair) return F.Result
    is
-      G                      : Pair := [Y (L) - Target, Y (H) - Target];
-      W                      : Pair := G;
+      G, W                   : Pair := [Y (L) - Target, Y (H) - Target];
       Last                   : Integer := 0;
       Old_Width, Prev_Width  : Real := X (H) - X (L);
       Width, Point, Residual : Real;
@@ -165,11 +164,9 @@ package body Ricemath_Fanno is
       function Best return F.Result
       is (Value (X (abs G (L) > abs G (H))));
    begin
-      for End_Point in Boolean loop
-         if Y (End_Point) = Target then
-            return Value (X (End_Point));
-         end if;
-      end loop;
+      if G (L) = 0.0 or else G (H) = 0.0 then
+         return Best;
+      end if;
       for Step in 1 .. 200 loop
          Width := X (H) - X (L);
          exit when Narrow;
@@ -307,13 +304,12 @@ package body Ricemath_Fanno is
                then "no finite Mach number of the branch gives the value"
                else "no Mach number gives a ratio below 1"));
       end if;
+      C := (G + 1.0) * 0.5;
       if Op = Friction or else Op = P0 or else Op = Area then
          return Branch_Mach (G, R, Op, Branch);
       elsif Op = Temp then
-         C := (G + 1.0) * 0.5;
          Q := (C / R - 1.0) * 2.0 / (G - 1.0);
       elsif Op = Press then
-         C := (G + 1.0) * 0.5;
          Q := R * R;
          Q := 2.0 * C / (Q * (1.0 + F.Sqrt (1.0 + 2.0 * (G - 1.0) * C / Q)));
       elsif Op = Total_T then

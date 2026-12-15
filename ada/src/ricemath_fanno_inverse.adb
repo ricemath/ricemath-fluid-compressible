@@ -4,12 +4,10 @@ with Ricemath_Fanno;
 package body Ricemath_Fanno_Inverse is
    package S is new Ricemath_Fanno (Real, F);
    function Fanno_Mach_From_Friction_Parameter
-     (Gamma, Value : Real; Branch : Ricemath_Fluid_Compressible.Regime)
-      return F.Result
+     (Gamma, Value : Real; Branch : Regime) return F.Result
    is (S.Compute (Gamma, Value, S.Friction, Branch));
    function Fanno_Mach_From_Total_Pressure_Ratio
-     (Gamma, Ratio : Real; Branch : Ricemath_Fluid_Compressible.Regime)
-      return F.Result
+     (Gamma, Ratio : Real; Branch : Regime) return F.Result
    is (S.Compute (Gamma, Ratio, S.P0, Branch));
    function Fanno_Mach_From_Temperature_Ratio
      (Gamma, Ratio : Real) return F.Result

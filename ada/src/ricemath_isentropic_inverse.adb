@@ -13,7 +13,6 @@ package body Ricemath_Isentropic_Inverse is
      (Gamma, Ratio : Real) return F.Result
    is (S.Compute (Gamma, Ratio, S.Total_Rho));
    function Isentropic_Mach_From_Area_Ratio
-     (Gamma, Ratio : Real; Branch : Ricemath_Fluid_Compressible.Regime)
-      return F.Result
+     (Gamma, Ratio : Real; Branch : Regime) return F.Result
    is (S.Compute (Gamma, Ratio, S.Area, Branch));
 end Ricemath_Isentropic_Inverse;

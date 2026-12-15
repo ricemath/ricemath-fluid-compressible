@@ -1,5 +1,5 @@
 --  Copyright (c) 2026 Kevin J. Rice
-with Ricemath_Fluid_Compressible;
+with Ricemath_Fluid_Compressible; use Ricemath_Fluid_Compressible;
 
 generic
    type Real is digits <>;
@@ -21,6 +21,5 @@ package Ricemath_Isentropic_Inverse with SPARK_Mode => Off is
    --  Solve A/A* = ratio on Branch. One gives Mach one.
    --  No_Value: no finite root. No_Convergence: solver step limit.
    function Isentropic_Mach_From_Area_Ratio
-     (Gamma, Ratio : Real; Branch : Ricemath_Fluid_Compressible.Regime)
-      return F.Result;
+     (Gamma, Ratio : Real; Branch : Regime) return F.Result;
 end Ricemath_Isentropic_Inverse;

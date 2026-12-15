@@ -20,9 +20,14 @@ procedure Inverses (Object : in out Contracts.Test) is
       package C is new Ricemath_Fanno (Real, F);
       package D is new Ricemath_Isentropic (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
+      G1           : constant Long_Float := 1.4;
+      G2           : constant Long_Float := 1.1;
+      G3           : constant Long_Float := 5.0 / 3.0;
       type Values is array (Positive range <>) of Real;
-      T      : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      Active : Positive := 1;
+      T            : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read (Path);
+      Active       : Positive := 1;
+      Tolerance_64 : constant Long_Float := 1.0E-10;
       function Name (N : Positive) return String
       is ((if N <= 4 then "fanno_mach_from_" else "isentropic_mach_from_")
           & (case N is
@@ -71,9 +76,7 @@ procedure Inverses (Object : in out Contracts.Test) is
       --  Rust round trips use f64; fixtures above cover both precisions.
       if Real'Machine_Mantissa = 53 then
          --  Given forward ratios, when inverted, then Mach is recovered.
-         for G of
-           Values'[F.From_F64 (1.4), F.From_F64 (1.1), F.From_F64 (5.0 / 3.0)]
-         loop
+         for G of Values'[Real (G1), Real (G2), Real (G3)] loop
             for M of Values'[F.From_F64 (0.05), 0.5, 1.0, 2.0, 8.0] loop
                for N in 1 .. 8 loop
                   declare
@@ -86,7 +89,7 @@ procedure Inverses (Object : in out Contracts.Test) is
                   begin
                      Assert
                        (R.Ok
-                        and then abs (R.Value - M) <= F.From_F64 (1.0E-10) * M,
+                        and then abs (R.Value - M) <= Real (Tolerance_64) * M,
                         Name (N));
                   end;
                end loop;
