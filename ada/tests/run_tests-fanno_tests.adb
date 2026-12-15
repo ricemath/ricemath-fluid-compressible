@@ -21,14 +21,13 @@ package body Fanno_Tests is
       package I is new Ricemath_Fanno (Real, F);
       package Replay is new Fixture_Reader.Replays (Real, F);
       type Operation is access function (G, M : Real) return F.Result;
-      Functions : constant array (1 .. 6) of Operation :=
+      Functions    : constant array (1 .. 6) of Operation :=
         [I.Fanno_Temperature_Ratio'Access,
          I.Fanno_Pressure_Ratio'Access,
          I.Fanno_Density_Ratio'Access,
          I.Fanno_Velocity_Ratio'Access,
          I.Fanno_Total_Pressure_Ratio'Access,
          I.Fanno_Friction_Parameter'Access];
-      function Name (N : Positive) return String;
       function Name (N : Positive) return String
       is ("fanno_"
           & (case N is
@@ -38,25 +37,27 @@ package body Fanno_Tests is
                when 4      => "velocity_ratio",
                when 5      => "total_pressure_ratio",
                when others => "friction_parameter"));
-      T         : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
-      Active    : Positive := 1;
-      function Evaluate (Row : Positive) return F.Result;
+      T            : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read (Path);
+      Active       : Positive := 1;
+      Rows, Errors : Counts := [others => 0];
       function Evaluate (Row : Positive) return F.Result is
       begin
+         Rows (Active) := Rows (Active) + 1;
+         if Fixture_Reader.Field (T, Row, "error") /= "-" then
+            Errors (Active) := Errors (Active) + 1;
+         end if;
          return
            Functions (Active)
              (F.From_F64 (Fixture_Reader.Number (T, Row, "gamma")),
               F.From_F64 (Fixture_Reader.Number (T, Row, "a1")));
       end Evaluate;
-      function Value (N : Positive; G, M : Real) return Real;
       function Value (N : Positive; G, M : Real) return Real is
          R : constant F.Result := Functions (N) (G, M);
       begin
          Assert (R.Ok, "property needs a finite value");
          return R.Value;
       end Value;
-      procedure Error_Is
-        (R : F.Result; Kind : Error_Kind; Name, Reason : String);
       procedure Error_Is
         (R : F.Result; Kind : Error_Kind; Name, Reason : String) is
       begin
@@ -66,33 +67,15 @@ package body Fanno_Tests is
             Assert (R.Failure.Name = Name, "first invalid input");
          end if;
       end Error_Is;
-      procedure Replay_All;
       procedure Replay_All is
-         Actual : Counts;
       begin
          for N in Functions'Range loop
             Active := N;
-            declare
-               Function_Name : constant String := Name (N);
-               Rows, Errors  : Natural := 0;
-            begin
-               for Row in 1 .. T.Rows loop
-                  if Fixture_Reader.Field (T, Row, "function") = Function_Name
-                  then
-                     Rows := Rows + 1;
-                     if Fixture_Reader.Field (T, Row, "error") /= "-" then
-                        Errors := Errors + 1;
-                     end if;
-                  end if;
-               end loop;
-               Assert (Rows = Expected_Rows (N), "replay count");
-               Actual (N) := Errors;
-               Replay.Run (T, Function_Name, Evaluate'Access);
-            end;
+            Replay.Run (T, Name (N), Evaluate'Access);
          end loop;
-         Assert (Actual = Expected_Errors, "replay error counts");
+         Assert (Rows = Expected_Rows, "replay counts");
+         Assert (Errors = Expected_Errors, "replay error counts");
       end Replay_All;
-      procedure Properties;
       procedure Properties is
          type Values is array (Positive range <>) of Real;
          Gammas          : constant Values :=
@@ -121,7 +104,6 @@ package body Fanno_Tests is
             end loop;
          end loop;
       end Properties;
-      procedure Friction;
       procedure Friction is
          type Values is array (Positive range <>) of Real;
          G              : constant Real := F.From_F64 (1.4);
@@ -150,7 +132,6 @@ package body Fanno_Tests is
                "series matches logarithm");
          end loop;
       end Friction;
-      procedure Errors;
       procedure Errors is
          type Values is array (Positive range <>) of Real;
          Inf : constant Real := F.From_F64 (IEEE_Bits.Infinity);

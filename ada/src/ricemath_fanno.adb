@@ -110,14 +110,7 @@ package body Ricemath_Fanno is
       if not Checked.Ok then
          return Checked;
       end if;
-      declare
-         Area : constant F.Result := I.Isentropic_Area_Ratio (Gamma, Mach);
-      begin
-         if not Area.Ok then
-            return Area;
-         end if;
-         return Value (Area.Value);
-      end;
+      return I.Isentropic_Area_Ratio (Gamma, Mach);
    end Fanno_Total_Pressure_Ratio;
 
    function Log_Remainder (U : Real) return Real;
