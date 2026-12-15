@@ -7,7 +7,9 @@ pub(super) fn scalar<T: Float>(
     mach: &[T],
     out: &mut [Result<T, Error>],
     relation: fn(T, T) -> Result<T, Error>,
+    shock: bool,
 ) -> Result<(), BatchError> {
+    let _ = shock;
     for (input, actual) in [("gamma", gamma.len()), ("mach", mach.len())] {
         if actual != out.len() {
             return Err(BatchError::LengthMismatch {
@@ -16,6 +18,10 @@ pub(super) fn scalar<T: Float>(
                 actual,
             });
         }
+    }
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if crate::x86_64::apply(gamma, mach, out, shock) {
+        return Ok(());
     }
     for ((gamma, mach), out) in gamma
         .chunks(64)
