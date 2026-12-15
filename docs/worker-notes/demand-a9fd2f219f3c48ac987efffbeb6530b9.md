@@ -29,3 +29,4 @@ The gate is still running its remaining language-port checks. No reported failur
 The gate is still running its remaining language-port checks. No reported failure; the focused Ada suite passes.
 The gate is still running its remaining language-port checks. No reported failure; the focused Ada suite passes.
 The full gate passed Ada build, format, all 17 proof checks and all eight AUnit tests; GNATcheck is unavailable. It stopped at the XLL Wine harness because /run/user/1000 is read-only. Retry with XDG_RUNTIME_DIR under target/xll; no source change is needed.
+The gate retry uses a writable Wine runtime directory under target/xll and continues through cached checks; focused Ada validation remains green.
