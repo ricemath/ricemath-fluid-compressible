@@ -8,7 +8,7 @@ const view = new DataView(new ArrayBuffer(8));
 /** @param {number} value */
 const toBits = (value) => (view.setFloat64(0, value), view.getBigUint64(0).toString(16).padStart(16, "0"));
 const seen = new Set();
-for (const line of readFileSync(0, "utf8").trim().split("\n")) {
+for (const line of readFileSync(0, "utf8").split("\n").filter(Boolean)) {
   const [type, number, branch, args, status, bits] = line.split("\t");
   const functions = /** @type {any} */ (m.highSpeed)[type];
   const name = Object.keys(functions)[Number(number)];
