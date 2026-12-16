@@ -1,5 +1,4 @@
-//! C interface to the conical, shock-polar, reflection and vibrational functions.
-//! `ricemath_fluid_compressible_x28.h` gives the order of the results.
+//! C interface to X28; `ricemath_fluid_compressible_x28.h` gives the order of the results.
 use super::{RmCompErrorDetail, branch_from_code, finish, invoke};
 use ricemath_fluid_compressible::{
     Error, Float, ShockBranch, conical as c, reflection as r, shock_polar as p, vibrational as v,
@@ -67,7 +66,9 @@ unsafe fn run<T: Float>(
     let write = |(results, count): Values<T>| {
         for (index, value) in results.iter().take(count).enumerate() {
             // SAFETY: invoke checked non-null; the caller guarantees room for all results.
-            unsafe { out.add(index).write(*value) };
+            let slot = unsafe { out.add(index) };
+            // SAFETY: `slot` is one of those results.
+            unsafe { slot.write(*value) };
         }
     };
     let call = |branch| call_by_number(n, branch, args);
