@@ -6,12 +6,16 @@ use ricemath_fluid_compressible::{
 };
 use ricemath_fluid_compressible_capi::x28;
 
+macro_rules! call {
+    ($f:ident($($a:expr),+)) => {{
+        // SAFETY: every `out` here is null or six values; a null detail is allowed.
+        unsafe { x28::$f($($a),+) }
+    }};
+}
 macro_rules! same {
     ($out:ident, $f:ident($($a:expr),+), $want:expr) => {{
         let want = $want;
-        // SAFETY: `$out` holds six values, the largest result count; a null detail is allowed.
-        let status = unsafe { x28::$f($($a,)+ $out.as_mut_ptr(), null_mut()) };
-        assert_eq!(status, 0);
+        assert_eq!(call!($f($($a,)+ $out.as_mut_ptr(), null_mut())), 0);
         assert_eq!($out.map(|x| x.to_bits())[..want.len()], want.map(|x| x.to_bits()));
     }};
 }

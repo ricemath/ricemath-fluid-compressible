@@ -1,12 +1,12 @@
 //! Prints the native results of the X28 functions for `wasm/tests/x28.mjs`, one line per call:
 //! type, function number, branch, arguments, status, result bits (tab separated).
 use ricemath_fluid_compressible::{Float, ShockBranch};
-use ricemath_fluid_compressible_capi::{error_status, x28};
+use ricemath_fluid_compressible_capi::{branch_from_code, error_status, x28};
 use std::io::{self, Write};
 
 fn line<T: Float>(kind: &str, n: u32, branch: i32, args: &[f64]) -> io::Result<()> {
     let typed: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
-    let shock = [ShockBranch::Weak, ShockBranch::Strong][usize::from(branch != 0)];
+    let shock = branch_from_code(branch).unwrap_or(ShockBranch::Weak);
     let (status, results) = match x28::call_by_number(n, shock, &typed) {
         Ok((values, count)) => {
             let bits = values.iter().take(count);
