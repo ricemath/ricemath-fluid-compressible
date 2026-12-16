@@ -32,7 +32,9 @@ RegularReflection = namedtuple(
     "deflection intermediate_mach reflected_wave_angle wall_angle downstream_mach pressure_ratio",
 )
 # Ratios across a normal shock in a thermally perfect gas.
-VibrationalShock = namedtuple("VibrationalShock", "pressure_ratio density_ratio temperature_ratio")
+VibrationalShock = namedtuple(
+    "VibrationalShock", "pressure_ratio density_ratio temperature_ratio"
+)
 
 _VIBRATIONAL = "gamma theta_v total_temperature temperature"
 
@@ -49,7 +51,12 @@ _SPECS: dict[str, tuple[int, str, bool, Any]] = {
     "vibrational_gamma": (7, "gamma theta_v temperature", False, 1),
     "vibrational_isentropic_mach": (8, _VIBRATIONAL, False, 1),
     "vibrational_isentropic_pressure_ratio": (9, _VIBRATIONAL, False, 1),
-    "vibrational_normal_shock": (10, "gamma theta_v mach temperature", False, VibrationalShock),
+    "vibrational_normal_shock": (
+        10,
+        "gamma theta_v mach temperature",
+        False,
+        VibrationalShock,
+    ),
 }
 
 
@@ -67,49 +74,106 @@ def _native(cname: str, floats: int, coded: bool, single: bool):
     return function
 
 
-def _make(name: str, *, single: bool) -> Callable[..., Any]:
+def _call(name: str, values: tuple[float, ...], *, single: bool) -> Any:
     number, names, coded, result = _SPECS[name]
     floats = len(names.split())
     count = result if isinstance(result, int) else len(result._fields)
-    suffix = "_f32" if single else ""
+    if _pyo3 is None:
+        cname = f"rm_comp_{name}{'_f32' if single else ''}"
+        out = ((ctypes.c_float if single else ctypes.c_double) * count)()
+        detail = Detail()
+        native = _native(cname, floats, coded, single)
+        _errors.check(native(*values, out, ctypes.byref(detail)), detail)
+    else:
+        branch = int(values[floats]) if coded else 0
+        out = _pyo3._x28(number, list(values[:floats]), branch, single)
+    if isinstance(result, int):
+        return out[0] if result == 1 else tuple(out)
+    return result(*out)
+
+
+def _make(name: str, *, single: bool) -> Callable[..., Any]:
+    _, names, coded, _ = _SPECS[name]
     signature = inspect.Signature(
         [
             inspect.Parameter(param, inspect.Parameter.POSITIONAL_OR_KEYWORD)
             for param in names.split() + ["branch"] * coded
         ]
     )
+    full = f"{name}_f32" if single else name
 
     def function(*args: float, **kwargs: float) -> Any:
-        values = signature.bind(*args, **kwargs).args
-        if _pyo3 is None:
-            native = _native(f"rm_comp_{name}{suffix}", floats, coded, single)
-            out = ((ctypes.c_float if single else ctypes.c_double) * count)()
-            detail = Detail()
-            _errors.check(native(*values, out, ctypes.byref(detail)), detail)
-        else:
-            branch = int(values[floats]) if coded else 0
-            out = _pyo3._x28(number, list(values[:floats]), branch, single)
-        if isinstance(result, int):
-            return out[0] if result == 1 else tuple(out)
-        return result(*out)
+        return _call(name, signature.bind(*args, **kwargs).args, single=single)
 
     described = {
-        "__name__": f"{name}{suffix}",
-        "__qualname__": f"{name}{suffix}",
+        "__name__": full,
+        "__qualname__": full,
         "__signature__": signature,
-        "__doc__": f"Call `rm_comp_{name}{suffix}`; a non-zero status raises its error.",
+        "__doc__": f"Call `rm_comp_{full}`; a non-zero status raises its error.",
     }
     for attribute, value in described.items():
         setattr(function, attribute, value)
     return function
 
 
-_FUNCTIONS = {
-    f"{name}{suffix}": _make(name, single=bool(suffix))
-    for name in _SPECS
-    for suffix in ("", "_f32")
-}
-globals().update(_FUNCTIONS)
+def _pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """The `f64` function and its `_f32` twin."""
+    return _make(name, single=False), _make(name, single=True)
 
-__all__ = ["ConeFlow", "RegularReflection", "VibrationalShock"]
-__all__ += list(_FUNCTIONS)
+
+conical_shock_flow_taylor_maccoll, conical_shock_flow_taylor_maccoll_f32 = _pair(
+    "conical_shock_flow_taylor_maccoll"
+)
+(
+    conical_shock_max_cone_angle_taylor_maccoll,
+    conical_shock_max_cone_angle_taylor_maccoll_f32,
+) = _pair("conical_shock_max_cone_angle_taylor_maccoll")
+conical_shock_wave_angle_taylor_maccoll, conical_shock_wave_angle_taylor_maccoll_f32 = (
+    _pair("conical_shock_wave_angle_taylor_maccoll")
+)
+shock_polar_velocity, shock_polar_velocity_f32 = _pair("shock_polar_velocity")
+shock_polar_pressure, shock_polar_pressure_f32 = _pair("shock_polar_pressure")
+oblique_shock_regular_reflection, oblique_shock_regular_reflection_f32 = _pair(
+    "oblique_shock_regular_reflection"
+)
+end_wall_reflected_shock_pressure_ratio, end_wall_reflected_shock_pressure_ratio_f32 = (
+    _pair("end_wall_reflected_shock_pressure_ratio")
+)
+vibrational_gamma, vibrational_gamma_f32 = _pair("vibrational_gamma")
+vibrational_isentropic_mach, vibrational_isentropic_mach_f32 = _pair(
+    "vibrational_isentropic_mach"
+)
+vibrational_isentropic_pressure_ratio, vibrational_isentropic_pressure_ratio_f32 = (
+    _pair("vibrational_isentropic_pressure_ratio")
+)
+vibrational_normal_shock, vibrational_normal_shock_f32 = _pair(
+    "vibrational_normal_shock"
+)
+
+__all__ = [
+    "ConeFlow",
+    "RegularReflection",
+    "VibrationalShock",
+    "conical_shock_flow_taylor_maccoll",
+    "conical_shock_flow_taylor_maccoll_f32",
+    "conical_shock_max_cone_angle_taylor_maccoll",
+    "conical_shock_max_cone_angle_taylor_maccoll_f32",
+    "conical_shock_wave_angle_taylor_maccoll",
+    "conical_shock_wave_angle_taylor_maccoll_f32",
+    "end_wall_reflected_shock_pressure_ratio",
+    "end_wall_reflected_shock_pressure_ratio_f32",
+    "oblique_shock_regular_reflection",
+    "oblique_shock_regular_reflection_f32",
+    "shock_polar_pressure",
+    "shock_polar_pressure_f32",
+    "shock_polar_velocity",
+    "shock_polar_velocity_f32",
+    "vibrational_gamma",
+    "vibrational_gamma_f32",
+    "vibrational_isentropic_mach",
+    "vibrational_isentropic_mach_f32",
+    "vibrational_isentropic_pressure_ratio",
+    "vibrational_isentropic_pressure_ratio_f32",
+    "vibrational_normal_shock",
+    "vibrational_normal_shock_f32",
+]
