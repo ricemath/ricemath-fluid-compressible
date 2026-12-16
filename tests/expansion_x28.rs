@@ -15,6 +15,7 @@ use ricemath_fluid_compressible::vibrational::{
 };
 use ricemath_fluid_compressible::{Error, ShockBranch};
 
+#[rustfmt::skip] // generated file
 #[path = "expansion_x28/refs.rs"]
 mod refs;
 
@@ -123,7 +124,11 @@ fn edge_cases_and_bad_inputs() {
         1e-15,
     );
     // A cold gas has no vibration: gamma is the perfect-gas value.
-    close(vibrational_gamma(1.4_f64, 3055.0, 10.0).unwrap(), 1.4, 1e-15);
+    close(
+        vibrational_gamma(1.4_f64, 3055.0, 10.0).unwrap(),
+        1.4,
+        1e-15,
+    );
     assert!(vibrational_gamma(1.4_f64, 0.0, 300.0).is_err());
     assert!(vibrational_isentropic_mach(1.4_f64, 3055.0, 300.0, 400.0).is_err());
     let s = vibrational_normal_shock(1.4_f64, 3055.0, 1.0, 300.0).unwrap();

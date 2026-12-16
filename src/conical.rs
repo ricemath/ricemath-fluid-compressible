@@ -133,8 +133,8 @@ pub fn conical_shock_flow_taylor_maccoll<T: Float>(
         });
     };
     let jump = normal_shock_pressure_ratio(gamma, (mach * beta.sin()).max(T::ONE))?;
-    let rise = isentropic_pressure_ratio(gamma, behind)?
-        / isentropic_pressure_ratio(gamma, surface_mach)?;
+    let rise =
+        isentropic_pressure_ratio(gamma, behind)? / isentropic_pressure_ratio(gamma, surface_mach)?;
     Ok(ConeFlow {
         cone_angle: value(cone_angle)?,
         surface_mach: value(surface_mach)?,

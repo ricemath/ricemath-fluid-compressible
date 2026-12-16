@@ -147,9 +147,7 @@ pub fn vibrational_isentropic_pressure_ratio<T: Float>(
     temperature: T,
 ) -> Result<T, Error> {
     check_states(gamma, theta_v, total_temperature, temperature)?;
-    value(
-        (entropy(gamma, theta_v, total_temperature) - entropy(gamma, theta_v, temperature)).exp(),
-    )
+    value((entropy(gamma, theta_v, total_temperature) - entropy(gamma, theta_v, temperature)).exp())
 }
 
 /// Ratios across a normal shock in the vibrating gas (downstream over upstream).
