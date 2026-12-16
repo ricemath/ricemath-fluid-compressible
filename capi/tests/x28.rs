@@ -71,12 +71,11 @@ fn errors_leave_out_and_give_codes() {
     let mut out = [-1.0_f64; 6];
     let (o, d) = (out.as_mut_ptr(), null_mut());
     #[rustfmt::skip] // bad gamma (argument 0), bad branch (argument 3), null out (argument 2)
-    // SAFETY: `o` holds six values or is null; a null detail is allowed.
-    let codes = unsafe {[
-        x28::rm_comp_shock_polar_velocity(1.0, 2.0, 0.9, o, d),
-        x28::rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, 9, o, d),
-        x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.4, 2.0, null_mut(), d),
-    ]};
+    let codes = [
+        call!(rm_comp_shock_polar_velocity(1.0, 2.0, 0.9, o, d)),
+        call!(rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, 9, o, d)),
+        call!(rm_comp_end_wall_reflected_shock_pressure_ratio(1.4, 2.0, null_mut(), d)),
+    ];
     assert_eq!(codes, [257, 1025, 772]);
     assert_eq!(out.map(f64::to_bits), [(-1.0_f64).to_bits(); 6]);
 }
