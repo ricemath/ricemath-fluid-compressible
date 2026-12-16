@@ -65,7 +65,7 @@ _SPECS: dict[str, tuple[int, int, bool, int]] = {
 
 
 @functools.cache
-def _native(cname: str, floats: int, coded: bool, single: bool):  # noqa: ANN202, FBT001
+def _native(cname: str, floats: int, coded: bool, single: bool):
     kind = ctypes.c_float if single else ctypes.c_double
     function = getattr(load(), cname)
     function.argtypes = [
@@ -93,7 +93,7 @@ def _call(name: str, *args: float, single: bool) -> list[float]:
         return _ctypes_call(name, args, single=single)
     number, floats, coded, _ = _SPECS[name]
     branch = int(args[floats]) if coded else 0
-    return _pyo3._x28(number, list(args[:floats]), branch, single)  # noqa: SLF001
+    return _pyo3._x28(number, list(args[:floats]), branch, single)
 
 
 def conical_shock_flow_taylor_maccoll(gamma: float, mach: float, beta: float) -> ConeFlow:

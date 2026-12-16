@@ -366,7 +366,7 @@ fn x28(
             reason: "must be 0 (weak) or 1 (strong)",
         })?;
         if single {
-            let args: Vec<f32> = args.iter().map(|&a| a as f32).collect();
+            let args: Vec<f32> = args.iter().map(|&a| math::Float::from_f64(a)).collect();
             let results = x28_call(number, shock, &args)?;
             Ok(results.into_iter().map(f64::from).collect())
         } else {
