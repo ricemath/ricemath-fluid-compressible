@@ -58,20 +58,36 @@ macro_rules! agreement {
     };
 }
 
-agreement!(f64_bits, f64,
-    rm_comp_conical_shock_flow_taylor_maccoll, rm_comp_conical_shock_max_cone_angle_taylor_maccoll,
-    rm_comp_conical_shock_wave_angle_taylor_maccoll, rm_comp_shock_polar_velocity,
-    rm_comp_shock_polar_pressure, rm_comp_oblique_shock_regular_reflection,
-    rm_comp_end_wall_reflected_shock_pressure_ratio, rm_comp_vibrational_gamma,
-    rm_comp_vibrational_isentropic_mach, rm_comp_vibrational_isentropic_pressure_ratio,
-    rm_comp_vibrational_normal_shock);
-agreement!(f32_bits, f32,
-    rm_comp_conical_shock_flow_taylor_maccoll_f32, rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32,
-    rm_comp_conical_shock_wave_angle_taylor_maccoll_f32, rm_comp_shock_polar_velocity_f32,
-    rm_comp_shock_polar_pressure_f32, rm_comp_oblique_shock_regular_reflection_f32,
-    rm_comp_end_wall_reflected_shock_pressure_ratio_f32, rm_comp_vibrational_gamma_f32,
-    rm_comp_vibrational_isentropic_mach_f32, rm_comp_vibrational_isentropic_pressure_ratio_f32,
-    rm_comp_vibrational_normal_shock_f32);
+agreement!(
+    f64_bits,
+    f64,
+    rm_comp_conical_shock_flow_taylor_maccoll,
+    rm_comp_conical_shock_max_cone_angle_taylor_maccoll,
+    rm_comp_conical_shock_wave_angle_taylor_maccoll,
+    rm_comp_shock_polar_velocity,
+    rm_comp_shock_polar_pressure,
+    rm_comp_oblique_shock_regular_reflection,
+    rm_comp_end_wall_reflected_shock_pressure_ratio,
+    rm_comp_vibrational_gamma,
+    rm_comp_vibrational_isentropic_mach,
+    rm_comp_vibrational_isentropic_pressure_ratio,
+    rm_comp_vibrational_normal_shock
+);
+agreement!(
+    f32_bits,
+    f32,
+    rm_comp_conical_shock_flow_taylor_maccoll_f32,
+    rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32,
+    rm_comp_conical_shock_wave_angle_taylor_maccoll_f32,
+    rm_comp_shock_polar_velocity_f32,
+    rm_comp_shock_polar_pressure_f32,
+    rm_comp_oblique_shock_regular_reflection_f32,
+    rm_comp_end_wall_reflected_shock_pressure_ratio_f32,
+    rm_comp_vibrational_gamma_f32,
+    rm_comp_vibrational_isentropic_mach_f32,
+    rm_comp_vibrational_isentropic_pressure_ratio_f32,
+    rm_comp_vibrational_normal_shock_f32
+);
 
 #[test]
 fn errors_leave_out_and_give_codes() {
@@ -85,10 +101,16 @@ fn errors_leave_out_and_give_codes() {
         assert_eq!(x28::rm_comp_shock_polar_velocity(1.0, 2.0, 0.9, o, d), 257);
         assert_eq!(detail.assume_init().code, 257);
         // branch is argument 3: kind 1 + 4 * 256.
-        assert_eq!(x28::rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, 9, o, d), 1025);
+        assert_eq!(
+            x28::rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, 9, o, d),
+            1025
+        );
         // A null out is argument 2 of the end-wall call: kind 4 + 3 * 256.
         let null = std::ptr::null_mut();
-        assert_eq!(x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.4, 2.0, null, d), 772);
+        assert_eq!(
+            x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.4, 2.0, null, d),
+            772
+        );
     }
     assert!(out.iter().all(|v| v.to_bits() == (-1.0_f64).to_bits()));
 }

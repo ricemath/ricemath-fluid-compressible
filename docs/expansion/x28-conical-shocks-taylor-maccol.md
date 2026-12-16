@@ -48,6 +48,18 @@ Notes for the other languages:
   maximum call it about 40 to 130 times.
 - Tested cone cases: Mach 1.5 to 8, wave angles 20 to 60 degrees. Very thin cones are less accurate.
 
+## C and WebAssembly
+
+All eleven functions above are built in the C library and in the WebAssembly module, for `f64`
+and `f32`.
+
+- C: include `capi/include/ricemath_fluid_compressible_x28.h`. The names are `rm_comp_` plus the
+  Rust name, with `_f32` for `float`. A function with several results writes an array; the header
+  gives the order. MATLAB is generated from the main header only, so it does not have these.
+- JavaScript and TypeScript: `(await load()).highSpeed.f64` (or `.f32`), with the Rust names in
+  camel case. A function with several results returns an object. They are not in `functionNames`.
+- Agreement: `capi/tests/x28.rs` and `wasm/tests/x28.mjs` require the same bits as the Rust crate.
+
 ## Reference values
 
 `tools/oracle/gen_expansion_x28.py` writes `tests/expansion_x28/refs.rs`: conservation laws solved
