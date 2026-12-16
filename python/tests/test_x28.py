@@ -35,7 +35,8 @@ def test_status_and_bits_match_rust(layer: str, monkeypatch: pytest.MonkeyPatch)
         try:
             result = function(*args)
         except (FluidCompressibleError, ctypes_errors.FluidCompressibleError) as error:
-            assert error.status == int(status), line
+            # The Rust line has the status kind; Python adds 256 * (argument position + 1).
+            assert error.status & 255 == int(status), line
         else:
             values = result if isinstance(result, tuple) else (result,)
             bits = ",".join(struct.pack(">d", v).hex() for v in values)
