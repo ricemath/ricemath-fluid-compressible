@@ -18,7 +18,7 @@ OUT = (
 )
 
 
-def oblique(g, m, beta):
+def oblique(g: float, m: float, beta: float) -> tuple:
     """Return (deflection, density ratio, p2/p1, M2) from the conservation laws."""
     g, m, beta = mp.mpf(g), mp.mpf(m), mp.mpf(beta)
     mn = m * mp.sin(beta)
@@ -26,7 +26,7 @@ def oblique(g, m, beta):
     u1 = mn * mp.sqrt(g)
     h = g / (g - 1) + u1**2 / 2
 
-    def energy(u2):
+    def energy(u2: mp.mpf) -> mp.mpf:
         p2 = 1 + u1 * (u1 - u2)
         return g / (g - 1) * p2 * u2 / u1 + u2**2 / 2 - h
 
@@ -40,18 +40,18 @@ def oblique(g, m, beta):
     return theta, u1 / u2, p2, m2
 
 
-def cone(g, m, beta):
+def cone(g: float, m: float, beta: float) -> tuple:
     """Return (cone angle, surface Mach, p_cone/p1) by DOP853."""
     theta, _, p2, m2 = (float(v) for v in oblique(g, m, beta))
     a = (g - 1) / 2
     v = (1 + 1 / (a * m2**2)) ** -0.5
 
-    def rhs(t, y):
+    def rhs(t: float, y: np.ndarray) -> list:
         vr, vt = y
         c = a * (1 - vr * vr - vt * vt)
         return [vt, (vt * vt * vr - c * (2 * vr + vt / np.tan(t))) / (c - vt * vt)]
 
-    def surface(_t, y):
+    def surface(_t: float, y: np.ndarray) -> float:
         return y[1]
 
     surface.terminal = True
@@ -66,27 +66,27 @@ def cone(g, m, beta):
     return angle, mc, pc
 
 
-def reflected(g, ms):
+def reflected(g: float, ms: float) -> mp.mpf:
     """Return p5/p2 for a normal shock of Mach ms that reflects from an end wall."""
     _, rho2, p2, _ = oblique(g, ms, mp.pi / 2)
     g, ms = mp.mpf(g), mp.mpf(ms)
     up = ms * mp.sqrt(g) * (1 - 1 / rho2)
     a2 = mp.sqrt(g * p2 / rho2)
 
-    def speed_jump(mr):
+    def speed_jump(mr: mp.mpf) -> mp.mpf:
         return 2 * a2 * (mr - 1 / mr) / (g + 1) - up
 
     mr = mp.findroot(speed_jump, ms)
     return 1 + 2 * g / (g + 1) * (mr**2 - 1)
 
 
-def cp_over_r(g, tv, t):
+def cp_over_r(g: mp.mpf, tv: mp.mpf, t: mp.mpf) -> mp.mpf:
     """cp/R of the harmonic-oscillator gas."""
     x = tv / t
     return g / (g - 1) + x**2 * mp.exp(x) / mp.expm1(x) ** 2
 
 
-def vib(g, tv, t0, t):
+def vib(g: float, tv: float, t0: float, t: float) -> tuple:
     """Return (gamma(T), M, p0/p) by quadrature of cp."""
     g, tv, t0, t = (mp.mpf(v) for v in (g, tv, t0, t))
     cp = cp_over_r(g, tv, t)
@@ -96,13 +96,13 @@ def vib(g, tv, t0, t):
     return gt, mp.sqrt(2 * dh / (gt * t)), mp.exp(ds)
 
 
-def vib_shock(g, tv, m1, t1):
+def vib_shock(g: float, tv: float, m1: float, t1: float) -> tuple:
     """Return (p2/p1, rho2/rho1, T2/T1) of the normal shock in the vibrating gas."""
     g, tv, m1, t1 = (mp.mpf(v) for v in (g, tv, m1, t1))
     cp = cp_over_r(g, tv, t1)
     u1 = m1 * mp.sqrt(cp / (cp - 1) * t1)
 
-    def energy(e):
+    def energy(e: mp.mpf) -> mp.mpf:
         p = 1 + u1**2 / t1 * (1 - e)
         dh = mp.quad(lambda s: cp_over_r(g, tv, s), [t1, t1 * p * e])
         return (dh + u1**2 * (e**2 - 1) / 2) / (1 - e)
@@ -112,7 +112,7 @@ def vib_shock(g, tv, m1, t1):
     return p, 1 / e, p * e
 
 
-def num(v):
+def num(v: float) -> str:
     """Format one value as a Rust f64 literal."""
     # Digits in groups of three, as clippy asks. No value here needs an exponent.
     whole, part = repr(float(v)).split(".")
@@ -120,13 +120,13 @@ def num(v):
     return f"{int(whole):_}.{groups}"
 
 
-def table(name, width, rows):
+def table(name: str, width: int, rows: list) -> str:
     """Format one Rust constant table."""
     body = "".join(f"    [{', '.join(num(v) for v in row)}],\n" for row in rows)
     return f"pub(crate) const {name}: &[[f64; {width}]] = &[\n{body}];\n"
 
 
-def main():
+def main() -> None:
     """Write the reference file."""
     d = np.pi / 180
     cones = [
@@ -145,7 +145,7 @@ def main():
     for g, m, b in [(1.4, 3.0, 30 * d), (1.4, 2.5, 35 * d), (1.667, 4.0, 28 * d)]:
         th, _, p2, m2 = oblique(g, m, b)
         start = mp.asin(1 / m2) + th
-        b2 = mp.findroot(lambda x: oblique(g, m2, x)[0] - th, start)
+        b2 = mp.findroot(lambda x, g=g, m2=m2, th=th: oblique(g, m2, x)[0] - th, start)
         _, _, p32, m3 = oblique(g, m2, b2)
         refl.append([g, m, b, th, m2, b2, m3, p2 * p32])
     ends = [
