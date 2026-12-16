@@ -2,6 +2,7 @@
 //! `R`, type, function number, branch, argument bits, status, result bits (tab separated).
 use ricemath_fluid_compressible::{Float, ShockBranch};
 use ricemath_fluid_compressible_capi::{error_status, x28};
+use std::io::{self, Write};
 
 const G: f64 = 1.4;
 
@@ -13,7 +14,13 @@ fn bits(values: &[f64]) -> String {
         .join(",")
 }
 
-fn line<T: Float>(kind: &str, function: u32, branch: i32, args: &[f64]) {
+fn line<T: Float>(
+    stdout: &mut impl Write,
+    kind: &str,
+    function: u32,
+    branch: i32,
+    args: &[f64],
+) -> io::Result<()> {
     let typed: Vec<T> = args.iter().map(|v| T::from_f64(*v)).collect();
     let shock = if branch == 0 {
         ShockBranch::Weak
@@ -31,14 +38,16 @@ fn line<T: Float>(kind: &str, function: u32, branch: i32, args: &[f64]) {
         ),
         Err(e) => (error_status(&e), Vec::new()),
     };
-    println!(
+    writeln!(
+        stdout,
         "R\t{kind}\t{function}\t{branch}\t{}\t{status}\t{}",
         bits(args),
         bits(&results)
-    );
+    )
 }
 
-fn main() {
+fn main() -> io::Result<()> {
+    let mut stdout = io::stdout().lock();
     // Function number and arguments; the last three calls fail.
     let calls: [(u32, &[f64]); 16] = [
         (0, &[G, 3.0, 0.6]),
@@ -61,10 +70,10 @@ fn main() {
     let mut count = 0;
     for (function, args) in calls {
         for branch in [0, 1] {
-            line::<f64>("f64", function, branch, args);
-            line::<f32>("f32", function, branch, args);
+            line::<f64>(&mut stdout, "f64", function, branch, args)?;
+            line::<f32>(&mut stdout, "f32", function, branch, args)?;
             count += 2;
         }
     }
-    println!("END {count}");
+    writeln!(stdout, "END {count}")
 }

@@ -132,7 +132,9 @@ unsafe fn run<T: Float>(
             |result| {
                 for (index, value) in result.values.iter().take(result.count).enumerate() {
                     // SAFETY: invoke checked non-null; the caller guarantees room for all results.
-                    unsafe { out.add(index).write(*value) };
+                    let slot = unsafe { out.add(index) };
+                    // SAFETY: `slot` is one of those results.
+                    unsafe { slot.write(*value) };
                 }
             },
         ),
