@@ -5,7 +5,6 @@ use ricemath_fluid_compressible::{
     conical as c, reflection as r, shock_polar as p, vibrational as v,
 };
 use ricemath_fluid_compressible_capi::x28;
-
 macro_rules! call {
     ($f:ident($($a:expr),+)) => {{
         // SAFETY: every `out` here is null or six values; a null detail is allowed.
@@ -19,7 +18,6 @@ macro_rules! same {
         assert_eq!($out.map(|x| x.to_bits())[..want.len()], want.map(|x| x.to_bits()));
     }};
 }
-
 macro_rules! agreement {
     ($test:ident, $t:ty, $flow:ident, $max:ident, $wave:ident, $velocity:ident, $pressure:ident,
      $reflect:ident, $wall:ident, $gamma:ident, $mach:ident, $ratio:ident, $shock:ident) => {
@@ -50,22 +48,17 @@ macro_rules! agreement {
 }
 
 agreement! { f64_bits, f64,
-    rm_comp_conical_shock_flow_taylor_maccoll, rm_comp_conical_shock_max_cone_angle_taylor_maccoll,
-    rm_comp_conical_shock_wave_angle_taylor_maccoll, rm_comp_shock_polar_velocity,
-    rm_comp_shock_polar_pressure, rm_comp_oblique_shock_regular_reflection,
-    rm_comp_end_wall_reflected_shock_pressure_ratio, rm_comp_vibrational_gamma,
-    rm_comp_vibrational_isentropic_mach, rm_comp_vibrational_isentropic_pressure_ratio,
-    rm_comp_vibrational_normal_shock
+    rm_comp_conical_shock_flow_taylor_maccoll, rm_comp_conical_shock_max_cone_angle_taylor_maccoll, rm_comp_conical_shock_wave_angle_taylor_maccoll,
+    rm_comp_shock_polar_velocity, rm_comp_shock_polar_pressure, rm_comp_oblique_shock_regular_reflection,
+    rm_comp_end_wall_reflected_shock_pressure_ratio, rm_comp_vibrational_gamma, rm_comp_vibrational_isentropic_mach,
+    rm_comp_vibrational_isentropic_pressure_ratio, rm_comp_vibrational_normal_shock
 }
 agreement! { f32_bits, f32,
-    rm_comp_conical_shock_flow_taylor_maccoll_f32, rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32,
-    rm_comp_conical_shock_wave_angle_taylor_maccoll_f32, rm_comp_shock_polar_velocity_f32,
-    rm_comp_shock_polar_pressure_f32, rm_comp_oblique_shock_regular_reflection_f32,
-    rm_comp_end_wall_reflected_shock_pressure_ratio_f32, rm_comp_vibrational_gamma_f32,
-    rm_comp_vibrational_isentropic_mach_f32, rm_comp_vibrational_isentropic_pressure_ratio_f32,
-    rm_comp_vibrational_normal_shock_f32
+    rm_comp_conical_shock_flow_taylor_maccoll_f32, rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32, rm_comp_conical_shock_wave_angle_taylor_maccoll_f32,
+    rm_comp_shock_polar_velocity_f32, rm_comp_shock_polar_pressure_f32, rm_comp_oblique_shock_regular_reflection_f32,
+    rm_comp_end_wall_reflected_shock_pressure_ratio_f32, rm_comp_vibrational_gamma_f32, rm_comp_vibrational_isentropic_mach_f32,
+    rm_comp_vibrational_isentropic_pressure_ratio_f32, rm_comp_vibrational_normal_shock_f32
 }
-
 #[test]
 fn errors_leave_out_and_give_codes() {
     let mut out = [-1.0_f64; 6];
