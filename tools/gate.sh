@@ -475,8 +475,9 @@ mkdir -p target/pyo3-site/pyrmathfluidcompressible
 cp -R python/pyrmathfluidcompressible/. target/pyo3-site/pyrmathfluidcompressible/
 cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmathfluidcompressible/_native_pyo3.abi3.so
 env PYTHONPATH="$PWD/target/pyo3-site" \
+  RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS="$PWD/target/wasm/x28_results.tsv" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
-  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py python/tests/test_x28.py
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1

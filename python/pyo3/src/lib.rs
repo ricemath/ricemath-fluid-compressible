@@ -301,6 +301,80 @@ functions! {
     coded oblique_shock_wave_angle, oblique_shock_wave_angle_f32, oblique_wave::oblique_shock_wave_angle(gamma, mach, theta), branch => branch_from_code, "must be 0 (weak) or 1 (strong)";
 }
 
+/// The X28 function number `n` on `args` in the float type `T`; only 2 and 5 read `branch`.
+/// The order of the numbers is that of the C library.
+#[rustfmt::skip]
+fn x28_call<T: math::Float>(n: u32, branch: ShockBranch, args: &[T]) -> Result<Vec<T>, Error> {
+    use math::{conical as c, reflection as r, shock_polar as p, vibrational as v};
+    Ok(match (n, args) {
+        (0, &[g, m, b]) => {
+            let s = c::conical_shock_flow_taylor_maccoll(g, m, b)?;
+            vec![s.cone_angle, s.surface_mach, s.surface_pressure_ratio]
+        }
+        (1, &[g, m]) => vec![c::conical_shock_max_cone_angle_taylor_maccoll(g, m)?],
+        (2, &[g, m, t]) => vec![c::conical_shock_wave_angle_taylor_maccoll(g, m, t, branch)?],
+        (3, &[g, m, b]) => <[T; 2]>::from(p::shock_polar_velocity(g, m, b)?).to_vec(),
+        (4, &[g, m, b]) => <[T; 2]>::from(p::shock_polar_pressure(g, m, b)?).to_vec(),
+        (5, &[g, m, b]) => {
+            let s = r::oblique_shock_regular_reflection(g, m, b, branch)?;
+            vec![s.deflection, s.intermediate_mach, s.reflected_wave_angle, s.wall_angle, s.downstream_mach, s.pressure_ratio]
+        }
+        (6, &[g, m]) => vec![r::end_wall_reflected_shock_pressure_ratio(g, m)?],
+        (7, &[g, h, t]) => vec![v::vibrational_gamma(g, h, t)?],
+        (8, &[g, h, t0, t]) => vec![v::vibrational_isentropic_mach(g, h, t0, t)?],
+        (9, &[g, h, t0, t]) => vec![v::vibrational_isentropic_pressure_ratio(g, h, t0, t)?],
+        (10, &[g, h, m, t]) => {
+            let s = v::vibrational_normal_shock(g, h, m, t)?;
+            vec![s.pressure_ratio, s.density_ratio, s.temperature_ratio]
+        }
+        _ => return Err(Error::InvalidInput { name: "call", reason: "bad function number or argument count" }),
+    })
+}
+
+/// The argument names of the X28 function `n` in the C order, for the status position.
+fn x28_inputs(n: u32) -> &'static [&'static str] {
+    match n {
+        0 | 3 | 4 => &["gamma", "mach", "beta", "out"],
+        1 | 6 => &["gamma", "mach", "out"],
+        2 => &["gamma", "mach", "theta", "branch", "out"],
+        5 => &["gamma", "mach", "beta", "branch", "out"],
+        7 => &["gamma", "theta_v", "temperature", "out"],
+        8 | 9 => &[
+            "gamma",
+            "theta_v",
+            "total_temperature",
+            "temperature",
+            "out",
+        ],
+        _ => &["gamma", "theta_v", "mach", "temperature", "out"],
+    }
+}
+
+/// The dispatcher of `high_speed`: all results of one call, with the GIL released.
+#[pyfunction]
+#[pyo3(name = "_x28", signature = (number, args, branch, single))]
+fn x28(
+    py: Python<'_>,
+    number: u32,
+    args: Vec<f64>,
+    branch: i32,
+    single: bool,
+) -> PyResult<Vec<f64>> {
+    run(py, x28_inputs(number), move || {
+        let shock = branch_from_code(branch).ok_or(Error::InvalidInput {
+            name: "branch",
+            reason: "must be 0 (weak) or 1 (strong)",
+        })?;
+        if single {
+            let args: Vec<f32> = args.iter().map(|&a| math::Float::from_f64(a)).collect();
+            let results = x28_call(number, shock, &args)?;
+            Ok(results.into_iter().map(f64::from).collect())
+        } else {
+            x28_call(number, shock, &args)
+        }
+    })
+}
+
 /// Creates the class `name` with `bases` and `doc` in `module`.
 fn add_class<'py>(
     module: &Bound<'py, PyModule>,
@@ -345,6 +419,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("_FIELDS", FIELDS.to_vec())?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    module.add_function(wrap_pyfunction!(x28, module)?)?;
     add_functions(module)?;
     let members = [("SUBSONIC", 0), ("SUPERSONIC", 1)];
     let keywords = PyDict::new(py);

@@ -53,6 +53,12 @@ Notes for the other languages:
 All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` (not in
 MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
 
+## Python
+
+All eleven functions and their `_f32` twins are in `pyrmathfluidcompressible.high_speed`, over the
+pyo3 module when it imports, else ctypes. `python/tests/test_x28.py` requires the status and the
+bits of Rust.
+
 ## Reference values
 
 `tools/oracle/gen_expansion_x28.py` writes `tests/expansion_x28/refs.rs`: conservation laws solved
