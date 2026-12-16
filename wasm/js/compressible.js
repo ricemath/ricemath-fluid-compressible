@@ -39,6 +39,10 @@ export class CompressibleError extends Error {
  * @property {(index: number) => number} rm_comp_wasm_function_branch
  * @property {(status: number) => number} rm_comp_wasm_status_name
  * @property {() => number} rm_comp_wasm_version
+ * @property {(functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
+ * @property {(functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call_f32
+ * @property {(index: number) => number} rm_comp_wasm_x28_result
+ * @property {() => number} rm_comp_wasm_x28_error_ptr
  */
 
 /** File name of the module that the npm package holds next to this file. */
@@ -67,7 +71,7 @@ async function packagedBytes() {
  * Instantiate bytes or a compiled module with no imports. With no argument, load the module
  * file that the npm package holds next to this file.
  * @param {BufferSource | WebAssembly.Module} [source] Module bytes or a compiled module.
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions, highSpeed: {readonly f64: object, readonly f32: object}}>}
  */
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
@@ -135,8 +139,82 @@ export async function load(source) {
     }
     return result;
   }
+  /**
+   * Conical shocks, shock polars, reflected shocks and the vibrating gas.
+   * @param {ModuleExports["rm_comp_wasm_x28_call"]} invoke
+   */
+  function highSpeed(invoke) {
+    /** @param {number} number @param {number[]} args @param {number} count @param {Branch} [branch] */
+    function run(number, args, count, branch = 0) {
+      if (args.some((value) => typeof value !== "number")) badCall("arguments must be numbers");
+      let code = 0;
+      if (branch === 1 || branch === "strong") code = 1;
+      else if (branch !== 0 && branch !== "weak") badCall("an explicit valid branch is required");
+      const status = invoke(number, code, args.length, args[0] ?? 0, args[1] ?? 0, args[2] ?? 0, args[3] ?? 0);
+      if (status !== STATUS.OK) {
+        const pointer = abi.rm_comp_wasm_x28_error_ptr();
+        const errorStatus = new DataView(abi.memory.buffer).getInt32(pointer, true);
+        throw new CompressibleError(errorStatus,
+          text(abi.rm_comp_wasm_status_name(errorStatus)), text(pointer + 4, 28), text(pointer + 32, 96));
+      }
+      return Array.from({ length: count }, (_, index) => abi.rm_comp_wasm_x28_result(index));
+    }
+    /** @param {number} number @param {number[]} args @param {Branch} [branch] */
+    const one = (number, args, branch) => /** @type {number} */ (run(number, args, 1, branch)[0]);
+    /**
+     * A missing branch argument must not become the default of `run`.
+     * @param {Branch | undefined} branch @returns {Branch}
+     */
+    const needed = (branch) => branch ?? badCall("an explicit valid branch is required");
+    return Object.freeze({
+      /** @param {number} gamma @param {number} mach @param {number} beta */
+      conicalShockFlowTaylorMaccoll(gamma, mach, beta) {
+        const [coneAngle, surfaceMach, surfacePressureRatio] = run(0, [gamma, mach, beta], 3);
+        return { coneAngle, surfaceMach, surfacePressureRatio };
+      },
+      /** @param {number} gamma @param {number} mach */
+      conicalShockMaxConeAngleTaylorMaccoll: (gamma, mach) => one(1, [gamma, mach]),
+      /** @param {number} gamma @param {number} mach @param {number} coneAngle @param {Branch} branch */
+      conicalShockWaveAngleTaylorMaccoll: (gamma, mach, coneAngle, branch) =>
+        one(2, [gamma, mach, coneAngle], needed(branch)),
+      /** @param {number} gamma @param {number} mach @param {number} beta */
+      shockPolarVelocity(gamma, mach, beta) {
+        const [u, v] = run(3, [gamma, mach, beta], 2);
+        return { u, v };
+      },
+      /** @param {number} gamma @param {number} mach @param {number} beta */
+      shockPolarPressure(gamma, mach, beta) {
+        const [deflection, pressureRatio] = run(4, [gamma, mach, beta], 2);
+        return { deflection, pressureRatio };
+      },
+      /** @param {number} gamma @param {number} mach @param {number} incidentBeta @param {Branch} branch */
+      obliqueShockRegularReflection(gamma, mach, incidentBeta, branch) {
+        const [deflection, intermediateMach, reflectedWaveAngle, wallAngle, downstreamMach, pressureRatio] =
+          run(5, [gamma, mach, incidentBeta], 6, needed(branch));
+        return { deflection, intermediateMach, reflectedWaveAngle, wallAngle, downstreamMach, pressureRatio };
+      },
+      /** @param {number} gamma @param {number} incidentMach */
+      endWallReflectedShockPressureRatio: (gamma, incidentMach) => one(6, [gamma, incidentMach]),
+      /** @param {number} gamma @param {number} thetaV @param {number} temperature */
+      vibrationalGamma: (gamma, thetaV, temperature) => one(7, [gamma, thetaV, temperature]),
+      /** @param {number} gamma @param {number} thetaV @param {number} totalTemperature @param {number} temperature */
+      vibrationalIsentropicMach: (gamma, thetaV, totalTemperature, temperature) =>
+        one(8, [gamma, thetaV, totalTemperature, temperature]),
+      /** @param {number} gamma @param {number} thetaV @param {number} totalTemperature @param {number} temperature */
+      vibrationalIsentropicPressureRatio: (gamma, thetaV, totalTemperature, temperature) =>
+        one(9, [gamma, thetaV, totalTemperature, temperature]),
+      /** @param {number} gamma @param {number} thetaV @param {number} mach @param {number} temperature */
+      vibrationalNormalShock(gamma, thetaV, mach, temperature) {
+        const [pressureRatio, densityRatio, temperatureRatio] = run(10, [gamma, thetaV, mach, temperature], 3);
+        return { pressureRatio, densityRatio, temperatureRatio };
+      },
+    });
+  }
   return {
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32),
+    highSpeed: Object.freeze({
+      f64: highSpeed(abi.rm_comp_wasm_x28_call), f32: highSpeed(abi.rm_comp_wasm_x28_call_f32),
+    }),
   };
 }
