@@ -56,7 +56,8 @@ def test_every_function_has_its_own_section_with_all_parts() -> None:
     parts = ("**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**")
     parts += ("**Errors:**", "**Example:**", "**Method:**")
     for name in functions:
-        found = re.search(rf"^### `{name}`$(.*?)(?=^##)", README + "\n## end", re.M | re.S)
+        pattern = rf"^### `{name}`$(.*?)(?=^##)"
+        found = re.search(pattern, README + "\n## end", re.MULTILINE | re.DOTALL)
         assert found, name
         assert [p for p in parts if p not in found.group(1)] == [], name
         assert f"`{name}_f32`" in found.group(1)
