@@ -206,17 +206,12 @@ static void detail_checks(void)
           "detail cleared on success");
 }
 
-static void x28_checks(void)
+int main(void)
 {
     double out[6] = {0.0};
     float single[6] = {0.0F};
     check(rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, RM_COMP_WEAK, out, NULL) == RM_COMP_OK && out[5] > 1.0, "reflection");
     check(rm_comp_shock_polar_velocity_f32(1.4F, 2.0F, 0.9F, single, NULL) == RM_COMP_OK && single[0] > 0.0F, "polar f32");
-}
-
-int main(void)
-{
-    x28_checks();
     all_calls();
     all_calls_f32();
     exact_checks();

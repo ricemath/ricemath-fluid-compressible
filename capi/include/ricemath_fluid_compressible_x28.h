@@ -1,10 +1,8 @@
 /*
- * C99: conical shocks, shock polars, reflected shocks and a vibrating gas. Codes are those of
- * ricemath_fluid_compressible.h. Only status 0 writes to out. Angles are in radians.
- * out of several results. Cone flow: cone angle, surface Mach, p_cone/p1. Polar velocity: u/V1,
- * v/V1. Polar pressure: deflection, p2/p1. Reflection: deflection, intermediate Mach, reflected
- * wave angle, wall angle, downstream Mach, p3/p1. Vibrational shock: p, density, T ratios.
- */
+ * C99 X28. Codes: ricemath_fluid_compressible.h. Only status 0 writes to out. Angles in radians.
+ * out. Cone flow: cone angle, surface Mach, p_cone/p1. Polar velocity: u/V1, v/V1. Polar
+ * pressure: deflection, p2/p1. Reflection: deflection, intermediate Mach, reflected wave angle,
+ * wall angle, downstream Mach, p3/p1. Vibrational shock: p, density, T ratios. */
 #ifndef RICEMATH_FLUID_COMPRESSIBLE_X28_H
 #define RICEMATH_FLUID_COMPRESSIBLE_X28_H
 #include "ricemath_fluid_compressible.h"
@@ -26,7 +24,6 @@ int32_t rm_comp_vibrational_isentropic_pressure_ratio##S(T gamma, T theta_v, T t
 int32_t rm_comp_vibrational_normal_shock##S(T gamma, T theta_v, T mach, T temperature, T *out, rm_comp_error_detail *detail);
 RM_COMP_X28_DECLARE(double, )
 RM_COMP_X28_DECLARE(float, _f32)
-
 #ifdef __cplusplus
 }
 #endif

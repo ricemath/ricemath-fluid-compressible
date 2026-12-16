@@ -16,8 +16,7 @@ fn values<T: Float, const N: usize>(results: [T; N]) -> Values<T> {
     (out, N)
 }
 
-/// Calls function number `n` (the order of the exports below). `args` are in the order of the
-/// Rust function. `branch` is read only by functions 2 and 5.
+/// Calls function `n` (export order) on `args` (Rust order); only 2 and 5 read `branch`.
 ///
 /// # Errors
 /// The error of the core function; `InvalidInput` named `call` for a wrong number or count.
@@ -48,8 +47,6 @@ pub fn call_by_number<T: Float>(n: u32, branch: ShockBranch, args: &[T]) -> Resu
     })
 }
 
-/// Shared body of the exports.
-///
 /// # Safety
 /// `out` is null or valid for all results of `n`; `detail` is null or valid for one struct.
 unsafe fn run<T: Float>(
@@ -85,8 +82,7 @@ macro_rules! export {
     (@one $name:ident, $t:ty, $n:literal, ($($arg:ident),+) $(, $code:ident)?) => {
         /// The Rust function of this name; returns the status code.
         /// # Safety
-        /// `out` is null or valid for all results in the header. `detail` is null or valid for
-        /// one struct, and it does not overlap another argument.
+        /// `out` and `detail` are null or valid for the results and one struct, without overlap.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($arg: $t,)+ $($code: i32,)? out: *mut $t, detail: *mut RmCompErrorDetail) -> i32 {
             let code: Option<i32> = None $(.or(Some($code)))?;

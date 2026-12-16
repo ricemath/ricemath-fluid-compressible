@@ -50,9 +50,8 @@ Notes for the other languages:
 
 ## C and WebAssembly
 
-All eleven functions are built for `f64` and `f32`. C: `capi/include/ricemath_fluid_compressible_x28.h`
-(`rm_comp_` plus the Rust name, `_f32` for `float`; not in MATLAB). JavaScript and TypeScript:
-`(await load()).highSpeed.f64` or `.f32`, names in camel case. Tests require the bits of Rust.
+All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` (not in
+MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
 
 ## Reference values
 

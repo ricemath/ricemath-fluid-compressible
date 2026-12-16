@@ -15,12 +15,10 @@ fn line<T: Float>(kind: &str, n: u32, branch: i32, args: &[f64]) -> io::Result<(
         }
         Err(e) => (error_status(&e), String::new()),
     };
-    let args: Vec<String> = args.iter().map(ToString::to_string).collect();
-    let args = args.join(",");
-    writeln!(
-        io::stdout(),
-        "{kind}\t{n}\t{branch}\t{args}\t{status}\t{results}"
-    )
+    let args = args.iter().map(ToString::to_string);
+    let args = args.collect::<Vec<_>>().join(",");
+    #[rustfmt::skip]
+    return writeln!(io::stdout(), "{kind}\t{n}\t{branch}\t{args}\t{status}\t{results}");
 }
 
 #[rustfmt::skip]
