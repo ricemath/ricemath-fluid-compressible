@@ -2,7 +2,10 @@
 # Stubs of pyrmathfluidcompressible.high_speed, whose functions one factory makes.
 # Argument order: that of the Rust functions (docs/expansion/x28-conical-shocks-taylor-maccol.md).
 from collections.abc import Callable
-from typing import NamedTuple
+from typing import Any, NamedTuple
+
+_backend: str
+_SPECS: dict[str, tuple[int, str, bool, Any]]
 
 class ConeFlow(NamedTuple):
     cone_angle: float

@@ -89,13 +89,18 @@ def _make(name: str, *, single: bool) -> Callable[..., Any]:
         else:
             branch = int(values[floats]) if coded else 0
             out = _pyo3._x28(number, list(values[:floats]), branch, single)
-        if result == 1:
-            return out[0]
-        return tuple(out) if result == 2 else result(*out)
+        if isinstance(result, int):
+            return out[0] if result == 1 else tuple(out)
+        return result(*out)
 
-    function.__name__ = function.__qualname__ = f"{name}{suffix}"
-    function.__signature__ = signature  # type: ignore[attr-defined]
-    function.__doc__ = f"Call `rm_comp_{name}{suffix}`; a non-zero status raises its error."
+    described = {
+        "__name__": f"{name}{suffix}",
+        "__qualname__": f"{name}{suffix}",
+        "__signature__": signature,
+        "__doc__": f"Call `rm_comp_{name}{suffix}`; a non-zero status raises its error.",
+    }
+    for attribute, value in described.items():
+        setattr(function, attribute, value)
     return function
 
 
