@@ -119,7 +119,7 @@ def num(v):
 def table(name, width, rows):
     """Format one Rust constant table."""
     body = "".join(f"    [{', '.join(num(v) for v in row)}],\n" for row in rows)
-    return f"pub const {name}: &[[f64; {width}]] = &[\n{body}];\n"
+    return f"pub(crate) const {name}: &[[f64; {width}]] = &[\n{body}];\n"
 
 
 def main():
