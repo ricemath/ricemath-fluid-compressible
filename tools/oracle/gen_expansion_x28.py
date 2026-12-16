@@ -114,8 +114,10 @@ def vib_shock(g, tv, m1, t1):
 
 def num(v):
     """Format one value as a Rust f64 literal."""
-    text = repr(float(v))
-    return text if "." in text or "e" in text else text + ".0"
+    # Digits in groups of three, as clippy asks. No value here needs an exponent.
+    whole, part = repr(float(v)).split(".")
+    groups = "_".join(part[i : i + 3] for i in range(0, len(part), 3))
+    return f"{int(whole):_}.{groups}"
 
 
 def table(name, width, rows):

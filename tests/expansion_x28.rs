@@ -13,7 +13,7 @@ use ricemath_fluid_compressible::vibrational::{
     vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio,
     vibrational_normal_shock,
 };
-use ricemath_fluid_compressible::{Error, ShockBranch};
+use ricemath_fluid_compressible::{Error, Float, ShockBranch};
 
 #[rustfmt::skip] // generated file
 #[path = "expansion_x28/refs.rs"]
@@ -34,7 +34,8 @@ fn cone_flow_matches_reference() {
         close(f.cone_angle, angle, 1e-9);
         close(f.surface_mach, mc, 1e-9);
         close(f.surface_pressure_ratio, pc, 1e-9);
-        let small = conical_shock_flow_taylor_maccoll(g as f32, m as f32, beta as f32).unwrap();
+        let single = <f32 as Float>::from_f64;
+        let small = conical_shock_flow_taylor_maccoll(single(g), single(m), single(beta)).unwrap();
         close(f64::from(small.cone_angle), angle, 1e-3);
     }
 }
