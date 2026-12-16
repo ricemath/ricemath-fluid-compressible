@@ -10,20 +10,21 @@
 extern "C" {
 #endif
 
-#define RM_COMP_X28_DECLARE(T, S) \
-int32_t rm_comp_conical_shock_flow_taylor_maccoll##S(T gamma, T mach, T beta, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_conical_shock_max_cone_angle_taylor_maccoll##S(T gamma, T mach, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_conical_shock_wave_angle_taylor_maccoll##S(T gamma, T mach, T theta, int32_t branch, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_shock_polar_velocity##S(T gamma, T mach, T beta, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_shock_polar_pressure##S(T gamma, T mach, T beta, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_oblique_shock_regular_reflection##S(T gamma, T mach, T beta, int32_t branch, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_end_wall_reflected_shock_pressure_ratio##S(T gamma, T mach, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_vibrational_gamma##S(T gamma, T theta_v, T temperature, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_vibrational_isentropic_mach##S(T gamma, T theta_v, T total_temperature, T temperature, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_vibrational_isentropic_pressure_ratio##S(T gamma, T theta_v, T total_temperature, T temperature, T *out, rm_comp_error_detail *detail); \
-int32_t rm_comp_vibrational_normal_shock##S(T gamma, T theta_v, T mach, T temperature, T *out, rm_comp_error_detail *detail);
-RM_COMP_X28_DECLARE(double, )
-RM_COMP_X28_DECLARE(float, _f32)
+/* T is the real type, P the pointer to it, S the name suffix. */
+#define RM_COMP_X28_DECLARE(T, P, S) \
+int32_t rm_comp_conical_shock_flow_taylor_maccoll##S(T gamma, T mach, T beta, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_conical_shock_max_cone_angle_taylor_maccoll##S(T gamma, T mach, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_conical_shock_wave_angle_taylor_maccoll##S(T gamma, T mach, T theta, int32_t branch, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_shock_polar_velocity##S(T gamma, T mach, T beta, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_shock_polar_pressure##S(T gamma, T mach, T beta, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_oblique_shock_regular_reflection##S(T gamma, T mach, T beta, int32_t branch, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_end_wall_reflected_shock_pressure_ratio##S(T gamma, T mach, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_vibrational_gamma##S(T gamma, T theta_v, T temperature, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_vibrational_isentropic_mach##S(T gamma, T theta_v, T total_temperature, T temperature, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_vibrational_isentropic_pressure_ratio##S(T gamma, T theta_v, T total_temperature, T temperature, P out, rm_comp_error_detail *detail); \
+int32_t rm_comp_vibrational_normal_shock##S(T gamma, T theta_v, T mach, T temperature, P out, rm_comp_error_detail *detail);
+RM_COMP_X28_DECLARE(double, double *, )
+RM_COMP_X28_DECLARE(float, float *, _f32)
 #ifdef __cplusplus
 }
 #endif
