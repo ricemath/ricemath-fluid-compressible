@@ -173,8 +173,12 @@ fn run<T: Float>(function: u32, branch: i32, args: &[f64]) -> i32 {
             (r, f64::NAN)
         }
     };
-    let status = record.status; LAST.with(|s| *s.borrow_mut() = State { record, result }); status
+    store(record, [result, f64::NAN, f64::NAN, f64::NAN, f64::NAN, f64::NAN])
 }
+pub(super) fn store(record: RmCompError, results: [f64; 6]) -> i32 { LAST.with(|s| *s.borrow_mut() = State { record, results }); record.status }
+/// Result `index` of the last X28 call; NaN after a failure and past the last result.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_comp_wasm_x28_result(index: u32) -> f64 { LAST.with(|s| usize::try_from(index).ok().and_then(|i| s.borrow().results.get(i).copied()).unwrap_or(f64::NAN)) }
 fn address<P>(p: *const P) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
 fn status_text(status: i32) -> &'static CStr {
     match status {
@@ -209,7 +213,7 @@ pub extern "C" fn rm_comp_wasm_call(function: u32, branch: i32, count: u32, a0: 
 pub extern "C" fn rm_comp_wasm_call_f32(function: u32, branch: i32, count: u32, a0: f64, a1: f64, a2: f64) -> i32 { run_count::<f32>(function, branch, count, [a0, a1, a2]) }
 /// The result of the last call (NaN after a failure).
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_comp_wasm_result() -> f64 { LAST.with(|s| s.borrow().result) }
+pub extern "C" fn rm_comp_wasm_result() -> f64 { LAST.with(|s| s.borrow().results[0]) }
 /// The address of the error record (size 128) of the last call.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_error_ptr() -> u32 { LAST.with(|s| address(s.as_ptr())) }

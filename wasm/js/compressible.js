@@ -39,10 +39,8 @@ export class CompressibleError extends Error {
  * @property {(index: number) => number} rm_comp_wasm_function_branch
  * @property {(status: number) => number} rm_comp_wasm_status_name
  * @property {() => number} rm_comp_wasm_version
- * @property {(functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
- * @property {(functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call_f32
+ * @property {(single: number, functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
  * @property {(index: number) => number} rm_comp_wasm_x28_result
- * @property {() => number} rm_comp_wasm_x28_error_ptr
  */
 
 /** File name of the module that the npm package holds next to this file. */
@@ -99,6 +97,13 @@ export async function load(source) {
     throw new CompressibleError(STATUS.BAD_CALL,
       text(abi.rm_comp_wasm_status_name(STATUS.BAD_CALL)), "", reason);
   }
+  /** Throws the error record of the last call. @returns {never} */
+  function fail() {
+    const pointer = abi.rm_comp_wasm_error_ptr();
+    const status = new DataView(abi.memory.buffer).getInt32(pointer, true);
+    throw new CompressibleError(status,
+      text(abi.rm_comp_wasm_status_name(status)), text(pointer + 4, 28), text(pointer + 32, 96));
+  }
   /** @param {ModuleExports["rm_comp_wasm_call"]} invoke @returns {Functions} */
   function functions(invoke) {
     /** @type {Functions} */
@@ -118,13 +123,7 @@ export async function load(source) {
         } else if (branch !== undefined) badCall("function has no branch");
         const status = invoke(shape.index, code, args.length, args[0] ?? 0, args[1] ?? 0, args[2] ?? 0);
         if (status === STATUS.OK) return abi.rm_comp_wasm_result();
-        const pointer = abi.rm_comp_wasm_error_ptr();
-        const record = new DataView(abi.memory.buffer);
-        const errorStatus = record.getInt32(pointer, true);
-        const input = text(pointer + 4, 28);
-        const reason = text(pointer + 32, 96);
-        throw new CompressibleError(errorStatus,
-          text(abi.rm_comp_wasm_status_name(errorStatus)), input, reason);
+        fail();
       },
     };
     for (const name of functionNames) {
@@ -139,27 +138,20 @@ export async function load(source) {
     }
     return result;
   }
-  /**
-   * Conical shocks, shock polars, reflected shocks and the vibrating gas. The place in the list is
-   * the function number; each entry is name, argument count, result keys, has a shock branch.
-   * @type {[string, number, string?, boolean?][]}
-   */
+  // Name, argument count, result keys, has a shock branch; the place is the function number.
+  /** @type {[string, number, string?, boolean?][]} */
   const highSpeedShapes = [
     ["conicalShockFlowTaylorMaccoll", 3, "coneAngle surfaceMach surfacePressureRatio"],
-    ["conicalShockMaxConeAngleTaylorMaccoll", 2],
-    ["conicalShockWaveAngleTaylorMaccoll", 3, "", true],
-    ["shockPolarVelocity", 3, "u v"],
-    ["shockPolarPressure", 3, "deflection pressureRatio"],
+    ["conicalShockMaxConeAngleTaylorMaccoll", 2], ["conicalShockWaveAngleTaylorMaccoll", 3, "", true],
+    ["shockPolarVelocity", 3, "u v"], ["shockPolarPressure", 3, "deflection pressureRatio"],
     ["obliqueShockRegularReflection", 3,
       "deflection intermediateMach reflectedWaveAngle wallAngle downstreamMach pressureRatio", true],
-    ["endWallReflectedShockPressureRatio", 2],
-    ["vibrationalGamma", 3],
-    ["vibrationalIsentropicMach", 4],
-    ["vibrationalIsentropicPressureRatio", 4],
+    ["endWallReflectedShockPressureRatio", 2], ["vibrationalGamma", 3],
+    ["vibrationalIsentropicMach", 4], ["vibrationalIsentropicPressureRatio", 4],
     ["vibrationalNormalShock", 4, "pressureRatio densityRatio temperatureRatio"],
   ];
-  /** @param {ModuleExports["rm_comp_wasm_x28_call"]} invoke @returns {any} */
-  function highSpeed(invoke) {
+  /** @param {number} single @returns {any} */
+  function highSpeed(single) {
     return Object.freeze(Object.fromEntries(highSpeedShapes.map(([name, arity, keys, branched], number) => [
       name, (/** @type {any[]} */ ...values) => {
         if (values.length !== arity + (branched ? 1 : 0)) badCall("wrong argument count");
@@ -168,12 +160,7 @@ export async function load(source) {
         if (values.some((value) => typeof value !== "number")) badCall("arguments must be numbers");
         const [a0 = 0, a1 = 0, a2 = 0, a3 = 0] = values;
         const code = branch === 1 || branch === "strong" ? 1 : 0;
-        if (invoke(number, code, arity, a0, a1, a2, a3) !== STATUS.OK) {
-          const pointer = abi.rm_comp_wasm_x28_error_ptr();
-          const status = new DataView(abi.memory.buffer).getInt32(pointer, true);
-          throw new CompressibleError(status,
-            text(abi.rm_comp_wasm_status_name(status)), text(pointer + 4, 28), text(pointer + 32, 96));
-        }
+        if (abi.rm_comp_wasm_x28_call(single, number, code, arity, a0, a1, a2, a3) !== STATUS.OK) fail();
         if (!keys) return abi.rm_comp_wasm_x28_result(0);
         return Object.fromEntries(keys.split(" ").map((key, i) => [key, abi.rm_comp_wasm_x28_result(i)]));
       },
@@ -182,8 +169,6 @@ export async function load(source) {
   return {
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32),
-    highSpeed: Object.freeze({
-      f64: highSpeed(abi.rm_comp_wasm_x28_call), f32: highSpeed(abi.rm_comp_wasm_x28_call_f32),
-    }),
+    highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
   };
 }
