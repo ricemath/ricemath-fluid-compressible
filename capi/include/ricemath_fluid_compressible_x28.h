@@ -9,7 +9,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 /* T is the real type, P the pointer to it, S the name suffix. */
 #define RM_COMP_X28_DECLARE(T, P, S) \
 int32_t rm_comp_conical_shock_flow_taylor_maccoll##S(T gamma, T mach, T beta, P out, rm_comp_error_detail *detail); \

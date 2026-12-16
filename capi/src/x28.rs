@@ -6,7 +6,6 @@ use ricemath_fluid_compressible::{
 
 /// Results of one call and how many of them are valid; the rest is zero.
 pub type Values<T> = ([T; 6], usize);
-
 fn values<T: Float, const N: usize>(results: [T; N]) -> Values<T> {
     let mut out = [T::from_f64(0.0); 6];
     for (slot, value) in out.iter_mut().zip(results) {

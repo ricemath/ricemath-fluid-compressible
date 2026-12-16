@@ -1,4 +1,4 @@
-//! Export of the X28 functions; numbers and argument order are those of `x28::call_by_number`.
+//! X28 export; function numbers and argument order are those of `x28::call_by_number`.
 use super::{RM_COMP_WASM_BAD_CALL, core_part::store, error_record};
 use ricemath_fluid_compressible::{Error, Float};
 use ricemath_fluid_compressible_capi::{branch_from_code, x28};
