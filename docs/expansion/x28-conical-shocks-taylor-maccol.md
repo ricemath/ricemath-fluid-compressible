@@ -48,6 +48,11 @@ Notes for the other languages:
   maximum call it about 40 to 130 times.
 - Tested cone cases: Mach 1.5 to 8, wave angles 20 to 60 degrees. Very thin cones are less accurate.
 
+## C and WebAssembly
+
+All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` (not in
+MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
+
 ## Reference values
 
 `tools/oracle/gen_expansion_x28.py` writes `tests/expansion_x28/refs.rs`: conservation laws solved
