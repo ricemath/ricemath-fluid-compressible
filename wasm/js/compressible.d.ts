@@ -65,27 +65,20 @@ export interface Functions {
   rayleighTotalTemperatureRatio(gamma: number, mach: number): number;
   rayleighVelocityRatio(gamma: number, mach: number): number;
 }
-/**
- * Conical shocks, shock polars, reflected shocks and a gas with one vibration mode. Angles are
- * in radians. `thetaV` is the vibration temperature, in the unit of the temperatures.
- */
+/** X28: angles in radians; `thetaV` is the vibration temperature, in the unit of the temperatures. */
 export interface HighSpeedFunctions {
-  conicalShockFlowTaylorMaccoll: (gamma: number, mach: number, beta: number) =>
-    { coneAngle: number; surfaceMach: number; surfacePressureRatio: number };
+  conicalShockFlowTaylorMaccoll: (gamma: number, mach: number, beta: number) => Record<'coneAngle' | 'surfaceMach' | 'surfacePressureRatio', number>;
   conicalShockMaxConeAngleTaylorMaccoll: (gamma: number, mach: number) => number;
   conicalShockWaveAngleTaylorMaccoll: (gamma: number, mach: number, coneAngle: number, branch: ShockBranch) => number;
-  shockPolarVelocity: (gamma: number, mach: number, beta: number) => { u: number; v: number };
-  shockPolarPressure: (gamma: number, mach: number, beta: number) => { deflection: number; pressureRatio: number };
-  obliqueShockRegularReflection: (gamma: number, mach: number, incidentBeta: number, branch: ShockBranch) => {
-    deflection: number; intermediateMach: number; reflectedWaveAngle: number;
-    wallAngle: number; downstreamMach: number; pressureRatio: number;
-  };
+  shockPolarVelocity: (gamma: number, mach: number, beta: number) => Record<'u' | 'v', number>;
+  shockPolarPressure: (gamma: number, mach: number, beta: number) => Record<'deflection' | 'pressureRatio', number>;
+  obliqueShockRegularReflection: (gamma: number, mach: number, incidentBeta: number, branch: ShockBranch) =>
+    Record<'deflection' | 'intermediateMach' | 'reflectedWaveAngle' | 'wallAngle' | 'downstreamMach' | 'pressureRatio', number>;
   endWallReflectedShockPressureRatio: (gamma: number, incidentMach: number) => number;
   vibrationalGamma: (gamma: number, thetaV: number, temperature: number) => number;
   vibrationalIsentropicMach: (gamma: number, thetaV: number, totalTemperature: number, temperature: number) => number;
   vibrationalIsentropicPressureRatio: (gamma: number, thetaV: number, totalTemperature: number, temperature: number) => number;
-  vibrationalNormalShock: (gamma: number, thetaV: number, mach: number, temperature: number) =>
-    { pressureRatio: number; densityRatio: number; temperatureRatio: number };
+  vibrationalNormalShock: (gamma: number, thetaV: number, mach: number, temperature: number) => Record<'pressureRatio' | 'densityRatio' | 'temperatureRatio', number>;
 }
 export interface Compressible {
   version: string;

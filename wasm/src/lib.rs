@@ -160,9 +160,9 @@ pub fn call<T: Float>(function: u32, branch: i32, args: &[f64]) -> Result<f64, F
     res.map(Float::to_f64).map_err(Fault::Core)
 }
 #[repr(C)]
-struct State { record: RmCompError, result: f64 }
+struct State { record: RmCompError, results: [f64; 6] }
 const ZERO: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
-std::thread_local! { static LAST: RefCell<State> = const { RefCell::new(State { record: ZERO, result: f64::NAN }) }; }
+std::thread_local! { static LAST: RefCell<State> = const { RefCell::new(State { record: ZERO, results: [f64::NAN; 6] }) }; }
 fn run<T: Float>(function: u32, branch: i32, args: &[f64]) -> i32 {
     let (record, result) = match call::<T>(function, branch, args) {
         Ok(value) => (ZERO, value),
