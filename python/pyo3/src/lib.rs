@@ -366,7 +366,6 @@ fn x28(
             reason: "must be 0 (weak) or 1 (strong)",
         })?;
         if single {
-            #[allow(clippy::cast_possible_truncation)]
             let args: Vec<f32> = args.iter().map(|&a| a as f32).collect();
             let results = x28_call(number, shock, &args)?;
             Ok(results.into_iter().map(f64::from).collect())
