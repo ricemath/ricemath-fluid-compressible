@@ -208,12 +208,10 @@ static void detail_checks(void)
 
 static void x28_checks(void)
 {
-    double out[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    float single[6] = {0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F};
-    check(rm_comp_conical_shock_flow_taylor_maccoll(1.4, 3.0, 0.6, out, NULL) == RM_COMP_OK && out[0] > 0.0, "cone flow");
+    double out[6] = {0.0};
+    float single[6] = {0.0F};
     check(rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, RM_COMP_WEAK, out, NULL) == RM_COMP_OK && out[5] > 1.0, "reflection");
     check(rm_comp_shock_polar_velocity_f32(1.4F, 2.0F, 0.9F, single, NULL) == RM_COMP_OK && single[0] > 0.0F, "polar f32");
-    check(rm_comp_vibrational_normal_shock(1.4, 3056.0, 3.0, 300.0, out, NULL) == RM_COMP_OK && out[0] > 1.0, "vibrational shock");
 }
 
 int main(void)

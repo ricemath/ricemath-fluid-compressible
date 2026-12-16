@@ -50,15 +50,10 @@ Notes for the other languages:
 
 ## C and WebAssembly
 
-All eleven functions above are built in the C library and in the WebAssembly module, for `f64`
-and `f32`.
-
-- C: include `capi/include/ricemath_fluid_compressible_x28.h`. The names are `rm_comp_` plus the
-  Rust name, with `_f32` for `float`. A function with several results writes an array; the header
-  gives the order. MATLAB is generated from the main header only, so it does not have these.
-- JavaScript and TypeScript: `(await load()).highSpeed.f64` (or `.f32`), with the Rust names in
-  camel case. A function with several results returns an object. They are not in `functionNames`.
-- Agreement: `capi/tests/x28.rs` and `wasm/tests/x28.mjs` require the same bits as the Rust crate.
+All eleven functions are built for `f64` and `f32`. C: `capi/include/ricemath_fluid_compressible_x28.h`
+(`rm_comp_` plus the Rust name, `_f32` for `float`; MATLAB does not have them). JavaScript and
+TypeScript: `(await load()).highSpeed.f64` or `.f32`, with the names in camel case.
+`capi/tests/x28.rs` and `wasm/tests/x28.mjs` require the same bits as the Rust crate.
 
 ## Reference values
 

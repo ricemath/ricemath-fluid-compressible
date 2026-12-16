@@ -47,7 +47,15 @@ macro_rules! export {
         /// Calls X28 function `n` on the first `count` arguments. `branch` is 0 (weak) or 1
         /// (strong); give 0 to a function without a branch. Returns the status.
         #[unsafe(no_mangle)]
-        pub extern "C" fn $name(n: u32, branch: i32, count: u32, a: f64, b: f64, c: f64, d: f64) -> i32 {
+        pub extern "C" fn $name(
+            n: u32,
+            branch: i32,
+            count: u32,
+            a: f64,
+            b: f64,
+            c: f64,
+            d: f64,
+        ) -> i32 {
             run::<$t>(n, branch, count, [a, b, c, d])
         }
     };
