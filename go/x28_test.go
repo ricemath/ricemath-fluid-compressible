@@ -49,8 +49,11 @@ func TestX28MatchesRust(t *testing.T) {
 		}
 	}
 	for _, r := range x28Rows(t, "POLAR") {
-		theta, p, _ := ShockPolarPressure(r[0], r[1], r[2])
-		u, v, _ := ShockPolarVelocity(r[0], r[1], r[2])
+		theta, p, errPressure := ShockPolarPressure(r[0], r[1], r[2])
+		u, v, errVelocity := ShockPolarVelocity(r[0], r[1], r[2])
+		if err := errors.Join(errPressure, errVelocity); err != nil {
+			t.Fatalf("row %v: %v", r, err)
+		}
 		near(t, []float64{theta, p, v / u}, []float64{r[3], r[5], math.Tan(r[3])}, 1e-11)
 	}
 	for _, r := range x28Rows(t, "REFL") {
@@ -89,7 +92,10 @@ func TestX28EdgeCases(t *testing.T) {
 		}
 	}
 	s := must(VibrationalNormalShock(1.4, 3055.0, 1.0, 300.0))
-	u, v, _ := ShockPolarVelocity(1.4, 2.0, math.Pi/2)
+	u, v, err := ShockPolarVelocity(1.4, 2.0, math.Pi/2)
+	if err != nil {
+		t.Fatal(err)
+	}
 	near(t, []float64{must(EndWallReflectedShockPressureRatio(1.4, 1.0)), s.PressureRatio, s.DensityRatio, s.TemperatureRatio, u, v + 1},
 		[]float64{1, 1, 1, 1, 0.375, 1}, 1e-14)
 }

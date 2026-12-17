@@ -14,8 +14,10 @@ from pyrmathfluidcompressible import FluidCompressibleError, high_speed
 from pyrmathfluidcompressible import _errors as ctypes_errors
 
 RESULTS = os.environ.get("RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS")
-LAYERS = ["ctypes"] + (["pyo3"] if high_speed._backend == "pyo3" else [])
-NAMES = {number: name for name, (number, *_) in high_speed._SPECS.items()}
+BACKEND: str = vars(high_speed)["_backend"]
+SPECS: dict[str, tuple[int, str, bool, object]] = vars(high_speed)["_SPECS"]
+LAYERS = ["ctypes"] + (["pyo3"] if BACKEND == "pyo3" else [])
+NAMES = {number: name for name, (number, *_) in SPECS.items()}
 
 
 @pytest.mark.skipif(not RESULTS, reason="the gate step gives the Rust results")
@@ -29,20 +31,21 @@ def test_status_and_bits_match_rust(layer: str, monkeypatch: pytest.MonkeyPatch)
         kind, number, branch, arguments, status, expected = line.split("\t")
         name = NAMES[int(number)]
         args: list[float] = [float(a) for a in arguments.split(",")]
-        if high_speed._SPECS[name][2]:
+        if SPECS[name][2]:
             args.append(int(branch))
         function = getattr(high_speed, name + ("_f32" if kind == "f32" else ""))
         try:
             result = function(*args)
         except (FluidCompressibleError, ctypes_errors.FluidCompressibleError) as error:
             # The Rust line has the status kind; Python adds 256 * (argument position + 1).
-            assert error.status & 255 == int(status), line
+            # An error has no result bits, so only the status is compared.
+            code, bits = error.status & 255, expected
         else:
             values = result if isinstance(result, tuple) else (result,)
-            bits = ",".join(struct.pack(">d", v).hex() for v in values)
-            assert (0, bits) == (int(status), expected), line
+            code, bits = 0, ",".join(struct.pack(">d", v).hex() for v in values)
+        assert (code, bits) == (int(status), expected), line
         seen.add((kind, name))
-    assert len(seen) == 2 * len(high_speed._SPECS)
+    assert len(seen) == 2 * len(SPECS)
 
 
 @pytest.mark.parametrize("layer", LAYERS)
