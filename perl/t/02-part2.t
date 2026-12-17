@@ -4,10 +4,11 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::FluidCompressible ();
-use FindBin ();
+use FindBin                           ();
 use lib "$FindBin::Bin/lib";
 use NativeLib ();
 my $PKG = 'Math::RiceMath::FluidCompressible';
+
 if ( defined( my $why = NativeLib::skip_reason() ) ) {
 
     # Without the library only the library-not-found check runs.
