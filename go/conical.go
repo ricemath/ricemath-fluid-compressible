@@ -6,14 +6,7 @@ import (
 )
 
 // ConeFlow is the flow of a cone with an attached conical shock.
-type ConeFlow[T Float] struct {
-	// ConeAngle is the half angle of the cone, in radians.
-	ConeAngle T
-	// SurfaceMach is the Mach number on the cone surface.
-	SurfaceMach T
-	// SurfacePressureRatio is the cone surface static pressure divided by the free-stream static pressure.
-	SurfacePressureRatio T
-}
+type ConeFlow[T Float] struct{ ConeAngle, SurfaceMach, SurfacePressureRatio T }
 
 func mantissaDigits[T Float]() int { return choose(is32[T](), 24, 53) }
 
@@ -94,18 +87,12 @@ func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], e
 		return none, err
 	}
 	pb, err := IsentropicPressureRatio(gamma, behind)
-	if err != nil {
-		return none, err
-	}
-	ps, err := IsentropicPressureRatio(gamma, surface)
-	if err != nil {
+	ps, err2 := IsentropicPressureRatio(gamma, surface)
+	if err = errors.Join(err, err2); err != nil {
 		return none, err
 	}
 	p, err := value(jump * (pb / ps))
-	if err != nil {
-		return none, err
-	}
-	return ConeFlow[T]{angle, surface, p}, nil
+	return ConeFlow[T]{angle, surface, p}, err
 }
 
 func coneAngleOrZero[T Float](gamma, mach, beta T) (T, error) {
@@ -123,10 +110,7 @@ func machWave[T Float](mach T) T { return asin(1 / mach) }
 
 // conePeak returns (wave angle, cone angle) at the largest cone angle by golden-section search.
 func conePeak[T Float](gamma, mach T) (T, T, error) {
-	if err := checkGamma(gamma); err != nil {
-		return 0, 0, err
-	}
-	if err := checkAtLeastOne("mach", mach); err != nil {
+	if err := errors.Join(checkGamma(gamma), checkAtLeastOne("mach", mach)); err != nil {
 		return 0, 0, err
 	}
 	ratio := fromF64[T](0.618_033_988_749_894_9)

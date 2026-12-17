@@ -1,5 +1,7 @@
 package fluidcompressible
 
+import "errors"
+
 // vibCp is cp/R at temperature t of a gas with one vibrational mode.
 func vibCp[T Float](gamma, theta, t T) T {
 	x := theta / t
@@ -20,21 +22,24 @@ func vibEntropy[T Float](gamma, theta, t T) T {
 	return T(gamma/(gamma-1)*ln(t)) + T(x*exp(-x))/rest - ln(rest)
 }
 
-func checkVibGas[T Float](gamma, theta T) error {
+// checkVib checks gamma, then each positive value in order.
+func checkVib[T Float](gamma T, vals ...T) error {
 	if err := checkGamma(gamma); err != nil {
 		return err
 	}
-	return checkPositive("value", theta)
+	for _, v := range vals {
+		if err := checkPositive("value", v); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // VibrationalGamma returns the ratio of specific heats cp/(cp-R) of a gas with one vibrational mode at the temperature; gamma is the low-temperature
 // value and thetaV the vibration temperature, in the unit of the temperature. InvalidInputError identifies invalid gamma, thetaV or temperature (the last
 // two reported as value) in order. NoValueError reports a nonfinite result.
 func VibrationalGamma[T Float](gamma, thetaV, temperature T) (T, error) {
-	if err := checkVibGas(gamma, thetaV); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("value", temperature); err != nil {
+	if err := checkVib(gamma, thetaV, temperature); err != nil {
 		return 0, err
 	}
 	c := vibCp(gamma, thetaV, temperature)
@@ -42,13 +47,7 @@ func VibrationalGamma[T Float](gamma, thetaV, temperature T) (T, error) {
 }
 
 func checkVibStates[T Float](gamma, thetaV, total, static T) error {
-	if err := checkVibGas(gamma, thetaV); err != nil {
-		return err
-	}
-	if err := checkPositive("value", total); err != nil {
-		return err
-	}
-	if err := checkPositive("value", static); err != nil {
+	if err := checkVib(gamma, thetaV, total, static); err != nil {
 		return err
 	}
 	return check("value", "static temperature is above the total temperature", static <= total)
@@ -78,22 +77,17 @@ func VibrationalIsentropicPressureRatio[T Float](gamma, thetaV, totalTemperature
 
 // VibrationalShock holds the ratios across a normal shock in a vibrating gas.
 type VibrationalShock[T Float] struct {
-	PressureRatio    T
-	DensityRatio     T
-	TemperatureRatio T
+	PressureRatio, DensityRatio, TemperatureRatio T
 }
 
 // VibrationalNormalShock returns the pressure, density and temperature ratios across a normal shock at Mach number mach in a vibrating gas at the
 // upstream temperature. InvalidInputError identifies invalid gamma, thetaV, mach (>= 1) or temperature. NoValueError reports a nonfinite result.
 func VibrationalNormalShock[T Float](gamma, thetaV, mach, temperature T) (VibrationalShock[T], error) {
 	none := VibrationalShock[T]{}
-	if err := checkVibGas(gamma, thetaV); err != nil {
+	if err := errors.Join(checkVib(gamma, thetaV), checkAtLeastOne("mach", mach)); err != nil {
 		return none, err
 	}
-	if err := checkAtLeastOne("mach", mach); err != nil {
-		return none, err
-	}
-	if err := checkPositive("value", temperature); err != nil {
+	if err := checkVib(gamma, temperature); err != nil {
 		return none, err
 	}
 	if mach <= 1 {
@@ -119,16 +113,8 @@ func VibrationalNormalShock[T Float](gamma, thetaV, mach, temperature T) (Vibrat
 	}
 	e := 0.5 * (low + high)
 	pressure := 1 + T(speed*(1-e))
-	var out VibrationalShock[T]
-	var err error
-	if out.PressureRatio, err = value(pressure); err != nil {
-		return none, err
-	}
-	if out.DensityRatio, err = value(1 / e); err != nil {
-		return none, err
-	}
-	if out.TemperatureRatio, err = value(pressure * e); err != nil {
-		return none, err
-	}
-	return out, nil
+	d, err := value(1 / e)
+	pr, err2 := value(pressure)
+	tr, err3 := value(pressure * e)
+	return VibrationalShock[T]{pr, d, tr}, errors.Join(err, err2, err3)
 }
