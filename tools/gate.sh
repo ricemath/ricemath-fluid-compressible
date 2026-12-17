@@ -716,7 +716,50 @@ cp -R perl/. "$perl_src/"
 (
   cd "$perl_out/Math-RiceMath-FluidCompressible-v0.1.1"
   perl Makefile.PL
-  RICEMATH_COMPRESSIBLE_LIB="$perl_repo/target/release/libricemath_fluid_compressible_capi.so" make test
+  # No C library and no library variable: tests that need the library skip,
+  # and the skip text names the variable and where to get the library.
+  # Tests that check library-not-found (01-smoke.t) still run.
+  set +e
+  env -u RICEMATH_COMPRESSIBLE_LIB -u RICEMATH_FLUID_COMPRESSIBLE_LIB \
+    LD_LIBRARY_PATH= DYLD_LIBRARY_PATH= \
+    make test >"$perl_out/no-lib.log" 2>&1
+  no_lib_status=$?
+  set -e
+  if [ "$no_lib_status" -ne 0 ]; then
+    echo "make test failed with no C library and no library variable"
+    cat "$perl_out/no-lib.log"
+    exit 1
+  fi
+  if ! grep -F 'the ricemath-fluid-compressible-capi C library is not installed' "$perl_out/no-lib.log" \
+    || ! grep -F 'RICEMATH_COMPRESSIBLE_LIB' "$perl_out/no-lib.log" \
+    || ! grep -F 'https://github.com/ricemath/ricemath-fluid-compressible/releases' "$perl_out/no-lib.log"; then
+    echo "no-library make test did not print the skip reason"
+    cat "$perl_out/no-lib.log"
+    exit 1
+  fi
+  if grep -E 't/01-smoke\.t[. ]+skipped' "$perl_out/no-lib.log"; then
+    echo "the library-not-found test was skipped"
+    cat "$perl_out/no-lib.log"
+    exit 1
+  fi
+  echo "no-library skip reason:"
+  grep -F 'the ricemath-fluid-compressible-capi C library is not installed' "$perl_out/no-lib.log"
+  # With the library set, no test is skipped for that reason.
+  set +e
+  env -u RICEMATH_FLUID_COMPRESSIBLE_LIB \
+    RICEMATH_COMPRESSIBLE_LIB="$perl_repo/target/release/libricemath_fluid_compressible_capi.so" \
+    make test >"$perl_out/with-lib.log" 2>&1
+  with_lib_status=$?
+  set -e
+  if [ "$with_lib_status" -ne 0 ]; then
+    echo "make test failed with RICEMATH_COMPRESSIBLE_LIB set"
+    cat "$perl_out/with-lib.log"
+    exit 1
+  fi
+  if grep -F 'the ricemath-fluid-compressible-capi C library is not installed' "$perl_out/with-lib.log"; then
+    echo "a test skipped for a missing library while RICEMATH_COMPRESSIBLE_LIB was set"
+    exit 1
+  fi
 )
 rm -rf "$perl_src" "$perl_out"
 
