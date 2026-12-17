@@ -1,0 +1,14 @@
+name = "ricemath_fluid_compressible"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Compressible flow functions of ricemath-fluid-compressible for Fortran."
+
+[build]
+# The C library of the capi/ folder. Give its folder with --link-flag "-L<folder>".
+link = ["ricemath_fluid_compressible_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
