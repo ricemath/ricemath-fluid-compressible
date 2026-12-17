@@ -6,3 +6,4 @@ Why: the note says C and wasm exist and require Rust bit agreement; Ada is a nat
 
 Plan: read Ada/Perl layouts, C x28 header, and Rust solvers; add Ada modules plus tests; add Perl bindings plus tests; extend the expansion note; run the focused tests then tools/gate.sh.
 - 2026-12-17T00:15:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-fd70b7ab7f9e471195e38f1d27f1ea1a.md.
+- 2026-12-17T00:16:08Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-fd70b7ab7f9e471195e38f1d27f1ea1a.md.
