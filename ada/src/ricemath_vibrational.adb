@@ -23,7 +23,9 @@ package body Ricemath_Vibrational is
       Rest : constant Real := -F.Exp_M1 (-X);
    begin
       return
-        Gamma / (Gamma - 1.0) * F.Ln (Temperature)
+        Gamma
+        / (Gamma - 1.0)
+        * F.Ln (Temperature)
         + X * F.Exp (-X) / Rest
         - F.Ln (Rest);
    end Entropy;
@@ -74,12 +76,8 @@ package body Ricemath_Vibrational is
       Heat := Cp (Gamma, Theta_V, Temperature);
       return Shared.Value (Heat / (Heat - 1.0));
    end Vibrational_Gamma;
-   function States
-     (Gamma, Theta_V, Total, Static : Real) return F.Result
-;
-   function States
-     (Gamma, Theta_V, Total, Static : Real) return F.Result
-   is
+   function States (Gamma, Theta_V, Total, Static : Real) return F.Result;
+   function States (Gamma, Theta_V, Total, Static : Real) return F.Result is
       Checked : constant F.Result := Gas (Gamma, Theta_V);
       Hot_1   : constant F.Result := Positive ("value", Total);
       Hot_2   : constant F.Result := Positive ("value", Static);
@@ -100,7 +98,7 @@ package body Ricemath_Vibrational is
    function Vibrational_Isentropic_Mach
      (Gamma, Theta_V, Total_Temperature, Temperature : Real) return F.Result
    is
-      Checked : constant F.Result :=
+      Checked    : constant F.Result :=
         States (Gamma, Theta_V, Total_Temperature, Temperature);
       Heat, Drop : Real;
    begin
@@ -133,8 +131,10 @@ package body Ricemath_Vibrational is
    function Vibrational_Normal_Shock
      (Gamma, Theta_V, Mach, Temperature : Real) return Shock_Result
    is
-      Checked : constant F.Result := Gas (Gamma, Theta_V);
-      Hot     : constant F.Result := Positive ("value", Temperature);
+      Checked                                                    :
+        constant F.Result := Gas (Gamma, Theta_V);
+      Hot                                                        :
+        constant F.Result := Positive ("value", Temperature);
       Heat, Speed, H1, Low, High, E, T, Rise, Residual, Pressure : Real;
    begin
       if not Checked.Ok then

@@ -49,8 +49,7 @@ package body Ricemath_Shock_Polar is
          S      : constant Real := F.Sin (Beta);
          C      : constant Real := F.Cos (Beta);
          Normal : constant F.Result :=
-           Shock.Normal_Shock_Density_Ratio
-             (Gamma, F.Maximum (Mach * S, 1.0));
+           Shock.Normal_Shock_Density_Ratio (Gamma, F.Maximum (Mach * S, 1.0));
       begin
          if not Normal.Ok then
             return Failed (Normal);
@@ -64,7 +63,7 @@ package body Ricemath_Shock_Polar is
    end Shock_Polar_Velocity;
    function Shock_Polar_Pressure (Gamma, Mach, Beta : Real) return Pair_Result
    is
-      Theta  : constant F.Result :=
+      Theta : constant F.Result :=
         Oblique.Oblique_Shock_Deflection (Gamma, Mach, Beta);
    begin
       if not Theta.Ok then

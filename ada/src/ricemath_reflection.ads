@@ -9,12 +9,12 @@ package Ricemath_Reflection with SPARK_Mode => Off is
    --  Invalid_Input: finite gamma > 1, then finite mach >= 1.
    --  No_Value: no regular reflection, or a result is not finite.
    type Regular_Reflection is record
-      Deflection            : Real;
-      Intermediate_Mach     : Real;
-      Reflected_Wave_Angle  : Real;
-      Wall_Angle            : Real;
-      Downstream_Mach       : Real;
-      Pressure_Ratio        : Real;
+      Deflection           : Real;
+      Intermediate_Mach    : Real;
+      Reflected_Wave_Angle : Real;
+      Wall_Angle           : Real;
+      Downstream_Mach      : Real;
+      Pressure_Ratio       : Real;
    end record;
    type Reflection_Result
      (Ok                         : Boolean;

@@ -42,8 +42,7 @@ package body Ricemath_Reflection is
       end if;
       declare
          Mach2 : constant F.Result :=
-           Oblique.Oblique_Shock_Downstream_Mach
-             (Gamma, Mach, Incident_Beta);
+           Oblique.Oblique_Shock_Downstream_Mach (Gamma, Mach, Incident_Beta);
       begin
          if not Mach2.Ok then
             return Failed (Mach2);
@@ -53,8 +52,7 @@ package body Ricemath_Reflection is
          declare
             Turn  : constant Real := F.Maximum (Deflection.Value, 0.0);
             Beta2 : constant F.Result :=
-              Wave.Oblique_Shock_Wave_Angle
-                (Gamma, Mach2.Value, Turn, Branch);
+              Wave.Oblique_Shock_Wave_Angle (Gamma, Mach2.Value, Turn, Branch);
          begin
             if not Beta2.Ok then
                return Failed (Beta2);
@@ -65,8 +63,7 @@ package body Ricemath_Reflection is
                    (Gamma, F.Maximum (Mach * F.Sin (Incident_Beta), 1.0));
                Second     : constant F.Result :=
                  Shock.Normal_Shock_Pressure_Ratio
-                   (Gamma,
-                    F.Maximum (Mach2.Value * F.Sin (Beta2.Value), 1.0));
+                   (Gamma, F.Maximum (Mach2.Value * F.Sin (Beta2.Value), 1.0));
                Downstream : constant F.Result :=
                  Oblique.Oblique_Shock_Downstream_Mach
                    (Gamma, Mach2.Value, Beta2.Value);

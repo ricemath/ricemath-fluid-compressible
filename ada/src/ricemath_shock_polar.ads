@@ -25,9 +25,7 @@ package Ricemath_Shock_Polar with SPARK_Mode => Off is
       end case;
    end record;
    --  (u/V1, v/V1). u is along the free stream.
-   function Shock_Polar_Velocity
-     (Gamma, Mach, Beta : Real) return Pair_Result;
+   function Shock_Polar_Velocity (Gamma, Mach, Beta : Real) return Pair_Result;
    --  (deflection, p2/p1).
-   function Shock_Polar_Pressure
-     (Gamma, Mach, Beta : Real) return Pair_Result;
+   function Shock_Polar_Pressure (Gamma, Mach, Beta : Real) return Pair_Result;
 end Ricemath_Shock_Polar;
