@@ -3,8 +3,7 @@ package fluidcompressible
 import "errors"
 
 // ShockPolarVelocity returns the velocity behind an oblique shock with wave angle beta (radians) as (u, v), divided by the free-stream speed; u is along
-// the free stream and v is normal to it. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach
-// angle or a nonfinite result.
+// the free stream and v is normal to it. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach angle or a nonfinite result.
 func ShockPolarVelocity[T Float](gamma, mach, beta T) (T, T, error) {
 	_, err := ObliqueShockDeflection(gamma, mach, beta)
 	s, c := sin(beta), cos(beta)
@@ -36,8 +35,7 @@ type RegularReflection[T Float] struct {
 }
 
 // ObliqueShockRegularReflection returns the regular reflection of an oblique shock with wave angle incidentBeta (radians) from a wall parallel to the
-// free stream; branch selects the reflected shock. InvalidInputError identifies invalid gamma, mach or incidentBeta (reported as beta). NoValueError
-// reports a subsonic region 2, no regular reflection, or a nonfinite result.
+// free stream; branch selects the reflected shock. InvalidInputError identifies invalid gamma, mach or incidentBeta (reported as beta). NoValueError reports a subsonic region 2, no regular reflection, or a nonfinite result.
 func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch ShockBranch) (RegularReflection[T], error) {
 	none := RegularReflection[T]{}
 	deflection, err := ObliqueShockDeflection(gamma, mach, incidentBeta)
@@ -60,8 +58,7 @@ func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch 
 }
 
 // EndWallReflectedShockPressureRatio returns p5/p2 across a normal shock that reflects from a closed end, with r=p2/p1 of the incident shock:
-// ((3 gamma-1) r-(gamma-1))/((gamma-1) r+gamma+1). incidentMach >= 1 is the Mach number of the incident shock. InvalidInputError identifies invalid
-// gamma or incidentMach (reported as mach) in order. NoValueError reports a nonfinite result.
+// ((3 gamma-1) r-(gamma-1))/((gamma-1) r+gamma+1). incidentMach >= 1 is the Mach number of the incident shock. InvalidInputError identifies invalid gamma or incidentMach (reported as mach) in order. NoValueError reports a nonfinite result.
 func EndWallReflectedShockPressureRatio[T Float](gamma, incidentMach T) (T, error) {
 	r, err := NormalShockPressureRatio(gamma, incidentMach)
 	if err != nil {

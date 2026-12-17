@@ -2,24 +2,14 @@ package fluidcompressible
 
 import "errors"
 
-// vibCp is cp/R at temperature t of a gas with one vibrational mode.
-func vibCp[T Float](gamma, theta, t T) T {
-	x := theta / t
-	ratio := x / -expM1(-x)
-	return gamma/(gamma-1) + T(T(ratio*ratio)*exp(-x))
-}
-
-// vibEnthalpy is h/R.
-func vibEnthalpy[T Float](gamma, theta, t T) T {
-	x := theta / t
-	return T(gamma/(gamma-1)*t) + T(theta*exp(-x))/-expM1(-x)
-}
-
-// vibEntropy is the temperature part of s/R.
-func vibEntropy[T Float](gamma, theta, t T) T {
+// vibState returns cp/R, h/R and the temperature part of s/R at temperature t of a gas with one vibrational mode.
+func vibState[T Float](gamma, theta, t T) (cp, h, entropy T) {
 	x := theta / t
 	rest := -expM1(-x)
-	return T(gamma/(gamma-1)*ln(t)) + T(x*exp(-x))/rest - ln(rest)
+	ratio := x / rest
+	cp = gamma/(gamma-1) + T(T(ratio*ratio)*exp(-x))
+	h = T(gamma/(gamma-1)*t) + T(theta*exp(-x))/rest
+	return cp, h, T(gamma/(gamma-1)*ln(t)) + T(x*exp(-x))/rest - ln(rest)
 }
 
 // checkVib checks gamma, then each positive value in order.
@@ -36,8 +26,7 @@ func checkVib[T Float](gamma T, vals ...T) error {
 }
 
 // VibrationalGamma returns the ratio of specific heats cp/(cp-R) of a gas with one vibrational mode at the temperature; gamma is the low-temperature
-// value and thetaV the vibration temperature, in the unit of the temperature. InvalidInputError identifies invalid gamma, thetaV or temperature (the last
-// two reported as value) in order. NoValueError reports a nonfinite result.
+// value and thetaV the vibration temperature, in the unit of the temperature. InvalidInputError identifies invalid gamma, thetaV or temperature (the last two reported as value) in order. NoValueError reports a nonfinite result.
 func VibrationalGamma[T Float](gamma, thetaV, temperature T) (T, error) {
 	if err := checkVib(gamma, thetaV, temperature); err != nil {
 		return 0, err
@@ -54,8 +43,7 @@ func checkVibStates[T Float](gamma, thetaV, total, static T) error {
 }
 
 // VibrationalIsentropicMach returns the Mach number of an isentropic expansion of a vibrating gas from totalTemperature to temperature. InvalidInputError
-// identifies invalid gamma, thetaV or the temperatures (reported as value), or a static temperature above the total. NoValueError reports a nonfinite
-// result.
+// identifies invalid gamma, thetaV or the temperatures (reported as value), or a static temperature above the total. NoValueError reports a nonfinite result.
 func VibrationalIsentropicMach[T Float](gamma, thetaV, totalTemperature, temperature T) (T, error) {
 	if err := checkVibStates(gamma, thetaV, totalTemperature, temperature); err != nil {
 		return 0, err
@@ -66,8 +54,7 @@ func VibrationalIsentropicMach[T Float](gamma, thetaV, totalTemperature, tempera
 }
 
 // VibrationalIsentropicPressureRatio returns p0/p of an isentropic expansion of a vibrating gas from totalTemperature to temperature. InvalidInputError
-// identifies invalid gamma, thetaV or the temperatures (reported as value), or a static temperature above the total. NoValueError reports a nonfinite
-// result.
+// identifies invalid gamma, thetaV or the temperatures (reported as value), or a static temperature above the total. NoValueError reports a nonfinite result.
 func VibrationalIsentropicPressureRatio[T Float](gamma, thetaV, totalTemperature, temperature T) (T, error) {
 	if err := checkVibStates(gamma, thetaV, totalTemperature, temperature); err != nil {
 		return 0, err
