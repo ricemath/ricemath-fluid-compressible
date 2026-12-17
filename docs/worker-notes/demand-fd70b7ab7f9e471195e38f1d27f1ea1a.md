@@ -5,6 +5,8 @@ Intent: native Ada port and Perl FFI binding for the eleven x28 functions listed
 Why: the note says C and wasm exist and require Rust bit agreement; Ada is a native port (ada/ only) and Perl binds the C library (perl/ only). Tests must agree with Rust under the existing rule. Gate last line must be GATE GREEN.
 
 Plan: read Ada/Perl layouts, C x28 header, and Rust solvers; add Ada modules plus tests; add Perl bindings plus tests; extend the expansion note; run the focused tests then tools/gate.sh.
+
+Tried: the eleven functions are in the Rust crate and the C header. Ada is a native generic port; Perl binds C and must stay out of the main 50-name export list so the fixture replay still matches. Next: write the four Ada packages and perl/lib HighSpeed, then compare with target/wasm/x28_results.tsv.
 - 2026-12-17T00:15:05Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-fd70b7ab7f9e471195e38f1d27f1ea1a.md.
 - 2026-12-17T00:16:08Z launcher: no commit for 60 s; 154 s elapsed. Files changed so far: docs/worker-notes/demand-fd70b7ab7f9e471195e38f1d27f1ea1a.md.
 - 2026-12-17T00:17:12Z launcher: no commit for 60 s; 217 s elapsed. Files changed so far: docs/worker-notes/demand-fd70b7ab7f9e471195e38f1d27f1ea1a.md.
