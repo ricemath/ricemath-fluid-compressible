@@ -61,8 +61,10 @@ func TestX28MatchesRust(t *testing.T) {
 		near(t, []float64{must(EndWallReflectedShockPressureRatio(r[0], r[1]))}, r[2:3], 1e-11)
 	}
 	for _, r := range x28Rows(t, "VIB") {
-		near(t, []float64{must(VibrationalGamma(r[0], r[1], r[3])), must(VibrationalIsentropicMach(r[0], r[1], r[2], r[3])),
-			must(VibrationalIsentropicPressureRatio(r[0], r[1], r[2], r[3]))}, r[4:7], 1e-11)
+		near(t, []float64{
+			must(VibrationalGamma(r[0], r[1], r[3])), must(VibrationalIsentropicMach(r[0], r[1], r[2], r[3])),
+			must(VibrationalIsentropicPressureRatio(r[0], r[1], r[2], r[3])),
+		}, r[4:7], 1e-11)
 	}
 	for _, r := range x28Rows(t, "VIB_SHOCK") {
 		s := must(VibrationalNormalShock(r[0], r[1], r[2], r[3]))
