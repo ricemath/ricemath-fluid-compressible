@@ -7,12 +7,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
+HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
 OUT = ROOT / "matlab" / "generated"
 PKG = OUT / "+ricemath" / "+fluidcompressible"
 CR = "%   Copyright (c) 2026 Kevin J. Rice"
 PROTO = re.compile(r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);$")
 SECTION = re.compile(r"^/\* (.*)\. \*/$")
 ARG = re.compile(r"^(double|float|int32_t) \*?(\w+)$")
+PROTO_X28 = re.compile(r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);")
+SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
+# Values written to out by each X28 function (see the header comment); others write one.
+NOUT = {"conical_shock_flow_taylor_maccoll": 3, "shock_polar_velocity": 2,
+        "shock_polar_pressure": 2, "oblique_shock_regular_reflection": 6,
+        "vibrational_normal_shock": 3}
 DOC = {
     "gamma": "ratio of specific heats (no unit)", "mach": "Mach number (no unit)",
     "ratio": "ratio (no unit)", "value": "function value (no unit)",
@@ -20,6 +27,9 @@ DOC = {
     "beta": "wave angle (rad)", "theta": "flow deflection angle (rad)",
     "turn": "turn angle (rad)", "regime": "regime code, scalar: 0 subsonic, 1 supersonic",
     "branch": "shock branch code, scalar: 0 weak, 1 strong",
+    "theta_v": "vibration temperature (same unit as the temperatures)",
+    "temperature": "static temperature (same unit as theta_v)",
+    "total_temperature": "total temperature (same unit as theta_v)",
 }
 ERRORS = "invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error"
 def parse() -> list[tuple]:
@@ -36,6 +46,13 @@ def parse() -> list[tuple]:
         ints = [n for t, n in args if t == "int32_t"]
         floats = [n for t, n in args if t == "double"]
         rows.append((proto.group(1), section, floats, ints[0] if ints else None))
+    for line in HEADER_X28.read_text().splitlines():
+        proto = PROTO_X28.match(line)
+        if proto:
+            args = [a.split() for a in proto.group(2).split(", ")]
+            ints = [n for t, n in args if t == "int32_t"]
+            floats = [n for t, n in args if t == "T"]
+            rows.append((proto.group(1), SECTION_X28, floats, ints[0] if ints else None))
     return rows
 
 
@@ -56,25 +73,35 @@ def table(rows: list[tuple]) -> str:
         "#ifndef RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n"
         "#define RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n\n"
         "#include <stddef.h>\n#include <stdint.h>\n\n"
-        '#include "ricemath_fluid_compressible.h"\n\n'
+        '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n\n'
         f"#define RMX_MAX_ARGS {max(len(r[2]) for r in rows)}\n"
+        f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
     )
     out = [top]
     for bits, ctype in (("64", "double"), ("32", "float")):
         out.append(f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
                    "    rm_comp_error_detail *detail);")
     out.append("typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
-               "    int has_int;\n    rmx_call64 call64;\n    rmx_call32 call32;\n} rmx_entry;\n")
+               "    int has_int;\n    int nout;\n    rmx_call64 call64;\n    rmx_call32 call32;\n} rmx_entry;\n")
     for name, _section, floats, int_name in rows:
         out += adapter(name, floats, int_name, "double", "")
         out += adapter(name, floats, int_name, "float", "_f32")
     out += ["", "static const rmx_entry rmx_table[] = {"]
     for name, _section, floats, int_name in rows:
-        out.append(f'    {{"{name}", {len(floats)}, {int(bool(int_name))}, rmx_{name}, '
+        out.append(f'    {{"{name}", {len(floats)}, {int(bool(int_name))}, {NOUT.get(name, 1)}, rmx_{name}, '
                    f"rmx_{name}_f32}},")
     out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])",
             "", "#endif", ""]
     return "\n".join(out)
+
+
+def outdoc(name: str) -> str:
+    """Return the output line of the help text."""
+    if NOUT.get(name, 1) > 1:
+        return (f"%   Output: OUT, a numeric array with one row per input element and {NOUT[name]} "
+                "columns (single in, single out); the columns are the results of the C header order.")
+    return ("%   Output: OUT, the result, with the broadcast shape of the inputs "
+            "(single in, single out).")
 
 
 def wrapper(name: str, section: str, floats: list[str], int_name: str | None) -> str:
@@ -88,8 +115,7 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
         "%",
         "%   Inputs (real arrays, broadcast to one size; scalars expand):",
         *[f"%     {p.upper()}: {DOC[p]}" for p in params],
-        ("%   Output: OUT, the result, with the broadcast shape of the inputs "
-         "(single in, single out)."),
+        outdoc(name),
         "%   Errors: ricemath:fluidcompressible:<kind>, one of",
         f"%     {ERRORS}.", "%", CR,
         "    [out, err] = ricemath_fluidcompressible_call(nargout, "

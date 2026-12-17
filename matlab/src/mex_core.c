@@ -56,15 +56,18 @@ typedef double rmx_value64;
     static mxArray *loop##BITS(const rmx_entry *entry, const mxArray *prhs[], int32_t k, const mxArray *res) \
     { \
         const size_t n = mxGetNumberOfElements(res); \
+        const size_t rows = n / (size_t)entry->nout; \
         rmx_value##BITS *out = (rmx_value##BITS *)mxGetData(res); \
-        for (size_t i = 0; i < n; i++) { \
+        for (size_t i = 0; i < rows; i++) { \
             rmx_value##BITS a[RMX_MAX_ARGS] = {0}; \
             for (int j = 0; j < entry->nfloat; j++) { \
                 a[j] = ((const rmx_value##BITS *)mxGetData(prhs[1 + j]))[i]; \
             } \
             rm_comp_error_detail detail = {0}; \
-            const int32_t code = entry->call##BITS(a, k, &out[i], &detail); \
+            rmx_value##BITS buf[RMX_MAX_OUT] = {0}; \
+            const int32_t code = entry->call##BITS(a, k, buf, &detail); \
             if (code != 0) { return error_detail(code, &detail); } \
+            for (int j = 0; j < entry->nout; j++) { out[(size_t)j * rows + i] = buf[j]; } \
         } \
         return mxCreateDoubleMatrix(0, 0, mxREAL); \
     }
@@ -95,8 +98,9 @@ static void compute(const rmx_entry *entry, int nlhs, int nrhs, const mxArray *p
     }
     const int32_t k = entry->has_int != 0 ? read_code(prhs[nrhs - 1]) : 0;
     const mxClassID cls = mxGetClassID(prhs[1]);
-    mxArray *res = mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]),
-                                        mxGetDimensions(prhs[1]), cls, mxREAL);
+    mxArray *res = entry->nout > 1
+        ? mxCreateNumericMatrix(mxGetNumberOfElements(prhs[1]), (size_t)entry->nout, cls, mxREAL)
+        : mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]), mxGetDimensions(prhs[1]), cls, mxREAL);
     mxArray *err = cls == mxSINGLE_CLASS ? loop32(entry, prhs, k, res) : loop64(entry, prhs, k, res);
     if (!mxIsEmpty(err)) {
         mxDestroyArray(res);
