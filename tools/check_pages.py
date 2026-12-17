@@ -12,7 +12,7 @@ Go=go/README.md
 Python=python/README.md
 JavaScript and TypeScript=wasm/js/README.md
 C=docs/c-api.md
-R{u}={c}r
+R=r/README.md
 Perl=docs/perl.md
 Java{u}={c}java
 Ada=docs/ada.md
@@ -38,7 +38,14 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 SPECIAL = ("functions.md", "under-construction.md")
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md"]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "docs/*.md",
+]
 PAGES += ["docs/pages/*.md"]
 
 
