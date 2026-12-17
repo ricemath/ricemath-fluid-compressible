@@ -180,7 +180,20 @@ def user_page(functions, docs):
     return "\n".join(out)
 
 
+def link_languages():
+    """Point the R entry of each Languages line at r/README.md."""
+    old = f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)"
+    new = f"[R]({REPO}/blob/main/r/README.md)"
+    for pattern in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
+                    "docs/*.md", "docs/pages/*.md"):
+        for path in ROOT.glob(pattern):
+            text = path.read_text()
+            if old in text:
+                path.write_text(text.replace(old, new))
+
+
 def main():
+    link_languages()
     functions = header_functions()
     docs = doc_sections()
     (R / "src/wrappers.c").write_text(c_source(functions))

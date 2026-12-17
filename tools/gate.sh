@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -25,9 +25,10 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 # Release CI pins 1.100.1. That install can hold the targets when the active one does not.
 listed=$(rustup +1.100.1 target list --installed 2>/dev/null || true)
 case $'\n'"$listed"$'\n' in
@@ -387,6 +388,11 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
+
+step "R package: install and test"
+mkdir -p target/r-lib
+R CMD INSTALL --preclean --clean --library=target/r-lib r
+R_LIBS="$PWD/target/r-lib" Rscript r/tests/testthat.R
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/capi/smoke
