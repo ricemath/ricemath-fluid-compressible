@@ -61,22 +61,20 @@ func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bo
 	return 0, 0, behind, false, nil
 }
 
-// ConicalShockFlowTaylorMaccoll returns the cone angle (radians), surface Mach and surface pressure ratio p_cone/p1 of the conical shock with wave angle
-// beta (radians), by Taylor-Maccoll integration. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach angle, no cone surface, or a nonfinite result. Accuracy falls for very thin cones.
+// ConicalShockFlowTaylorMaccoll returns the cone angle (radians), surface Mach and surface pressure ratio p_cone/p1 of the conical shock with wave angle beta (radians), by Taylor-Maccoll integration. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach angle, no cone surface, or a nonfinite result. Accuracy falls for very thin cones.
 func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], error) {
-	none := ConeFlow[T]{}
 	angle, surface, behind, found, err := coneMarch(gamma, mach, beta)
 	if err != nil {
-		return none, err
+		return ConeFlow[T]{}, err
 	}
 	if !found {
-		return none, &NoValueError{Reason: "no cone surface for this wave angle"}
+		return ConeFlow[T]{}, &NoValueError{Reason: "no cone surface for this wave angle"}
 	}
 	jump, err := NormalShockPressureRatio(gamma, fmax(T(mach*sin(beta)), 1))
 	pb, err2 := IsentropicPressureRatio(gamma, behind)
 	ps, err3 := IsentropicPressureRatio(gamma, surface)
 	if err = errors.Join(err, err2, err3); err != nil {
-		return none, err
+		return ConeFlow[T]{}, err
 	}
 	p, err := value(jump * (pb / ps))
 	return ConeFlow[T]{angle, surface, p}, err
@@ -90,17 +88,14 @@ func coneAngleOrZero[T Float](gamma, mach, beta T) (T, error) {
 	return choose(found, angle, 0), err
 }
 
-
 // conePeak returns (wave angle, cone angle) at the largest cone angle by golden-section search.
 func conePeak[T Float](gamma, mach T) (T, T, error) {
 	if err := errors.Join(checkGamma(gamma), checkAtLeastOne("mach", mach)); err != nil {
 		return 0, 0, err
 	}
-	ratio := fromF64[T](0.618_033_988_749_894_9)
-	low, high := asin(1/mach), fromF64[T](math.Pi/2)
+	ratio, low, high := fromF64[T](0.618_033_988_749_894_9), asin(1/mach), fromF64[T](math.Pi/2)
 	for i := 0; i < 40; i++ {
-		left := high - T(ratio*(high-low))
-		right := low + T(ratio*(high-low))
+		left, right := high-T(ratio*(high-low)), low+T(ratio*(high-low))
 		l, err := coneAngleOrZero(gamma, mach, left)
 		r, err2 := coneAngleOrZero(gamma, mach, right)
 		if err = errors.Join(err, err2); err != nil {
@@ -113,8 +108,7 @@ func conePeak[T Float](gamma, mach T) (T, T, error) {
 	return beta, angle, err
 }
 
-// ConicalShockMaxConeAngleTaylorMaccoll returns the largest half angle of a cone with an attached shock, in radians. InvalidInputError identifies invalid
-// gamma or mach (mach >= 1) in order. NoValueError reports that no attached conical shock exists (Mach 1) or a nonfinite result.
+// ConicalShockMaxConeAngleTaylorMaccoll returns the largest half angle of a cone with an attached shock, in radians. InvalidInputError identifies invalid gamma or mach (mach >= 1) in order. NoValueError reports that no attached conical shock exists (Mach 1) or a nonfinite result.
 func ConicalShockMaxConeAngleTaylorMaccoll[T Float](gamma, mach T) (T, error) {
 	_, angle, err := conePeak(gamma, mach)
 	if err != nil {
@@ -126,8 +120,7 @@ func ConicalShockMaxConeAngleTaylorMaccoll[T Float](gamma, mach T) (T, error) {
 	return 0, &NoValueError{Reason: "no attached conical shock"}
 }
 
-// ConicalShockWaveAngleTaylorMaccoll returns the wave angle (radians) of the conical shock of a cone with half angle coneAngle (radians) on the weak or
-// strong branch. InvalidInputError identifies invalid gamma, mach, or coneAngle (reported as theta) in order. NoValueError reports a cone angle above the maximum (detached shock) or a nonfinite result.
+// ConicalShockWaveAngleTaylorMaccoll returns the wave angle (radians) of the conical shock of a cone with half angle coneAngle (radians) on the weak or strong branch. InvalidInputError identifies invalid gamma, mach, or coneAngle (reported as theta) in order. NoValueError reports a cone angle above the maximum (detached shock) or a nonfinite result.
 func ConicalShockWaveAngleTaylorMaccoll[T Float](gamma, mach, coneAngle T, branch ShockBranch) (T, error) {
 	top, maxAngle, err := conePeak(gamma, mach)
 	if err = errors.Join(err, check("theta", "must be finite and greater than 0", isFinite(coneAngle) && coneAngle > 0)); err != nil {
@@ -136,8 +129,7 @@ func ConicalShockWaveAngleTaylorMaccoll[T Float](gamma, mach, coneAngle T, branc
 	if coneAngle > maxAngle {
 		return 0, &NoValueError{Reason: "cone angle is above the maximum for an attached shock"}
 	}
-	below := choose(branch == ShockBranchWeak, asin(1/mach), fromF64[T](math.Pi/2))
-	above := top
+	below, above := choose(branch == ShockBranchWeak, asin(1/mach), fromF64[T](math.Pi/2)), top
 	for i := 0; i < mantissaDigits[T](); i++ {
 		mid := 0.5 * (below + above)
 		a, err := coneAngleOrZero(gamma, mach, mid)

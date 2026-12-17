@@ -2,8 +2,7 @@ package fluidcompressible
 
 import "errors"
 
-// ShockPolarVelocity returns the velocity behind an oblique shock with wave angle beta (radians) as (u, v), divided by the free-stream speed; u is along
-// the free stream and v is normal to it. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach angle or a nonfinite result.
+// ShockPolarVelocity returns the velocity behind an oblique shock with wave angle beta (radians) as (u, v), divided by the free-stream speed; u is along the free stream and v is normal to it. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach angle or a nonfinite result.
 func ShockPolarVelocity[T Float](gamma, mach, beta T) (T, T, error) {
 	_, err := ObliqueShockDeflection(gamma, mach, beta)
 	s, c := sin(beta), cos(beta)
@@ -28,14 +27,12 @@ func ShockPolarPressure[T Float](gamma, mach, beta T) (T, T, error) {
 	return theta, p, err
 }
 
-// RegularReflection is the state of a regular reflection. Region 1 is upstream, region 2 lies between the two shocks and region 3 is behind the reflected
-// shock.
+// RegularReflection is the state of a regular reflection. Region 1 is upstream, region 2 lies between the two shocks and region 3 is behind the reflected shock.
 type RegularReflection[T Float] struct {
 	Deflection, IntermediateMach, ReflectedWaveAngle, WallAngle, DownstreamMach, PressureRatio T
 }
 
-// ObliqueShockRegularReflection returns the regular reflection of an oblique shock with wave angle incidentBeta (radians) from a wall parallel to the
-// free stream; branch selects the reflected shock. InvalidInputError identifies invalid gamma, mach or incidentBeta (reported as beta). NoValueError reports a subsonic region 2, no regular reflection, or a nonfinite result.
+// ObliqueShockRegularReflection returns the regular reflection of an oblique shock with wave angle incidentBeta (radians) from a wall parallel to the free stream; branch selects the reflected shock. InvalidInputError identifies invalid gamma, mach or incidentBeta (reported as beta). NoValueError reports a subsonic region 2, no regular reflection, or a nonfinite result.
 func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch ShockBranch) (RegularReflection[T], error) {
 	none := RegularReflection[T]{}
 	deflection, err := ObliqueShockDeflection(gamma, mach, incidentBeta)
