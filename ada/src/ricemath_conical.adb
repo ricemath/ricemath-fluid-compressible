@@ -89,7 +89,7 @@ package body Ricemath_Conical is
    end Step;
    function None return March_Result
    is (True, No_Value, 0, 0, False, 0.0, 0.0, 0.0);
-   function Found (Cone, Surface, Behind : Real) return March_Result
+   function Hit (Cone, Surface, Behind : Real) return March_Result
    is (True, No_Value, 0, 0, True, Cone, Surface, Behind);
    function March_Failed (Item : F.Result) return March_Result is
    begin
@@ -125,7 +125,7 @@ package body Ricemath_Conical is
       Surface := Step (A, Theta, Vr, Vt, High).Vr;
       Squared := Surface * Surface;
       return
-        Found
+        Hit
           (Theta - High,
            F.Sqrt (Squared / (A * (1.0 - Squared))),
            Behind);
