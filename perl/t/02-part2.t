@@ -3,8 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Math::RiceMath::FluidCompressible ();
-use FindBin                           ();
+use FindBin ();
 use lib "$FindBin::Bin/lib";
 use NativeLib ();
 my $PKG = 'Math::RiceMath::FluidCompressible';
@@ -22,6 +21,7 @@ if ( defined( my $why = NativeLib::skip_reason() ) ) {
     done_testing;
     exit 0;
 }
+require Math::RiceMath::FluidCompressible;
 
 # Expected bits: one run of the Rust core through the C library, two inputs for each function:
 # Columns: name, then arguments (comma separated), f64 bits, f32 bits for each input.

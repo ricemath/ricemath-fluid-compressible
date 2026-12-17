@@ -6,7 +6,9 @@ use Carp qw(croak);
 use Test2::V0;
 use File::Spec ();
 use File::Temp qw(tempdir);
-use FindBin    ();
+use FindBin ();
+use lib "$FindBin::Bin/lib";
+use NativeLib ();
 
 # Run every Perl example block of docs/perl.md and compare its output
 # with the text block that follows it.
@@ -16,6 +18,7 @@ my $lib  = File::Spec->catdir( $root,         'perl',            'lib' );
 my $doc  = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
 plan skip_all => q{repository checkout required} if !-e File::Spec->catfile( $root, q{.git} );
+if ( defined( my $why = NativeLib::skip_reason() ) ) { plan skip_all => $why }
 
 open my $in, '<', $doc or croak "open $doc: $!";
 local $/ = undef;

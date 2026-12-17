@@ -3,11 +3,11 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Math::RiceMath::FluidCompressible ();
-use FindBin                           ();
+use FindBin ();
 use lib "$FindBin::Bin/lib";
 use NativeLib ();
 if ( defined( my $why = NativeLib::skip_reason() ) ) { plan skip_all => $why }
+require Math::RiceMath::FluidCompressible;
 my $PKG   = 'Math::RiceMath::FluidCompressible';
 my @NAMES = qw(
     normal_shock_mach_from_pressure_ratio
