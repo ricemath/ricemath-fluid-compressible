@@ -84,10 +84,7 @@ type VibrationalShock[T Float] struct {
 // upstream temperature. InvalidInputError identifies invalid gamma, thetaV, mach (>= 1) or temperature. NoValueError reports a nonfinite result.
 func VibrationalNormalShock[T Float](gamma, thetaV, mach, temperature T) (VibrationalShock[T], error) {
 	none := VibrationalShock[T]{}
-	if err := errors.Join(checkVib(gamma, thetaV), checkAtLeastOne("mach", mach)); err != nil {
-		return none, err
-	}
-	if err := checkVib(gamma, temperature); err != nil {
+	if err := errors.Join(checkVib(gamma, thetaV), checkAtLeastOne("mach", mach), checkVib(gamma, temperature)); err != nil {
 		return none, err
 	}
 	if mach <= 1 {

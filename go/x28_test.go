@@ -42,8 +42,7 @@ func TestX28MatchesRust(t *testing.T) {
 	for _, r := range x28Rows(t, "CONE") {
 		f := must(ConicalShockFlowTaylorMaccoll(r[0], r[1], r[2]))
 		near(t, []float64{f.ConeAngle, f.SurfaceMach, f.SurfacePressureRatio}, r[3:6], 1e-9)
-		small := must(ConicalShockFlowTaylorMaccoll(float32(r[0]), float32(r[1]), float32(r[2])))
-		near(t, []float64{float64(small.ConeAngle)}, r[3:4], 1e-3)
+		near(t, []float64{float64(must(ConicalShockFlowTaylorMaccoll(float32(r[0]), float32(r[1]), float32(r[2]))).ConeAngle)}, r[3:4], 1e-3)
 		weak := must(ConicalShockWaveAngleTaylorMaccoll(r[0], r[1], r[3], ShockBranchWeak))
 		strong := must(ConicalShockWaveAngleTaylorMaccoll(r[0], r[1], r[3], ShockBranchStrong))
 		if weak >= strong || (math.Abs(weak-r[2]) > 1e-7 && math.Abs(strong-r[2]) > 1e-7) ||

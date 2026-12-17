@@ -6,12 +6,10 @@ import "errors"
 // the free stream and v is normal to it. InvalidInputError identifies invalid gamma, mach or beta in order. NoValueError reports beta below the Mach
 // angle or a nonfinite result.
 func ShockPolarVelocity[T Float](gamma, mach, beta T) (T, T, error) {
-	if _, err := ObliqueShockDeflection(gamma, mach, beta); err != nil {
-		return 0, 0, err
-	}
+	_, err := ObliqueShockDeflection(gamma, mach, beta)
 	s, c := sin(beta), cos(beta)
-	rho, err := NormalShockDensityRatio(gamma, fmax(T(mach*s), 1))
-	if err != nil {
+	rho, err2 := NormalShockDensityRatio(gamma, fmax(T(mach*s), 1))
+	if err = errors.Join(err, err2); err != nil {
 		return 0, 0, err
 	}
 	loss := 1 - 1/rho
@@ -51,13 +49,10 @@ func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch 
 		return none, &NoValueError{Reason: "the flow behind the incident shock is subsonic"}
 	}
 	beta2, err := ObliqueShockWaveAngle(gamma, mach2, fmax(deflection, 0), branch)
-	if err != nil {
-		return none, err
-	}
-	first, err := NormalShockPressureRatio(gamma, fmax(T(mach*sin(incidentBeta)), 1))
-	second, err2 := NormalShockPressureRatio(gamma, fmax(T(mach2*sin(beta2)), 1))
-	mach3, err3 := ObliqueShockDownstreamMach(gamma, mach2, beta2)
-	if err = errors.Join(err, err2, err3); err != nil {
+	first, err2 := NormalShockPressureRatio(gamma, fmax(T(mach*sin(incidentBeta)), 1))
+	second, err3 := NormalShockPressureRatio(gamma, fmax(T(mach2*sin(beta2)), 1))
+	mach3, err4 := ObliqueShockDownstreamMach(gamma, mach2, beta2)
+	if err = errors.Join(err, err2, err3, err4); err != nil {
 		return none, err
 	}
 	p, err := value(first * second)

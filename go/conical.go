@@ -24,27 +24,21 @@ func coneStep[T Float](a, theta, vr, vt, h T) (T, T) {
 	k20, k21 := coneSlope(a, mid, vr+T(0.5*d*k10), vt+T(0.5*d*k11))
 	k30, k31 := coneSlope(a, mid, vr+T(0.5*d*k20), vt+T(0.5*d*k21))
 	k40, k41 := coneSlope(a, theta+d, vr+T(d*k30), vt+T(d*k31))
-	sixth := d / 6
-	return vr + T(sixth*(k10+T(2*(k20+k30))+k40)), vt + T(sixth*(k11+T(2*(k21+k31))+k41))
+	return vr + T(d/6*(k10+T(2*(k20+k30))+k40)), vt + T(d/6*(k11+T(2*(k21+k31))+k41))
 }
 
 // coneMarch returns (cone angle, surface Mach, Mach behind the shock) and found=false when no surface exists.
 func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bool, err error) {
 	deflection, err := ObliqueShockDeflection(gamma, mach, beta)
-	if err != nil {
-		return 0, 0, 0, false, err
-	}
-	behind, err = ObliqueShockDownstreamMach(gamma, mach, beta)
-	if err != nil {
+	behind, err2 := ObliqueShockDownstreamMach(gamma, mach, beta)
+	if err = errors.Join(err, err2); err != nil {
 		return 0, 0, 0, false, err
 	}
 	a := 0.5 * (gamma - 1)
 	speed := sqrt(1 / (1 + 1/T(a*behind*behind)))
 	steps := choose(is32[T](), 500, 4000)
 	h := beta / T(steps)
-	theta := beta
-	vr := speed * cos(beta-deflection)
-	vt := -speed * sin(beta-deflection)
+	theta, vr, vt := beta, speed*cos(beta-deflection), -speed*sin(beta-deflection)
 	if vt >= 0 {
 		return 0, 0, behind, false, nil
 	}
@@ -80,12 +74,9 @@ func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], e
 		return none, &NoValueError{Reason: "no cone surface for this wave angle"}
 	}
 	jump, err := NormalShockPressureRatio(gamma, fmax(T(mach*sin(beta)), 1))
-	if err != nil {
-		return none, err
-	}
-	pb, err := IsentropicPressureRatio(gamma, behind)
-	ps, err2 := IsentropicPressureRatio(gamma, surface)
-	if err = errors.Join(err, err2); err != nil {
+	pb, err2 := IsentropicPressureRatio(gamma, behind)
+	ps, err3 := IsentropicPressureRatio(gamma, surface)
+	if err = errors.Join(err, err2, err3); err != nil {
 		return none, err
 	}
 	p, err := value(jump * (pb / ps))
