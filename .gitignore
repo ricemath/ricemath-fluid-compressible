@@ -12,5 +12,6 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+/scratch/
 # Python build output
 /python/build/
