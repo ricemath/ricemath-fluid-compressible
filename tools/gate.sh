@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
   prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -393,6 +393,28 @@ step "R package: install and test"
 mkdir -p target/r-lib
 R CMD INSTALL --preclean --clean --library=target/r-lib r
 R_LIBS="$PWD/target/r-lib" Rscript r/tests/testthat.R
+
+step "Fortran: build with warnings as errors, replay the fixtures, example as in fortran/README.md"
+cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+(
+  cd fortran
+  F_FLAGS="-std=f2018 -Wall -Wextra -Werror -fimplicit-none"
+  F_LINK="-L$PWD/../target/release"
+  export LD_LIBRARY_PATH="$PWD/../target/release"
+  fpm test --flag "$F_FLAGS" --link-flag "$F_LINK"
+  mkdir -p ../target/fortran
+  fpm run --example quickstart --flag "$F_FLAGS" --link-flag "$F_LINK" > ../target/fortran/example.actual
+)
+awk '
+  $0 == "<!-- expected output of fortran/example/quickstart.f90 -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' fortran/README.md > target/fortran/example.expected
+test -s target/fortran/example.expected
+diff -u target/fortran/example.expected target/fortran/example.actual
+awk '$0 == "```fortran" { block = 1; next } block && $0 == "```" { exit } block { print }' \
+  fortran/README.md | diff -u fortran/example/quickstart.f90 -
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/capi/smoke
