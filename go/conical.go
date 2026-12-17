@@ -1,6 +1,9 @@
 package fluidcompressible
 
-import "math"
+import (
+	"errors"
+	"math"
+)
 
 // ConeFlow is the flow of a cone with an attached conical shock.
 type ConeFlow[T Float] struct {
@@ -79,15 +82,6 @@ func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bo
 // Mach angle, no cone surface, or a nonfinite result. Accuracy falls for very thin cones.
 func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], error) {
 	none := ConeFlow[T]{}
-	if err := checkGamma(gamma); err != nil {
-		return none, err
-	}
-	if err := checkAtLeastOne("mach", mach); err != nil {
-		return none, err
-	}
-	if err := checkWaveAngle(beta); err != nil {
-		return none, err
-	}
 	angle, surface, behind, found, err := coneMarch(gamma, mach, beta)
 	if err != nil {
 		return none, err
@@ -107,17 +101,11 @@ func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], e
 	if err != nil {
 		return none, err
 	}
-	out := none
-	if out.ConeAngle, err = value(angle); err != nil {
+	p, err := value(jump * (pb / ps))
+	if err != nil {
 		return none, err
 	}
-	if out.SurfaceMach, err = value(surface); err != nil {
-		return none, err
-	}
-	if out.SurfacePressureRatio, err = value(jump * (pb / ps)); err != nil {
-		return none, err
-	}
-	return out, nil
+	return ConeFlow[T]{angle, surface, p}, nil
 }
 
 func coneAngleOrZero[T Float](gamma, mach, beta T) (T, error) {
@@ -147,11 +135,8 @@ func conePeak[T Float](gamma, mach T) (T, T, error) {
 		left := high - T(ratio*(high-low))
 		right := low + T(ratio*(high-low))
 		l, err := coneAngleOrZero(gamma, mach, left)
-		if err != nil {
-			return 0, 0, err
-		}
-		r, err := coneAngleOrZero(gamma, mach, right)
-		if err != nil {
+		r, err2 := coneAngleOrZero(gamma, mach, right)
+		if err = errors.Join(err, err2); err != nil {
 			return 0, 0, err
 		}
 		if l < r {

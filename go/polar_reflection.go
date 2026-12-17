@@ -18,10 +18,7 @@ func ShockPolarVelocity[T Float](gamma, mach, beta T) (T, T, error) {
 		return 0, 0, err
 	}
 	v, err := value(T(loss*s) * c)
-	if err != nil {
-		return 0, 0, err
-	}
-	return u, v, nil
+	return u, v, err
 }
 
 // ShockPolarPressure returns the deflection (radians) and the static pressure ratio p2/p1 behind an oblique shock with wave angle beta (radians).
@@ -32,10 +29,7 @@ func ShockPolarPressure[T Float](gamma, mach, beta T) (T, T, error) {
 		return 0, 0, err
 	}
 	p, err := NormalShockPressureRatio(gamma, fmax(T(mach*sin(beta)), 1))
-	if err != nil {
-		return 0, 0, err
-	}
-	return theta, p, nil
+	return theta, p, err
 }
 
 // RegularReflection is the state of a regular reflection. Region 1 is upstream, region 2 lies between the two shocks and region 3 is behind the reflected
@@ -98,12 +92,6 @@ func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch 
 // ((3 gamma-1) r-(gamma-1))/((gamma-1) r+gamma+1). incidentMach >= 1 is the Mach number of the incident shock. InvalidInputError identifies invalid
 // gamma or incidentMach (reported as mach) in order. NoValueError reports a nonfinite result.
 func EndWallReflectedShockPressureRatio[T Float](gamma, incidentMach T) (T, error) {
-	if err := checkGamma(gamma); err != nil {
-		return 0, err
-	}
-	if err := checkAtLeastOne("mach", incidentMach); err != nil {
-		return 0, err
-	}
 	r, err := NormalShockPressureRatio(gamma, incidentMach)
 	if err != nil {
 		return 0, err
