@@ -74,18 +74,15 @@ package body Ricemath_Vibrational is
      (Gamma, Theta_V, Total, Static : Real) return F.Result
    is
       Checked : constant F.Result := Gas (Gamma, Theta_V);
-      Hot     : F.Result;
+      Hot_1   : constant F.Result := Positive ("value", Total);
+      Hot_2   : constant F.Result := Positive ("value", Static);
    begin
       if not Checked.Ok then
          return Checked;
-      end if;
-      Hot := Positive ("value", Total);
-      if not Hot.Ok then
-         return Hot;
-      end if;
-      Hot := Positive ("value", Static);
-      if not Hot.Ok then
-         return Hot;
+      elsif not Hot_1.Ok then
+         return Hot_1;
+      elsif not Hot_2.Ok then
+         return Hot_2;
       elsif Static > Total then
          return
            Shared.Invalid
@@ -130,16 +127,16 @@ package body Ricemath_Vibrational is
      (Gamma, Theta_V, Mach, Temperature : Real) return Shock_Result
    is
       Checked : constant F.Result := Gas (Gamma, Theta_V);
-      Hot     : F.Result;
+      Hot     : constant F.Result := Positive ("value", Temperature);
       Heat, Speed, H1, Low, High, E, T, Rise, Residual, Pressure : Real;
    begin
       if not Checked.Ok then
          return Failed (Checked);
       end if;
       if not F.Is_Finite (Mach) or else Mach < 1.0 then
-         return Failed (Shared.Invalid ("mach", "must be finite and at least 1"));
+         return
+           Failed (Shared.Invalid ("mach", "must be finite and at least 1"));
       end if;
-      Hot := Positive ("value", Temperature);
       if not Hot.Ok then
          return Failed (Hot);
       elsif Mach <= 1.0 then
