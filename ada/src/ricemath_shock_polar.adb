@@ -1,10 +1,9 @@
 --  Copyright (c) 2026 Kevin J. Rice
-with Ricemath_Fanno;
+
 with Ricemath_Normal_Shock;
 with Ricemath_Oblique;
 
 package body Ricemath_Shock_Polar is
-   package Shared is new Ricemath_Fanno (Real, F);
    package Shock is new Ricemath_Normal_Shock (Real, F);
    package Oblique is new Ricemath_Oblique (Real, F);
    function Missing (Reason : String) return Pair_Result
@@ -13,6 +12,7 @@ package body Ricemath_Shock_Polar is
        0,
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
+   function Failed (Item : F.Result) return Pair_Result;
    function Failed (Item : F.Result) return Pair_Result is
    begin
       if not Item.Ok then
@@ -25,6 +25,7 @@ package body Ricemath_Shock_Polar is
       end if;
       return Missing ("the result is not a finite value of the type");
    end Failed;
+   function Done (First, Second : Real) return Pair_Result;
    function Done (First, Second : Real) return Pair_Result is
       Nonfinite : constant String :=
         "the result is not a finite value of the type";
