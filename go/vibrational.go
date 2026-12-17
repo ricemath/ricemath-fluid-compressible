@@ -105,11 +105,7 @@ func VibrationalNormalShock[T Float](gamma, thetaV, mach, temperature T) (Vibrat
 			rise = vibEnthalpy(gamma, thetaV, T(temperature*t)) - h1
 		}
 		residual := rise - T(T(T(0.5*speed)*temperature)*(1-e))*(1+e)
-		if residual < 0 {
-			low = e
-		} else {
-			high = e
-		}
+		low, high = choose(residual < 0, e, low), choose(residual < 0, high, e)
 	}
 	e := 0.5 * (low + high)
 	pressure := 1 + T(speed*(1-e))

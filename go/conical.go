@@ -54,11 +54,8 @@ func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bo
 			low, high := T(0), h
 			for j := 0; j < mantissaDigits[T](); j++ {
 				mid := 0.5 * (low + high)
-				if _, t := coneStep(a, theta, vr, vt, mid); t < 0 {
-					low = mid
-				} else {
-					high = mid
-				}
+				_, t := coneStep(a, theta, vr, vt, mid)
+				low, high = choose(t < 0, mid, low), choose(t < 0, high, mid)
 			}
 			s, _ := coneStep(a, theta, vr, vt, high)
 			sq := s * s
@@ -97,13 +94,10 @@ func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], e
 
 func coneAngleOrZero[T Float](gamma, mach, beta T) (T, error) {
 	angle, _, _, found, err := coneMarch(gamma, mach, beta)
-	if err != nil {
-		if _, ok := err.(*NoValueError); ok { //nolint:errorlint // the solver returns the concrete type unwrapped
-			return 0, nil
-		}
-		return 0, err
+	if errors.Is(err, ErrNoValue) {
+		return 0, nil
 	}
-	return choose(found, angle, 0), nil
+	return choose(found, angle, 0), err
 }
 
 func machWave[T Float](mach T) T { return asin(1 / mach) }
@@ -123,11 +117,7 @@ func conePeak[T Float](gamma, mach T) (T, T, error) {
 		if err = errors.Join(err, err2); err != nil {
 			return 0, 0, err
 		}
-		if l < r {
-			low = left
-		} else {
-			high = right
-		}
+		low, high = choose(l < r, left, low), choose(l < r, high, right)
 	}
 	beta := 0.5 * (low + high)
 	angle, err := coneAngleOrZero(gamma, mach, beta)
@@ -152,10 +142,7 @@ func ConicalShockMaxConeAngleTaylorMaccoll[T Float](gamma, mach T) (T, error) {
 // the maximum (detached shock) or a nonfinite result.
 func ConicalShockWaveAngleTaylorMaccoll[T Float](gamma, mach, coneAngle T, branch ShockBranch) (T, error) {
 	top, maxAngle, err := conePeak(gamma, mach)
-	if err != nil {
-		return 0, err
-	}
-	if err := check("theta", "must be finite and greater than 0", isFinite(coneAngle) && coneAngle > 0); err != nil {
+	if err = errors.Join(err, check("theta", "must be finite and greater than 0", isFinite(coneAngle) && coneAngle > 0)); err != nil {
 		return 0, err
 	}
 	if coneAngle > maxAngle {
@@ -169,11 +156,7 @@ func ConicalShockWaveAngleTaylorMaccoll[T Float](gamma, mach, coneAngle T, branc
 		if err != nil {
 			return 0, err
 		}
-		if a < coneAngle {
-			below = mid
-		} else {
-			above = mid
-		}
+		below, above = choose(a < coneAngle, mid, below), choose(a < coneAngle, above, mid)
 	}
 	return value(above)
 }

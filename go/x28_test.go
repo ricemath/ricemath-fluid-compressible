@@ -20,7 +20,7 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 	body, _, _ := strings.Cut(rest, "];")
 	var rows [][]float64
 	for _, m := range regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1) {
-		var row []float64
+		row := []float64{}
 		for _, f := range strings.Split(m[1], ",") {
 			row = append(row, must(strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(f), "_", ""), 64)))
 		}
