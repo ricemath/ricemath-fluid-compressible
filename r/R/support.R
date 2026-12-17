@@ -1,9 +1,9 @@
 rm_number <- function(x, name) {
   if (!is.numeric(x) && !identical(x, NA)) {
-    rm_stop(1L, "invalid input", name, "not a number")
+    rm_stop(1L, "invalid_input", name, "not a number")
   }
   if (length(x) != 1L) {
-    rm_stop(1L, "invalid input", name, "not one value")
+    rm_stop(1L, "invalid_input", name, "not one value")
   }
   as.double(x)
 }
@@ -11,7 +11,7 @@ rm_number <- function(x, name) {
 rm_choice <- function(x, name, choices) {
   index <- if (is.character(x) && length(x) == 1L) match(x, choices) else NA_integer_
   if (is.na(index)) {
-    rm_stop(1L, "invalid input", name, paste("use one of:", paste(choices, collapse = ", ")))
+    rm_stop(1L, "invalid_input", name, paste("use one of:", paste(choices, collapse = ", ")))
   }
   index - 1L
 }
