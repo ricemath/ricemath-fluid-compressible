@@ -103,11 +103,21 @@ assert '--density K' in readme and '--out DIR' in readme
 
 #[test]
 fn density_grids_and_cli_preserve_defaults_and_protect_fixtures() {
+    // This test checks a repository tool. An environment without Python 3 (for example an
+    // emulator container) skips it. The gate requires Python 3, so the gate always runs it.
+    if !Command::new("python3")
+        .args(["-I", "-c", ""])
+        .output()
+        .is_ok_and(|probe| probe.status.success())
+    {
+        eprintln!("SKIPPED: python3 is missing; the fixture generator check needs it");
+        return;
+    }
     let output = Command::new("python3")
-        .args(["-I", "-c", SCRIPT])
+        .args(["-I", "-X", "utf8", "-c", SCRIPT])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
-        .expect("Python 3 is required by the repository gate");
+        .expect("run python3");
     assert!(
         output.status.success(),
         "{}",

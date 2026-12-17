@@ -3,6 +3,11 @@ function test_pkg(isolated)
     %   Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     if nargin == 0
+        [probe, ~] = system('python3 -I -c "" 2>&1');
+        if probe ~= 0
+            fprintf('SKIPPED: python3 is missing; the package build tool needs it\n');
+            return
+        end
         quote = char(39);
         here = strrep(fileparts(mfilename('fullpath')), quote, [quote quote]);
         expression = ['addpath(' quote here quote '); try; test_pkg(true); ' ...

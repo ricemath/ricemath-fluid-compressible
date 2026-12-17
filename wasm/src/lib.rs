@@ -289,7 +289,7 @@ mod tests {
         let e = ipr(1.0, 2.0).unwrap_err();
         assert_eq!(run::<f64>(17, 0, &[1.0, 2.0]), 1);
         assert_eq!(last(), error_record(&e));
-        assert_eq!(last().name[..6], b"gamma\0".map(|c| i8::from_ne_bytes([c])));
+        assert_eq!(last().name[..6], b"gamma\0".map(|c| c_char::from_ne_bytes([c])));
         assert!(rm_comp_wasm_result().is_nan());
         assert_eq!(run::<f64>(50, 0, &[1.4, 2.0]), 100);
         assert_eq!(run::<f64>(17, 0, &[1.4]), 100);

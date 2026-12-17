@@ -27,6 +27,11 @@ function test_docs(document)
     generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
     quote = char(39);
     quoted = [quote strrep(generator, quote, [quote '"' quote '"' quote]) quote];
+    [probe, ~] = system('python3 -I -c "" 2>&1');
+    if probe ~= 0
+        fprintf('SKIPPED: python3 is missing; the API index check needs it\n');
+        return
+    end
     [status, names] = system(['python3 -I ' quoted ' --list']);
     assert(status, 0);
     names = strsplit(strtrim(names), sprintf('\n'));
