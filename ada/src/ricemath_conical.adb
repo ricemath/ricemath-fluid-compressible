@@ -46,6 +46,7 @@ package body Ricemath_Conical is
        0,
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
+   function Failed (Item : F.Result) return Cone_Result;
    function Failed (Item : F.Result) return Cone_Result is
    begin
       if not Item.Ok then
@@ -64,6 +65,7 @@ package body Ricemath_Conical is
        0,
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
+   function Slope (A, Theta, Vr, Vt : Real) return State;
    function Slope (A, Theta, Vr, Vt : Real) return State is
       C   : constant Real := A * (1.0 - Vr * Vr - Vt * Vt);
       Cot : constant Real := F.Cos (Theta) / F.Sin (Theta);
@@ -71,6 +73,7 @@ package body Ricemath_Conical is
       return
         (Vt, (Vt * Vt * Vr - C * (2.0 * Vr + Vt * Cot)) / (C - Vt * Vt));
    end Slope;
+   function Step (A, Theta, Vr, Vt, H : Real) return State;
    function Step (A, Theta, Vr, Vt, H : Real) return State is
       D          : constant Real := -H;
       Mid        : constant Real := Theta + 0.5 * D;
@@ -91,6 +94,7 @@ package body Ricemath_Conical is
    is (True, No_Value, 0, 0, False, 0.0, 0.0, 0.0);
    function Hit (Cone, Surface, Behind : Real) return March_Result
    is (True, No_Value, 0, 0, True, Cone, Surface, Behind);
+   function March_Failed (Item : F.Result) return March_Result;
    function March_Failed (Item : F.Result) return March_Result is
    begin
       if not Item.Ok then
@@ -103,6 +107,9 @@ package body Ricemath_Conical is
       end if;
       return None;
    end March_Failed;
+   function Surface_Hit
+     (A, Theta, Vr, Vt, H, Behind : Real) return March_Result
+;
    function Surface_Hit
      (A, Theta, Vr, Vt, H, Behind : Real) return March_Result
    is
@@ -130,10 +137,12 @@ package body Ricemath_Conical is
            F.Sqrt (Squared / (A * (1.0 - Squared))),
            Behind);
    end Surface_Hit;
+   function March (Gamma, Mach, Beta : Real) return March_Result;
    function March (Gamma, Mach, Beta : Real) return March_Result is
       Deflection : constant F.Result :=
         Oblique.Oblique_Shock_Deflection (Gamma, Mach, Beta);
-      Behind     : F.Result;
+      Behind     : constant F.Result :=
+        Oblique.Oblique_Shock_Downstream_Mach (Gamma, Mach, Beta);
       A, Speed, H, Theta, Vr, Vt : Real;
       Steps      : Positive;
       Next       : State;
@@ -141,7 +150,6 @@ package body Ricemath_Conical is
       if not Deflection.Ok then
          return March_Failed (Deflection);
       end if;
-      Behind := Oblique.Oblique_Shock_Downstream_Mach (Gamma, Mach, Beta);
       if not Behind.Ok then
          return March_Failed (Behind);
       end if;
@@ -168,6 +176,7 @@ package body Ricemath_Conical is
       end loop;
       return None;
    end March;
+   function Angle_Or_Zero (Gamma, Mach, Beta : Real) return F.Result;
    function Angle_Or_Zero (Gamma, Mach, Beta : Real) return F.Result is
       Found : constant March_Result := March (Gamma, Mach, Beta);
    begin
@@ -194,6 +203,7 @@ package body Ricemath_Conical is
        elsif not F.Is_Finite (Mach) or else Mach < 1.0
        then Shared.Invalid ("mach", "must be finite and at least 1")
        else Shared.Value (0.0));
+   function Peak_Failed (Item : F.Result) return Peak_Result;
    function Peak_Failed (Item : F.Result) return Peak_Result is
    begin
       if not Item.Ok then
@@ -206,13 +216,12 @@ package body Ricemath_Conical is
       end if;
       return (True, No_Value, 0, 0, 0.0, 0.0);
    end Peak_Failed;
+   function Peak (Gamma, Mach : Real) return Peak_Result;
    function Peak (Gamma, Mach : Real) return Peak_Result is
       Checked : constant F.Result := Inputs (Gamma, Mach);
       Ratio   : constant Real := F.From_F64 (0.618_033_988_749_894_9);
       Low     : Real := Mach_Wave (Mach);
       High    : Real := F.Frac_Pi_2;
-      Left_A  : F.Result;
-      Right_A : F.Result;
    begin
       if not Checked.Ok then
          return Peak_Failed (Checked);
@@ -221,13 +230,13 @@ package body Ricemath_Conical is
          declare
             Left  : constant Real := High - Ratio * (High - Low);
             Right : constant Real := Low + Ratio * (High - Low);
+            Left_A  : constant F.Result := Angle_Or_Zero (Gamma, Mach, Left);
+            Right_A : constant F.Result :=
+              Angle_Or_Zero (Gamma, Mach, Right);
          begin
-            Left_A := Angle_Or_Zero (Gamma, Mach, Left);
             if not Left_A.Ok then
                return Peak_Failed (Left_A);
-            end if;
-            Right_A := Angle_Or_Zero (Gamma, Mach, Right);
-            if not Right_A.Ok then
+            elsif not Right_A.Ok then
                return Peak_Failed (Right_A);
             elsif Left_A.Value < Right_A.Value then
                Low := Left;
@@ -257,19 +266,24 @@ package body Ricemath_Conical is
      (Gamma, Mach, Beta : Real) return Cone_Result
    is
       Checked : constant F.Result := Inputs (Gamma, Mach);
-      Angle   : F.Result;
+      Angle   : constant F.Result := Wave_Angle (Beta);
    begin
       if not Checked.Ok then
          return Failed (Checked);
       end if;
-      Angle := Wave_Angle (Beta);
       if not Angle.Ok then
          return Failed (Angle);
       end if;
       declare
          Found          : constant March_Result := March (Gamma, Mach, Beta);
-         Jump, Up, Down : F.Result;
-         Ratio          : Real;
+         Jump : constant F.Result :=
+           Shock.Normal_Shock_Pressure_Ratio
+             (Gamma, F.Maximum (Mach * F.Sin (Beta), 1.0));
+         Up   : constant F.Result :=
+           Flow.Isentropic_Pressure_Ratio (Gamma, Found.Behind);
+         Down : constant F.Result :=
+           Flow.Isentropic_Pressure_Ratio (Gamma, Found.Surface);
+         Ratio : Real;
       begin
          if not Found.Ok then
             return
@@ -281,11 +295,6 @@ package body Ricemath_Conical is
          elsif not Found.Present then
             return Missing ("no cone surface for this wave angle");
          end if;
-         Jump :=
-           Shock.Normal_Shock_Pressure_Ratio
-             (Gamma, F.Maximum (Mach * F.Sin (Beta), 1.0));
-         Up := Flow.Isentropic_Pressure_Ratio (Gamma, Found.Behind);
-         Down := Flow.Isentropic_Pressure_Ratio (Gamma, Found.Surface);
          if not Jump.Ok then
             return Failed (Jump);
          elsif not Up.Ok then
@@ -326,7 +335,6 @@ package body Ricemath_Conical is
       Top   : constant Peak_Result := Peak (Gamma, Mach);
       Below : Real;
       Above : Real;
-      Probe : F.Result;
    begin
       if not Top.Ok then
          return
@@ -347,9 +355,9 @@ package body Ricemath_Conical is
       Above := Top.Beta;
       for K in 1 .. F.Mantissa_Digits loop
          declare
-            Mid : constant Real := 0.5 * (Below + Above);
+            Mid   : constant Real := 0.5 * (Below + Above);
+            Probe : constant F.Result := Angle_Or_Zero (Gamma, Mach, Mid);
          begin
-            Probe := Angle_Or_Zero (Gamma, Mach, Mid);
             if not Probe.Ok then
                return Probe;
             elsif Probe.Value < Theta then

@@ -3,18 +3,21 @@ with Ricemath_Fanno;
 
 package body Ricemath_Vibrational is
    package Shared is new Ricemath_Fanno (Real, F);
+   function Cp (Gamma, Theta_V, Temperature : Real) return Real;
    function Cp (Gamma, Theta_V, Temperature : Real) return Real is
       X     : constant Real := Theta_V / Temperature;
       Ratio : constant Real := X / (-F.Exp_M1 (-X));
    begin
       return Gamma / (Gamma - 1.0) + Ratio * Ratio * F.Exp (-X);
    end Cp;
+   function Enthalpy (Gamma, Theta_V, Temperature : Real) return Real;
    function Enthalpy (Gamma, Theta_V, Temperature : Real) return Real is
       X    : constant Real := Theta_V / Temperature;
       Rest : constant Real := -F.Exp_M1 (-X);
    begin
       return Gamma / (Gamma - 1.0) * Temperature + Theta_V * F.Exp (-X) / Rest;
    end Enthalpy;
+   function Entropy (Gamma, Theta_V, Temperature : Real) return Real;
    function Entropy (Gamma, Theta_V, Temperature : Real) return Real is
       X    : constant Real := Theta_V / Temperature;
       Rest : constant Real := -F.Exp_M1 (-X);
@@ -38,6 +41,7 @@ package body Ricemath_Vibrational is
        0,
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
+   function Failed (Item : F.Result) return Shock_Result;
    function Failed (Item : F.Result) return Shock_Result is
    begin
       if not Item.Ok then
@@ -70,6 +74,9 @@ package body Ricemath_Vibrational is
       Heat := Cp (Gamma, Theta_V, Temperature);
       return Shared.Value (Heat / (Heat - 1.0));
    end Vibrational_Gamma;
+   function States
+     (Gamma, Theta_V, Total, Static : Real) return F.Result
+;
    function States
      (Gamma, Theta_V, Total, Static : Real) return F.Result
    is

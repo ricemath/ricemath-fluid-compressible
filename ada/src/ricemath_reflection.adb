@@ -15,6 +15,7 @@ package body Ricemath_Reflection is
        0,
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
+   function Failed (Item : F.Result) return Reflection_Result;
    function Failed (Item : F.Result) return Reflection_Result is
    begin
       if not Item.Ok then
