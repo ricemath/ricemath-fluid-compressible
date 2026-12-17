@@ -6,8 +6,10 @@
 #include <stdint.h>
 
 #include "ricemath_fluid_compressible.h"
+#include "ricemath_fluid_compressible_x28.h"
 
-#define RMX_MAX_ARGS 3
+#define RMX_MAX_ARGS 4
+#define RMX_MAX_OUT 6
 
 typedef int32_t (*rmx_call64)(const double *a, int32_t k, double *out,
     rm_comp_error_detail *detail);
@@ -17,6 +19,7 @@ typedef struct rmx_entry {
     const char *name;
     int nfloat;
     int has_int;
+    int nout;
     rmx_call64 call64;
     rmx_call32 call32;
 } rmx_entry;
@@ -609,58 +612,197 @@ static int32_t rmx_oblique_shock_wave_angle_f32(const float *a, int32_t k, float
 {
     return rm_comp_oblique_shock_wave_angle_f32(a[0], a[1], a[2], k, out, detail);
 }
+static int32_t rmx_conical_shock_flow_taylor_maccoll(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_conical_shock_flow_taylor_maccoll(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_conical_shock_flow_taylor_maccoll_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_conical_shock_flow_taylor_maccoll_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_conical_shock_max_cone_angle_taylor_maccoll(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_conical_shock_max_cone_angle_taylor_maccoll(a[0], a[1], out, detail);
+}
+static int32_t rmx_conical_shock_max_cone_angle_taylor_maccoll_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_conical_shock_wave_angle_taylor_maccoll(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    return rm_comp_conical_shock_wave_angle_taylor_maccoll(a[0], a[1], a[2], k, out, detail);
+}
+static int32_t rmx_conical_shock_wave_angle_taylor_maccoll_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    return rm_comp_conical_shock_wave_angle_taylor_maccoll_f32(a[0], a[1], a[2], k, out, detail);
+}
+static int32_t rmx_shock_polar_velocity(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_shock_polar_velocity(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_shock_polar_velocity_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_shock_polar_velocity_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_shock_polar_pressure(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_shock_polar_pressure(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_shock_polar_pressure_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_shock_polar_pressure_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_oblique_shock_regular_reflection(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    return rm_comp_oblique_shock_regular_reflection(a[0], a[1], a[2], k, out, detail);
+}
+static int32_t rmx_oblique_shock_regular_reflection_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    return rm_comp_oblique_shock_regular_reflection_f32(a[0], a[1], a[2], k, out, detail);
+}
+static int32_t rmx_end_wall_reflected_shock_pressure_ratio(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_end_wall_reflected_shock_pressure_ratio(a[0], a[1], out, detail);
+}
+static int32_t rmx_end_wall_reflected_shock_pressure_ratio_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_end_wall_reflected_shock_pressure_ratio_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_vibrational_gamma(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_gamma(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_vibrational_gamma_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_gamma_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_vibrational_isentropic_mach(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_isentropic_mach(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_vibrational_isentropic_mach_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_isentropic_mach_f32(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_vibrational_isentropic_pressure_ratio(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_isentropic_pressure_ratio(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_vibrational_isentropic_pressure_ratio_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_isentropic_pressure_ratio_f32(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_vibrational_normal_shock(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_normal_shock(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_vibrational_normal_shock_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_vibrational_normal_shock_f32(a[0], a[1], a[2], a[3], out, detail);
+}
 
 static const rmx_entry rmx_table[] = {
-    {"isentropic_temperature_ratio", 2, 0, rmx_isentropic_temperature_ratio, rmx_isentropic_temperature_ratio_f32},
-    {"isentropic_pressure_ratio", 2, 0, rmx_isentropic_pressure_ratio, rmx_isentropic_pressure_ratio_f32},
-    {"isentropic_density_ratio", 2, 0, rmx_isentropic_density_ratio, rmx_isentropic_density_ratio_f32},
-    {"isentropic_area_ratio", 2, 0, rmx_isentropic_area_ratio, rmx_isentropic_area_ratio_f32},
-    {"isentropic_mach_from_temperature_ratio", 2, 0, rmx_isentropic_mach_from_temperature_ratio, rmx_isentropic_mach_from_temperature_ratio_f32},
-    {"isentropic_mach_from_pressure_ratio", 2, 0, rmx_isentropic_mach_from_pressure_ratio, rmx_isentropic_mach_from_pressure_ratio_f32},
-    {"isentropic_mach_from_density_ratio", 2, 0, rmx_isentropic_mach_from_density_ratio, rmx_isentropic_mach_from_density_ratio_f32},
-    {"isentropic_mach_from_area_ratio", 2, 1, rmx_isentropic_mach_from_area_ratio, rmx_isentropic_mach_from_area_ratio_f32},
-    {"normal_shock_mach", 2, 0, rmx_normal_shock_mach, rmx_normal_shock_mach_f32},
-    {"normal_shock_pressure_ratio", 2, 0, rmx_normal_shock_pressure_ratio, rmx_normal_shock_pressure_ratio_f32},
-    {"normal_shock_density_ratio", 2, 0, rmx_normal_shock_density_ratio, rmx_normal_shock_density_ratio_f32},
-    {"normal_shock_temperature_ratio", 2, 0, rmx_normal_shock_temperature_ratio, rmx_normal_shock_temperature_ratio_f32},
-    {"normal_shock_total_pressure_ratio", 2, 0, rmx_normal_shock_total_pressure_ratio, rmx_normal_shock_total_pressure_ratio_f32},
-    {"normal_shock_pitot_ratio", 2, 0, rmx_normal_shock_pitot_ratio, rmx_normal_shock_pitot_ratio_f32},
-    {"oblique_shock_deflection", 3, 0, rmx_oblique_shock_deflection, rmx_oblique_shock_deflection_f32},
-    {"oblique_shock_downstream_mach", 3, 0, rmx_oblique_shock_downstream_mach, rmx_oblique_shock_downstream_mach_f32},
-    {"oblique_shock_max_deflection", 2, 0, rmx_oblique_shock_max_deflection, rmx_oblique_shock_max_deflection_f32},
-    {"oblique_shock_max_deflection_wave_angle", 2, 0, rmx_oblique_shock_max_deflection_wave_angle, rmx_oblique_shock_max_deflection_wave_angle_f32},
-    {"oblique_shock_sonic_wave_angle", 2, 0, rmx_oblique_shock_sonic_wave_angle, rmx_oblique_shock_sonic_wave_angle_f32},
-    {"oblique_shock_sonic_deflection", 2, 0, rmx_oblique_shock_sonic_deflection, rmx_oblique_shock_sonic_deflection_f32},
-    {"prandtl_meyer_angle", 2, 0, rmx_prandtl_meyer_angle, rmx_prandtl_meyer_angle_f32},
-    {"prandtl_meyer_max_angle", 1, 0, rmx_prandtl_meyer_max_angle, rmx_prandtl_meyer_max_angle_f32},
-    {"prandtl_meyer_mach", 2, 0, rmx_prandtl_meyer_mach, rmx_prandtl_meyer_mach_f32},
-    {"expansion_fan_mach", 3, 0, rmx_expansion_fan_mach, rmx_expansion_fan_mach_f32},
-    {"mach_angle", 1, 0, rmx_mach_angle, rmx_mach_angle_f32},
-    {"fanno_temperature_ratio", 2, 0, rmx_fanno_temperature_ratio, rmx_fanno_temperature_ratio_f32},
-    {"fanno_pressure_ratio", 2, 0, rmx_fanno_pressure_ratio, rmx_fanno_pressure_ratio_f32},
-    {"fanno_density_ratio", 2, 0, rmx_fanno_density_ratio, rmx_fanno_density_ratio_f32},
-    {"fanno_velocity_ratio", 2, 0, rmx_fanno_velocity_ratio, rmx_fanno_velocity_ratio_f32},
-    {"fanno_total_pressure_ratio", 2, 0, rmx_fanno_total_pressure_ratio, rmx_fanno_total_pressure_ratio_f32},
-    {"fanno_friction_parameter", 2, 0, rmx_fanno_friction_parameter, rmx_fanno_friction_parameter_f32},
-    {"rayleigh_pressure_ratio", 2, 0, rmx_rayleigh_pressure_ratio, rmx_rayleigh_pressure_ratio_f32},
-    {"rayleigh_temperature_ratio", 2, 0, rmx_rayleigh_temperature_ratio, rmx_rayleigh_temperature_ratio_f32},
-    {"rayleigh_density_ratio", 2, 0, rmx_rayleigh_density_ratio, rmx_rayleigh_density_ratio_f32},
-    {"rayleigh_velocity_ratio", 2, 0, rmx_rayleigh_velocity_ratio, rmx_rayleigh_velocity_ratio_f32},
-    {"rayleigh_total_temperature_ratio", 2, 0, rmx_rayleigh_total_temperature_ratio, rmx_rayleigh_total_temperature_ratio_f32},
-    {"rayleigh_total_pressure_ratio", 2, 0, rmx_rayleigh_total_pressure_ratio, rmx_rayleigh_total_pressure_ratio_f32},
-    {"normal_shock_mach_from_pressure_ratio", 2, 0, rmx_normal_shock_mach_from_pressure_ratio, rmx_normal_shock_mach_from_pressure_ratio_f32},
-    {"normal_shock_mach_from_density_ratio", 2, 0, rmx_normal_shock_mach_from_density_ratio, rmx_normal_shock_mach_from_density_ratio_f32},
-    {"normal_shock_mach_from_temperature_ratio", 2, 0, rmx_normal_shock_mach_from_temperature_ratio, rmx_normal_shock_mach_from_temperature_ratio_f32},
-    {"normal_shock_mach_from_total_pressure_ratio", 2, 0, rmx_normal_shock_mach_from_total_pressure_ratio, rmx_normal_shock_mach_from_total_pressure_ratio_f32},
-    {"normal_shock_mach_from_downstream_mach", 2, 0, rmx_normal_shock_mach_from_downstream_mach, rmx_normal_shock_mach_from_downstream_mach_f32},
-    {"fanno_mach_from_temperature_ratio", 2, 0, rmx_fanno_mach_from_temperature_ratio, rmx_fanno_mach_from_temperature_ratio_f32},
-    {"fanno_mach_from_pressure_ratio", 2, 0, rmx_fanno_mach_from_pressure_ratio, rmx_fanno_mach_from_pressure_ratio_f32},
-    {"rayleigh_mach_from_pressure_ratio", 2, 0, rmx_rayleigh_mach_from_pressure_ratio, rmx_rayleigh_mach_from_pressure_ratio_f32},
-    {"fanno_mach_from_friction_parameter", 2, 1, rmx_fanno_mach_from_friction_parameter, rmx_fanno_mach_from_friction_parameter_f32},
-    {"fanno_mach_from_total_pressure_ratio", 2, 1, rmx_fanno_mach_from_total_pressure_ratio, rmx_fanno_mach_from_total_pressure_ratio_f32},
-    {"rayleigh_mach_from_total_temperature_ratio", 2, 1, rmx_rayleigh_mach_from_total_temperature_ratio, rmx_rayleigh_mach_from_total_temperature_ratio_f32},
-    {"rayleigh_mach_from_total_pressure_ratio", 2, 1, rmx_rayleigh_mach_from_total_pressure_ratio, rmx_rayleigh_mach_from_total_pressure_ratio_f32},
-    {"oblique_shock_wave_angle", 3, 1, rmx_oblique_shock_wave_angle, rmx_oblique_shock_wave_angle_f32},
+    {"isentropic_temperature_ratio", 2, 0, 1, rmx_isentropic_temperature_ratio, rmx_isentropic_temperature_ratio_f32},
+    {"isentropic_pressure_ratio", 2, 0, 1, rmx_isentropic_pressure_ratio, rmx_isentropic_pressure_ratio_f32},
+    {"isentropic_density_ratio", 2, 0, 1, rmx_isentropic_density_ratio, rmx_isentropic_density_ratio_f32},
+    {"isentropic_area_ratio", 2, 0, 1, rmx_isentropic_area_ratio, rmx_isentropic_area_ratio_f32},
+    {"isentropic_mach_from_temperature_ratio", 2, 0, 1, rmx_isentropic_mach_from_temperature_ratio, rmx_isentropic_mach_from_temperature_ratio_f32},
+    {"isentropic_mach_from_pressure_ratio", 2, 0, 1, rmx_isentropic_mach_from_pressure_ratio, rmx_isentropic_mach_from_pressure_ratio_f32},
+    {"isentropic_mach_from_density_ratio", 2, 0, 1, rmx_isentropic_mach_from_density_ratio, rmx_isentropic_mach_from_density_ratio_f32},
+    {"isentropic_mach_from_area_ratio", 2, 1, 1, rmx_isentropic_mach_from_area_ratio, rmx_isentropic_mach_from_area_ratio_f32},
+    {"normal_shock_mach", 2, 0, 1, rmx_normal_shock_mach, rmx_normal_shock_mach_f32},
+    {"normal_shock_pressure_ratio", 2, 0, 1, rmx_normal_shock_pressure_ratio, rmx_normal_shock_pressure_ratio_f32},
+    {"normal_shock_density_ratio", 2, 0, 1, rmx_normal_shock_density_ratio, rmx_normal_shock_density_ratio_f32},
+    {"normal_shock_temperature_ratio", 2, 0, 1, rmx_normal_shock_temperature_ratio, rmx_normal_shock_temperature_ratio_f32},
+    {"normal_shock_total_pressure_ratio", 2, 0, 1, rmx_normal_shock_total_pressure_ratio, rmx_normal_shock_total_pressure_ratio_f32},
+    {"normal_shock_pitot_ratio", 2, 0, 1, rmx_normal_shock_pitot_ratio, rmx_normal_shock_pitot_ratio_f32},
+    {"oblique_shock_deflection", 3, 0, 1, rmx_oblique_shock_deflection, rmx_oblique_shock_deflection_f32},
+    {"oblique_shock_downstream_mach", 3, 0, 1, rmx_oblique_shock_downstream_mach, rmx_oblique_shock_downstream_mach_f32},
+    {"oblique_shock_max_deflection", 2, 0, 1, rmx_oblique_shock_max_deflection, rmx_oblique_shock_max_deflection_f32},
+    {"oblique_shock_max_deflection_wave_angle", 2, 0, 1, rmx_oblique_shock_max_deflection_wave_angle, rmx_oblique_shock_max_deflection_wave_angle_f32},
+    {"oblique_shock_sonic_wave_angle", 2, 0, 1, rmx_oblique_shock_sonic_wave_angle, rmx_oblique_shock_sonic_wave_angle_f32},
+    {"oblique_shock_sonic_deflection", 2, 0, 1, rmx_oblique_shock_sonic_deflection, rmx_oblique_shock_sonic_deflection_f32},
+    {"prandtl_meyer_angle", 2, 0, 1, rmx_prandtl_meyer_angle, rmx_prandtl_meyer_angle_f32},
+    {"prandtl_meyer_max_angle", 1, 0, 1, rmx_prandtl_meyer_max_angle, rmx_prandtl_meyer_max_angle_f32},
+    {"prandtl_meyer_mach", 2, 0, 1, rmx_prandtl_meyer_mach, rmx_prandtl_meyer_mach_f32},
+    {"expansion_fan_mach", 3, 0, 1, rmx_expansion_fan_mach, rmx_expansion_fan_mach_f32},
+    {"mach_angle", 1, 0, 1, rmx_mach_angle, rmx_mach_angle_f32},
+    {"fanno_temperature_ratio", 2, 0, 1, rmx_fanno_temperature_ratio, rmx_fanno_temperature_ratio_f32},
+    {"fanno_pressure_ratio", 2, 0, 1, rmx_fanno_pressure_ratio, rmx_fanno_pressure_ratio_f32},
+    {"fanno_density_ratio", 2, 0, 1, rmx_fanno_density_ratio, rmx_fanno_density_ratio_f32},
+    {"fanno_velocity_ratio", 2, 0, 1, rmx_fanno_velocity_ratio, rmx_fanno_velocity_ratio_f32},
+    {"fanno_total_pressure_ratio", 2, 0, 1, rmx_fanno_total_pressure_ratio, rmx_fanno_total_pressure_ratio_f32},
+    {"fanno_friction_parameter", 2, 0, 1, rmx_fanno_friction_parameter, rmx_fanno_friction_parameter_f32},
+    {"rayleigh_pressure_ratio", 2, 0, 1, rmx_rayleigh_pressure_ratio, rmx_rayleigh_pressure_ratio_f32},
+    {"rayleigh_temperature_ratio", 2, 0, 1, rmx_rayleigh_temperature_ratio, rmx_rayleigh_temperature_ratio_f32},
+    {"rayleigh_density_ratio", 2, 0, 1, rmx_rayleigh_density_ratio, rmx_rayleigh_density_ratio_f32},
+    {"rayleigh_velocity_ratio", 2, 0, 1, rmx_rayleigh_velocity_ratio, rmx_rayleigh_velocity_ratio_f32},
+    {"rayleigh_total_temperature_ratio", 2, 0, 1, rmx_rayleigh_total_temperature_ratio, rmx_rayleigh_total_temperature_ratio_f32},
+    {"rayleigh_total_pressure_ratio", 2, 0, 1, rmx_rayleigh_total_pressure_ratio, rmx_rayleigh_total_pressure_ratio_f32},
+    {"normal_shock_mach_from_pressure_ratio", 2, 0, 1, rmx_normal_shock_mach_from_pressure_ratio, rmx_normal_shock_mach_from_pressure_ratio_f32},
+    {"normal_shock_mach_from_density_ratio", 2, 0, 1, rmx_normal_shock_mach_from_density_ratio, rmx_normal_shock_mach_from_density_ratio_f32},
+    {"normal_shock_mach_from_temperature_ratio", 2, 0, 1, rmx_normal_shock_mach_from_temperature_ratio, rmx_normal_shock_mach_from_temperature_ratio_f32},
+    {"normal_shock_mach_from_total_pressure_ratio", 2, 0, 1, rmx_normal_shock_mach_from_total_pressure_ratio, rmx_normal_shock_mach_from_total_pressure_ratio_f32},
+    {"normal_shock_mach_from_downstream_mach", 2, 0, 1, rmx_normal_shock_mach_from_downstream_mach, rmx_normal_shock_mach_from_downstream_mach_f32},
+    {"fanno_mach_from_temperature_ratio", 2, 0, 1, rmx_fanno_mach_from_temperature_ratio, rmx_fanno_mach_from_temperature_ratio_f32},
+    {"fanno_mach_from_pressure_ratio", 2, 0, 1, rmx_fanno_mach_from_pressure_ratio, rmx_fanno_mach_from_pressure_ratio_f32},
+    {"rayleigh_mach_from_pressure_ratio", 2, 0, 1, rmx_rayleigh_mach_from_pressure_ratio, rmx_rayleigh_mach_from_pressure_ratio_f32},
+    {"fanno_mach_from_friction_parameter", 2, 1, 1, rmx_fanno_mach_from_friction_parameter, rmx_fanno_mach_from_friction_parameter_f32},
+    {"fanno_mach_from_total_pressure_ratio", 2, 1, 1, rmx_fanno_mach_from_total_pressure_ratio, rmx_fanno_mach_from_total_pressure_ratio_f32},
+    {"rayleigh_mach_from_total_temperature_ratio", 2, 1, 1, rmx_rayleigh_mach_from_total_temperature_ratio, rmx_rayleigh_mach_from_total_temperature_ratio_f32},
+    {"rayleigh_mach_from_total_pressure_ratio", 2, 1, 1, rmx_rayleigh_mach_from_total_pressure_ratio, rmx_rayleigh_mach_from_total_pressure_ratio_f32},
+    {"oblique_shock_wave_angle", 3, 1, 1, rmx_oblique_shock_wave_angle, rmx_oblique_shock_wave_angle_f32},
+    {"conical_shock_flow_taylor_maccoll", 3, 0, 3, rmx_conical_shock_flow_taylor_maccoll, rmx_conical_shock_flow_taylor_maccoll_f32},
+    {"conical_shock_max_cone_angle_taylor_maccoll", 2, 0, 1, rmx_conical_shock_max_cone_angle_taylor_maccoll, rmx_conical_shock_max_cone_angle_taylor_maccoll_f32},
+    {"conical_shock_wave_angle_taylor_maccoll", 3, 1, 1, rmx_conical_shock_wave_angle_taylor_maccoll, rmx_conical_shock_wave_angle_taylor_maccoll_f32},
+    {"shock_polar_velocity", 3, 0, 2, rmx_shock_polar_velocity, rmx_shock_polar_velocity_f32},
+    {"shock_polar_pressure", 3, 0, 2, rmx_shock_polar_pressure, rmx_shock_polar_pressure_f32},
+    {"oblique_shock_regular_reflection", 3, 1, 6, rmx_oblique_shock_regular_reflection, rmx_oblique_shock_regular_reflection_f32},
+    {"end_wall_reflected_shock_pressure_ratio", 2, 0, 1, rmx_end_wall_reflected_shock_pressure_ratio, rmx_end_wall_reflected_shock_pressure_ratio_f32},
+    {"vibrational_gamma", 3, 0, 1, rmx_vibrational_gamma, rmx_vibrational_gamma_f32},
+    {"vibrational_isentropic_mach", 4, 0, 1, rmx_vibrational_isentropic_mach, rmx_vibrational_isentropic_mach_f32},
+    {"vibrational_isentropic_pressure_ratio", 4, 0, 1, rmx_vibrational_isentropic_pressure_ratio, rmx_vibrational_isentropic_pressure_ratio_f32},
+    {"vibrational_normal_shock", 4, 0, 3, rmx_vibrational_normal_shock, rmx_vibrational_normal_shock_f32},
 };
 
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])

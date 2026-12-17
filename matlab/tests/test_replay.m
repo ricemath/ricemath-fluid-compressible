@@ -11,6 +11,8 @@ function test_replay()
     rows = textscan(sprintf('%s\n', lines{selected}), repmat('%s', 1, 8), ...
                     'Delimiter', sprintf('\t'));
     names = ricemath_fluidcompressible_mex('functions');
+    assert(numel(names), 61);
+    names = names(1:50);  % the 11 X28 functions are replayed by test_x28
     counts = [sum(strcmp(rows{2}, 'f64')) sum(strcmp(rows{2}, 'f32'))];
     differences = {};
     for n = 1:numel(names)

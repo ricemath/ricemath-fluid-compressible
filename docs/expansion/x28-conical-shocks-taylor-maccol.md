@@ -50,8 +50,14 @@ Notes for the other languages:
 
 ## C and WebAssembly
 
-All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` (not in
-MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
+All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` and
+`(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
+
+## MATLAB, Octave and Excel
+
+MATLAB and Octave wrappers for all eleven functions are in `matlab/generated/`, written by
+`tools/matlab/gen_mex.py`; `matlab/tests/test_x28.m` compares them with Rust.
+Excel (Office.js and XLL) support for these functions is not built yet.
 
 ## Go
 
