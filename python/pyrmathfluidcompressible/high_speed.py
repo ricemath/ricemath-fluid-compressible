@@ -10,9 +10,8 @@ import ctypes
 import functools
 import importlib
 import inspect
-from collections import namedtuple
 from collections.abc import Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import _errors
 from ._native import Detail, load
@@ -24,17 +23,33 @@ except ImportError:
 
 _backend = "ctypes" if _pyo3 is None else "pyo3"
 
-# Cone angle, surface Mach number and surface pressure ratio p_cone / p1.
-ConeFlow = namedtuple("ConeFlow", "cone_angle surface_mach surface_pressure_ratio")
-# Regular reflection of an oblique shock; `pressure_ratio` is p3 / p1.
-RegularReflection = namedtuple(
-    "RegularReflection",
-    "deflection intermediate_mach reflected_wave_angle wall_angle downstream_mach pressure_ratio",
-)
-# Ratios across a normal shock in a thermally perfect gas.
-VibrationalShock = namedtuple(
-    "VibrationalShock", "pressure_ratio density_ratio temperature_ratio"
-)
+
+class ConeFlow(NamedTuple):
+    """Cone angle, surface Mach number and surface pressure ratio p_cone / p1."""
+
+    cone_angle: float
+    surface_mach: float
+    surface_pressure_ratio: float
+
+
+class RegularReflection(NamedTuple):
+    """Regular reflection of an oblique shock; `pressure_ratio` is p3 / p1."""
+
+    deflection: float
+    intermediate_mach: float
+    reflected_wave_angle: float
+    wall_angle: float
+    downstream_mach: float
+    pressure_ratio: float
+
+
+class VibrationalShock(NamedTuple):
+    """Ratios across a normal shock in a thermally perfect gas."""
+
+    pressure_ratio: float
+    density_ratio: float
+    temperature_ratio: float
+
 
 _VIBRATIONAL = "gamma theta_v total_temperature temperature"
 
@@ -61,7 +76,7 @@ _SPECS: dict[str, tuple[int, str, bool, Any]] = {
 
 
 @functools.cache
-def _native(cname: str, floats: int, coded: bool, single: bool):
+def _native(cname: str, floats: int, *, coded: bool, single: bool) -> Callable[..., int]:
     kind = ctypes.c_float if single else ctypes.c_double
     function = getattr(load(), cname)
     function.argtypes = [
@@ -74,7 +89,7 @@ def _native(cname: str, floats: int, coded: bool, single: bool):
     return function
 
 
-def _call(name: str, values: tuple[float, ...], *, single: bool) -> Any:
+def _call(name: str, values: tuple[float, ...], *, single: bool) -> object:
     number, names, coded, result = _SPECS[name]
     floats = len(names.split())
     count = result if isinstance(result, int) else len(result._fields)
@@ -82,11 +97,11 @@ def _call(name: str, values: tuple[float, ...], *, single: bool) -> Any:
         cname = f"rm_comp_{name}{'_f32' if single else ''}"
         out = ((ctypes.c_float if single else ctypes.c_double) * count)()
         detail = Detail()
-        native = _native(cname, floats, coded, single)
+        native = _native(cname, floats, coded=coded, single=single)
         _errors.check(native(*values, out, ctypes.byref(detail)), detail)
     else:
         branch = int(values[floats]) if coded else 0
-        out = _pyo3._x28(number, list(values[:floats]), branch, single)
+        out = vars(_pyo3)["_x28"](number, list(values[:floats]), branch, single)
     if isinstance(result, int):
         return out[0] if result == 1 else tuple(out)
     return result(*out)
@@ -102,7 +117,7 @@ def _make(name: str, *, single: bool) -> Callable[..., Any]:
     )
     full = f"{name}_f32" if single else name
 
-    def function(*args: float, **kwargs: float) -> Any:
+    def function(*args: float, **kwargs: float) -> object:
         return _call(name, signature.bind(*args, **kwargs).args, single=single)
 
     described = {
@@ -117,7 +132,7 @@ def _make(name: str, *, single: bool) -> Callable[..., Any]:
 
 
 def _pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
-    """The `f64` function and its `_f32` twin."""
+    """Return the `f64` function and its `_f32` twin."""
     return _make(name, single=False), _make(name, single=True)
 
 

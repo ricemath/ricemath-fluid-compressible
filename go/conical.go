@@ -9,13 +9,13 @@ import (
 type ConeFlow[T Float] struct{ ConeAngle, SurfaceMach, SurfacePressureRatio T }
 
 func mantissaDigits[T Float]() int { return choose(is32[T](), 24, 53) }
-func coneSlope[T Float](a, theta, vr, vt T) (T, T) {
+func coneSlope[T Float](a, theta, vr, vt T) (dvr, dvt T) {
 	c := a * (1 - T(vr*vr) - T(vt*vt))
 	cot := cos(theta) / sin(theta)
 	return vt, (T(T(vt*vt)*vr) - c*(T(2*vr)+T(vt*cot))) / (c - T(vt*vt))
 }
 
-func coneStep[T Float](a, theta, vr, vt, h T) (T, T) {
+func coneStep[T Float](a, theta, vr, vt, h T) (nextVr, nextVt T) {
 	d := -h
 	mid := theta + T(0.5*d)
 	k10, k11 := coneSlope(a, theta, vr, vt)
@@ -27,9 +27,10 @@ func coneStep[T Float](a, theta, vr, vt, h T) (T, T) {
 
 // coneMarch returns (cone angle, surface Mach, Mach behind the shock) and found=false when no surface exists.
 func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bool, err error) {
-	deflection, err := ObliqueShockDeflection(gamma, mach, beta)
-	behind, err2 := ObliqueShockDownstreamMach(gamma, mach, beta)
-	if err = errors.Join(err, err2); err != nil {
+	deflection, errDeflection := ObliqueShockDeflection(gamma, mach, beta)
+	behind, errBehind := ObliqueShockDownstreamMach(gamma, mach, beta)
+	err = errors.Join(errDeflection, errBehind)
+	if err != nil {
 		return 0, 0, 0, false, err
 	}
 	a := 0.5 * (gamma - 1)
@@ -67,10 +68,11 @@ func ConicalShockFlowTaylorMaccoll[T Float](gamma, mach, beta T) (ConeFlow[T], e
 	if !found {
 		return ConeFlow[T]{}, &NoValueError{Reason: "no cone surface for this wave angle"}
 	}
-	jump, err := NormalShockPressureRatio(gamma, fmax(T(mach*sin(beta)), 1))
-	pb, err2 := IsentropicPressureRatio(gamma, behind)
-	ps, err3 := IsentropicPressureRatio(gamma, surface)
-	if err = errors.Join(err, err2, err3); err != nil {
+	jump, errJump := NormalShockPressureRatio(gamma, fmax(T(mach*sin(beta)), 1))
+	pb, errBehind := IsentropicPressureRatio(gamma, behind)
+	ps, errSurface := IsentropicPressureRatio(gamma, surface)
+	err = errors.Join(errJump, errBehind, errSurface)
+	if err != nil {
 		return ConeFlow[T]{}, err
 	}
 	p, err := value(jump * (pb / ps))
@@ -86,8 +88,9 @@ func coneAngleOrZero[T Float](gamma, mach, beta T) (T, error) {
 }
 
 // conePeak returns (wave angle, cone angle) at the largest cone angle by golden-section search.
-func conePeak[T Float](gamma, mach T) (T, T, error) {
-	if err := errors.Join(checkGamma(gamma), checkAtLeastOne("mach", mach)); err != nil {
+func conePeak[T Float](gamma, mach T) (beta, angle T, err error) {
+	err = errors.Join(checkGamma(gamma), checkAtLeastOne("mach", mach))
+	if err != nil {
 		return 0, 0, err
 	}
 	ratio, low, high := fromF64[T](0.618_033_988_749_894_9), asin(1/mach), fromF64[T](math.Pi/2)
