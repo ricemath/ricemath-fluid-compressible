@@ -1,5 +1,5 @@
 block <- function(lines, mark) {
-  start <- which(lines == mark)[1L] + 3L
+  start <- which(lines == mark)[1L] + 2L
   end <- start + which(lines[start:length(lines)] == "```")[1L] - 2L
   lines[start:end]
 }
