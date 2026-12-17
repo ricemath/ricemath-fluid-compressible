@@ -67,22 +67,28 @@ package body Ricemath_Reflection is
          return Failed (Second);
       end if;
       Pressure := First.Value * Second.Value;
-      if not F.Is_Finite (Pressure) then
-         return Missing ("the result is not a finite value of the type");
-      end if;
-      return
-        (True,
-         No_Value,
-         0,
-         0,
-         (Deflection.Value,
-          Mach2.Value,
-          Beta2.Value,
-          Beta2.Value - Deflection.Value,
-          Oblique.Oblique_Shock_Downstream_Mach
-            (Gamma, Mach2.Value, Beta2.Value)
-            .Value,
-          Pressure));
+      declare
+         Downstream : constant F.Result :=
+           Oblique.Oblique_Shock_Downstream_Mach
+             (Gamma, Mach2.Value, Beta2.Value);
+      begin
+         if not Downstream.Ok then
+            return Failed (Downstream);
+         elsif not F.Is_Finite (Pressure) then
+            return Missing ("the result is not a finite value of the type");
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (Deflection.Value,
+             Mach2.Value,
+             Beta2.Value,
+             Beta2.Value - Deflection.Value,
+             Downstream.Value,
+             Pressure));
+      end;
    end Oblique_Shock_Regular_Reflection;
    function End_Wall_Reflected_Shock_Pressure_Ratio
      (Gamma, Incident_Mach : Real) return F.Result
