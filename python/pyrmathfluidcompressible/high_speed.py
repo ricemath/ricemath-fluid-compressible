@@ -24,20 +24,29 @@ except ImportError:
 _backend = "ctypes" if _pyo3 is None else "pyo3"
 
 
-def _floats(name: str, fields: str) -> type:
-    return NamedTuple(name, [(field, float) for field in fields.split()])
-
-
+# The result tuples use the functional form: vulture reports the fields of the class form as
+# unused variables.
 # Cone angle, surface Mach number and surface pressure ratio p_cone / p1.
-ConeFlow = _floats("ConeFlow", "cone_angle surface_mach surface_pressure_ratio")
+ConeFlow = NamedTuple(  # noqa: UP014
+    "ConeFlow",
+    [("cone_angle", float), ("surface_mach", float), ("surface_pressure_ratio", float)],
+)
 # Regular reflection of an oblique shock; `pressure_ratio` is p3 / p1.
-RegularReflection = _floats(
+RegularReflection = NamedTuple(  # noqa: UP014
     "RegularReflection",
-    "deflection intermediate_mach reflected_wave_angle wall_angle downstream_mach pressure_ratio",
+    [
+        ("deflection", float),
+        ("intermediate_mach", float),
+        ("reflected_wave_angle", float),
+        ("wall_angle", float),
+        ("downstream_mach", float),
+        ("pressure_ratio", float),
+    ],
 )
 # Ratios across a normal shock in a thermally perfect gas.
-VibrationalShock = _floats(
-    "VibrationalShock", "pressure_ratio density_ratio temperature_ratio"
+VibrationalShock = NamedTuple(  # noqa: UP014
+    "VibrationalShock",
+    [("pressure_ratio", float), ("density_ratio", float), ("temperature_ratio", float)],
 )
 
 _VIBRATIONAL = "gamma theta_v total_temperature temperature"
