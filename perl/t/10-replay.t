@@ -6,6 +6,9 @@ use Test2::V0;
 use File::Spec ();
 use FindBin    ();
 
+use lib "$FindBin::Bin/lib";
+use NativeLib ();
+if ( defined( my $why = NativeLib::skip_reason() ) ) { plan skip_all => $why }
 if ( !length( $ENV{RICEMATH_FLUID_COMPRESSIBLE_RESULTS} // q{} ) ) {
     plan skip_all => 'repository checkout required: RICEMATH_FLUID_COMPRESSIBLE_RESULTS is not set'
         if !-e File::Spec->catfile( $FindBin::Bin, ( File::Spec->updir ) x 2, '.git' );

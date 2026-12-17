@@ -3,7 +3,9 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Math::RiceMath::FluidCompressible ();
+use FindBin ();
+use lib "$FindBin::Bin/lib";
+use NativeLib ();
 use Math::RiceMath::FluidCompressible::FFI;
 
 my $FFI = 'Math::RiceMath::FluidCompressible::FFI';
@@ -36,9 +38,10 @@ is( [ $FFI->can('library_names')->('MSWin32') ],
 # Given a found library, public functions give values.
 my $lib = eval { $FFI->can('library_path')->() };
 if ( !defined $lib ) {
-    diag 'no native library found; the live calls are skipped';
+    diag NativeLib::skip_reason();
 }
 else {
+    require Math::RiceMath::FluidCompressible;
     my $ratio = Math::RiceMath::FluidCompressible::isentropic_temperature_ratio( 1.4, 1.0 );
     ok( abs( $ratio - 1.2 ) < 1e-12, 'isentropic temperature ratio at Mach 1' );
     my $m = Math::RiceMath::FluidCompressible::mach_angle(2.0);

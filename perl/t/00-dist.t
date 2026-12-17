@@ -47,7 +47,14 @@ is( [   grep { !-f File::Spec->catfile( $perl_dir, $_ ) && $_ !~ m{\AMETA[.](?:y
 
 # $VERSION is strict and equals the version of Cargo.toml (only in a repository checkout).
 my $cargo = File::Spec->catfile( $perl_dir, File::Spec->updir, 'Cargo.toml' );
-require Math::RiceMath::FluidCompressible;
+
+# Loading installs the C functions. A missing library is reported by the other tests.
+my $loaded = eval { require Math::RiceMath::FluidCompressible; 1 };
+if ( !$loaded ) {
+    my $load_error = $@;
+    croak $load_error
+        if $load_error !~ /LibraryNotFound/msx || $load_error !~ /RICEMATH_COMPRESSIBLE_LIB/msx;
+}
 my $version = $Math::RiceMath::FluidCompressible::VERSION;
 ok( version::is_strict($version), 'VERSION is a strict version' );
 if ( -f $cargo ) {

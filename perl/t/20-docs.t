@@ -4,12 +4,15 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Spec                        ();
-use FindBin                           ();
-use Math::RiceMath::FluidCompressible ();
+use File::Spec ();
+use FindBin    ();
+use lib "$FindBin::Bin/lib";
+use NativeLib ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
 plan skip_all => 'repository checkout required' if !-e File::Spec->catfile( $root, '.git' );
+if ( defined( my $why = NativeLib::skip_reason() ) ) { plan skip_all => $why }
+require Math::RiceMath::FluidCompressible;
 my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
