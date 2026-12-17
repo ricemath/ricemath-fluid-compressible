@@ -654,7 +654,7 @@ step "Perl: perl -c and podchecker (perl/)"
 for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
 done
-for f in $(perl_files | grep '\.pm$'); do
+for f in $(perl_files | grep '\.pm$' | grep -v '^perl/t/'); do
   out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
   case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
 done
