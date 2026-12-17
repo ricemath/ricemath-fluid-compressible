@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Binary files: no line end conversion.
+*.dll binary
+*.xlam binary
+*.xlsm binary
+*.xlsx binary
