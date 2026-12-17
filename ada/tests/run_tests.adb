@@ -1,3 +1,5 @@
+with Ada.Exceptions;
+with Fixture_Reader;
 with Ada.Command_Line;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -9,13 +11,69 @@ with AUnit.Test_Fixtures;
 with Ricemath_Fluid_Compressible;
 
 procedure Run_Tests is
+   package Isentropic_Tests is
+      procedure Run;
+   end Isentropic_Tests;
+   package body Isentropic_Tests is separate;
+   package Fanno_Tests is
+      procedure Run;
+   end Fanno_Tests;
+   package body Fanno_Tests is separate;
+   package Inverses is
+      procedure Run;
+   end Inverses;
+   package body Inverses is separate;
+   package Shocks is
+      procedure Run;
+   end Shocks;
+   package body Shocks is separate;
+   package Oblique_Tests is
+      procedure Run;
+   end Oblique_Tests;
+   package body Oblique_Tests is separate;
+   package Rayleigh_Tests is
+      procedure Run;
+   end Rayleigh_Tests;
+   package body Rayleigh_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
       procedure Error_Texts (Object : in out Test);
       procedure Constants_And_Results (Object : in out Test);
+      procedure Fixture_Contracts (Object : in out Test);
+      procedure Isentropic (Object : in out Test);
+      procedure Fanno (Object : in out Test);
+      procedure Inverse_Relations (Object : in out Test);
+      procedure Oblique (Object : in out Test);
+      procedure Rayleigh (Object : in out Test);
    end Contracts;
    package body Contracts is
+      procedure Inverse_Relations (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Inverses.Run;
+         Shocks.Run;
+      end Inverse_Relations;
+      procedure Rayleigh (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Rayleigh_Tests.Run;
+      end Rayleigh;
+      procedure Oblique (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Oblique_Tests.Run;
+      end Oblique;
+      procedure Fanno (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Fanno_Tests.Run;
+      end Fanno;
+      procedure Isentropic (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Isentropic_Tests.Run;
+      end Isentropic;
       use AUnit.Assertions;
       use Ricemath_Fluid_Compressible;
       generic
@@ -107,6 +165,84 @@ procedure Run_Tests is
            (not Bad.Ok and then Display (Bad.Failure) = "no value: r",
             "failure value");
       end Constants_And_Results;
+      generic
+         type Real is digits <>;
+         Path : String;
+         Count : Positive;
+      procedure Check_Fixtures;
+      procedure Check_Fixtures is
+         package F is new Numerics (Real);
+         package R is new Fixture_Reader.Replays (Real, F);
+         T      : Fixture_Reader.Table := Fixture_Reader.Read (Path);
+         Broken : Boolean := False;
+         function Evaluate (Row : Positive) return F.Result;
+         function Evaluate (Row : Positive) return F.Result is
+            Y : constant Real :=
+              (if Broken
+               then F.NaN
+               else F.From_F64 (Fixture_Reader.Number (T, Row, "o")));
+         begin
+            return (True, No_Value, 0, 0, Y);
+         end Evaluate;
+      begin
+         Assert (T.Rows = Count, "Go reader row count");
+         T.Rows := 4;
+         R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
+         Assert
+           (F.Sqrt (9.0) = 3.0
+            and F.Exp (0.0) = 1.0
+            and F.Ln (1.0) = 0.0
+            and F.Sin (0.0) = 0.0
+            and F.Cos (0.0) = 1.0
+            and F.Tan (0.0) = 0.0
+            and F.Asin (0.0) = 0.0
+            and F.Atan (0.0) = 0.0
+            and F.Atan2 (-0.0, -1.0) = -F.Pi,
+            "elementary helpers");
+         Assert
+           (abs (F.Exp_M1 (F.Epsilon) - F.Epsilon) <= 4.0 * F.Epsilon**2
+            and abs (F.Ln_1p (F.Epsilon) - F.Epsilon) <= 4.0 * F.Epsilon**2,
+            "small arguments");
+         Assert
+           (F.Minimum (F.NaN, 2.0) = 2.0
+            and F.Maximum (F.NaN, 2.0) = 2.0
+            and F.Is_NaN (F.Sqrt (-1.0))
+            and not F.Is_Finite (F.Exp (F.Max))
+            and F.To_F64 (F.Abs_Value (-0.5)) = 0.5,
+            "IEEE helpers");
+         Broken := True;
+         R.Run (T, "isentropic_temperature_ratio", Evaluate'Access);
+         Assert (False, "NaN must fail replay");
+      exception
+         when Fixture_Reader.Fixture_Error =>
+            Assert (Broken, "only broken replay may fail");
+      end Check_Fixtures;
+      procedure Fixture_Contracts (Object : in out Test) is
+         pragma Unreferenced (Object);
+         procedure Narrow is new
+           Check_Fixtures (Float, "tests/fixtures/values_f32.tsv", 6609);
+         procedure Wide is new
+           Check_Fixtures (Long_Float, "tests/fixtures/values.tsv", 6653);
+         T : Fixture_Reader.Table;
+      begin
+         Narrow;
+         Wide;
+         T.Columns.Append ("bad");
+         T.Cells.Append ("bad");
+         T.Lines.Append (" 4");
+         declare
+            Unused : constant Long_Float :=
+              Fixture_Reader.Number (T, 1, "bad");
+         begin
+            Assert (False, "bad number must fail");
+         end;
+      exception
+         when E : Fixture_Reader.Fixture_Error =>
+            Assert
+              (Ada.Exceptions.Exception_Message (E)
+               = "fixture line 4: bad number in bad",
+               "line diagnostic");
+      end Fixture_Contracts;
    end Contracts;
    package Caller is new AUnit.Test_Caller (Contracts.Test);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -122,6 +258,25 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Both float contracts", Contracts.Constants_And_Results'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Fixture contracts", Contracts.Fixture_Contracts'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Isentropic replay and properties", Contracts.Isentropic'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Fanno replay and properties", Contracts.Fanno'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Inverse replay and properties",
+            Contracts.Inverse_Relations'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Oblique replay and properties", Contracts.Oblique'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Rayleigh replay and properties", Contracts.Rayleigh'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

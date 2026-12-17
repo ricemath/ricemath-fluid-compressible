@@ -1,0 +1,114 @@
+--  Copyright (c) 2026 Kevin J. Rice
+with Ricemath_Fanno;
+
+package body Ricemath_Prandtl_Meyer is
+   package S is new Ricemath_Fanno (Real, F);
+   function Check (G, X : Real; Name : String; Lower : Real) return F.Result;
+   function Check (G, X : Real; Name : String; Lower : Real) return F.Result
+   is (if not F.Is_Finite (G) or else G <= 1.0
+       then S.Invalid ("gamma", "must be finite and greater than 1")
+       elsif not F.Is_Finite (X) or else X < Lower
+       then
+         S.Invalid
+           (Name,
+            (if Lower = 1.0
+             then "must be finite and at least 1"
+             else "must be finite and at least 0"))
+       else S.Value (0.0));
+   function Prandtl_Meyer_Angle (Gamma, Mach : Real) return F.Result is
+      Checked                                                     :
+        constant F.Result := Check (Gamma, Mach, "mach", 1.0);
+      K, X, Inv_K, K_Power, X_Squared, X_Power, Sum, Term, Root_K : Real;
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      K := (Gamma + 1.0) / (Gamma - 1.0);
+      X := F.Sqrt ((Mach - 1.0) * (Mach + 1.0));
+      if X <= 0.5 then
+         Inv_K := 1.0 / K;
+         K_Power := Inv_K;
+         X_Squared := X * X;
+         X_Power := X_Squared * X;
+         Sum := 0.0;
+         for N in 0 .. 79 loop
+            Term :=
+              (1.0 - K_Power) * X_Power / F.From_F64 (Long_Float (2 * N + 3));
+            Sum := Sum + Term;
+            exit when abs Term <= F.Epsilon * abs Sum;
+            K_Power := K_Power * Inv_K;
+            X_Power := -X_Power * X_Squared;
+         end loop;
+         return S.Value (Sum);
+      end if;
+      Root_K := F.Sqrt (K);
+      return S.Value (Root_K * F.Atan (X / Root_K) - F.Atan (X));
+   end Prandtl_Meyer_Angle;
+   function Prandtl_Meyer_Max_Angle (Gamma : Real) return F.Result is
+      Checked : constant F.Result := Check (Gamma, 0.0, "", 0.0);
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      return
+        S.Value (F.Frac_Pi_2 * (F.Sqrt ((Gamma + 1.0) / (Gamma - 1.0)) - 1.0));
+   end Prandtl_Meyer_Max_Angle;
+   function Prandtl_Meyer_Mach (Gamma, Nu : Real) return F.Result is
+      Checked : constant F.Result := Check (Gamma, Nu, "nu", 0.0);
+      function Evaluate (Mach : Real) return Real;
+      function Evaluate (Mach : Real) return Real is
+         Y : constant F.Result := Prandtl_Meyer_Angle (Gamma, Mach);
+      begin
+         return (if Y.Ok then Y.Value else F.NaN);
+      end Evaluate;
+      function Find is new S.Solve (Evaluate);
+      Reason  : constant String :=
+        "the angle is at or above the Prandtl-Meyer maximum";
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      declare
+         Limit : constant F.Result := Prandtl_Meyer_Max_Angle (Gamma);
+      begin
+         if not Limit.Ok then
+            return Limit;
+         elsif Nu >= Limit.Value then
+            return
+              (False,
+               No_Value,
+               0,
+               Reason'Length,
+               (No_Value, 0, Reason'Length, Reason));
+         end if;
+      end;
+      return (if Nu = 0.0 then S.Value (1.0) else Find (Nu, Supersonic));
+   end Prandtl_Meyer_Mach;
+   function Expansion_Fan_Mach (Gamma, Mach, Turn : Real) return F.Result is
+      Checked : constant F.Result := Check (Gamma, Mach, "mach", 1.0);
+   begin
+      if not Checked.Ok then
+         return Checked;
+      elsif not F.Is_Finite (Turn) or else Turn < 0.0 then
+         return S.Invalid ("turn", "must be finite and at least 0");
+      end if;
+      declare
+         Nu : constant F.Result := Prandtl_Meyer_Angle (Gamma, Mach);
+      begin
+         return
+           (if Nu.Ok then Prandtl_Meyer_Mach (Gamma, Nu.Value + Turn) else Nu);
+      end;
+   end Expansion_Fan_Mach;
+   function Mach_Angle (Mach : Real) return F.Result is
+      Checked : constant F.Result := Check (2.0, Mach, "mach", 1.0);
+   begin
+      if not Checked.Ok then
+         return Checked;
+      end if;
+      return
+        S.Value
+          ((if Mach <= 2.0
+            then F.Atan2 (1.0, F.Sqrt ((Mach - 1.0) * (Mach + 1.0)))
+            else F.Asin (1.0 / Mach)));
+   end Mach_Angle;
+end Ricemath_Prandtl_Meyer;

@@ -1,0 +1,24 @@
+with Ada.Containers.Indefinite_Vectors;
+with Ricemath_Fluid_Compressible;
+package Fixture_Reader is
+   package Field_Vectors is new Ada.Containers.Indefinite_Vectors
+     (Index_Type => Positive, Element_Type => String);
+   type Table is record
+      Columns, Cells, Lines : Field_Vectors.Vector;
+      Rows : Natural := 0;
+   end record;
+   Fixture_Error : exception;
+   function Read (Path : String) return Table;
+   function Field (Item : Table; Row : Positive; Name : String) return String;
+   function Number (Item : Table; Row : Positive; Name : String)
+      return Long_Float;
+   generic
+      type Real is digits <>;
+      with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
+   package Replays is
+      procedure Run
+        (Item : Table; Name : String;
+         Evaluate : not null access function
+           (Row : Positive) return F.Result);
+   end Replays;
+end Fixture_Reader;
