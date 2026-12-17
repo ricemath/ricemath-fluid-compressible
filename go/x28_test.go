@@ -13,8 +13,9 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 	t.Helper()
 	_, rest, ok := strings.Cut(string(repoFile(t, "tests/expansion_x28/refs.rs")), "const "+name+":")
 	body, _, _ := strings.Cut(rest, "];")
-	var rows [][]float64
-	for _, m := range regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1) {
+	ms := regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1)
+	rows := make([][]float64, 0, len(ms))
+	for _, m := range ms {
 		var row []float64
 		for _, f := range strings.Split(m[1], ",") {
 			row = append(row, must(strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(f), "_", ""), 64)))
