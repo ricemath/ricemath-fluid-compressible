@@ -82,10 +82,10 @@ func TestX28EdgeCases(t *testing.T) {
 	_, e6 := VibrationalGamma(1.4, 0.0, 300.0)
 	_, e7 := VibrationalIsentropicMach(1.4, 3055.0, 300.0, 400.0)
 	_, e8 := VibrationalNormalShock(1.4, 3055.0, 0.9, 300.0)
-	for i, c := range []struct{ err, kind error }{{e1, ErrInvalidInput}, {e2, ErrNoValue}, {e3, ErrNoValue}, {e4, ErrInvalidInput},
-		{e5, ErrInvalidInput}, {e6, ErrInvalidInput}, {e7, ErrInvalidInput}, {e8, ErrInvalidInput}} {
-		if !errors.Is(c.err, c.kind) {
-			t.Errorf("case %d: got %v", i, c.err)
+	kinds := []error{ErrInvalidInput, ErrNoValue, ErrNoValue, ErrInvalidInput, ErrInvalidInput, ErrInvalidInput, ErrInvalidInput, ErrInvalidInput}
+	for i, err := range []error{e1, e2, e3, e4, e5, e6, e7, e8} {
+		if !errors.Is(err, kinds[i]) {
+			t.Errorf("case %d: got %v", i, err)
 		}
 	}
 	s := must(VibrationalNormalShock(1.4, 3055.0, 1.0, 300.0))
