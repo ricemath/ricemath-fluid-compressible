@@ -16,7 +16,6 @@ func vibCp[T Float](g, th, t T) T       { c, _, _ := vibState(g, th, t); return 
 func vibEnthalpy[T Float](g, th, t T) T { _, h, _ := vibState(g, th, t); return h }
 func vibEntropy[T Float](g, th, t T) T  { _, _, s := vibState(g, th, t); return s }
 
-// checkVib checks gamma, then each positive value in order.
 func checkVib[T Float](gamma T, vals ...T) error {
 	if err := checkGamma(gamma); err != nil {
 		return err

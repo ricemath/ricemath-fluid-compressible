@@ -34,21 +34,20 @@ type RegularReflection[T Float] struct {
 
 // ObliqueShockRegularReflection returns the regular reflection of an oblique shock with wave angle incidentBeta (radians) from a wall parallel to the free stream; branch selects the reflected shock. InvalidInputError identifies invalid gamma, mach or incidentBeta (reported as beta). NoValueError reports a subsonic region 2, no regular reflection, or a nonfinite result.
 func ObliqueShockRegularReflection[T Float](gamma, mach, incidentBeta T, branch ShockBranch) (RegularReflection[T], error) {
-	none := RegularReflection[T]{}
 	deflection, err := ObliqueShockDeflection(gamma, mach, incidentBeta)
 	mach2, err2 := ObliqueShockDownstreamMach(gamma, mach, incidentBeta)
 	if err = errors.Join(err, err2); err != nil {
-		return none, err
+		return RegularReflection[T]{}, err
 	}
 	if mach2 < 1 {
-		return none, &NoValueError{Reason: "the flow behind the incident shock is subsonic"}
+		return RegularReflection[T]{}, &NoValueError{Reason: "the flow behind the incident shock is subsonic"}
 	}
 	beta2, err := ObliqueShockWaveAngle(gamma, mach2, fmax(deflection, 0), branch)
 	first, err2 := NormalShockPressureRatio(gamma, fmax(T(mach*sin(incidentBeta)), 1))
 	second, err3 := NormalShockPressureRatio(gamma, fmax(T(mach2*sin(beta2)), 1))
 	mach3, err4 := ObliqueShockDownstreamMach(gamma, mach2, beta2)
 	if err = errors.Join(err, err2, err3, err4); err != nil {
-		return none, err
+		return RegularReflection[T]{}, err
 	}
 	p, err := value(first * second)
 	return RegularReflection[T]{deflection, mach2, beta2, beta2 - deflection, mach3, p}, err

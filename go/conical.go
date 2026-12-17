@@ -7,16 +7,13 @@ import (
 
 // ConeFlow is the flow of a cone with an attached conical shock.
 type ConeFlow[T Float] struct{ ConeAngle, SurfaceMach, SurfacePressureRatio T }
-
 func mantissaDigits[T Float]() int { return choose(is32[T](), 24, 53) }
-
 func coneSlope[T Float](a, theta, vr, vt T) (T, T) {
 	c := a * (1 - T(vr*vr) - T(vt*vt))
 	cot := cos(theta) / sin(theta)
 	return vt, (T(T(vt*vt)*vr) - c*(T(2*vr)+T(vt*cot))) / (c - T(vt*vt))
 }
 
-// coneStep is one Runge-Kutta step from theta to theta-h.
 func coneStep[T Float](a, theta, vr, vt, h T) (T, T) {
 	d := -h
 	mid := theta + T(0.5*d)
@@ -52,8 +49,7 @@ func coneMarch[T Float](gamma, mach, beta T) (angle, surface, behind T, found bo
 				low, high = choose(t < 0, mid, low), choose(t < 0, high, mid)
 			}
 			s, _ := coneStep(a, theta, vr, vt, high)
-			sq := s * s
-			return theta - high, sqrt(sq / (a * (1 - sq))), behind, true, nil
+			return theta - high, sqrt(s * s / (a * (1 - s*s))), behind, true, nil
 		}
 		theta -= h
 		vr, vt = nr, nt

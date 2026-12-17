@@ -9,14 +9,13 @@ import (
 	"testing"
 )
 
-// x28Rows reads one generated table of tests/expansion_x28/refs.rs (the Rust reference values); no value is typed here.
 func x28Rows(t *testing.T, name string) [][]float64 {
 	t.Helper()
 	_, rest, ok := strings.Cut(string(repoFile(t, "tests/expansion_x28/refs.rs")), "const "+name+":")
 	body, _, _ := strings.Cut(rest, "];")
-	rows := [][]float64{}
+	var rows [][]float64
 	for _, m := range regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1) {
-		row := []float64{}
+		var row []float64
 		for _, f := range strings.Split(m[1], ",") {
 			row = append(row, must(strconv.ParseFloat(strings.ReplaceAll(strings.TrimSpace(f), "_", ""), 64)))
 		}
@@ -28,7 +27,6 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 	return rows
 }
 
-// near compares each got with want to the relative tolerance tol.
 func near(t *testing.T, got, want []float64, tol float64) {
 	t.Helper()
 	for i := range want {

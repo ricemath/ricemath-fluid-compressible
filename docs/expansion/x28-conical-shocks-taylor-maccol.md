@@ -55,11 +55,9 @@ MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests requi
 
 ## Go
 
-All eleven functions are in the Go module `go/` (`conical.go`, `polar_reflection.go`, `vibrational.go`),
-generic over `float32` and `float64`, with the Go names of the Rust names (for example
-`ConicalShockFlowTaylorMaccoll`, `ObliqueShockRegularReflection`, `VibrationalNormalShock`).
-`go/x28_test.go` reads the generated `tests/expansion_x28/refs.rs` and requires agreement with the Rust
-results to 1e-9 (cones) or 1e-10 to 1e-11 (the rest); the Go maths library differs from `libm` in the last bits.
+All eleven functions are in `go/` (`conical.go`, `polar_reflection.go`, `vibrational.go`), generic over `float32`
+and `float64`, with the Go form of each Rust name (for example `ConicalShockFlowTaylorMaccoll`). `go/x28_test.go`
+reads `tests/expansion_x28/refs.rs` and requires agreement with Rust to 1e-9 (cones) or 1e-10 to 1e-11 (the rest).
 
 ## Python
 
