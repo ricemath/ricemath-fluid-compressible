@@ -9,7 +9,7 @@ header_names <- function() {
 
 replay <- function(file, suffix, eps) {
   table <- read.delim(file.path(root, "tests/fixtures", file), comment.char = "#",
-                      colClasses = "character", quote = "")
+                      colClasses = "character", quote = "", check.names = FALSE)
   failures <- character()
   for (i in seq_len(nrow(table))) {
     row <- table[i, ]
