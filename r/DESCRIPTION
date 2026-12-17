@@ -1,0 +1,12 @@
+Package: ricemathfluidcompressible
+Title: Compressible Flow of a Perfect Gas
+Version: 0.1.0
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "justanyone@gmail.com")
+Description: Isentropic flow, normal and oblique shocks, Prandtl-Meyer
+    expansions, Fanno flow and Rayleigh flow. Calls the C library of
+    ricemath-fluid-compressible.
+License: MIT + file LICENSE | Apache License (== 2.0)
+Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: the ricemath-fluid-compressible C library (Rust, cargo)
+Suggests: testthat

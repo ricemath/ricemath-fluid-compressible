@@ -60,7 +60,7 @@ end
 %! assert(ricemath.fluidcompressible.version(), tok{1});
 %! dirname = fullfile(here, '..', 'generated', '+ricemath', '+fluidcompressible');
 %! names = ricemath_fluidcompressible_mex('functions');
-%! assert(numel(names), 50);
+%! assert(numel(names), 61);
 %! for i = 1:numel(names)
 %!   assert(exist(fullfile(dirname, [names{i} '.m']), 'file'), 2);
 %! end

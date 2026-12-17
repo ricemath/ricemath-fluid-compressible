@@ -74,7 +74,12 @@ mod solve;
 #[path = "simd/x86_64.rs"]
 mod x86_64;
 
+#[cfg(all(feature = "simd", feature = "std", target_arch = "aarch64"))]
+#[path = "simd/aarch64.rs"]
+mod aarch64;
+
 pub mod batch;
+pub mod conical;
 pub mod fanno;
 pub mod fanno_inverse;
 pub mod isentropic;
@@ -86,6 +91,9 @@ pub mod oblique_wave;
 pub mod prandtl_meyer;
 pub mod rayleigh;
 pub mod rayleigh_inverse;
+pub mod reflection;
+pub mod shock_polar;
+pub mod vibrational;
 
 pub use batch::{
     BatchError, batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch,

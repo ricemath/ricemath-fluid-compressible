@@ -19,7 +19,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -138,13 +138,12 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     );
   });
 
-const setup = readFileSync(
-  new URL("./gate-setup.sh", import.meta.url),
-  "utf8",
-);
+const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 // The runner image ubuntu-24.04 has these tools: the setup does not install them.
 const imageTools = new Set(
-  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(" "),
+  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(
+    " ",
+  ),
 );
 // Tool name: text that the setup must hold to install it.
 const installedBy = {
@@ -160,6 +159,8 @@ const installedBy = {
   octave: "octave",
   perlcritic: "libperl-critic-perl",
   perltidy: "perltidy",
+  R: "r-base",
+  Rscript: "r-cran-testthat",
   ruff: "ruff==",
   staticcheck: "staticcheck@v",
   tsc: "typescript@5.9.3",
@@ -265,7 +266,7 @@ test("only repository-file skips remain", () => {
     .filter((line) => line.includes("SKIPPED:"))) {
     assert.match(
       line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present)/,
+      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present|qemu-aarch64, aarch64-linux-gnu-gcc or target)/,
     );
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
@@ -465,7 +466,10 @@ test("crates.io package: list of this repository passes", () => {
   assert.equal(repositoryPackage.status, 0, repositoryPackage.stderr);
   const result = checkPackage(repositoryPackage.stdout);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+  assert.match(
+    result.stdout,
+    /^crates\.io package: \d+ files, archive \d+ bytes$/m,
+  );
 });
 
 test("crates.io package: an extra path fails and is named", () => {
@@ -490,28 +494,28 @@ test("crates.io package: a failing cargo fails", () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test("release workflow publishes by trusted publishing only from a tag", () => {
-  const workflow = readFileSync(
-    new URL("./release.yml", import.meta.url),
-    "utf8",
-  );
+function checkReleaseWorkflow(workflow) {
   assert.equal(checkPins(workflow).status, 0);
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n\n/m);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|branches:/);
   assert.match(workflow, /^permissions:\n {2}contents: read$/m);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
-  const [top, publish] = workflow.split(/^ {2}publish-crate:$/m);
-  assert.ok(publish, "job publish-crate must exist");
-  assert.doesNotMatch(top, /secrets\./);
-  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
+  const [top, rest] = workflow.split(/^ {2}publish-crate:$/m);
+  assert.ok(rest, "job publish-crate must exist");
+  const [publish] = rest.split(/^ {2}\S[^\n]*:.*$/m);
   assert.match(publish, /needs: check/);
   assert.match(publish, /environment: crates-io/);
   assert.match(publish, /id: exists/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  const publishSteps = publish.split(/^ {6}- /m).slice(1);
+  const cargoPublish = publishSteps.filter((step) =>
+    /^ {8}run: cargo publish --locked$/m.test(step),
+  );
+  assert.equal(cargoPublish.length, 1, "exactly one cargo publish step");
   assert.match(
-    publish,
-    /if: steps\.exists\.outputs\.found == 'false'\s+run: cargo publish --locked\s+env:\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/,
+    cargoPublish[0],
+    /^if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
   );
   assert.match(top, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(top, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
@@ -519,4 +523,34 @@ test("release workflow publishes by trusted publishing only from a tag", () => {
   for (const line of workflow.split("\n").filter((l) => /uses:/.test(l))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/);
   }
+}
+
+const releaseWorkflow = readFileSync(
+  new URL("./release.yml", import.meta.url),
+  "utf8",
+);
+
+test("release workflow publishes with the organization token only from a tag", () => {
+  checkReleaseWorkflow(releaseWorkflow);
 });
+
+for (const location of ["job", "second step"])
+  test(`release workflow rejects token at ${location} level`, () => {
+    const tokenEnv =
+      "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+    const withoutToken = releaseWorkflow.replace(tokenEnv, "");
+    assert.notEqual(withoutToken, releaseWorkflow, "publish token must exist");
+    const misplaced =
+      location === "job"
+        ? withoutToken.replace(
+            "  publish-crate:\n",
+            "  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+          )
+        : withoutToken.replace(
+            "      - name: version already on crates.io\n",
+            "      - run: echo misplaced\n" +
+              tokenEnv +
+              "      - name: version already on crates.io\n",
+          );
+    assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
+  });

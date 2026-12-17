@@ -1,0 +1,7 @@
+# The C library comes from: cargo build --release -p ricemath-fluid-compressible-capi
+# Set RICEMATH_CAPI_INCLUDE and RICEMATH_CAPI_LIB when it is in another place.
+RICEMATH_CAPI_INCLUDE ?= ../../capi/include
+RICEMATH_CAPI_LIB ?= ../../target/release/libricemath_fluid_compressible_capi.a
+
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = $(RICEMATH_CAPI_LIB) -ldl -lpthread -lm

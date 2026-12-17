@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -25,9 +25,10 @@ require_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker \
-  prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 # Release CI pins 1.100.1. That install can hold the targets when the active one does not.
 listed=$(rustup +1.100.1 target list --installed 2>/dev/null || true)
 case $'\n'"$listed"$'\n' in
@@ -350,11 +351,26 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+
 step "AVX2 feature lint and tests, detected and forced scalar"
 cargo clippy --offline --locked $J --workspace --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --workspace --features simd
 RICEMATH_COMPRESSIBLE_FORCE_SCALAR=1 cargo test --offline --locked $J --test batch --features simd
 cargo test --offline --locked $J --no-default-features --features simd
+
+step "NEON feature lint and batch tests under qemu-aarch64"
+A64=aarch64-unknown-linux-gnu
+if command -v qemu-aarch64 >/dev/null 2>&1 && command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 \
+  && rustup target list --installed 2>/dev/null | grep -qx "$A64"; then
+  cargo clippy --offline --locked $J --target "$A64" --lib --features simd -- -D warnings
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu" \
+    cargo test --offline --locked $J --target "$A64" --test batch --features simd
+else
+  echo "SKIPPED: qemu-aarch64, aarch64-linux-gnu-gcc or target $A64 is missing; NEON steps"
+fi
 
 step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
@@ -372,6 +388,11 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
+
+step "R package: install and test"
+mkdir -p target/r-lib
+R CMD INSTALL --preclean --clean --library=target/r-lib r
+R_LIBS="$PWD/target/r-lib" Rscript r/tests/testthat.R
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/capi/smoke
@@ -403,6 +424,8 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_compressible_wasm.was
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example x28_results > target/wasm/x28_results.tsv
+node wasm/tests/x28.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm < target/wasm/x28_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm > target/wasm/example.actual
@@ -458,8 +481,9 @@ mkdir -p target/pyo3-site/pyrmathfluidcompressible
 cp -R python/pyrmathfluidcompressible/. target/pyo3-site/pyrmathfluidcompressible/
 cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmathfluidcompressible/_native_pyo3.abi3.so
 env PYTHONPATH="$PWD/target/pyo3-site" \
+  RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS="$PWD/target/wasm/x28_results.tsv" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
-  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py python/tests/test_x28.py
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
@@ -698,6 +722,8 @@ cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_fluidcompressible_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example x28_results > target/matlab/x28_results.tsv
+RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS="$PWD/target/matlab/x28_results.tsv" \
 RICEMATH_FLUID_COMPRESSIBLE_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"
