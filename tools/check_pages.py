@@ -17,7 +17,7 @@ Perl=docs/perl.md
 Java{u}={c}java
 Ada=docs/ada.md
 Kotlin{u}={c}kotlin
-Fortran{u}={c}fortran
+Fortran=fortran/README.md
 MATLAB and Octave=docs/matlab.md
 C# and .NET{u}={c}csharp
 Excel=docs/excel.md
@@ -44,6 +44,7 @@ PAGES = [
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
+    "fortran/README.md",
     "docs/*.md",
 ]
 PAGES += ["docs/pages/*.md"]
