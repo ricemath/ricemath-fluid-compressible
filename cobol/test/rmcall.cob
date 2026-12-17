@@ -6,9 +6,21 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. RMCALL.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01 S-G     COMP-1.
-01 S-1     COMP-1.
-01 S-2     COMP-1.
+*> GnuCOBOL 3.2 declares each C function without a prototype and passes BY VALUE COMP-1
+*> as a double. A C float argument is read from the low 4 bytes of the floating register.
+*> So each float goes in the low 4 bytes of a COMP-2 (F-x is the COMP-1, S-x the carrier).
+01 W-G     .
+   05 F-G  COMP-1.
+   05 FILLER PIC X(4) VALUE LOW-VALUES.
+01 S-G     REDEFINES W-G COMP-2.
+01 W-1     .
+   05 F-1  COMP-1.
+   05 FILLER PIC X(4) VALUE LOW-VALUES.
+01 S-1     REDEFINES W-1 COMP-2.
+01 W-2     .
+   05 F-2  COMP-1.
+   05 FILLER PIC X(4) VALUE LOW-VALUES.
+01 S-2     REDEFINES W-2 COMP-2.
 01 S-OUT   COMP-1.
 LINKAGE SECTION.
 01 L-NAME    PIC X(43).
@@ -22,9 +34,9 @@ LINKAGE SECTION.
 COPY RMCOMP.
 PROCEDURE DIVISION USING L-NAME L-SINGLE L-G L-A1 L-A2 L-BRANCH L-OUT L-STATUS RM-DETAIL.
 MAIN-PARA.
-    MOVE L-G TO S-G
-    MOVE L-A1 TO S-1
-    MOVE L-A2 TO S-2
+    MOVE L-G TO F-G
+    MOVE L-A1 TO F-1
+    MOVE L-A2 TO F-2
     MOVE 0 TO L-STATUS
     EVALUATE FUNCTION TRIM(L-NAME)
     WHEN "isentropic_temperature_ratio"
