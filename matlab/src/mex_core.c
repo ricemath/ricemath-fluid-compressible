@@ -99,7 +99,8 @@ static void compute(const rmx_entry *entry, int nlhs, int nrhs, const mxArray *p
     const int32_t k = entry->has_int != 0 ? read_code(prhs[nrhs - 1]) : 0;
     const mxClassID cls = mxGetClassID(prhs[1]);
     mxArray *res = entry->nout > 1
-        ? mxCreateNumericMatrix(mxGetNumberOfElements(prhs[1]), (size_t)entry->nout, cls, mxREAL)
+        ? mxCreateNumericMatrix((mwSize)mxGetNumberOfElements(prhs[1]), (mwSize)entry->nout, cls,
+                                mxREAL)
         : mxCreateNumericArray(mxGetNumberOfDimensions(prhs[1]), mxGetDimensions(prhs[1]), cls, mxREAL);
     mxArray *err = cls == mxSINGLE_CLASS ? loop32(entry, prhs, k, res) : loop64(entry, prhs, k, res);
     if (!mxIsEmpty(err)) {
