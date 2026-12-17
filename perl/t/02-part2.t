@@ -4,7 +4,23 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::FluidCompressible ();
+use FindBin ();
+use lib "$FindBin::Bin/lib";
+use NativeLib ();
 my $PKG = 'Math::RiceMath::FluidCompressible';
+if ( defined( my $why = NativeLib::skip_reason() ) ) {
+
+    # Without the library only the library-not-found check runs.
+    diag "SKIP native tests: $why";
+    my $E = 'Math::RiceMath::FluidCompressible::Error';
+    local $ENV{RICEMATH_COMPRESSIBLE_LIB}       = undef;
+    local $ENV{RICEMATH_FLUID_COMPRESSIBLE_LIB} = '/nonexistent/lib.so';
+    my $err = dies { Math::RiceMath::FluidCompressible::FFI::library_path() };
+    isa_ok( $err, ["${E}::LibraryNotFound"], 'LibraryNotFound' );
+    like( "$err", qr{/nonexistent/lib[.]so}msx, 'names the variable path' );
+    done_testing;
+    exit 0;
+}
 
 # Expected bits: one run of the Rust core through the C library, two inputs for each function:
 # Columns: name, then arguments (comma separated), f64 bits, f32 bits for each input.
