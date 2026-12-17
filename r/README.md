@@ -1,0 +1,705 @@
+# ricemath-fluid-compressible for R
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
+
+## What the library does
+
+The library does the arithmetic of gas flow at high speed: isentropic flow, normal and oblique shocks, Prandtl-Meyer expansions, and duct flow with friction (Fanno) or heating (Rayleigh). It assumes a perfect gas. This R package calls the C library of the same project.
+
+## Install
+
+You need R, a C compiler and Rust. Get the source, build the C library, then install the package. Run these commands in the folder of the source:
+
+```sh
+git clone https://github.com/ricemath/ricemath-fluid-compressible
+cd ricemath-fluid-compressible
+cargo build --release -p ricemath-fluid-compressible-capi
+R CMD INSTALL --preclean --clean r
+```
+
+The package is not on CRAN.
+
+## Example
+
+Air (gamma 1.4) flows at Mach 2 and meets a normal shock.
+
+<!-- example -->
+```r
+library(ricemathfluidcompressible)
+isentropic_pressure_ratio(1.4, 2)
+normal_shock_mach(1.4, 2)
+isentropic_mach_from_area_ratio(1.4, 2, "supersonic")
+```
+
+The output is:
+
+<!-- output -->
+```
+[1] 7.824449
+[1] 0.5773503
+[1] 2.197198
+```
+
+## How to read an error
+
+A function that has no answer raises an R error. R does not stop your session, and you can catch the error:
+
+```r
+answer <- tryCatch(
+  isentropic_pressure_ratio(0.5, 2),
+  ricemath_error = function(e) e
+)
+answer$kind_name  # what went wrong
+answer$argument   # which input, here "gamma"
+```
+
+The error has these parts:
+
+- `kind`: 1 an input is out of range, 2 no answer exists, 3 the solver did not finish, 4 an output pointer is missing, 5 the library failed inside, 6 an unknown error.
+- `kind_name`: the name of the kind.
+- `argument`: the name of the input that is wrong. It is `NA` when no single input is to blame.
+- `reason`: more words about the problem. It can be empty.
+
+Each input is one value, not a vector. To compute many values, use `vapply`:
+
+```r
+vapply(c(1.5, 2, 3), function(m) isentropic_pressure_ratio(1.4, m), numeric(1))
+```
+
+## Single precision
+
+Each function below also has a form that ends in `_f32`, for example `isentropic_pressure_ratio_f32`. It computes in single precision and takes the same inputs.
+
+## Functions
+
+### isentropic_temperature_ratio
+
+**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+`isentropic_temperature_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio T0/T, the stagnation temperature over the local temperature (no unit).
+
+### isentropic_pressure_ratio
+
+**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+
+`isentropic_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio p0/p, the stagnation pressure over the local pressure (no unit).
+
+### isentropic_density_ratio
+
+**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+
+`isentropic_density_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio rho0/rho, the stagnation density over the local density (no unit).
+
+### isentropic_area_ratio
+
+**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+`isentropic_area_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio A/A*, the flow area over the throat area (no unit).
+
+### isentropic_mach_from_temperature_ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
+
+`isentropic_mach_from_temperature_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): T0/T, the stagnation temperature over the local temperature. It is finite and at least 1.
+
+**Result:** The Mach number (no unit), at least 0.
+
+### isentropic_mach_from_pressure_ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+`isentropic_mach_from_pressure_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p0/p, the stagnation pressure over the local pressure. It is finite and at least 1.
+
+**Result:** The Mach number (no unit), at least 0.
+
+### isentropic_mach_from_density_ratio
+
+**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
+
+`isentropic_mach_from_density_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): rho0/rho, the stagnation density over the local density. It is finite and at least 1.
+
+**Result:** The Mach number (no unit), at least 0.
+
+### isentropic_mach_from_area_ratio
+
+**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+`isentropic_mach_from_area_ratio(gamma, ratio, regime)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): A/A*, the flow area over the throat area. It is finite and at least 1.
+- `regime` (`"subsonic"` or `"supersonic"`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+### normal_shock_mach
+
+**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
+
+`normal_shock_mach(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio the Mach number after the shock (no unit).
+
+### normal_shock_pressure_ratio
+
+**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+`normal_shock_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio p2/p1, the pressure after the shock over the pressure before it (no unit).
+
+### normal_shock_density_ratio
+
+**In plain words:** Tells you how much denser the gas gets across a straight shock.
+
+`normal_shock_density_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio rho2/rho1, the density after the shock over the density before it (no unit).
+
+### normal_shock_temperature_ratio
+
+**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+`normal_shock_temperature_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio T2/T1, the temperature after the shock over the temperature before it (no unit).
+
+### normal_shock_total_pressure_ratio
+
+**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
+
+`normal_shock_total_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio p02/p01, the stagnation pressure after the shock over that before it (no unit).
+
+### normal_shock_pitot_ratio
+
+**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+`normal_shock_pitot_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
+
+**Result:** The ratio p02/p1, the stagnation pressure after the shock over the pressure before it (no unit).
+
+### oblique_shock_deflection
+
+**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+
+`oblique_shock_deflection(gamma, mach, beta)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `beta` (radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
+
+**Result:** The flow turning angle (radian).
+
+### oblique_shock_downstream_mach
+
+**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+`oblique_shock_downstream_mach(gamma, mach, beta)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `beta` (radian): the angle between the shock wave and the flow direction. It is finite, greater than 0 and at most pi / 2.
+
+**Result:** The Mach number after the shock (no unit).
+
+### oblique_shock_max_deflection
+
+**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+
+`oblique_shock_max_deflection(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The largest turning angle (radian).
+
+### oblique_shock_max_deflection_wave_angle
+
+**In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+`oblique_shock_max_deflection_wave_angle(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The shock angle (radian) at the largest turn.
+
+### oblique_shock_sonic_wave_angle
+
+**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+
+`oblique_shock_sonic_wave_angle(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The shock angle (radian) at which the Mach number after the shock is 1.
+
+### oblique_shock_sonic_deflection
+
+**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+`oblique_shock_sonic_deflection(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The turning angle (radian) at which the Mach number after the shock is 1.
+
+### prandtl_meyer_angle
+
+**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+
+`prandtl_meyer_angle(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The Prandtl-Meyer angle (radian). It is 0 at Mach 1.
+
+### prandtl_meyer_max_angle
+
+**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+
+`prandtl_meyer_max_angle(gamma)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+
+**Result:** The limit angle (radian).
+
+### prandtl_meyer_mach
+
+**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+`prandtl_meyer_mach(gamma, nu)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `nu` (radian): the Prandtl-Meyer angle. It is finite, at least 0 and below the limit angle.
+
+**Result:** The Mach number (no unit), at least 1.
+
+### expansion_fan_mach
+
+**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+
+`expansion_fan_mach(gamma, mach, turn)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the Mach number before the corner. It is finite and at least 1.
+- `turn` (radian): the angle of the corner. It is finite and at least 0.
+
+**Result:** The Mach number after the corner (no unit).
+
+### mach_angle
+
+**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+`mach_angle(mach)`
+
+**Inputs:**
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+
+**Result:** The Mach angle (radian). It is pi / 2 at Mach 1.
+
+### fanno_temperature_ratio
+
+**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
+
+`fanno_temperature_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+
+### fanno_pressure_ratio
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+`fanno_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+
+### fanno_density_ratio
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
+
+`fanno_density_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+
+### fanno_velocity_ratio
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+`fanno_velocity_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+
+### fanno_total_pressure_ratio
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+
+`fanno_total_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+
+### fanno_friction_parameter
+
+**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+`fanno_friction_parameter(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio the friction parameter (no unit), a measure of the duct length that is left before Mach 1 (no unit).
+
+### rayleigh_pressure_ratio
+
+**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
+
+`rayleigh_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio p/p*, the pressure over the pressure at Mach 1 (no unit).
+
+### rayleigh_temperature_ratio
+
+**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+`rayleigh_temperature_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio T/T*, the temperature over the temperature at Mach 1 (no unit).
+
+### rayleigh_density_ratio
+
+**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
+
+`rayleigh_density_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
+
+**Result:** The ratio rho/rho*, the density over the density at Mach 1 (no unit).
+
+### rayleigh_velocity_ratio
+
+**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+`rayleigh_velocity_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio u/u*, the speed over the speed at Mach 1 (no unit).
+
+### rayleigh_total_temperature_ratio
+
+**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+
+`rayleigh_total_temperature_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio T0/T0*, the stagnation temperature over that at Mach 1 (no unit).
+
+### rayleigh_total_pressure_ratio
+
+**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+`rayleigh_total_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
+
+**Result:** The ratio p0/p0*, the stagnation pressure over that at Mach 1 (no unit).
+
+### normal_shock_mach_from_pressure_ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
+
+`normal_shock_mach_from_pressure_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p2/p1, the pressure after the shock over that before it. It is finite and at least 1.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+### normal_shock_mach_from_density_ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+`normal_shock_mach_from_density_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): rho2/rho1, the density after the shock over that before it. It is finite, at least 1 and below (gamma + 1) / (gamma - 1).
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+### normal_shock_mach_from_temperature_ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
+
+`normal_shock_mach_from_temperature_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): T2/T1, the temperature after the shock over that before it (absolute temperatures). It is finite and at least 1.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+### normal_shock_mach_from_total_pressure_ratio
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+`normal_shock_mach_from_total_pressure_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p02/p01, the stagnation pressure after the shock over that before it. It is finite, above 0 and at most 1.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+### normal_shock_mach_from_downstream_mach
+
+**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
+
+`normal_shock_mach_from_downstream_mach(gamma, mach2)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach2` (no unit): the Mach number after the shock. It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1.
+
+**Result:** The Mach number before the shock (no unit), at least 1.
+
+### fanno_mach_from_temperature_ratio
+
+**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
+
+`fanno_mach_from_temperature_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): T/T*, the temperature over that at Mach 1. It is finite, above 0 and below (gamma + 1) / 2.
+
+**Result:** The Mach number (no unit).
+
+### fanno_mach_from_pressure_ratio
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+`fanno_mach_from_pressure_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p/p*, the pressure over that at Mach 1. It is finite and above 0.
+
+**Result:** The Mach number (no unit).
+
+### rayleigh_mach_from_pressure_ratio
+
+**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+`rayleigh_mach_from_pressure_ratio(gamma, ratio)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p/p*, the pressure over that at Mach 1. It is finite, above 0 and below gamma + 1.
+
+**Result:** The Mach number (no unit).
+
+### fanno_mach_from_friction_parameter
+
+**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+
+`fanno_mach_from_friction_parameter(gamma, value, regime)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `value` (no unit): the friction parameter. It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma.
+- `regime` (`"subsonic"` or `"supersonic"`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+### fanno_mach_from_total_pressure_ratio
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+`fanno_mach_from_total_pressure_ratio(gamma, ratio, regime)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p0/p0*, the stagnation pressure over that at Mach 1. It is finite and at least 1.
+- `regime` (`"subsonic"` or `"supersonic"`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+### rayleigh_mach_from_total_temperature_ratio
+
+**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+`rayleigh_mach_from_total_temperature_ratio(gamma, ratio, regime)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): T0/T0*, the stagnation temperature over that at Mach 1. It is finite and at least 0. The branch gives the upper limit.
+- `regime` (`"subsonic"` or `"supersonic"`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+### rayleigh_mach_from_total_pressure_ratio
+
+**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+`rayleigh_mach_from_total_pressure_ratio(gamma, ratio, regime)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `ratio` (no unit): p0/p0*, the stagnation pressure over that at Mach 1. It is finite and at least 0. The branch gives the range.
+- `regime` (`"subsonic"` or `"supersonic"`): which of the two possible answers you want. The subsonic answer is below Mach 1. The supersonic answer is above Mach 1.
+
+**Result:** The Mach number (no unit) on the branch that you chose.
+
+### oblique_shock_wave_angle
+
+**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+`oblique_shock_wave_angle(gamma, mach, theta, branch)`
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
+- `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
+- `theta` (radian): the angle by which the flow turns. It is finite and at least 0.
+- `branch` (`"weak"` or `"strong"`): which of the two possible shocks you want. The weak shock is the usual one.
+
+**Result:** The shock angle (radian) of the branch that you chose.
+
+## Library information
+
+- `rm_version()`: the version of the C library, as text.
+- `rm_error_kind(code)`: the error kind of a return code of the C library.
+- `rm_error_kind_name(code)`: the name of that kind.
+- `rm_status_name(status)`: the name of a kind number.
+
+Not in this language: isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, batch_kernel
+
+## Release notes
+
+First version of the R package: every function of the C library header, in double and single precision.
+
+## Source
+
+The source of the R package is in <https://github.com/ricemath/ricemath-fluid-compressible/tree/main/r>.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

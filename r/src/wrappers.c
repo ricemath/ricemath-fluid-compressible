@@ -1,0 +1,938 @@
+/* Made by r/tools/generate.py. Do not edit. */
+#include <R.h>
+#include <Rinternals.h>
+#include <R_ext/Rdynload.h>
+#include <string.h>
+#include "ricemath_fluid_compressible.h"
+
+/* list(value, code, argument position, kind name, reason) */
+static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detail) {
+  char reason[sizeof detail->reason + 1];
+  SEXP list = PROTECT(Rf_allocVector(VECSXP, 5));
+  memcpy(reason, detail->reason, sizeof detail->reason);
+  reason[sizeof detail->reason] = '\0';
+  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(code == RM_COMP_OK ? value : NA_REAL));
+  SET_VECTOR_ELT(list, 1, Rf_ScalarInteger(rm_comp_error_kind(code)));
+  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger((code >> 8) - 1));
+  SET_VECTOR_ELT(list, 3, Rf_mkString(rm_comp_error_kind_name(code)));
+  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));
+  UNPROTECT(1);
+  return list;
+}
+
+static SEXP r_isentropic_temperature_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_temperature_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_density_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_density_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_area_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_area_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_area_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_area_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_density_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_area_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_area_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_area_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_mach_from_area_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_density_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_density_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_temperature_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_temperature_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_total_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pitot_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_pitot_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pitot_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_pitot_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_deflection(SEXP gamma, SEXP mach, SEXP beta) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_deflection_f32(SEXP gamma, SEXP mach, SEXP beta) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_deflection_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_downstream_mach(SEXP gamma, SEXP mach, SEXP beta) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_downstream_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_downstream_mach_f32(SEXP gamma, SEXP mach, SEXP beta) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_downstream_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_max_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_max_deflection_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection_wave_angle(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_max_deflection_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection_wave_angle_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_max_deflection_wave_angle_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_wave_angle(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_sonic_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_wave_angle_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_sonic_wave_angle_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_deflection(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_sonic_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_deflection_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_sonic_deflection_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_angle(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_angle_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_angle_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_max_angle(SEXP gamma) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_max_angle((double)Rf_asReal(gamma), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_max_angle_f32(SEXP gamma) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_max_angle_f32((float)Rf_asReal(gamma), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_mach(SEXP gamma, SEXP nu) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_mach((double)Rf_asReal(gamma), (double)Rf_asReal(nu), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_mach_f32(SEXP gamma, SEXP nu) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_prandtl_meyer_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(nu), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_expansion_fan_mach(SEXP gamma, SEXP mach, SEXP turn) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_expansion_fan_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(turn), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_expansion_fan_mach_f32(SEXP gamma, SEXP mach, SEXP turn) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_expansion_fan_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(turn), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_mach_angle(SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_mach_angle((double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_mach_angle_f32(SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_mach_angle_f32((float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_temperature_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_temperature_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_density_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_density_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_velocity_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_velocity_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_velocity_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_velocity_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_total_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_friction_parameter(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_friction_parameter((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_friction_parameter_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_friction_parameter_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_temperature_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_temperature_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_density_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_density_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_velocity_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_velocity_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_velocity_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_velocity_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_temperature_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_total_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_temperature_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_total_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_density_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_density_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_downstream_mach(SEXP gamma, SEXP mach2) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_downstream_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach2), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_downstream_mach_f32(SEXP gamma, SEXP mach2) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_normal_shock_mach_from_downstream_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach2), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_friction_parameter(SEXP gamma, SEXP value, SEXP regime) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_friction_parameter((double)Rf_asReal(gamma), (double)Rf_asReal(value), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_friction_parameter_f32(SEXP gamma, SEXP value, SEXP regime) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_friction_parameter_f32((float)Rf_asReal(gamma), (float)Rf_asReal(value), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_fanno_mach_from_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_temperature_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_total_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_temperature_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_total_temperature_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_rayleigh_mach_from_total_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_wave_angle(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
+  double out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(theta), (int32_t)Rf_asInteger(branch), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_wave_angle_f32(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
+  float out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_wave_angle_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(theta), (int32_t)Rf_asInteger(branch), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }
+static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }
+static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }
+static SEXP r_status_name(SEXP status) { return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }
+
+static const R_CallMethodDef calls[] = {
+  {"r_isentropic_temperature_ratio", (DL_FUNC)&r_isentropic_temperature_ratio, 2},
+  {"r_isentropic_temperature_ratio_f32", (DL_FUNC)&r_isentropic_temperature_ratio_f32, 2},
+  {"r_isentropic_pressure_ratio", (DL_FUNC)&r_isentropic_pressure_ratio, 2},
+  {"r_isentropic_pressure_ratio_f32", (DL_FUNC)&r_isentropic_pressure_ratio_f32, 2},
+  {"r_isentropic_density_ratio", (DL_FUNC)&r_isentropic_density_ratio, 2},
+  {"r_isentropic_density_ratio_f32", (DL_FUNC)&r_isentropic_density_ratio_f32, 2},
+  {"r_isentropic_area_ratio", (DL_FUNC)&r_isentropic_area_ratio, 2},
+  {"r_isentropic_area_ratio_f32", (DL_FUNC)&r_isentropic_area_ratio_f32, 2},
+  {"r_isentropic_mach_from_temperature_ratio", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio, 2},
+  {"r_isentropic_mach_from_temperature_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio_f32, 2},
+  {"r_isentropic_mach_from_pressure_ratio", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio, 2},
+  {"r_isentropic_mach_from_pressure_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio_f32, 2},
+  {"r_isentropic_mach_from_density_ratio", (DL_FUNC)&r_isentropic_mach_from_density_ratio, 2},
+  {"r_isentropic_mach_from_density_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_density_ratio_f32, 2},
+  {"r_isentropic_mach_from_area_ratio", (DL_FUNC)&r_isentropic_mach_from_area_ratio, 3},
+  {"r_isentropic_mach_from_area_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_area_ratio_f32, 3},
+  {"r_normal_shock_mach", (DL_FUNC)&r_normal_shock_mach, 2},
+  {"r_normal_shock_mach_f32", (DL_FUNC)&r_normal_shock_mach_f32, 2},
+  {"r_normal_shock_pressure_ratio", (DL_FUNC)&r_normal_shock_pressure_ratio, 2},
+  {"r_normal_shock_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_pressure_ratio_f32, 2},
+  {"r_normal_shock_density_ratio", (DL_FUNC)&r_normal_shock_density_ratio, 2},
+  {"r_normal_shock_density_ratio_f32", (DL_FUNC)&r_normal_shock_density_ratio_f32, 2},
+  {"r_normal_shock_temperature_ratio", (DL_FUNC)&r_normal_shock_temperature_ratio, 2},
+  {"r_normal_shock_temperature_ratio_f32", (DL_FUNC)&r_normal_shock_temperature_ratio_f32, 2},
+  {"r_normal_shock_total_pressure_ratio", (DL_FUNC)&r_normal_shock_total_pressure_ratio, 2},
+  {"r_normal_shock_total_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_total_pressure_ratio_f32, 2},
+  {"r_normal_shock_pitot_ratio", (DL_FUNC)&r_normal_shock_pitot_ratio, 2},
+  {"r_normal_shock_pitot_ratio_f32", (DL_FUNC)&r_normal_shock_pitot_ratio_f32, 2},
+  {"r_oblique_shock_deflection", (DL_FUNC)&r_oblique_shock_deflection, 3},
+  {"r_oblique_shock_deflection_f32", (DL_FUNC)&r_oblique_shock_deflection_f32, 3},
+  {"r_oblique_shock_downstream_mach", (DL_FUNC)&r_oblique_shock_downstream_mach, 3},
+  {"r_oblique_shock_downstream_mach_f32", (DL_FUNC)&r_oblique_shock_downstream_mach_f32, 3},
+  {"r_oblique_shock_max_deflection", (DL_FUNC)&r_oblique_shock_max_deflection, 2},
+  {"r_oblique_shock_max_deflection_f32", (DL_FUNC)&r_oblique_shock_max_deflection_f32, 2},
+  {"r_oblique_shock_max_deflection_wave_angle", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle, 2},
+  {"r_oblique_shock_max_deflection_wave_angle_f32", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle_f32, 2},
+  {"r_oblique_shock_sonic_wave_angle", (DL_FUNC)&r_oblique_shock_sonic_wave_angle, 2},
+  {"r_oblique_shock_sonic_wave_angle_f32", (DL_FUNC)&r_oblique_shock_sonic_wave_angle_f32, 2},
+  {"r_oblique_shock_sonic_deflection", (DL_FUNC)&r_oblique_shock_sonic_deflection, 2},
+  {"r_oblique_shock_sonic_deflection_f32", (DL_FUNC)&r_oblique_shock_sonic_deflection_f32, 2},
+  {"r_prandtl_meyer_angle", (DL_FUNC)&r_prandtl_meyer_angle, 2},
+  {"r_prandtl_meyer_angle_f32", (DL_FUNC)&r_prandtl_meyer_angle_f32, 2},
+  {"r_prandtl_meyer_max_angle", (DL_FUNC)&r_prandtl_meyer_max_angle, 1},
+  {"r_prandtl_meyer_max_angle_f32", (DL_FUNC)&r_prandtl_meyer_max_angle_f32, 1},
+  {"r_prandtl_meyer_mach", (DL_FUNC)&r_prandtl_meyer_mach, 2},
+  {"r_prandtl_meyer_mach_f32", (DL_FUNC)&r_prandtl_meyer_mach_f32, 2},
+  {"r_expansion_fan_mach", (DL_FUNC)&r_expansion_fan_mach, 3},
+  {"r_expansion_fan_mach_f32", (DL_FUNC)&r_expansion_fan_mach_f32, 3},
+  {"r_mach_angle", (DL_FUNC)&r_mach_angle, 1},
+  {"r_mach_angle_f32", (DL_FUNC)&r_mach_angle_f32, 1},
+  {"r_fanno_temperature_ratio", (DL_FUNC)&r_fanno_temperature_ratio, 2},
+  {"r_fanno_temperature_ratio_f32", (DL_FUNC)&r_fanno_temperature_ratio_f32, 2},
+  {"r_fanno_pressure_ratio", (DL_FUNC)&r_fanno_pressure_ratio, 2},
+  {"r_fanno_pressure_ratio_f32", (DL_FUNC)&r_fanno_pressure_ratio_f32, 2},
+  {"r_fanno_density_ratio", (DL_FUNC)&r_fanno_density_ratio, 2},
+  {"r_fanno_density_ratio_f32", (DL_FUNC)&r_fanno_density_ratio_f32, 2},
+  {"r_fanno_velocity_ratio", (DL_FUNC)&r_fanno_velocity_ratio, 2},
+  {"r_fanno_velocity_ratio_f32", (DL_FUNC)&r_fanno_velocity_ratio_f32, 2},
+  {"r_fanno_total_pressure_ratio", (DL_FUNC)&r_fanno_total_pressure_ratio, 2},
+  {"r_fanno_total_pressure_ratio_f32", (DL_FUNC)&r_fanno_total_pressure_ratio_f32, 2},
+  {"r_fanno_friction_parameter", (DL_FUNC)&r_fanno_friction_parameter, 2},
+  {"r_fanno_friction_parameter_f32", (DL_FUNC)&r_fanno_friction_parameter_f32, 2},
+  {"r_rayleigh_pressure_ratio", (DL_FUNC)&r_rayleigh_pressure_ratio, 2},
+  {"r_rayleigh_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_pressure_ratio_f32, 2},
+  {"r_rayleigh_temperature_ratio", (DL_FUNC)&r_rayleigh_temperature_ratio, 2},
+  {"r_rayleigh_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_temperature_ratio_f32, 2},
+  {"r_rayleigh_density_ratio", (DL_FUNC)&r_rayleigh_density_ratio, 2},
+  {"r_rayleigh_density_ratio_f32", (DL_FUNC)&r_rayleigh_density_ratio_f32, 2},
+  {"r_rayleigh_velocity_ratio", (DL_FUNC)&r_rayleigh_velocity_ratio, 2},
+  {"r_rayleigh_velocity_ratio_f32", (DL_FUNC)&r_rayleigh_velocity_ratio_f32, 2},
+  {"r_rayleigh_total_temperature_ratio", (DL_FUNC)&r_rayleigh_total_temperature_ratio, 2},
+  {"r_rayleigh_total_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_total_temperature_ratio_f32, 2},
+  {"r_rayleigh_total_pressure_ratio", (DL_FUNC)&r_rayleigh_total_pressure_ratio, 2},
+  {"r_rayleigh_total_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_total_pressure_ratio_f32, 2},
+  {"r_normal_shock_mach_from_pressure_ratio", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio, 2},
+  {"r_normal_shock_mach_from_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio_f32, 2},
+  {"r_normal_shock_mach_from_density_ratio", (DL_FUNC)&r_normal_shock_mach_from_density_ratio, 2},
+  {"r_normal_shock_mach_from_density_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_density_ratio_f32, 2},
+  {"r_normal_shock_mach_from_temperature_ratio", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio, 2},
+  {"r_normal_shock_mach_from_temperature_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio_f32, 2},
+  {"r_normal_shock_mach_from_total_pressure_ratio", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio, 2},
+  {"r_normal_shock_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio_f32, 2},
+  {"r_normal_shock_mach_from_downstream_mach", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach, 2},
+  {"r_normal_shock_mach_from_downstream_mach_f32", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach_f32, 2},
+  {"r_fanno_mach_from_temperature_ratio", (DL_FUNC)&r_fanno_mach_from_temperature_ratio, 2},
+  {"r_fanno_mach_from_temperature_ratio_f32", (DL_FUNC)&r_fanno_mach_from_temperature_ratio_f32, 2},
+  {"r_fanno_mach_from_pressure_ratio", (DL_FUNC)&r_fanno_mach_from_pressure_ratio, 2},
+  {"r_fanno_mach_from_pressure_ratio_f32", (DL_FUNC)&r_fanno_mach_from_pressure_ratio_f32, 2},
+  {"r_rayleigh_mach_from_pressure_ratio", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio, 2},
+  {"r_rayleigh_mach_from_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio_f32, 2},
+  {"r_fanno_mach_from_friction_parameter", (DL_FUNC)&r_fanno_mach_from_friction_parameter, 3},
+  {"r_fanno_mach_from_friction_parameter_f32", (DL_FUNC)&r_fanno_mach_from_friction_parameter_f32, 3},
+  {"r_fanno_mach_from_total_pressure_ratio", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio, 3},
+  {"r_fanno_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio_f32, 3},
+  {"r_rayleigh_mach_from_total_temperature_ratio", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio, 3},
+  {"r_rayleigh_mach_from_total_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio_f32, 3},
+  {"r_rayleigh_mach_from_total_pressure_ratio", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio, 3},
+  {"r_rayleigh_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio_f32, 3},
+  {"r_oblique_shock_wave_angle", (DL_FUNC)&r_oblique_shock_wave_angle, 4},
+  {"r_oblique_shock_wave_angle_f32", (DL_FUNC)&r_oblique_shock_wave_angle_f32, 4},
+  {"r_version", (DL_FUNC)&r_version, 0},
+  {"r_error_kind", (DL_FUNC)&r_error_kind, 1},
+  {"r_error_kind_name", (DL_FUNC)&r_error_kind_name, 1},
+  {"r_status_name", (DL_FUNC)&r_status_name, 1},
+  {NULL, NULL, 0}};
+
+void R_init_ricemathfluidcompressible(DllInfo *dll) {
+  R_registerRoutines(dll, NULL, calls, NULL, NULL);
+  R_useDynamicSymbols(dll, FALSE);
+}

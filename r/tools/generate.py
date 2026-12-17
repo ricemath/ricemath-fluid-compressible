@@ -1,0 +1,202 @@
+"""Write the R wrappers, help files and user page from the C header and functions.md.
+
+Run from anywhere: python3 r/tools/generate.py
+"""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+R = ROOT / "r"
+REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
+MADE = "Made by r/tools/generate.py. Do not edit."
+CHOICES = {"regime": ("subsonic", "supersonic"), "branch": ("weak", "strong")}
+
+
+def header_functions():
+    """Return (name, [(c_type, argument)]) for each compute function, without out and detail."""
+    text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
+    found = []
+    pattern = r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);"
+    for match in re.finditer(pattern, text, re.MULTILINE):
+        args = [tuple(a.strip().rsplit(" ", 1)) for a in match[2].split(",")]
+        found.append((match[1], [a for a in args if not a[1].startswith("*")]))
+    return found
+
+
+def doc_sections():
+    """Map function name to its plain words, input lines and result line."""
+    text = (ROOT / "docs/pages/functions.md").read_text()
+    docs = {}
+    for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        name = block.split("\n", 1)[0].strip()
+        plain = re.search(r"^\*\*In plain words:\*\*.*$", block, re.MULTILINE)
+        inputs = re.search(r"^\*\*Inputs:\*\*\n((?:- .*\n)+)", block, re.MULTILINE)
+        result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
+        if plain and inputs and result:
+            lines = inputs[1]
+            for old in ("Regime::Subsonic", "Regime::Supersonic", "ShockBranch::Weak", "ShockBranch::Strong"):
+                lines = lines.replace(f"`{old}`", f'`"{old.split("::")[1].lower()}"`')
+            docs[name] = (plain[0], lines.strip(), result[1])
+    return docs
+
+
+def c_source(functions):
+    out = [
+        f"/* {MADE} */",
+        "#include <R.h>",
+        "#include <Rinternals.h>",
+        "#include <R_ext/Rdynload.h>",
+        "#include <string.h>",
+        '#include "ricemath_fluid_compressible.h"',
+        "",
+        "/* list(value, code, argument position, kind name, reason) */",
+        "static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detail) {",
+        "  char reason[sizeof detail->reason + 1];",
+        "  SEXP list = PROTECT(Rf_allocVector(VECSXP, 5));",
+        "  memcpy(reason, detail->reason, sizeof detail->reason);",
+        "  reason[sizeof detail->reason] = '\\0';",
+        "  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(code == RM_COMP_OK ? value : NA_REAL));",
+        "  SET_VECTOR_ELT(list, 1, Rf_ScalarInteger(rm_comp_error_kind(code)));",
+        "  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger((code >> 8) - 1));",
+        "  SET_VECTOR_ELT(list, 3, Rf_mkString(rm_comp_error_kind_name(code)));",
+        "  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));",
+        "  UNPROTECT(1);",
+        "  return list;",
+        "}",
+        "",
+    ]
+    entries = []
+    for name, args in functions:
+        single = name.endswith("_f32")
+        kind = "float" if single else "double"
+        params = ", ".join(f"SEXP {a}" for _, a in args)
+        passed = ", ".join(
+            f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
+            for t, a in args
+        )
+        out += [
+            f"static SEXP r_{name}({params}) {{",
+            f"  {kind} out = 0;",
+            "  rm_comp_error_detail detail;",
+            "  memset(&detail, 0, sizeof detail);",
+            f"  int32_t code = rm_comp_{name}({passed}, &out, &detail);",
+            "  return answer((double)out, code, &detail);",
+            "}",
+            "",
+        ]
+        entries.append((name, len(args)))
+    out += [
+        "static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }",
+        "static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }",
+        "static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }",
+        "static SEXP r_status_name(SEXP status) { return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }",
+        "",
+        "static const R_CallMethodDef calls[] = {",
+    ]
+    entries += [("version", 0), ("error_kind", 1), ("error_kind_name", 1), ("status_name", 1)]
+    out += [f'  {{"r_{n}", (DL_FUNC)&r_{n}, {c}}},' for n, c in entries]
+    out += [
+        "  {NULL, NULL, 0}};",
+        "",
+        "void R_init_ricemathfluidcompressible(DllInfo *dll) {",
+        "  R_registerRoutines(dll, NULL, calls, NULL, NULL);",
+        "  R_useDynamicSymbols(dll, FALSE);",
+        "}",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def r_source(functions):
+    out = [f"# {MADE}", ""]
+    for name, args in functions:
+        names = [a for _, a in args]
+        passed = [
+            f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))'
+            if a in CHOICES else f'rm_number({a}, "{a}")'
+            for a in names
+        ]
+        quoted = ", ".join(f'"{a}"' for a in names)
+        out += [
+            f"{name} <- function({', '.join(names)}) {{",
+            f"  rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))",
+            "}",
+            "",
+        ]
+    return "\n".join(out)
+
+
+def rd(text):
+    for char in ("\\", "%", "{", "}"):
+        text = text.replace(char, "\\" + char)
+    return text.replace("`", "")
+
+
+def help_page(name, args, doc):
+    plain, inputs, result = doc
+    names = [a for _, a in args]
+    items = []
+    for line in inputs.splitlines():
+        match = re.match(r"- `(\w+)` (.*)", line)
+        items.append(f"\\item{{{match[1]}}}{{{rd(match[2].lstrip(': '))}}}")
+    plain = rd(plain.replace("**In plain words:** ", ""))
+    return "\n".join([
+        f"% {MADE}",
+        f"\\name{{{name}}}",
+        f"\\alias{{{name}}}",
+        f"\\alias{{{name}_f32}}",
+        f"\\title{{{name.replace('_', ' ')}}}",
+        f"\\description{{{plain}}}",
+        "\\usage{",
+        f"{name}({', '.join(names)})",
+        f"{name}_f32({', '.join(names)})",
+        "}",
+        "\\arguments{",
+        *items,
+        "}",
+        f"\\value{{{rd(result)}}}",
+        "",
+    ])
+
+
+def user_page(functions, docs):
+    languages = re.search(r"^\*\*Languages:\*\*.*$", (ROOT / "docs/pages/functions.md").read_text(), re.MULTILINE)[0]
+    languages = languages.replace(
+        f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)",
+        f"[R]({REPO}/blob/main/r/README.md)",
+    )
+    head = (R / "tools/page_head.md").read_text()
+    out = ["# ricemath-fluid-compressible for R", "", languages, "", head.strip(), "", "## Functions", ""]
+    for name, args in functions:
+        if name.endswith("_f32"):
+            continue
+        plain, inputs, result = docs[name]
+        out += [f"### {name}", "", plain, "", f"`{name}({', '.join(a for _, a in args)})`", ""]
+        out += ["**Inputs:**", inputs, "", f"**Result:** {result}", ""]
+    out += [(R / "tools/page_tail.md").read_text().strip(), ""]
+    footer = (ROOT / "docs/pages/functions.md").read_text()
+    out += [footer[footer.rindex("\n---\n") + 1:].strip(), ""]
+    return "\n".join(out)
+
+
+def main():
+    functions = header_functions()
+    docs = doc_sections()
+    (R / "src/wrappers.c").write_text(c_source(functions))
+    (R / "R/functions.R").write_text(r_source(functions))
+    for name, args in functions:
+        if not name.endswith("_f32"):
+            (R / f"man/{name}.Rd").write_text(help_page(name, args, docs[name]))
+    exports = [n for n, _ in functions] + ["rm_version", "rm_error_kind", "rm_error_kind_name", "rm_status_name"]
+    namespace = [f"# {MADE}", "useDynLib(ricemathfluidcompressible, .registration = TRUE)"]
+    namespace += [f"export({n})" for n in exports]
+    (R / "NAMESPACE").write_text("\n".join(namespace) + "\n")
+    (R / "README.md").write_text(user_page(functions, docs))
+    print(f"wrote {len(functions)} functions")
+
+
+if __name__ == "__main__":
+    for folder in ("src", "R", "man"):
+        (R / folder).mkdir(exist_ok=True)
+    main()
