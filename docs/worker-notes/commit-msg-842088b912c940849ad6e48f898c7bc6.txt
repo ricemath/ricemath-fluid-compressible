@@ -1,0 +1,8 @@
+REFACTORY-17: clear lint findings in high-speed, conical, polar reflection, x28 tests
+
+All listed sites are fixed in the code; none stays. No public name or signature
+changes (Go results are only named) and no arithmetic changes.
+The base holds no baseline entry and no #[expect] for these files, so
+tools/lint/baseline.txt and ruff-baseline.toml are unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
