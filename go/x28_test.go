@@ -18,7 +18,7 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 		t.Fatalf("refs.rs: no table %s", name)
 	}
 	body, _, _ := strings.Cut(rest, "];")
-	var rows [][]float64
+	rows := make([][]float64, 0, 8)
 	for _, m := range regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1) {
 		var row []float64
 		for _, f := range strings.Split(m[1], ",") {

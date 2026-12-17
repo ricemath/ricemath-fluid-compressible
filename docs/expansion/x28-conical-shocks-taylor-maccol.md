@@ -53,6 +53,14 @@ Notes for the other languages:
 All eleven functions, `f64` and `f32`: `capi/include/ricemath_fluid_compressible_x28.h` (not in
 MATLAB) and `(await load()).highSpeed` in JavaScript and TypeScript. Tests require the bits of Rust.
 
+## Go
+
+All eleven functions are in the Go module `go/` (`conical.go`, `polar_reflection.go`, `vibrational.go`),
+generic over `float32` and `float64`, with the Go names of the Rust names (for example
+`ConicalShockFlowTaylorMaccoll`, `ObliqueShockRegularReflection`, `VibrationalNormalShock`).
+`go/x28_test.go` reads the generated `tests/expansion_x28/refs.rs` and requires agreement with the Rust
+results to 1e-9 (cones) or 1e-10 to 1e-11 (the rest); the Go maths library differs from `libm` in the last bits.
+
 ## Python
 
 All eleven functions and their `_f32` twins are in `pyrmathfluidcompressible.high_speed`, over the
