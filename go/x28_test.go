@@ -69,10 +69,16 @@ func TestX28ConicalInverse(t *testing.T) {
 
 func TestX28PolarAndReflection(t *testing.T) {
 	for _, r := range x28Rows(t, "POLAR") {
-		theta, p := must(ShockPolarPressure(r[0], r[1], r[2]))
+		theta, p, err := ShockPolarPressure(r[0], r[1], r[2])
+		if err != nil {
+			t.Fatal(err)
+		}
 		near(t, "theta", theta, r[3], 1e-11)
 		near(t, "p", p, r[5], 1e-11)
-		u, v := must(ShockPolarVelocity(r[0], r[1], r[2]))
+		u, v, err := ShockPolarVelocity(r[0], r[1], r[2])
+		if err != nil {
+			t.Fatal(err)
+		}
 		near(t, "v/u", v/u, math.Tan(r[3]), 1e-11)
 	}
 	for _, r := range x28Rows(t, "REFL") {
@@ -130,7 +136,10 @@ func TestX28EdgeCases(t *testing.T) {
 	if s.PressureRatio != 1 || s.DensityRatio != 1 || s.TemperatureRatio != 1 {
 		t.Errorf("mach 1 shock: %v", s)
 	}
-	u, v := must(ShockPolarVelocity(1.4, 2.0, math.Pi/2))
+	u, v, err := ShockPolarVelocity(1.4, 2.0, math.Pi/2)
+	if err != nil {
+		t.Fatal(err)
+	}
 	near(t, "normal u", u, 0.375, 1e-14)
 	if math.Abs(v) > 1e-14 {
 		t.Errorf("normal v: %g", v)
