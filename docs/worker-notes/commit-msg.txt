@@ -1,0 +1,3 @@
+fix(matlab): keep gen_mex.py within the strict Ruff line length
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

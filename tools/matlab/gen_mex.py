@@ -82,14 +82,15 @@ def table(rows: list[tuple]) -> str:
         out.append(f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
                    "    rm_comp_error_detail *detail);")
     out.append("typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
-               "    int has_int;\n    int nout;\n    rmx_call64 call64;\n    rmx_call32 call32;\n} rmx_entry;\n")
+               "    int has_int;\n    int nout;\n    rmx_call64 call64;\n"
+               "    rmx_call32 call32;\n} rmx_entry;\n")
     for name, _section, floats, int_name in rows:
         out += adapter(name, floats, int_name, "double", "")
         out += adapter(name, floats, int_name, "float", "_f32")
     out += ["", "static const rmx_entry rmx_table[] = {"]
     for name, _section, floats, int_name in rows:
-        out.append(f'    {{"{name}", {len(floats)}, {int(bool(int_name))}, {NOUT.get(name, 1)}, rmx_{name}, '
-                   f"rmx_{name}_f32}},")
+        counts = f"{len(floats)}, {int(bool(int_name))}, {NOUT.get(name, 1)}"
+        out.append(f'    {{"{name}", {counts}, rmx_{name}, rmx_{name}_f32}},')
     out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])",
             "", "#endif", ""]
     return "\n".join(out)
@@ -99,7 +100,8 @@ def outdoc(name: str) -> str:
     """Return the output line of the help text."""
     if NOUT.get(name, 1) > 1:
         return (f"%   Output: OUT, a numeric array with one row per input element and {NOUT[name]} "
-                "columns (single in, single out); the columns are the results of the C header order.")
+                "columns (single in, single out); "
+                "the columns are the results of the C header order.")
     return ("%   Output: OUT, the result, with the broadcast shape of the inputs "
             "(single in, single out).")
 
