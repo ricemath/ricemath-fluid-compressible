@@ -28,7 +28,6 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 }
 
 func near(t *testing.T, got, want []float64, tol float64) {
-	t.Helper()
 	for i := range want {
 		if math.Abs(got[i]-want[i]) > tol*math.Abs(want[i]) {
 			t.Errorf("item %d: got %.15g, want %.15g", i, got[i], want[i])

@@ -7,6 +7,7 @@ import (
 
 // ConeFlow is the flow of a cone with an attached conical shock.
 type ConeFlow[T Float] struct{ ConeAngle, SurfaceMach, SurfacePressureRatio T }
+
 func mantissaDigits[T Float]() int { return choose(is32[T](), 24, 53) }
 func coneSlope[T Float](a, theta, vr, vt T) (T, T) {
 	c := a * (1 - T(vr*vr) - T(vt*vt))
