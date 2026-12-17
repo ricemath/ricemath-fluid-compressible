@@ -1,0 +1,7 @@
+# COMPRESSIBLE-X28-CONICAL-SHOCKS-TAYLOR-MACCOL-ADAPL
+
+Intent: native Ada port and Perl FFI binding for the eleven x28 functions listed as built in docs/expansion/x28-conical-shocks-taylor-maccol.md (conical, shock polar, reflection, vibrational).
+
+Why: the note says C and wasm exist and require Rust bit agreement; Ada is a native port (ada/ only) and Perl binds the C library (perl/ only). Tests must agree with Rust under the existing rule. Gate last line must be GATE GREEN.
+
+Plan: read Ada/Perl layouts, C x28 header, and Rust solvers; add Ada modules plus tests; add Perl bindings plus tests; extend the expansion note; run the focused tests then tools/gate.sh.
