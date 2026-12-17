@@ -46,7 +46,7 @@ end
 %!   else
 %!     [got, err] = fn(args{:});
 %!     assert(isempty(got));
-%!     assert(err.status, str2double(row{5}));
+%!     assert(bitand(err.status, 255), str2double(row{5}));
 %!   end
 %! end
 %! assert(all(seen));

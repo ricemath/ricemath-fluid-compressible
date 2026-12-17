@@ -1461,6 +1461,24 @@ fprintf('%.12g\n', ricemath.fluidcompressible.rayleigh_mach_from_pressure_ratio(
 - **Method:** Inverts the closed formula of the pressure ratio.
 
 ---
+## Conical shocks, shock polars, reflected shocks, vibrational gas
+
+These eleven functions use the same call form as the functions above. Angles are in radians. A function with several results gives a numeric array with one row for each input element and one column for each result, in the order given here. The results agree with the Rust results bit for bit (`matlab/tests/test_x28.m`). Each of them also has a `single` form.
+
+- `out = fc.conical_shock_flow_taylor_maccoll(gamma, mach, beta)`: 3 columns: cone angle (rad), surface Mach number, p_cone/p1.
+- `out = fc.conical_shock_max_cone_angle_taylor_maccoll(gamma, mach)`: the largest cone angle (rad) with an attached shock.
+- `out = fc.conical_shock_wave_angle_taylor_maccoll(gamma, mach, theta, branch)`: the shock wave angle (rad) for a cone angle theta; branch 0 weak, 1 strong.
+- `out = fc.shock_polar_velocity(gamma, mach, beta)`: 2 columns: u/V1 and v/V1.
+- `out = fc.shock_polar_pressure(gamma, mach, beta)`: 2 columns: flow deflection (rad) and p2/p1.
+- `out = fc.oblique_shock_regular_reflection(gamma, mach, beta, branch)`: 6 columns: deflection (rad), intermediate Mach number, reflected wave angle (rad), wall angle (rad), downstream Mach number, p3/p1.
+- `out = fc.end_wall_reflected_shock_pressure_ratio(gamma, mach)`: the pressure ratio p5/p2 after reflection from an end wall.
+- `out = fc.vibrational_gamma(gamma, theta_v, temperature)`: the ratio of specific heats of a gas with vibration.
+- `out = fc.vibrational_isentropic_mach(gamma, theta_v, total_temperature, temperature)`: the Mach number in isentropic flow of a gas with vibration.
+- `out = fc.vibrational_isentropic_pressure_ratio(gamma, theta_v, total_temperature, temperature)`: the pressure ratio p0/p in isentropic flow of a gas with vibration.
+- `out = fc.vibrational_normal_shock(gamma, theta_v, mach, temperature)`: 3 columns: pressure, density and temperature ratios across a normal shock.
+
+The vibration temperature `theta_v` is in the unit of the temperatures. Cones at very small angles are less accurate.
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
