@@ -18,7 +18,7 @@ func x28Rows(t *testing.T, name string) [][]float64 {
 		t.Fatalf("refs.rs: no table %s", name)
 	}
 	body, _, _ := strings.Cut(rest, "];")
-	rows := make([][]float64, 0, 8)
+	var rows [][]float64
 	for _, m := range regexp.MustCompile(`\[([^\[\]]*)\]`).FindAllStringSubmatch(body[strings.Index(body, "= &")+3:], -1) {
 		var row []float64
 		for _, f := range strings.Split(m[1], ",") {
@@ -54,36 +54,31 @@ func TestX28ConicalInverse(t *testing.T) {
 	for _, r := range x28Rows(t, "CONE") {
 		weak := must(ConicalShockWaveAngleTaylorMaccoll(r[0], r[1], r[3], ShockBranchWeak))
 		strong := must(ConicalShockWaveAngleTaylorMaccoll(r[0], r[1], r[3], ShockBranchStrong))
-		if weak >= strong || (math.Abs(weak-r[2]) > 1e-7 && math.Abs(strong-r[2]) > 1e-7) {
+		if weak >= strong || (math.Abs(weak-r[2]) > 1e-7 && math.Abs(strong-r[2]) > 1e-7) ||
+			must(ConicalShockMaxConeAngleTaylorMaccoll(r[0], r[1])) < r[3] {
 			t.Errorf("row %v: weak %g strong %g", r, weak, strong)
-		}
-		if mx := must(ConicalShockMaxConeAngleTaylorMaccoll(r[0], r[1])); mx < r[3] {
-			t.Errorf("row %v: max %g below the cone angle", r, mx)
 		}
 	}
 }
 
-func TestX28PolarAndReflection(t *testing.T) {
+func TestX28PolarReflectionVibrational(t *testing.T) {
 	for _, r := range x28Rows(t, "POLAR") {
 		theta, p, _ := ShockPolarPressure(r[0], r[1], r[2])
+		u, v, _ := ShockPolarVelocity(r[0], r[1], r[2])
 		near(t, "theta", theta, r[3], 1e-11)
 		near(t, "p", p, r[5], 1e-11)
-		u, v, _ := ShockPolarVelocity(r[0], r[1], r[2])
 		near(t, "v/u", v/u, math.Tan(r[3]), 1e-11)
 	}
 	for _, r := range x28Rows(t, "REFL") {
 		g := must(ObliqueShockRegularReflection(r[0], r[1], r[2], ShockBranchWeak))
-		want := append(append([]float64{}, r[3:]...), r[5]-r[3])
-		for i, x := range []float64{g.Deflection, g.IntermediateMach, g.ReflectedWaveAngle, g.DownstreamMach, g.PressureRatio, g.WallAngle} {
-			near(t, "reflection", x, want[i], 1e-10)
+		got := []float64{g.Deflection, g.IntermediateMach, g.ReflectedWaveAngle, g.DownstreamMach, g.PressureRatio, g.WallAngle}
+		for i, want := range append(append([]float64{}, r[3:]...), r[5]-r[3]) {
+			near(t, "reflection", got[i], want, 1e-10)
 		}
 	}
 	for _, r := range x28Rows(t, "END_WALL") {
 		near(t, "p5/p2", must(EndWallReflectedShockPressureRatio(r[0], r[1])), r[2], 1e-11)
 	}
-}
-
-func TestX28VibrationalMatchesRust(t *testing.T) {
 	for _, r := range x28Rows(t, "VIB") {
 		near(t, "gamma", must(VibrationalGamma(r[0], r[1], r[3])), r[4], 1e-11)
 		near(t, "mach", must(VibrationalIsentropicMach(r[0], r[1], r[2], r[3])), r[5], 1e-11)
@@ -116,9 +111,7 @@ func TestX28EdgeCases(t *testing.T) {
 	if s := must(VibrationalNormalShock(1.4, 3055.0, 1.0, 300.0)); s.PressureRatio != 1 || s.DensityRatio != 1 || s.TemperatureRatio != 1 {
 		t.Errorf("mach 1 shock: %v", s)
 	}
-	u, v, _ := ShockPolarVelocity(1.4, 2.0, math.Pi/2)
-	near(t, "normal u", u, 0.375, 1e-14)
-	if math.Abs(v) > 1e-14 {
-		t.Errorf("normal v: %g", v)
+	if u, v, _ := ShockPolarVelocity(1.4, 2.0, math.Pi/2); math.Abs(u-0.375) > 1e-14 || math.Abs(v) > 1e-14 {
+		t.Errorf("normal shock: %g %g", u, v)
 	}
 }
