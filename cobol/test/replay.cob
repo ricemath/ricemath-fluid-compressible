@@ -1,6 +1,6 @@
 *> Replays tests/fixtures/values.tsv and values_f32.tsv of the repository through the C library.
 *> Run from the repository root. Route O: |y - o| <= k * eps * scale.
-*> nan and inf are built from their IEEE 754 bytes (little-endian machine).
+*> The text of a number goes through the C function sscanf, so every double is read exactly.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. REPLAY.
 ENVIRONMENT DIVISION.
@@ -35,7 +35,10 @@ COPY RMCOMP.
    05 WS-C12    PIC X(64).
 01 WS-TEXT      PIC X(64).
 01 WS-VALUE     COMP-2.
-01 WS-BYTES REDEFINES WS-VALUE PIC X(8).
+01 WS-ZTEXT     PIC X(65).
+01 WS-FMT       PIC X(4) VALUE Z"%lf".
+01 WS-SCANNED   PIC S9(9) COMP-5.
+01 WS-WHY       PIC X(32).
 01 WS-G         COMP-2.
 01 WS-A1        COMP-2.
 01 WS-A2        COMP-2.
@@ -187,26 +190,27 @@ ONE-LINE.
     MOVE 0 TO WS-OUT
     CALL "RMCALL" USING WS-NAME WS-SINGLE WS-G WS-A1 WS-A2 WS-BRANCH WS-OUT WS-STATUS RM-DETAIL
     MOVE FUNCTION MOD(WS-STATUS, 256) TO WS-KIND
+    INSPECT RM-FIELD REPLACING ALL X"00" BY SPACE
     IF WS-STATUS < 0
-        PERFORM FAIL-ROW
         MOVE "unknown function" TO WS-WHY
+        PERFORM FAIL-ROW
     ELSE IF WS-C6 = "NoValue"
         IF WS-KIND NOT = RM-NO-VALUE
+            MOVE "expected NoValue" TO WS-WHY
             PERFORM FAIL-ROW
-            DISPLAY "  expected NoValue, status " WS-STATUS
         END-IF
     ELSE IF WS-C6 (1:13) = "InvalidInput:"
         IF WS-KIND NOT = RM-INVALID-INPUT
+            MOVE "expected InvalidInput" TO WS-WHY
             PERFORM FAIL-ROW
-            DISPLAY "  expected InvalidInput, status " WS-STATUS
         ELSE IF RM-FIELD NOT = WS-C6 (14:)
+            MOVE "wrong input name" TO WS-WHY
             PERFORM FAIL-ROW
-            DISPLAY "  wrong input name " FUNCTION TRIM(RM-FIELD)
         END-IF
         END-IF
     ELSE IF WS-STATUS NOT = 0
+        MOVE "unexpected status" TO WS-WHY
         PERFORM FAIL-ROW
-        DISPLAY "  unexpected status " WS-STATUS
     ELSE
         MOVE WS-C7 TO WS-TEXT
         PERFORM PARSE-NUMBER
@@ -220,8 +224,8 @@ ONE-LINE.
         COMPUTE WS-DIFF = FUNCTION ABS(WS-OUT - WS-O)
         COMPUTE WS-BOUND = WS-K * WS-EPS * WS-SCALE
         IF NOT (WS-DIFF <= WS-BOUND)
+            MOVE "outside the bound" TO WS-WHY
             PERFORM FAIL-ROW
-            DISPLAY "  outside the bound: out " WS-OUT " oracle " WS-O
         END-IF
     END-IF
     END-IF
@@ -229,20 +233,15 @@ ONE-LINE.
     END-IF.
 
 PARSE-NUMBER.
-    EVALUATE FUNCTION TRIM(WS-TEXT)
-    WHEN "nan"
-        MOVE X"000000000000F87F" TO WS-BYTES
-    WHEN "inf"
-        MOVE X"000000000000F07F" TO WS-BYTES
-    WHEN "-inf"
-        MOVE X"000000000000F0FF" TO WS-BYTES
-    WHEN OTHER
-        COMPUTE WS-VALUE = FUNCTION NUMVAL-F(WS-TEXT)
-    END-EVALUATE.
+    *> The C library function sscanf reads the text exactly (also nan and inf).
+    MOVE SPACES TO WS-ZTEXT
+    STRING FUNCTION TRIM(WS-TEXT) X"00" DELIMITED BY SIZE INTO WS-ZTEXT
+    CALL STATIC "sscanf" USING BY REFERENCE WS-ZTEXT WS-FMT WS-VALUE
+        RETURNING WS-SCANNED.
 
 FAIL-ROW.
     ADD 1 TO WS-FAILURES
     IF WS-FAILURES <= 20
-        DISPLAY "FAIL " FUNCTION TRIM(WS-C1) " gamma=" FUNCTION TRIM(WS-C2) " " FUNCTION TRIM(WS-C3)
+        DISPLAY "FAIL " FUNCTION TRIM(WS-WHY) ": " FUNCTION TRIM(WS-C1) " gamma=" FUNCTION TRIM(WS-C2) " " FUNCTION TRIM(WS-C3)
             " a1=" FUNCTION TRIM(WS-C4) " a2=" FUNCTION TRIM(WS-C5)
     END-IF.
