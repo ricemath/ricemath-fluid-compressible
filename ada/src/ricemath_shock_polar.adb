@@ -40,38 +40,44 @@ package body Ricemath_Shock_Polar is
    is
       Checked : constant F.Result :=
         Oblique.Oblique_Shock_Deflection (Gamma, Mach, Beta);
-      Normal  : F.Result;
-      S, C, Loss : Real;
    begin
       if not Checked.Ok then
          return Failed (Checked);
       end if;
-      S := F.Sin (Beta);
-      C := F.Cos (Beta);
-      Normal :=
-        Shock.Normal_Shock_Density_Ratio
-          (Gamma, F.Maximum (Mach * S, 1.0));
-      if not Normal.Ok then
-         return Failed (Normal);
-      end if;
-      Loss := 1.0 - 1.0 / Normal.Value;
-      return Done (1.0 - Loss * S * S, Loss * S * C);
+      declare
+         S      : constant Real := F.Sin (Beta);
+         C      : constant Real := F.Cos (Beta);
+         Normal : constant F.Result :=
+           Shock.Normal_Shock_Density_Ratio
+             (Gamma, F.Maximum (Mach * S, 1.0));
+      begin
+         if not Normal.Ok then
+            return Failed (Normal);
+         end if;
+         declare
+            Loss : constant Real := 1.0 - 1.0 / Normal.Value;
+         begin
+            return Done (1.0 - Loss * S * S, Loss * S * C);
+         end;
+      end;
    end Shock_Polar_Velocity;
    function Shock_Polar_Pressure (Gamma, Mach, Beta : Real) return Pair_Result
    is
       Theta  : constant F.Result :=
         Oblique.Oblique_Shock_Deflection (Gamma, Mach, Beta);
-      Normal : F.Result;
    begin
       if not Theta.Ok then
          return Failed (Theta);
       end if;
-      Normal :=
-        Shock.Normal_Shock_Pressure_Ratio
-          (Gamma, F.Maximum (Mach * F.Sin (Beta), 1.0));
-      if not Normal.Ok then
-         return Failed (Normal);
-      end if;
-      return Done (Theta.Value, Normal.Value);
+      declare
+         Normal : constant F.Result :=
+           Shock.Normal_Shock_Pressure_Ratio
+             (Gamma, F.Maximum (Mach * F.Sin (Beta), 1.0));
+      begin
+         if not Normal.Ok then
+            return Failed (Normal);
+         end if;
+         return Done (Theta.Value, Normal.Value);
+      end;
    end Shock_Polar_Pressure;
 end Ricemath_Shock_Polar;
