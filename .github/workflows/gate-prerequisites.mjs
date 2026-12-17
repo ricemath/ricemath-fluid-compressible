@@ -19,7 +19,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -159,6 +159,8 @@ const installedBy = {
   octave: "octave",
   perlcritic: "libperl-critic-perl",
   perltidy: "perltidy",
+  R: "r-base",
+  Rscript: "r-cran-testthat",
   ruff: "ruff==",
   staticcheck: "staticcheck@v",
   tsc: "typescript@5.9.3",
