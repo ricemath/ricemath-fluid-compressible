@@ -6,7 +6,7 @@ use Carp qw(croak);
 use Test2::V0;
 use File::Spec ();
 use File::Temp qw(tempdir);
-use FindBin ();
+use FindBin    ();
 use lib "$FindBin::Bin/lib";
 use NativeLib ();
 
