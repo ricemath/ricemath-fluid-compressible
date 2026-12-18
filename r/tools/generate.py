@@ -13,7 +13,7 @@ MADE = "Made by r/tools/generate.py. Do not edit."
 CHOICES = {"regime": ("subsonic", "supersonic"), "branch": ("weak", "strong")}
 
 
-def header_functions():
+def header_functions() -> list[tuple[str, list[tuple[str, ...]]]]:
     """Return (name, [(c_type, argument)]) for each compute function, without out and detail."""
     text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
     found = []
@@ -24,7 +24,7 @@ def header_functions():
     return found
 
 
-def doc_sections():
+def doc_sections() -> dict[str, tuple[str, str, str]]:
     """Map function name to its plain words, input lines and result line."""
     text = (ROOT / "docs/pages/functions.md").read_text()
     docs = {}
@@ -35,13 +35,19 @@ def doc_sections():
         result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
         if plain and inputs and result:
             lines = inputs[1]
-            for old in ("Regime::Subsonic", "Regime::Supersonic", "ShockBranch::Weak", "ShockBranch::Strong"):
+            for old in (
+                "Regime::Subsonic",
+                "Regime::Supersonic",
+                "ShockBranch::Weak",
+                "ShockBranch::Strong",
+            ):
                 lines = lines.replace(f"`{old}`", f'`"{old.split("::")[1].lower()}"`')
             docs[name] = (plain[0], lines.strip(), result[1])
     return docs
 
 
-def c_source(functions):
+def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
+    """Return the text of src/wrappers.c."""
     out = [
         f"/* {MADE} */",
         "#include <R.h>",
@@ -88,9 +94,12 @@ def c_source(functions):
         entries.append((name, len(args)))
     out += [
         "static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }",
-        "static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }",
-        "static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }",
-        "static SEXP r_status_name(SEXP status) { return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }",
+        "static SEXP r_error_kind(SEXP code) {"
+        " return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }",
+        "static SEXP r_error_kind_name(SEXP code) {"
+        " return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }",
+        "static SEXP r_status_name(SEXP status) {"
+        " return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }",
         "",
         "static const R_CallMethodDef calls[] = {",
     ]
@@ -108,7 +117,8 @@ def c_source(functions):
     return "\n".join(out)
 
 
-def r_source(functions):
+def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
+    """Return the text of R/functions.R."""
     out = [f"# {MADE}", ""]
     for name, args in functions:
         names = [a for _, a in args]
@@ -127,13 +137,15 @@ def r_source(functions):
     return "\n".join(out)
 
 
-def rd(text):
+def rd(text: str) -> str:
+    """Escape text for a help file."""
     for char in ("\\", "%", "{", "}"):
         text = text.replace(char, "\\" + char)
     return text.replace("`", "")
 
 
-def help_page(name, args, doc):
+def help_page(name: str, args: list[tuple[str, ...]], doc: tuple[str, str, str]) -> str:
+    """Return the text of man/<name>.Rd."""
     plain, inputs, result = doc
     names = [a for _, a in args]
     items = []
@@ -160,14 +172,22 @@ def help_page(name, args, doc):
     ])
 
 
-def user_page(functions, docs):
-    languages = re.search(r"^\*\*Languages:\*\*.*$", (ROOT / "docs/pages/functions.md").read_text(), re.MULTILINE)[0]
+def user_page(
+    functions: list[tuple[str, list[tuple[str, ...]]]],
+    docs: dict[str, tuple[str, str, str]],
+) -> str:
+    """Return the text of r/README.md."""
+    functions_md = (ROOT / "docs/pages/functions.md").read_text()
+    languages = re.search(r"^\*\*Languages:\*\*.*$", functions_md, re.MULTILINE)[0]
     languages = languages.replace(
         f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)",
         f"[R]({REPO}/blob/main/r/README.md)",
     )
     head = (R / "tools/page_head.md").read_text()
-    out = ["# ricemath-fluid-compressible for R", "", languages, "", head.strip(), "", "## Functions", ""]
+    out = [
+        "# ricemath-fluid-compressible for R", "", languages, "", head.strip(), "",
+        "## Functions", "",
+    ]
     for name, args in functions:
         if name.endswith("_f32"):
             continue
