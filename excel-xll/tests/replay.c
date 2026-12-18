@@ -1,7 +1,16 @@
-/* Included by harness.c so the existing gate compiles the replay as well. */
-#include <stdlib.h>
+#include "harness.h"
+#include "ricemath_fluid_compressible.h"
+#include "xll_abi.h"
 #include <errno.h>
+#include <libloaderapi.h>
 #include <limits.h>
+#include <math.h>
+#include <minwindef.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 typedef struct { const char *name; const char *shape; unsigned valid; } ReplayRow;
 #define UDF(name, id, shape, help) {#name, #shape, 0},
 static ReplayRow replay_rows[] = {
@@ -14,19 +23,19 @@ static ReplayRow *find_row(const char *name) {
     }
     return NULL;
 }
-static void check_coverage(void) {
+void check_coverage(void) {
     FILE *header = fopen("capi/include/ricemath_fluid_compressible.h", "r");
-    check(header != NULL, "C export header for coverage");
+    harness_check(header != NULL, "C export header for coverage");
     if (header == NULL) { return; }
     char line[1024]; char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
         if (sscanf(line, "int32_t rm_comp_%127[^ (](double", name) == 1 &&
             strstr(line, "(double") != NULL && strstr(name, "_f32") == NULL) {
-            if (find_row(name) == NULL) { (void)fprintf(stderr, "Missing UDF: rm_comp_%s\n", name); check(0, name); }
+            if (find_row(name) == NULL) { (void)fprintf(stderr, "Missing UDF: rm_comp_%s\n", name); harness_check(0, name); }
         }
     }
-    check(ferror(header) == 0, "read C export header");
-    check(fclose(header) == 0, "close C export header");
+    harness_check(ferror(header) == 0, "read C export header");
+    harness_check(fclose(header) == 0, "close C export header");
 }
 static int parse_bits(const char *field, double *value) {
     if (strlen(field) != 16) { return 0; }
@@ -38,7 +47,7 @@ static int parse_bits(const char *field, double *value) {
 static XLOPER12 *replay_call(HMODULE module, const ReplayRow *row, const double *args, double branch) {
     char symbol[160]; (void)snprintf(symbol, sizeof symbol, "xll_%s", row->name);
     FARPROC address = GetProcAddress(module, symbol);
-    check(address != NULL, symbol);
+    harness_check(address != NULL, symbol);
     if (address == NULL) { return NULL; }
 #define CALL(shape_name, signature, ...) \
     if (strcmp(row->shape, #shape_name) == 0) { \
@@ -51,7 +60,7 @@ static XLOPER12 *replay_call(HMODULE module, const ReplayRow *row, const double 
     CALL(BBI, (double, double, double), args[0], args[1], branch)
     CALL(BBBI, (double, double, double, double), args[0], args[1], args[2], branch)
 #undef CALL
-    check(0, "unknown UDF shape"); return NULL;
+    harness_check(0, "unknown UDF shape"); return NULL;
 }
 static int decimal(const char *text, int *value) {
     char *end = NULL; errno = 0; long long parsed = strtoll(text, &end, 10);
@@ -73,7 +82,7 @@ static int same_result(const XLOPER12 *actual, int status, const char *expected)
     if (status == RM_COMP_OK) {
         double value = 0;
         if (!parse_bits(expected, &value)) { return 0; }
-        return actual->xltype == xltypeNum && bits(actual->val.num) == bits(value);
+        return actual->xltype == xltypeNum && harness_bits(actual->val.num) == harness_bits(value);
     }
     if (strcmp(expected, "-") != 0) { return 0; }
     int32_t kind = rm_comp_error_kind(status);
@@ -85,7 +94,7 @@ static void test_branch_inputs(HMODULE module, const ReplayRow *row, const doubl
     const double invalid[] = {-1, 2, 0.5, NAN, INFINITY, 1e300};
     for (size_t i = 0; i < sizeof invalid / sizeof invalid[0]; ++i) {
         const XLOPER12 *actual = replay_call(module, row, args, invalid[i]);
-        check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "checked Excel branch input");
+        harness_check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "checked Excel branch input");
     }
 }
 static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
@@ -107,14 +116,14 @@ static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     }
     return same;
 }
-static void replay(HMODULE module, const char *path) {
+void replay(HMODULE module, const char *path) {
     FILE *file = path == NULL ? NULL : fopen(path, "r");
-    check(file != NULL, "open results file");
+    harness_check(file != NULL, "open results file");
     if (file == NULL) { return; }
     char line[1024]; unsigned lines = 0; unsigned skipped = 0; unsigned differences = 0; unsigned doubles = 0; int end = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { check(decimal(line + 4, &end), "END count"); continue; }
-        if (strncmp(line, "R\t", 2) != 0) { check(0, "unexpected results line"); continue; }
+        if (strncmp(line, "END ", 4) == 0) { harness_check(decimal(line + 4, &end), "END count"); continue; }
+        if (strncmp(line, "R\t", 2) != 0) { harness_check(0, "unexpected results line"); continue; }
         ++lines;
         if (strncmp(line, "R\tf64\t", 6) == 0) { ++doubles; }
         char original[1024]; memcpy(original, line, sizeof original);
@@ -123,8 +132,8 @@ static void replay(HMODULE module, const char *path) {
             ++differences;
         }
     }
-    check(ferror(file) == 0, "read results file"); check(fclose(file) == 0, "close results file");
-    check(lines != 0 && end > 0 && lines == (unsigned)end, "results END matches R count"); check(differences == 0, "fixture replay differences");
-    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { check(replay_rows[i].valid != 0, replay_rows[i].name); }
+    harness_check(ferror(file) == 0, "read results file"); harness_check(fclose(file) == 0, "close results file");
+    harness_check(lines != 0 && end > 0 && lines == (unsigned)end, "results END matches R count"); harness_check(differences == 0, "fixture replay differences");
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { harness_check(replay_rows[i].valid != 0, replay_rows[i].name); }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total R lines)\n", doubles, skipped, differences, lines);
 }
