@@ -94,12 +94,18 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         entries.append((name, len(args)))
     out += [
         "static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }",
-        "static SEXP r_error_kind(SEXP code) {"
-        " return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }",
-        "static SEXP r_error_kind_name(SEXP code) {"
-        " return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }",
-        "static SEXP r_status_name(SEXP status) {"
-        " return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }",
+        (
+            "static SEXP r_error_kind(SEXP code) {"
+            " return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }"
+        ),
+        (
+            "static SEXP r_error_kind_name(SEXP code) {"
+            " return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }"
+        ),
+        (
+            "static SEXP r_status_name(SEXP status) {"
+            " return Rf_mkString(rm_comp_status_name(Rf_asInteger(status))); }"
+        ),
         "",
         "static const R_CallMethodDef calls[] = {",
     ]
@@ -200,7 +206,7 @@ def user_page(
     return "\n".join(out)
 
 
-def link_languages():
+def link_languages() -> None:
     """Point the R entry of each Languages line at r/README.md."""
     old = f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)"
     new = f"[R]({REPO}/blob/main/r/README.md)"
@@ -212,7 +218,8 @@ def link_languages():
                 path.write_text(text.replace(old, new))
 
 
-def main():
+def main() -> None:
+    """Write every generated file."""
     link_languages()
     functions = header_functions()
     docs = doc_sections()
@@ -221,7 +228,8 @@ def main():
     for name, args in functions:
         if not name.endswith("_f32"):
             (R / f"man/{name}.Rd").write_text(help_page(name, args, docs[name]))
-    exports = [n for n, _ in functions] + ["rm_version", "rm_error_kind", "rm_error_kind_name", "rm_status_name"]
+    extra = ["rm_version", "rm_error_kind", "rm_error_kind_name", "rm_status_name"]
+    exports = [n for n, _ in functions] + extra
     namespace = [f"# {MADE}", "useDynLib(ricemathfluidcompressible, .registration = TRUE)"]
     namespace += [f"export({n})" for n in exports]
     (R / "NAMESPACE").write_text("\n".join(namespace) + "\n")
