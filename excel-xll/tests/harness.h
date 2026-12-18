@@ -24,7 +24,6 @@ enum {
 
 void harness_check(int condition, const char *message);
 uint64_t harness_bits(double value);
-unsigned harness_failures(void);
 void harness_record_failure(void);
 const Row *harness_row(size_t index);
 

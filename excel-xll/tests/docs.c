@@ -7,6 +7,7 @@
 #include <string.h>
 
 static int doc_line(FILE *file, char *line, size_t capacity) {
+    if (feof(file) != 0 || ferror(file) != 0) { return 0; }
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t length = strlen(line);
     while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r')) {
@@ -34,14 +35,16 @@ static void example_line(HMODULE module, const char *symbol, const char *formula
     }
     (void)puts(line);
 }
-static void compare_doc_line(FILE *file, const char *expected, unsigned number) {
+static int compare_doc_line(FILE *file, const char *expected, unsigned number) {
     char actual[512];
     int present = doc_line(file, actual, sizeof actual);
     if (!present || strcmp(actual, expected) != 0) {
         (void)fprintf(stderr, "FAIL: XLL example line %u\n  document: %s\n  harness:  %s\n",
                       number, present ? actual : "<end of file>", expected);
         harness_record_failure();
+        return 0;
     }
+    return 1;
 }
 static void document_id(const char *line, unsigned *documented) {
     if (strncmp(line, "| `COMPRESSIBLE.", strlen("| `COMPRESSIBLE.")) != 0) { return; }
@@ -75,13 +78,11 @@ void test_docs(HMODULE module) {
         document_id(line, documented);
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
-            compare_doc_line(file, "```text", 0);
-            unsigned before = harness_failures();
-            for (unsigned i = 0; i < 4; ++i) {
-                compare_doc_line(file, example[i], i + 1);
-                if (harness_failures() != before) { break; }
+            int ok = compare_doc_line(file, "```text", 0);
+            for (unsigned i = 0; ok && i < 4; ++i) {
+                ok = compare_doc_line(file, example[i], i + 1);
             }
-            if (harness_failures() == before) { compare_doc_line(file, "```", 5); }
+            if (ok) { (void)compare_doc_line(file, "```", 5); }
         }
     }
     harness_check(!ferror(file), "read XLL document");

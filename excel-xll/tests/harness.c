@@ -25,7 +25,6 @@ static int reject_registration;
 void harness_check(int condition, const char *message) {
     if (!condition) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
-unsigned harness_failures(void) { return failures; }
 void harness_record_failure(void) { ++failures; }
 const Row *harness_row(size_t index) { return &rows[index]; }
 static void check(int condition, const char *message) { harness_check(condition, message); }
