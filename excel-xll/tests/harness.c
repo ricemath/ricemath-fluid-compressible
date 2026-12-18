@@ -1,3 +1,4 @@
+#include "harness.h"
 #include "xll_abi.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -11,21 +12,22 @@
 #include <math.h>
 
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
-typedef XLOPER12 *(WINAPI *Udf)(double, double);
 typedef int (WINAPI *AutoOpen)(void);
 typedef XLOPER12 *(WINAPI *ManagerInfo)(const XLOPER12 *);
-typedef struct { const char *symbol; const char *id; const char *help; const char *shape; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "COMPRESSIBLE." #id, help, #shape, 0},
-static Row rows[] = {
+static Row rows[HARNESS_ROW_COUNT] = {
 #include "udf_list.h"
 };
 #undef UDF
 static unsigned failures;
 static unsigned freed;
 static int reject_registration;
-static void check(int condition, const char *message) {
+void harness_check(int condition, const char *message) {
     if (!condition) { (void)fprintf(stderr, "FAIL: %s\n", message); ++failures; }
 }
+void harness_record_failure(void) { ++failures; }
+const Row *harness_row(size_t index) { return &rows[index]; }
+static void check(int condition, const char *message) { harness_check(condition, message); }
 static int equals(const XLOPER12 *value, const char *text) {
     if (value == NULL || value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
     size_t length = strlen(text);
@@ -63,9 +65,10 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     result->val.num = 1; return xlretSuccess;
 }
 typedef int32_t (*Binary)(double, double, double *, rm_comp_error_detail *);
-static uint64_t bits(double value) {
+uint64_t harness_bits(double value) {
     uint64_t output = 0; memcpy(&output, &value, sizeof output); return output;
 }
+static uint64_t bits(double value) { return harness_bits(value); }
 static void test_udf(HMODULE module, const char *symbol, Binary function) {
     Udf call; FARPROC address = GetProcAddress(module, symbol);
     memcpy((void *)&call, (const void *)&address, sizeof call);
@@ -94,8 +97,6 @@ static void test_manager(HMODULE module) {
     invalid = info(NULL);
     check(invalid->xltype == xltypeErr && invalid->val.err == xlerrValue, "manager null action");
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The gate compiles only the harness translation unit.
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles only the harness translation unit.
 static void test_udfs(HMODULE module) {
 #define TEST_BB(name) test_udf(module, "xll_" #name, rm_comp_##name);
 #define TEST_B(name)
