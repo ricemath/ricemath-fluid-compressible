@@ -1,7 +1,7 @@
 package fluidcompressible
 
 // Version is the version of the Rust crate ported by this package.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // Float is a supported floating-point type, including named Go types.
 type Float interface {

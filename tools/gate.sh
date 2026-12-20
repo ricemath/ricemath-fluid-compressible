@@ -478,8 +478,8 @@ else
   python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
     target/release/libricemath_fluid_compressible_capi.so target/wheels
 fi
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.1-cp311-abi3-*.whl' | sort)
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl' | sort)
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="$GATE_ROOT/${WHEELS[0]}"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
@@ -710,11 +710,11 @@ cp -R perl/. "$perl_src/"
   perl Makefile.PL
   make distcheck
   make dist
-  test -f Math-RiceMath-FluidCompressible-v0.1.1.tar.gz
-  tar -xzf Math-RiceMath-FluidCompressible-v0.1.1.tar.gz -C "$perl_out"
+  test -f Math-RiceMath-FluidCompressible-v0.1.2.tar.gz
+  tar -xzf Math-RiceMath-FluidCompressible-v0.1.2.tar.gz -C "$perl_out"
 )
 (
-  cd "$perl_out/Math-RiceMath-FluidCompressible-v0.1.1"
+  cd "$perl_out/Math-RiceMath-FluidCompressible-v0.1.2"
   perl Makefile.PL
   # No C library and no library variable: tests that need the library skip,
   # and the skip text names the variable and where to get the library.

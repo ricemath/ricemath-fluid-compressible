@@ -2486,7 +2486,7 @@ We used mpmath, sympy, numpy and scipy to make reference values for the tests on
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
 
-### Unreleased
+### 0.1.2 (2026-12-14)
 
 - The README has a section for every function, with its inputs, result, errors and an example.
 - The function descriptions in plain words are in [docs/pages/functions.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/functions.md).

@@ -1643,7 +1643,7 @@ The text of an error is `invalid input {name}: {reason}`, `no value: {reason}` o
 - `Float` is the type set `~float32 | ~float64`. Your own types with these underlying types also work.
 - An untyped number such as `1.4` makes a `float64` call. For single precision, give `float32` values or write the type: `fluidcompressible.MachAngle[float32](2.0)`.
 - Single precision (`float32`) has about 7 decimal digits. Double precision (`float64`) has about 16.
-- `Version` is the constant that holds the version of the library. Today it is `"0.1.1"`.
+- `Version` is the constant that holds the version of the library. Today it is `"0.1.2"`.
 
 ## Accuracy
 
@@ -1666,7 +1666,7 @@ The newest release is first. The full list is in [CHANGELOG.md](https://github.c
 - The Go package is in this repository. It is in no package registry yet. `go get` does not work yet. Build it from a checkout, as the Install section shows.
 - A page in plain words explains each function.
 
-### 0.1.1
+### 0.1.2
 
 - First version of the Go package. The version is the version of the Rust library.
 - It has all 50 functions: isentropic flow, normal shock, oblique shock, Prandtl-Meyer expansion, Fanno flow and Rayleigh flow, with the inverse functions.

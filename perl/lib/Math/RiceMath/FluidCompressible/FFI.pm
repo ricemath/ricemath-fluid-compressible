@@ -1,7 +1,7 @@
 package Math::RiceMath::FluidCompressible::FFI;
 use strict;
 use warnings;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 use File::Basename ();
 use File::Spec     ();
 use FFI::Platypus 2.00;

@@ -2169,7 +2169,7 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 The newest release is first. The [full change log](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md) has all releases and all languages.
 
-- Not released yet: a plain-language page for each function, in [functions.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/functions.md), and this page now explains each function.
+- 0.1.2 (2026-12-14): new pages. Each function has a section in plain words with its inputs, its result, its errors and an example. No change to the functions or their results.
 - 0.1.1 (2026-12-13): the first release on PyPI, as `pyrmathfluidcompressible`. It has `f64` and `f32` functions.
 
 ## Help

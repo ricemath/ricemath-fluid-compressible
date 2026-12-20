@@ -57,7 +57,7 @@ export RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_co
 
 The file must exist. If it does not, the module does not fall back to the default path. The module loads the library once.
 A change of the variable after the load has no effect. If the module cannot find the library, it throws `Error::LibraryNotFound`.
-`$Math::RiceMath::FluidCompressible::VERSION` is the version of the binding (0.1.1).
+`$Math::RiceMath::FluidCompressible::VERSION` is the version of the binding (0.1.2).
 
 To install the Perl files, run `perl Makefile.PL`, `make` and `make install` inside `perl/`. The installed copy does not
 contain the C library. Set `RICEMATH_FLUID_COMPRESSIBLE_LIB` for it.
@@ -2031,7 +2031,7 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md) has the full list.
 
-- **Unreleased:** the Perl distribution `Math::RiceMath::FluidCompressible` (version 0.1.1) is in this repository. It has all 50
+- **Unreleased:** the Perl distribution `Math::RiceMath::FluidCompressible` (version 0.1.2) is in this repository. It has all 50
   functions in f64 and f32 and an error object for each failure. It is not on CPAN. Build it from a checkout, as the Install section shows.
 - **0.1.1 for Rust, Python and JavaScript (2026-12-08 to 2026-12-13):** these releases are for other languages. They do not change the Perl page.
 
