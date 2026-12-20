@@ -1652,7 +1652,7 @@ disp(ricemath.fluidcompressible.version());
 
 <!-- expected output of the example -->
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** Returns the version text of the C library.

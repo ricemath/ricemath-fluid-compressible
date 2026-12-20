@@ -62,7 +62,7 @@ my @archives = glob File::Spec->catfile( $temp, '*.tar.gz' );
 is( scalar @archives, 1, 'one dist tarball was built' );
 like(
     $archives[0] // q{},
-    qr{Math-RiceMath-FluidCompressible-v0[.]1[.]1[.]tar[.]gz\z}msx,
+    qr{Math-RiceMath-FluidCompressible-v0[.]1[.]2[.]tar[.]gz\z}msx,
     'tarball name has the strict version'
 );
 

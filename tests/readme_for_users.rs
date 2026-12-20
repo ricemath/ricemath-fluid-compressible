@@ -103,9 +103,11 @@ fn readme_has_release_notes_with_dates_and_the_footer() {
     let notes = heading_position("## Release notes").expect("## Release notes");
     let help = heading_position("## Help").expect("## Help");
     let section = &README[notes..help];
+    assert!(section.contains("### 0.1.2 (2026-12-14)"));
     assert!(section.contains("### 0.1.1 (2026-12-08)"));
     assert!(section.contains("### 0.1.0 (2026-12-08)"));
     assert!(section.find("### Unreleased") < section.find("### 0.1.1"));
+    assert!(section.find("### 0.1.2") < section.find("### 0.1.1"));
     assert!(section.contains("/CHANGELOG.md"));
     assert!(README.contains("https://justanyone.com"));
     assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
