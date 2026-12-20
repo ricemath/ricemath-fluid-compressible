@@ -7,7 +7,7 @@ with Interfaces;
 package Ricemath_Fluid_Compressible
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    type Status_Kind is (Success, Invalid_Input, No_Value, No_Convergence);
    subtype Error_Kind is Status_Kind range Invalid_Input .. No_Convergence;
    --  Leave space for Display prefixes and both text fields.
