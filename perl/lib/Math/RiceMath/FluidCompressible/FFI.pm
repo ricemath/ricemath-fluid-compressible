@@ -60,13 +60,22 @@ sub _path_dirs {
 
 sub _alien {
     my ($names) = @_;
-    my $dir = eval {
+    my $file = eval {
         require Alien::RiceMath;
-        Alien::RiceMath->dist_dir;
+        my %want = map { $_ => 1 } @{$names};
+        my @cand;
+        if ( Alien::RiceMath->can('library_for') ) {
+            my $one = Alien::RiceMath->library_for('ricemath_fluid_compressible_capi');
+            push @cand, $one if defined $one;
+        }
+        else {
+            push @cand, Alien::RiceMath->dynamic_libs;
+        }
+        my ($hit) = grep { -f $_ && $want{ File::Basename::basename($_) } } @cand;
+        $hit;
     };
-    return if !defined $dir;
-    return _scan( $names, $dir, File::Spec->catdir( $dir, 'lib' ),
-        File::Spec->catdir( $dir, 'bin' ) );
+    return $file if defined $file;
+    return;
 }
 
 sub _checklib {
@@ -133,7 +142,7 @@ Math::RiceMath::FluidCompressible::FFI - internal loader of the C library
 =head1 DESCRIPTION
 
 Internal. Finds the shared library. The order is: C<RICEMATH_COMPRESSIBLE_LIB>
-(C<RICEMATH_FLUID_COMPRESSIBLE_LIB> is the old name), L<Alien::RiceMath> if installed,
+(C<RICEMATH_FLUID_COMPRESSIBLE_LIB> is the old name), L<Alien::RiceMath> if installed (only a file of this module's name is taken),
 the share directory, L<FFI::CheckLib> if installed, the library path variables and
 standard directories, and C<target/release> under the repository root.
 The file is a C<.so>, C<.dylib> or C<.dll> file for the platform. Makes the L<FFI::Platypus> object and the record of the error detail.
