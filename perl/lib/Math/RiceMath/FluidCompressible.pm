@@ -147,9 +147,11 @@ The binding calls the verified Rust core through the C<ricemath-fluid-compressib
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. First install the prebuilt C<ricemath-fluid-compressible-capi> shared library from L<https://github.com/ricemath/ricemath-fluid-compressible/releases>. Set C<RICEMATH_COMPRESSIBLE_LIB> to its full path before you load the module. Then install the Perl distribution:
+Use Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. Install the Perl distribution:
 
     cpanm Math::RiceMath::FluidCompressible
+
+C<cpanm> installs the C library through L<Alien::RiceMath>. If L<Alien::RiceMath> is not installed, get the prebuilt C<ricemath-fluid-compressible-capi> shared library from L<https://github.com/ricemath/ricemath-fluid-compressible/releases> and set C<RICEMATH_COMPRESSIBLE_LIB> to its full path before you load the module.
 
 The distribution does not contain the native library. The loader accepts C<.so>, C<.dylib>, or C<.dll> for the platform. It also accepts the old variable C<RICEMATH_FLUID_COMPRESSIBLE_LIB>. A set variable must name an existing file. See L<Math::RiceMath::FluidCompressible::FFI> for the search order. The library loads once. Later variable changes have no effect.
 

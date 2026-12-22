@@ -22,7 +22,7 @@ Install it with `cpanm`:
 cpanm Math::RiceMath::FluidCompressible
 ```
 
-The CPAN distribution does not contain the C library. Get the library first:
+`cpanm` installs the C library through the dist `Alien::RiceMath`, which is a prerequisite. The loader takes from it only the file of this module. If `Alien::RiceMath` is not installed, get the library by hand:
 
 1. Download the prebuilt C library from the releases page: <https://github.com/ricemath/ricemath-fluid-compressible/releases>.
 2. Put the file on your system. Or install it in a system directory.
