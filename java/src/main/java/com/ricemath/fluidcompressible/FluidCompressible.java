@@ -29,7 +29,7 @@ public final class FluidCompressible {
     private static Number compute(MethodHandle handle, boolean single, Object... inputs) {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment out = arena.allocate(single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE);
-            MemorySegment detail = arena.allocate(216, 8);
+            MemorySegment detail = arena.allocate(208, 8);
             List<Object> args = new ArrayList<>(List.of(inputs));
             args.add(out);
             args.add(detail);

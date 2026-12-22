@@ -37,8 +37,8 @@ public final class FluidCompressibleException extends RuntimeException {
     private final String reason;
 
     FluidCompressibleException(int status, MemorySegment detail) {
-        super(Kind.fromCode(status) + ": " + detail.asSlice(56, 32).getString(0)
-                + ": " + detail.asSlice(88, 128).getString(0));
+        super(Kind.fromCode(status) + ": " + detail.asSlice(48, 32).getString(0)
+                + ": " + detail.asSlice(80, 128).getString(0));
         code = detail.get(ValueLayout.JAVA_INT, 0);
         set = detail.get(ValueLayout.JAVA_INT, 4);
         expected = detail.get(ValueLayout.JAVA_LONG, 8);
@@ -46,8 +46,8 @@ public final class FluidCompressibleException extends RuntimeException {
         index = detail.get(ValueLayout.JAVA_LONG, 24);
         expectedValue = detail.get(ValueLayout.JAVA_DOUBLE, 32);
         foundValue = detail.get(ValueLayout.JAVA_DOUBLE, 40);
-        field = detail.asSlice(56, 32).getString(0);
-        reason = detail.asSlice(88, 128).getString(0);
+        field = detail.asSlice(48, 32).getString(0);
+        reason = detail.asSlice(80, 128).getString(0);
     }
 
     /** Get the typed failure. @return error kind */
