@@ -18,7 +18,8 @@ The workflow [wheels.yml](../.github/workflows/wheels.yml) builds these wheels:
 
 The `*` stands for a version number in the file name.
 The Linux wheels are built inside the manylinux2014 and musllinux_1_2 images.
-The workflow and `pyproject.toml` set no minimum glibc version and no minimum macOS version.
+The manylinux2014 images set the minimum glibc version.
+The workflow sets macOS deployment targets to 10.12 for x86_64 and 11.0 for arm64.
 
 ## Contents
 
@@ -41,7 +42,7 @@ To build the package yourself, see [the install guide](python-install.md#build-f
 
 ## How the wheels are made
 
-The workflow starts for a tag that begins with `v`.
+The workflow starts for a tag that begins with `py-v`.
 A person can also start it by hand.
 Each job does these steps:
 
@@ -51,5 +52,6 @@ Each job does these steps:
 4. It runs the replay test of the Rust results.
 5. It stores the wheel as a workflow artifact.
 
-The workflow has no publish step.
-It does not upload a wheel to PyPI.
+On a `py-v*` tag, the `publish` job uploads the wheels to PyPI.
+It uses trusted publishing with the `pypi` environment.
+A manual run builds and tests the wheels without publishing.
