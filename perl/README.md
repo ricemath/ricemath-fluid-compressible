@@ -6,7 +6,7 @@ It binds the ricemath C library with FFI::Platypus.
 
 ## Install
 
-The module needs the C library. Get a prebuilt archive from
+`cpanm` installs the C library through Alien::RiceMath. Without it, get a prebuilt archive from
 <https://github.com/ricemath/ricemath-fluid-compressible/releases>.
 
 ```sh
