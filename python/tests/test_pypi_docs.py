@@ -83,7 +83,7 @@ def test_install_document_has_the_required_parts() -> None:
 
 def test_wheel_table_has_one_row_for_each_workflow_runner() -> None:
     """Given wheels.yml, when compared with the table, then each runner has one row."""
-    runners = re.findall(r"- os: (\S+)", read(ROOT / ".github" / "workflows" / "wheels.yml"))
+    runners = re.findall(r"os: ([\w.-]+),", read(ROOT / ".github" / "workflows" / "wheels.yml"))
     rows = re.findall(r"^\|.*\| `cp311-abi3` \| `([^`]+)` \|$", read(DOCS[1]), re.MULTILINE)
     assert runners
     assert sorted(rows) == sorted(runners)

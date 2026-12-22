@@ -22,13 +22,14 @@ from pyrmathfluidcompressible._functions import FUNCTIONS
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL = "PYRMATHFLUIDCOMPRESSIBLE_WHEEL"
 MODULE = "pyrmathfluidcompressible._native_pyo3"
-# The platforms of the wheel workflow before the switch to maturin: (runner, cibuildwheel arch).
+# The runners of the wheel workflow matrix.
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    "ubuntu-24.04",
+    "ubuntu-24.04-arm",
+    "macos-15-intel",
+    "macos-15",
+    "windows-2025",
+    "windows-11-arm",
 }
 ERROR_NAMES = sorted(
     n for n, v in vars(ctypes_errors).items() if isinstance(v, type) and issubclass(v, Exception)
@@ -97,13 +98,13 @@ def test_wheel_contents() -> None:
 
 
 def test_wheel_workflow_publishes_on_py_tag() -> None:
-    """Given wheels.yml, when it is parsed, then it has maturin-action and trusted publishing."""
+    """Given wheels.yml, when it is parsed, then it builds with maturin and has trusted publishing."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     code = [line.split(" #")[0] for line in text.splitlines() if not line.lstrip().startswith("#")]
     body = "\n".join(code)
-    assert re.search(r"uses: PyO3/maturin-action@[0-9a-f]{40}", body)
+    assert "maturin build --release --locked" in body
     assert "cibuildwheel" not in body
-    platforms = set(re.findall(r"- os: (\S+)\n\s+archs: (\S+)", body))
+    platforms = set(re.findall(r"os: ([\w.-]+),", body))
     assert platforms == PLATFORMS
     assert re.search(r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40}", body)
     assert '- "py-v*"' in body

@@ -6,15 +6,18 @@ The workflow [wheels.yml](../.github/workflows/wheels.yml) builds these wheels:
 
 | Operating system | CPU | Wheel platform tag | Python and ABI tag | Build runner |
 |---|---|---|---|---|
-| Linux (glibc) | x86_64 | `manylinux*_x86_64` | `cp311-abi3` | `ubuntu-24.04` |
-| Linux (glibc) | aarch64 | `manylinux*_aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
+| Linux (glibc) | x86_64 | `manylinux2014_x86_64` | `cp311-abi3` | `ubuntu-24.04` |
+| Linux (glibc) | aarch64 | `manylinux2014_aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
+| Linux (glibc) | i686 | `manylinux2014_i686` | `cp311-abi3` | `ubuntu-24.04` |
+| Linux (musl) | x86_64 | `musllinux_1_2_x86_64` | `cp311-abi3` | `ubuntu-24.04` |
+| Linux (musl) | aarch64 | `musllinux_1_2_aarch64` | `cp311-abi3` | `ubuntu-24.04-arm` |
 | macOS | x86_64 | `macosx_*_x86_64` | `cp311-abi3` | `macos-15-intel` |
 | macOS | arm64 | `macosx_*_arm64` | `cp311-abi3` | `macos-15` |
-| Windows | x86_64 | `win_amd64` | `cp311-abi3` | `windows-2022` |
+| Windows | x86_64 | `win_amd64` | `cp311-abi3` | `windows-2025` |
+| Windows | arm64 | `win_arm64` | `cp311-abi3` | `windows-11-arm` |
 
 The `*` stands for a version number in the file name.
-The workflow builds no `musllinux` wheel.
-The Linux builds use the `manylinux: auto` setting.
+The Linux wheels are built inside the manylinux2014 and musllinux_1_2 images.
 The workflow and `pyproject.toml` set no minimum glibc version and no minimum macOS version.
 
 ## Contents

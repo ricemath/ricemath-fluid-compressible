@@ -275,11 +275,11 @@ test("only repository-file skips remain", () => {
 });
 
 test("repository workflows pass the gate pin check", () => {
-  const workflow = readFileSync(
-    new URL("./release-ci.yml", import.meta.url),
-    "utf8",
-  );
-  assert.equal(checkPins(workflow).status, 0);
+  for (const name of ["release-ci.yml", "wheels.yml", "c-release.yml"]) {
+    const text = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+    assert.equal(checkPins(text).status, 0, name);
+  }
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
   assert.match(
     workflow,
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
