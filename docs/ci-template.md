@@ -10,10 +10,10 @@ Each file has one `env` block at the top. Change only these values for another l
 
 | Name | Value | Files |
 | --- | --- | --- |
-| `LIB_CRATE` | `ricemath-fluid-compressible` | `release-ci.yml` |
+| `LIB_CRATE` | `ricemath-fluid-compressible` | `release-ci.yml`, `wheels.yml` |
 | `LIB_CAPI_PACKAGE` | `ricemath-fluid-compressible-capi` | all three |
-| `LIB_CAPI_FILE` | `ricemath_fluid_compressible_capi` | `release-ci.yml`, `c-release.yml` |
-| `LIB_HEADER` | `ricemath_fluid_compressible.h` | `c-release.yml` |
+| `LIB_CAPI_FILE` | `ricemath_fluid_compressible_capi` | all three |
+| `LIB_HEADER` | `ricemath_fluid_compressible.h` | `c-release.yml`, `wheels.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-fluid-compressible-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathfluidcompressible` | `release-ci.yml`, `wheels.yml` |
 
