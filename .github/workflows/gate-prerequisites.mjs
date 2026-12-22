@@ -6,6 +6,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -194,12 +195,16 @@ test("setup installs pytest, which the gate runs", () => {
   assert.match(setup, /pytest==\d/);
 });
 test("setup fetches every Cargo.lock of the repository", () => {
-  const locks = spawnSync("git", ["ls-files", "Cargo.lock", "*/Cargo.lock"], {
+  const result = spawnSync("git", ["ls-files", "Cargo.lock", "*/Cargo.lock"], {
     cwd: new URL("../..", import.meta.url),
     encoding: "utf8",
-  })
-    .stdout.split("\n")
-    .filter(Boolean);
+  });
+  if (result.error) {
+    console.log(`SKIP: git cannot start: ${result.error.message}`);
+    return;
+  }
+  assert.equal(result.status, 0, result.stderr);
+  const locks = result.stdout.split("\n").filter(Boolean);
   assert.ok(locks.includes("python/pyo3/Cargo.lock"), "pyo3 lock is missing");
   assert.match(setup, /git ls-files 'Cargo\.lock' '\*\/Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
@@ -556,3 +561,48 @@ for (const location of ["job", "second step"])
           );
     assert.throws(() => checkReleaseWorkflow(misplaced), assert.AssertionError);
   });
+
+test("platform template documents this library's values", () => {
+  // Given the supplied template, when adapted, then the document names this library.
+  const doc = readFileSync(new URL("../../docs/ci-template.md", import.meta.url), "utf8");
+  for (const value of [
+    "ricemath-fluid-compressible",
+    "ricemath-fluid-compressible-capi",
+    "ricemath_fluid_compressible_capi",
+    "ricemath_fluid_compressible.h",
+    "ricemath-fluid-compressible-wasm",
+    "pyrmathfluidcompressible",
+  ]) assert.ok(doc.includes(`\`${value}\``), value);
+  assert.doesNotMatch(doc, /LIB_REPLAY_EXAMPLE|ricemath-roots/);
+});
+
+test("platform workflows use local jobs and portable runners", () => {
+  // Given all workflows, when checked, then no retired runner or host CPU option remains.
+  for (const name of readdirSync(new URL("./", import.meta.url)).filter((name) => name.endsWith(".yml"))) {
+    const text = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /uses:\s*[^\n]*\.github\/workflows\//, name);
+    assert.doesNotMatch(text, /macos-1[34]\b|-march=native|target-cpu=native/, name);
+  }
+});
+
+test("platform workflows retain the template matrices and library replay", () => {
+  // Given the pinned templates, when adapted, then platform builds and local replay remain.
+  for (const name of ["release-ci.yml", "wheels.yml", "c-release.yml"]) {
+    const text = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+    const template = readFileSync(new URL(`../../docs/sources/ci-template/${name}`, import.meta.url), "utf8");
+    const matrix = (source) => source.match(/^      matrix:\n[\s\S]*?(?=^    [a-z])/gm);
+    assert.deepEqual(matrix(text), matrix(template), name);
+    assert.doesNotMatch(text, /ricemath-roots|pyrmathroots|catalog/);
+    assert.match(text, /GIT_CONFIG_VALUE_0: ['"]false['"]/);
+    assert.match(text, /GIT_CONFIG_VALUE_1: lf/);
+  }
+  const release = readFileSync(new URL("./release-ci.yml", import.meta.url), "utf8");
+  for (const job of ["native", "musl", "emulated"]) assert.ok(release.includes(`  ${job}:`));
+  assert.match(release, /tags: \['v\*'\]/);
+  assert.match(release, /  workflow_dispatch:/);
+  const wheels = readFileSync(new URL("./wheels.yml", import.meta.url), "utf8");
+  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 2);
+  assert.equal((wheels.match(/python\/tests\/test_replay.py/g) ?? []).length, 2);
+  assert.equal((wheels.match(/PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 RICEMATH_FLUID_COMPRESSIBLE_RESULTS=/g) ?? []).length, 2);
+  assert.match(wheels, /name: pypi\n      url: https:\/\/pypi.org\/p\/pyrmathfluidcompressible/);
+});
