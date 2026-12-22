@@ -5,7 +5,9 @@ import java.io.InputStream;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
+import java.lang.foreign.ValueLayout;
 import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
@@ -75,6 +77,17 @@ final class NativeLibrary {
         MemorySegment address = LIBRARY.find(symbol).orElseThrow(
                 () -> new UnsatisfiedLinkError("Missing C symbol " + symbol + " in " + NAME));
         return Linker.nativeLinker().downcallHandle(address, descriptor);
+    }
+
+    // Compute functions take scalar inputs, an optional branch, then output and error pointers.
+    static MethodHandle bindCompute(String symbol, boolean single, int scalarCount, boolean branch) {
+        MemoryLayout[] inputs = new MemoryLayout[scalarCount + (branch ? 1 : 0) + 2];
+        java.util.Arrays.fill(inputs, 0, scalarCount,
+                single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE);
+        if (branch) inputs[scalarCount] = ValueLayout.JAVA_INT;
+        inputs[inputs.length - 2] = ValueLayout.ADDRESS;
+        inputs[inputs.length - 1] = ValueLayout.ADDRESS;
+        return bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, inputs));
     }
 
     static Object invoke(MethodHandle handle, Object... args) {
