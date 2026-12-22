@@ -7,3 +7,4 @@ All 130 workflow regression checks and the focused oracle-density Rust test pass
 All 15 Python documentation tests passed, including the nine-row wheel matrix comparison. The full gate passed lint and continues through existing Rust tests; no further source change is needed so far.
 The documentation tests pass and the gate has completed the core Rust and C API unit tests. I am waiting for the remaining integration and language checks; there are no new failures.
 The gate passed C release workflow checks and reached the SIMD build and test stage. The authorized compatibility files remain intact, and no workflow change was needed in this attempt.
+The SIMD suite and forced scalar batch replay passed. The gate continues to build the remaining configurations; all completed checks are green.
