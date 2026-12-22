@@ -162,7 +162,28 @@ public final class BindingTest {
         check(page.contains("<!-- user-page -->") && page.contains("## Release notes"), "page layout");
         check(page.contains("```java") && page.contains("```text\n1.0\nINVALID_INPUT: gamma\n```"), "page examples");
         check(page.contains("https://github.com/ricemath/ricemath-fluid-compressible/tree/main/java"), "source link");
-        System.out.println("page: example, errors, release notes and source link passed");
+        int first = page.indexOf("```java\n") + "```java\n".length();
+        String source = page.substring(first, page.indexOf("```", first));
+        Path folder = Path.of("target/java/example");
+        Files.createDirectories(folder);
+        Path file = folder.resolve("Example.java");
+        Files.writeString(file, source);
+        var compiler = javax.tools.ToolProvider.getSystemJavaCompiler();
+        check(compiler != null, "a JDK is required");
+        check(compiler.run(null, null, null, "--release", "22", "-Xlint:all", "-Werror",
+                "-cp", System.getProperty("java.class.path"), "-d", folder.toString(), file.toString()) == 0,
+                "README example compile");
+        var loader = new java.net.URLClassLoader(new java.net.URL[] {folder.toUri().toURL()},
+                BindingTest.class.getClassLoader());
+        var output = new java.io.ByteArrayOutputStream();
+        var original = System.out;
+        try (loader; var capture = new java.io.PrintStream(output, true, java.nio.charset.StandardCharsets.UTF_8)) {
+            System.setOut(capture);
+            loader.loadClass("Example").getMethod("main", String[].class).invoke(null, (Object) new String[0]);
+        } finally { System.setOut(original); }
+        check(output.toString(java.nio.charset.StandardCharsets.UTF_8).replace("\r\n", "\n")
+                .equals("1.0\nINVALID_INPUT: gamma\n"), "README example output");
+        System.out.println("page: compiled example output, errors, release notes and source link passed");
     }
 
     /** Run all scenarios.
