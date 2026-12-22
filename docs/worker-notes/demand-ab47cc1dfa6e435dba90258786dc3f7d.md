@@ -14,3 +14,5 @@ All 10 installed-wheel tests passed, including the updated workflow assertion an
 All 31 pyo3 tests passed. Go build, formatting, staticcheck, and lint passed; the gate is running the race detector and benchmark checks.
 Go race tests, cross builds, and standalone-module tests passed. Ada gate contract tests and the warnings-as-errors library build passed; the remaining language checks continue.
 The gate reached MATLAB/Octave after Ada and Perl checks. Generated-file comparisons and MATLAB lint passed, and initial Octave test files passed; no changes were needed.
+MATLAB/Octave and all 48 Excel wrapper tests passed. The XLL Windows cross-build passed, and its static analysis and runtime checks are the remaining gate stages.
+Final: nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN. All 130 workflow checks, 15 documentation tests, the oracle-density test, and installed-wheel tests passed. Provenance matches the pre-task base, and the original publish job remains byte-identical.
