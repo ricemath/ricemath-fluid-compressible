@@ -292,6 +292,19 @@ test("repository workflows pass the gate pin check", () => {
   assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
 });
 
+function pythonTest(name, run) {
+  test(name, (context) => {
+    const result = spawnSync("python3", ["--version"], { encoding: "utf8" });
+    if (result.error) {
+      const reason = `SKIP: python3 cannot start: ${result.error.message}`;
+      console.log(reason);
+      context.skip(reason);
+      return;
+    }
+    run();
+  });
+}
+
 function checkRelease(citation, zenodo) {
   let result;
   sandbox((root) => {
@@ -319,22 +332,25 @@ function checkRelease(citation, zenodo) {
   return result;
 }
 
-test("release files: real metadata passes with empty owner fields", () => {
-  const citation = readFileSync(
-    new URL("../../CITATION.cff", import.meta.url),
-    "utf8",
-  );
-  const zenodo = readFileSync(
-    new URL("../../.zenodo.json", import.meta.url),
-    "utf8",
-  );
-  const result = checkRelease(citation, zenodo);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-});
+pythonTest(
+  "release files: real metadata passes with empty owner fields",
+  () => {
+    const citation = readFileSync(
+      new URL("../../CITATION.cff", import.meta.url),
+      "utf8",
+    );
+    const zenodo = readFileSync(
+      new URL("../../.zenodo.json", import.meta.url),
+      "utf8",
+    );
+    const result = checkRelease(citation, zenodo);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  },
+);
 
 for (const field of ["doi", "orcid", "date-released"])
   for (const value of ['"filled"', "", "''", "null"])
-    test(`release files: citation rejects ${field}: ${value}`, () => {
+    pythonTest(`release files: citation rejects ${field}: ${value}`, () => {
       const citation = readFileSync(
         new URL("../../CITATION.cff", import.meta.url),
         "utf8",
@@ -350,7 +366,7 @@ for (const field of ["doi", "orcid", "date-released"])
     });
 
 for (const field of ["doi", "publication_date", "orcid", "title", "license"])
-  test(`release files: Zenodo rejects changed ${field}`, () => {
+  pythonTest(`release files: Zenodo rejects changed ${field}`, () => {
     const citation = readFileSync(
       new URL("../../CITATION.cff", import.meta.url),
       "utf8",
@@ -364,7 +380,7 @@ for (const field of ["doi", "publication_date", "orcid", "title", "license"])
     assert.equal(checkRelease(citation, JSON.stringify(zenodo)).status, 1);
   });
 
-test("release files: explicit empty citation fields pass", () => {
+pythonTest("release files: explicit empty citation fields pass", () => {
   const citation = readFileSync(
     new URL("../../CITATION.cff", import.meta.url),
     "utf8",
@@ -385,7 +401,7 @@ test("release files: explicit empty citation fields pass", () => {
 });
 
 for (const field of ["cff-version", "title", "license"])
-  test(`release files: citation requires ${field}`, () => {
+  pythonTest(`release files: citation requires ${field}`, () => {
     const citation = readFileSync(
       new URL("../../CITATION.cff", import.meta.url),
       "utf8",
@@ -403,7 +419,7 @@ for (const field of ["cff-version", "title", "license"])
     );
   });
 
-test("release files: malformed JSON fails", () => {
+pythonTest("release files: malformed JSON fails", () => {
   const citation = readFileSync(
     new URL("../../CITATION.cff", import.meta.url),
     "utf8",
@@ -469,7 +485,7 @@ const repositoryPackage = spawnSync(
   { cwd: new URL("../..", import.meta.url), encoding: "utf8", timeout: 30000 },
 );
 
-test("crates.io package: list of this repository passes", () => {
+pythonTest("crates.io package: list of this repository passes", () => {
   assert.equal(repositoryPackage.status, 0, repositoryPackage.stderr);
   const result = checkPackage(repositoryPackage.stdout);
   assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -479,13 +495,13 @@ test("crates.io package: list of this repository passes", () => {
   );
 });
 
-test("crates.io package: an extra path fails and is named", () => {
+pythonTest("crates.io package: an extra path fails and is named", () => {
   const result = checkPackage(`${repositoryPackage.stdout}tools/gate.sh\n`);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /not allowed.*tools\/gate\.sh/);
 });
 
-test("crates.io package: a missing LICENSE-MIT fails", () => {
+pythonTest("crates.io package: a missing LICENSE-MIT fails", () => {
   const list = repositoryPackage.stdout
     .split("\n")
     .filter((line) => line !== "LICENSE-MIT")
@@ -495,7 +511,7 @@ test("crates.io package: a missing LICENSE-MIT fails", () => {
   assert.match(result.stderr, /missing.*LICENSE-MIT/);
 });
 
-test("crates.io package: a failing cargo fails", () => {
+pythonTest("crates.io package: a failing cargo fails", () => {
   const result = checkPackage(repositoryPackage.stdout, 1);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /cargo package --list failed/);
