@@ -1154,11 +1154,13 @@ Every function declared in `capi/include/ricemath_fluid_compressible.h` is calla
 
 The separate X28 header is outside this Java API. These functions have no Java methods: `rm_comp_conical_shock_flow_taylor_maccoll`, `rm_comp_conical_shock_max_cone_angle_taylor_maccoll`, `rm_comp_conical_shock_wave_angle_taylor_maccoll`, `rm_comp_shock_polar_velocity`, `rm_comp_shock_polar_pressure`, `rm_comp_oblique_shock_regular_reflection`, `rm_comp_end_wall_reflected_shock_pressure_ratio`, `rm_comp_vibrational_gamma`, `rm_comp_vibrational_isentropic_mach`, `rm_comp_vibrational_isentropic_pressure_ratio` and `rm_comp_vibrational_normal_shock`, including their `_f32` forms. They belong to `ricemath_fluid_compressible_x28.h`, not the header covered by this package.
 
-Not in this language: conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll, conical_shock_wave_angle_taylor_maccoll, shock_polar_velocity, shock_polar_pressure, oblique_shock_regular_reflection, end_wall_reflected_shock_pressure_ratio, vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio, vibrational_normal_shock
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll, conical_shock_wave_angle_taylor_maccoll, shock_polar_velocity, shock_polar_pressure, oblique_shock_regular_reflection, end_wall_reflected_shock_pressure_ratio, vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio, vibrational_normal_shock
+
+The Rust-only batch kernels have no exports in the named C header.
 
 ## Release notes
 
-- 0.1.0: Java 22 FFM calls for all 50 perfect-gas functions in double and float precision. Typed native errors and ordered native-library loading.
+- Initial Java API: Java 22 FFM calls for all 50 perfect-gas functions in double and float precision. Typed native errors and ordered native-library loading.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

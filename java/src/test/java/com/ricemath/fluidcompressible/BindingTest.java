@@ -165,7 +165,9 @@ public final class BindingTest {
         System.out.println("page: example, errors, release notes and source link passed");
     }
 
-    /** Run all scenarios. @param args unused @throws Exception on a failed scenario */
+    /** Run all scenarios.
+     * @param args unused
+     * @throws Exception on a failed scenario */
     public static void main(String[] args) throws Exception {
         coverage(); replay(false); replay(true); errors(); threads(); page();
     }

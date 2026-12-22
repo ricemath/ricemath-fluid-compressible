@@ -26,14 +26,23 @@ public final class FluidCompressibleException extends RuntimeException {
         }
     }
 
+    /** Copied C detail code. */
     private final int code;
+    /** Copied C detail set. */
     private final int set;
+    /** Copied C detail expected. */
     private final long expected;
+    /** Copied C detail found. */
     private final long found;
+    /** Copied C detail index. */
     private final long index;
+    /** Copied C detail expectedValue. */
     private final double expectedValue;
+    /** Copied C detail foundValue. */
     private final double foundValue;
+    /** Copied C detail field. */
     private final String field;
+    /** Copied C detail reason. */
     private final String reason;
 
     FluidCompressibleException(int status, MemorySegment detail) {
@@ -50,27 +59,38 @@ public final class FluidCompressibleException extends RuntimeException {
         reason = detail.asSlice(80, 128).getString(0);
     }
 
-    /** Get the typed failure. @return error kind */
+    /** Get the typed failure.
+     * @return error kind */
     public Kind kind() { return Kind.fromCode(code); }
-    /** Get the C detail code for diagnostics. @return encoded detail code */
+    /** Get the C detail code for diagnostics.
+     * @return encoded detail code */
     public int code() { return code; }
     /** Get the C validity flags. Bits 1, 2, 4, 8, 16 mark expected, found, index and values.
+     *
      * @return validity bit mask */
     public int set() { return set; }
-    /** Get the zero-based C argument position. @return position, or -1 if absent */
+    /** Get the zero-based C argument position.
+     * @return position, or -1 if absent */
     public int position() { return (code >>> 8) - 1; }
-    /** Get the expected count. @return unsigned 64-bit bits, valid when set bit 1 is present */
+    /** Get the expected count.
+     * @return unsigned 64-bit bits, valid when set bit 1 is present */
     public long expected() { return expected; }
-    /** Get the found count. @return unsigned 64-bit bits, valid when set bit 2 is present */
+    /** Get the found count.
+     * @return unsigned 64-bit bits, valid when set bit 2 is present */
     public long found() { return found; }
-    /** Get the failing index. @return unsigned 64-bit bits, valid when set bit 4 is present */
+    /** Get the failing index.
+     * @return unsigned 64-bit bits, valid when set bit 4 is present */
     public long index() { return index; }
-    /** Get the expected real value. @return value, valid when set bit 8 is present */
+    /** Get the expected real value.
+     * @return value, valid when set bit 8 is present */
     public double expectedValue() { return expectedValue; }
-    /** Get the found real value. @return value, valid when set bit 16 is present */
+    /** Get the found real value.
+     * @return value, valid when set bit 16 is present */
     public double foundValue() { return foundValue; }
-    /** Get the core argument name. @return copied field text */
+    /** Get the core argument name.
+     * @return copied field text */
     public String field() { return field; }
-    /** Get the failure explanation. @return copied reason text */
+    /** Get the failure explanation.
+     * @return copied reason text */
     public String reason() { return reason; }
 }

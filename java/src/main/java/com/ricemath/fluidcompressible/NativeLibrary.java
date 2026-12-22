@@ -24,6 +24,8 @@ final class NativeLibrary {
 
     private NativeLibrary() {}
 
+    // The path names a native library; lifetime is intentionally the JVM lifetime.
+    @SuppressWarnings("restricted")
     private static SymbolLookup open(String path) {
         // The library stays loaded for the JVM lifetime; call buffers use confined arenas.
         return SymbolLookup.libraryLookup(path, Arena.global());
@@ -67,6 +69,8 @@ final class NativeLibrary {
         throw error;
     }
 
+    // Descriptors mirror the checked C header and pointers remain scoped to each call.
+    @SuppressWarnings("restricted")
     static MethodHandle bind(String symbol, FunctionDescriptor descriptor) {
         MemorySegment address = LIBRARY.find(symbol).orElseThrow(
                 () -> new UnsatisfiedLinkError("Missing C symbol " + symbol + " in " + NAME));
@@ -79,6 +83,8 @@ final class NativeLibrary {
         catch (Throwable error) { throw new IllegalStateException("Native invocation failed", error); }
     }
 
+    // Only static strings returned by this C library enter this bounded copy.
+    @SuppressWarnings("restricted")
     static String string(MemorySegment address) {
         // The header guarantees static NUL-terminated strings. Copy, never expose their pointers.
         return address.reinterpret(1024).getString(0);
