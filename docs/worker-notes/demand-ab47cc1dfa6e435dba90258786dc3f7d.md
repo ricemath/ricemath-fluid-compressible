@@ -4,3 +4,4 @@ I will make only the compatibility changes needed by the authorized task and run
 I will run the declared project gate and record its result before handing back the work.
 The current files already have the minimal test compatibility updates; I restored PROVENANCE.md to the pre-task version and corrected stale wheel documentation about deployment targets and publishing.
 All 130 workflow regression checks and the focused oracle-density Rust test passed; byte comparison confirms the original publish job is preserved and provenance is restored. The full gate is running.
+All 15 Python documentation tests passed, including the nine-row wheel matrix comparison. The full gate passed lint and continues through existing Rust tests; no further source change is needed so far.
