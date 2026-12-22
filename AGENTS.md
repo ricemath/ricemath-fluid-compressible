@@ -90,6 +90,11 @@
     exception and close it with `pragma Annotate (GNATcheck, Exempt_Off, "<rule>");`.
     Each exception needs a specific reason.
 
+13. Java rows edit `java/`, `tools/gate.sh`, the page checker and the user pages for language links.
+    Use Java 22 FFM with no third-party Java dependency. Keep all Java gate steps green.
+    Add at most 30 new files. Compile with `--release 22 -Xlint:all -Werror` and run
+    plain Java main tests with `--enable-native-access=ALL-UNNAMED`.
+
 ## 6. Where things are
 
 | Path | Content |

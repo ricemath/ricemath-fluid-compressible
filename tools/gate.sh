@@ -389,6 +389,21 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
+step "Java: release 22, lint, header coverage, fixture replay, threads and user example"
+for tool in java javac javadoc; do require_tool "$tool"; done
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/fluidcompressible/*.java \
+  java/src/test/java/com/ricemath/fluidcompressible/*.java
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/javadoc \
+  java/src/main/java/com/ricemath/fluidcompressible/*.java
+timeout 60 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.BindingTest
+timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.LoaderTest
+
 step "R package: install and test"
 mkdir -p target/r-lib
 R CMD INSTALL --preclean --clean --library=target/r-lib r
