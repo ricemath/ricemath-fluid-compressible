@@ -636,6 +636,7 @@ test("platform workflows retain the template matrices and library replay", () =>
     ).length,
     2,
   );
+  assert.match(wheels, /name: publish to PyPI \(trusted publishing\)/);
   assert.match(
     wheels,
     /name: pypi\n      url: https:\/\/pypi.org\/p\/pyrmathfluidcompressible/,
