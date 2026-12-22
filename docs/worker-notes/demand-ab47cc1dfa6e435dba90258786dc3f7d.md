@@ -12,3 +12,4 @@ The gate continues through no_std checks after passing SIMD and scalar tests. No
 The no_std, Fortran, C smoke, and wasm checks passed, including 13,262 equal-bit wasm replay rows. The gate is now building and checking the installed Python wheel.
 All 10 installed-wheel tests passed, including the updated workflow assertion and bit-equal replay. The pyo3 build and clippy checks also passed; the gate continues to the remaining bindings.
 All 31 pyo3 tests passed. Go build, formatting, staticcheck, and lint passed; the gate is running the race detector and benchmark checks.
+Go race tests, cross builds, and standalone-module tests passed. Ada gate contract tests and the warnings-as-errors library build passed; the remaining language checks continue.
