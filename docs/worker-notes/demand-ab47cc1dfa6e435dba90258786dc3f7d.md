@@ -6,3 +6,4 @@ The current files already have the minimal test compatibility updates; I restore
 All 130 workflow regression checks and the focused oracle-density Rust test passed; byte comparison confirms the original publish job is preserved and provenance is restored. The full gate is running.
 All 15 Python documentation tests passed, including the nine-row wheel matrix comparison. The full gate passed lint and continues through existing Rust tests; no further source change is needed so far.
 The documentation tests pass and the gate has completed the core Rust and C API unit tests. I am waiting for the remaining integration and language checks; there are no new failures.
+The gate passed C release workflow checks and reached the SIMD build and test stage. The authorized compatibility files remain intact, and no workflow change was needed in this attempt.
