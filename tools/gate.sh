@@ -55,7 +55,6 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
-for tool in java javac javadoc; do require_tool "$tool"; done
 
 step "workflow actions are pinned by full commit hash"
 node --input-type=module <<'JS_PINS'
@@ -392,6 +391,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
 step "Java: release 22, lint, header coverage, fixture replay, threads and user example"
+for tool in java javac javadoc; do require_tool "$tool"; done
 mkdir -p target/java/classes target/java/javadoc
 javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/fluidcompressible/*.java \
