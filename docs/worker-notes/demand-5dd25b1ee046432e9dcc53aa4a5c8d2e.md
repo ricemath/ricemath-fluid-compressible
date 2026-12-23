@@ -16,3 +16,4 @@ The full gate has passed Rustdoc, host no_std tests, Java replay and Java packag
 The remaining gate run is in progress; the focused documentation checks remain green.
 R, Fortran, C, WebAssembly and Python wheel validation have passed in the full gate. The remaining binding and packaging checks continue without failures.
 Clarified the new Fanno inverse wording as half the sum of gamma and one, preserving the existing formula. The page checker still passes; Python binding tests also passed, and the gate is now running Go checks.
+- 2026-12-23T04:18:14Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md, src/batch.rs, src/conical.rs, src/fanno.rs, src/fanno_inverse.rs, src/isentropic.rs, src/isentropic_inverse.rs, src/normal_shock.rs, src/normal_shock_inverse.rs, src/oblique.rs, src/oblique_wave.rs.
