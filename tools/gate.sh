@@ -390,7 +390,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
 step "Java: release 22, lint, header coverage, fixture replay, threads and user example"
-for tool in java javac javadoc; do require_tool "$tool"; done
+for tool in java javac javadoc jar; do require_tool "$tool"; done
 mkdir -p target/java/classes target/java/javadoc
 javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/fluidcompressible/*.java \
@@ -403,6 +403,37 @@ timeout 60 java --enable-native-access=ALL-UNNAMED \
 timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.LoaderTest
+
+step "Java: Maven metadata, release policy and CI helper regression tests"
+java -cp target/java/classes com.ricemath.fluidcompressible.PackagingTest
+node --test java/ci.test.mjs
+
+step "Java: jar with host native library, replay with no loader override"
+case "$(uname -m)" in
+  x86_64|amd64) java_arch=x86_64 ;;
+  aarch64|arm64) java_arch=aarch64 ;;
+  *) fail "unsupported Java jar architecture" ;;
+esac
+java_native="target/java/resources/native/linux-$java_arch"
+mkdir -p "$java_native" target/java/resources/META-INF target/java/library target/java/tests
+cp target/release/libricemath_fluid_compressible_capi.so "$java_native/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE target/java/resources/META-INF/
+javac --release 22 -Xlint:all -Werror -d target/java/library \
+  java/src/main/java/com/ricemath/fluidcompressible/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java/library -d target/java/tests \
+  java/src/test/java/com/ricemath/fluidcompressible/*.java
+jar --create --file target/java/ricemath-fluid-compressible.jar \
+  -C target/java/library . -C target/java/resources .
+env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp target/java/ricemath-fluid-compressible.jar:target/java/tests \
+  com.ricemath.fluidcompressible.BindingTest
+env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Dos.arch=unsupported-test \
+  -cp target/java/ricemath-fluid-compressible.jar:target/java/tests \
+  com.ricemath.fluidcompressible.LoaderTest failure
 
 step "R package: install and test"
 mkdir -p target/r-lib

@@ -24,6 +24,7 @@ public final class LoaderTest {
                 throw new AssertionError("missing library accepted");
             } catch (UnsatisfiedLinkError error) {
                 check(error.getMessage().contains("ricemath.fluid-compressible.lib"), "missing property hint");
+                check(error.getMessage().contains("-unsupported-test"), "missing platform hint");
                 check(error.getMessage().contains(System.mapLibraryName("ricemath_fluid_compressible_capi")),
                         "missing filename hint");
             }
@@ -36,10 +37,13 @@ public final class LoaderTest {
 
     private static void child(String property, String environment, String libraryPath,
             String extraClassPath, String mode) throws Exception {
+        Path temporary = Files.createTempDirectory(Path.of("target/java"), "loader-process-").toAbsolutePath();
+        temporary.toFile().deleteOnExit();
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
-                "-Djava.library.path=" + libraryPath));
+                "-Djava.library.path=" + libraryPath, "-Djava.io.tmpdir=" + temporary));
+        if (mode.equals("failure")) command.add("-Dos.arch=unsupported-test");
         if (property != null) command.add("-Dricemath.fluid-compressible.lib=" + property);
         command.addAll(List.of("-cp", System.getProperty("java.class.path") + extraClassPath,
                 LoaderTest.class.getName(), mode));
@@ -47,6 +51,9 @@ public final class LoaderTest {
         builder.environment().remove("RICEMATH_FLUID_COMPRESSIBLE_LIB");
         builder.environment().remove("LD_LIBRARY_PATH");
         builder.environment().remove("DYLD_LIBRARY_PATH");
+        for (String key : List.of("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS")) {
+            builder.environment().remove(key);
+        }
         if (environment != null) builder.environment().put("RICEMATH_FLUID_COMPRESSIBLE_LIB", environment);
         Process process = builder.start();
         if (!process.waitFor(10, TimeUnit.SECONDS)) {
@@ -55,15 +62,23 @@ public final class LoaderTest {
         }
         String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         check(process.exitValue() == 0 && output.contains("probe passed"), mode + ": " + output);
+        try (var paths = Files.list(temporary)) {
+            check(paths.findAny().isEmpty(), "extracted native file or directory survived JVM shutdown");
+        }
+        Files.delete(temporary);
     }
 
     private static Path packed(Path library) throws IOException {
         Path jar = Files.createTempFile(Path.of("target/java"), "native-test-", ".jar");
         jar.toFile().deleteOnExit();
         try (var stream = new JarOutputStream(Files.newOutputStream(jar))) {
-            stream.putNextEntry(new JarEntry("native/" + library.getFileName()));
-            Files.copy(library, stream);
-            stream.closeEntry();
+            String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+            os = os.contains("mac") ? "macos" : os.contains("win") ? "windows" : os;
+            for (String arch : List.of("x86_64", "aarch64")) {
+                stream.putNextEntry(new JarEntry("native/" + os + "-" + arch + "/" + library.getFileName()));
+                Files.copy(library, stream);
+                stream.closeEntry();
+            }
         }
         return jar;
     }
@@ -84,6 +99,13 @@ public final class LoaderTest {
         Path jar = packed(library);
         child(null, null, "", java.io.File.pathSeparator + jar, "success");
         child(bad, bad, "", java.io.File.pathSeparator + jar, "success");
+        for (String os : List.of("Linux", "Mac OS X", "Darwin", "Windows 11")) {
+            String prefix = os.equals("Linux") ? "linux" : os.equals("Windows 11") ? "windows" : "macos";
+            for (String arch : List.of("amd64", "x86_64", "arm64", "aarch64")) {
+                String suffix = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64";
+                check(NativeLibrary.Platform.name(os, arch).equals(prefix + "-" + suffix), "platform alias");
+            }
+        }
         child(bad, bad, "", "", "failure");
         System.out.println("loader: property, environment, packed jar, system path, fallbacks and failure passed");
     }
