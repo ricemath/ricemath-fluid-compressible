@@ -44,6 +44,9 @@ use crate::rayleigh::{rayleigh_total_pressure_ratio, rayleigh_total_temperature_
 use crate::regime::Regime;
 use crate::solve::{Grow, solve_monotone};
 
+/// Use this to find the Mach number when you know how close the stagnation temperature is to its
+/// value at Mach 1. One value fits two Mach numbers, so you choose one.
+///
 /// The Mach number from the Rayleigh stagnation-temperature ratio `T0/T0*`.
 ///
 /// Solves `ratio = 2 (gamma + 1) M^2 (1 + (gamma - 1) M^2 / 2) / (1 + gamma M^2)^2`
@@ -84,6 +87,15 @@ use crate::solve::{Grow, solve_monotone};
 /// - [`rayleigh_total_temperature_ratio`]: the forward function.
 /// - [`rayleigh_mach_from_total_pressure_ratio`]: `M` from `p0/p0*`.
 /// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
+///
+/// # How it fits
+///
+/// Use [`crate::rayleigh::rayleigh_total_temperature_ratio`] for the forward heating calculation.
+///
+/// The result is the Mach number on the chosen heating-flow branch. The solver narrows an interval
+/// whose total-temperature ratios surround the input. The [Illinois false-position
+/// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The subsonic ratio
+/// ranges from zero to one, while the supersonic ratio must exceed its infinite-speed limit.
 pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -119,6 +131,9 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
     value(mach)
 }
 
+/// Use this to find the Mach number when you know the stagnation pressure compared with its value
+/// at Mach 1. One value fits two Mach numbers, so you choose one.
+///
 /// The Mach number from the Rayleigh stagnation-pressure ratio `p0/p0*`.
 ///
 /// Solves `ratio = p * ((2 + (gamma - 1) M^2) / (gamma + 1))^(gamma / (gamma - 1))`,
@@ -160,6 +175,15 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 /// - [`rayleigh_total_pressure_ratio`]: the forward function.
 /// - [`rayleigh_mach_from_total_temperature_ratio`]: `M` from `T0/T0*`.
 /// - [`rayleigh_mach_from_pressure_ratio`]: `M` from `p/p*`, with no branch.
+///
+/// # How it fits
+///
+/// Use [`crate::rayleigh::rayleigh_total_pressure_ratio`] for the forward calculation and the subsonic endpoint.
+///
+/// The result is the Mach number that gives the supplied pressure-at-rest ratio. The solver narrows
+/// an interval on the chosen side of Mach 1. The [Illinois false-position
+/// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Ratios below one have
+/// no solution, and the subsonic branch cannot exceed its value at Mach 0.
 pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -196,6 +220,8 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
     value(mach)
 }
 
+/// Use this to find the Mach number when you know the pressure compared with its value at Mach 1.
+///
 /// The Mach number from the Rayleigh pressure ratio `p/p*`.
 ///
 /// Computes `M = sqrt(((gamma + 1) / ratio - 1) / gamma)`. `gamma` must be finite
@@ -233,6 +259,15 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
 /// - [`rayleigh_pressure_ratio`](crate::rayleigh_pressure_ratio): the forward function.
 /// - [`rayleigh_mach_from_total_pressure_ratio`]: `M` from `p0/p0*`, on a chosen branch.
 /// - [`fanno_mach_from_pressure_ratio`](crate::fanno_mach_from_pressure_ratio): `M` from `p/p*` of friction flow.
+///
+/// # How it fits
+///
+/// Use [`crate::rayleigh::rayleigh_pressure_ratio`] to calculate the pressure ratio from a known Mach number.
+///
+/// The result is the Mach number that gives the local pressure ratio. The calculation reverses the
+/// momentum relation and takes a square root. The [Rayleigh-flow
+/// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. A ratio of gamma
+/// plus one gives Mach 0, and zero pressure ratio is excluded.
 pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

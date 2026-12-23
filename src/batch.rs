@@ -38,6 +38,8 @@ impl fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 
+/// Use this to find which implementation the batch functions use.
+///
 /// Returns the batch kernel name.
 /// # Usage
 /// AVX2 needs `simd`, `std`, and CPU support. Otherwise this returns `scalar`.
@@ -49,6 +51,17 @@ impl core::error::Error for BatchError {}
 /// # See also
 /// [`isentropic_temperature_ratio_batch`].
 #[must_use]
+///
+/// # How it fits
+///
+/// Call [`crate::batch::isentropic_temperature_ratio_batch`] to perform a batch calculation after
+/// inspecting the selected implementation.
+///
+/// The result names the arithmetic implementation selected for batch calls. The choice checks build
+/// features and processor support before using instructions that handle several values at once. The
+/// [SIMD dispatch](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) supplies the
+/// method. The default build uses scalar arithmetic, and enabled SIMD builds can select AVX2 or
+/// NEON.
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if crate::x86_64::available() {
@@ -64,6 +77,8 @@ pub fn batch_kernel() -> &'static str {
 macro_rules! batch_relation {
     ($batch:ident, $scalar:ident, $shock:expr) => {
         #[doc = concat!("Batch form of [`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
+        /// Use this for many states that share the same relation and need one output per input.
+        ///
         /// # Usage
         /// Pass equally sized gamma, Mach and output slices. Empty slices are valid.
         /// Each lane has the scalar bits or error. Other lanes still run after an error.
@@ -77,6 +92,13 @@ macro_rules! batch_relation {
         #[doc = concat!(stringify!($batch), "(&[1.4], &[1.0], &mut out).unwrap();")]
         #[doc = concat!("assert_eq!(out, [ricemath_fluid_compressible::", stringify!($scalar), "(1.4_f64, 1.0)]);")]
         /// ```
+        /// # How it fits
+        /// Each lane uses the scalar method: the
+        /// [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process)
+        /// for temperature or the
+        /// [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions)
+        /// for shock pressure. A lane is one input position and its output.
+        ///
         /// # See also
         #[doc = concat!("[`", stringify!($scalar), "`](crate::", stringify!($scalar), ").")]
         pub fn $batch<T: Float>(

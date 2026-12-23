@@ -37,6 +37,9 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
     }
 }
 
+/// Use this to find the Mach number when you know the ratio of tank temperature to local
+/// temperature. You need it when you measure two temperatures and want the speed.
+///
 /// The Mach number of isentropic flow from the stagnation temperature ratio `T0/T`.
 ///
 /// `M = sqrt((ratio - 1) * 2 / (gamma - 1))`.
@@ -75,12 +78,25 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// - [`isentropic_temperature_ratio`](crate::isentropic_temperature_ratio): the forward function.
 /// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
 /// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
+///
+/// # How it fits
+///
+/// Use [`crate::isentropic::isentropic_temperature_ratio`] for the forward calculation or to check
+/// the recovered Mach number.
+///
+/// The result is the speed divided by the local speed of sound. The calculation removes the unit
+/// offset from the temperature ratio and takes a square root. The [isentropic-flow
+/// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. A ratio of one
+/// gives Mach 0, and a ratio below one has no solution.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let q = (ratio - T::ONE) * T::TWO / (gamma - T::ONE);
     value(q.sqrt())
 }
 
+/// Use this to find the Mach number when you know the ratio of tank pressure to local pressure. You
+/// need it when you measure two pressures and want the speed.
+///
 /// The Mach number of isentropic flow from the stagnation pressure ratio `p0/p`.
 ///
 /// `M = sqrt(2 / (gamma - 1) * exp_m1((gamma - 1) / gamma * ln(ratio)))`.
@@ -119,6 +135,15 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// - [`isentropic_pressure_ratio`](crate::isentropic_pressure_ratio): the forward function.
 /// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
 /// - [`isentropic_mach_from_density_ratio`]: from `rho0/rho`.
+///
+/// # How it fits
+///
+/// Use [`crate::isentropic::isentropic_pressure_ratio`] to calculate the ratio from a known Mach number.
+///
+/// The result is the Mach number that produces the given pressure ratio. The calculation undoes the
+/// power law with a logarithm and an exponential. The [isentropic-flow
+/// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates
+/// the exponential minus one directly to keep small differences when gamma is near one.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) / gamma * ratio.ln();
@@ -126,6 +151,8 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
     value(q.sqrt())
 }
 
+/// Use this to find the Mach number when you know the ratio of tank density to local density.
+///
 /// The Mach number of isentropic flow from the stagnation density ratio `rho0/rho`.
 ///
 /// `M = sqrt(2 / (gamma - 1) * exp_m1((gamma - 1) * ln(ratio)))`.
@@ -163,6 +190,15 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// - [`isentropic_density_ratio`](crate::isentropic_density_ratio): the forward function.
 /// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`.
 /// - [`isentropic_mach_from_temperature_ratio`]: from `T0/T`.
+///
+/// # How it fits
+///
+/// Use [`crate::isentropic::isentropic_density_ratio`] to calculate the ratio from a known Mach number.
+///
+/// The result is the Mach number that produces the given density ratio. The calculation undoes the
+/// power law with a logarithm and an exponential. The [isentropic-flow
+/// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates
+/// the exponential minus one directly to keep small differences when gamma is near one.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) * ratio.ln();
@@ -170,6 +206,9 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
     value(q.sqrt())
 }
 
+/// Use this to find the Mach number at a place in a nozzle when you know its area compared with the
+/// throat. One area ratio fits two Mach numbers, so you choose one.
+///
 /// The Mach number of isentropic flow from the area ratio `A/A*`, on the branch `regime`.
 ///
 /// `A/A* = 1` gives Mach 1 for both [`Regime::Subsonic`] and [`Regime::Supersonic`]. Otherwise
@@ -211,6 +250,16 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// - [`isentropic_area_ratio`]: the forward function.
 /// - [`isentropic_mach_from_pressure_ratio`]: from `p0/p`, with one answer.
 /// - [`fanno_mach_from_total_pressure_ratio`](crate::fanno_mach_from_total_pressure_ratio): the same equation for Fanno `p0/p0*`.
+///
+/// # How it fits
+///
+/// Use [`crate::isentropic::isentropic_area_ratio`] to compute an area ratio before choosing a
+/// branch for this inverse call.
+///
+/// The result is the Mach number on the chosen side of Mach 1. The solver keeps two Mach numbers
+/// whose area ratios surround the target, then narrows that interval. The [Illinois false-position
+/// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The branches meet at a
+/// ratio of one, where small ratio errors can cause larger Mach errors.
 pub fn isentropic_mach_from_area_ratio<T: Float>(
     gamma: T,
     ratio: T,
