@@ -14,14 +14,10 @@ use crate::rayleigh::{
     rayleigh_density_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio,
     rayleigh_velocity_ratio,
 };
-use crate::uncertain::{Propagated, Unavailable, UncertainError, finish};
+use crate::uncertain::{Propagated, UncertainError, finish};
 use crate::uncertain_ops::{D, add_range_warnings, apply_corner, forms};
 
 type Lim<const N: usize> = [Option<(f64, bool)>; N];
-
-fn unavailable(reason: &'static str) -> UncertainError {
-    UncertainError::Unavailable(Unavailable { reason })
-}
 
 /// The `_u` rule for an input without a finite slope: the slope of an exact input is not used.
 /// `_propagate` (`strict`) keeps the non-finite slope, and `finish` then gives an error.
@@ -437,8 +433,3 @@ forms!(
     [0.0],
     "The formula has no seam. At Mach 1 the slope is infinite: with a standard deviation above 0 the output is unavailable; nearer than 2 standard deviations above 1 gives the warning."
 );
-
-#[allow(dead_code)]
-fn _unused() -> UncertainError {
-    unavailable("")
-}
