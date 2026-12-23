@@ -3,6 +3,7 @@ src/float.rs 1
 src/simd/aarch64.rs 1
 src/simd/x86_64.rs 1
 src/uncertain.rs 2
+src/uncertain_conical.rs 1
 src/uncertain_flow.rs 2
 src/uncertain_ops.rs 3
 src/uncertain_wave.rs 1

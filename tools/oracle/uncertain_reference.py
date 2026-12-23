@@ -559,8 +559,14 @@ def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
                 break
             prev = cur
         if hi is None:
-            raise ValueError("no cone surface")
-        root = mp.findroot(lambda s: sol(s)[1], (prev, hi), solver="anderson", tol=mp.mpf(10) ** -(ODE_DPS - 4))
+            msg = "no cone surface"
+            raise ValueError(msg)
+        root = mp.findroot(
+            lambda s: sol(s)[1],
+            (prev, hi),
+            solver="anderson",
+            tol=mp.mpf(10) ** -(ODE_DPS - 4),
+        )
         vr = sol(root)[0]
         mc = mp.sqrt(vr**2 / (a * (1 - vr**2)))
         mn = m * mp.sin(b)
