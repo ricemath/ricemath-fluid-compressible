@@ -442,6 +442,10 @@ inv_forms!(
 /// ratio inside the range gives the result with the warning `near_limit` when it is nearer to 1
 /// than 2 standard deviations.
 ///
+/// # Usage
+///
+/// Pass one [`Measured`] for gamma and one for the area ratio, in the order of the plain call.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`] for a
@@ -457,6 +461,10 @@ inv_forms!(
 /// let r = isentropic_mach_from_area_ratio_u(g, a, Regime::Supersonic).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`isentropic_mach_from_area_ratio_propagate`]
 pub fn isentropic_mach_from_area_ratio_u<T: Float>(
     gamma: Measured<T>,
     ratio: Measured<T>,
@@ -481,6 +489,10 @@ pub fn isentropic_mach_from_area_ratio_u<T: Float>(
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
 /// has a diagonal other than 1, or is not positive semidefinite.
 ///
+/// # Usage
+///
+/// Pass arrays of values and standard deviations, in the order of the plain call.
+///
 /// # Examples
 ///
 /// ```
@@ -489,6 +501,10 @@ pub fn isentropic_mach_from_area_ratio_u<T: Float>(
 ///     [1.4_f64, 2.0], [0.0, 0.0], None, Regime::Subsonic).unwrap();
 /// assert_eq!(p.output.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`isentropic_mach_from_area_ratio_u`]
 pub fn isentropic_mach_from_area_ratio_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
