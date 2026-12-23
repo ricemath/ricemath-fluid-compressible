@@ -579,7 +579,7 @@ def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
 
 
 def tm_grad(g: Num, m: Num, b: Num) -> list[list[Num]]:
-    """Derivatives of the three outputs in (gamma, M, beta): central difference, step 1e-7."""
+    """Return derivatives of the three outputs in (gamma, M, beta), central difference."""
     out: list[list[Num]] = [[], [], []]
     x = [g, m, b]
     with mp.workdps(ODE_DPS):
@@ -619,8 +619,15 @@ def lines_conical() -> list[str]:
             lines.append("\t".join(cols))
         cone, cg = vals[0], grads[0]
         tb = cg[2]
-        cols = ["conical_shock_wave_angle_taylor_maccoll", "weak", str(mp.nstr(p[0], 30)), str(mp.nstr(p[1], 30)), str(mp.nstr(cone, 30))]
-        cols += [str(mp.nstr(p[2], 30)), *[str(mp.nstr(x, 30)) for x in (-cg[0] / tb, -cg[1] / tb, 1 / tb)]]
+        cols = [
+            "conical_shock_wave_angle_taylor_maccoll",
+            "weak",
+            str(mp.nstr(p[0], 30)),
+            str(mp.nstr(p[1], 30)),
+            str(mp.nstr(cone, 30)),
+        ]
+        slopes = (-cg[0] / tb, -cg[1] / tb, 1 / tb)
+        cols += [str(mp.nstr(p[2], 30)), *[str(mp.nstr(x, 30)) for x in slopes]]
         lines.append("\t".join(cols))
     # Largest cone angle: the partial derivatives at the peak wave angle (envelope theorem).
     for g, m in ((mp.mpf("1.4"), mp.mpf("2")),):
@@ -639,17 +646,30 @@ def lines_conical() -> list[str]:
             for _ in range(3):
                 h = mp.mpf("1e-5")
                 d1 = (tm_surface(g, m, bstar + h)[0] - tm_surface(g, m, bstar - h)[0]) / (2 * h)
-                d2 = (tm_surface(g, m, bstar + h)[0] - 2 * tm_surface(g, m, bstar)[0] + tm_surface(g, m, bstar - h)[0]) / h**2
+                up = tm_surface(g, m, bstar + h)[0]
+                mid = tm_surface(g, m, bstar)[0]
+                down = tm_surface(g, m, bstar - h)[0]
+                d2 = (up - 2 * mid + down) / h**2
                 bstar -= d1 / d2
         val = tm_surface(g, m, bstar)[0]
         gr = tm_grad(g, m, bstar)[0]
-        cols = ["conical_shock_max_cone_angle_taylor_maccoll", "", str(mp.nstr(g, 30)), str(mp.nstr(m, 30)), "", str(mp.nstr(val, 30)), str(mp.nstr(gr[0], 30)), str(mp.nstr(gr[1], 30)), ""]
+        cols = [
+            "conical_shock_max_cone_angle_taylor_maccoll",
+            "",
+            str(mp.nstr(g, 30)),
+            str(mp.nstr(m, 30)),
+            "",
+            str(mp.nstr(val, 30)),
+            str(mp.nstr(gr[0], 30)),
+            str(mp.nstr(gr[1], 30)),
+            "",
+        ]
         lines.append("\t".join(cols))
     return lines
 
 
 def _ok(g: Num, m: Num, b: Num) -> bool:
-    """True when the flow at wave angle b has a cone surface."""
+    """Return True when the flow at wave angle b has a cone surface."""
     try:
         tm_surface(g, m, b)
     except ValueError:
