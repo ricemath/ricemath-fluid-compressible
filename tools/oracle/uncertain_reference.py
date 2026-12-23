@@ -881,7 +881,7 @@ def lines_part4() -> list[str]:
     rpts = [
         (g, mp.mpf(m), mp.mpf(b))
         for g in GAMMAS2
-        for m, b in (("3", "0.8"), ("4", "0.7"))
+        for m, b in (("3", "0.65"), ("4", "0.5"))
     ]
     outs = (
         "deflection",

@@ -850,7 +850,7 @@ fn refl_all<T: Float>(
 /// use ricemath_fluid_compressible::{ShockBranch, oblique_shock_regular_reflection_u, uncertain::Measured};
 /// let g = Measured::new(1.4_f64, 0.01).unwrap();
 /// let m = Measured::new(3.0_f64, 0.02).unwrap();
-/// let b = Measured::new(0.8_f64, 0.01).unwrap();
+/// let b = Measured::new(0.65_f64, 0.01).unwrap();
 /// let r = oblique_shock_regular_reflection_u(g, m, b, ShockBranch::Weak).unwrap();
 /// assert!(r.pressure_ratio.unwrap().std_dev > 0.0);
 /// ```
@@ -892,7 +892,7 @@ pub fn oblique_shock_regular_reflection_u<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_compressible::{ShockBranch, oblique_shock_regular_reflection_propagate};
-/// let p = oblique_shock_regular_reflection_propagate([1.4_f64, 3.0, 0.8], [0.0; 3], None, ShockBranch::Weak).unwrap();
+/// let p = oblique_shock_regular_reflection_propagate([1.4_f64, 3.0, 0.65], [0.0; 3], None, ShockBranch::Weak).unwrap();
 /// assert_eq!(p.pressure_ratio.output.std_dev, 0.0);
 /// ```
 pub fn oblique_shock_regular_reflection_propagate<T: Float>(
