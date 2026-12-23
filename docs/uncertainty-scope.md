@@ -133,6 +133,12 @@ measure formula mismatch, not the last-bit effects of libm or the root solver.
 | F-M | M = 10000.0 | 0.0 | 7.14285671429e-12 | 7.14285671429e-12 | corner |
 | O-peak | beta at M=2 = 1.12868662195 | 0.0 | 3.67469052158e-58 | 3.67469052158e-58 | corner |
 | O-sonic-clamp | beta at M=2 = 0.523598775598 | 0.0 | 0.0 | 4.04145188433 | corner |
+| C500-cone_angle | beta = 0.699887622336 (cell 219) | 0 (shared cell state) | 1.05399925593 | 1.05399925592 | corner |
+| C500-surface_mach | beta = 0.699887622336 (cell 219) | 0 (shared cell state) | -1.8151048857 | -1.81510488572 | corner |
+| C500-surface_pressure_ratio | beta = 0.699887622336 (cell 219) | 0 (shared cell state) | 5.0043098875 | 5.00430988755 | corner |
+| C4000-cone_angle | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | 1.05399925597 | 1.05399925597 | corner |
+| C4000-surface_mach | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | -1.81510488577 | -1.81510488577 | corner |
+| C4000-surface_pressure_ratio | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | 5.00430988772 | 5.00430988772 | corner |
 
 The F series stopping count is held by the strict threshold in a neighbourhood
 of each reported switch; `mpmath.diff` differentiates that selected polynomial.
@@ -183,9 +189,15 @@ mantissa-bit count of bisections. These finite algorithms do not define a
 single analytic left/right formula at all their trace switches. The attached
 maximum joins weak and strong branches; beyond it there is no valid value.
 Thin cones and near-detachment inputs need propagation through the full solve.
-Numerical steps and slopes of these integration/search trace switches are
-not quantified by the analytic table above; no corner/jump claim is made for
-them. They remain in scope, including all three ConeFlow components.
+C500/C4000 measure an event-cell boundary near beta=0.7 at gamma=1.4, M=2.
+The boundary is found at 50 digits with the transverse velocity zero at a fixed
+cell edge. The adjacent event traces share that edge state, so their step is
+exactly zero in real arithmetic. One-sided slopes use a beta increment of
+1e-14, including all three ConeFlow components. The full RK4 march is repeated
+for each side. These are representative event-cell measurements, not bounds
+on every search decision for every possible input. Peak-search and inverse
+bisection trace switches still require quantitative analysis; no global bound
+or corner/jump classification is asserted for those switches.
 
 The vibrational shock has an explicit M=1 identity endpoint, with no left
 domain. Its pressure, density and temperature components follow a nontrivial

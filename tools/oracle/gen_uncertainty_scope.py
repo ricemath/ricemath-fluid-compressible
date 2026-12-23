@@ -10,6 +10,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from conical_seams import cone_seams
 
 ROOT = Path(__file__).resolve().parents[2]
 mp.mp.dps = 50
@@ -180,13 +181,19 @@ seam(
     lambda b: 1 + 2 * G / (G + 1) * (4 * mp.sin(b) ** 2 - 1),
 )
 
+measurements.extend(cone_seams())
+
 limits = {
     "isentropic_mach_from_area_ratio": "ratio >= 1; caller selects subsonic or supersonic",
-    "fanno_mach_from_friction_parameter": "value >= 0; supersonic value < ((g+1)/(2g)) ln((g+1)/(g-1))-1/g",
+    "fanno_mach_from_friction_parameter": (
+        "value >= 0; supersonic value < ((g+1)/(2g)) ln((g+1)/(g-1))-1/g"
+    ),
     "fanno_mach_from_total_pressure_ratio": "ratio >= 1; caller selects subsonic or supersonic",
     "fanno_mach_from_temperature_ratio": "0 < ratio <= (g+1)/2; upper endpoint gives M=0",
     "fanno_mach_from_pressure_ratio": "ratio > 0",
-    "rayleigh_mach_from_total_temperature_ratio": "0 <= ratio <= 1 subsonic; 1-1/g² < ratio <= 1 supersonic",
+    "rayleigh_mach_from_total_temperature_ratio": (
+        "0 <= ratio <= 1 subsonic; 1-1/g² < ratio <= 1 supersonic"
+    ),
     "rayleigh_mach_from_total_pressure_ratio": (
         "1 <= ratio <= (g+1)(2/(g+1))^(g/(g-1)) subsonic; ratio >= 1 supersonic"
     ),
@@ -234,7 +241,9 @@ seams = {
     "fanno_total_pressure_ratio": (
         "M=1 minimum, value=1 and slope=0; identical isentropic-area formula"
     ),
-    "fanno_mach_from_total_pressure_ratio": "ratio=1 joins regimes at M=1 with opposite infinite slopes",
+    "fanno_mach_from_total_pressure_ratio": (
+        "ratio=1 joins regimes at M=1 with opposite infinite slopes"
+    ),
     "isentropic_mach_from_area_ratio": "ratio=1 joins regimes at M=1 with opposite infinite slopes",
     "isentropic_area_ratio": "M=1 minimum, value=1 and slope=0",
     "rayleigh_temperature_ratio": "M=1/sqrt(g) smooth maximum, step=0 and both slopes=0",
@@ -291,7 +300,12 @@ for path in sorted((ROOT / "src").glob("*.rs")):
         name, signature = match.groups()
         line = source[: match.start()].count("\n") + 1
         if name == "batch_kernel":
-            text += f"| `{name}` | Out of scope: helper returning a kernel name | build and CPU selection | [{path.name}](../src/{path.name}#L{line}) |\n"
+            text += (
+                f"| `{name}` | "
+                f"Out of scope: helper returning a kernel name | "
+                f"build and CPU selection | "
+                f"[{path.name}](../src/{path.name}#L{line}) |\n"
+            )
             continue
         bound = limits.get(name)
         if bound is None:
@@ -324,14 +338,29 @@ for path in sorted((ROOT / "src").glob("*.rs")):
                 "C: RK event-cell switch, root refinement, peak search and "
                 "weak/strong attachment; inherits oblique boundary checks"
             )
-        text += f"| `{name}` | In scope | {bound} | {transition}; [{path.name}](../src/{path.name}#L{line}) |\n"
+        text += (
+            f"| `{name}` | "
+            f"In scope | "
+            f"{bound} | "
+            f"{transition}; [{path.name}](../src/{path.name}#L{line}) |\n"
+        )
     if path.name == "batch.rs":
         for name in re.findall(r"batch_relation!\(\s*(\w+)", source):
-            text += f"| `{name}` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |\n"
+            text += (
+                f"| `{name}` | "
+                f"Out of scope: arrays and batch operation | "
+                f"equal slice lengths | "
+                f"[batch.rs](../src/batch.rs) |\n"
+            )
     if path.name == "float.rs":
         trait = source.split("pub trait Float:")[1].split("#[inline]")[0]
         for name in re.findall(r"    fn (\w+)\(", trait):
-            text += f"| `Float::{name}` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |\n"
+            text += (
+                f"| `Float::{name}` | "
+                f"Out of scope: arithmetic/conversion helper | "
+                f"Float contract | "
+                f"[float.rs](../src/float.rs) |\n"
+            )
 
 text += """
 ## Formula switch calculations at 50 decimal digits
@@ -398,9 +427,15 @@ mantissa-bit count of bisections. These finite algorithms do not define a
 single analytic left/right formula at all their trace switches. The attached
 maximum joins weak and strong branches; beyond it there is no valid value.
 Thin cones and near-detachment inputs need propagation through the full solve.
-Numerical steps and slopes of these integration/search trace switches are
-not quantified by the analytic table above; no corner/jump claim is made for
-them. They remain in scope, including all three ConeFlow components.
+C500/C4000 measure an event-cell boundary near beta=0.7 at gamma=1.4, M=2.
+The boundary is found at 50 digits with the transverse velocity zero at a fixed
+cell edge. The adjacent event traces share that edge state, so their step is
+exactly zero in real arithmetic. One-sided slopes use a beta increment of
+1e-14, including all three ConeFlow components. The full RK4 march is repeated
+for each side. These are representative event-cell measurements, not bounds
+on every search decision for every possible input. Peak-search and inverse
+bisection trace switches still require quantitative analysis; no global bound
+or corner/jump classification is asserted for those switches.
 
 The vibrational shock has an explicit M=1 identity endpoint, with no left
 domain. Its pressure, density and temperature components follow a nontrivial

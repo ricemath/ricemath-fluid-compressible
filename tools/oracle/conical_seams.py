@@ -7,12 +7,11 @@ use the cells immediately before and after that boundary.
 
 import mpmath as mp
 
-g, m = mp.mpf("1.4"), mp.mpf(2)
-a = (g - 1) / 2
-
 
 def shock(beta: mp.mpf) -> tuple[tuple[mp.mpf, ...], mp.mpf, mp.mpf]:
     """Evaluate the shock relation."""
+    g, m = mp.mpf("1.4"), mp.mpf(2)
+    a = (g - 1) / 2
     s, c = mp.sin(beta), mp.cos(beta)
     mn = m * s
     pressure = 1 + 2 * g / (g + 1) * (mn * mn - 1)
@@ -26,6 +25,7 @@ def shock(beta: mp.mpf) -> tuple[tuple[mp.mpf, ...], mp.mpf, mp.mpf]:
 
 def slope(t: mp.mpf, v: tuple[mp.mpf, ...]) -> tuple[mp.mpf, ...]:
     """Evaluate the slope relation."""
+    a = mp.mpf("0.2")
     vr, vt = v
     c = a * (1 - vr * vr - vt * vt)
     return vt, (vt * vt * vr - c * (2 * vr + vt / mp.tan(t))) / (c - vt * vt)
@@ -54,6 +54,7 @@ def state(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, tuple[mp.mpf, .
 
 def output(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, ...]:
     """Evaluate the output relation."""
+    g, a = mp.mpf("1.4"), mp.mpf("0.2")
     t, v = state(beta, count, index)
     h = beta / count
     tau = mp.findroot(lambda d: step(t, v, d)[1], (mp.mpf(0), h), solver="secant")
@@ -102,6 +103,11 @@ def cone_seams() -> list[str]:
             strict=True,
         ):
             rows.append(
-                f"| C{count}-{field} | beta = {fmt(boundary)} (cell {j}) | 0 (shared cell state) | {fmt((y - lo) / delta)} | {fmt((r - y) / delta)} | corner |"
+                f"| C{count}-{field} | "
+                f"beta = {fmt(boundary)} (cell {j}) | "
+                f"0 (shared cell state) | "
+                f"{fmt((y - lo) / delta)} | "
+                f"{fmt((r - y) / delta)} | "
+                f"corner |"
             )
     return rows
