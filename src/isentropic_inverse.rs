@@ -289,3 +289,34 @@ pub fn isentropic_mach_from_area_ratio<T: Float>(
     isentropic_area_ratio(gamma, mach)?;
     value(mach)
 }
+
+fn temperature_inverse_propagate<T: Float>(
+    _kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let mach = isentropic_mach_from_temperature_ratio(values[0], values[1])?;
+    let (g, m) = (values[0].to_f64(), mach.to_f64());
+    // M = sqrt(q), q = (r - 1) 2 / (g - 1)
+    let grad = [-m / (2.0 * (g - 1.0)), 1.0 / (m * (g - 1.0))];
+    finish(
+        mach,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "ratio"],
+        [Some((1.0, true)), Some((1.0, false))],
+    )
+}
+
+ratio_inverse_forms!(
+    0,
+    isentropic_mach_from_temperature_ratio_u,
+    isentropic_mach_from_temperature_ratio_propagate,
+    isentropic_mach_from_temperature_ratio,
+    "the Mach number of the temperature ratio T0/T",
+    temperature_inverse_propagate,
+    "1.8"
+);
