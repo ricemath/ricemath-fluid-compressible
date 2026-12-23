@@ -110,6 +110,12 @@ macro_rules! pin_points {
 
 fn scalar_rows() -> Rows {
     let mut rows = Rows::new();
+    scalar_group_0(&mut rows);
+    scalar_group_1(&mut rows);
+    rows
+}
+
+fn scalar_group_0(rows: &mut Rows) {
     pin_points!(rows, v, [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)], {
         conical_shock_flow_taylor_maccoll => [v.cone_angle, v.surface_mach, v.surface_pressure_ratio],
         oblique_shock_deflection => [v],
@@ -161,6 +167,9 @@ fn scalar_rows() -> Rows {
     pin_points!(rows, v, [(1.3, 0.8), (1.4, 0.9), (1.6, 1.0)], {
         fanno_mach_from_temperature_ratio => [v],
     });
+}
+
+fn scalar_group_1(rows: &mut Rows) {
     pin_points!(rows, v, [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)], {
         fanno_mach_from_pressure_ratio => [v],
         isentropic_mach_from_temperature_ratio => [v],
@@ -218,7 +227,6 @@ fn scalar_rows() -> Rows {
     pin_points!(rows, v, [(1.3, 3055.0, 2.0, 500.0), (1.4, 3055.0, 2.5, 800.0), (1.6, 3055.0, 3.0, 1000.0)], {
         vibrational_normal_shock => [v.pressure_ratio, v.density_ratio, v.temperature_ratio],
     });
-    rows
 }
 
 fn snapshot() -> Rows {
