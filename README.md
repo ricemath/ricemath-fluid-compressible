@@ -372,7 +372,10 @@ Ok(1.6875)
 **Call:**
 
 ```rust
-pub fn isentropic_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn isentropic_temperature_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -384,7 +387,11 @@ pub fn isentropic_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measur
 **Call:**
 
 ```rust
-pub fn isentropic_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn isentropic_temperature_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -396,7 +403,10 @@ pub fn isentropic_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs
 **Call:**
 
 ```rust
-pub fn isentropic_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn isentropic_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -408,7 +418,11 @@ pub fn isentropic_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<
 **Call:**
 
 ```rust
-pub fn isentropic_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn isentropic_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -420,7 +434,10 @@ pub fn isentropic_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [
 **Call:**
 
 ```rust
-pub fn isentropic_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn isentropic_density_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -432,7 +449,11 @@ pub fn isentropic_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T
 **Call:**
 
 ```rust
-pub fn isentropic_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn isentropic_density_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -444,7 +465,10 @@ pub fn isentropic_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T
 **Call:**
 
 ```rust
-pub fn isentropic_area_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn isentropic_area_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -456,7 +480,11 @@ pub fn isentropic_area_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) 
 **Call:**
 
 ```rust
-pub fn isentropic_area_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn isentropic_area_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
@@ -468,7 +496,10 @@ pub fn isentropic_area_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2
 **Call:**
 
 ```rust
-pub fn fanno_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_temperature_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -480,7 +511,11 @@ pub fn fanno_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>
 **Call:**
 
 ```rust
-pub fn fanno_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_temperature_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -492,7 +527,10 @@ pub fn fanno_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T;
 **Call:**
 
 ```rust
-pub fn fanno_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -504,7 +542,11 @@ pub fn fanno_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -
 **Call:**
 
 ```rust
-pub fn fanno_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -516,7 +558,10 @@ pub fn fanno_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2]
 **Call:**
 
 ```rust
-pub fn fanno_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_density_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -528,7 +573,11 @@ pub fn fanno_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) ->
 **Call:**
 
 ```rust
-pub fn fanno_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_density_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -540,7 +589,10 @@ pub fn fanno_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2],
 **Call:**
 
 ```rust
-pub fn fanno_velocity_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_velocity_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -552,7 +604,11 @@ pub fn fanno_velocity_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -
 **Call:**
 
 ```rust
-pub fn fanno_velocity_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_velocity_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -564,7 +620,10 @@ pub fn fanno_velocity_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2]
 **Call:**
 
 ```rust
-pub fn fanno_total_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_total_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -576,7 +635,11 @@ pub fn fanno_total_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured
 **Call:**
 
 ```rust
-pub fn fanno_total_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_total_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -588,7 +651,10 @@ pub fn fanno_total_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: 
 **Call:**
 
 ```rust
-pub fn fanno_friction_parameter_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+pub fn fanno_friction_parameter_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
@@ -600,7 +666,11 @@ pub fn fanno_friction_parameter_u<T: Float>(gamma: Measured<T>, mach: Measured<T
 **Call:**
 
 ```rust
-pub fn fanno_friction_parameter_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>
+pub fn fanno_friction_parameter_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
 ```
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).

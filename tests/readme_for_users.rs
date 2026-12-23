@@ -131,7 +131,15 @@ fn readme_links_are_absolute_or_inside_the_page() {
 #[test]
 fn readme_function_sections_have_every_part() {
     // Given each function section, when its parts are listed, then each part is there in order.
-    let sections: Vec<_> = README.split("\n### `").skip(1).collect();
+    // The uncertain forms have a shorter section of their own.
+    let sections: Vec<_> = README
+        .split("\n### `")
+        .skip(1)
+        .filter(|s| {
+            let name = s.split('`').next().unwrap_or_default();
+            !(name.ends_with("_u") || name.ends_with("_propagate"))
+        })
+        .collect();
     assert_eq!(sections.len(), 53);
     for section in sections {
         let name = section.split('`').next().unwrap_or_default();
