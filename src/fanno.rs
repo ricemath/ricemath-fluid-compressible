@@ -409,7 +409,7 @@ pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 
 /// The exact partial derivatives `[d/dgamma, d/dMach]` of the Fanno ratios, in `f64`.
 /// `kind`: 0 T/T*, 1 p/p*, 2 rho/rho*, 3 V/V*, 4 p0/p0*, 5 friction parameter.
-fn fanno_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
+pub(crate) fn fanno_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
     let c = g * 0.5 + 0.5;
     let t = 1.0 + (g - 1.0) * m * m * 0.5;
     let t_m = (g - 1.0) * m;
