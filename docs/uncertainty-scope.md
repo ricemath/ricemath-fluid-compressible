@@ -139,6 +139,9 @@ measure formula mismatch, not the last-bit effects of libm or the root solver.
 | C4000-cone_angle | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | 1.05399925597 | 1.05399925597 | corner |
 | C4000-surface_mach | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | -1.81510488577 | -1.81510488577 | corner |
 | C4000-surface_pressure_ratio | beta = 0.699887622344 (cell 1752) | 0 (shared cell state) | 5.00430988772 | 5.00430988772 | corner |
+| C-inverse-24 | cone_angle at fixed gas and Mach | <= 9.36267570731e-8 (grid bound) | 0 between decisions | 0 between decisions | corner |
+| C-inverse-53 | cone_angle at fixed gas and Mach | <= 1.743934249e-16 (grid bound) | 0 between decisions | 0 between decisions | corner |
+| C-peak-40 | beta = 1.21154822462 | ~ 9.04396009974e-17 (local estimate) | 2.1568101049e-6 | -2.16148802022e-6 | corner (local) |
 
 The F series stopping count is held by the strict threshold in a neighbourhood
 of each reported switch; `mpmath.diff` differentiates that selected polynomial.
@@ -195,9 +198,22 @@ cell edge. The adjacent event traces share that edge state, so their step is
 exactly zero in real arithmetic. One-sided slopes use a beta increment of
 1e-14, including all three ConeFlow components. The full RK4 march is repeated
 for each side. These are representative event-cell measurements, not bounds
-on every search decision for every possible input. Peak-search and inverse
-bisection trace switches still require quantitative analysis; no global bound
-or corner/jump classification is asserted for those switches.
+on every search decision for every possible input. C-inverse-24/53 give a rigorous upper bound on the step of the finite inverse
+bisection at fixed gas, Mach and branch. Each selected beta lies on a uniform
+grid of width at most (pi/2)/2^digits. Both slopes with respect to cone angle
+are zero within each open decision cell. This numerical staircase meets the
+corner threshold at typical std_dev=0.001, in both types. It is not the
+physical inverse derivative, which diverges at attachment.
+C-peak-40 locates the maximum on the 500-step grid at the stated gas and Mach,
+using the same 40-iteration search structure with independent 50-digit math.
+The final bracket width is (pi/3)*rho^40, where rho is the source search factor.
+The step estimate is absolute local curvature times the squared bracket width;
+it is a local estimate, not a bound outside this ordinary state. Slopes are
+one-sided secants at beta increments of 1e-6. The near-zero physical slopes
+explain why a small jump in the selected peak location changes the maximum
+cone angle much less than it changes the peak location. Extreme gases, thin
+cones and nearly detached states need a full distributional solve; none of
+these representative measurements guarantee linear propagation there.
 
 The vibrational shock has an explicit M=1 identity endpoint, with no left
 domain. Its pressure, density and temperature components follow a nontrivial

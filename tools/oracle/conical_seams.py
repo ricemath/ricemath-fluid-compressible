@@ -47,8 +47,11 @@ def state(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, tuple[mp.mpf, .
     """Evaluate the state relation."""
     v, _, _ = shock(beta)
     h = beta / count
-    for j in range(index):
-        v = step(beta - j * h, v, h)
+    for j in range(count if index < 0 else index):
+        next_v = step(beta - j * h, v, h)
+        if index < 0 and next_v[1] >= 0:
+            return beta - j * h, v
+        v = next_v
     return beta - index * h, v
 
 
