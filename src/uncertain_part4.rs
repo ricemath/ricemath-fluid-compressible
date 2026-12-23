@@ -405,7 +405,14 @@ fn rinv_p_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
     strict: bool,
 ) -> Result<Propagated<T, 2>, UncertainError> {
-    rinv_propagate(kind, values, std_devs, correlation, Regime::Subsonic, strict)
+    rinv_propagate(
+        kind,
+        values,
+        std_devs,
+        correlation,
+        Regime::Subsonic,
+        strict,
+    )
 }
 forms!(
     2,
@@ -796,11 +803,7 @@ fn refl_all<T: Float>(
     let (gf, mf, bf) = (values[0].to_f64(), values[1].to_f64(), values[2].to_f64());
     // The state in `f64`, so that a rounded `f32` angle does not enter the derivative.
     let st = oblique_shock_regular_reflection(gf, mf, bf, branch)?;
-    let (g, m, b) = (
-        D::<3>::var(gf, 0),
-        D::<3>::var(mf, 1),
-        D::<3>::var(bf, 2),
-    );
+    let (g, m, b) = (D::<3>::var(gf, 0), D::<3>::var(mf, 1), D::<3>::var(bf, 2));
     let delta = ob_dual(0, g, m, b);
     let m2 = ob_dual(1, g, m, b);
     // The reflected wave angle is the root of theta(gamma, M2, beta2) = delta: implicit slope.
@@ -907,8 +910,14 @@ pub fn oblique_shock_regular_reflection_u<T: Float>(
         branch,
         false,
     )?;
-    let [deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio] =
-        fields(&all)?;
+    let [
+        deflection,
+        intermediate_mach,
+        reflected_wave_angle,
+        wall_angle,
+        downstream_mach,
+        pressure_ratio,
+    ] = fields(&all)?;
     Ok(RegularReflectionUncertain {
         deflection,
         intermediate_mach,
@@ -1019,11 +1028,7 @@ forms!(
     "The formula has no seam. `theta_v` and `temperature` must stay above 0; nearer than 2 standard deviations gives the warning."
 );
 
-fn vib_states_warning<T: Float>(
-    p: &mut Propagated<T, 4>,
-    values: [T; 4],
-    std_devs: [T; 4],
-) {
+fn vib_states_warning<T: Float>(p: &mut Propagated<T, 4>, values: [T; 4], std_devs: [T; 4]) {
     // `temperature` must not pass `total_temperature`.
     let (t0, t) = (values[2].to_f64(), values[3].to_f64());
     let (s0, s) = (std_devs[2].to_f64(), std_devs[3].to_f64());
@@ -1076,7 +1081,12 @@ fn vib_states_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "theta_v", "total_temperature", "temperature"],
-        [Some((1.0, true)), Some((0.0, true)), Some((0.0, true)), Some((0.0, true))],
+        [
+            Some((1.0, true)),
+            Some((0.0, true)),
+            Some((0.0, true)),
+            Some((0.0, true)),
+        ],
         [None, None, None, None],
         strict,
     )?;
@@ -1145,12 +1155,7 @@ fn vshock_all<T: Float>(
 ) -> Result<Three4<T>, UncertainError> {
     let [g0, th0, m0, t0] = values;
     let plain: VibrationalShock<T> = vibrational_normal_shock(g0, th0, m0, t0)?;
-    let (gf, thf, mf, tf) = (
-        g0.to_f64(),
-        th0.to_f64(),
-        m0.to_f64(),
-        t0.to_f64(),
-    );
+    let (gf, thf, mf, tf) = (g0.to_f64(), th0.to_f64(), m0.to_f64(), t0.to_f64());
     let st = vibrational_normal_shock(gf, thf, mf, tf)?;
     let (g, th, m, t) = (
         D::<4>::var(gf, 0),
@@ -1265,7 +1270,12 @@ pub fn vibrational_normal_shock_u<T: Float>(
     temperature: Measured<T>,
 ) -> Result<VibrationalShockUncertain<T>, UncertainError> {
     let all = vshock_all(
-        [gamma.value(), theta_v.value(), mach.value(), temperature.value()],
+        [
+            gamma.value(),
+            theta_v.value(),
+            mach.value(),
+            temperature.value(),
+        ],
         [
             gamma.std_dev(),
             theta_v.std_dev(),
