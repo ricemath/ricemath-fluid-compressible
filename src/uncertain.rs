@@ -307,3 +307,62 @@ pub(crate) fn finish<T: Float, const N: usize>(
         gradient,
     })
 }
+
+macro_rules! two_input_forms {
+    ($kind:expr, $u:ident, $prop:ident, $plain:ident, $what:expr, $imp:ident, $note:literal) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, " with a standard deviation.")]
+        ///
+        /// The value has the same bits as the plain result. A warning `near_limit` names an
+        /// input whose value plus or minus 2 standard deviations leaves its range.
+        #[doc = $note]
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`]
+        /// for a standard deviation that is negative, infinite or NaN.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::{", stringify!($u), ", uncertain::Measured};")]
+        /// let g = Measured::new(1.4_f64, 0.01).unwrap();
+        /// let m = Measured::new(2.0_f64, 0.05).unwrap();
+        #[doc = concat!("let r = ", stringify!($u), "(g, m).unwrap();")]
+        /// assert!(r.std_dev > 0.0 && r.warning.is_none());
+        /// ```
+        pub fn $u<T: Float>(
+            gamma: $crate::uncertain::Measured<T>,
+            mach: $crate::uncertain::Measured<T>,
+        ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
+            Ok($prop(
+                [gamma.value(), mach.value()],
+                [gamma.std_dev(), mach.std_dev()],
+                None,
+            )?
+            .output)
+        }
+
+        #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, mach]` of values and standard deviations, an optional correlation matrix, and the full gradient `[d/dgamma, d/dmach]`.")]
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not
+        /// symmetric, has a diagonal other than 1, or is not positive semidefinite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::", stringify!($prop), ";")]
+        #[doc = concat!("let p = ", stringify!($prop), "([1.4_f64, 2.0], [0.0, 0.0], None).unwrap();")]
+        /// assert_eq!(p.output.std_dev, 0.0);
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 2],
+            std_devs: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<$crate::uncertain::Propagated<T, 2>, $crate::uncertain::UncertainError> {
+            $imp($kind, values, std_devs, correlation)
+        }
+    };
+}
+pub(crate) use two_input_forms;

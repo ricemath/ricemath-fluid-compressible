@@ -20,7 +20,7 @@
 
 use crate::error::{Error, check_gamma, check_non_negative, check_positive, value};
 use crate::float::Float;
-use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError, finish};
+use crate::uncertain::{Propagated, UncertainError, finish, two_input_forms};
 
 /// `(gamma - 1) M^2 / 2`, computed as `((gamma - 1) * M) * M * 1/2`.
 pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> T {
@@ -253,7 +253,7 @@ pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 
 /// The exact partial derivatives `[d/dgamma, d/dMach]` of the four ratios, in `f64`.
 /// `kind`: 0 temperature, 1 pressure, 2 density, 3 area.
-fn ratio_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
+pub(crate) fn ratio_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
     let t = 1.0 + (g - 1.0) * m * m * 0.5;
     let (t_g, t_m) = (m * m * 0.5, (g - 1.0) * m);
     match kind {
@@ -306,91 +306,41 @@ fn ratio_propagate<T: Float>(
     )
 }
 
-macro_rules! ratio_uncertain {
-    ($kind:expr, $u:ident, $prop:ident, $plain:ident, $what:expr) => {
-        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, " with a standard deviation.")]
-        ///
-        /// The value has the same bits as the plain result. A warning `near_limit` names an
-        /// input whose value plus or minus 2 standard deviations leaves its range. The area ratio
-        /// has slope 0 at Mach 1 and no other seam.
-        ///
-        /// # Errors
-        ///
-        /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`]
-        /// for a standard deviation that is negative, infinite or NaN.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        #[doc = concat!("use ricemath_fluid_compressible::{", stringify!($u), ", uncertain::Measured};")]
-        /// let g = Measured::new(1.4_f64, 0.01).unwrap();
-        /// let m = Measured::new(2.0_f64, 0.05).unwrap();
-        #[doc = concat!("let r = ", stringify!($u), "(g, m).unwrap();")]
-        /// assert!(r.std_dev > 0.0 && r.warning.is_none());
-        /// ```
-        pub fn $u<T: Float>(
-            gamma: Measured<T>,
-            mach: Measured<T>,
-        ) -> Result<Uncertain<T>, UncertainError> {
-            Ok($prop(
-                [gamma.value(), mach.value()],
-                [gamma.std_dev(), mach.std_dev()],
-                None,
-            )?
-            .output)
-        }
-
-        #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, mach]` of values and standard deviations, an optional correlation matrix, and the full gradient `[d/dgamma, d/dmach]`.")]
-        ///
-        /// # Errors
-        ///
-        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not
-        /// symmetric, has a diagonal other than 1, or is not positive semidefinite.
-        ///
-        /// # Examples
-        ///
-        /// ```
-        #[doc = concat!("use ricemath_fluid_compressible::", stringify!($prop), ";")]
-        #[doc = concat!("let p = ", stringify!($prop), "([1.4_f64, 2.0], [0.0, 0.0], None).unwrap();")]
-        /// assert_eq!(p.output.std_dev, 0.0);
-        /// ```
-        pub fn $prop<T: Float>(
-            values: [T; 2],
-            std_devs: [T; 2],
-            correlation: Option<&[[T; 2]; 2]>,
-        ) -> Result<Propagated<T, 2>, UncertainError> {
-            ratio_propagate($kind, values, std_devs, correlation)
-        }
-    };
-}
-
-ratio_uncertain!(
+two_input_forms!(
     0,
     isentropic_temperature_ratio_u,
     isentropic_temperature_ratio_propagate,
     isentropic_temperature_ratio,
-    "the temperature ratio"
+    "the temperature ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
 );
-ratio_uncertain!(
+two_input_forms!(
     1,
     isentropic_pressure_ratio_u,
     isentropic_pressure_ratio_propagate,
     isentropic_pressure_ratio,
-    "the pressure ratio"
+    "the pressure ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
 );
-ratio_uncertain!(
+two_input_forms!(
     2,
     isentropic_density_ratio_u,
     isentropic_density_ratio_propagate,
     isentropic_density_ratio,
-    "the density ratio"
+    "the density ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
 );
-ratio_uncertain!(
+two_input_forms!(
     3,
     isentropic_area_ratio_u,
     isentropic_area_ratio_propagate,
     isentropic_area_ratio,
-    "the area ratio"
+    "the area ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
 );
 
 #[cfg(test)]
