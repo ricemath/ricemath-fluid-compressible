@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, run against the packed package and not the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.FluidCompressible.Replay</AssemblyName>
+    <RootNamespace>RiceMath.FluidCompressible.Tests</RootNamespace>
+    <PackageVersionUnderTest Condition="'$(PackageVersionUnderTest)' == ''">0.1.2</PackageVersionUnderTest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.FluidCompressible" Version="$(PackageVersionUnderTest)" />
+  </ItemGroup>
+</Project>
