@@ -42,11 +42,7 @@ fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<(f64, Vec<f64>, f64), Uncert
             (p.output.value, p.gradient.to_vec(), p.output.std_dev)
         }
         "expansion_fan_mach" => {
-            let p = expansion_fan_mach_propagate(
-                [v[0], v[1], v[2]],
-                [s[0], s[1], s[2]],
-                None,
-            )?;
+            let p = expansion_fan_mach_propagate([v[0], v[1], v[2]], [s[0], s[1], s[2]], None)?;
             (p.output.value, p.gradient.to_vec(), p.output.std_dev)
         }
         _ => panic!("unknown function {name}"),
@@ -84,7 +80,10 @@ fn reference_tsv_replay_part3() {
     ))
     .unwrap();
     let mut rows = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let c: Vec<&str> = line.split('\t').collect();
         if !NAMES.contains(&c[0]) {
             continue;
@@ -100,7 +99,11 @@ fn reference_tsv_replay_part3() {
         for i in 0..n_in {
             close(grad[i], r[i + 1], &what);
         }
-        assert_eq!(value.to_bits(), plain(name, &v).unwrap().to_bits(), "{what}");
+        assert_eq!(
+            value.to_bits(),
+            plain(name, &v).unwrap().to_bits(),
+            "{what}"
+        );
         assert_eq!(sd, 0.0, "{what}");
         let u: Vec<f64> = (0..n_in).map(|i| 1e-4 * (i as f64 + 1.0)).collect();
         let (_, _, sd) = prop(name, &v, &u).unwrap();
@@ -166,7 +169,10 @@ fn monte_carlo_agrees() {
         .output
         .std_dev;
         let mc = mc_std(|a, b| plain(name, &[a, b]), v, s, rho);
-        assert!((sd / mc - 1.0).abs() < 0.03, "{name}: {sd} vs Monte Carlo {mc}");
+        assert!(
+            (sd / mc - 1.0).abs() < 0.03,
+            "{name}: {sd} vs Monte Carlo {mc}"
+        );
     }
 }
 
@@ -199,7 +205,9 @@ fn u_forms_keep_plain_bits() {
     let t = Measured::new(0.1_f64, 0.01).unwrap();
     assert_eq!(
         expansion_fan_mach_u(g, m, t).unwrap().value.to_bits(),
-        expansion_fan_mach(1.3_f64, 1.7_f64, 0.1_f64).unwrap().to_bits()
+        expansion_fan_mach(1.3_f64, 1.7_f64, 0.1_f64)
+            .unwrap()
+            .to_bits()
     );
 }
 
@@ -218,10 +226,20 @@ fn near_limit_names_the_input() {
     assert_eq!(mach_angle_u(m).unwrap().warning.unwrap().input, "mach");
     let nu = Measured::new(0.01_f64, 0.01).unwrap();
     let g = Measured::exact(1.4_f64);
-    assert_eq!(prandtl_meyer_mach_u(g, nu).unwrap().warning.unwrap().input, "nu");
+    assert_eq!(
+        prandtl_meyer_mach_u(g, nu).unwrap().warning.unwrap().input,
+        "nu"
+    );
     let t = Measured::new(0.01_f64, 0.01).unwrap();
     let m = Measured::exact(1.5_f64);
-    assert_eq!(expansion_fan_mach_u(g, m, t).unwrap().warning.unwrap().input, "turn");
+    assert_eq!(
+        expansion_fan_mach_u(g, m, t)
+            .unwrap()
+            .warning
+            .unwrap()
+            .input,
+        "turn"
+    );
 }
 
 // Scenario: the seam of the angle formula is a corner when its step is small, a jump otherwise.
@@ -233,14 +251,15 @@ fn angle_seam_corner_and_jump() {
     let m = Measured::new(seam, 1e-3).unwrap();
     let r = prandtl_meyer_angle_u(g, m).unwrap();
     assert_eq!(r.warning.unwrap().input, "mach");
-    let p = prandtl_meyer_angle_propagate(
-        [1.4, seam],
-        [0.01, 1e-3],
-        Some(&[[1.0, 0.7], [0.7, 1.0]]),
-    )
-    .unwrap();
+    let p =
+        prandtl_meyer_angle_propagate([1.4, seam], [0.01, 1e-3], Some(&[[1.0, 0.7], [0.7, 1.0]]))
+            .unwrap();
     let mc = mc_std(prandtl_meyer_angle, [1.4, seam], [0.01, 1e-3], 0.7);
-    assert!(p.output.std_dev >= 0.99 * mc, "{} vs {mc}", p.output.std_dev);
+    assert!(
+        p.output.std_dev >= 0.99 * mc,
+        "{} vs {mc}",
+        p.output.std_dev
+    );
     // Jump: in f32 the step of the value is larger than 0.01 u, so the output is unavailable.
     let m = Measured::new(seam as f32, 1e-6_f32).unwrap();
     assert!(matches!(
@@ -264,9 +283,15 @@ fn angle_seam_corner_and_jump() {
 #[test]
 fn infinite_slope_edges() {
     let one = Measured::new(1.0_f64, 0.01).unwrap();
-    assert!(matches!(mach_angle_u(one), Err(UncertainError::Unavailable(_))));
+    assert!(matches!(
+        mach_angle_u(one),
+        Err(UncertainError::Unavailable(_))
+    ));
     let exact = mach_angle_u(Measured::exact(1.0_f64)).unwrap();
-    assert_eq!((exact.std_dev, exact.value), (0.0, mach_angle(1.0).unwrap()));
+    assert_eq!(
+        (exact.std_dev, exact.value),
+        (0.0, mach_angle(1.0).unwrap())
+    );
     assert!(matches!(
         mach_angle_propagate([1.0_f64], [0.0], None),
         Err(UncertainError::Unavailable(_))
@@ -301,8 +326,11 @@ fn errors_are_reported() {
         Err(UncertainError::BadStdDev { input: "gamma" })
     ));
     assert!(matches!(
-        rayleigh_pressure_ratio_propagate([1.4_f64, 2.0], [0.0, 0.0], Some(&[[1.0, 0.5], [0.4, 1.0]])),
+        rayleigh_pressure_ratio_propagate(
+            [1.4_f64, 2.0],
+            [0.0, 0.0],
+            Some(&[[1.0, 0.5], [0.4, 1.0]])
+        ),
         Err(UncertainError::BadCorrelation { .. })
     ));
 }
-

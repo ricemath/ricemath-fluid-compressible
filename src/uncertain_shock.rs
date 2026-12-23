@@ -542,7 +542,7 @@ fn area_propagate<T: Float>(
 
 // ---------------------------------------------------------------- oblique shock
 
-fn ob_dual(kind: u8, g: D<3>, m: D<3>, b: D<3>) -> D<3> {
+pub(crate) fn ob_dual(kind: u8, g: D<3>, m: D<3>, b: D<3>) -> D<3> {
     let s = b.sin();
     let c = b.cos();
     let mn = m * s;

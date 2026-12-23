@@ -8,7 +8,8 @@
 
 use crate::float::Float;
 use crate::prandtl_meyer::{
-    expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach, prandtl_meyer_max_angle,
+    expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
+    prandtl_meyer_max_angle,
 };
 use crate::rayleigh::{
     rayleigh_density_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio,
@@ -21,7 +22,11 @@ type Lim<const N: usize> = [Option<(f64, bool)>; N];
 
 /// The `_u` rule for an input without a finite slope: the slope of an exact input is not used.
 /// `_propagate` (`strict`) keeps the non-finite slope, and `finish` then gives an error.
-fn lenient<const N: usize, T: Float>(mut grad: [f64; N], std_devs: &[T; N], strict: bool) -> [f64; N] {
+fn lenient<const N: usize, T: Float>(
+    mut grad: [f64; N],
+    std_devs: &[T; N],
+    strict: bool,
+) -> [f64; N] {
     if !strict {
         for (g, s) in grad.iter_mut().zip(std_devs) {
             if !g.is_finite() && !(s.to_f64() > 0.0) {
@@ -101,10 +106,34 @@ macro_rules! ray_forms {
         );
     };
 }
-ray_forms!(0, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_pressure_ratio, "the pressure ratio p/p*");
-ray_forms!(1, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_temperature_ratio, "the temperature ratio T/T*");
-ray_forms!(2, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_density_ratio, "the density ratio rho/rho*");
-ray_forms!(3, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, rayleigh_velocity_ratio, "the velocity ratio V/V*");
+ray_forms!(
+    0,
+    rayleigh_pressure_ratio_u,
+    rayleigh_pressure_ratio_propagate,
+    rayleigh_pressure_ratio,
+    "the pressure ratio p/p*"
+);
+ray_forms!(
+    1,
+    rayleigh_temperature_ratio_u,
+    rayleigh_temperature_ratio_propagate,
+    rayleigh_temperature_ratio,
+    "the temperature ratio T/T*"
+);
+ray_forms!(
+    2,
+    rayleigh_density_ratio_u,
+    rayleigh_density_ratio_propagate,
+    rayleigh_density_ratio,
+    "the density ratio rho/rho*"
+);
+ray_forms!(
+    3,
+    rayleigh_velocity_ratio_u,
+    rayleigh_velocity_ratio_propagate,
+    rayleigh_velocity_ratio,
+    "the velocity ratio V/V*"
+);
 
 // ---------------------------------------------------------------- Prandtl-Meyer
 
@@ -415,7 +444,14 @@ fn mu_propagate<T: Float>(
         names,
         [None],
     )?;
-    add_range_warnings(&mut p, names, values, std_devs, [Some((1.0, false))], [None]);
+    add_range_warnings(
+        &mut p,
+        names,
+        values,
+        std_devs,
+        [Some((1.0, false))],
+        [None],
+    );
     Ok(p)
 }
 
