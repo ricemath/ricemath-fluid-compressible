@@ -47,6 +47,8 @@ use crate::error::{Error, check_at_least_one, check_gamma, check_non_negative, v
 use crate::float::Float;
 use crate::solve::{Grow, solve_monotone};
 
+/// Use this to find how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
+///
 /// Returns the Prandtl-Meyer angle in radians:
 /// `sqrt(k) atan(x / sqrt(k)) - atan(x)`, with `k = (gamma + 1) / (gamma - 1)`
 /// and `x = sqrt((mach - 1) * (mach + 1))`. A series avoids cancellation near Mach 1.
@@ -82,6 +84,12 @@ use crate::solve::{Grow, solve_monotone};
 /// - [`prandtl_meyer_mach`]: the inverse, `M` from `nu`.
 /// - [`prandtl_meyer_max_angle`]: the limit of `nu` at infinite Mach number.
 /// - [`expansion_fan_mach`]: the Mach number after a turn.
+///
+/// # How it fits
+///
+/// Use [`prandtl_meyer_mach`](crate::prandtl_meyer::prandtl_meyer_mach) to recover the Mach number from this angle.
+///
+/// The result measures how far a supersonic flow has expanded from Mach 1. The formula adds the small turns needed to accelerate the gas without a shock. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. A series of powers avoids subtracting nearly equal terms near Mach 1.
 pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -110,6 +118,8 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(nu)
 }
 
+/// Use this to find the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
+///
 /// Returns the limiting Prandtl-Meyer angle as Mach tends to infinity, in radians:
 /// `pi / 2 * (sqrt((gamma + 1) / (gamma - 1)) - 1)`.
 /// `gamma` must be finite and greater than 1.
@@ -143,12 +153,20 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// - [`prandtl_meyer_angle`]: `nu` at a finite Mach number.
 /// - [`prandtl_meyer_mach`]: the Mach number of an angle below this limit.
+///
+/// # How it fits
+///
+/// Compare an angle with this limit before calling [`prandtl_meyer_mach`](crate::prandtl_meyer::prandtl_meyer_mach).
+///
+/// The result is the limiting expansion angle as the Mach number grows without bound. The formula evaluates the infinite-speed limit of the expansion relation. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. Only gamma is needed, and the inverse relation excludes this limiting angle.
 pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     let k = (gamma + T::ONE) / (gamma - T::ONE);
     value(T::FRAC_PI_2 * (k.sqrt() - T::ONE))
 }
 
+/// Use this to find the Mach number that goes with a given Prandtl-Meyer angle.
+///
 /// Returns the Mach number whose Prandtl-Meyer angle is `nu` radians, by solving
 /// `prandtl_meyer_angle(gamma, mach) = nu` on `mach >= 1`.
 /// Inputs must be finite, with `gamma > 1` and `nu >= 0`.
@@ -185,6 +203,12 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
 /// - [`prandtl_meyer_angle`]: the forward function, `nu` from `M`.
 /// - [`expansion_fan_mach`]: adds a turn to the angle of an upstream Mach number.
 /// - [`prandtl_meyer_max_angle`]: the upper limit of `nu`.
+///
+/// # How it fits
+///
+/// Use [`prandtl_meyer_max_angle`](crate::prandtl_meyer::prandtl_meyer_max_angle) to find the excluded upper bound for the input angle.
+///
+/// The result is the Mach number whose expansion angle matches the input. The solver narrows a Mach interval whose expansion angles surround the target. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and the angle must stay below the infinite-speed limit.
 pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("nu", nu)?;
@@ -205,6 +229,8 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
     )?)
 }
 
+/// Use this to find the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
+///
 /// Returns the Mach number after an expansion of `turn` radians, solving
 /// `nu(mach_after) = nu(mach) + turn`.
 /// Inputs must be finite, with `gamma > 1`, `mach >= 1` and `turn >= 0`.
@@ -243,6 +269,12 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
 /// - [`prandtl_meyer_mach`]: the Mach number from the total angle `nu`.
 /// - [`prandtl_meyer_angle`]: `nu` of the upstream or downstream flow.
 /// - [`mach_angle`]: the angle of a Mach wave to the local flow.
+///
+/// # How it fits
+///
+/// Use [`prandtl_meyer_angle`](crate::prandtl_meyer::prandtl_meyer_angle) to inspect the incoming expansion angle before adding a turn.
+///
+/// The result is the Mach number after the flow turns around a convex corner. The calculation adds the turn to the incoming expansion angle, then solves for the new Mach number. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. The combined angle must remain below the infinite-speed limit.
 pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -253,6 +285,8 @@ pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Err
     )?)
 }
 
+/// Use this to find the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+///
 /// Returns the Mach angle `asin(1 / mach)` in radians, using
 /// `atan2(1, sqrt((mach - 1) * (mach + 1)))` for `mach <= 2`.
 /// `mach` must be finite and at least 1.
@@ -287,6 +321,12 @@ pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Err
 ///
 /// - [`prandtl_meyer_angle`]: the turning angle from Mach 1, not a wave angle.
 /// - [`oblique_shock_wave_angle`](crate::oblique_shock_wave_angle): the wave angle of a shock.
+///
+/// # How it fits
+///
+/// This is the lower wave-angle limit used by [`oblique_shock_wave_angle`](crate::oblique_wave::oblique_shock_wave_angle) on the weak branch.
+///
+/// The result is the angle of a very weak disturbance relative to the supersonic flow. The calculation finds the angle whose sine is the reciprocal of the Mach number. The [Mach-wave geometry](https://en.wikipedia.org/wiki/Mach_wave) supplies the method. Mach must be at least one, and a form based on both angle coordinates retains accuracy near Mach 1.
 pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error> {
     check_at_least_one("mach", mach)?;
     value(if mach <= T::TWO {

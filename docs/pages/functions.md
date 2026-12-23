@@ -30,6 +30,20 @@ This library does the arithmetic of gas flow at high speed. Think of air that ru
 
 Every function takes `gamma` first. All ratios have no unit. Every function returns a value or an `Error`.
 
+
+The added reading links are English Wikipedia explanations, not formula sources or citations.
+A **closed formula** uses a fixed expression rather than repeated guesses.
+A **root** is an input that makes an equation hold.
+A **bracket** is an interval whose end results surround the target.
+**Illinois false position** estimates the next input with a straight line and adjusts a repeatedly retained endpoint.
+**Bisection** halves the bracket when a safer step is needed.
+**Rounding loss** means that the number type cannot retain all digits of an intermediate result.
+**Static** means measured with the moving gas; **total** means the value after bringing that gas to rest without further loss.
+**Sonic** means Mach 1; **attached** means the shock meets the corner or cone tip.
+**SIMD** means one processor instruction handles several values; **scalar** arithmetic handles them one at a time.
+**AVX2** and **NEON** are processor instruction sets that support SIMD.
+**Dispatch** selects which implementation runs.
+
 ## Isentropic flow
 
 Isentropic flow is flow with no friction, no heat exchange and no shock. Here the ratios compare the stagnation state (the state when the gas is brought to rest) with the state at a given Mach number.
@@ -37,6 +51,10 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 ### isentropic_temperature_ratio
 
 **In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+
+**More detail:** The result compares the temperature at rest with the temperature in the moving gas. The formula adds the heating due to stopping the flow to a ratio of one. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It accepts Mach 0 and above, and reports a result too large for the number type.
+
+**How it fits:** Use [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) to recover the Mach number from this ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -54,6 +72,10 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
 
+**More detail:** The result compares pressure at rest with pressure in the moving gas. The calculation raises the temperature ratio to a power using a logarithm, which undoes an exponential. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. A logarithm evaluated near one reduces rounding loss when gamma is close to one.
+
+**How it fits:** Use [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) when the pressure ratio is known instead of the Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
@@ -70,6 +92,10 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
 
+**More detail:** The result compares density at rest with density in the moving gas. The calculation raises the temperature ratio to a power set by gamma. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. The logarithm form keeps small temperature changes when gamma is near one.
+
+**How it fits:** Combine this with [isentropic_temperature_ratio](#isentropic_temperature_ratio) to relate density, temperature and pressure.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
@@ -85,6 +111,10 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 ### isentropic_area_ratio
 
 **In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+
+**More detail:** The result compares the local flow area with the area where the same flow would reach Mach 1. The formula balances the amount of gas crossing each area with the change in density and speed. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. Mach must be positive, and both sides of Mach 1 can give the same area ratio.
+
+**How it fits:** Use [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) with a chosen branch to turn a nozzle area ratio into a Mach number.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -106,6 +136,10 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed.
 
+**More detail:** The result is the speed divided by the local speed of sound. The calculation removes the unit offset from the temperature ratio and takes a square root. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. A ratio of one gives Mach 0, and a ratio below one has no solution.
+
+**How it fits:** Use [isentropic_temperature_ratio](#isentropic_temperature_ratio) for the forward calculation or to check the recovered Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): T0/T, the stagnation temperature over the local temperature. It is finite and at least 1.
@@ -120,6 +154,10 @@ These functions go the other way. You give a ratio and they give the Mach number
 ### isentropic_mach_from_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
+
+**More detail:** The result is the Mach number that produces the given pressure ratio. The calculation undoes the power law with a logarithm and an exponential. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates the exponential minus one directly to keep small differences when gamma is near one.
+
+**How it fits:** Use [isentropic_pressure_ratio](#isentropic_pressure_ratio) to calculate the ratio from a known Mach number.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -136,6 +174,10 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank density to local density.
 
+**More detail:** The result is the Mach number that produces the given density ratio. The calculation undoes the power law with a logarithm and an exponential. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates the exponential minus one directly to keep small differences when gamma is near one.
+
+**How it fits:** Use [isentropic_density_ratio](#isentropic_density_ratio) to calculate the ratio from a known Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): rho0/rho, the stagnation density over the local density. It is finite and at least 1.
@@ -150,6 +192,10 @@ These functions go the other way. You give a ratio and they give the Mach number
 ### isentropic_mach_from_area_ratio
 
 **In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one.
+
+**More detail:** The result is the Mach number on the chosen side of Mach 1. The solver keeps two Mach numbers whose area ratios surround the target, then narrows that interval. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The branches meet at a ratio of one, where small ratio errors can cause larger Mach errors.
+
+**How it fits:** Use [isentropic_area_ratio](#isentropic_area_ratio) to compute an area ratio before choosing a branch for this inverse call.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -172,6 +218,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock.
 
+**More detail:** The result is the Mach number just after a shock that faces the flow squarely. The formula balances mass, momentum and energy on the two sides. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The upstream Mach number must be at least one, and Mach 1 gives no change.
+
+**How it fits:** Use [normal_shock_mach_from_downstream_mach](#normal_shock_mach_from_downstream_mach) when the downstream Mach number is measured instead.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
@@ -187,6 +237,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 ### normal_shock_pressure_ratio
 
 **In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock.
+
+**More detail:** The result is the pressure after the shock divided by the pressure before it. The calculation measures how far the squared upstream Mach number is above one. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. Mach 1 gives a ratio of one, and larger upstream Mach numbers raise the pressure.
+
+**How it fits:** Use [normal_shock_mach_from_pressure_ratio](#normal_shock_mach_from_pressure_ratio) to infer the upstream Mach number from this ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -204,6 +258,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **In plain words:** Tells you how much denser the gas gets across a straight shock.
 
+**More detail:** The result is the density after the shock divided by the density before it. The formula relates compression to the upstream Mach number and gamma. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The density ratio approaches a finite upper limit as the upstream Mach number grows.
+
+**How it fits:** Use [normal_shock_mach_from_density_ratio](#normal_shock_mach_from_density_ratio) to infer the upstream Mach number from this ratio.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
@@ -219,6 +277,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 ### normal_shock_temperature_ratio
 
 **In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result.
+
+**More detail:** The result is the absolute temperature after the shock divided by the absolute temperature before it. The calculation divides the pressure ratio by the density ratio, using the perfect-gas law. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. Mach 1 gives a ratio of one, and large results must fit the number type.
+
+**How it fits:** Use [normal_shock_mach_from_temperature_ratio](#normal_shock_mach_from_temperature_ratio) to infer the upstream Mach number from this ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -236,6 +298,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss.
 
+**More detail:** The result measures how much pressure at rest remains after the shock. The calculation combines the compression with the loss that prevents the gas from returning to its original state. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. A very small result can round to zero.
+
+**How it fits:** Use [normal_shock_mach_from_total_pressure_ratio](#normal_shock_mach_from_total_pressure_ratio) to infer the upstream Mach number from this ratio.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound, before the shock. It is finite and at least 1.
@@ -251,6 +317,10 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 ### normal_shock_pitot_ratio
 
 **In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number.
+
+**More detail:** The result compares the pressure at rest behind the shock with the static pressure ahead of it. The formula combines the shock pressure rise with the pressure rise from stopping the downstream flow. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The upstream Mach number must be at least one, so this call describes the supersonic probe relation.
+
+**How it fits:** Use [isentropic_pressure_ratio](#isentropic_pressure_ratio) for a probe calculation without a shock.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -272,6 +342,10 @@ These functions give the Mach number before a straight shock when you know a res
 
 **In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump.
 
+**More detail:** The result is the upstream Mach number that gives the measured pressure ratio. The calculation rearranges the pressure jump and takes a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The ratio must be at least one, with one giving Mach 1.
+
+**How it fits:** Use [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) to predict the ratio from a known upstream Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): p2/p1, the pressure after the shock over that before it. It is finite and at least 1.
@@ -286,6 +360,10 @@ These functions give the Mach number before a straight shock when you know a res
 ### normal_shock_mach_from_density_ratio
 
 **In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump.
+
+**More detail:** The result is the upstream Mach number that gives the measured density ratio. The calculation rearranges the compression formula and takes a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The finite density limit is excluded, and rounding near it can hide a valid finite Mach number.
+
+**How it fits:** Use [normal_shock_density_ratio](#normal_shock_density_ratio) to predict the ratio from a known upstream Mach number.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -302,6 +380,10 @@ These functions give the Mach number before a straight shock when you know a res
 
 **In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump.
 
+**More detail:** The result is the upstream Mach number that gives the measured temperature ratio. The calculation solves a quadratic equation, an equation with a squared unknown, for the squared Mach number. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The ratio must be at least one and must use absolute temperatures.
+
+**How it fits:** Use [normal_shock_temperature_ratio](#normal_shock_temperature_ratio) to predict the ratio from a known upstream Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): T2/T1, the temperature after the shock over that before it (absolute temperatures). It is finite and at least 1.
@@ -317,6 +399,10 @@ These functions give the Mach number before a straight shock when you know a res
 
 **In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock.
 
+**More detail:** The result is the Mach number before a normal shock. The calculation reverses the downstream-Mach formula using a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The downstream Mach number must exceed its infinite-upstream-speed limit and be at most one.
+
+**How it fits:** Use [normal_shock_mach](#normal_shock_mach) when the upstream Mach number is already known.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach2` (no unit): the Mach number after the shock. It is finite and above sqrt((gamma - 1) / (2 gamma)). It is at most 1.
@@ -331,6 +417,10 @@ These functions give the Mach number before a straight shock when you know a res
 ### normal_shock_mach_from_total_pressure_ratio
 
 **In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost.
+
+**More detail:** The result is the upstream Mach number that gives the measured total pressure ratio. The solver narrows an interval whose pressure-loss ratios surround the target. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The ratio must be greater than zero and at most one, and one gives Mach 1.
+
+**How it fits:** Use [normal_shock_total_pressure_ratio](#normal_shock_total_pressure_ratio) to predict the ratio from a known upstream Mach number.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -352,6 +442,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
 
+**More detail:** The result is the angle through which a slanted shock turns the flow. The formula uses the part of the incoming speed that crosses the shock face. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. A wave angle below the Mach angle cannot produce a shock.
+
+**How it fits:** Use [oblique_shock_wave_angle](#oblique_shock_wave_angle) when the required turn is known and the wave angle is unknown.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
@@ -368,6 +462,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 ### oblique_shock_downstream_mach
 
 **In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
+
+**More detail:** The result is the Mach number after the slanted shock. The calculation applies a normal shock to the speed crossing the front, then accounts for the new flow direction. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must be at least the Mach angle, and angles use radians.
+
+**How it fits:** Call [oblique_shock_deflection](#oblique_shock_deflection) with the same inputs to obtain the new flow direction.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -386,6 +484,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
 
+**More detail:** The result is the largest turn that an attached slanted shock can produce. The formula finds the peak of the turning-angle relation. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+
+**How it fits:** Use [oblique_shock_max_deflection_wave_angle](#oblique_shock_max_deflection_wave_angle) to locate the wave angle at this limit.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
@@ -401,6 +503,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 ### oblique_shock_max_deflection_wave_angle
 
 **In plain words:** Tells you the angle of the shock when the turn is the largest one possible.
+
+**More detail:** The result is the wave angle at the largest attached turn. The formula finds where increasing the wave angle stops increasing the turn. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+
+**How it fits:** Use [oblique_shock_max_deflection](#oblique_shock_max_deflection) for the turning angle at this wave angle.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -418,6 +524,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
 
+**More detail:** The result is the wave angle that leaves the downstream flow at the speed of sound. The formula imposes downstream Mach 1 on the slanted-shock relations. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+
+**How it fits:** Use [oblique_shock_sonic_deflection](#oblique_shock_sonic_deflection) for the corresponding turn.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
@@ -433,6 +543,10 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 ### oblique_shock_sonic_deflection
 
 **In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
+
+**More detail:** The result is the turn that leaves the downstream flow at the speed of sound. The calculation finds the sonic wave angle and evaluates the turning relation there. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+
+**How it fits:** Use [oblique_shock_sonic_wave_angle](#oblique_shock_sonic_wave_angle) for the matching wave angle.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -453,6 +567,10 @@ This function finds the shock angle from the turn. It is the usual design questi
 ### oblique_shock_wave_angle
 
 **In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+
+**More detail:** The result is the weak or strong wave angle that produces the chosen turn. The solver narrows an interval on one side of the maximum-turn wave angle. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A turn above the attached-shock limit has no solution, and accuracy is sensitive to the input near that limit.
+
+**How it fits:** Call [oblique_shock_max_deflection](#oblique_shock_max_deflection) to check the attached-shock limit before choosing a turn.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -477,6 +595,10 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner.
 
+**More detail:** The result measures how far a supersonic flow has expanded from Mach 1. The formula adds the small turns needed to accelerate the gas without a shock. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. A series of powers avoids subtracting nearly equal terms near Mach 1.
+
+**How it fits:** Use [prandtl_meyer_mach](#prandtl_meyer_mach) to recover the Mach number from this angle.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
@@ -493,6 +615,10 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
 
+**More detail:** The result is the limiting expansion angle as the Mach number grows without bound. The formula evaluates the infinite-speed limit of the expansion relation. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. Only gamma is needed, and the inverse relation excludes this limiting angle.
+
+**How it fits:** Compare an angle with this limit before calling [prandtl_meyer_mach](#prandtl_meyer_mach).
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 
@@ -507,6 +633,10 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 ### prandtl_meyer_mach
 
 **In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle.
+
+**More detail:** The result is the Mach number whose expansion angle matches the input. The solver narrows a Mach interval whose expansion angles surround the target. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and the angle must stay below the infinite-speed limit.
+
+**How it fits:** Use [prandtl_meyer_max_angle](#prandtl_meyer_max_angle) to find the excluded upper bound for the input angle.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -525,6 +655,10 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner.
 
+**More detail:** The result is the Mach number after the flow turns around a convex corner. The calculation adds the turn to the incoming expansion angle, then solves for the new Mach number. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. The combined angle must remain below the infinite-speed limit.
+
+**How it fits:** Use [prandtl_meyer_angle](#prandtl_meyer_angle) to inspect the incoming expansion angle before adding a turn.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the Mach number before the corner. It is finite and at least 1.
@@ -542,6 +676,10 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 ### mach_angle
 
 **In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
+
+**More detail:** The result is the angle of a very weak disturbance relative to the supersonic flow. The calculation finds the angle whose sine is the reciprocal of the Mach number. The [Mach-wave geometry](https://en.wikipedia.org/wiki/Mach_wave) supplies the method. Mach must be at least one, and a form based on both angle coordinates retains accuracy near Mach 1.
+
+**How it fits:** This is the lower wave-angle limit used by [oblique_shock_wave_angle](#oblique_shock_wave_angle) on the weak branch.
 
 **Inputs:**
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 1.
@@ -562,6 +700,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
 
+**More detail:** The result compares the local temperature with the temperature at the sonic reference state. Energy conservation relates the temperature drop to the increase in squared Mach number. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+
+**How it fits:** Use [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) to recover the Mach number from this result.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
@@ -577,6 +719,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 ### fanno_pressure_ratio
 
 **In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction.
+
+**More detail:** The result compares local pressure with pressure at the sonic reference state. The formula combines the temperature change with the speed change in the constant-area duct. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+
+**How it fits:** Use [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) to recover the Mach number from this result.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -594,6 +740,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction.
 
+**More detail:** The result compares local density with density at the sonic reference state. Mass conservation makes this ratio the reciprocal of the velocity ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+
+**How it fits:** Use [fanno_velocity_ratio](#fanno_velocity_ratio) to check the matching mass-conservation relation.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
@@ -609,6 +759,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 ### fanno_velocity_ratio
 
 **In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction.
+
+**More detail:** The result compares local speed with speed at the sonic reference state. The formula combines the Mach number with the square root of the temperature ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+
+**How it fits:** Use [fanno_density_ratio](#fanno_density_ratio) to check the matching mass-conservation relation.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -626,6 +780,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
 
+**More detail:** The result compares local pressure at rest with its value at the sonic reference state. The same algebra as the isentropic area ratio gives this Fanno ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The minimum is one at Mach 1, and two branches can give the same larger ratio.
+
+**How it fits:** Use [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) to recover the Mach number from this result.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
@@ -641,6 +799,10 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 ### fanno_friction_parameter
 
 **In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+
+**More detail:** The result measures the friction length left before the duct flow reaches Mach 1. The formula combines a speed term with a logarithm of the temperature and speed terms. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. It evaluates the small terms near Mach 1 with a series to reduce rounding loss.
+
+**How it fits:** Use [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) to recover the Mach number from this result.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -662,6 +824,10 @@ These functions give the Mach number when you know a Fanno result.
 
 **In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
 
+**More detail:** The result is the Mach number that gives the supplied Fanno friction parameter. The solver narrows an interval on the chosen side of Mach 1. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and the supersonic branch excludes its finite upper limit.
+
+**How it fits:** Use [fanno_friction_parameter](#fanno_friction_parameter) for the forward calculation.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `value` (no unit): the friction parameter. It is finite and at least 0. On the supersonic branch it is below a finite limit that depends on gamma.
@@ -678,6 +844,10 @@ These functions give the Mach number when you know a Fanno result.
 ### fanno_mach_from_total_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**More detail:** The result is the Mach number that gives the supplied Fanno total pressure ratio. The solver uses the same area-ratio formula as the isentropic inverse. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A ratio of one gives Mach 1 on both branches, and smaller ratios have no solution.
+
+**How it fits:** Use [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) for the forward calculation.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -696,6 +866,10 @@ These functions give the Mach number when you know a Fanno result.
 
 **In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
 
+**More detail:** The result is the Mach number that gives the supplied Fanno temperature ratio. The calculation reverses the temperature formula with a square root. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive and less than half of gamma plus one.
+
+**How it fits:** Use [fanno_temperature_ratio](#fanno_temperature_ratio) for the forward calculation.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): T/T*, the temperature over that at Mach 1. It is finite, above 0 and below (gamma + 1) / 2.
@@ -710,6 +884,10 @@ These functions give the Mach number when you know a Fanno result.
 ### fanno_mach_from_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
+
+**More detail:** The result is the Mach number that gives the supplied Fanno pressure ratio. The calculation rearranges the pressure formula and uses a square root without subtracting nearly equal terms. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive, and a ratio of one gives Mach 1.
+
+**How it fits:** Use [fanno_pressure_ratio](#fanno_pressure_ratio) for the forward calculation.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -730,6 +908,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating.
 
+**More detail:** The result compares local pressure with pressure at the sonic reference state. Momentum conservation gives a ratio that falls as squared Mach number grows. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed, and the ratio is one at Mach 1.
+
+**How it fits:** Use [rayleigh_mach_from_pressure_ratio](#rayleigh_mach_from_pressure_ratio) to recover the Mach number from this ratio.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
@@ -745,6 +927,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 ### rayleigh_temperature_ratio
 
 **In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
+
+**More detail:** The result compares local temperature with temperature at the sonic reference state. The formula combines pressure and density changes from momentum and mass conservation. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The largest static temperature occurs at Mach one divided by the square root of gamma, so Mach 1 is not its peak.
+
+**How it fits:** Use [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) to compare the related sonic-reference ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -762,6 +948,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating.
 
+**More detail:** The result compares local density with density at the sonic reference state. Mass and momentum conservation relate the density to the squared Mach number. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach must be positive because the density ratio grows without bound toward Mach 0.
+
+**How it fits:** Use [rayleigh_velocity_ratio](#rayleigh_velocity_ratio) to compare the related sonic-reference ratio.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and greater than 0.
@@ -777,6 +967,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 ### rayleigh_velocity_ratio
 
 **In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
+
+**More detail:** The result compares local speed with speed at the sonic reference state. Mass conservation makes it the reciprocal of the density ratio when Mach is positive. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed and gives zero speed ratio.
+
+**How it fits:** Use [rayleigh_density_ratio](#rayleigh_density_ratio) to compare the related sonic-reference ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -794,6 +988,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
 
+**More detail:** The result compares local temperature at rest with its value at the sonic reference state. The calculation combines the static temperature ratio with the heating due to bringing the gas to rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The ratio peaks at Mach 1, so its inverse needs a chosen branch.
+
+**How it fits:** Use [rayleigh_mach_from_total_temperature_ratio](#rayleigh_mach_from_total_temperature_ratio) to recover the Mach number from this ratio.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `mach` (no unit): the flow speed divided by the speed of sound. It is finite and at least 0.
@@ -809,6 +1007,10 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 ### rayleigh_total_pressure_ratio
 
 **In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
+
+**More detail:** The result compares local pressure at rest with its value at the sonic reference state. The calculation combines the static pressure ratio with the pressure rise from bringing the gas to rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The ratio has its minimum at Mach 1, so its inverse needs a chosen branch.
+
+**How it fits:** Use [rayleigh_mach_from_total_pressure_ratio](#rayleigh_mach_from_total_pressure_ratio) to recover the Mach number from this ratio.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -830,6 +1032,10 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one.
 
+**More detail:** The result is the Mach number on the chosen heating-flow branch. The solver narrows an interval whose total-temperature ratios surround the input. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The subsonic ratio ranges from zero to one, while the supersonic ratio must exceed its infinite-speed limit.
+
+**How it fits:** Use [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) for the forward heating calculation.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): T0/T0*, the stagnation temperature over that at Mach 1. It is finite and at least 0. The branch gives the upper limit.
@@ -846,6 +1052,10 @@ These functions give the Mach number when you know a Rayleigh result.
 ### rayleigh_mach_from_total_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+
+**More detail:** The result is the Mach number that gives the supplied pressure-at-rest ratio. The solver narrows an interval on the chosen side of Mach 1. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Ratios below one have no solution, and the subsonic branch cannot exceed its value at Mach 0.
+
+**How it fits:** Use [rayleigh_total_pressure_ratio](#rayleigh_total_pressure_ratio) for the forward calculation and the subsonic endpoint.
 
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
@@ -864,6 +1074,10 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
 
+**More detail:** The result is the Mach number that gives the local pressure ratio. The calculation reverses the momentum relation and takes a square root. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. A ratio of gamma plus one gives Mach 0, and zero pressure ratio is excluded.
+
+**How it fits:** Use [rayleigh_pressure_ratio](#rayleigh_pressure_ratio) to calculate the pressure ratio from a known Mach number.
+
 **Inputs:**
 - `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1. Air is about 1.4.
 - `ratio` (no unit): p/p*, the pressure over that at Mach 1. It is finite, above 0 and below gamma + 1.
@@ -874,6 +1088,187 @@ These functions give the Mach number when you know a Rayleigh result.
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or at least gamma + 1 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+## Further flow models (Rust module APIs)
+
+These functions are public through their named Rust modules.
+The vibration model allows heat storage to change with temperature.
+
+### shock_polar_velocity
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+**More detail:** The two results locate a point on a plot of possible downstream velocities, called a shock polar. The calculation uses compression to find the speed lost across the front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must be at least the Mach angle.
+
+**How it fits:** Use [shock_polar_pressure](#shock_polar_pressure) to describe the same shock by its pressure and turn.
+
+**Inputs:** Finite `gamma > 1`, finite `mach >= 1`, and wave angle `beta` in radians from the Mach angle to `pi/2`.
+
+**Result:** `(u, v)`, downstream velocity divided by upstream speed, along and across the original flow.
+
+**It fails when:** An input is outside its domain (`Error::InvalidInput`), the angle is below the Mach angle or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Oblique-shock relations and the density jump.
+
+### shock_polar_pressure
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+**More detail:** The results locate a point on a plot of pressure against turning angle, called a shock polar. The calculation applies the pressure jump to the speed crossing the slanted front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. All wave angles must remain between the Mach angle and a right angle.
+
+**How it fits:** Use [shock_polar_velocity](#shock_polar_velocity) to plot the same shock in terms of velocity.
+
+**Inputs:** Finite `gamma > 1`, finite `mach >= 1`, and wave angle `beta` in radians from the Mach angle to `pi/2`.
+
+**Result:** A pair: deflection in radians and static pressure ratio `p2/p1`.
+
+**It fails when:** An input is outside its domain (`Error::InvalidInput`), the angle is below the Mach angle or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+### oblique_shock_regular_reflection
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+**More detail:** The returned state describes two shocks that return the gas to a direction parallel to the wall. The calculation finds the first turn, then asks a second shock to undo it. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. It excludes subsonic intermediate flow and does not model a reflection with a third shock front, called Mach reflection.
+
+**How it fits:** This call uses [oblique_shock_wave_angle](#oblique_shock_wave_angle) to find the reflected shock angle.
+
+**Inputs:** Finite `gamma > 1`, finite `mach >= 1`, incident wave angle `incident_beta` in radians, and `ShockBranch` for the reflected shock.
+
+**Result:** A `RegularReflection` with turning angle, intermediate Mach number, reflected wave and wall angles, downstream Mach number, and pressure ratio `p3/p1`.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`), no attached two-shock state exists or a result is nonfinite (`Error::NoValue`), or the wave-angle solver fails (`Error::NoConvergence`).
+
+**Method:** Two consecutive oblique shocks with equal and opposite flow turns.
+
+### end_wall_reflected_shock_pressure_ratio
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+**More detail:** The result compares the final end-wall pressure with pressure just behind the incident shock. The calculation substitutes the incident pressure rise into the reflected-shock formula. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. An incident Mach number of one gives a ratio of one.
+
+**How it fits:** Use [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) for the incident pressure rise that feeds this calculation.
+
+**Inputs:** Finite `gamma > 1` and finite `incident_mach >= 1`, measured relative to the gas at rest ahead of the incident shock.
+
+**Result:** Pressure ratio `p5/p2` across the reflected shock, with no unit.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+### conical_shock_flow_taylor_maccoll
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+**More detail:** The result describes the cone surface where the gas stops moving toward the cone axis. The calculation follows changes in velocity from the shock toward the axis, a process called integration. The [fourth-order Runge-Kutta method](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods) supplies the method. It uses 4000 steps for f64 or 500 for f32, and accuracy falls for very thin cones.
+
+**How it fits:** Use [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll) when the cone half angle is known instead of the wave angle.
+
+**Inputs:** Finite `gamma > 1` and finite `mach >= 1`, with angles in radians. `beta` lies from the Mach angle to `pi/2`.
+
+**Result:** `ConeFlow`: cone half angle, surface Mach number and surface-to-upstream static pressure ratio.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`), the wave angle is below the Mach angle, no cone surface is found or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
+
+### conical_shock_max_cone_angle_taylor_maccoll
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+**More detail:** The result is the largest cone half angle found among attached shock solutions. The search repeatedly removes the part of a wave-angle interval that cannot contain the peak. The [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) supplies the method. It runs 40 search steps and inherits the loss of accuracy for very thin cones.
+
+**How it fits:** This search repeatedly evaluates [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll) to locate the peak.
+
+**Inputs:** Finite `gamma > 1` and finite `mach >= 1`, with angles in radians.
+
+**Result:** Maximum cone half angle in radians.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`), no attached cone is found, including at Mach 1, or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+### conical_shock_wave_angle_taylor_maccoll
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+**More detail:** The result is the weak or strong shock angle that fits the cone surface. The search halves an interval of wave angles and tests which side gives the required cone angle. The [bisection method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. The cone angle must be positive and no greater than the computed attached maximum.
+
+**How it fits:** Call [conical_shock_max_cone_angle_taylor_maccoll](#conical_shock_max_cone_angle_taylor_maccoll) to check the attached-cone limit.
+
+**Inputs:** Finite `gamma > 1` and finite `mach >= 1`, with angles in radians. Positive finite `cone_angle` no greater than the attached maximum; `ShockBranch::Weak` or `ShockBranch::Strong`.
+
+**Result:** Wave angle in radians on the chosen branch.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`), the cone angle exceeds the attached maximum or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
+
+### vibrational_gamma
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+**More detail:** The result is the local ratio of heat capacities after molecular vibration starts storing energy. The model treats one way for a molecule to vibrate as a spring-like motion. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. It excludes molecules breaking apart, becoming charged, and effects of dense gases.
+
+**How it fits:** Use [vibrational_isentropic_mach](#vibrational_isentropic_mach) to calculate flow speed with this temperature-dependent heat storage.
+
+**Inputs:** Finite `gamma > 1` for the gas without vibration and positive finite vibration temperature `theta_v`; all temperatures are absolute and use the same unit. Positive finite `temperature`.
+
+**Result:** Local ratio of specific heats, with no unit.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`) or the result is nonfinite (`Error::NoValue`).
+
+**Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+### vibrational_isentropic_mach
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+**More detail:** The result is the flow speed divided by the sound speed at the local temperature. The calculation turns the drop in stored thermal energy, called enthalpy, into motion. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. The static temperature cannot exceed the temperature at rest.
+
+**How it fits:** Use [vibrational_isentropic_pressure_ratio](#vibrational_isentropic_pressure_ratio) for the pressure ratio of the same two temperatures.
+
+**Inputs:** Finite `gamma > 1` for the gas without vibration and positive finite vibration temperature `theta_v`; all temperatures are absolute and use the same unit. Positive finite `temperature <= total_temperature`.
+
+**Result:** Mach number, with no unit.
+
+**It fails when:** An input is invalid, including a static temperature above the total temperature (`Error::InvalidInput`), or the result is nonfinite (`Error::NoValue`).
+
+**Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+### vibrational_isentropic_pressure_ratio
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+**More detail:** The result compares pressure at rest with local pressure for the vibrating gas. The calculation balances entropy, a measure of how thermal energy is spread, between the two temperatures. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. Equal temperatures give a ratio of one, and the static temperature cannot exceed the total temperature.
+
+**How it fits:** Use [vibrational_isentropic_mach](#vibrational_isentropic_mach) for the Mach number of the same two states.
+
+**Inputs:** Finite `gamma > 1` for the gas without vibration and positive finite vibration temperature `theta_v`; all temperatures are absolute and use the same unit. Positive finite `temperature <= total_temperature`.
+
+**Result:** Stagnation-to-static pressure ratio `p0/p`, with no unit.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`) or the result is nonfinite (`Error::NoValue`).
+
+**Method:** Exponential of the temperature-dependent entropy difference.
+
+### vibrational_normal_shock
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+**More detail:** The result gives all three state jumps with vibration in equilibrium on both sides of the shock. The solver halves an interval of downstream-to-upstream speed ratios until the energy balance is satisfied to the iteration limit. The [bisection method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. Accuracy falls between Mach 1 and about 1.01, where the shock jump is small.
+
+**How it fits:** Use [vibrational_gamma](#vibrational_gamma) to inspect the local heat-capacity ratio on either side.
+
+**Inputs:** Finite `gamma > 1` for the gas without vibration and positive finite vibration temperature `theta_v`; all temperatures are absolute and use the same unit. Finite upstream `mach >= 1` and positive finite upstream `temperature`.
+
+**Result:** `VibrationalShock` with downstream-to-upstream pressure, density and temperature ratios.
+
+**It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
+
+**Method:** Bisection of the energy balance with mass and momentum conservation.
 
 ## Batch calculations (Rust only)
 
@@ -887,19 +1282,55 @@ The library uses no allocation and works with `no_std`.
 
 **In plain words:** Calculates the temperature ratio for many flow states in one call.
 
+**More detail:** The output contains one temperature ratio or error for each input position. Each position, called a lane, follows the scalar formula with the same rounding. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. All slices must have equal length, and a length error leaves the output unchanged.
+
+**How it fits:** Use [isentropic_temperature_ratio](#isentropic_temperature_ratio) for a single state and for the input ranges of each lane.
+
 Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
+
+**Inputs:** Equally sized `gamma`, `mach` and mutable output slices; each input lane uses the scalar input ranges.
+
+**Result:** The output slice holds each scalar result or error; the call returns `Ok(())` for matching lengths.
+
+**It fails when:** A length differs (`BatchError::LengthMismatch`); scalar errors are stored in the corresponding lane.
+
+**Method:** Apply the scalar relation in stack chunks of at most 64 lanes, with optional SIMD arithmetic.
 
 ### normal_shock_pressure_ratio_batch
 
 **In plain words:** Calculates the pressure ratio for many normal shocks in one call.
 
+**More detail:** The output contains one shock pressure ratio or error for each input position. Each position, called a lane, follows the scalar formula with the same rounding. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. All slices must have equal length, and a length error leaves the output unchanged.
+
+**How it fits:** Use [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) for a single state and for the input ranges of each lane.
+
 Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
+
+**Inputs:** Equally sized `gamma`, `mach` and mutable output slices; each input lane uses the scalar input ranges.
+
+**Result:** The output slice holds each scalar result or error; the call returns `Ok(())` for matching lengths.
+
+**It fails when:** A length differs (`BatchError::LengthMismatch`); scalar errors are stored in the corresponding lane.
+
+**Method:** Apply the scalar relation in stack chunks of at most 64 lanes, with optional SIMD arithmetic.
 
 ### batch_kernel
 
 **In plain words:** Tells you which implementation the batch functions use.
 
-This version returns `"scalar"`.
+**More detail:** The result names the arithmetic implementation selected for batch calls. The choice checks build features and processor support before using instructions that handle several values at once. The [SIMD dispatch](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) supplies the method. The default build uses scalar arithmetic, and enabled SIMD builds can select AVX2 or NEON.
+
+**How it fits:** Call [isentropic_temperature_ratio_batch](#isentropic_temperature_ratio_batch) to perform a batch calculation after inspecting the selected implementation.
+
+**Inputs:** None.
+
+**Result:** A static string naming the selected kernel.
+
+**It fails when:** It does not return an error.
+
+**Method:** Check the compiled features and processor support, then select the available batch kernel.
+
+With default features this returns `"scalar"`. With `simd`, it can return `"avx2"` or `"neon"` when the processor supports that implementation.
 
 
 ---

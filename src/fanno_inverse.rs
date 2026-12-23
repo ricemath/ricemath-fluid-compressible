@@ -44,6 +44,8 @@ use crate::isentropic::isentropic_area_ratio;
 use crate::regime::Regime;
 use crate::solve::{Grow, solve_monotone};
 
+/// Use this to find the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one.
+///
 /// The Mach number solving `4 f L* / D = value` on the chosen branch.
 ///
 /// The forward relation is bracketed below or above Mach one. Inputs must be
@@ -83,6 +85,12 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// - [`fanno_friction_parameter`]: the forward function.
 /// - [`fanno_mach_from_total_pressure_ratio`]: the Mach number from `p0/p0*`.
+///
+/// # How it fits
+///
+/// Use [`fanno_friction_parameter`](crate::fanno::fanno_friction_parameter) for the forward calculation.
+///
+/// The result is the Mach number that gives the supplied Fanno friction parameter. The solver narrows an interval on the chosen side of Mach 1. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and the supersonic branch excludes its finite upper limit.
 pub fn fanno_mach_from_friction_parameter<T: Float>(
     gamma: T,
     value: T,
@@ -109,6 +117,8 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
     checked_value(mach)
 }
 
+/// Use this to find the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
+///
 /// The Mach number solving `p0/p0* = A/A* = ratio` on the chosen branch.
 ///
 /// The isentropic area ratio is bracketed below or above Mach one. Inputs must
@@ -146,6 +156,12 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// - [`fanno_total_pressure_ratio`](crate::fanno_total_pressure_ratio): the forward function.
 /// - [`isentropic_mach_from_area_ratio`](crate::isentropic_mach_from_area_ratio): the same equation, read as `A/A*`.
 /// - [`fanno_mach_from_pressure_ratio`]: from the static ratio `p/p*`.
+///
+/// # How it fits
+///
+/// Use [`fanno_total_pressure_ratio`](crate::fanno::fanno_total_pressure_ratio) for the forward calculation.
+///
+/// The result is the Mach number that gives the supplied Fanno total pressure ratio. The solver uses the same area-ratio formula as the isentropic inverse. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A ratio of one gives Mach 1 on both branches, and smaller ratios have no solution.
 pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -172,6 +188,8 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     checked_value(mach)
 }
 
+/// Use this to find the Mach number when you know the temperature compared with its value at Mach 1.
+///
 /// The Mach number from `T/T* = ratio`: `sqrt((c/ratio - 1) 2/(gamma - 1))`,
 /// where `c = (gamma + 1)/2`.
 ///
@@ -207,6 +225,12 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// - [`fanno_temperature_ratio`](crate::fanno_temperature_ratio): the forward function.
 /// - [`fanno_mach_from_pressure_ratio`]: from `p/p*`.
 /// - [`isentropic_mach_from_temperature_ratio`](crate::isentropic_mach_from_temperature_ratio): from `T0/T` of isentropic flow.
+///
+/// # How it fits
+///
+/// Use [`fanno_temperature_ratio`](crate::fanno::fanno_temperature_ratio) for the forward calculation.
+///
+/// The result is the Mach number that gives the supplied Fanno temperature ratio. The calculation reverses the temperature formula with a square root. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive and less than half of gamma plus one.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
@@ -218,6 +242,8 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
     checked_value(((c / ratio - T::ONE) * T::TWO / (gamma - T::ONE)).sqrt())
 }
 
+/// Use this to find the Mach number when you know the pressure compared with its value at Mach 1.
+///
 /// The Mach number from `p/p* = ratio`:
 /// `sqrt(2 c / (ratio^2 (1 + sqrt(1 + 2 (gamma - 1) c / ratio^2))))`,
 /// where `c = (gamma + 1)/2`. This rationalized form avoids `ratio^4`.
@@ -254,6 +280,12 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// - [`fanno_pressure_ratio`](crate::fanno_pressure_ratio): the forward function.
 /// - [`fanno_mach_from_total_pressure_ratio`]: from `p0/p0*`, with a branch choice.
 /// - [`fanno_mach_from_temperature_ratio`]: from `T/T*`.
+///
+/// # How it fits
+///
+/// Use [`fanno_pressure_ratio`](crate::fanno::fanno_pressure_ratio) for the forward calculation.
+///
+/// The result is the Mach number that gives the supplied Fanno pressure ratio. The calculation rearranges the pressure formula and uses a square root without subtracting nearly equal terms. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive, and a ratio of one gives Mach 1.
 pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

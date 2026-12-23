@@ -5,3 +5,4 @@ This offline run will record any reading-link verification that requires outside
 The baseline page checker passes, but a focused criterion check fails: all 53 guide sections lack More detail. Additional module-only public functions also need guide coverage.
 - 2026-12-23T04:07:09Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md.
 - 2026-12-23T04:08:09Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md.
+Added function-specific explanations and cross-links for all 64 public free functions, including module APIs, while retaining original guide paragraphs and Rustdoc facts. Next: verify structure, preservation and Rustdoc links.

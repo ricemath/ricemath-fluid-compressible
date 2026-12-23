@@ -38,6 +38,8 @@ fn check_gas<T: Float>(gamma: T, theta_v: T) -> Result<(), Error> {
     check_positive("value", theta_v)
 }
 
+/// Use this to find how molecular vibration changes the way a hot gas stores heat.
+///
 /// Ratio of specific heats `gamma(T)` of the vibrating gas.
 ///
 /// # Usage
@@ -61,6 +63,12 @@ fn check_gas<T: Float>(gamma: T, theta_v: T) -> Result<(), Error> {
 /// # See also
 ///
 /// - [`vibrational_isentropic_mach`]: the isentropic Mach number.
+///
+/// # How it fits
+///
+/// Use [`vibrational_isentropic_mach`](crate::vibrational::vibrational_isentropic_mach) to calculate flow speed with this temperature-dependent heat storage.
+///
+/// The result is the local ratio of heat capacities after molecular vibration starts storing energy. The model treats one way for a molecule to vibrate as a spring-like motion. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. It excludes molecules breaking apart, becoming charged, and effects of dense gases.
 pub fn vibrational_gamma<T: Float>(gamma: T, theta_v: T, temperature: T) -> Result<T, Error> {
     check_gas(gamma, theta_v)?;
     check_positive("value", temperature)?;
@@ -81,6 +89,8 @@ fn check_states<T: Float>(gamma: T, theta_v: T, total: T, static_: T) -> Result<
     Ok(())
 }
 
+/// Use this to find the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+///
 /// Mach number of isentropic flow at static temperature `temperature` from the total
 /// temperature `total_temperature`.
 ///
@@ -106,6 +116,12 @@ fn check_states<T: Float>(gamma: T, theta_v: T, total: T, static_: T) -> Result<
 /// # See also
 ///
 /// - [`vibrational_isentropic_pressure_ratio`]: the pressure ratio of the same two states.
+///
+/// # How it fits
+///
+/// Use [`vibrational_isentropic_pressure_ratio`](crate::vibrational::vibrational_isentropic_pressure_ratio) for the pressure ratio of the same two temperatures.
+///
+/// The result is the flow speed divided by the sound speed at the local temperature. The calculation turns the drop in stored thermal energy, called enthalpy, into motion. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. The static temperature cannot exceed the temperature at rest.
 pub fn vibrational_isentropic_mach<T: Float>(
     gamma: T,
     theta_v: T,
@@ -118,6 +134,8 @@ pub fn vibrational_isentropic_mach<T: Float>(
     value((T::TWO * drop / (c / (c - T::ONE) * temperature)).sqrt())
 }
 
+/// Use this to find how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+///
 /// Isentropic pressure ratio `p0/p` between the total and the static temperature.
 ///
 /// # Usage
@@ -140,6 +158,12 @@ pub fn vibrational_isentropic_mach<T: Float>(
 /// # See also
 ///
 /// - [`vibrational_isentropic_mach`]: the Mach number of the same two states.
+///
+/// # How it fits
+///
+/// Use [`vibrational_isentropic_mach`](crate::vibrational::vibrational_isentropic_mach) for the Mach number of the same two states.
+///
+/// The result compares pressure at rest with local pressure for the vibrating gas. The calculation balances entropy, a measure of how thermal energy is spread, between the two temperatures. The [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies the method. Equal temperatures give a ratio of one, and the static temperature cannot exceed the total temperature.
 pub fn vibrational_isentropic_pressure_ratio<T: Float>(
     gamma: T,
     theta_v: T,
@@ -161,6 +185,8 @@ pub struct VibrationalShock<T> {
     pub temperature_ratio: T,
 }
 
+/// Use this to find the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+///
 /// Normal shock of the vibrating gas, with vibration in equilibrium on both sides.
 ///
 /// # Usage
@@ -185,6 +211,12 @@ pub struct VibrationalShock<T> {
 /// # See also
 ///
 /// - [`vibrational_gamma`]: the ratio of specific heats on each side.
+///
+/// # How it fits
+///
+/// Use [`vibrational_gamma`](crate::vibrational::vibrational_gamma) to inspect the local heat-capacity ratio on either side.
+///
+/// The result gives all three state jumps with vibration in equilibrium on both sides of the shock. The solver halves an interval of downstream-to-upstream speed ratios until the energy balance is satisfied to the iteration limit. The [bisection method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. Accuracy falls between Mach 1 and about 1.01, where the shock jump is small.
 pub fn vibrational_normal_shock<T: Float>(
     gamma: T,
     theta_v: T,
