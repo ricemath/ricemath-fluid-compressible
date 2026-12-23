@@ -462,7 +462,7 @@ fn inverse_propagate<T: Float>(
         fanno_mach_from_pressure_ratio(values[0], values[1])
     }?;
     let m = mach.to_f64();
-    let c = (g + 1.0) * 0.5;
+    let c = f64::midpoint(g, 1.0);
     let grad = if kind == 2 {
         // M = sqrt(q), q = (c / r - 1) 2 / (g - 1)
         let q = m * m;
