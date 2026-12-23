@@ -556,7 +556,8 @@ def main() -> None:
                     fg, fm = partials(f, g, m)
                     point = (g, x, ug, x * mp.mpf("0.01"), m)
                     rows.append(row(name, br, point, (-fg / fm, 1 / fm)))
-    head = "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits). Do not edit by hand.\n"
+    head = "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits). "
+    head += "Do not edit by hand.\n"
     cols = "# function\tbranch\tgamma\tx\tu_gamma\tu_x\tvalue\td_gamma\td_x\tstd_dev\n"
     rows += lines_part2()
     rows += lines_part3()
