@@ -23,6 +23,7 @@ use crate::float::Float;
 use crate::isentropic::isentropic_area_ratio;
 use crate::regime::Regime;
 use crate::solve::{Grow, solve_monotone};
+use crate::uncertain::{Propagated, UncertainError, finish, ratio_inverse_forms};
 
 /// Checks `gamma`, then `ratio`. A ratio below 1 is [`Error::NoValue`].
 fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {

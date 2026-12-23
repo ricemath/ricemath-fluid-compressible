@@ -43,6 +43,9 @@ use crate::float::Float;
 use crate::isentropic::isentropic_area_ratio;
 use crate::regime::Regime;
 use crate::solve::{Grow, solve_monotone};
+use crate::uncertain::{
+    Measured, Propagated, Uncertain, UncertainError, finish, ratio_inverse_forms, upper_warning,
+};
 
 /// Use this to find the Mach number at a place in a duct when you know how much friction length is
 /// left before Mach 1. One value fits two Mach numbers, so you choose one.
@@ -320,3 +323,178 @@ fn no_value() -> Error {
         reason: "no finite Mach number of the branch gives the value",
     }
 }
+
+/// Implicit derivative of `mach` from `F(gamma, mach) = value`: `[-F_g / F_m, 1 / F_m]`.
+fn implicit(fg: [f64; 2]) -> [f64; 2] {
+    [-fg[0] / fg[1], 1.0 / fg[1]]
+}
+
+/// The `_propagate` core of the two Fanno inverses with a branch. `kind` 4 is `p0/p0*`, 5 the
+/// friction parameter. The slope is the implicit derivative of the equation that the solver solves.
+fn branch_propagate<T: Float>(
+    kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    regime: Regime,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let mach = if kind == 4 {
+        fanno_mach_from_total_pressure_ratio(values[0], values[1], regime)
+    } else {
+        fanno_mach_from_friction_parameter(values[0], values[1], regime)
+    }?;
+    let (g, v, m) = (values[0].to_f64(), values[1].to_f64(), mach.to_f64());
+    let fg = crate::fanno::fanno_gradient(kind, v, g, m);
+    let lower = if kind == 4 { 1.0 } else { 0.0 };
+    let mut p = finish(
+        mach,
+        implicit(fg),
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "value"],
+        [Some((1.0, true)), Some((lower, false))],
+    )?;
+    if kind == 5 && regime == Regime::Supersonic {
+        let lim = (g + 1.0) / (2.0 * g) * Float::ln((g + 1.0) / (g - 1.0)) - 1.0 / g;
+        upper_warning(&mut p, "value", v, std_devs[1].to_f64(), lim, true);
+    }
+    Ok(p)
+}
+
+macro_rules! branch_forms {
+    ($kind:expr, $u:ident, $prop:ident, $plain:ident, $what:expr, $ex:expr) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, " with a standard deviation.")]
+        ///
+        /// The value has the same bits as the plain result. The derivative is the implicit
+        /// derivative of the equation that the solver solves. The branch has no uncertainty.
+        /// A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+        /// leaves its range. At Mach 1 the slope is not finite and the call gives an error.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`]
+        /// for a standard deviation that is negative, infinite or NaN, and
+        /// [`UncertainError::Unavailable`] where the slope is not finite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::{", stringify!($u), ", Regime, uncertain::Measured};")]
+        /// let g = Measured::new(1.4_f64, 0.01).unwrap();
+        #[doc = concat!("let v = Measured::new(", $ex, "_f64, 0.001).unwrap();")]
+        #[doc = concat!("let m = ", stringify!($u), "(g, v, Regime::Subsonic).unwrap();")]
+        /// assert!(m.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>(
+            gamma: Measured<T>,
+            value: Measured<T>,
+            regime: Regime,
+        ) -> Result<Uncertain<T>, UncertainError> {
+            Ok($prop(
+                [gamma.value(), value.value()],
+                [gamma.std_dev(), value.std_dev()],
+                None,
+                regime,
+            )?
+            .output)
+        }
+
+        #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, value]` of values and standard deviations, an optional correlation matrix, and the full gradient.")]
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a bad matrix.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::{", stringify!($prop), ", Regime};")]
+        #[doc = concat!("let p = ", stringify!($prop), "([1.4_f64, ", $ex, "], [0.0, 0.0], None, Regime::Subsonic).unwrap();")]
+        /// assert_eq!(p.output.std_dev, 0.0);
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 2],
+            std_devs: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+            regime: Regime,
+        ) -> Result<Propagated<T, 2>, UncertainError> {
+            branch_propagate($kind, values, std_devs, correlation, regime)
+        }
+    };
+}
+
+branch_forms!(
+    5,
+    fanno_mach_from_friction_parameter_u,
+    fanno_mach_from_friction_parameter_propagate,
+    fanno_mach_from_friction_parameter,
+    "the Mach number of the friction parameter",
+    "0.5"
+);
+branch_forms!(
+    4,
+    fanno_mach_from_total_pressure_ratio_u,
+    fanno_mach_from_total_pressure_ratio_propagate,
+    fanno_mach_from_total_pressure_ratio,
+    "the Mach number of the total pressure ratio",
+    "1.5"
+);
+
+fn inverse_propagate<T: Float>(
+    kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let (g, r) = (values[0].to_f64(), values[1].to_f64());
+    let mach = if kind == 2 {
+        fanno_mach_from_temperature_ratio(values[0], values[1])
+    } else {
+        fanno_mach_from_pressure_ratio(values[0], values[1])
+    }?;
+    let m = mach.to_f64();
+    let c = (g + 1.0) * 0.5;
+    let grad = if kind == 2 {
+        // M = sqrt(q), q = (c / r - 1) 2 / (g - 1)
+        let q = m * m;
+        [
+            (1.0 / (r * (g - 1.0)) - q / (g - 1.0)) / (2.0 * m),
+            -c / (r * r * (g - 1.0) * m),
+        ]
+    } else {
+        implicit(crate::fanno::fanno_gradient(1, r, g, m))
+    };
+    let mut p = finish(
+        mach,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "ratio"],
+        [Some((1.0, true)), Some((0.0, true))],
+    )?;
+    if kind == 2 {
+        upper_warning(&mut p, "ratio", r, std_devs[1].to_f64(), c, false);
+    }
+    Ok(p)
+}
+
+ratio_inverse_forms!(
+    2,
+    fanno_mach_from_temperature_ratio_u,
+    fanno_mach_from_temperature_ratio_propagate,
+    fanno_mach_from_temperature_ratio,
+    "the Mach number of the temperature ratio T/T*",
+    inverse_propagate,
+    "0.8"
+);
+ratio_inverse_forms!(
+    3,
+    fanno_mach_from_pressure_ratio_u,
+    fanno_mach_from_pressure_ratio_propagate,
+    fanno_mach_from_pressure_ratio,
+    "the Mach number of the pressure ratio p/p*",
+    inverse_propagate,
+    "0.5"
+);
