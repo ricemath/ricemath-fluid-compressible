@@ -141,7 +141,9 @@ fn reference_tsv_replay_part3() {
             "{what}"
         );
         assert_eq!(sd, 0.0, "{what}");
-        let u: Vec<f64> = (0..n_in).map(|i| 1e-4 * (i as f64 + 1.0)).collect();
+        let u: Vec<f64> = (0..n_in)
+            .map(|i| 1e-4 * f64::from(u32::try_from(i).unwrap() + 1))
+            .collect();
         let (_, _, sd) = prop(name, c[1], &v, &u).unwrap();
         let var: f64 = (0..n_in).map(|i| (r[i + 1] * u[i]).powi(2)).sum();
         close(sd, var.sqrt(), &what);
@@ -157,7 +159,10 @@ impl Rng {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        (f64::from(u32::try_from(self.0 >> 43).unwrap_or(0)) * 2_097_152.0
+            + f64::from(u32::try_from((self.0 >> 22) & 0x1F_FFFF).unwrap_or(0))
+            + 0.5)
+            / 4_398_046_511_104.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
@@ -297,7 +302,7 @@ fn angle_seam_corner_and_jump() {
         p.output.std_dev
     );
     // Jump: in f32 the step of the value is larger than 0.01 u, so the output is unavailable.
-    let m = Measured::new(seam as f32, 1e-6_f32).unwrap();
+    let m = Measured::new(1.118_034_f32, 1e-6_f32).unwrap();
     assert!(matches!(
         prandtl_meyer_angle_u(Measured::exact(1.4_f32), m),
         Err(UncertainError::Unavailable(_))
