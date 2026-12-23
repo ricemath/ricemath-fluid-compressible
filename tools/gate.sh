@@ -404,7 +404,6 @@ timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.LoaderTest
 
-
 step "Java: Maven metadata, release policy and CI helper regression tests"
 java -cp target/java/classes com.ricemath.fluidcompressible.PackagingTest
 node --test java/ci.test.mjs
@@ -430,6 +429,11 @@ env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   timeout 60 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
   -cp target/java/ricemath-fluid-compressible.jar:target/java/tests \
   com.ricemath.fluidcompressible.BindingTest
+env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 10 java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Dos.arch=unsupported-test \
+  -cp target/java/ricemath-fluid-compressible.jar:target/java/tests \
+  com.ricemath.fluidcompressible.LoaderTest failure
 
 step "R package: install and test"
 mkdir -p target/r-lib

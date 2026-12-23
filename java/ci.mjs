@@ -1,5 +1,5 @@
-// Workflow helpers use only Node's standard library. Never called by the offline gate.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, copyFileSync } from 'node:fs';
+// Workflow helpers use only Node's standard library. The replay command is offline; only publishing accesses the network.
+import { appendFileSync, existsSync, mkdirSync, readFileSync, copyFileSync, mkdtempSync, readdirSync, rmdirSync } from 'node:fs';
 import { join, resolve, delimiter } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -47,8 +47,14 @@ switch (command) {
     const env = { ...process.env };
     for (const key of ['RICEMATH_FLUID_COMPRESSIBLE_LIB', 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH',
       'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS']) delete env[key];
-    run('java', ['--enable-native-access=ALL-UNNAMED', '-Djava.library.path=', '-cp',
+    const temporary = resolve(mkdtempSync('target/java/replay-native-'));
+    run('java', ['-Djava.io.tmpdir=' + temporary, '--enable-native-access=ALL-UNNAMED', '-Djava.library.path=', '-cp',
       `${jar}${delimiter}target/java/tests`, 'com.ricemath.fluidcompressible.BindingTest'], { env, timeout: 60000 });
+    if (readdirSync(temporary).length !== 0) throw new Error('Extracted native library survived JVM shutdown');
+    rmdirSync(temporary);
+    run('java', ['--enable-native-access=ALL-UNNAMED', '-Djava.library.path=', '-Dos.arch=unsupported-test',
+      '-cp', `${jar}${delimiter}target/java/tests`, 'com.ricemath.fluidcompressible.LoaderTest', 'failure'],
+    { env, timeout: 10000 });
     break;
   }
   case 'publish': {
@@ -74,7 +80,7 @@ switch (command) {
     }
     // The Central bundle has Maven repository paths, signatures and checksums.
     const { createHash } = await import('node:crypto');
-    const { writeFileSync, readdirSync } = await import('node:fs');
+    const { writeFileSync } = await import('node:fs');
     for (const file of readdirSync(folder)) {
       for (const algorithm of ['md5', 'sha1']) {
         writeFileSync(`${folder}/${file}.${algorithm}`, createHash(algorithm).update(readFileSync(`${folder}/${file}`)).digest('hex'));
