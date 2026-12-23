@@ -277,6 +277,15 @@ fn near_limit_names_the_input() {
         )),
         nl("gamma")
     );
+}
+
+// Scenario: near_limit for the inverse Rayleigh and vibrational inputs.
+#[test]
+fn near_limit_names_the_input_of_inverses() {
+    let w = |r: Result<uncertain::Uncertain<f64>, UncertainError>| {
+        r.unwrap().warning.map(|x| (x.kind, x.input))
+    };
+    let nl = |s| Some((WarningKind::NearLimit, s));
     assert_eq!(
         w(rayleigh_mach_from_pressure_ratio_u(
             m(1.4, 0.01),
