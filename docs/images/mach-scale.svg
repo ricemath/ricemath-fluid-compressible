@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+<title>The Mach number scale</title>
+<desc>A line shows subsonic flow below Mach 1 and supersonic flow above Mach 1. Shocks and expansion fans occur in supersonic flow. Illustration, not to scale.</desc>
+<rect x="0" y="0" width="640" height="200" fill="#ffffff"/>
+<g stroke="#1a5fb4" stroke-width="3"><path d="M20 100 H620"/><path d="M280 80 V120"/></g>
+<g font-family="sans-serif" font-size="16" fill="#000000" text-anchor="middle">
+<text x="150" y="70">subsonic, Mach below 1</text><text x="280" y="145">Mach 1</text><text x="450" y="70">supersonic, Mach above 1</text>
+<text x="450" y="150">shocks and expansion fans</text></g>
+</svg>

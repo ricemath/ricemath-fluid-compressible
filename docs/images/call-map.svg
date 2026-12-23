@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+<title>Call map of the library</title>
+<desc>A Mach number goes into a ratio function. The ratio result goes into an inverse function that returns the Mach number. Illustration, not to scale.</desc>
+<rect x="0" y="0" width="640" height="200" fill="#ffffff"/>
+<g fill="#ffffff" stroke="#1a5fb4" stroke-width="2">
+<rect x="20" y="70" width="150" height="60"/><rect x="240" y="70" width="170" height="60"/><rect x="480" y="70" width="140" height="60"/></g>
+<g font-family="sans-serif" font-size="16" fill="#000000" text-anchor="middle">
+<text x="95" y="105">Mach number</text><text x="325" y="95">ratio function</text><text x="325" y="115">of one group</text><text x="550" y="105">ratio result</text>
+<text x="325" y="180">inverse function gives the Mach number back</text></g>
+<g stroke="#1a5fb4" stroke-width="2" fill="none"><path d="M170 100 H240"/><path d="M410 100 H480"/><path d="M550 130 V155 H325 V135"/></g>
+</svg>
