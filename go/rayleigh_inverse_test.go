@@ -147,10 +147,23 @@ var pendingGo = map[string]bool{
 	"vibrational_normal_shock_u":                            true,
 }
 
+// rustResultTypes names, in full, the Rust result types of the uncertain forms that src/lib.rs
+// re-exports. They are types, not functions; the Go row for uncertain numbers decides their form.
+var rustResultTypes = map[string]bool{
+	"RegularReflectionPropagated":  true,
+	"RegularReflectionUncertain":   true,
+	"ShockPolarPressurePropagated": true,
+	"ShockPolarPressureUncertain":  true,
+	"ShockPolarVelocityPropagated": true,
+	"ShockPolarVelocityUncertain":  true,
+	"VibrationalShockPropagated":   true,
+	"VibrationalShockUncertain":    true,
+}
+
 // Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	source := string(repoFile(t, "src/lib.rs"))
-	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_]+)::([^;]+);`)
+	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_0-9]+)::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	rust := make(map[string]bool)
 	seenPending := make(map[string]bool)
@@ -163,7 +176,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 				seenPending[name] = true
 				continue
 			}
-			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" {
+			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" &&
+				!rustResultTypes[name] {
 				rust[name] = true
 			}
 		}
