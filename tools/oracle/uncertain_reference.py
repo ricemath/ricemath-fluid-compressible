@@ -5,13 +5,15 @@ The formulas are the gas-dynamics relations as the textbooks give them (the same
 of a forward function is taken by mpmath numerical differentiation of the formula. For an inverse
 function the Mach number is found by a bracketing root search of the forward formula, and its
 derivatives follow from the implicit-function theorem with the mpmath derivatives of the forward
-formula.
+formula. The maximum deflection uses the envelope theorem: the derivative at the maximum equals
+the partial derivative at fixed wave angle.
 
 Writes tests/data/uncertain_reference.tsv. Run from the repository root:
     python3 -I tools/oracle/uncertain_reference.py
-Columns: function, branch, gamma, x, u_gamma, u_x, value, d_gamma, d_x, std_dev.
+Columns of part 1: function, branch, gamma, x, u_gamma, u_x, value, d_gamma, d_x, std_dev.
 `x` is the Mach number of a forward function, the ratio or value of an inverse function. The
 inputs are rounded to float64 first, so that the Rust test and this script use the same numbers.
+Columns of part 2: function, regime, in0, in1, in2 (empty when absent), value, d0, d1, d2.
 """
 
 import sys
@@ -47,8 +49,9 @@ FORWARD: dict[str, Formula] = {
     "fanno_density_ratio": lambda g, m: mp.sqrt(t_of(g, m) / c_of(g)) / m,
     "fanno_velocity_ratio": lambda g, m: m * mp.sqrt(c_of(g) / t_of(g, m)),
     "fanno_total_pressure_ratio": lambda g, m: (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m,
-    "fanno_friction_parameter": lambda g, m: (1 - m * m) / (g * m * m)
-    + c_of(g) / g * mp.log(c_of(g) * m * m / t_of(g, m)),
+    "fanno_friction_parameter": lambda g, m: (
+        (1 - m * m) / (g * m * m) + c_of(g) / g * mp.log(c_of(g) * m * m / t_of(g, m))
+    ),
 }
 
 # inverse name -> (forward function, branches)
@@ -64,6 +67,7 @@ GAMMAS = [mp.mpf(1.4), mp.mpf(1.1), mp.mpf(5) / 3]
 FORWARD_MACH = [0.3, 0.7, 2.0, 5.0]
 INVERSE_MACH = {"sub": [0.4, 0.8], "super": [1.5, 3.0], "-": [0.4, 0.8, 1.5, 3.0]}
 OUTPUT = Path("tests/data/uncertain_reference.tsv")
+GAMMAS2 = [mp.mpf("1.4"), mp.mpf("1.2"), mp.mpf("1.67")]
 
 
 def f64(x: float | Num) -> Num:
@@ -103,6 +107,189 @@ def row(name: str, branch: str, point: tuple[Num, ...], deriv: tuple[Num, Num]) 
     return "\t".join([name, branch, *texts])
 
 
+def ns_m2(g: Num, m: Num) -> Num:
+    """Mach number behind a normal shock."""
+    return mp.sqrt(((g - 1) * m**2 + 2) / (2 * g * m**2 - (g - 1)))
+
+
+def ns_p(g: Num, m: Num) -> Num:
+    """Return the static pressure ratio over a normal shock."""
+    return 1 + 2 * g / (g + 1) * (m**2 - 1)
+
+
+def ns_rho(g: Num, m: Num) -> Num:
+    """Density ratio over a normal shock."""
+    return (g + 1) * m**2 / ((g - 1) * m**2 + 2)
+
+
+def ns_t(g: Num, m: Num) -> Num:
+    """Temperature ratio over a normal shock."""
+    return ns_p(g, m) / ns_rho(g, m)
+
+
+def ns_p0(g: Num, m: Num) -> Num:
+    """Total pressure ratio over a normal shock."""
+    return ns_rho(g, m) ** (g / (g - 1)) * ((g + 1) / (2 * g * m**2 - (g - 1))) ** (1 / (g - 1))
+
+
+def ns_pitot(g: Num, m: Num) -> Num:
+    """Pitot pressure ratio behind a normal shock."""
+    m2sq = ns_m2(g, m) ** 2
+    return ns_p(g, m) * (1 + (g - 1) / 2 * m2sq) ** (g / (g - 1))
+
+
+def iso_area(g: Num, m: Num) -> Num:
+    """Isentropic area ratio."""
+    return (1 / m) * (2 / (g + 1) * (1 + (g - 1) / 2 * m**2)) ** ((g + 1) / (2 * (g - 1)))
+
+
+def inv_iso_density(g: Num, r: Num) -> Num:
+    """Mach number from an isentropic density ratio."""
+    return mp.sqrt(2 / (g - 1) * (r ** (g - 1) - 1))
+
+
+def inv_ns_p(g: Num, r: Num) -> Num:
+    """Upstream Mach number from the pressure ratio."""
+    return mp.sqrt(1 + (g + 1) / (2 * g) * (r - 1))
+
+
+def inv_ns_rho(g: Num, r: Num) -> Num:
+    """Upstream Mach number from the density ratio."""
+    return mp.sqrt(2 * r / ((g + 1) - (g - 1) * r))
+
+
+def inv_ns_t(g: Num, r: Num) -> Num:
+    """Upstream Mach number from the temperature ratio."""
+    return mp.findroot(lambda m: ns_t(g, m) - r, mp.mpf("2.0") + r / 2)
+
+
+def inv_ns_m2(g: Num, m2: Num) -> Num:
+    """Upstream Mach number from the downstream Mach number."""
+    return mp.sqrt((2 + (g - 1) * m2**2) / (2 * g * m2**2 - (g - 1)))
+
+
+def inv_ns_p0(g: Num, r: Num) -> Num:
+    """Upstream Mach number from the total pressure ratio."""
+    return mp.findroot(lambda m: ns_p0(g, m) - r, mp.mpf("1.5"))
+
+
+def inv_area(*, sup: bool) -> Formula:
+    """Mach number from the area ratio on the supersonic or the subsonic branch."""
+
+    def f(g: Num, r: Num) -> Num:
+        br = (mp.mpf(1), mp.mpf(50)) if sup else (mp.mpf("0.001"), mp.mpf(1))
+        return mp.findroot(
+            lambda m: iso_area(g, m) - r,
+            br,
+            solver="illinois",
+            tol=mp.mpf(10) ** -45,
+            maxsteps=500,
+        )
+
+    return f
+
+
+def theta(g: Num, m: Num, b: Num) -> Num:
+    """Flow deflection of an oblique shock with wave angle b."""
+    return mp.atan(2 / mp.tan(b) * (m**2 * mp.sin(b) ** 2 - 1) / (m**2 * (g + mp.cos(2 * b)) + 2))
+
+
+def ob_m2(g: Num, m: Num, b: Num) -> Num:
+    """Downstream Mach number of an oblique shock."""
+    mn2 = (m * mp.sin(b)) ** 2
+    normal = mp.sqrt(((g - 1) * mn2 + 2) / (2 * g * mn2 - (g - 1)))
+    return normal / mp.sin(b - theta(g, m, b))
+
+
+def best_wave_angle(g: Num, m: Num) -> Num:
+    """Wave angle of the maximum deflection."""
+    start = max((theta(g, m, mp.mpf(i) / 100), mp.mpf(i) / 100) for i in range(60, 157))[1]
+    return mp.findroot(lambda b: mp.diff(lambda x: theta(g, m, x), b), start)
+
+
+def theta_max(g: Num, m: Num) -> Num:
+    """Maximum flow deflection."""
+    return theta(g, m, best_wave_angle(g, m))
+
+
+def grad_max(g: Num, m: Num) -> list[Num]:
+    """Envelope theorem: derivatives at fixed wave angle."""
+    bs = best_wave_angle(g, m)
+    return [
+        mp.diff(lambda x: theta(x, m, bs), g),
+        mp.diff(lambda x: theta(g, x, bs), m),
+    ]
+
+
+def row2(
+    name: str,
+    regime: str,
+    f: Callable[..., Num],
+    pts: list[tuple[Num, ...]],
+    grads: Callable[..., list[Num]] | None = None,
+) -> list[str]:
+    """Tab-separated lines of one function at its test points."""
+    out = []
+    for p in pts:
+        val = f(*p)
+        if grads is None:
+            gr = [
+                mp.diff(
+                    lambda x, i=i, p=p: f(*[x if j == i else p[j] for j in range(len(p))]),
+                    p[i],
+                )
+                for i in range(len(p))
+            ]
+        else:
+            gr = grads(*p)
+        cols = [name, regime, *[str(mp.nstr(x, 30)) for x in p], *[""] * (3 - len(p))]
+        cols += [str(mp.nstr(val, 30)), *[str(mp.nstr(x, 30)) for x in gr], *[""] * (3 - len(gr))]
+        out.append("\t".join(cols))
+    return out
+
+
+def pairs(*xs: str) -> list[tuple[Num, ...]]:
+    """Points (gamma, ratio) over the gammas of part 2."""
+    return [(g, mp.mpf(r)) for g in GAMMAS2 for r in xs]
+
+
+def lines_part2() -> list[str]:
+    """All rows of part 2."""
+    lines: list[str] = []
+    ms = [mp.mpf("1.5"), mp.mpf("3"), mp.mpf("8")]
+    fw = [(g, m) for g in GAMMAS2 for m in ms]
+    forward: list[tuple[str, Formula]] = [
+        ("normal_shock_mach", ns_m2),
+        ("normal_shock_pressure_ratio", ns_p),
+        ("normal_shock_density_ratio", ns_rho),
+        ("normal_shock_temperature_ratio", ns_t),
+        ("normal_shock_total_pressure_ratio", ns_p0),
+        ("normal_shock_pitot_ratio", ns_pitot),
+    ]
+    for name, f in forward:
+        lines += row2(name, "", f, fw)
+    lines += row2("isentropic_mach_from_density_ratio", "", inv_iso_density, pairs("1.3", "2.5"))
+    area = "isentropic_mach_from_area_ratio"
+    lines += row2(area, "sub", inv_area(sup=False), pairs("1.3", "2.5"))
+    lines += row2(area, "sup", inv_area(sup=True), pairs("1.3", "2.5"))
+    inverse: list[tuple[str, Formula, tuple[str, str]]] = [
+        ("normal_shock_mach_from_pressure_ratio", inv_ns_p, ("2", "9")),
+        ("normal_shock_mach_from_density_ratio", inv_ns_rho, ("1.5", "3")),
+        ("normal_shock_mach_from_temperature_ratio", inv_ns_t, ("1.5", "4")),
+        ("normal_shock_mach_from_downstream_mach", inv_ns_m2, ("0.7", "0.9")),
+        ("normal_shock_mach_from_total_pressure_ratio", inv_ns_p0, ("0.9", "0.5")),
+    ]
+    for name, f, xs in inverse:
+        lines += row2(name, "", f, pairs(*xs))
+    bs = [mp.mpf("0.7"), mp.mpf("1.0"), mp.mpf("1.4")]
+    pts3 = [(g, m, b) for g in GAMMAS2 for m in (mp.mpf("2"), mp.mpf("4")) for b in bs]
+    lines += row2("oblique_shock_deflection", "", theta, pts3)
+    lines += row2("oblique_shock_downstream_mach", "", ob_m2, pts3)
+    pts2 = [(g, m) for g in GAMMAS2 for m in (mp.mpf("1.5"), mp.mpf("3"))]
+    lines += row2("oblique_shock_max_deflection", "", theta_max, pts2, grad_max)
+    return lines
+
+
 def main() -> None:
     """Write the reference table."""
     rows = []
@@ -126,10 +313,10 @@ def main() -> None:
                     point = (g, x, ug, x * mp.mpf("0.01"), m)
                     rows.append(row(name, br, point, (-fg / fm, 1 / fm)))
     head = (
-        "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits)."
-        " Do not edit by hand.\n"
+        "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits). Do not edit by hand.\n"
     )
     cols = "# function\tbranch\tgamma\tx\tu_gamma\tu_x\tvalue\td_gamma\td_x\tstd_dev\n"
+    rows += lines_part2()
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
 

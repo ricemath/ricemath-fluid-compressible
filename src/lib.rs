@@ -94,6 +94,8 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
+mod uncertain_ops;
+mod uncertain_shock;
 pub mod vibrational;
 
 pub use batch::{
@@ -158,6 +160,24 @@ pub use rayleigh::{
 pub use rayleigh_inverse::{
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio,
+};
+pub use uncertain_shock::{
+    isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u,
+    isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u,
+    normal_shock_density_ratio_propagate, normal_shock_density_ratio_u,
+    normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u,
+    normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u,
+    normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u,
+    normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u,
+    normal_shock_mach_from_total_pressure_ratio_propagate,
+    normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate,
+    normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u,
+    normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u,
+    normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u,
+    normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u,
+    oblique_shock_deflection_propagate, oblique_shock_deflection_u,
+    oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u,
+    oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u,
 };
 
 /// The crate version, from `Cargo.toml`.

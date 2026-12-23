@@ -2,7 +2,6 @@ package fluidcompressible
 
 import (
 	"regexp"
-	"strings"
 	"testing"
 )
 
@@ -21,19 +20,90 @@ func TestRayleighMachFromTotalTemperatureRatioReplayAndRoundTrips(t *testing.T) 
 	require(t, must(RayleighMachFromPressureRatio(1.4, 2.4)) == 0, "zero Mach")
 }
 
+// pendingGo lists, by full name, the Rust functions that Go does not have yet. The Go row for
+// uncertain numbers empties it. The test fails for a Rust function that is missing in Go and not
+// in this list, for a name here that has a Go function, and for a name here that is no longer in
+// Rust.
+var pendingGo = map[string]bool{
+	"fanno_mach_from_friction_parameter_propagate":          true,
+	"fanno_mach_from_friction_parameter_u":                  true,
+	"fanno_mach_from_pressure_ratio_propagate":              true,
+	"fanno_mach_from_pressure_ratio_u":                      true,
+	"fanno_mach_from_temperature_ratio_propagate":           true,
+	"fanno_mach_from_temperature_ratio_u":                   true,
+	"fanno_mach_from_total_pressure_ratio_propagate":        true,
+	"fanno_mach_from_total_pressure_ratio_u":                true,
+	"isentropic_mach_from_temperature_ratio_propagate":      true,
+	"isentropic_mach_from_temperature_ratio_u":              true,
+	"fanno_density_ratio_propagate":                         true,
+	"fanno_density_ratio_u":                                 true,
+	"fanno_friction_parameter_propagate":                    true,
+	"fanno_friction_parameter_u":                            true,
+	"fanno_pressure_ratio_propagate":                        true,
+	"fanno_pressure_ratio_u":                                true,
+	"fanno_temperature_ratio_propagate":                     true,
+	"fanno_temperature_ratio_u":                             true,
+	"fanno_total_pressure_ratio_propagate":                  true,
+	"fanno_total_pressure_ratio_u":                          true,
+	"fanno_velocity_ratio_propagate":                        true,
+	"fanno_velocity_ratio_u":                                true,
+	"isentropic_area_ratio_propagate":                       true,
+	"isentropic_area_ratio_u":                               true,
+	"isentropic_density_ratio_propagate":                    true,
+	"isentropic_density_ratio_u":                            true,
+	"isentropic_mach_from_area_ratio_propagate":             true,
+	"isentropic_mach_from_area_ratio_u":                     true,
+	"isentropic_mach_from_density_ratio_propagate":          true,
+	"isentropic_mach_from_density_ratio_u":                  true,
+	"isentropic_pressure_ratio_propagate":                   true,
+	"isentropic_pressure_ratio_u":                           true,
+	"isentropic_temperature_ratio_propagate":                true,
+	"isentropic_temperature_ratio_u":                        true,
+	"normal_shock_density_ratio_propagate":                  true,
+	"normal_shock_density_ratio_u":                          true,
+	"normal_shock_mach_from_density_ratio_propagate":        true,
+	"normal_shock_mach_from_density_ratio_u":                true,
+	"normal_shock_mach_from_downstream_mach_propagate":      true,
+	"normal_shock_mach_from_downstream_mach_u":              true,
+	"normal_shock_mach_from_pressure_ratio_propagate":       true,
+	"normal_shock_mach_from_pressure_ratio_u":               true,
+	"normal_shock_mach_from_temperature_ratio_propagate":    true,
+	"normal_shock_mach_from_temperature_ratio_u":            true,
+	"normal_shock_mach_from_total_pressure_ratio_propagate": true,
+	"normal_shock_mach_from_total_pressure_ratio_u":         true,
+	"normal_shock_mach_propagate":                           true,
+	"normal_shock_mach_u":                                   true,
+	"normal_shock_pitot_ratio_propagate":                    true,
+	"normal_shock_pitot_ratio_u":                            true,
+	"normal_shock_pressure_ratio_propagate":                 true,
+	"normal_shock_pressure_ratio_u":                         true,
+	"normal_shock_temperature_ratio_propagate":              true,
+	"normal_shock_temperature_ratio_u":                      true,
+	"normal_shock_total_pressure_ratio_propagate":           true,
+	"normal_shock_total_pressure_ratio_u":                   true,
+	"oblique_shock_deflection_propagate":                    true,
+	"oblique_shock_deflection_u":                            true,
+	"oblique_shock_downstream_mach_propagate":               true,
+	"oblique_shock_downstream_mach_u":                       true,
+	"oblique_shock_max_deflection_propagate":                true,
+	"oblique_shock_max_deflection_u":                        true,
+}
+
 // Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	source := string(repoFile(t, "src/lib.rs"))
 	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_]+)::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	rust := make(map[string]bool)
+	seenPending := make(map[string]bool)
 	for _, export := range exports.FindAllStringSubmatch(source, -1) {
-		if export[1] == "batch" || export[1] == "uncertain" {
+		if export[1] == "batch" {
 			continue
 		}
 		for _, name := range identifiers.FindAllString(export[2], -1) {
-			if strings.HasSuffix(name, "_u") || strings.HasSuffix(name, "_u_f32") || strings.HasSuffix(name, "_propagate") {
-				continue // the uncertain forms reach Go in a later row
+			if pendingGo[name] {
+				seenPending[name] = true
+				continue
 			}
 			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" {
 				rust[name] = true
@@ -41,6 +111,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	ports := rayleighPublicPorts()
+	for name := range pendingGo {
+		require(t, seenPending[name], "pendingGo names a function that is not in Rust", name)
+		require(t, ports[name] == nil, "pendingGo names a function that Go has", name)
+	}
 	require(t, len(rust) == len(ports), len(rust), len(ports))
 	for name := range rust {
 		require(t, ports[name] != nil, "missing Go port", name)
