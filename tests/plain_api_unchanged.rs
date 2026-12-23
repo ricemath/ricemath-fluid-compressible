@@ -2,6 +2,9 @@
 //! Regenerate explicitly: python3 tools/oracle/gen_plain_api.py
 //! Tests only read tests/data/plain_api.txt; the generator owns all writes.
 
+#![expect(clippy::unwrap_used, reason = "test setup and emitter failures must stop the test")]
+#![expect(clippy::panic, reason = "assertion diagnostics identify missing table rows")]
+
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
 use ricemath_fluid_compressible::*;
 use ricemath_fluid_compressible::{conical::*, reflection::*, shock_polar::*, vibrational::*};
@@ -43,11 +46,6 @@ fn signatures() -> Rows {
         }
     }
     let header = fs::read_to_string(root.join("capi/include/ricemath_fluid_compressible.h")).unwrap();
-    let mut rest = header.as_str();
-    while let Some(start) = rest.find("/*") {
-        let end = rest.get(start + 2..).unwrap().find("*/").unwrap() + start + 4;
-        rest = rest.get(end..).unwrap();
-    }
     // Prototypes are delimited by semicolons; retain the return type as well.
     for part in header.split(';') {
         if let Some(open) = part.rfind('(') {
