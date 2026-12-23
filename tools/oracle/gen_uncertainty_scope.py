@@ -8,10 +8,18 @@ with mpmath; input-domain boundaries are distinguished from two-sided seams.
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 from conical_seams import cone_seams, output
-from mpmath import mpf
+
+# mpmath creates the numeric class and its arithmetic methods dynamically.
+# Preserve the runtime annotation; its static package metadata is incomplete.
+if TYPE_CHECKING:
+    from typing import Any as MPFloat
+else:
+    MPFloat = mp.mpf
+
 
 ROOT = Path(__file__).resolve().parents[2]
 mp.mp.dps = 50
@@ -20,21 +28,21 @@ G = mp.mpf("1.4")
 ONE = mp.mpf(1)
 
 
-def pressure(g: mpf, m: mpf) -> mpf:
+def pressure(g: MPFloat, m: MPFloat) -> MPFloat:
     """Return the normal shock stagnation-pressure ratio."""
     a = 2 * (m * m - 1) / (2 + (g - 1) * m * m)
     b = 2 * g * (m * m - 1) / (g + 1)
     return mp.exp((g * mp.log1p(a) - mp.log1p(b)) / (g - 1))
 
 
-def fanno(m: mpf) -> mpf:
+def fanno(m: MPFloat) -> MPFloat:
     """Fanno friction length in Mach coordinates."""
     return (1 - m * m) / (G * m * m) + (G + 1) / (2 * G) * mp.log(
         (G + 1) * m * m / (2 + (G - 1) * m * m)
     )
 
 
-def series(u: mpf, eps: mpf) -> mpf:
+def series(u: MPFloat, eps: MPFloat) -> MPFloat:
     """Evaluate the finite remainder series, evaluated in 50-digit arithmetic."""
     power, total = -u * u, -u * u / 2
     for n in range(3, 81):
@@ -46,7 +54,7 @@ def series(u: mpf, eps: mpf) -> mpf:
     return total
 
 
-def pm_series(m: mpf, eps: mpf) -> mpf:
+def pm_series(m: MPFloat, eps: MPFloat) -> MPFloat:
     """Evaluate the finite Prandtl-Meyer series at a fixed precision threshold."""
     k = (G + 1) / (G - 1)
     x = mp.sqrt((m - 1) * (m + 1))
@@ -61,26 +69,26 @@ def pm_series(m: mpf, eps: mpf) -> mpf:
     return total
 
 
-def pm(m: mpf) -> mpf:
+def pm(m: MPFloat) -> MPFloat:
     """Return the closed Prandtl-Meyer angle."""
     k = mp.sqrt((G + 1) / (G - 1))
     x = mp.sqrt(m * m - 1)
     return k * mp.atan(x / k) - mp.atan(x)
 
 
-def rayleigh(m: mpf) -> mpf:
+def rayleigh(m: MPFloat) -> MPFloat:
     """Rayleigh stagnation-temperature ratio."""
     return 2 * (G + 1) * m * m * (1 + (G - 1) * m * m / 2) / (1 + G * m * m) ** 2
 
 
-def theta(b: mpf) -> mpf:
+def theta(b: MPFloat) -> MPFloat:
     """Oblique deflection at Mach 2."""
     return mp.atan2(
         2 / mp.tan(b) * (4 * mp.sin(b) ** 2 - 1), 4 * (G + mp.cos(2 * b)) + 2
     )
 
 
-def fmt(v: mpf) -> str:
+def fmt(v: MPFloat) -> str:
     """Format a measured high-precision value, retaining small nonzero steps."""
     return str(mp.nstr(v, 12))
 
@@ -91,9 +99,9 @@ measurements = []
 def seam(
     name: str,
     coordinate: str,
-    x: mpf,
-    left: Callable[[mpf], mpf],
-    right: Callable[[mpf], mpf],
+    x: MPFloat,
+    left: Callable[[MPFloat], MPFloat],
+    right: Callable[[MPFloat], MPFloat],
 ) -> None:
     """Compute step and both formula derivatives at the exact switch coordinate."""
     sigma = mp.mpf("0.001")
@@ -118,7 +126,7 @@ for bits in (24, 53):
         u0 = mp.mpf(sign) / 4
         m0 = mp.sqrt((1 + u0) / (1 - u0 * (G - 1) / 2))
 
-        def left(m: mpf, eps: mpf = eps) -> mpf:
+        def left(m: MPFloat, eps: MPFloat = eps) -> MPFloat:
             """Evaluate the left relation."""
             u = (m * m - 1) / (1 + (G - 1) * m * m / 2)
             return (G + 1) / (2 * G) * series(u, eps) + u * (m * m - 1) / (G * m * m)
@@ -132,7 +140,7 @@ for bits in (24, 53):
         )
     x0 = eps * eps
 
-    def inverse_temperature(r: mpf) -> mpf:
+    def inverse_temperature(r: MPFloat) -> MPFloat:
         """Evaluate the inverse temperature relation."""
         # Solve the quadratic in M² without cancellation on the subsonic branch.
         a = r * G * G - (G * G - 1)
@@ -175,7 +183,7 @@ seam(
 )
 
 
-def small_g(g: mpf) -> mpf:
+def small_g(g: MPFloat) -> MPFloat:
     """Evaluate the small g relation."""
     m = mp.mpf(2)
     av = 2 * (m * m - 1) / (2 + (g - 1) * m * m)

@@ -5,11 +5,19 @@ The event index is fixed while locating a boundary; one-sided evaluations then
 use the cells immediately before and after that boundary.
 """
 
+from typing import TYPE_CHECKING
+
 import mpmath as mp
-from mpmath import mpf
+
+# mpmath creates the numeric class and its arithmetic methods dynamically.
+# Preserve the runtime annotation; its static package metadata is incomplete.
+if TYPE_CHECKING:
+    from typing import Any as MPFloat
+else:
+    MPFloat = mp.mpf
 
 
-def shock(beta: mpf) -> tuple[tuple[mpf, ...], mpf, mpf]:
+def shock(beta: MPFloat) -> tuple[tuple[MPFloat, ...], MPFloat, MPFloat]:
     """Evaluate the shock relation."""
     g, m = mp.mpf("1.4"), mp.mpf(2)
     a = (g - 1) / 2
@@ -24,7 +32,7 @@ def shock(beta: mpf) -> tuple[tuple[mpf, ...], mpf, mpf]:
     return (speed * mp.cos(beta - turn), -speed * mp.sin(beta - turn)), behind, pressure
 
 
-def slope(t: mpf, v: tuple[mpf, ...]) -> tuple[mpf, ...]:
+def slope(t: MPFloat, v: tuple[MPFloat, ...]) -> tuple[MPFloat, ...]:
     """Evaluate the slope relation."""
     a = mp.mpf("0.2")
     vr, vt = v
@@ -32,7 +40,7 @@ def slope(t: mpf, v: tuple[mpf, ...]) -> tuple[mpf, ...]:
     return vt, (vt * vt * vr - c * (2 * vr + vt / mp.tan(t))) / (c - vt * vt)
 
 
-def step(t: mpf, v: tuple[mpf, ...], h: mpf) -> tuple[mpf, ...]:
+def step(t: MPFloat, v: tuple[MPFloat, ...], h: MPFloat) -> tuple[MPFloat, ...]:
     """Evaluate the step relation."""
     d = -h
     k1 = slope(t, v)
@@ -45,7 +53,7 @@ def step(t: mpf, v: tuple[mpf, ...], h: mpf) -> tuple[mpf, ...]:
     )
 
 
-def state(beta: mpf, count: int, index: int) -> tuple[mpf, tuple[mpf, ...]]:
+def state(beta: MPFloat, count: int, index: int) -> tuple[MPFloat, tuple[MPFloat, ...]]:
     """Evaluate the state relation."""
     v, _, _ = shock(beta)
     h = beta / count
@@ -57,7 +65,7 @@ def state(beta: mpf, count: int, index: int) -> tuple[mpf, tuple[mpf, ...]]:
     return beta - index * h, v
 
 
-def output(beta: mpf, count: int, index: int) -> tuple[mpf, ...]:
+def output(beta: MPFloat, count: int, index: int) -> tuple[MPFloat, ...]:
     """Evaluate the output relation."""
     g, a = mp.mpf("1.4"), mp.mpf("0.2")
     t, v = state(beta, count, index)
@@ -70,7 +78,7 @@ def output(beta: mpf, count: int, index: int) -> tuple[mpf, ...]:
     return t - tau, surface, pressure * rise
 
 
-def fmt(x: mpf) -> str:
+def fmt(x: MPFloat) -> str:
     """Format a seam value."""
     return str(mp.nstr(x, 12))
 
