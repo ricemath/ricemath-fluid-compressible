@@ -435,6 +435,15 @@ env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   -cp target/java/ricemath-fluid-compressible.jar:target/java/tests \
   com.ricemath.fluidcompressible.LoaderTest failure
 
+step "C#: build with warnings as errors, format check, header coverage, fixture replay, threads"
+require_tool dotnet
+dotnet restore csharp/tests/RiceMath.FluidCompressible.Tests.csproj --nologo -v q
+dotnet build csharp/tests/RiceMath.FluidCompressible.Tests.csproj --no-restore --nologo -v q -warnaserror
+dotnet format csharp/src/RiceMath.FluidCompressible.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.FluidCompressible.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  timeout 60 dotnet target/csharp/bin/RiceMath.FluidCompressible.Tests/Debug/net10.0/RiceMath.FluidCompressible.Tests.dll
+
 step "R package: install and test"
 mkdir -p target/r-lib
 R CMD INSTALL --preclean --clean --library=target/r-lib r

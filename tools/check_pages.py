@@ -19,7 +19,7 @@ Ada=docs/ada.md
 Kotlin{u}={c}kotlin
 Fortran=fortran/README.md
 MATLAB and Octave=docs/matlab.md
-C# and .NET{u}={c}csharp
+C# and .NET=csharp/README.md
 Excel=docs/excel.md
 PHP{u}={c}php
 Swift{u}={c}swift
@@ -44,6 +44,7 @@ PAGES = [
     "wasm/js/README.md",
     "go/README.md",
     "java/README.md",
+    "csharp/README.md",
     "r/README.md",
     "fortran/README.md",
     "docs/*.md",
