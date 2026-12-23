@@ -649,6 +649,162 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn conical_shock_wave_angle_taylor_maccoll_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, cone_angle: Measured<T>, branch: ShockBranch) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
 
+### rayleigh_total_temperature_ratio_propagate
+
+**In plain words:** Gives the same result as [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) (the total temperature ratio T0/T0*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn rayleigh_total_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula changes its expression at Mach 1. The value does not step there and both slopes are 0, so the standard deviation is the linear one; within 2 standard deviations of Mach 1 the result has the warning `near_limit` (a corner with step 0). There is no jump.
+
+### rayleigh_total_temperature_ratio_u
+
+**In plain words:** Gives the same result as [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) (the total temperature ratio T0/T0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Uncertain form:** `pub fn rayleigh_total_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula changes its expression at Mach 1. The value does not step there and both slopes are 0, so the standard deviation is the linear one; within 2 standard deviations of Mach 1 the result has the warning `near_limit` (a corner with step 0). There is no jump.
+
+### rayleigh_total_pressure_ratio_propagate
+
+**In plain words:** Gives the same result as [rayleigh_total_pressure_ratio](#rayleigh_total_pressure_ratio) (the total pressure ratio p0/p0*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn rayleigh_total_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### rayleigh_total_pressure_ratio_u
+
+**In plain words:** Gives the same result as [rayleigh_total_pressure_ratio](#rayleigh_total_pressure_ratio) (the total pressure ratio p0/p0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Uncertain form:** `pub fn rayleigh_total_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### rayleigh_mach_from_total_temperature_ratio_propagate
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_temperature_ratio](#rayleigh_mach_from_total_temperature_ratio) (the Mach number from the total temperature ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_total_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>, regime: Regime) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 (and at ratio 0 on the subsonic branch) the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names `ratio`. There is no corner and no jump.
+
+### rayleigh_mach_from_total_temperature_ratio_u
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_temperature_ratio](#rayleigh_mach_from_total_temperature_ratio) (the Mach number from the total temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_total_temperature_ratio_u<T: Float>(gamma: Measured<T>, ratio: Measured<T>, regime: Regime) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 (and at ratio 0 on the subsonic branch) the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names `ratio`. There is no corner and no jump.
+
+### rayleigh_mach_from_total_pressure_ratio_propagate
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_pressure_ratio](#rayleigh_mach_from_total_pressure_ratio) (the Mach number from the total pressure ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_total_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>, regime: Regime) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 and at the subsonic maximum ratio the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
+
+### rayleigh_mach_from_total_pressure_ratio_u
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_pressure_ratio](#rayleigh_mach_from_total_pressure_ratio) (the Mach number from the total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_total_pressure_ratio_u<T: Float>(gamma: Measured<T>, ratio: Measured<T>, regime: Regime) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 and at the subsonic maximum ratio the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
+
+### rayleigh_mach_from_pressure_ratio_propagate
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_pressure_ratio](#rayleigh_mach_from_pressure_ratio) (the Mach number from the pressure ratio p/p*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At the largest ratio (Mach 0) the slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
+
+### rayleigh_mach_from_pressure_ratio_u
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_pressure_ratio](#rayleigh_mach_from_pressure_ratio) (the Mach number from the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+**Uncertain form:** `pub fn rayleigh_mach_from_pressure_ratio_u<T: Float>(gamma: Measured<T>, ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At the largest ratio (Mach 0) the slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
+
+### end_wall_reflected_shock_pressure_ratio_propagate
+
+**In plain words:** Gives the same result as [end_wall_reflected_shock_pressure_ratio](#end_wall_reflected_shock_pressure_ratio) (the pressure ratio at the closed end of a tube) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn end_wall_reflected_shock_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### end_wall_reflected_shock_pressure_ratio_u
+
+**In plain words:** Gives the same result as [end_wall_reflected_shock_pressure_ratio](#end_wall_reflected_shock_pressure_ratio) (the pressure ratio at the closed end of a tube) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, incident_mach are measured numbers.
+
+**Uncertain form:** `pub fn end_wall_reflected_shock_pressure_ratio_u<T: Float>(gamma: Measured<T>, incident_mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### shock_polar_velocity_propagate
+
+**In plain words:** Gives the same result as [shock_polar_velocity](#shock_polar_velocity) (the two velocity values of the shock polar) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn shock_polar_velocity_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<ShockPolarVelocityPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+### shock_polar_velocity_u
+
+**In plain words:** Gives the same result as [shock_polar_velocity](#shock_polar_velocity) (the two velocity values of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+**Uncertain form:** `pub fn shock_polar_velocity_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, beta: Measured<T>) -> Result<ShockPolarVelocityUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+### shock_polar_pressure_propagate
+
+**In plain words:** Gives the same result as [shock_polar_pressure](#shock_polar_pressure) (the deflection and the pressure ratio of the shock polar) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn shock_polar_pressure_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<ShockPolarPressurePropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+### shock_polar_pressure_u
+
+**In plain words:** Gives the same result as [shock_polar_pressure](#shock_polar_pressure) (the deflection and the pressure ratio of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+**Uncertain form:** `pub fn shock_polar_pressure_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, beta: Measured<T>) -> Result<ShockPolarPressureUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+### oblique_shock_regular_reflection_propagate
+
+**In plain words:** Gives the same result as [oblique_shock_regular_reflection](#oblique_shock_regular_reflection) (the state after a regular reflection of an oblique shock) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn oblique_shock_regular_reflection_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<RegularReflectionPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The reflected wave angle is the implicit derivative of the deflection equation. At the largest attached turn of the second shock the slope is infinite and the outputs that depend on it are unavailable with a reason; the other outputs stay. The result has the warning `near_limit` naming `mach` when the Mach number between the shocks comes within 2 standard deviations of 1. There is no corner and no jump.
+
+### oblique_shock_regular_reflection_u
+
+**In plain words:** Gives the same result as [oblique_shock_regular_reflection](#oblique_shock_regular_reflection) (the state after a regular reflection of an oblique shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, incident_beta are measured numbers.
+
+**Uncertain form:** `pub fn oblique_shock_regular_reflection_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, incident_beta: Measured<T>, branch: ShockBranch) -> Result<RegularReflectionUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The reflected wave angle is the implicit derivative of the deflection equation. At the largest attached turn of the second shock the slope is infinite and the outputs that depend on it are unavailable with a reason; the other outputs stay. The result has the warning `near_limit` naming `mach` when the Mach number between the shocks comes within 2 standard deviations of 1. There is no corner and no jump.
+
+### vibrational_gamma_propagate
+
+**In plain words:** Gives the same result as [vibrational_gamma](#vibrational_gamma) (the ratio of specific heats of the vibrating gas) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn vibrational_gamma_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<Propagated<T, 3>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### vibrational_gamma_u
+
+**In plain words:** Gives the same result as [vibrational_gamma](#vibrational_gamma) (the ratio of specific heats of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, temperature are measured numbers.
+
+**Uncertain form:** `pub fn vibrational_gamma_u<T: Float>(gamma: Measured<T>, theta_v: Measured<T>, temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### vibrational_isentropic_mach_propagate
+
+**In plain words:** Gives the same result as [vibrational_isentropic_mach](#vibrational_isentropic_mach) (the Mach number from the static and the total temperature of the vibrating gas) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn vibrational_isentropic_mach_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At equal temperatures the Mach number is 0 and its slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
+### vibrational_isentropic_mach_u
+
+**In plain words:** Gives the same result as [vibrational_isentropic_mach](#vibrational_isentropic_mach) (the Mach number from the static and the total temperature of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, total_temperature, temperature are measured numbers.
+
+**Uncertain form:** `pub fn vibrational_isentropic_mach_u<T: Float>(gamma: Measured<T>, theta_v: Measured<T>, total_temperature: Measured<T>, temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At equal temperatures the Mach number is 0 and its slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
+### vibrational_isentropic_pressure_ratio_propagate
+
+**In plain words:** Gives the same result as [vibrational_isentropic_pressure_ratio](#vibrational_isentropic_pressure_ratio) (the isentropic pressure ratio of the vibrating gas) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn vibrational_isentropic_pressure_ratio_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
+### vibrational_isentropic_pressure_ratio_u
+
+**In plain words:** Gives the same result as [vibrational_isentropic_pressure_ratio](#vibrational_isentropic_pressure_ratio) (the isentropic pressure ratio of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, total_temperature, temperature are measured numbers.
+
+**Uncertain form:** `pub fn vibrational_isentropic_pressure_ratio_u<T: Float>(gamma: Measured<T>, theta_v: Measured<T>, total_temperature: Measured<T>, temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
+### vibrational_normal_shock_propagate
+
+**In plain words:** Gives the same result as [vibrational_normal_shock](#vibrational_normal_shock) (the three ratios across a normal shock in the vibrating gas) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn vibrational_normal_shock_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<&[[T; 4]; 4]>) -> Result<VibrationalShockPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
+
+### vibrational_normal_shock_u
+
+**In plain words:** Gives the same result as [vibrational_normal_shock](#vibrational_normal_shock) (the three ratios across a normal shock in the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, mach, temperature are measured numbers.
+
+**Uncertain form:** `pub fn vibrational_normal_shock_u<T: Float>(gamma: Measured<T>, theta_v: Measured<T>, mach: Measured<T>, temperature: Measured<T>) -> Result<VibrationalShockUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
+
 ### prandtl_meyer_angle_propagate
 
 **In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
