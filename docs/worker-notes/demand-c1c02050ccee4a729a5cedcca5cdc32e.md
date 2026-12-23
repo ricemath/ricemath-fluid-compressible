@@ -1,0 +1,1 @@
+- Plan: add isentropic_mach_from_pressure_ratio_u/_propagate in src/isentropic_inverse.rs (or uncertain module) mirroring isentropic_mach_from_temperature_ratio_u; add reference rows; tests; gate.
