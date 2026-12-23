@@ -21,3 +21,4 @@ Go race tests, standalone module tests and cross-builds passed. Ada built succes
 Ada proved all 17 checks and passed all 9 AUnit tests. Perl passed 891 tests and standalone packaging checks. MATLAB/Octave and Excel validation are the final gate stages.
 MATLAB/Octave replay passed with zero differences, and all 48 Office.js Excel tests passed. The final Windows XLL build and tests are running.
 The Windows XLL build and static checks passed. The gate is running the final XLL harness under Wine; all earlier stages passed.
+Completed: tools/gate.sh exited successfully with GATE GREEN. Final Rustdoc build with warnings denied, rustfmt, page checker, function-doc checker and complete preservation/scope audit passed. All 64 functions are explained and linked, all 13 reading links returned HTTP 200, and executable Rust is unchanged.
