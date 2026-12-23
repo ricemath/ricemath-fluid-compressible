@@ -17,6 +17,8 @@ public static class Compressible
     /// <summary>Shock branch code for the strong shock.</summary>
     public const int Strong = 1;
 
+    static Compressible() => Loader.Register();
+
     /// <summary>Calls <c>rm_comp_isentropic_temperature_ratio</c>; throws <see cref="FluidCompressibleException"/> on an error.</summary>
     public static double IsentropicTemperatureRatio(double gamma, double mach)
     {
