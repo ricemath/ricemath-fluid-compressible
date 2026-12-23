@@ -8,14 +8,30 @@ The assembly is `RiceMath.FluidCompressible` for `net10.0`. It uses source-gener
 
 ## Install
 
-Build the C library, then the assembly. You need the .NET 10 SDK and Rust:
+Add the package. It holds the C library for each platform, so you install no library:
+
+```text
+dotnet add package RiceMath.FluidCompressible
+```
+
+The package name is `RiceMath.FluidCompressible`. The assembly has no package dependency. The package targets `net10.0` and holds the C library in `runtimes/<rid>/native/` for these platforms:
+
+| Runtime identifier | Platform |
+| --- | --- |
+| `linux-x64` | Linux, x86-64 |
+| `linux-arm64` | Linux, ARM64 |
+| `osx-x64` | macOS, Intel |
+| `osx-arm64` | macOS, Apple silicon |
+| `win-x64` | Windows, x86-64 |
+
+The package has no library for `win-arm64`: the release workflows do not build that platform. On it, build the C library yourself and set the environment variable `RICEMATH_FLUID_COMPRESSIBLE_LIB` to its full path.
+
+To build from the source, build the C library and then the assembly. You need the .NET 10 SDK and Rust:
 
 ```text
 cargo build --release -p ricemath-fluid-compressible-capi
 dotnet build csharp/src/RiceMath.FluidCompressible.csproj -c Release
 ```
-
-Add a reference to `RiceMath.FluidCompressible.dll` in your project. The package name is `RiceMath.FluidCompressible`, version 0.1.2. The assembly has no package dependency.
 
 The loader tries these places in order. A missing file falls through to the next:
 

@@ -25,7 +25,9 @@ internal static class Program
             Replay(root, single: true);
             Errors();
             Threads();
+#if !PACKAGE_REPLAY
             LoaderFailureInChild();
+#endif
             Console.WriteLine("ALL C# TESTS PASSED");
             return 0;
         }

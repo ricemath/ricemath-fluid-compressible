@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, run against the packed package and not the project. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.FluidCompressible.Replay</AssemblyName>
+    <RootNamespace>RiceMath.FluidCompressible.Tests</RootNamespace>
+    <!-- The package holds the library, so the missing-library test cannot fail here. -->
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
+    <PackageVersionUnderTest Condition="'$(PackageVersionUnderTest)' == ''">0.1.2</PackageVersionUnderTest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.FluidCompressible" Version="$(PackageVersionUnderTest)" />
+  </ItemGroup>
+</Project>
