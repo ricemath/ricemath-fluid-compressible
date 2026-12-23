@@ -13,7 +13,6 @@
 
 #![expect(
     clippy::indexing_slicing,
-    clippy::neg_cmp_op_on_partial_ord,
     reason = "fixed-size arrays indexed by loops of their own length; a NaN std_dev must fail the test u > 0"
 )]
 
@@ -88,7 +87,7 @@ fn flow_dual(gf: f64, mf: f64, bf: f64) -> Option<[D<3>; 3]> {
         if next.1.v >= 0.0 {
             let (mut low, mut high) = (0.0_f64, h.v);
             for _ in 0..53 {
-                let mid = 0.5 * (low + high);
+                let mid = f64::midpoint(low, high);
                 if step(a, theta, vr, vt, D::c(mid)).1.v < 0.0 {
                     low = mid;
                 } else {
@@ -96,10 +95,10 @@ fn flow_dual(gf: f64, mf: f64, bf: f64) -> Option<[D<3>; 3]> {
                 }
             }
             let hv = D4::var(high, 3);
-            let (vr_s, vt_s) = step(a, theta, vr, vt, hv);
+            let (vr_end, vt_end) = step(a, theta, vr, vt, hv);
             let mut dh = [0.0; 3];
             for (i, x) in dh.iter_mut().enumerate() {
-                *x = -vt_s.d[i] / vt_s.d[3];
+                *x = -vt_end.d[i] / vt_end.d[3];
             }
             let fold = |x: D4| -> D4 {
                 let mut d = x.d;
@@ -109,7 +108,7 @@ fn flow_dual(gf: f64, mf: f64, bf: f64) -> Option<[D<3>; 3]> {
                 d[3] = 0.0;
                 D { v: x.v, d }
             };
-            let surface = fold(vr_s);
+            let surface = fold(vr_end);
             // The step length of the root: value `high`, derivative `dh`.
             let root = D {
                 v: high,
