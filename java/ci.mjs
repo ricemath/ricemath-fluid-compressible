@@ -2,6 +2,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, copyFileSync } from 'node:fs';
 import { join, resolve, delimiter } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { stdio: 'inherit', ...options });
@@ -19,7 +20,8 @@ async function alreadyPublished() {
   throw new Error(`Maven Central version check failed: HTTP ${response.status}`);
 }
 
-switch (process.argv[2]) {
+export async function main(command) {
+switch (command) {
   case 'jdk': {
     // Hosted runner images expose installed JDKs through JAVA_HOME_<version>_<arch>.
     const arch = process.arch === 'arm64' ? 'ARM64' : 'X64';
@@ -90,4 +92,10 @@ switch (process.argv[2]) {
     break;
   }
   default: throw new Error('Expected jdk, replay or publish');
+}
+
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main(process.argv[2]);
 }

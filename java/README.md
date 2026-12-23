@@ -4,29 +4,54 @@
 
 This library calculates high-speed gas flow. It handles one-dimensional perfect-gas flow with a constant ratio of specific heats, `gamma`. It covers nozzles, normal and oblique shocks, expansion fans, Fanno flow and Rayleigh flow.
 
-The package is `com.ricemath.fluidcompressible`. It needs Java 22 or newer and the C library. It uses the final Foreign Function and Memory API. It needs no JNI or third-party Java package.
+The package is `com.ricemath.fluidcompressible`. It needs Java 22 or newer. The Maven jar includes the C library for the platforms below. It uses the final Foreign Function and Memory API. It needs no JNI or third-party Java package.
 
 ## Install
 
-Build from a [source checkout](https://github.com/ricemath/ricemath-fluid-compressible/tree/main/java). You need Rust and a Java Development Kit (JDK) 22 or newer. From the repository folder, run:
+Add this dependency (version 0.1.2):
 
-```sh
-cargo build --release -p ricemath-fluid-compressible-capi
-mkdir -p target/java/classes
-javac --release 22 -d target/java/classes java/src/main/java/com/ricemath/fluidcompressible/*.java
-jar --create --file target/java/fluid-compressible.jar -C target/java/classes .
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-compressible</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put `target/java/fluid-compressible.jar` on your class path. The native file is `libricemath_fluid_compressible_capi.so` on Linux, `libricemath_fluid_compressible_capi.dylib` on macOS, or `ricemath_fluid_compressible_capi.dll` on Windows. Its architecture must match the JVM.
+For Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-fluid-compressible:0.1.2")
+```
+
+The jar includes Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. Windows aarch64 is not bundled. Java has no package dependency.
+Enable native access with `--enable-native-access=ALL-UNNAMED`.
 
 The loader tries these locations in order. A missing or unusable candidate falls through to the next:
 
 1. The file named by the system property `ricemath.fluid-compressible.lib`.
 2. The file named by `RICEMATH_FLUID_COMPRESSIBLE_LIB`.
-3. A native file packed in the jar at `/com/ricemath/fluidcompressible/native/<os>-<arch>/<filename>` or `/native/<filename>`. The loader extracts it to a private temporary folder. OS names are `linux`, `macos` and `windows`; the architecture is Java's `os.arch` value.
+3. `native/<os>-<arch>/<filename>` inside the jar. OS names are `linux`, `macos` and `windows`;
+   architectures are `x86_64` and `aarch64` (`amd64` and `arm64` are normalized).
+   Each JVM extracts its library to a private temporary directory and closes and removes it at shutdown.
 4. `java.library.path`, then the operating system library search path.
 
-The source-built jar above contains Java classes. Supply the native file separately. If loading fails, the message gives the property name and expected native file name. Set the property before the first method call. Enable native access with `--enable-native-access=ALL-UNNAMED`.
+If loading fails, the error names the platform, resource and property. Set the property before the first method call.
+An unsupported platform can use a separately built C library through that property.
+
+To build from a [source checkout](https://github.com/ricemath/ricemath-fluid-compressible/tree/main/java),
+use JDK 22 or newer, Rust and Maven. Run `cargo build --release -p ricemath-fluid-compressible-capi`,
+copy the resulting shared library into `java/src/main/resources/native/<os>-<arch>/`,
+then run `mvn -f java/pom.xml package`. The native filename is
+`libricemath_fluid_compressible_capi.so` on Linux, `libricemath_fluid_compressible_capi.dylib` on macOS,
+or `ricemath_fluid_compressible_capi.dll` on Windows.
+The offline gate uses `javac` and `jar` directly and downloads nothing.
+
+The Maven workflow assembles the five native builds into one jar and replays it on every platform.
+A manual run builds and tests. Only a matching `v<version>` tag can publish, through the `maven-central`
+environment. The owner supplies `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `GPG_PRIVATE_KEY`
+and `GPG_PASSPHRASE`; missing secrets stop publication with an error. An existing Central version is skipped.
 
 ## Complete example
 
