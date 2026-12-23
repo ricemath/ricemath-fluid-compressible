@@ -12,6 +12,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
   - Go: see [docs/go.md](docs/go.md). `go get` does not work yet.
   - Perl: see [docs/perl.md](docs/perl.md).
   - MATLAB and Octave: see [docs/matlab.md](docs/matlab.md).
+  - C# and .NET: the NuGet package `RiceMath.FluidCompressible` holds the C library for each platform. It is built by `.github/workflows/nuget.yml` and is not published yet. See [csharp/README.md](csharp/README.md).
   - Excel: see [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
 - New pages in plain words: [docs/pages/functions.md](docs/pages/functions.md) explains each function. [docs/pages/under-construction.md](docs/pages/under-construction.md) lists the languages that are not ready.
 

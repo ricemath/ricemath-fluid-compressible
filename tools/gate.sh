@@ -444,6 +444,41 @@ dotnet format csharp/tests/RiceMath.FluidCompressible.Tests.csproj --verify-no-c
 RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   timeout 60 dotnet target/csharp/bin/RiceMath.FluidCompressible.Tests/Debug/net10.0/RiceMath.FluidCompressible.Tests.dll
 
+step "C#: pack the NuGet package, check its metadata, replay from the local package"
+version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/native target/nuget target/csharp/replay-packages
+mkdir -p target/csharp/native/runtimes/linux-x64/native target/nuget
+cp target/release/libricemath_fluid_compressible_capi.so target/csharp/native/runtimes/linux-x64/native/
+dotnet pack csharp/src/RiceMath.FluidCompressible.csproj -c Release --nologo -v q -o target/nuget
+package="target/nuget/RiceMath.FluidCompressible.$version.nupkg"
+[ -f "$package" ] || fail "the package version is not the version of Cargo.toml ($version)"
+python3 -I - "$package" "$version" <<'PY_NUGET'
+import re
+import sys
+import zipfile
+
+archive = zipfile.ZipFile(sys.argv[1])
+names = archive.namelist()
+nuspec = archive.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for field in ("<id>RiceMath.FluidCompressible</id>", f"<version>{sys.argv[2]}</version>",
+              "<readme>README.md</readme>", 'type="git"', "https://ricemath.com"):
+    if field not in nuspec:
+        sys.exit(f"gate: ERROR: nuspec lacks {field}")
+if not re.search(r'<license type="expression">MIT OR Apache-2.0</license>', nuspec):
+    sys.exit("gate: ERROR: nuspec lacks the licence expression")
+if re.search(r"<dependency\b", nuspec):
+    sys.exit("gate: ERROR: the package has a dependency")
+for need in ("README.md", "runtimes/linux-x64/native/libricemath_fluid_compressible_capi.so",
+             "lib/net10.0/RiceMath.FluidCompressible.dll", "lib/net10.0/RiceMath.FluidCompressible.xml"):
+    if need not in names:
+        sys.exit(f"gate: ERROR: the package lacks {need}")
+PY_NUGET
+dotnet restore csharp/replay/RiceMath.FluidCompressible.Replay.csproj --nologo -v q \
+  --source "$PWD/target/nuget" --packages "$PWD/target/csharp/replay-packages" -p:PackageVersionUnderTest="$version"
+dotnet build csharp/replay/RiceMath.FluidCompressible.Replay.csproj --no-restore --nologo -v q -warnaserror -p:PackageVersionUnderTest="$version"
+env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+  timeout 60 dotnet target/csharp/bin/RiceMath.FluidCompressible.Replay/Debug/net10.0/RiceMath.FluidCompressible.Replay.dll
+
 step "R package: install and test"
 mkdir -p target/r-lib
 R CMD INSTALL --preclean --clean --library=target/r-lib r
