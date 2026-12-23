@@ -5,8 +5,8 @@ inputs in both precisions. Normal tests cannot update the approved baseline.
 Run from the repository root: python3 tools/oracle/gen_plain_api.py
 """
 
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 run = subprocess.run(

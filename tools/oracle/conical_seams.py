@@ -9,7 +9,7 @@ import mpmath as mp
 
 def cone_seams():
     """Return table rows at a representative event boundary for each precision grid."""
-    g, m = mp.mpf('1.4'), mp.mpf(2)
+    g, m = mp.mpf("1.4"), mp.mpf(2)
     a = (g-1)/2
 
     def shock(beta):
@@ -45,7 +45,7 @@ def cone_seams():
     def output(beta,count,index):
         t,v=state(beta,count,index)
         h=beta/count
-        tau=mp.findroot(lambda d: step(t,v,d)[1], (mp.mpf(0),h), solver='secant')
+        tau=mp.findroot(lambda d: step(t,v,d)[1], (mp.mpf(0),h), solver="secant")
         vr=step(t,v,tau)[0]
         surface=mp.sqrt(vr*vr/(a*(1-vr*vr)))
         _,behind,pressure=shock(beta)
@@ -54,24 +54,24 @@ def cone_seams():
 
     rows=[]
     for count in (500,4000):
-        beta=mp.mpf('0.7')
+        beta=mp.mpf("0.7")
         v,_,_=shock(beta)
         h=beta/count
         for j in range(1,count):
             v=step(beta-(j-1)*h,v,h)
             if v[1]>=0:
                 break
-        boundary=mp.findroot(lambda b: state(b,count,j)[1][1],(beta,beta+mp.mpf('0.00001')),
-                             solver='secant',tol=mp.mpf('1e-42'))
+        boundary=mp.findroot(lambda b: state(b,count,j)[1][1],(beta,beta+mp.mpf("0.00001")),
+                             solver="secant",tol=mp.mpf("1e-42"))
         base=output(boundary,count,j-1)
-        delta=mp.mpf('1e-14')
+        delta=mp.mpf("1e-14")
         lower=output(boundary-delta,count,j-1)
         upper=output(boundary+delta,count,j)
         # The crossing direction is verified from the sign at the fixed cell edge.
         if state(boundary-delta,count,j)[1][1] < 0:
             lower=output(boundary-delta,count,j)
             upper=output(boundary+delta,count,j-1)
-        for field,y,l,r in zip(('cone_angle','surface_mach','surface_pressure_ratio'),base,lower,upper):
+        for field,y,l,r in zip(("cone_angle","surface_mach","surface_pressure_ratio"),base,lower,upper):
             fmt=lambda x:mp.nstr(x,12)
-            rows.append(f'| C{count}-{field} | beta = {fmt(boundary)} (cell {j}) | 0 (shared cell state) | {fmt((y-l)/delta)} | {fmt((r-y)/delta)} | corner |')
+            rows.append(f"| C{count}-{field} | beta = {fmt(boundary)} (cell {j}) | 0 (shared cell state) | {fmt((y-l)/delta)} | {fmt((r-y)/delta)} | corner |")
     return rows
