@@ -72,7 +72,8 @@ def inv_ns_p0(g, r):
 
 def inv_area(sup):
     def f(g, r):
-        return findroot(lambda m: iso_area(g, m) - r, mpf("2.0") if sup else mpf("0.4"))
+        br = (mpf(1), mpf(50)) if sup else (mpf("0.001"), mpf(1))
+        return findroot(lambda m: iso_area(g, m) - r, br, solver="illinois", tol=mpf(10) ** -45, maxsteps=500)
     return f
 
 
