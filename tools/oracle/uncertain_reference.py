@@ -533,6 +533,129 @@ def lines_part3b() -> list[str]:
     )
     return lines
 
+# ---------------------------------------------------------------- conical shock (Taylor-Maccoll)
+
+ODE_DPS = 30  # digits of the ODE solutions; the derivatives use a 5-point stencil of step 1e-8
+STEP = mp.mpf("1e-8")
+
+
+def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
+    """[cone angle, surface Mach, surface pressure ratio] of the Taylor-Maccoll flow.
+
+    The ODE is solved from the shock to the surface (Vt = 0) with a Taylor-series solver,
+    at ODE_DPS digits. The variable is s = b - polar angle.
+    """
+    with mp.workdps(ODE_DPS):
+        a = (g - 1) / 2
+        defl = theta(g, m, b)
+        behind = ob_m2(g, m, b)
+        speed = mp.sqrt(1 / (1 + 1 / (a * behind**2)))
+        y0 = [speed * mp.cos(b - defl), -speed * mp.sin(b - defl)]
+
+        def rhs(s: Num, y: list[Num]) -> list[Num]:
+            vr, vt = y
+            c = a * (1 - vr**2 - vt**2)
+            cot = mp.cot(b - s)
+            dvt = (vt**2 * vr - c * (2 * vr + vt * cot)) / (c - vt**2)
+            return [-vt, -dvt]
+
+        sol = mp.odefun(rhs, 0, y0, tol=mp.mpf(10) ** -(ODE_DPS - 4))
+        # Bracket the first zero of Vt on a coarse grid, then refine it.
+        prev = mp.mpf(0)
+        hi = None
+        for k in range(1, 400):
+            cur = b * k / 400
+            if sol(cur)[1] >= 0:
+                hi = cur
+                break
+            prev = cur
+        if hi is None:
+            raise ValueError("no cone surface")
+        root = mp.findroot(lambda s: sol(s)[1], (prev, hi), solver="anderson", tol=mp.mpf(10) ** -(ODE_DPS - 4))
+        vr = sol(root)[0]
+        mc = mp.sqrt(vr**2 / (a * (1 - vr**2)))
+        mn = m * mp.sin(b)
+        jump = 1 + 2 * g / (g + 1) * (mn**2 - 1)
+
+        def pr(x: Num) -> Num:
+            return (1 + a * x**2) ** (g / (g - 1))
+
+        return [b - root, mc, jump * pr(behind) / pr(mc)]
+
+
+def tm_grad(g: Num, m: Num, b: Num) -> list[list[Num]]:
+    """Derivatives of the three outputs in (gamma, M, beta): 5-point stencil, step 1e-8."""
+    out: list[list[Num]] = [[], [], []]
+    x = [g, m, b]
+    with mp.workdps(ODE_DPS):
+        for i in range(3):
+            vals = []
+            for k in (-2, -1, 1, 2):
+                y = list(x)
+                y[i] = x[i] + k * STEP
+                vals.append(tm_surface(*y))
+            for o in range(3):
+                d = (vals[0][o] - 8 * vals[1][o] + 8 * vals[2][o] - vals[3][o]) / (12 * STEP)
+                out[o].append(d)
+    return out
+
+
+def lines_conical() -> list[str]:
+    """Rows of the three conical shock functions.
+
+    The wave-angle rows use the forward solution: for a chosen wave angle b0 the cone angle
+    theta is the forward result, the wave angle for theta is b0 and its derivatives are the
+    implicit ones, -theta_x / theta_b and 1 / theta_b.
+    """
+    tags = ["cone_angle", "surface_mach", "surface_pressure_ratio"]
+    lines: list[str] = []
+    pts = [
+        (mp.mpf("1.4"), mp.mpf("2"), mp.mpf("0.7")),
+        (mp.mpf("1.4"), mp.mpf("3"), mp.mpf("0.5")),
+        (mp.mpf("1.2"), mp.mpf("2.5"), mp.mpf("0.9")),
+        (mp.mpf("1.67"), mp.mpf("4"), mp.mpf("0.4")),
+    ]
+    for p in pts:
+        vals = tm_surface(*p)
+        grads = tm_grad(*p)
+        for k, tag in enumerate(tags):
+            cols = ["conical_shock_flow_taylor_maccoll", tag, *[str(mp.nstr(x, 30)) for x in p]]
+            cols += [str(mp.nstr(vals[k], 30)), *[str(mp.nstr(x, 30)) for x in grads[k]]]
+            lines.append("\t".join(cols))
+        cone, cg = vals[0], grads[0]
+        tb = cg[2]
+        cols = ["conical_shock_wave_angle_taylor_maccoll", "weak", str(mp.nstr(p[0], 30)), str(mp.nstr(p[1], 30)), str(mp.nstr(cone, 30))]
+        cols += [str(mp.nstr(p[2], 30)), *[str(mp.nstr(x, 30)) for x in (-cg[0] / tb, -cg[1] / tb, 1 / tb)]]
+        lines.append("\t".join(cols))
+    # Largest cone angle: the partial derivatives at the peak wave angle (envelope theorem).
+    for g, m in [(mp.mpf("1.4"), mp.mpf("2")), (mp.mpf("1.4"), mp.mpf("4"))]:
+        lo, hi = mp.asin(1 / m) + mp.mpf("0.02"), mp.pi / 2 - mp.mpf("0.02")
+        ratio = (mp.sqrt(5) - 1) / 2
+        for _ in range(34):
+            left, right = hi - ratio * (hi - lo), lo + ratio * (hi - lo)
+            fl = tm_surface(g, m, left)[0] if _ok(g, m, left) else mp.mpf(0)
+            fr = tm_surface(g, m, right)[0] if _ok(g, m, right) else mp.mpf(0)
+            if fl < fr:
+                lo = left
+            else:
+                hi = right
+        bstar = (lo + hi) / 2
+        val = tm_surface(g, m, bstar)[0]
+        gr = tm_grad(g, m, bstar)[0]
+        cols = ["conical_shock_max_cone_angle_taylor_maccoll", "", str(mp.nstr(g, 30)), str(mp.nstr(m, 30)), "", str(mp.nstr(val, 30)), str(mp.nstr(gr[0], 30)), str(mp.nstr(gr[1], 30)), ""]
+        lines.append("\t".join(cols))
+    return lines
+
+
+def _ok(g: Num, m: Num, b: Num) -> bool:
+    """True when the flow at wave angle b has a cone surface."""
+    try:
+        tm_surface(g, m, b)
+    except ValueError:
+        return False
+    return True
+
+
 
 def main() -> None:
     """Write the reference table."""
@@ -562,6 +685,7 @@ def main() -> None:
     rows += lines_part2()
     rows += lines_part3()
     rows += lines_part3b()
+    rows += lines_conical()
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
 
