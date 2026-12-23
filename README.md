@@ -1373,6 +1373,103 @@ pub fn rayleigh_velocity_ratio_u<T: Float>(
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
+### `conical_shock_flow_taylor_maccoll_propagate`
+
+**In plain words:** Gives the same result as [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll) (the cone angle, surface Mach number and surface pressure ratio of a conical shock) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn conical_shock_flow_taylor_maccoll_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<ConeFlowPropagated<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The surface of the cone is a root of the velocity component Vt, so the slope is the implicit derivative. Each output has its own standard deviation; an output whose slope is not finite is unavailable with a reason, and the others stay. There is no corner and no jump.
+
+### `conical_shock_flow_taylor_maccoll_u`
+
+**In plain words:** Gives the same result as [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll) (the cone angle, surface Mach number and surface pressure ratio of a conical shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+**Call:**
+
+```rust
+pub fn conical_shock_flow_taylor_maccoll_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+    beta: Measured<T>,
+) -> Result<ConeFlowUncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The surface of the cone is a root of the velocity component Vt, so the slope is the implicit derivative. Each output has its own standard deviation; an output whose slope is not finite is unavailable with a reason, and the others stay. There is no corner and no jump.
+
+### `conical_shock_max_cone_angle_taylor_maccoll_propagate`
+
+**In plain words:** Gives the same result as [conical_shock_max_cone_angle_taylor_maccoll](#conical_shock_max_cone_angle_taylor_maccoll) (the largest attached cone half angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn conical_shock_max_cone_angle_taylor_maccoll_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the partial derivative at the wave angle of the largest cone. The search for the peak is not a seam. There is no corner and no jump.
+
+### `conical_shock_max_cone_angle_taylor_maccoll_u`
+
+**In plain words:** Gives the same result as [conical_shock_max_cone_angle_taylor_maccoll](#conical_shock_max_cone_angle_taylor_maccoll) (the largest attached cone half angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+**Call:**
+
+```rust
+pub fn conical_shock_max_cone_angle_taylor_maccoll_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the partial derivative at the wave angle of the largest cone. The search for the peak is not a seam. There is no corner and no jump.
+
+### `conical_shock_wave_angle_taylor_maccoll_propagate`
+
+**In plain words:** Gives the same result as [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll) (the wave angle of a conical shock (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn conical_shock_wave_angle_taylor_maccoll_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+    branch: ShockBranch,
+) -> Result<Propagated<T, 3>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
+
+### `conical_shock_wave_angle_taylor_maccoll_u`
+
+**In plain words:** Gives the same result as [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll) (the wave angle of a conical shock (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+**Call:**
+
+```rust
+pub fn conical_shock_wave_angle_taylor_maccoll_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+    cone_angle: Measured<T>,
+    branch: ShockBranch,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
+
 ### `prandtl_meyer_angle_propagate`
 
 **In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
