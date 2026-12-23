@@ -1,5 +1,5 @@
 //! Given / When / Then tests of the uncertain forms: the replay of `tests/data/uncertain_reference.tsv`
-//! (all `_u` functions of the library), and the inverse Mach functions (value bits, near_limit,
+//! (all `_u` functions of the library), and the inverse Mach functions (value bits, `near_limit`,
 //! slope at the edge, Monte Carlo with a fixed seed).
 
 use ricemath_fluid_compressible::uncertain::{Measured, Propagated, UncertainError, WarningKind};
@@ -201,11 +201,11 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn gauss(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
