@@ -165,10 +165,10 @@ pub use rayleigh_inverse::{
     rayleigh_mach_from_total_temperature_ratio,
 };
 pub use uncertain_conical::{
-    conical_shock_flow_taylor_maccoll_propagate,
-    conical_shock_flow_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate,
-    conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate,
-    conical_shock_wave_angle_taylor_maccoll_u,
+    conical_shock_flow_taylor_maccoll_propagate, conical_shock_flow_taylor_maccoll_u,
+    conical_shock_max_cone_angle_taylor_maccoll_propagate,
+    conical_shock_max_cone_angle_taylor_maccoll_u,
+    conical_shock_wave_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u,
 };
 pub use uncertain_flow::{
     expansion_fan_mach_propagate, expansion_fan_mach_u, mach_angle_propagate, mach_angle_u,

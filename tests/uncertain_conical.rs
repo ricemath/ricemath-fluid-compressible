@@ -4,11 +4,11 @@
 //! surface. Here they are checked against central differences and a fixed-seed Monte Carlo run
 //! of the plain functions, not against the code that makes them.
 
-use ricemath_fluid_compressible::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_fluid_compressible::conical::{
     conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll,
     conical_shock_wave_angle_taylor_maccoll,
 };
+use ricemath_fluid_compressible::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_fluid_compressible::*;
 
 fn m(v: f64, u: f64) -> Measured<f64> {
@@ -56,12 +56,22 @@ fn value_bits_and_exact_inputs() {
 
     for branch in [ShockBranch::Weak, ShockBranch::Strong] {
         let w = conical_shock_wave_angle_taylor_maccoll(1.4_f64, 2.0, 0.2, branch).unwrap();
-        let r = conical_shock_wave_angle_taylor_maccoll_u(m(1.4, 0.01), m(2.0, 0.02), m(0.2, 0.005), branch)
-            .unwrap();
+        let r = conical_shock_wave_angle_taylor_maccoll_u(
+            m(1.4, 0.01),
+            m(2.0, 0.02),
+            m(0.2, 0.005),
+            branch,
+        )
+        .unwrap();
         assert_eq!(r.value.to_bits(), w.to_bits());
         assert!(r.std_dev > 0.0);
-        let r = conical_shock_wave_angle_taylor_maccoll_u(m(1.4, 0.0), m(2.0, 0.0), m(0.2, 0.0), branch)
-            .unwrap();
+        let r = conical_shock_wave_angle_taylor_maccoll_u(
+            m(1.4, 0.0),
+            m(2.0, 0.0),
+            m(0.2, 0.0),
+            branch,
+        )
+        .unwrap();
         assert_eq!(r.std_dev, 0.0);
     }
 }
@@ -89,17 +99,27 @@ fn gradients_match_central_differences() {
         }
     }
     // Largest cone angle: partial derivatives at the peak.
-    let q = conical_shock_max_cone_angle_taylor_maccoll_propagate([1.4_f64, 2.0], [0.01, 0.02], None)
-        .unwrap();
+    let q =
+        conical_shock_max_cone_angle_taylor_maccoll_propagate([1.4_f64, 2.0], [0.01, 0.02], None)
+            .unwrap();
     let f = |g: f64, mach: f64| conical_shock_max_cone_angle_taylor_maccoll(g, mach).unwrap();
     let h = 1e-4;
-    assert!(near(q.gradient[0], (f(1.4 + h, 2.0) - f(1.4 - h, 2.0)) / (2.0 * h), 1e-4));
-    assert!(near(q.gradient[1], (f(1.4, 2.0 + h) - f(1.4, 2.0 - h)) / (2.0 * h), 1e-4));
+    assert!(near(
+        q.gradient[0],
+        (f(1.4 + h, 2.0) - f(1.4 - h, 2.0)) / (2.0 * h),
+        1e-4
+    ));
+    assert!(near(
+        q.gradient[1],
+        (f(1.4, 2.0 + h) - f(1.4, 2.0 - h)) / (2.0 * h),
+        1e-4
+    ));
     // Wave angle for a cone angle, both branches.
     for branch in [ShockBranch::Weak, ShockBranch::Strong] {
         let y = [1.4_f64, 2.0, 0.2];
-        let w = conical_shock_wave_angle_taylor_maccoll_propagate(y, [0.01, 0.02, 0.005], None, branch)
-            .unwrap();
+        let w =
+            conical_shock_wave_angle_taylor_maccoll_propagate(y, [0.01, 0.02, 0.005], None, branch)
+                .unwrap();
         for i in 0..3 {
             let h = 1e-5;
             let (mut hi, mut lo) = (y, y);
@@ -129,8 +149,13 @@ fn near_limit_warnings() {
     assert_eq!(r.warning.unwrap().input, "gamma");
     let r = conical_shock_max_cone_angle_taylor_maccoll_u(m(1.4, 0.0), m(2.0, 0.6)).unwrap();
     assert_eq!(r.warning.unwrap().input, "mach");
-    let r = conical_shock_wave_angle_taylor_maccoll_u(m(1.4, 0.0), m(2.0, 0.0), m(0.2, 0.15), ShockBranch::Weak)
-        .unwrap();
+    let r = conical_shock_wave_angle_taylor_maccoll_u(
+        m(1.4, 0.0),
+        m(2.0, 0.0),
+        m(0.2, 0.15),
+        ShockBranch::Weak,
+    )
+    .unwrap();
     assert_eq!(r.warning.unwrap().input, "cone_angle");
     let max = conical_shock_max_cone_angle_taylor_maccoll(1.4_f64, 2.0).unwrap();
     let r = conical_shock_wave_angle_taylor_maccoll_u(

@@ -23,7 +23,9 @@ use crate::conical::{
 };
 use crate::float::Float;
 use crate::regime::ShockBranch;
-use crate::uncertain::{Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, finish};
+use crate::uncertain::{
+    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, finish,
+};
 use crate::uncertain_ops::{D, add_range_warnings, forms};
 use crate::uncertain_shock::ob_dual;
 use crate::uncertain_wave::lenient;
@@ -287,11 +289,8 @@ pub fn conical_shock_flow_taylor_maccoll_u<T: Float>(
         surface_mach: field(&all[1]),
         surface_pressure_ratio: field(&all[2]),
     };
-    if let (Err(u), Err(_), Err(_)) = (
-        out.cone_angle,
-        out.surface_mach,
-        out.surface_pressure_ratio,
-    ) {
+    if let (Err(u), Err(_), Err(_)) = (out.cone_angle, out.surface_mach, out.surface_pressure_ratio)
+    {
         return Err(UncertainError::Unavailable(u));
     }
     Ok(out)
