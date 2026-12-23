@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import mpmath as mp
+from formulas import pm_nu, ray_t
 
 mp.mp.dps = 50
 
@@ -321,11 +322,6 @@ def ray_p(g: Num, m: Num) -> Num:
     return (g + 1) / (1 + g * m * m)
 
 
-def ray_t(g: Num, m: Num) -> Num:
-    """Rayleigh temperature ratio T/T*."""
-    return ((g + 1) * m / (1 + g * m * m)) ** 2
-
-
 def ray_rho(g: Num, m: Num) -> Num:
     """Rayleigh density ratio rho/rho*."""
     return (1 / (m * m) + g) / (g + 1)
@@ -334,13 +330,6 @@ def ray_rho(g: Num, m: Num) -> Num:
 def ray_v(g: Num, m: Num) -> Num:
     """Rayleigh velocity ratio V/V*."""
     return (g + 1) / (1 / (m * m) + g)
-
-
-def pm_nu(g: Num, m: Num) -> Num:
-    """Prandtl-Meyer angle."""
-    k = (g + 1) / (g - 1)
-    x = mp.sqrt(m * m - 1)
-    return mp.sqrt(k) * mp.atan(x / mp.sqrt(k)) - mp.atan(x)
 
 
 def pm_max(g: Num) -> Num:
@@ -392,12 +381,12 @@ def lines_part3() -> list[str]:
     lines: list[str] = []
     ms = [mp.mpf("0.4"), mp.mpf("1.5"), mp.mpf("3")]
     fw = [(g, m) for g in GAMMAS2 for m in ms]
-    for name, f in [
+    for name, f in (
         ("rayleigh_pressure_ratio", ray_p),
         ("rayleigh_temperature_ratio", ray_t),
         ("rayleigh_density_ratio", ray_rho),
         ("rayleigh_velocity_ratio", ray_v),
-    ]:
+    ):
         lines += row2(name, "", f, fw)
     mach_pts = [(g, mp.mpf(m)) for g in GAMMAS2 for m in ("1.05", "1.2", "2", "5")]
     lines += row2("prandtl_meyer_angle", "", pm_nu, mach_pts)
@@ -591,7 +580,7 @@ def tm_grad(g: Num, m: Num, b: Num) -> list[list[Num]]:
         for i in range(3):
             vals = []
             for k in (-1, 1):
-                y = list(x)
+                y = x.copy()
                 y[i] = x[i] + k * STEP
                 vals.append(tm_surface(*y))
             for o in range(3):
@@ -628,7 +617,7 @@ def lines_conical() -> list[str]:
         cols += [str(mp.nstr(p[2], 30)), *[str(mp.nstr(x, 30)) for x in (-cg[0] / tb, -cg[1] / tb, 1 / tb)]]
         lines.append("\t".join(cols))
     # Largest cone angle: the partial derivatives at the peak wave angle (envelope theorem).
-    for g, m in [(mp.mpf("1.4"), mp.mpf("2"))]:
+    for g, m in ((mp.mpf("1.4"), mp.mpf("2")),):
         lo, hi = mp.asin(1 / m) + mp.mpf("0.02"), mp.pi / 2 - mp.mpf("0.02")
         ratio = (mp.sqrt(5) - 1) / 2
         for _ in range(22):
