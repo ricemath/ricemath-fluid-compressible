@@ -54,9 +54,14 @@ impl core::error::Error for BatchError {}
 ///
 /// # How it fits
 ///
-/// Call [`isentropic_temperature_ratio_batch`](crate::batch::isentropic_temperature_ratio_batch) to perform a batch calculation after inspecting the selected implementation.
+/// Call [`crate::batch::isentropic_temperature_ratio_batch`] to perform a batch calculation after
+/// inspecting the selected implementation.
 ///
-/// The result names the arithmetic implementation selected for batch calls. The choice checks build features and processor support before using instructions that handle several values at once. The [SIMD dispatch](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) supplies the method. The default build uses scalar arithmetic, and enabled SIMD builds can select AVX2 or NEON.
+/// The result names the arithmetic implementation selected for batch calls. The choice checks build
+/// features and processor support before using instructions that handle several values at once. The
+/// [SIMD dispatch](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) supplies the
+/// method. The default build uses scalar arithmetic, and enabled SIMD builds can select AVX2 or
+/// NEON.
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if crate::x86_64::available() {

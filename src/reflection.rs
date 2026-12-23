@@ -30,7 +30,8 @@ pub struct RegularReflection<T> {
     pub pressure_ratio: T,
 }
 
-/// Use this to find the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+/// Use this to find the flow state after a slanted shock hits a flat wall and a second shock turns
+/// the flow back along the wall.
 ///
 /// Regular reflection of an oblique shock with wave angle `incident_beta` from a wall that
 /// is parallel to the free stream.
@@ -62,9 +63,13 @@ pub struct RegularReflection<T> {
 ///
 /// # How it fits
 ///
-/// This call uses [`oblique_shock_wave_angle`](crate::oblique_wave::oblique_shock_wave_angle) to find the reflected shock angle.
+/// This call uses [`crate::oblique_wave::oblique_shock_wave_angle`] to find the reflected shock angle.
 ///
-/// The returned state describes two shocks that return the gas to a direction parallel to the wall. The calculation finds the first turn, then asks a second shock to undo it. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. It excludes subsonic intermediate flow and does not model a reflection with a third shock front, called Mach reflection.
+/// The returned state describes two shocks that return the gas to a direction parallel to the wall.
+/// The calculation finds the first turn, then asks a second shock to undo it. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. It excludes subsonic
+/// intermediate flow and does not model a reflection with a third shock front, called Mach
+/// reflection.
 pub fn oblique_shock_regular_reflection<T: Float>(
     gamma: T,
     mach: T,
@@ -122,9 +127,12 @@ pub fn oblique_shock_regular_reflection<T: Float>(
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_pressure_ratio`](crate::normal_shock::normal_shock_pressure_ratio) for the incident pressure rise that feeds this calculation.
+/// Use [`crate::normal_shock::normal_shock_pressure_ratio`] for the incident pressure rise that feeds this calculation.
 ///
-/// The result compares the final end-wall pressure with pressure just behind the incident shock. The calculation substitutes the incident pressure rise into the reflected-shock formula. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. An incident Mach number of one gives a ratio of one.
+/// The result compares the final end-wall pressure with pressure just behind the incident shock.
+/// The calculation substitutes the incident pressure rise into the reflected-shock formula. The
+/// [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions)
+/// supplies the method. An incident Mach number of one gives a ratio of one.
 pub fn end_wall_reflected_shock_pressure_ratio<T: Float>(
     gamma: T,
     incident_mach: T,

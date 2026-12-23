@@ -42,7 +42,10 @@ use crate::{normal_shock_density_ratio, normal_shock_pressure_ratio, oblique_sho
 ///
 /// Use [`shock_polar_pressure`] to describe the same shock by its pressure and turn.
 ///
-/// The two results locate a point on a plot of possible downstream velocities, called a shock polar. The calculation uses compression to find the speed lost across the front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must be at least the Mach angle.
+/// The two results locate a point on a plot of possible downstream velocities, called a shock
+/// polar. The calculation uses compression to find the speed lost across the front. The
+/// [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The
+/// wave angle must be at least the Mach angle.
 pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {
     // Checks all inputs and the Mach angle.
     oblique_shock_deflection(gamma, mach, beta)?;
@@ -83,7 +86,10 @@ pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, 
 ///
 /// Use [`shock_polar_velocity`] to plot the same shock in terms of velocity.
 ///
-/// The results locate a point on a plot of pressure against turning angle, called a shock polar. The calculation applies the pressure jump to the speed crossing the slanted front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. All wave angles must remain between the Mach angle and a right angle.
+/// The results locate a point on a plot of pressure against turning angle, called a shock polar.
+/// The calculation applies the pressure jump to the speed crossing the slanted front. The
+/// [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. All
+/// wave angles must remain between the Mach angle and a right angle.
 pub fn shock_polar_pressure<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {
     let theta = oblique_shock_deflection(gamma, mach, beta)?;
     let p = normal_shock_pressure_ratio(gamma, (mach * beta.sin()).max(T::ONE))?;

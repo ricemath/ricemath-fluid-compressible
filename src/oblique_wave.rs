@@ -40,7 +40,8 @@ fn mach_angle<T: Float>(mach: T) -> T {
     }
 }
 
-/// Use this to find the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one.
+/// Use this to find the angle of the shock that a wedge makes, when you know the wedge turn. One
+/// turn fits two shocks, a weak one and a strong one, so you choose one.
 ///
 /// Wave angle of an attached oblique shock for a deflection `theta`, in radians.
 ///
@@ -84,9 +85,12 @@ fn mach_angle<T: Float>(mach: T) -> T {
 ///
 /// # How it fits
 ///
-/// Call [`oblique_shock_max_deflection`](crate::oblique::oblique_shock_max_deflection) to check the attached-shock limit before choosing a turn.
+/// Call [`crate::oblique::oblique_shock_max_deflection`] to check the attached-shock limit before choosing a turn.
 ///
-/// The result is the weak or strong wave angle that produces the chosen turn. The solver narrows an interval on one side of the maximum-turn wave angle. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A turn above the attached-shock limit has no solution, and accuracy is sensitive to the input near that limit.
+/// The result is the weak or strong wave angle that produces the chosen turn. The solver narrows an
+/// interval on one side of the maximum-turn wave angle. The [Illinois false-position
+/// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A turn above the
+/// attached-shock limit has no solution, and accuracy is sensitive to the input near that limit.
 pub fn oblique_shock_wave_angle<T: Float>(
     gamma: T,
     mach: T,

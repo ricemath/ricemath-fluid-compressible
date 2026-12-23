@@ -92,9 +92,12 @@ use crate::isentropic::{half_gamma_minus_one_mach_squared, isentropic_area_ratio
 ///
 /// # How it fits
 ///
-/// Use [`fanno_mach_from_temperature_ratio`](crate::fanno_inverse::fanno_mach_from_temperature_ratio) to recover the Mach number from this result.
+/// Use [`crate::fanno_inverse::fanno_mach_from_temperature_ratio`] to recover the Mach number from this result.
 ///
-/// The result compares the local temperature with the temperature at the sonic reference state. Energy conservation relates the temperature drop to the increase in squared Mach number. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+/// The result compares the local temperature with the temperature at the sonic reference state.
+/// Energy conservation relates the temperature drop to the increase in squared Mach number. The
+/// [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must
+/// be positive, and the ratio is one at Mach 1.
 pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -142,9 +145,12 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 ///
 /// # How it fits
 ///
-/// Use [`fanno_mach_from_pressure_ratio`](crate::fanno_inverse::fanno_mach_from_pressure_ratio) to recover the Mach number from this result.
+/// Use [`crate::fanno_inverse::fanno_mach_from_pressure_ratio`] to recover the Mach number from this result.
 ///
-/// The result compares local pressure with pressure at the sonic reference state. The formula combines the temperature change with the speed change in the constant-area duct. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+/// The result compares local pressure with pressure at the sonic reference state. The formula
+/// combines the temperature change with the speed change in the constant-area duct. The [Fanno-flow
+/// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
+/// and the ratio is one at Mach 1.
 pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -194,7 +200,10 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// Use [`fanno_velocity_ratio`] to check the matching mass-conservation relation.
 ///
-/// The result compares local density with density at the sonic reference state. Mass conservation makes this ratio the reciprocal of the velocity ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+/// The result compares local density with density at the sonic reference state. Mass conservation
+/// makes this ratio the reciprocal of the velocity ratio. The [Fanno-flow
+/// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
+/// and the ratio is one at Mach 1.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -245,7 +254,10 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// Use [`fanno_density_ratio`] to check the matching mass-conservation relation.
 ///
-/// The result compares local speed with speed at the sonic reference state. The formula combines the Mach number with the square root of the temperature ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
+/// The result compares local speed with speed at the sonic reference state. The formula combines
+/// the Mach number with the square root of the temperature ratio. The [Fanno-flow
+/// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
+/// and the ratio is one at Mach 1.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -255,7 +267,8 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value((c / (r + h)).sqrt())
 }
 
-/// Use this to find how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken.
+/// Use this to find how the stagnation pressure compares with its value at Mach 1 in a duct with
+/// friction. It shows how much pressure friction has taken.
 ///
 /// The total pressure ratio `p0/p0* = ((2 + (gamma - 1) M^2)/(gamma + 1))^e / M`,
 /// with `e = (gamma + 1)/(2 (gamma - 1))`, evaluated through the isentropic area ratio.
@@ -296,9 +309,12 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`fanno_mach_from_total_pressure_ratio`](crate::fanno_inverse::fanno_mach_from_total_pressure_ratio) to recover the Mach number from this result.
+/// Use [`crate::fanno_inverse::fanno_mach_from_total_pressure_ratio`] to recover the Mach number from this result.
 ///
-/// The result compares local pressure at rest with its value at the sonic reference state. The same algebra as the isentropic area ratio gives this Fanno ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The minimum is one at Mach 1, and two branches can give the same larger ratio.
+/// The result compares local pressure at rest with its value at the sonic reference state. The same
+/// algebra as the isentropic area ratio gives this Fanno ratio. The [Fanno-flow
+/// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The minimum is one at
+/// Mach 1, and two branches can give the same larger ratio.
 pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -320,7 +336,8 @@ fn log_remainder<T: Float>(u: T) -> T {
     sum
 }
 
-/// Use this to find how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow.
+/// Use this to find how much duct (friction length over diameter) the flow needs to reach Mach 1
+/// from a given Mach number. You need it to find the longest duct that does not choke the flow.
 ///
 /// The friction parameter `4 f L* / D`, with the Fanning factor `f`:
 /// `(1 - M^2)/(gamma M^2) + (gamma + 1)/(2 gamma) ln((gamma + 1) M^2/(2 + (gamma - 1) M^2))`.
@@ -361,9 +378,12 @@ fn log_remainder<T: Float>(u: T) -> T {
 ///
 /// # How it fits
 ///
-/// Use [`fanno_mach_from_friction_parameter`](crate::fanno_inverse::fanno_mach_from_friction_parameter) to recover the Mach number from this result.
+/// Use [`crate::fanno_inverse::fanno_mach_from_friction_parameter`] to recover the Mach number from this result.
 ///
-/// The result measures the friction length left before the duct flow reaches Mach 1. The formula combines a speed term with a logarithm of the temperature and speed terms. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. It evaluates the small terms near Mach 1 with a series to reduce rounding loss.
+/// The result measures the friction length left before the duct flow reaches Mach 1. The formula
+/// combines a speed term with a logarithm of the temperature and speed terms. The [Fanno-flow
+/// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. It evaluates the small
+/// terms near Mach 1 with a series to reduce rounding loss.
 pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;

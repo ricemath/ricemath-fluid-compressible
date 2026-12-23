@@ -94,7 +94,8 @@ fn march<T: Float>(gamma: T, mach: T, beta: T) -> Result<Option<(T, T, T)>, Erro
     Ok(None)
 }
 
-/// Use this to find the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+/// Use this to find the cone shape and surface flow that fit a known shock angle around a sharp
+/// cone pointed into the flow.
 ///
 /// Cone angle and surface state of the conical shock with wave angle `beta`
 /// (Taylor-Maccoll).
@@ -126,7 +127,11 @@ fn march<T: Float>(gamma: T, mach: T, beta: T) -> Result<Option<(T, T, T)>, Erro
 ///
 /// Use [`conical_shock_wave_angle_taylor_maccoll`] when the cone half angle is known instead of the wave angle.
 ///
-/// The result describes the cone surface where the gas stops moving toward the cone axis. The calculation follows changes in velocity from the shock toward the axis, a process called integration. The [fourth-order Runge-Kutta method](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods) supplies the method. It uses 4000 steps for f64 or 500 for f32, and accuracy falls for very thin cones.
+/// The result describes the cone surface where the gas stops moving toward the cone axis. The
+/// calculation follows changes in velocity from the shock toward the axis, a process called
+/// integration. The [fourth-order Runge-Kutta
+/// method](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods) supplies the method. It uses
+/// 4000 steps for f64 or 500 for f32, and accuracy falls for very thin cones.
 pub fn conical_shock_flow_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,
@@ -212,7 +217,10 @@ fn peak<T: Float>(gamma: T, mach: T) -> Result<(T, T), Error> {
 ///
 /// This search repeatedly evaluates [`conical_shock_flow_taylor_maccoll`] to locate the peak.
 ///
-/// The result is the largest cone half angle found among attached shock solutions. The search repeatedly removes the part of a wave-angle interval that cannot contain the peak. The [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) supplies the method. It runs 40 search steps and inherits the loss of accuracy for very thin cones.
+/// The result is the largest cone half angle found among attached shock solutions. The search
+/// repeatedly removes the part of a wave-angle interval that cannot contain the peak. The
+/// [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) supplies the
+/// method. It runs 40 search steps and inherits the loss of accuracy for very thin cones.
 pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,
@@ -260,7 +268,10 @@ pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
 ///
 /// Call [`conical_shock_max_cone_angle_taylor_maccoll`] to check the attached-cone limit.
 ///
-/// The result is the weak or strong shock angle that fits the cone surface. The search halves an interval of wave angles and tests which side gives the required cone angle. The [bisection method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. The cone angle must be positive and no greater than the computed attached maximum.
+/// The result is the weak or strong shock angle that fits the cone surface. The search halves an
+/// interval of wave angles and tests which side gives the required cone angle. The [bisection
+/// method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. The cone angle must
+/// be positive and no greater than the computed attached maximum.
 pub fn conical_shock_wave_angle_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,

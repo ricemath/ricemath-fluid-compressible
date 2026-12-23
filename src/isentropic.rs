@@ -26,7 +26,8 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
     (gamma - T::ONE) * mach * mach * T::HALF
 }
 
-/// Use this to find how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank.
+/// Use this to find how much colder the moving gas is than the same gas at rest. You need it to
+/// find the gas temperature from the temperature in the tank.
 ///
 /// The stagnation temperature ratio `T0/T = 1 + (gamma - 1) M^2 / 2`.
 ///
@@ -66,16 +67,21 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 ///
 /// # How it fits
 ///
-/// Use [`isentropic_mach_from_temperature_ratio`](crate::isentropic_inverse::isentropic_mach_from_temperature_ratio) to recover the Mach number from this ratio.
+/// Use [`crate::isentropic_inverse::isentropic_mach_from_temperature_ratio`] to recover the Mach
+/// number from this ratio.
 ///
-/// The result compares the temperature at rest with the temperature in the moving gas. The formula adds the heating due to stopping the flow to a ratio of one. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It accepts Mach 0 and above, and reports a result too large for the number type.
+/// The result compares the temperature at rest with the temperature in the moving gas. The formula
+/// adds the heating due to stopping the flow to a ratio of one. The [isentropic-flow
+/// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It accepts
+/// Mach 0 and above, and reports a result too large for the number type.
 pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
     value(T::ONE + half_gamma_minus_one_mach_squared(gamma, mach))
 }
 
-/// Use this to find how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank.
+/// Use this to find how much lower the pressure is in the moving gas than in the same gas at rest.
+/// You need it to find the pressure along a nozzle from the pressure in the tank.
 ///
 /// The stagnation pressure ratio `p0/p = (1 + (gamma - 1) M^2 / 2)^(gamma / (gamma - 1))`.
 ///
@@ -115,9 +121,13 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 ///
 /// # How it fits
 ///
-/// Use [`isentropic_mach_from_pressure_ratio`](crate::isentropic_inverse::isentropic_mach_from_pressure_ratio) when the pressure ratio is known instead of the Mach number.
+/// Use [`crate::isentropic_inverse::isentropic_mach_from_pressure_ratio`] when the pressure ratio
+/// is known instead of the Mach number.
 ///
-/// The result compares pressure at rest with pressure in the moving gas. The calculation raises the temperature ratio to a power using a logarithm, which undoes an exponential. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. A logarithm evaluated near one reduces rounding loss when gamma is close to one.
+/// The result compares pressure at rest with pressure in the moving gas. The calculation raises the
+/// temperature ratio to a power using a logarithm, which undoes an exponential. The
+/// [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the
+/// method. A logarithm evaluated near one reduces rounding loss when gamma is close to one.
 pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -125,7 +135,8 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
     value((gamma / (gamma - T::ONE) * q.ln_1p()).exp())
 }
 
-/// Use this to find how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow.
+/// Use this to find how much less dense the moving gas is than the same gas at rest. You need it to
+/// find the gas density along a flow.
 ///
 /// The stagnation density ratio `rho0/rho = (1 + (gamma - 1) M^2 / 2)^(1 / (gamma - 1))`.
 ///
@@ -166,7 +177,10 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 ///
 /// Combine this with [`isentropic_temperature_ratio`] to relate density, temperature and pressure.
 ///
-/// The result compares density at rest with density in the moving gas. The calculation raises the temperature ratio to a power set by gamma. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. The logarithm form keeps small temperature changes when gamma is near one.
+/// The result compares density at rest with density in the moving gas. The calculation raises the
+/// temperature ratio to a power set by gamma. The [isentropic-flow
+/// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. The logarithm
+/// form keeps small temperature changes when gamma is near one.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -174,7 +188,8 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
     value((q.ln_1p() / (gamma - T::ONE)).exp())
 }
 
-/// Use this to find how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
+/// Use this to find how large the flow area must be at a given Mach number, compared with the
+/// narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle.
 ///
 /// The area ratio `A/A*` of isentropic flow: the flow area at Mach `M` over the area where
 /// the flow is sonic.
@@ -218,9 +233,13 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 ///
 /// # How it fits
 ///
-/// Use [`isentropic_mach_from_area_ratio`](crate::isentropic_inverse::isentropic_mach_from_area_ratio) with a chosen branch to turn a nozzle area ratio into a Mach number.
+/// Use [`crate::isentropic_inverse::isentropic_mach_from_area_ratio`] with a chosen branch to turn
+/// a nozzle area ratio into a Mach number.
 ///
-/// The result compares the local flow area with the area where the same flow would reach Mach 1. The formula balances the amount of gas crossing each area with the change in density and speed. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. Mach must be positive, and both sides of Mach 1 can give the same area ratio.
+/// The result compares the local flow area with the area where the same flow would reach Mach 1.
+/// The formula balances the amount of gas crossing each area with the change in density and speed.
+/// The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the
+/// method. Mach must be positive, and both sides of Mach 1 can give the same area ratio.
 pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;

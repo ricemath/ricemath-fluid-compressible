@@ -112,7 +112,8 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
     Ok((beta, theta))
 }
 
-/// Use this to find how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock.
+/// Use this to find how far a slanted shock turns the flow, when you know the angle of the shock.
+/// You need it to find the wedge angle behind a shock.
 ///
 /// Flow deflection `atan2(2 cos(beta) (M² sin²(beta) - 1),
 /// sin(beta) (M² (gamma + cos(2 beta)) + 2))`, in radians.
@@ -149,9 +150,12 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
 ///
 /// # How it fits
 ///
-/// Use [`oblique_shock_wave_angle`](crate::oblique_wave::oblique_shock_wave_angle) when the required turn is known and the wave angle is unknown.
+/// Use [`crate::oblique_wave::oblique_shock_wave_angle`] when the required turn is known and the wave angle is unknown.
 ///
-/// The result is the angle through which a slanted shock turns the flow. The formula uses the part of the incoming speed that crosses the shock face. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. A wave angle below the Mach angle cannot produce a shock.
+/// The result is the angle through which a slanted shock turns the flow. The formula uses the part
+/// of the incoming speed that crosses the shock face. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. A wave angle below
+/// the Mach angle cannot produce a shock.
 pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     value(deflection_of(gamma, mach, beta))
@@ -197,7 +201,10 @@ pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<
 ///
 /// Call [`oblique_shock_deflection`] with the same inputs to obtain the new flow direction.
 ///
-/// The result is the Mach number after the slanted shock. The calculation applies a normal shock to the speed crossing the front, then accounts for the new flow direction. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must be at least the Mach angle, and angles use radians.
+/// The result is the Mach number after the slanted shock. The calculation applies a normal shock to
+/// the speed crossing the front, then accounts for the new flow direction. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must
+/// be at least the Mach angle, and angles use radians.
 pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     let s = beta.sin();
@@ -209,7 +216,9 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
     value(((T::TWO * rn + gm1) / (T::TWO * gamma - gm1 * rn)).sqrt() / delta.sin())
 }
 
-/// Use this to find the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
+/// Use this to find the largest turn that an attached slanted shock can make at a given Mach
+/// number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off
+/// the wedge).
 ///
 /// Maximum attached shock deflection, in radians.
 ///
@@ -244,7 +253,10 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 ///
 /// Use [`oblique_shock_max_deflection_wave_angle`] to locate the wave angle at this limit.
 ///
-/// The result is the largest turn that an attached slanted shock can produce. The formula finds the peak of the turning-angle relation. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+/// The result is the largest turn that an attached slanted shock can produce. The formula finds the
+/// peak of the turning-angle relation. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
+/// avoids subtracting nearly equal values near upstream Mach 1.
 pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.1)
 }
@@ -285,12 +297,16 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 ///
 /// Use [`oblique_shock_max_deflection`] for the turning angle at this wave angle.
 ///
-/// The result is the wave angle at the largest attached turn. The formula finds where increasing the wave angle stops increasing the turn. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+/// The result is the wave angle at the largest attached turn. The formula finds where increasing
+/// the wave angle stops increasing the turn. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
+/// avoids subtracting nearly equal values near upstream Mach 1.
 pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.0)
 }
 
-/// Use this to find the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
+/// Use this to find the shock angle at which the flow behind the shock is exactly at Mach 1. A
+/// steeper shock gives subsonic flow behind it.
 ///
 /// Wave angle where the downstream Mach number is 1, in radians.
 ///
@@ -326,7 +342,10 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 ///
 /// Use [`oblique_shock_sonic_deflection`] for the corresponding turn.
 ///
-/// The result is the wave angle that leaves the downstream flow at the speed of sound. The formula imposes downstream Mach 1 on the slanted-shock relations. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+/// The result is the wave angle that leaves the downstream flow at the speed of sound. The formula
+/// imposes downstream Mach 1 on the slanted-shock relations. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
+/// avoids subtracting nearly equal values near upstream Mach 1.
 pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.0)
 }
@@ -366,7 +385,10 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 ///
 /// Use [`oblique_shock_sonic_wave_angle`] for the matching wave angle.
 ///
-/// The result is the turn that leaves the downstream flow at the speed of sound. The calculation finds the sonic wave angle and evaluates the turning relation there. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation avoids subtracting nearly equal values near upstream Mach 1.
+/// The result is the turn that leaves the downstream flow at the speed of sound. The calculation
+/// finds the sonic wave angle and evaluates the turning relation there. The [oblique-shock
+/// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
+/// avoids subtracting nearly equal values near upstream Mach 1.
 pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.1)
 }

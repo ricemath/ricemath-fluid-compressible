@@ -7,3 +7,4 @@ The baseline page checker passes, but a focused criterion check fails: all 53 gu
 - 2026-12-23T04:08:09Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md.
 Added function-specific explanations and cross-links for all 64 public free functions, including module APIs, while retaining original guide paragraphs and Rustdoc facts. Next: verify structure, preservation and Rustdoc links.
 The page and public-doc checkers pass. Rustdoc found redundant same-module link targets; removed those targets and retained qualified cross-module links. The launcher advances HEAD, so preservation checks will use the original task base.
+All 13 Wikipedia reading targets open as relevant English articles through the link-verification tool. A direct HTTP-status test is running. The full gate has passed initial linting and scalar tests; Rustdoc targets were simplified again for imported items.

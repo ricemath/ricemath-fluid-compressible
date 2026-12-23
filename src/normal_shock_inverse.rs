@@ -83,9 +83,12 @@ fn no_value(reason: &'static str) -> Error {
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_pressure_ratio`](crate::normal_shock::normal_shock_pressure_ratio) to predict the ratio from a known upstream Mach number.
+/// Use [`crate::normal_shock::normal_shock_pressure_ratio`] to predict the ratio from a known upstream Mach number.
 ///
-/// The result is the upstream Mach number that gives the measured pressure ratio. The calculation rearranges the pressure jump and takes a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The ratio must be at least one, with one giving Mach 1.
+/// The result is the upstream Mach number that gives the measured pressure ratio. The calculation
+/// rearranges the pressure jump and takes a square root. The [normal-shock
+/// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
+/// method. The ratio must be at least one, with one giving Mach 1.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -134,9 +137,13 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_density_ratio`](crate::normal_shock::normal_shock_density_ratio) to predict the ratio from a known upstream Mach number.
+/// Use [`crate::normal_shock::normal_shock_density_ratio`] to predict the ratio from a known upstream Mach number.
 ///
-/// The result is the upstream Mach number that gives the measured density ratio. The calculation rearranges the compression formula and takes a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The finite density limit is excluded, and rounding near it can hide a valid finite Mach number.
+/// The result is the upstream Mach number that gives the measured density ratio. The calculation
+/// rearranges the compression formula and takes a square root. The [normal-shock
+/// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
+/// method. The finite density limit is excluded, and rounding near it can hide a valid finite Mach
+/// number.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -201,9 +208,13 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_temperature_ratio`](crate::normal_shock::normal_shock_temperature_ratio) to predict the ratio from a known upstream Mach number.
+/// Use [`crate::normal_shock::normal_shock_temperature_ratio`] to predict the ratio from a known upstream Mach number.
 ///
-/// The result is the upstream Mach number that gives the measured temperature ratio. The calculation solves a quadratic equation, an equation with a squared unknown, for the squared Mach number. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The ratio must be at least one and must use absolute temperatures.
+/// The result is the upstream Mach number that gives the measured temperature ratio. The
+/// calculation solves a quadratic equation, an equation with a squared unknown, for the squared
+/// Mach number. The [normal-shock
+/// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
+/// method. The ratio must be at least one and must use absolute temperatures.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -261,9 +272,13 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_mach`](crate::normal_shock::normal_shock_mach) when the upstream Mach number is already known.
+/// Use [`crate::normal_shock::normal_shock_mach`] when the upstream Mach number is already known.
 ///
-/// The result is the Mach number before a normal shock. The calculation reverses the downstream-Mach formula using a square root. The [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the method. The downstream Mach number must exceed its infinite-upstream-speed limit and be at most one.
+/// The result is the Mach number before a normal shock. The calculation reverses the
+/// downstream-Mach formula using a square root. The [normal-shock
+/// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
+/// method. The downstream Mach number must exceed its infinite-upstream-speed limit and be at most
+/// one.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
     let gm1 = gamma - T::ONE;
@@ -320,9 +335,13 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 ///
 /// # How it fits
 ///
-/// Use [`normal_shock_total_pressure_ratio`](crate::normal_shock::normal_shock_total_pressure_ratio) to predict the ratio from a known upstream Mach number.
+/// Use [`crate::normal_shock::normal_shock_total_pressure_ratio`] to predict the ratio from a known
+/// upstream Mach number.
 ///
-/// The result is the upstream Mach number that gives the measured total pressure ratio. The solver narrows an interval whose pressure-loss ratios surround the target. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The ratio must be greater than zero and at most one, and one gives Mach 1.
+/// The result is the upstream Mach number that gives the measured total pressure ratio. The solver
+/// narrows an interval whose pressure-loss ratios surround the target. The [Illinois false-position
+/// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The ratio must be
+/// greater than zero and at most one, and one gives Mach 1.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,

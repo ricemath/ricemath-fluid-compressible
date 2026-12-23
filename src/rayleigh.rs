@@ -86,9 +86,12 @@ use crate::isentropic::half_gamma_minus_one_mach_squared;
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_mach_from_pressure_ratio`](crate::rayleigh_inverse::rayleigh_mach_from_pressure_ratio) to recover the Mach number from this ratio.
+/// Use [`crate::rayleigh_inverse::rayleigh_mach_from_pressure_ratio`] to recover the Mach number from this ratio.
 ///
-/// The result compares local pressure with pressure at the sonic reference state. Momentum conservation gives a ratio that falls as squared Mach number grows. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed, and the ratio is one at Mach 1.
+/// The result compares local pressure with pressure at the sonic reference state. Momentum
+/// conservation gives a ratio that falls as squared Mach number grows. The [Rayleigh-flow
+/// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed,
+/// and the ratio is one at Mach 1.
 pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -136,7 +139,10 @@ pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 ///
 /// Use [`rayleigh_total_temperature_ratio`] to compare the related sonic-reference ratio.
 ///
-/// The result compares local temperature with temperature at the sonic reference state. The formula combines pressure and density changes from momentum and mass conservation. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The largest static temperature occurs at Mach one divided by the square root of gamma, so Mach 1 is not its peak.
+/// The result compares local temperature with temperature at the sonic reference state. The formula
+/// combines pressure and density changes from momentum and mass conservation. The [Rayleigh-flow
+/// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The largest static
+/// temperature occurs at Mach one divided by the square root of gamma, so Mach 1 is not its peak.
 pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -185,7 +191,10 @@ pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 ///
 /// Use [`rayleigh_velocity_ratio`] to compare the related sonic-reference ratio.
 ///
-/// The result compares local density with density at the sonic reference state. Mass and momentum conservation relate the density to the squared Mach number. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach must be positive because the density ratio grows without bound toward Mach 0.
+/// The result compares local density with density at the sonic reference state. Mass and momentum
+/// conservation relate the density to the squared Mach number. The [Rayleigh-flow
+/// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach must be
+/// positive because the density ratio grows without bound toward Mach 0.
 pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -234,7 +243,10 @@ pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// Use [`rayleigh_density_ratio`] to compare the related sonic-reference ratio.
 ///
-/// The result compares local speed with speed at the sonic reference state. Mass conservation makes it the reciprocal of the density ratio when Mach is positive. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed and gives zero speed ratio.
+/// The result compares local speed with speed at the sonic reference state. Mass conservation makes
+/// it the reciprocal of the density ratio when Mach is positive. The [Rayleigh-flow
+/// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed
+/// and gives zero speed ratio.
 pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -242,7 +254,8 @@ pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
     value((gamma + T::ONE) / (r + gamma))
 }
 
-/// Use this to find how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1.
+/// Use this to find how much heat the flow can still take before it reaches Mach 1. It compares the
+/// stagnation temperature with its value at Mach 1.
 ///
 /// The Rayleigh stagnation-temperature ratio `T0/T0*`.
 ///
@@ -286,9 +299,13 @@ pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_mach_from_total_temperature_ratio`](crate::rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio) to recover the Mach number from this ratio.
+/// Use [`crate::rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio`] to recover the Mach
+/// number from this ratio.
 ///
-/// The result compares local temperature at rest with its value at the sonic reference state. The calculation combines the static temperature ratio with the heating due to bringing the gas to rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The ratio peaks at Mach 1, so its inverse needs a chosen branch.
+/// The result compares local temperature at rest with its value at the sonic reference state. The
+/// calculation combines the static temperature ratio with the heating due to bringing the gas to
+/// rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the
+/// method. The ratio peaks at Mach 1, so its inverse needs a chosen branch.
 pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -347,9 +364,12 @@ pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_mach_from_total_pressure_ratio`](crate::rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio) to recover the Mach number from this ratio.
+/// Use [`crate::rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio`] to recover the Mach number from this ratio.
 ///
-/// The result compares local pressure at rest with its value at the sonic reference state. The calculation combines the static pressure ratio with the pressure rise from bringing the gas to rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The ratio has its minimum at Mach 1, so its inverse needs a chosen branch.
+/// The result compares local pressure at rest with its value at the sonic reference state. The
+/// calculation combines the static pressure ratio with the pressure rise from bringing the gas to
+/// rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the
+/// method. The ratio has its minimum at Mach 1, so its inverse needs a chosen branch.
 pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
