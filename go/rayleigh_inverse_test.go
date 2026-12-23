@@ -113,6 +113,12 @@ var pendingGo = map[string]bool{
 	"rayleigh_temperature_ratio_u":                          true,
 	"rayleigh_velocity_ratio_propagate":                     true,
 	"rayleigh_velocity_ratio_u":                             true,
+	"conical_shock_flow_taylor_maccoll_u":                   true,
+	"conical_shock_flow_taylor_maccoll_propagate":           true,
+	"conical_shock_max_cone_angle_taylor_maccoll_u":         true,
+	"conical_shock_max_cone_angle_taylor_maccoll_propagate": true,
+	"conical_shock_wave_angle_taylor_maccoll_u":             true,
+	"conical_shock_wave_angle_taylor_maccoll_propagate":     true,
 }
 
 // Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
