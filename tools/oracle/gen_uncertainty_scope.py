@@ -8,9 +8,9 @@ with mpmath; input-domain boundaries are distinguished from two-sided seams.
 import re
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
-from typing import Any
 
 # mpmath builds its numeric classes at runtime; their arithmetic is dynamically typed.
 from conical_seams import cone_seams, output
@@ -77,7 +77,9 @@ def rayleigh(m: Any) -> Any:
 
 def theta(b: Any) -> Any:
     """Oblique deflection at Mach 2."""
-    return mp.atan2(2 / mp.tan(b) * (4 * mp.sin(b) ** 2 - 1), 4 * (G + mp.cos(2 * b)) + 2)
+    return mp.atan2(
+        2 / mp.tan(b) * (4 * mp.sin(b) ** 2 - 1), 4 * (G + mp.cos(2 * b)) + 2
+    )
 
 
 def fmt(v: Any) -> str:
@@ -107,7 +109,13 @@ def seam(
 
 for bits in (24, 53):
     eps = mp.mpf(2) ** (1 - bits)
-    seam(f"P{bits}", "M", mp.sqrt(mp.mpf("1.25")), lambda m, eps=eps: pm_series(m, eps), pm)
+    seam(
+        f"P{bits}",
+        "M",
+        mp.sqrt(mp.mpf("1.25")),
+        lambda m, eps=eps: pm_series(m, eps),
+        pm,
+    )
     for sign in (-1, 1):
         u0 = mp.mpf(sign) / 4
         m0 = mp.sqrt((1 + u0) / (1 - u0 * (G - 1) / 2))
@@ -141,7 +149,11 @@ for bits in (24, 53):
         inverse_temperature,
     )
 seam(
-    "A", "M", mp.mpf(2), lambda m: mp.atan2(1, mp.sqrt((m - 1) * (m + 1))), lambda m: mp.asin(1 / m)
+    "A",
+    "M",
+    mp.mpf(2),
+    lambda m: mp.atan2(1, mp.sqrt((m - 1) * (m + 1))),
+    lambda m: mp.asin(1 / m),
 )
 seam(
     "R",
@@ -350,7 +362,9 @@ for path in sorted((ROOT / "src").glob("*.rs")):
             if name.startswith(("isentropic_mach_from_", "normal_shock_mach_from_")):
                 bound = "ratio >= 1"
             elif name.startswith(("oblique_shock_", "shock_polar_")):
-                bound = "M >= 1" + ("; mu <= beta <= pi/2" if "beta:" in signature else "")
+                bound = "M >= 1" + (
+                    "; mu <= beta <= pi/2" if "beta:" in signature else ""
+                )
             elif name.startswith(("normal_shock_", "end_wall_")):
                 bound = "M >= 1"
             elif name in (
@@ -369,7 +383,10 @@ for path in sorted((ROOT / "src").glob("*.rs")):
                 "; O-peak / attached limit; Mach-angle domain edge; inherits A "
                 "where mu is evaluated"
             )
-        if name.startswith("shock_polar_") or name == "oblique_shock_regular_reflection":
+        if (
+            name.startswith("shock_polar_")
+            or name == "oblique_shock_regular_reflection"
+        ):
             transition += "; O-sonic-clamp of normal Mach to 1"
         if name.startswith("conical_"):
             transition = (
@@ -512,7 +529,12 @@ propagation. The existing independent mathematical tests retain that role.
 """
 # Compute zero-turn inverse slopes rather than inserting rounded constants.
 text = text.replace(
-    "0.8 and -0.6", f"{fmt(1 / mp.diff(theta, mp.pi / 6))} and {fmt(1 / mp.diff(theta, mp.pi / 2))}"
+    "0.8 and -0.6",
+    f"{fmt(1 / mp.diff(theta, mp.pi / 6))} and {fmt(1 / mp.diff(theta, mp.pi / 2))}",
 )
 (ROOT / "docs/uncertainty-scope.md").write_text(text)
-print("wrote uncertainty scope and", len(measurements), "50-digit formula seam measurements")
+print(
+    "wrote uncertainty scope and",
+    len(measurements),
+    "50-digit formula seam measurements",
+)

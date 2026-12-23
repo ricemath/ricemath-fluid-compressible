@@ -5,8 +5,9 @@ The event index is fixed while locating a boundary; one-sided evaluations then
 use the cells immediately before and after that boundary.
 """
 
-import mpmath as mp
 from typing import Any
+
+import mpmath as mp
 
 # mpmath builds its numeric classes at runtime; their arithmetic is dynamically typed.
 
@@ -19,9 +20,9 @@ def shock(beta: Any) -> tuple[tuple[Any, ...], Any, Any]:
     mn = m * s
     pressure = 1 + 2 * g / (g + 1) * (mn * mn - 1)
     turn = mp.atan2(2 * c * (mn * mn - 1), s * (m * m * (g + mp.cos(2 * beta)) + 2))
-    behind = mp.sqrt((1 + (g - 1) * mn * mn / 2) / (g * mn * mn - (g - 1) / 2)) / mp.sin(
-        beta - turn
-    )
+    behind = mp.sqrt(
+        (1 + (g - 1) * mn * mn / 2) / (g * mn * mn - (g - 1) / 2)
+    ) / mp.sin(beta - turn)
     speed = mp.sqrt(1 / (1 + 1 / (a * behind * behind)))
     return (speed * mp.cos(beta - turn), -speed * mp.sin(beta - turn)), behind, pressure
 
@@ -42,7 +43,8 @@ def step(t: Any, v: tuple[Any, ...], h: Any) -> tuple[Any, ...]:
     k3 = slope(t + d / 2, tuple(x + d * y / 2 for x, y in zip(v, k2, strict=True)))
     k4 = slope(t + d, tuple(x + d * y for x, y in zip(v, k3, strict=True)))
     return tuple(
-        x + d * (p + 2 * q + 2 * r + s) / 6 for x, p, q, r, s in zip(v, k1, k2, k3, k4, strict=True)
+        x + d * (p + 2 * q + 2 * r + s) / 6
+        for x, p, q, r, s in zip(v, k1, k2, k3, k4, strict=True)
     )
 
 
