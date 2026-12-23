@@ -30,7 +30,7 @@ fn signatures() -> Rows {
             rows.insert(format!("rust:{name}"), compact(signature));
         }
         if path.ends_with("float.rs") {
-            let trait_text = clean.split("impl_float").next().unwrap();
+            let trait_text = clean.split("pub trait Float:").nth(1).unwrap().split("#[inline]").next().unwrap();
             for tail in trait_text.split("    fn ").skip(1) {
                 let signature = tail.split(';').next().unwrap();
                 let name = signature.split('(').next().unwrap();
@@ -66,10 +66,10 @@ fn scalar_rows() -> Rows {
     let mut rows = Rows::new();
     macro_rules! pin {
         ($name:ident, $point:literal, $v:ident, ($($arg:expr),*), [$($field:expr),*]) => {{
-            let $v = $name::<f64>($($arg),*).unwrap();
+            let $v = $name::<f64>($($arg),*).unwrap_or_else(|e| panic!("{} point {}: {e}", stringify!($name), $point));
             rows.insert(format!("bits:{}:f64:{}", stringify!($name), $point),
                 [$($field.to_bits().to_string()),*].join(","));
-            let $v = $name::<f32>($($arg),*).unwrap();
+            let $v = $name::<f32>($($arg),*).unwrap_or_else(|e| panic!("{} point {}: {e}", stringify!($name), $point));
             rows.insert(format!("bits:{}:f32:{}", stringify!($name), $point),
                 [$($field.to_bits().to_string()),*].join(","));
         }};
@@ -107,9 +107,9 @@ fn scalar_rows() -> Rows {
     pin!(fanno_mach_from_total_pressure_ratio, 0, v, (1.3, 1.1, Regime::Subsonic), [v]);
     pin!(fanno_mach_from_total_pressure_ratio, 1, v, (1.4, 1.2, Regime::Supersonic), [v]);
     pin!(fanno_mach_from_total_pressure_ratio, 2, v, (1.6, 1.3, Regime::Subsonic), [v]);
-    pin!(fanno_mach_from_temperature_ratio, 0, v, (1.3, 1.1), [v]);
-    pin!(fanno_mach_from_temperature_ratio, 1, v, (1.4, 1.2), [v]);
-    pin!(fanno_mach_from_temperature_ratio, 2, v, (1.6, 1.3), [v]);
+    pin!(fanno_mach_from_temperature_ratio, 0, v, (1.3, 0.8), [v]);
+    pin!(fanno_mach_from_temperature_ratio, 1, v, (1.4, 0.9), [v]);
+    pin!(fanno_mach_from_temperature_ratio, 2, v, (1.6, 1.0), [v]);
     pin!(fanno_mach_from_pressure_ratio, 0, v, (1.3, 1.1), [v]);
     pin!(fanno_mach_from_pressure_ratio, 1, v, (1.4, 1.2), [v]);
     pin!(fanno_mach_from_pressure_ratio, 2, v, (1.6, 1.3), [v]);
