@@ -29,7 +29,7 @@
 //!
 //! ```
 //! use ricemath_fluid_compressible::{
-//!     expansion_fan_mach, fanno_friction_parameter, fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_friction_parameter_u,
+//!     expansion_fan_mach, fanno_friction_parameter, fanno_mach_from_friction_parameter,
 //!     isentropic_mach_from_area_ratio, mach_angle, normal_shock_mach,
 //!     normal_shock_mach_from_total_pressure_ratio, oblique_shock_deflection,
 //!     oblique_shock_wave_angle, prandtl_meyer_angle, rayleigh_mach_from_pressure_ratio,
@@ -113,7 +113,8 @@ pub use fanno::{
     fanno_velocity_ratio, fanno_velocity_ratio_propagate, fanno_velocity_ratio_u,
 };
 pub use fanno_inverse::{
-    fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
+    fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_propagate,
+    fanno_mach_from_friction_parameter_u, fanno_mach_from_pressure_ratio,
     fanno_mach_from_pressure_ratio_propagate, fanno_mach_from_pressure_ratio_u,
     fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_propagate,
     fanno_mach_from_temperature_ratio_u, fanno_mach_from_total_pressure_ratio,
