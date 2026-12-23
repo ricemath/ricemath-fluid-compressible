@@ -3,3 +3,4 @@ I will preserve function facts and executable Rust, and make only necessary docu
 I will run the page checker, Rustdoc build, and project gate to verify the result.
 This offline run will record any reading-link verification that requires outside input.
 The baseline page checker passes, but a focused criterion check fails: all 53 guide sections lack More detail. Additional module-only public functions also need guide coverage.
+- 2026-12-23T04:07:09Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md.
