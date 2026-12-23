@@ -290,6 +290,100 @@ def lines_part2() -> list[str]:
     return lines
 
 
+def ray_p(g: Num, m: Num) -> Num:
+    """Rayleigh pressure ratio p/p*."""
+    return (g + 1) / (1 + g * m * m)
+
+
+def ray_t(g: Num, m: Num) -> Num:
+    """Rayleigh temperature ratio T/T*."""
+    return ((g + 1) * m / (1 + g * m * m)) ** 2
+
+
+def ray_rho(g: Num, m: Num) -> Num:
+    """Rayleigh density ratio rho/rho*."""
+    return (1 / (m * m) + g) / (g + 1)
+
+
+def ray_v(g: Num, m: Num) -> Num:
+    """Rayleigh velocity ratio V/V*."""
+    return (g + 1) / (1 / (m * m) + g)
+
+
+def pm_nu(g: Num, m: Num) -> Num:
+    """Prandtl-Meyer angle."""
+    k = (g + 1) / (g - 1)
+    x = mp.sqrt(m * m - 1)
+    return mp.sqrt(k) * mp.atan(x / mp.sqrt(k)) - mp.atan(x)
+
+
+def pm_max(g: Num) -> Num:
+    """Largest Prandtl-Meyer angle."""
+    return mp.pi / 2 * (mp.sqrt((g + 1) / (g - 1)) - 1)
+
+
+def pm_mach(g: Num, nu: Num) -> Num:
+    """Mach number of a Prandtl-Meyer angle."""
+    return mp.findroot(
+        lambda m: pm_nu(g, m) - nu,
+        (mp.mpf(1), mp.mpf(60)),
+        solver="illinois",
+        tol=mp.mpf(10) ** -45,
+        maxsteps=500,
+    )
+
+
+def fan_mach(g: Num, m: Num, turn: Num) -> Num:
+    """Mach number after an expansion turn."""
+    return pm_mach(g, pm_nu(g, m) + turn)
+
+
+def mu_angle(m: Num) -> Num:
+    """Mach angle."""
+    return mp.asin(1 / m)
+
+
+def grad_implicit(g: Num, nu: Num) -> list[Num]:
+    """Implicit derivatives of the Mach number of a Prandtl-Meyer angle."""
+    m = pm_mach(g, nu)
+    fg = mp.diff(lambda x: pm_nu(x, m), g)
+    fm = mp.diff(lambda x: pm_nu(g, x), m)
+    return [-fg / fm, 1 / fm]
+
+
+def grad_fan(g: Num, m: Num, turn: Num) -> list[Num]:
+    """Implicit derivatives of the Mach number after an expansion turn."""
+    m2 = fan_mach(g, m, turn)
+    f1g = mp.diff(lambda x: pm_nu(x, m), g)
+    f2g = mp.diff(lambda x: pm_nu(x, m2), g)
+    f1m = mp.diff(lambda x: pm_nu(g, x), m)
+    f2m = mp.diff(lambda x: pm_nu(g, x), m2)
+    return [(f1g - f2g) / f2m, f1m / f2m, 1 / f2m]
+
+
+def lines_part3() -> list[str]:
+    """All rows of part 3 (Rayleigh and Prandtl-Meyer)."""
+    lines: list[str] = []
+    ms = [mp.mpf("0.4"), mp.mpf("1.5"), mp.mpf("3")]
+    fw = [(g, m) for g in GAMMAS2 for m in ms]
+    for name, f in [
+        ("rayleigh_pressure_ratio", ray_p),
+        ("rayleigh_temperature_ratio", ray_t),
+        ("rayleigh_density_ratio", ray_rho),
+        ("rayleigh_velocity_ratio", ray_v),
+    ]:
+        lines += row2(name, "", f, fw)
+    mach_pts = [(g, mp.mpf(m)) for g in GAMMAS2 for m in ("1.05", "1.2", "2", "5")]
+    lines += row2("prandtl_meyer_angle", "", pm_nu, mach_pts)
+    lines += row2("prandtl_meyer_max_angle", "", pm_max, [(g,) for g in GAMMAS2])
+    nu_pts = [(g, mp.mpf(n)) for g in GAMMAS2 for n in ("0.05", "0.3", "0.8")]
+    lines += row2("prandtl_meyer_mach", "", pm_mach, nu_pts, grad_implicit)
+    fan_pts = [(g, mp.mpf(m), mp.mpf(t)) for g in GAMMAS2 for m in ("1.2", "2") for t in ("0.05", "0.2")]
+    lines += row2("expansion_fan_mach", "", fan_mach, fan_pts, grad_fan)
+    lines += row2("mach_angle", "", mu_angle, [(mp.mpf(m),) for m in ("1.05", "1.5", "2", "6")])
+    return lines
+
+
 def main() -> None:
     """Write the reference table."""
     rows = []
@@ -317,6 +411,7 @@ def main() -> None:
     )
     cols = "# function\tbranch\tgamma\tx\tu_gamma\tu_x\tvalue\td_gamma\td_x\tstd_dev\n"
     rows += lines_part2()
+    rows += lines_part3()
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
 
