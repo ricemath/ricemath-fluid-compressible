@@ -11,7 +11,6 @@
 #![expect(
     clippy::indexing_slicing,
     clippy::float_cmp,
-    clippy::neg_cmp_op_on_partial_ord,
     clippy::too_many_arguments,
     clippy::type_complexity,
     reason = "fixed-size arrays indexed by loops of their own length; exact tests of a range edge; a NaN std_dev must fail the test u > 0; shared helpers take the whole input description"
