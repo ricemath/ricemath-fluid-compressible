@@ -6,6 +6,12 @@
 //! `prandtl_meyer_angle` changes its expression at `sqrt(M^2 - 1) = 1/2`; the step of the value
 //! across that seam is calculated at run time. All derivative work is in `f64`.
 
+#![expect(
+    clippy::float_cmp,
+    clippy::neg_cmp_op_on_partial_ord,
+    reason = "exact tests of a range edge; a NaN std_dev must fail the test u > 0"
+)]
+
 use crate::float::Float;
 use crate::prandtl_meyer::{
     expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
