@@ -28,9 +28,24 @@ pub struct Measured<T> {
 impl<T: Float> Measured<T> {
     /// A measured number. The value is not checked here: the function that receives it checks its range.
     ///
+    /// # Usage
+    ///
+    /// Give one measured number for each real input of a `_u` function.
+    ///
     /// # Errors
     ///
     /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_compressible::uncertain::Measured;
+    /// assert!(Measured::new(1.0_f64, 0.5).is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::exact`]: an input with no uncertainty.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -40,6 +55,21 @@ impl<T: Float> Measured<T> {
     }
 
     /// An exact number (`std_dev` 0).
+    ///
+    /// # Usage
+    ///
+    /// Use it for an input that has no uncertainty.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_compressible::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::new`]: an input with a standard deviation.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -49,12 +79,42 @@ impl<T: Float> Measured<T> {
     }
 
     /// The value.
+    ///
+    /// # Usage
+    ///
+    /// Read the number back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_compressible::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).value(), 3.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::std_dev`].
     #[must_use]
     pub fn value(&self) -> T {
         self.value
     }
 
     /// The standard deviation.
+    ///
+    /// # Usage
+    ///
+    /// Read the standard deviation back.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_compressible::uncertain::Measured;
+    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Measured::value`].
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev
