@@ -19,3 +19,4 @@
 - 2026-12-23T15:32:32Z launcher: no commit for 60 s; 1124 s elapsed. Files changed so far: docs/worker-notes/demand-e57af418ab044d569b884a0bbcb96dd4.md, tools/oracle/uncertain_reference.py.
 - 2026-12-23T15:33:33Z launcher: no commit for 60 s; 1184 s elapsed. Files changed so far: docs/worker-notes/demand-e57af418ab044d569b884a0bbcb96dd4.md, tools/oracle/uncertain_reference.py.
 - 2026-12-23T15:34:33Z launcher: no commit for 60 s; 1245 s elapsed. Files changed so far: docs/worker-notes/demand-e57af418ab044d569b884a0bbcb96dd4.md, tools/oracle/uncertain_reference.py.
+Fixed ruff lint of uncertain_reference.py; gate GREEN. Done.
