@@ -93,6 +93,7 @@ pub mod rayleigh;
 pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
+pub mod uncertain;
 pub mod vibrational;
 
 pub use batch::{
@@ -104,16 +105,23 @@ pub use regime::{Regime, ShockBranch};
 
 // Root-level re-exports of every public function, one `pub use` per module (design point C11).
 pub use fanno::{
-    fanno_density_ratio, fanno_friction_parameter, fanno_pressure_ratio, fanno_temperature_ratio,
-    fanno_total_pressure_ratio, fanno_velocity_ratio,
+    fanno_density_ratio, fanno_density_ratio_propagate, fanno_density_ratio_u,
+    fanno_friction_parameter, fanno_friction_parameter_propagate, fanno_friction_parameter_u,
+    fanno_pressure_ratio, fanno_pressure_ratio_propagate, fanno_pressure_ratio_u,
+    fanno_temperature_ratio, fanno_temperature_ratio_propagate, fanno_temperature_ratio_u,
+    fanno_total_pressure_ratio, fanno_total_pressure_ratio_propagate, fanno_total_pressure_ratio_u,
+    fanno_velocity_ratio, fanno_velocity_ratio_propagate, fanno_velocity_ratio_u,
 };
 pub use fanno_inverse::{
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
     fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio,
 };
 pub use isentropic::{
-    isentropic_area_ratio, isentropic_density_ratio, isentropic_pressure_ratio,
-    isentropic_temperature_ratio,
+    isentropic_area_ratio, isentropic_area_ratio_propagate, isentropic_area_ratio_u,
+    isentropic_density_ratio, isentropic_density_ratio_propagate, isentropic_density_ratio_u,
+    isentropic_pressure_ratio, isentropic_pressure_ratio_propagate, isentropic_pressure_ratio_u,
+    isentropic_temperature_ratio, isentropic_temperature_ratio_propagate,
+    isentropic_temperature_ratio_u,
 };
 pub use isentropic_inverse::{
     isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,

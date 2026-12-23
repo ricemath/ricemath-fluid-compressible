@@ -170,6 +170,126 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
+### isentropic_temperature_ratio_u
+
+**In plain words:** Gives the same temperature ratio as [isentropic_temperature_ratio](#isentropic_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn isentropic_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_temperature_ratio_propagate
+
+**In plain words:** Gives the same temperature ratio as [isentropic_temperature_ratio](#isentropic_temperature_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn isentropic_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_pressure_ratio_u
+
+**In plain words:** Gives the same pressure ratio as [isentropic_pressure_ratio](#isentropic_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn isentropic_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_pressure_ratio_propagate
+
+**In plain words:** Gives the same pressure ratio as [isentropic_pressure_ratio](#isentropic_pressure_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn isentropic_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_density_ratio_u
+
+**In plain words:** Gives the same density ratio as [isentropic_density_ratio](#isentropic_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn isentropic_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_density_ratio_propagate
+
+**In plain words:** Gives the same density ratio as [isentropic_density_ratio](#isentropic_density_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn isentropic_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_area_ratio_u
+
+**In plain words:** Gives the same area ratio as [isentropic_area_ratio](#isentropic_area_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn isentropic_area_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### isentropic_area_ratio_propagate
+
+**In plain words:** Gives the same area ratio as [isentropic_area_ratio](#isentropic_area_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn isentropic_area_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
+### fanno_temperature_ratio_u
+
+**In plain words:** Gives the same temperature ratio as [fanno_temperature_ratio](#fanno_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_temperature_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_temperature_ratio_propagate
+
+**In plain words:** Gives the same temperature ratio as [fanno_temperature_ratio](#fanno_temperature_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_pressure_ratio_u
+
+**In plain words:** Gives the same pressure ratio as [fanno_pressure_ratio](#fanno_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_pressure_ratio_propagate
+
+**In plain words:** Gives the same pressure ratio as [fanno_pressure_ratio](#fanno_pressure_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_density_ratio_u
+
+**In plain words:** Gives the same density ratio as [fanno_density_ratio](#fanno_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_density_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_density_ratio_propagate
+
+**In plain words:** Gives the same density ratio as [fanno_density_ratio](#fanno_density_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_density_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_velocity_ratio_u
+
+**In plain words:** Gives the same velocity ratio as [fanno_velocity_ratio](#fanno_velocity_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_velocity_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_velocity_ratio_propagate
+
+**In plain words:** Gives the same velocity ratio as [fanno_velocity_ratio](#fanno_velocity_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_velocity_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_total_pressure_ratio_u
+
+**In plain words:** Gives the same total pressure ratio as [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_total_pressure_ratio_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_total_pressure_ratio_propagate
+
+**In plain words:** Gives the same total pressure ratio as [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_total_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_friction_parameter_u
+
+**In plain words:** Gives the same friction parameter as [fanno_friction_parameter](#fanno_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+**Uncertain form:** `pub fn fanno_friction_parameter_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
+### fanno_friction_parameter_propagate
+
+**In plain words:** Gives the same friction parameter as [fanno_friction_parameter](#fanno_friction_parameter) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn fanno_friction_parameter_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
 ## Isentropic inverses
 
 These functions go the other way. You give a ratio and they give the Mach number.

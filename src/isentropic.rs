@@ -20,6 +20,7 @@
 
 use crate::error::{Error, check_gamma, check_non_negative, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{Propagated, UncertainError, finish, two_input_forms};
 
 /// `(gamma - 1) M^2 / 2`, computed as `((gamma - 1) * M) * M * 1/2`.
 pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> T {
@@ -249,6 +250,98 @@ pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     let e = gp1 / (gm1 * T::TWO);
     value((e * d.ln_1p() - mach.ln()).exp())
 }
+
+/// The exact partial derivatives `[d/dgamma, d/dMach]` of the four ratios, in `f64`.
+/// `kind`: 0 temperature, 1 pressure, 2 density, 3 area.
+pub(crate) fn ratio_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
+    let t = 1.0 + (g - 1.0) * m * m * 0.5;
+    let (t_g, t_m) = (m * m * 0.5, (g - 1.0) * m);
+    match kind {
+        0 => [t_g, t_m],
+        1 | 2 => {
+            let (a, da) = if kind == 1 {
+                (g / (g - 1.0), -1.0 / ((g - 1.0) * (g - 1.0)))
+            } else {
+                (1.0 / (g - 1.0), -1.0 / ((g - 1.0) * (g - 1.0)))
+            };
+            [v * (da * Float::ln(t) + a * t_g / t), v * a * t_m / t]
+        }
+        _ => {
+            let gp1 = g + 1.0;
+            let d = (g - 1.0) * (m * m - 1.0) / gp1;
+            let e = gp1 / ((g - 1.0) * 2.0);
+            let de = -1.0 / ((g - 1.0) * (g - 1.0));
+            let l = Float::ln_1p(d);
+            let d_g = (m * m - 1.0) * 2.0 / (gp1 * gp1);
+            let d_m = 2.0 * (g - 1.0) * m / gp1;
+            [
+                v * (de * l + e * d_g / (1.0 + d)),
+                v * (e * d_m / (1.0 + d) - 1.0 / m),
+            ]
+        }
+    }
+}
+
+fn ratio_propagate<T: Float>(
+    kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = match kind {
+        0 => isentropic_temperature_ratio(values[0], values[1]),
+        1 => isentropic_pressure_ratio(values[0], values[1]),
+        2 => isentropic_density_ratio(values[0], values[1]),
+        _ => isentropic_area_ratio(values[0], values[1]),
+    }?;
+    let grad = ratio_gradient(kind, plain.to_f64(), values[0].to_f64(), values[1].to_f64());
+    finish(
+        plain,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "mach"],
+        [Some((1.0, true)), Some((0.0, kind == 3))],
+    )
+}
+
+two_input_forms!(
+    0,
+    isentropic_temperature_ratio_u,
+    isentropic_temperature_ratio_propagate,
+    isentropic_temperature_ratio,
+    "the temperature ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
+);
+two_input_forms!(
+    1,
+    isentropic_pressure_ratio_u,
+    isentropic_pressure_ratio_propagate,
+    isentropic_pressure_ratio,
+    "the pressure ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
+);
+two_input_forms!(
+    2,
+    isentropic_density_ratio_u,
+    isentropic_density_ratio_propagate,
+    isentropic_density_ratio,
+    "the density ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
+);
+two_input_forms!(
+    3,
+    isentropic_area_ratio_u,
+    isentropic_area_ratio_propagate,
+    isentropic_area_ratio,
+    "the area ratio",
+    ratio_propagate,
+    "The area ratio has slope 0 at Mach 1 and no other seam."
+);
 
 #[cfg(test)]
 mod tests {
