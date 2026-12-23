@@ -6,9 +6,10 @@ use the cells immediately before and after that boundary.
 """
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 
-def shock(beta: mp.mpf) -> tuple[tuple[mp.mpf, ...], mp.mpf, mp.mpf]:
+def shock(beta: mpf) -> tuple[tuple[mpf, ...], mpf, mpf]:
     """Evaluate the shock relation."""
     g, m = mp.mpf("1.4"), mp.mpf(2)
     a = (g - 1) / 2
@@ -23,7 +24,7 @@ def shock(beta: mp.mpf) -> tuple[tuple[mp.mpf, ...], mp.mpf, mp.mpf]:
     return (speed * mp.cos(beta - turn), -speed * mp.sin(beta - turn)), behind, pressure
 
 
-def slope(t: mp.mpf, v: tuple[mp.mpf, ...]) -> tuple[mp.mpf, ...]:
+def slope(t: mpf, v: tuple[mpf, ...]) -> tuple[mpf, ...]:
     """Evaluate the slope relation."""
     a = mp.mpf("0.2")
     vr, vt = v
@@ -31,7 +32,7 @@ def slope(t: mp.mpf, v: tuple[mp.mpf, ...]) -> tuple[mp.mpf, ...]:
     return vt, (vt * vt * vr - c * (2 * vr + vt / mp.tan(t))) / (c - vt * vt)
 
 
-def step(t: mp.mpf, v: tuple[mp.mpf, ...], h: mp.mpf) -> tuple[mp.mpf, ...]:
+def step(t: mpf, v: tuple[mpf, ...], h: mpf) -> tuple[mpf, ...]:
     """Evaluate the step relation."""
     d = -h
     k1 = slope(t, v)
@@ -43,7 +44,7 @@ def step(t: mp.mpf, v: tuple[mp.mpf, ...], h: mp.mpf) -> tuple[mp.mpf, ...]:
     )
 
 
-def state(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, tuple[mp.mpf, ...]]:
+def state(beta: mpf, count: int, index: int) -> tuple[mpf, tuple[mpf, ...]]:
     """Evaluate the state relation."""
     v, _, _ = shock(beta)
     h = beta / count
@@ -55,7 +56,7 @@ def state(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, tuple[mp.mpf, .
     return beta - index * h, v
 
 
-def output(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, ...]:
+def output(beta: mpf, count: int, index: int) -> tuple[mpf, ...]:
     """Evaluate the output relation."""
     g, a = mp.mpf("1.4"), mp.mpf("0.2")
     t, v = state(beta, count, index)
@@ -68,9 +69,9 @@ def output(beta: mp.mpf, count: int, index: int) -> tuple[mp.mpf, ...]:
     return t - tau, surface, pressure * rise
 
 
-def fmt(x: mp.mpf) -> str:
+def fmt(x: mpf) -> str:
     """Format a seam value."""
-    return mp.nstr(x, 12)
+    return str(mp.nstr(x, 12))
 
 
 def cone_seams() -> list[str]:
@@ -80,6 +81,7 @@ def cone_seams() -> list[str]:
         beta = mp.mpf("0.7")
         v, _, _ = shock(beta)
         h = beta / count
+        j = 0
         for j in range(1, count):
             v = step(beta - (j - 1) * h, v, h)
             if v[1] >= 0:

@@ -10,29 +10,30 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 from conical_seams import cone_seams, output
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
+mp.mp.prec = 169  # 50 decimal digits, rounded up to binary precision.
 G = mp.mpf("1.4")
 ONE = mp.mpf(1)
 
 
-def pressure(g: mp.mpf, m: mp.mpf) -> mp.mpf:
+def pressure(g: mpf, m: mpf) -> mpf:
     """Return the normal shock stagnation-pressure ratio."""
     a = 2 * (m * m - 1) / (2 + (g - 1) * m * m)
     b = 2 * g * (m * m - 1) / (g + 1)
     return mp.exp((g * mp.log1p(a) - mp.log1p(b)) / (g - 1))
 
 
-def fanno(m: mp.mpf) -> mp.mpf:
+def fanno(m: mpf) -> mpf:
     """Fanno friction length in Mach coordinates."""
     return (1 - m * m) / (G * m * m) + (G + 1) / (2 * G) * mp.log(
         (G + 1) * m * m / (2 + (G - 1) * m * m)
     )
 
 
-def series(u: mp.mpf, eps: mp.mpf) -> mp.mpf:
+def series(u: mpf, eps: mpf) -> mpf:
     """Evaluate the finite remainder series, evaluated in 50-digit arithmetic."""
     power, total = -u * u, -u * u / 2
     for n in range(3, 81):
@@ -44,7 +45,7 @@ def series(u: mp.mpf, eps: mp.mpf) -> mp.mpf:
     return total
 
 
-def pm_series(m: mp.mpf, eps: mp.mpf) -> mp.mpf:
+def pm_series(m: mpf, eps: mpf) -> mpf:
     """Evaluate the finite Prandtl-Meyer series at a fixed precision threshold."""
     k = (G + 1) / (G - 1)
     x = mp.sqrt((m - 1) * (m + 1))
@@ -59,26 +60,26 @@ def pm_series(m: mp.mpf, eps: mp.mpf) -> mp.mpf:
     return total
 
 
-def pm(m: mp.mpf) -> mp.mpf:
+def pm(m: mpf) -> mpf:
     """Return the closed Prandtl-Meyer angle."""
     k = mp.sqrt((G + 1) / (G - 1))
     x = mp.sqrt(m * m - 1)
     return k * mp.atan(x / k) - mp.atan(x)
 
 
-def rayleigh(m: mp.mpf) -> mp.mpf:
+def rayleigh(m: mpf) -> mpf:
     """Rayleigh stagnation-temperature ratio."""
     return 2 * (G + 1) * m * m * (1 + (G - 1) * m * m / 2) / (1 + G * m * m) ** 2
 
 
-def theta(b: mp.mpf) -> mp.mpf:
+def theta(b: mpf) -> mpf:
     """Oblique deflection at Mach 2."""
     return mp.atan2(2 / mp.tan(b) * (4 * mp.sin(b) ** 2 - 1), 4 * (G + mp.cos(2 * b)) + 2)
 
 
-def fmt(v: mp.mpf) -> str:
+def fmt(v: mpf) -> str:
     """Format a measured high-precision value, retaining small nonzero steps."""
-    return mp.nstr(v, 12)
+    return str(mp.nstr(v, 12))
 
 
 measurements = []
@@ -87,9 +88,9 @@ measurements = []
 def seam(
     name: str,
     coordinate: str,
-    x: mp.mpf,
-    left: Callable[[mp.mpf], mp.mpf],
-    right: Callable[[mp.mpf], mp.mpf],
+    x: mpf,
+    left: Callable[[mpf], mpf],
+    right: Callable[[mpf], mpf],
 ) -> None:
     """Compute step and both formula derivatives at the exact switch coordinate."""
     sigma = mp.mpf("0.001")
@@ -108,7 +109,7 @@ for bits in (24, 53):
         u0 = mp.mpf(sign) / 4
         m0 = mp.sqrt((1 + u0) / (1 - u0 * (G - 1) / 2))
 
-        def left(m: mp.mpf, eps: mp.mpf = eps) -> mp.mpf:
+        def left(m: mpf, eps: mpf = eps) -> mpf:
             """Evaluate the left relation."""
             u = (m * m - 1) / (1 + (G - 1) * m * m / 2)
             return (G + 1) / (2 * G) * series(u, eps) + u * (m * m - 1) / (G * m * m)
@@ -122,7 +123,7 @@ for bits in (24, 53):
         )
     x0 = eps * eps
 
-    def inverse_temperature(r: mp.mpf) -> mp.mpf:
+    def inverse_temperature(r: mpf) -> mpf:
         """Evaluate the inverse temperature relation."""
         # Solve the quadratic in M² without cancellation on the subsonic branch.
         a = r * G * G - (G * G - 1)
@@ -161,7 +162,7 @@ seam(
 )
 
 
-def small_g(g: mp.mpf) -> mp.mpf:
+def small_g(g: mpf) -> mpf:
     """Evaluate the small g relation."""
     m = mp.mpf(2)
     av = 2 * (m * m - 1) / (2 + (g - 1) * m * m)
