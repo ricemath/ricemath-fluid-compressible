@@ -164,7 +164,7 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 ///
 /// # How it fits
 ///
-/// Combine this with [`isentropic_temperature_ratio`](crate::isentropic::isentropic_temperature_ratio) to relate density, temperature and pressure.
+/// Combine this with [`isentropic_temperature_ratio`] to relate density, temperature and pressure.
 ///
 /// The result compares density at rest with density in the moving gas. The calculation raises the temperature ratio to a power set by gamma. The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. The logarithm form keeps small temperature changes when gamma is near one.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {

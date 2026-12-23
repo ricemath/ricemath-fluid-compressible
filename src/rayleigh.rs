@@ -134,7 +134,7 @@ pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_total_temperature_ratio`](crate::rayleigh::rayleigh_total_temperature_ratio) to compare the related sonic-reference ratio.
+/// Use [`rayleigh_total_temperature_ratio`] to compare the related sonic-reference ratio.
 ///
 /// The result compares local temperature with temperature at the sonic reference state. The formula combines pressure and density changes from momentum and mass conservation. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The largest static temperature occurs at Mach one divided by the square root of gamma, so Mach 1 is not its peak.
 pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
@@ -183,7 +183,7 @@ pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_velocity_ratio`](crate::rayleigh::rayleigh_velocity_ratio) to compare the related sonic-reference ratio.
+/// Use [`rayleigh_velocity_ratio`] to compare the related sonic-reference ratio.
 ///
 /// The result compares local density with density at the sonic reference state. Mass and momentum conservation relate the density to the squared Mach number. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach must be positive because the density ratio grows without bound toward Mach 0.
 pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
@@ -232,7 +232,7 @@ pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`rayleigh_density_ratio`](crate::rayleigh::rayleigh_density_ratio) to compare the related sonic-reference ratio.
+/// Use [`rayleigh_density_ratio`] to compare the related sonic-reference ratio.
 ///
 /// The result compares local speed with speed at the sonic reference state. Mass conservation makes it the reciprocal of the density ratio when Mach is positive. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed and gives zero speed ratio.
 pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {

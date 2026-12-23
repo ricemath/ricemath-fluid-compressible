@@ -192,7 +192,7 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`fanno_velocity_ratio`](crate::fanno::fanno_velocity_ratio) to check the matching mass-conservation relation.
+/// Use [`fanno_velocity_ratio`] to check the matching mass-conservation relation.
 ///
 /// The result compares local density with density at the sonic reference state. Mass conservation makes this ratio the reciprocal of the velocity ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
@@ -243,7 +243,7 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`fanno_density_ratio`](crate::fanno::fanno_density_ratio) to check the matching mass-conservation relation.
+/// Use [`fanno_density_ratio`] to check the matching mass-conservation relation.
 ///
 /// The result compares local speed with speed at the sonic reference state. The formula combines the Mach number with the square root of the temperature ratio. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive, and the ratio is one at Mach 1.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {

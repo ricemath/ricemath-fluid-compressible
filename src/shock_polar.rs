@@ -40,7 +40,7 @@ use crate::{normal_shock_density_ratio, normal_shock_pressure_ratio, oblique_sho
 ///
 /// # How it fits
 ///
-/// Use [`shock_polar_pressure`](crate::shock_polar::shock_polar_pressure) to describe the same shock by its pressure and turn.
+/// Use [`shock_polar_pressure`] to describe the same shock by its pressure and turn.
 ///
 /// The two results locate a point on a plot of possible downstream velocities, called a shock polar. The calculation uses compression to find the speed lost across the front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must be at least the Mach angle.
 pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {
@@ -81,7 +81,7 @@ pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, 
 ///
 /// # How it fits
 ///
-/// Use [`shock_polar_velocity`](crate::shock_polar::shock_polar_velocity) to plot the same shock in terms of velocity.
+/// Use [`shock_polar_velocity`] to plot the same shock in terms of velocity.
 ///
 /// The results locate a point on a plot of pressure against turning angle, called a shock polar. The calculation applies the pressure jump to the speed crossing the slanted front. The [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. All wave angles must remain between the Mach angle and a right angle.
 pub fn shock_polar_pressure<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {

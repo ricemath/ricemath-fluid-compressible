@@ -87,7 +87,7 @@ use crate::solve::{Grow, solve_monotone};
 ///
 /// # How it fits
 ///
-/// Use [`prandtl_meyer_mach`](crate::prandtl_meyer::prandtl_meyer_mach) to recover the Mach number from this angle.
+/// Use [`prandtl_meyer_mach`] to recover the Mach number from this angle.
 ///
 /// The result measures how far a supersonic flow has expanded from Mach 1. The formula adds the small turns needed to accelerate the gas without a shock. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. A series of powers avoids subtracting nearly equal terms near Mach 1.
 pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
@@ -156,7 +156,7 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Compare an angle with this limit before calling [`prandtl_meyer_mach`](crate::prandtl_meyer::prandtl_meyer_mach).
+/// Compare an angle with this limit before calling [`prandtl_meyer_mach`].
 ///
 /// The result is the limiting expansion angle as the Mach number grows without bound. The formula evaluates the infinite-speed limit of the expansion relation. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. Only gamma is needed, and the inverse relation excludes this limiting angle.
 pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
@@ -206,7 +206,7 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`prandtl_meyer_max_angle`](crate::prandtl_meyer::prandtl_meyer_max_angle) to find the excluded upper bound for the input angle.
+/// Use [`prandtl_meyer_max_angle`] to find the excluded upper bound for the input angle.
 ///
 /// The result is the Mach number whose expansion angle matches the input. The solver narrows a Mach interval whose expansion angles surround the target. The [Illinois false-position method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and the angle must stay below the infinite-speed limit.
 pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
@@ -272,7 +272,7 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`prandtl_meyer_angle`](crate::prandtl_meyer::prandtl_meyer_angle) to inspect the incoming expansion angle before adding a turn.
+/// Use [`prandtl_meyer_angle`] to inspect the incoming expansion angle before adding a turn.
 ///
 /// The result is the Mach number after the flow turns around a convex corner. The calculation adds the turn to the incoming expansion angle, then solves for the new Mach number. The [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. The combined angle must remain below the infinite-speed limit.
 pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error> {
