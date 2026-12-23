@@ -373,6 +373,18 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn isentropic_mach_from_temperature_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range (ratio at least 1). At ratio 1 (Mach 0) the slope is not finite: an error. There is no corner and no jump. The gradient is the implicit derivative of the equation that the plain function solves.
 
+### isentropic_mach_from_pressure_ratio_u
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) and also the standard deviation from the standard deviations of gamma and of the pressure ratio p0/p. The slope is exact and is not finite at ratio = 1, where the call gives an error.
+
+**Uncertain form:** `pub fn isentropic_mach_from_pressure_ratio_u<T: Float>(gamma: Measured<T>, ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError>`.
+
+### isentropic_mach_from_pressure_ratio_propagate
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) from arrays of values and standard deviations of gamma and of the pressure ratio p0/p, with an optional correlation. The slope is not finite at ratio = 1, where the call gives an error.
+
+**Uncertain form:** `pub fn isentropic_mach_from_pressure_ratio_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`.
+
 ### isentropic_mach_from_area_ratio_propagate
 
 **In plain words:** Gives the same result as [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) (isentropic mach from area ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
