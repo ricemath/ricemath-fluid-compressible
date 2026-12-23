@@ -5,14 +5,11 @@ The event index is fixed while locating a boundary; one-sided evaluations then
 use the cells immediately before and after that boundary.
 """
 
-from typing import Any
-
 import mpmath as mp
+from mpmath import mpf
 
-# mpmath builds its numeric classes at runtime; their arithmetic is dynamically typed.
 
-
-def shock(beta: Any) -> tuple[tuple[Any, ...], Any, Any]:
+def shock(beta: mpf) -> tuple[tuple[mpf, ...], mpf, mpf]:
     """Evaluate the shock relation."""
     g, m = mp.mpf("1.4"), mp.mpf(2)
     a = (g - 1) / 2
@@ -27,7 +24,7 @@ def shock(beta: Any) -> tuple[tuple[Any, ...], Any, Any]:
     return (speed * mp.cos(beta - turn), -speed * mp.sin(beta - turn)), behind, pressure
 
 
-def slope(t: Any, v: tuple[Any, ...]) -> tuple[Any, ...]:
+def slope(t: mpf, v: tuple[mpf, ...]) -> tuple[mpf, ...]:
     """Evaluate the slope relation."""
     a = mp.mpf("0.2")
     vr, vt = v
@@ -35,7 +32,7 @@ def slope(t: Any, v: tuple[Any, ...]) -> tuple[Any, ...]:
     return vt, (vt * vt * vr - c * (2 * vr + vt / mp.tan(t))) / (c - vt * vt)
 
 
-def step(t: Any, v: tuple[Any, ...], h: Any) -> tuple[Any, ...]:
+def step(t: mpf, v: tuple[mpf, ...], h: mpf) -> tuple[mpf, ...]:
     """Evaluate the step relation."""
     d = -h
     k1 = slope(t, v)
@@ -48,7 +45,7 @@ def step(t: Any, v: tuple[Any, ...], h: Any) -> tuple[Any, ...]:
     )
 
 
-def state(beta: Any, count: int, index: int) -> tuple[Any, tuple[Any, ...]]:
+def state(beta: mpf, count: int, index: int) -> tuple[mpf, tuple[mpf, ...]]:
     """Evaluate the state relation."""
     v, _, _ = shock(beta)
     h = beta / count
@@ -60,7 +57,7 @@ def state(beta: Any, count: int, index: int) -> tuple[Any, tuple[Any, ...]]:
     return beta - index * h, v
 
 
-def output(beta: Any, count: int, index: int) -> tuple[Any, ...]:
+def output(beta: mpf, count: int, index: int) -> tuple[mpf, ...]:
     """Evaluate the output relation."""
     g, a = mp.mpf("1.4"), mp.mpf("0.2")
     t, v = state(beta, count, index)
@@ -73,7 +70,7 @@ def output(beta: Any, count: int, index: int) -> tuple[Any, ...]:
     return t - tau, surface, pressure * rise
 
 
-def fmt(x: Any) -> str:
+def fmt(x: mpf) -> str:
     """Format a seam value."""
     return str(mp.nstr(x, 12))
 
