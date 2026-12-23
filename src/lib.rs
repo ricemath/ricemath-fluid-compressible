@@ -94,6 +94,7 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
+mod uncertain_ops;
 pub mod vibrational;
 
 pub use batch::{
