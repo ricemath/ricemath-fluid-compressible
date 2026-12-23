@@ -24,6 +24,7 @@ public final class LoaderTest {
                 throw new AssertionError("missing library accepted");
             } catch (UnsatisfiedLinkError error) {
                 check(error.getMessage().contains("ricemath.fluid-compressible.lib"), "missing property hint");
+                check(error.getMessage().contains("-unsupported-test"), "missing platform hint");
                 check(error.getMessage().contains(System.mapLibraryName("ricemath_fluid_compressible_capi")),
                         "missing filename hint");
             }
@@ -40,6 +41,7 @@ public final class LoaderTest {
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
                 "-Djava.library.path=" + libraryPath));
+        if (mode.equals("failure")) command.add("-Dos.arch=unsupported-test");
         if (property != null) command.add("-Dricemath.fluid-compressible.lib=" + property);
         command.addAll(List.of("-cp", System.getProperty("java.class.path") + extraClassPath,
                 LoaderTest.class.getName(), mode));
@@ -61,7 +63,11 @@ public final class LoaderTest {
         Path jar = Files.createTempFile(Path.of("target/java"), "native-test-", ".jar");
         jar.toFile().deleteOnExit();
         try (var stream = new JarOutputStream(Files.newOutputStream(jar))) {
-            stream.putNextEntry(new JarEntry("native/" + library.getFileName()));
+            String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+            os = os.contains("mac") ? "macos" : os.contains("win") ? "windows" : os;
+            String arch = System.getProperty("os.arch");
+            arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+            stream.putNextEntry(new JarEntry("native/" + os + "-" + arch + "/" + library.getFileName()));
             Files.copy(library, stream);
             stream.closeEntry();
         }
