@@ -44,16 +44,12 @@ FORWARD: dict[str, Formula] = {
     "isentropic_temperature_ratio": t_of,
     "isentropic_pressure_ratio": lambda g, m: t_of(g, m) ** (g / (g - 1)),
     "isentropic_density_ratio": lambda g, m: t_of(g, m) ** (1 / (g - 1)),
-    "isentropic_area_ratio": lambda g, m: (
-        (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m
-    ),
+    "isentropic_area_ratio": lambda g, m: (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m,
     "fanno_temperature_ratio": lambda g, m: c_of(g) / t_of(g, m),
     "fanno_pressure_ratio": lambda g, m: mp.sqrt(c_of(g) / t_of(g, m)) / m,
     "fanno_density_ratio": lambda g, m: mp.sqrt(t_of(g, m) / c_of(g)) / m,
     "fanno_velocity_ratio": lambda g, m: m * mp.sqrt(c_of(g) / t_of(g, m)),
-    "fanno_total_pressure_ratio": lambda g, m: (
-        (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m
-    ),
+    "fanno_total_pressure_ratio": lambda g, m: (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m,
     "fanno_friction_parameter": lambda g, m: (
         (1 - m * m) / (g * m * m) + c_of(g) / g * mp.log(c_of(g) * m * m / t_of(g, m))
     ),
@@ -140,9 +136,7 @@ def ns_t(g: Num, m: Num) -> Num:
 
 def ns_p0(g: Num, m: Num) -> Num:
     """Total pressure ratio over a normal shock."""
-    return ns_rho(g, m) ** (g / (g - 1)) * ((g + 1) / (2 * g * m**2 - (g - 1))) ** (
-        1 / (g - 1)
-    )
+    return ns_rho(g, m) ** (g / (g - 1)) * ((g + 1) / (2 * g * m**2 - (g - 1))) ** (1 / (g - 1))
 
 
 def ns_pitot(g: Num, m: Num) -> Num:
@@ -153,9 +147,7 @@ def ns_pitot(g: Num, m: Num) -> Num:
 
 def iso_area(g: Num, m: Num) -> Num:
     """Isentropic area ratio."""
-    return (1 / m) * (2 / (g + 1) * (1 + (g - 1) / 2 * m**2)) ** (
-        (g + 1) / (2 * (g - 1))
-    )
+    return (1 / m) * (2 / (g + 1) * (1 + (g - 1) / 2 * m**2)) ** ((g + 1) / (2 * (g - 1)))
 
 
 def inv_iso_density(g: Num, r: Num) -> Num:
@@ -206,9 +198,7 @@ def inv_area(*, sup: bool) -> Formula:
 
 def theta(g: Num, m: Num, b: Num) -> Num:
     """Flow deflection of an oblique shock with wave angle b."""
-    return mp.atan(
-        2 / mp.tan(b) * (m**2 * mp.sin(b) ** 2 - 1) / (m**2 * (g + mp.cos(2 * b)) + 2)
-    )
+    return mp.atan(2 / mp.tan(b) * (m**2 * mp.sin(b) ** 2 - 1) / (m**2 * (g + mp.cos(2 * b)) + 2))
 
 
 def ob_m2(g: Num, m: Num, b: Num) -> Num:
@@ -220,9 +210,7 @@ def ob_m2(g: Num, m: Num, b: Num) -> Num:
 
 def best_wave_angle(g: Num, m: Num) -> Num:
     """Wave angle of the maximum deflection."""
-    start = max(
-        (theta(g, m, mp.mpf(i) / 100), mp.mpf(i) / 100) for i in range(60, 157)
-    )[1]
+    start = max((theta(g, m, mp.mpf(i) / 100), mp.mpf(i) / 100) for i in range(60, 157))[1]
     return mp.findroot(lambda b: mp.diff(lambda x: theta(g, m, x), b), start)
 
 
@@ -254,9 +242,7 @@ def row2(
         if grads is None:
             gr = [
                 mp.diff(
-                    lambda x, i=i, p=p: f(
-                        *[x if j == i else p[j] for j in range(len(p))]
-                    ),
+                    lambda x, i=i, p=p: f(*[x if j == i else p[j] for j in range(len(p))]),
                     p[i],
                 )
                 for i in range(len(p))
@@ -293,9 +279,7 @@ def lines_part2() -> list[str]:
     ]
     for name, f in forward:
         lines += row2(name, "", f, fw)
-    lines += row2(
-        "isentropic_mach_from_density_ratio", "", inv_iso_density, pairs("1.3", "2.5")
-    )
+    lines += row2("isentropic_mach_from_density_ratio", "", inv_iso_density, pairs("1.3", "2.5"))
     area = "isentropic_mach_from_area_ratio"
     lines += row2(area, "sub", inv_area(sup=False), pairs("1.3", "2.5"))
     lines += row2(area, "sup", inv_area(sup=True), pairs("1.3", "2.5"))
@@ -394,15 +378,10 @@ def lines_part3() -> list[str]:
     nu_pts = [(g, mp.mpf(n)) for g in GAMMAS2 for n in ("0.05", "0.3", "0.8")]
     lines += row2("prandtl_meyer_mach", "", pm_mach, nu_pts, grad_implicit)
     fan_pts = [
-        (g, mp.mpf(m), mp.mpf(t))
-        for g in GAMMAS2
-        for m in ("1.2", "2")
-        for t in ("0.05", "0.2")
+        (g, mp.mpf(m), mp.mpf(t)) for g in GAMMAS2 for m in ("1.2", "2") for t in ("0.05", "0.2")
     ]
     lines += row2("expansion_fan_mach", "", fan_mach, fan_pts, grad_fan)
-    lines += row2(
-        "mach_angle", "", mu_angle, [(mp.mpf(m),) for m in ("1.05", "1.5", "2", "6")]
-    )
+    lines += row2("mach_angle", "", mu_angle, [(mp.mpf(m),) for m in ("1.05", "1.5", "2", "6")])
     return lines
 
 
@@ -491,15 +470,9 @@ def lines_part3b() -> list[str]:
     """Rows of the oblique shock critical-angle functions and the wave angle."""
     lines: list[str] = []
     pts = [(g, m) for g in GAMMAS2 for m in (mp.mpf("1.5"), mp.mpf("3"))]
-    lines += row2(
-        "oblique_shock_max_deflection_wave_angle", "", beta_star, pts, grad_beta_star
-    )
-    lines += row2(
-        "oblique_shock_sonic_wave_angle", "", beta_sonic, pts, grad_beta_sonic
-    )
-    lines += row2(
-        "oblique_shock_sonic_deflection", "", theta_sonic, pts, grad_theta_sonic
-    )
+    lines += row2("oblique_shock_max_deflection_wave_angle", "", beta_star, pts, grad_beta_star)
+    lines += row2("oblique_shock_sonic_wave_angle", "", beta_sonic, pts, grad_beta_sonic)
+    lines += row2("oblique_shock_sonic_deflection", "", theta_sonic, pts, grad_theta_sonic)
     wp = [
         (g, m, mp.mpf(t))
         for g in GAMMAS2
@@ -521,6 +494,7 @@ def lines_part3b() -> list[str]:
         wave_grad(strong=True),
     )
     return lines
+
 
 # ---------------------------------------------------------------- conical shock (Taylor-Maccoll)
 
@@ -678,8 +652,8 @@ def ray_pt(g: Num, m: Num) -> Num:
     return (g + 1) / (1 + g * m**2) * ((2 + (g - 1) * m**2) / (g + 1)) ** (g / (g - 1))
 
 
-def inverse_of(f: Formula, sup: bool) -> Callable[..., Num]:
-    """The Mach number of a forward formula on a branch, by a bracketing root search."""
+def inverse_of(f: Formula, *, sup: bool) -> Callable[..., Num]:
+    """Return the Mach number of a forward formula on a branch, by a bracketing root search."""
     lo, hi = (mp.mpf(1), mp.mpf(60)) if sup else (mp.mpf("1e-6"), mp.mpf(1))
 
     def inv(g: Num, r: Num) -> Num:
@@ -717,7 +691,7 @@ def polar_v(g: Num, m: Num, b: Num) -> Num:
 
 
 def normal_p(g: Num, mn: Num) -> Num:
-    """Static pressure ratio of a normal shock."""
+    """Return the static pressure ratio of a normal shock."""
     return 1 + 2 * g / (g + 1) * (mn**2 - 1)
 
 
@@ -742,15 +716,16 @@ def refl_beta2(g: Num, m: Num, b: Num) -> Num:
 
 
 def refl_outputs() -> list[Callable[..., Num]]:
-    """The six outputs of a regular reflection on the weak branch."""
+    """Return the six outputs of a regular reflection on the weak branch."""
     return [
         theta,
         ob_m2,
         refl_beta2,
         lambda g, m, b: refl_beta2(g, m, b) - theta(g, m, b),
         lambda g, m, b: ob_m2(g, ob_m2(g, m, b), refl_beta2(g, m, b)),
-        lambda g, m, b: polar_p(g, m, b)
-        * normal_p(g, ob_m2(g, m, b) * mp.sin(refl_beta2(g, m, b))),
+        lambda g, m, b: (
+            polar_p(g, m, b) * normal_p(g, ob_m2(g, m, b) * mp.sin(refl_beta2(g, m, b)))
+        ),
     ]
 
 
@@ -789,7 +764,7 @@ def vib_pr(g: Num, th: Num, t0: Num, t: Num) -> Num:
 
 
 def vib_shock_e(g: Num, th: Num, m: Num, t: Num) -> Num:
-    """The velocity ratio u2/u1 of the vibrating gas shock."""
+    """Return the velocity ratio u2/u1 of the vibrating gas shock."""
     ge = vib_gamma(g, th, t)
     speed = ge * m**2
 
@@ -835,10 +810,10 @@ def gen_rows(
 
 
 def inverse_rows(
-    name: str, regime: str, f: Formula, sup: bool, ms: tuple[str, ...]
+    name: str, regime: str, f: Formula, ms: tuple[str, ...], *, sup: bool
 ) -> list[str]:
     """Rows of an inverse function: inputs (gamma, ratio), Mach number, implicit derivatives."""
-    inv = inverse_of(f, sup)
+    inv = inverse_of(f, sup=sup)
     out = []
     for g in GAMMAS2:
         for m0 in ms:
@@ -859,30 +834,21 @@ def lines_part4() -> list[str]:
     lines += gen_rows("rayleigh_total_temperature_ratio", "", ray_tt, fw)
     lines += gen_rows("rayleigh_total_pressure_ratio", "", ray_pt, fw)
     name = "rayleigh_mach_from_total_temperature_ratio"
-    lines += inverse_rows(name, "sub", ray_tt, False, ("0.4", "0.8"))
-    lines += inverse_rows(name, "super", ray_tt, True, ("1.5", "3"))
+    lines += inverse_rows(name, "sub", ray_tt, ("0.4", "0.8"), sup=False)
+    lines += inverse_rows(name, "super", ray_tt, ("1.5", "3"), sup=True)
     name = "rayleigh_mach_from_total_pressure_ratio"
-    lines += inverse_rows(name, "sub", ray_pt, False, ("0.4", "0.8"))
-    lines += inverse_rows(name, "super", ray_pt, True, ("1.5", "3"))
+    lines += inverse_rows(name, "sub", ray_pt, ("0.4", "0.8"), sup=False)
+    lines += inverse_rows(name, "super", ray_pt, ("1.5", "3"), sup=True)
     name = "rayleigh_mach_from_pressure_ratio"
-    lines += inverse_rows(name, "", ray_p, False, ("0.4", "0.8"))
+    lines += inverse_rows(name, "", ray_p, ("0.4", "0.8"), sup=False)
     ew = [(g, mp.mpf(m)) for g in GAMMAS2 for m in ("1.2", "2", "5")]
     lines += gen_rows("end_wall_reflected_shock_pressure_ratio", "", end_wall, ew)
-    pol = [
-        (g, mp.mpf(m), mp.mpf(b))
-        for g in GAMMAS2
-        for m in ("2", "4")
-        for b in ("0.9", "1.2")
-    ]
+    pol = [(g, mp.mpf(m), mp.mpf(b)) for g in GAMMAS2 for m in ("2", "4") for b in ("0.9", "1.2")]
     lines += gen_rows("shock_polar_velocity:u", "", polar_u, pol)
     lines += gen_rows("shock_polar_velocity:v", "", polar_v, pol)
     lines += gen_rows("shock_polar_pressure:deflection", "", theta, pol)
     lines += gen_rows("shock_polar_pressure:pressure_ratio", "", polar_p, pol)
-    rpts = [
-        (g, mp.mpf(m), mp.mpf(b))
-        for g in GAMMAS2
-        for m, b in (("3", "0.65"), ("4", "0.5"))
-    ]
+    rpts = [(g, mp.mpf(m), mp.mpf(b)) for g in GAMMAS2 for m, b in (("3", "0.65"), ("4", "0.5"))]
     outs = (
         "deflection",
         "intermediate_mach",
@@ -927,7 +893,6 @@ def _ok(g: Num, m: Num, b: Num) -> bool:
     except ValueError:
         return False
     return True
-
 
 
 def main() -> None:
