@@ -59,3 +59,27 @@ To run those checks alone:
 ```sh
 nice -n 10 cargo test --offline --locked -j 2 --bench batch
 ```
+
+## Plain scalar calls
+
+Measured on 2026-12-23 against the unchanged 0.1.2 scalar implementation, with
+`rustc 1.100.1`, release optimization and default features. There is no usage
+telemetry: these three common temperature and pressure relations are the selected
+representative calls. Each entry is the median of five samples of at least 50 ms,
+after one warm-up call. Each inner loop makes 1000 calls. Gamma is 1.4; Mach cycles
+from 1 to 5.95 in steps of 0.05. Inputs and returned `Result` use `black_box`.
+Time includes input checks, indirect calls, loop overhead and result handling;
+no allocation occurs in the timed loop. These are f64 measurements, not f32 estimates.
+Clock and load affect the result; no performance threshold is asserted.
+
+| Function | Type | ns/call |
+|---|---|---:|
+| isentropic_temperature_ratio | f64 | 15.898 |
+| isentropic_pressure_ratio | f64 | 69.463 |
+| normal_shock_pressure_ratio | f64 | 14.938 |
+
+```sh
+nice -n 10 cargo test --offline --locked -j 2 --release --bench plain_calls -- --ignored --nocapture
+```
+
+The benchmark uses the standard test harness and adds no dependency.

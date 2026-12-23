@@ -16,7 +16,7 @@ fn benchmark_plain_calls() -> std::io::Result<()> {
     ];
     let mut output = std::io::stdout().lock();
     for (name, function) in functions {
-        black_box(function(black_box(1.4), black_box(2.0)));
+        let _ = black_box(function(black_box(1.4), black_box(2.0)));
         let mut timings = [0.0; 5];
         for timing in &mut timings {
             let start = Instant::now();
