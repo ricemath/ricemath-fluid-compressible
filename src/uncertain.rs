@@ -428,3 +428,104 @@ macro_rules! two_input_forms {
     };
 }
 pub(crate) use two_input_forms;
+
+/// The `_u` and `_propagate` forms of an inverse function `(gamma, ratio) -> mach` without a branch.
+macro_rules! ratio_inverse_forms {
+    ($kind:expr, $u:ident, $prop:ident, $plain:ident, $what:expr, $imp:ident, $ex:expr) => {
+        #[doc = concat!("The uncertain form of [`", stringify!($plain), "`]: ", $what, " with a standard deviation.")]
+        ///
+        /// The value has the same bits as the plain result. The derivative of the Mach number is
+        /// exact. A warning `near_limit` names an input whose value plus or minus 2 standard
+        /// deviations leaves its range. At the edge of the range the slope is not finite and the
+        /// call gives an error.
+        ///
+        /// # Errors
+        ///
+        /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`]
+        /// for a standard deviation that is negative, infinite or NaN, and
+        /// [`UncertainError::Unavailable`] where the slope is not finite.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::{", stringify!($u), ", uncertain::Measured};")]
+        /// let g = Measured::new(1.4_f64, 0.01).unwrap();
+        #[doc = concat!("let r = Measured::new(", $ex, "_f64, 0.001).unwrap();")]
+        #[doc = concat!("let m = ", stringify!($u), "(g, r).unwrap();")]
+        /// assert!(m.std_dev > 0.0);
+        /// ```
+        pub fn $u<T: Float>(
+            gamma: $crate::uncertain::Measured<T>,
+            ratio: $crate::uncertain::Measured<T>,
+        ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
+            let exact = gamma.std_dev() <= T::ZERO && ratio.std_dev() <= T::ZERO;
+            $crate::uncertain::exact_fallback(
+                $prop(
+                    [gamma.value(), ratio.value()],
+                    [gamma.std_dev(), ratio.std_dev()],
+                    None,
+                ),
+                exact,
+                || $plain(gamma.value(), ratio.value()),
+            )
+        }
+
+        #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, ratio]` of values and standard deviations, an optional correlation matrix, and the full gradient `[d/dgamma, d/dratio]`.")]
+        ///
+        /// # Errors
+        ///
+        /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a bad matrix.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_fluid_compressible::", stringify!($prop), ";")]
+        #[doc = concat!("let p = ", stringify!($prop), "([1.4_f64, ", $ex, "], [0.0, 0.0], None).unwrap();")]
+        /// assert_eq!(p.output.std_dev, 0.0);
+        /// ```
+        pub fn $prop<T: Float>(
+            values: [T; 2],
+            std_devs: [T; 2],
+            correlation: Option<&[[T; 2]; 2]>,
+        ) -> Result<$crate::uncertain::Propagated<T, 2>, $crate::uncertain::UncertainError> {
+            $imp($kind, values, std_devs, correlation)
+        }
+    };
+}
+pub(crate) use ratio_inverse_forms;
+
+/// Adds the `near_limit` warning for an input whose value plus 2 standard deviations passes `hi`.
+pub(crate) fn upper_warning<T: Float>(
+    p: &mut Propagated<T, 2>,
+    input: &'static str,
+    value: f64,
+    std_dev: f64,
+    hi: f64,
+    open: bool,
+) {
+    let top = value + 2.0 * std_dev;
+    if p.output.warning.is_none() && std_dev > 0.0 && (top > hi || (open && top == hi)) {
+        p.output.warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input,
+        });
+    }
+}
+
+/// The `_u` rule for exact inputs: where the slope is not finite and no input has a standard
+/// deviation, the plain value with standard deviation 0 comes back.
+pub(crate) fn exact_fallback<T: Float>(
+    result: Result<Propagated<T, 2>, UncertainError>,
+    exact: bool,
+    plain: impl FnOnce() -> Result<T, Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    match result {
+        Ok(p) => Ok(p.output),
+        Err(UncertainError::Unavailable(_)) if exact => Ok(Uncertain {
+            value: plain()?,
+            std_dev: T::ZERO,
+            warning: None,
+        }),
+        Err(e) => Err(e),
+    }
+}
