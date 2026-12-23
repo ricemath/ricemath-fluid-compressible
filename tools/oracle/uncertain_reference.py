@@ -384,6 +384,97 @@ def lines_part3() -> list[str]:
     return lines
 
 
+def beta_star(g: Num, m: Num) -> Num:
+    """Wave angle of the maximum deflection."""
+    return best_wave_angle(g, m)
+
+
+def beta_sonic(g: Num, m: Num) -> Num:
+    """Wave angle at which the Mach number behind the shock is 1."""
+    hi = mp.pi / 2 - mp.mpf(10) ** -30
+    return mp.findroot(
+        lambda b: ob_m2(g, m, b) - 1,
+        (best_wave_angle(g, m), hi),
+        solver="illinois",
+        tol=mp.mpf(10) ** -45,
+        maxsteps=500,
+    )
+
+
+def theta_sonic(g: Num, m: Num) -> Num:
+    """Deflection at the sonic wave angle."""
+    return theta(g, m, beta_sonic(g, m))
+
+
+def grad_beta_star(g: Num, m: Num) -> list[Num]:
+    """Implicit derivatives of the wave angle of the maximum deflection (theta_beta = 0)."""
+    b = best_wave_angle(g, m)
+    tbb = mp.diff(lambda x: theta(g, m, x), b, 2)
+    return [
+        -mp.diff(lambda x, y: theta(x, m, y), (g, b), (1, 1)) / tbb,
+        -mp.diff(lambda x, y: theta(g, x, y), (m, b), (1, 1)) / tbb,
+    ]
+
+
+def grad_beta_sonic(g: Num, m: Num) -> list[Num]:
+    """Implicit derivatives of the sonic wave angle (M2 = 1)."""
+    b = beta_sonic(g, m)
+    fb = mp.diff(lambda x: ob_m2(g, m, x), b)
+    return [-mp.diff(lambda x: ob_m2(x, m, b), g) / fb, -mp.diff(lambda x: ob_m2(g, x, b), m) / fb]
+
+
+def grad_theta_sonic(g: Num, m: Num) -> list[Num]:
+    """Total derivatives of the deflection at the sonic wave angle."""
+    b = beta_sonic(g, m)
+    gb = grad_beta_sonic(g, m)
+    tb = mp.diff(lambda x: theta(g, m, x), b)
+    return [
+        mp.diff(lambda x: theta(x, m, b), g) + tb * gb[0],
+        mp.diff(lambda x: theta(g, x, b), m) + tb * gb[1],
+    ]
+
+
+def wave_root(g: Num, m: Num, th: Num, *, strong: bool) -> Num:
+    """Wave angle of a deflection on the weak or the strong branch."""
+    bs = best_wave_angle(g, m)
+    lo, hi = (bs, mp.pi / 2) if strong else (mp.asin(1 / m), bs)
+    return mp.findroot(
+        lambda b: theta(g, m, b) - th,
+        (lo, hi),
+        solver="illinois",
+        tol=mp.mpf(10) ** -45,
+        maxsteps=500,
+    )
+
+
+def wave_grad(*, strong: bool) -> Callable[..., list[Num]]:
+    """Implicit derivatives of the wave angle for a deflection."""
+
+    def f(g: Num, m: Num, th: Num) -> list[Num]:
+        b = wave_root(g, m, th, strong=strong)
+        tb = mp.diff(lambda x: theta(g, m, x), b)
+        return [
+            -mp.diff(lambda x: theta(x, m, b), g) / tb,
+            -mp.diff(lambda x: theta(g, x, b), m) / tb,
+            1 / tb,
+        ]
+
+    return f
+
+
+def lines_part3b() -> list[str]:
+    """Rows of the oblique shock critical-angle functions and the wave angle."""
+    lines: list[str] = []
+    pts = [(g, m) for g in GAMMAS2 for m in (mp.mpf("1.5"), mp.mpf("3"))]
+    lines += row2("oblique_shock_max_deflection_wave_angle", "", beta_star, pts, grad_beta_star)
+    lines += row2("oblique_shock_sonic_wave_angle", "", beta_sonic, pts, grad_beta_sonic)
+    lines += row2("oblique_shock_sonic_deflection", "", theta_sonic, pts, grad_theta_sonic)
+    wp = [(g, m, mp.mpf(t)) for g in GAMMAS2 for m in (mp.mpf("2"), mp.mpf("4")) for t in ("0.1", "0.2")]
+    lines += row2("oblique_shock_wave_angle", "weak", lambda *a: wave_root(*a, strong=False), wp, wave_grad(strong=False))
+    lines += row2("oblique_shock_wave_angle", "strong", lambda *a: wave_root(*a, strong=True), wp, wave_grad(strong=True))
+    return lines
+
+
 def main() -> None:
     """Write the reference table."""
     rows = []
@@ -412,6 +503,7 @@ def main() -> None:
     cols = "# function\tbranch\tgamma\tx\tu_gamma\tu_x\tvalue\td_gamma\td_x\tstd_dev\n"
     rows += lines_part2()
     rows += lines_part3()
+    rows += lines_part3b()
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
 
