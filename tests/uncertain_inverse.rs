@@ -58,6 +58,14 @@ fn reference_replay() {
     let mut n = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
+        // Rows of part 2 (shock and oblique functions) are replayed by tests/uncertain.rs.
+        if c[0].starts_with("normal_shock")
+            || c[0].starts_with("oblique_shock")
+            || c[0] == "isentropic_mach_from_density_ratio"
+            || c[0] == "isentropic_mach_from_area_ratio"
+        {
+            continue;
+        }
         let f: Vec<f64> = c[2..].iter().map(|s| s.parse().unwrap()).collect();
         let (g, x, ug, ux) = (f[0], f[1], f[2], f[3]);
         let p = run(c[0], c[1], [g, x], [ug, ux]).unwrap();

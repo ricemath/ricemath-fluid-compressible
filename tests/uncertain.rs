@@ -109,6 +109,14 @@ fn reference_tsv_replay() {
         .filter(|l| !l.starts_with('#') && !l.is_empty())
     {
         let c: Vec<&str> = line.split('\t').collect();
+        // Rows of part 1 (isentropic, Fanno) are replayed by tests/uncertain_inverse.rs.
+        if c[0].starts_with("fanno_")
+            || (c[0].starts_with("isentropic_")
+                && c[0] != "isentropic_mach_from_density_ratio"
+                && c[0] != "isentropic_mach_from_area_ratio")
+        {
+            continue;
+        }
         let num = |i: usize| c[i].parse::<f64>().ok();
         let (name, regime) = (c[0], c[1]);
         let what = format!("{name} {regime} {line}");
