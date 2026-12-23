@@ -33,12 +33,12 @@ def t_of(g: Num, m: Num) -> Num:
 
 
 def c_of(g: Num) -> Num:
-    """The constant (gamma + 1) / 2."""
+    """Return the constant (gamma + 1) / 2."""
     return (g + 1) / 2
 
 
 FORWARD: dict[str, Formula] = {
-    "isentropic_temperature_ratio": lambda g, m: t_of(g, m),
+    "isentropic_temperature_ratio": t_of,
     "isentropic_pressure_ratio": lambda g, m: t_of(g, m) ** (g / (g - 1)),
     "isentropic_density_ratio": lambda g, m: t_of(g, m) ** (1 / (g - 1)),
     "isentropic_area_ratio": lambda g, m: (t_of(g, m) / c_of(g)) ** (c_of(g) / (g - 1)) / m,
@@ -111,7 +111,8 @@ def main() -> None:
             g = f64(g0)
             for m0 in FORWARD_MACH:
                 m = f64(m0)
-                rows.append(row(name, "-", (g, m, ug, m * mp.mpf("0.01"), f(g, m)), partials(f, g, m)))
+                point = (g, m, ug, m * mp.mpf("0.01"), f(g, m))
+                rows.append(row(name, "-", point, partials(f, g, m)))
     for name, (fwd, branches) in INVERSE.items():
         f = FORWARD[fwd]
         for br in branches:
@@ -123,7 +124,10 @@ def main() -> None:
                     fg, fm = partials(f, g, m)
                     point = (g, x, ug, x * mp.mpf("0.01"), m)
                     rows.append(row(name, br, point, (-fg / fm, 1 / fm)))
-    head = "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits). Do not edit by hand.\n"
+    head = (
+        "# Made by tools/oracle/uncertain_reference.py (mpmath, 50 digits)."
+        " Do not edit by hand.\n"
+    )
     cols = "# function\tbranch\tgamma\tx\tu_gamma\tu_x\tvalue\td_gamma\td_x\tstd_dev\n"
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
