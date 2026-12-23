@@ -16,20 +16,24 @@ NOTE = (
 )
 
 
+FP = open("docs/pages/functions.md", encoding="utf-8").read()
+
+
+def words(n):
+    m = re.search(r"^### %s\n\n(\*\*In plain words:\*\*[^\n]*)\n" % n, FP, re.M)
+    return m.group(1)
+
+
 def sections(name, branch, what):
     reg_arg = "    regime: Regime,\n" if branch else ""
     reg_vals = "[`Regime`]" if branch else ""
     u = (
-        f"### `{name}_u`\n\n**In plain words:** Gives the same Mach number as [{name}](#{name}) "
-        "and also the standard deviation that the standard deviations of the inputs cause. "
-        f"Use it when gamma or {what} is a measured number.\n\n**Call:**\n\n```rust\n"
+        f"### `{name}_u`\n\n{words(name + '_u')}\n\n**Call:**\n\n```rust\n"
         f"pub fn {name}_u<T: Float>(\n    gamma: Measured<T>,\n    value: Measured<T>,\n{reg_arg}"
         ") -> Result<Uncertain<T>, UncertainError>\n```\n\n" + NOTE.format(what=what) + "\n\n"
     )
     p = (
-        f"### `{name}_propagate`\n\n**In plain words:** Gives the same Mach number as [{name}](#{name}) "
-        "from arrays of values and standard deviations, with an optional correlation matrix, "
-        "and also the full gradient. Use it when inputs are linked.\n\n**Call:**\n\n```rust\n"
+        f"### `{name}_propagate`\n\n{words(name + '_propagate')}\n\n**Call:**\n\n```rust\n"
         f"pub fn {name}_propagate<T: Float>(\n    values: [T; 2],\n    std_devs: [T; 2],\n"
         f"    correlation: Option<&[[T; 2]; 2]>,\n{reg_arg}"
         ") -> Result<Propagated<T, 2>, UncertainError>\n```\n\n" + NOTE.format(what=what) + "\n\n"
