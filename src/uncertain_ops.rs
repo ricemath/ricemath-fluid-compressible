@@ -2,7 +2,9 @@
 
 #![expect(
     clippy::indexing_slicing,
-    reason = "fixed-size arrays indexed by loops of their own length"
+    clippy::float_cmp,
+    clippy::neg_cmp_op_on_partial_ord,
+    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a range edge; a NaN std_dev must fail the test u > 0"
 )]
 
 use crate::float::Float;

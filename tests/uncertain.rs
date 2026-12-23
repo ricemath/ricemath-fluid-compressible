@@ -170,12 +170,16 @@ impl Rng {
     fn unit(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        // The top 42 bits are exact in f64.
+        (f64::from(u32::try_from(self.0 >> 43).unwrap_or(0)) * 2_097_152.0
+            + f64::from(u32::try_from((self.0 >> 22) & 0x1F_FFFF).unwrap_or(0))
+            + 0.5)
+            / 4_398_046_511_104.0
     }
     fn normal(&mut self) -> f64 {
-        (-2.0 * self.unit().ln()).sqrt() * (2.0 * std::f64::consts::PI * self.unit()).cos()
+        (-2.0 * self.unit().ln()).sqrt() * (2.0 * core::f64::consts::PI * self.unit()).cos()
     }
 }
 
@@ -198,7 +202,8 @@ fn mc_std(f: impl Fn(f64, f64) -> Result<f64, Error>, v: [f64; 2], s: [f64; 2], 
 // Scenario: five functions against a fixed-seed Monte Carlo, one with correlated inputs.
 #[test]
 fn monte_carlo_agrees() {
-    let cases: [(&str, &str, [f64; 2], [f64; 2], f64); 5] = [
+    type Case<'a> = (&'a str, &'a str, [f64; 2], [f64; 2], f64);
+    let cases: [Case<'_>; 5] = [
         (
             "normal_shock_pressure_ratio",
             "",
