@@ -282,10 +282,10 @@ def lines_part2() -> list[str]:
     for name, f, xs in inverse:
         lines += row2(name, "", f, pairs(*xs))
     bs = [mp.mpf("0.7"), mp.mpf("1.0"), mp.mpf("1.4")]
-    pts3 = [(g, m, b) for g in GAMMAS2 for m in [mp.mpf("2"), mp.mpf("4")] for b in bs]
+    pts3 = [(g, m, b) for g in GAMMAS2 for m in (mp.mpf("2"), mp.mpf("4")) for b in bs]
     lines += row2("oblique_shock_deflection", "", theta, pts3)
     lines += row2("oblique_shock_downstream_mach", "", ob_m2, pts3)
-    pts2 = [(g, m) for g in GAMMAS2 for m in [mp.mpf("1.5"), mp.mpf("3")]]
+    pts2 = [(g, m) for g in GAMMAS2 for m in (mp.mpf("1.5"), mp.mpf("3"))]
     lines += row2("oblique_shock_max_deflection", "", theta_max, pts2, grad_max)
     return lines
 
