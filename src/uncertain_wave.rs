@@ -25,7 +25,7 @@ use crate::uncertain_ops::{D, add_range_warnings, forms};
 use crate::uncertain_shock::ob_dual;
 
 /// The `_u` rule for an input without a finite slope: the slope of an exact input is not used.
-fn lenient<const N: usize, T: Float>(
+pub(crate) fn lenient<const N: usize, T: Float>(
     mut grad: [f64; N],
     std_devs: &[T; N],
     strict: bool,
