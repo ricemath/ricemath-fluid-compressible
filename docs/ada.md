@@ -81,7 +81,7 @@ Ratios, Mach numbers and `Gamma` have no unit. Angles (`Beta`, `Theta`, `Nu`, `T
 
 There are 50 functions. Each one takes `Gamma` first when it needs it, then its numbers, then a `Regime` or a `Shock_Branch` when it needs one. The example of each function is a call that you can paste after the instantiation above.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate
 
 ### Fanno_Temperature_Ratio
 

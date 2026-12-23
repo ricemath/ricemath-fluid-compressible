@@ -687,7 +687,7 @@ Each function below also has a form that ends in `_f32`, for example `isentropic
 - `rm_error_kind_name(code)`: the name of that kind.
 - `rm_status_name(status)`: the name of a kind number.
 
-Not in this language: isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, batch_kernel
+Not in this language: isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, batch_kernel, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate
 
 ## Release notes
 
