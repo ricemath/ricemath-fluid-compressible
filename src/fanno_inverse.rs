@@ -344,7 +344,11 @@ fn branch_propagate<T: Float>(
         fanno_mach_from_friction_parameter(values[0], values[1], regime)
     }?;
     let (g, v, m) = (values[0].to_f64(), values[1].to_f64(), mach.to_f64());
-    let fg = crate::fanno::fanno_gradient(kind, v, g, m);
+    let mut fg = crate::fanno::fanno_gradient(kind, v, g, m);
+    if (m - 1.0).abs() < f64::EPSILON {
+        // The slope of the forward function is 0 at Mach 1: the inverse has an infinite slope.
+        fg[1] = 0.0;
+    }
     let lower = if kind == 4 { 1.0 } else { 0.0 };
     let mut p = finish(
         mach,
