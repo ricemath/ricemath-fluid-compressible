@@ -94,8 +94,11 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
+pub mod uncertain_conical;
+mod uncertain_flow;
 mod uncertain_ops;
 mod uncertain_shock;
+mod uncertain_wave;
 pub mod vibrational;
 
 pub use batch::{
@@ -161,6 +164,20 @@ pub use rayleigh_inverse::{
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio,
 };
+pub use uncertain_conical::{
+    conical_shock_flow_taylor_maccoll_propagate, conical_shock_flow_taylor_maccoll_u,
+    conical_shock_max_cone_angle_taylor_maccoll_propagate,
+    conical_shock_max_cone_angle_taylor_maccoll_u,
+    conical_shock_wave_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u,
+};
+pub use uncertain_flow::{
+    expansion_fan_mach_propagate, expansion_fan_mach_u, mach_angle_propagate, mach_angle_u,
+    prandtl_meyer_angle_propagate, prandtl_meyer_angle_u, prandtl_meyer_mach_propagate,
+    prandtl_meyer_mach_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_max_angle_u,
+    rayleigh_density_ratio_propagate, rayleigh_density_ratio_u, rayleigh_pressure_ratio_propagate,
+    rayleigh_pressure_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_temperature_ratio_u,
+    rayleigh_velocity_ratio_propagate, rayleigh_velocity_ratio_u,
+};
 pub use uncertain_shock::{
     isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u,
     isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u,
@@ -178,6 +195,12 @@ pub use uncertain_shock::{
     oblique_shock_deflection_propagate, oblique_shock_deflection_u,
     oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u,
     oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u,
+};
+pub use uncertain_wave::{
+    oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_max_deflection_wave_angle_u,
+    oblique_shock_sonic_deflection_propagate, oblique_shock_sonic_deflection_u,
+    oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_wave_angle_u,
+    oblique_shock_wave_angle_propagate, oblique_shock_wave_angle_u,
 };
 
 /// The crate version, from `Cargo.toml`.

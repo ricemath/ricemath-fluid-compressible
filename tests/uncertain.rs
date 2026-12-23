@@ -110,6 +110,20 @@ fn reference_tsv_replay() {
     {
         let c: Vec<&str> = line.split('\t').collect();
         // Rows of part 1 (isentropic, Fanno) are replayed by tests/uncertain_inverse.rs.
+        // Rows of part 3 (Rayleigh, Prandtl-Meyer) are replayed by tests/uncertain_flow.rs.
+        // Rows of the conical shock are replayed by tests/uncertain_conical.rs.
+        if c[0].starts_with("conical_")
+            || c[0].starts_with("rayleigh_")
+            || c[0].starts_with("prandtl_meyer_")
+            || c[0] == "expansion_fan_mach"
+            || c[0] == "mach_angle"
+            || c[0] == "oblique_shock_max_deflection_wave_angle"
+            || c[0] == "oblique_shock_sonic_wave_angle"
+            || c[0] == "oblique_shock_sonic_deflection"
+            || c[0] == "oblique_shock_wave_angle"
+        {
+            continue;
+        }
         if c[0].starts_with("fanno_")
             || (c[0].starts_with("isentropic_")
                 && c[0] != "isentropic_mach_from_density_ratio"

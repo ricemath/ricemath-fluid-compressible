@@ -169,7 +169,7 @@ fn mach_wave<T: Float>(mach: T) -> T {
 }
 
 // (wave angle, cone angle) at the largest cone angle, by golden-section search.
-fn peak<T: Float>(gamma: T, mach: T) -> Result<(T, T), Error> {
+pub(crate) fn peak<T: Float>(gamma: T, mach: T) -> Result<(T, T), Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
     let ratio = T::from_f64(0.618_033_988_749_894_9);

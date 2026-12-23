@@ -5,6 +5,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Rust: the three Taylor-Maccoll conical shock functions have `_u` and `_propagate` forms that take numbers with an uncertainty. The plain calls do not change.
+
 - Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
 
 - The library can be used from more languages. These are in this repository and in no package registry yet. Build each one from a checkout:
