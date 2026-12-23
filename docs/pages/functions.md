@@ -866,7 +866,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
 
-**More detail:** The result is the Mach number that gives the supplied Fanno temperature ratio. The calculation reverses the temperature formula with a square root. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive and less than half of gamma plus one.
+**More detail:** The result is the Mach number that gives the supplied Fanno temperature ratio. The calculation reverses the temperature formula with a square root. The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be positive and less than half the sum of gamma and one.
 
 **How it fits:** Use [fanno_temperature_ratio](#fanno_temperature_ratio) for the forward calculation.
 

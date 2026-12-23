@@ -241,7 +241,7 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// The result is the Mach number that gives the supplied Fanno temperature ratio. The calculation
 /// reverses the temperature formula with a square root. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be
-/// positive and less than half of gamma plus one.
+/// positive and less than half the sum of gamma and one.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

@@ -14,3 +14,5 @@ The complete documentation audit passes: 64 guide sections have every required l
 All focused checks are green, including Rustdoc with warnings denied, source preservation, section structure and live reading-link availability. The full gate has passed scalar, AVX2 and NEON checks and continues through the remaining language bindings.
 The full gate has passed Rustdoc, host no_std tests, Java replay and Java packaging checks. It is continuing through the remaining bindings; no documentation changes are pending.
 The remaining gate run is in progress; the focused documentation checks remain green.
+R, Fortran, C, WebAssembly and Python wheel validation have passed in the full gate. The remaining binding and packaging checks continue without failures.
+Clarified the new Fanno inverse wording as half the sum of gamma and one, preserving the existing formula. The page checker still passes; Python binding tests also passed, and the gate is now running Go checks.
