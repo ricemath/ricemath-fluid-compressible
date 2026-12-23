@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.FluidCompressible.Tests</AssemblyName>
+    <RootNamespace>RiceMath.FluidCompressible.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.FluidCompressible.csproj" />
+  </ItemGroup>
+</Project>
