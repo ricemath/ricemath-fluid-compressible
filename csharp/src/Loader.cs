@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.FluidCompressible;
@@ -13,7 +12,6 @@ internal static class Loader
         : OperatingSystem.IsMacOS() ? "libricemath_fluid_compressible_capi.dylib"
         : "libricemath_fluid_compressible_capi.so";
 
-    [ModuleInitializer]
     internal static void Register() =>
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
 
