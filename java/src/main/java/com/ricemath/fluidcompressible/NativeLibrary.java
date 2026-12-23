@@ -12,7 +12,6 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.invoke.MethodHandle;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -41,22 +40,17 @@ final class NativeLibrary {
             catch (IllegalArgumentException | UnsatisfiedLinkError error) { failures.add(error); }
         }
         String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-        os = os.contains("win") ? "windows" : os.contains("mac") ? "macos" : os;
-        String arch = System.getProperty("os.arch");
-        for (String resource : new String[] {
-                "/com/ricemath/fluidcompressible/native/" + os + "-" + arch + "/" + NAME,
-                "/native/" + NAME}) {
-            try (InputStream input = NativeLibrary.class.getResourceAsStream(resource)) {
-                if (input == null) continue;
-                Path folder = Files.createTempDirectory("ricemath-fluid-compressible-");
-                folder.toFile().deleteOnExit();
-                Path file = folder.resolve(NAME);
-                file.toFile().deleteOnExit();
-                Files.copy(input, file, StandardCopyOption.REPLACE_EXISTING);
-                return open(file.toAbsolutePath().toString());
-            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
-                failures.add(error);
-            }
+        os = os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("win") ? "windows" : os;
+        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        arch = switch (arch) { case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64"; default -> arch; };
+        String platform = os + "-" + arch;
+        String resource = "/native/" + platform + "/" + NAME;
+        try (InputStream input = NativeLibrary.class.getResourceAsStream(resource)) {
+            if (input != null) return extract(input);
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            failures.add(error);
         }
         for (String folder : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
             if (folder.isBlank()) continue;
@@ -65,10 +59,43 @@ final class NativeLibrary {
         }
         try { return open(NAME); }
         catch (IllegalArgumentException | UnsatisfiedLinkError error) { failures.add(error); }
-        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + NAME + "; set -D" + PROPERTY
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + NAME + " for platform " + platform
+                + " (jar resource " + resource + "); set -D" + PROPERTY
                 + "=/absolute/path/" + NAME + " or " + ENVIRONMENT + ".");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    // Close the lookup before deleting the DLL: Windows locks a loaded library.
+    @SuppressWarnings("restricted")
+    private static SymbolLookup extract(InputStream input) throws IOException {
+        Path folder = Files.createTempDirectory("ricemath-fluid-compressible-");
+        Path file = folder.resolve(NAME);
+        Arena arena = Arena.ofShared();
+        try {
+            Files.copy(input, file);
+            SymbolLookup lookup = SymbolLookup.libraryLookup(file, arena);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close();
+                cleanup(file, folder);
+            }, "ricemath-native-cleanup"));
+            return lookup;
+        } catch (IOException | RuntimeException | Error error) {
+            arena.close();
+            cleanup(file, folder);
+            throw error;
+        }
+    }
+
+    private static void cleanup(Path file, Path folder) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(folder);
+        } catch (IOException error) {
+            // Retry at JVM shutdown if an external process temporarily holds the file.
+            folder.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
+        }
     }
 
     // Descriptors mirror the checked C header and pointers remain scoped to each call.
