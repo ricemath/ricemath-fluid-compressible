@@ -467,7 +467,8 @@ cell edge. The adjacent event traces share that edge state, so their step is
 exactly zero in real arithmetic. One-sided slopes use a beta increment of
 1e-14, including all three ConeFlow components. The full RK4 march is repeated
 for each side. These are representative event-cell measurements, not bounds
-on every search decision for every possible input. C-inverse-24/53 bound a step of the ideal finite inverse on a monotone branch.
+on every search decision for every possible input.
+C-inverse-24/53 bound a step of the ideal finite inverse on a monotone branch.
 The bound assumes the computed forward branch stays monotone, with the peak
 held fixed; it does not cover numerical nonmonotonicity in difficult states.
 Bisection at fixed gas, Mach and branch selects beta on a uniform
