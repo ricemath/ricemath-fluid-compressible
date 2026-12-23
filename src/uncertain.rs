@@ -5,6 +5,12 @@
 //! standard deviations and `r` the correlation matrix (identity when none is given). The
 //! calculation runs in `f64` and rounds once at the end.
 
+#![expect(
+    clippy::indexing_slicing,
+    clippy::float_cmp,
+    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a unit diagonal and of symmetry"
+)]
+
 use core::fmt;
 
 use crate::error::Error;
@@ -213,7 +219,7 @@ impl From<Error> for UncertainError {
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::BadStdDev { input } if input.is_empty() => {
+            Self::BadStdDev { input: "" } => {
                 write!(f, "std_dev is negative, infinite or NaN")
             }
             Self::BadStdDev { input } => {
@@ -255,10 +261,7 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
     let tol = 1e-12;
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let mut d = r[j][j];
-        for k in 0..j {
-            d -= l[j][k] * l[j][k];
-        }
+        let d = r[j][j] - l[j].iter().take(j).map(|x| x * x).sum::<f64>();
         if d < -tol {
             return bad("must be positive semidefinite");
         }
@@ -291,7 +294,6 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
 /// forms `sqrt(g' C g)` and the warning, and rounds once to `T`.
 ///
 /// `limits[i]` is `(lower, lower_is_open)` of input `i`, or `None` for no lower limit.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn finish<T: Float, const N: usize>(
     value: T,
     grad: [f64; N],
