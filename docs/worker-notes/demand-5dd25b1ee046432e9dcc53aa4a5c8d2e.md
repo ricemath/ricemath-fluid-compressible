@@ -19,3 +19,5 @@ Clarified the new Fanno inverse wording as half the sum of gamma and one, preser
 - 2026-12-23T04:18:14Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: docs/pages/functions.md, docs/worker-notes/demand-5dd25b1ee046432e9dcc53aa4a5c8d2e.md, src/batch.rs, src/conical.rs, src/fanno.rs, src/fanno_inverse.rs, src/isentropic.rs, src/isentropic_inverse.rs, src/normal_shock.rs, src/normal_shock_inverse.rs, src/oblique.rs, src/oblique_wave.rs.
 Go race tests, standalone module tests and cross-builds passed. Ada built successfully and is performing proof checks; no out-of-scope fixes or new tests were needed.
 Ada proved all 17 checks and passed all 9 AUnit tests. Perl passed 891 tests and standalone packaging checks. MATLAB/Octave and Excel validation are the final gate stages.
+MATLAB/Octave replay passed with zero differences, and all 48 Office.js Excel tests passed. The final Windows XLL build and tests are running.
+The Windows XLL build and static checks passed. The gate is running the final XLL harness under Wine; all earlier stages passed.
