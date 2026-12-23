@@ -1,18 +1,7 @@
 //! Plain API compatibility snapshot (not an independent mathematical oracle).
-//! Regenerate explicitly: python3 tools/oracle/gen_plain_api.py
-//! Tests only read tests/data/plain_api.txt; the generator owns all writes.
+//! Regenerate explicitly: `python3 tools/oracle/gen_plain_api.py`
+//! Tests only read `tests/data/plain_api.txt`; the generator owns all writes.
 
-#![expect(
-    clippy::unwrap_used,
-    reason = "test setup and emitter failures must stop the test"
-)]
-#![expect(
-    clippy::panic,
-    reason = "assertion diagnostics identify missing table rows"
-)]
-
-use ricemath_fluid_compressible::*;
-use ricemath_fluid_compressible::{conical::*, reflection::*, shock_polar::*, vibrational::*};
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
 
 type Rows = BTreeMap<String, String>;
@@ -96,6 +85,10 @@ fn signatures() -> Rows {
     rows
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "declarative pins enumerate all scalar functions and ordinary states"
+)]
 fn scalar_rows() -> Rows {
     let mut rows = Rows::new();
     macro_rules! pin {

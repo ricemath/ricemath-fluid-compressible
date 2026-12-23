@@ -5,14 +5,13 @@ use ricemath_fluid_compressible::{
 };
 use std::{io::Write, time::Instant};
 
+type Scalar = fn(f64, f64) -> Result<f64, ricemath_fluid_compressible::Error>;
+
 #[test]
 #[ignore = "manual timing; no speed threshold"]
 fn benchmark_plain_calls() -> std::io::Result<()> {
     // These common pressure/temperature calls are representative; no usage telemetry exists.
-    let functions: [(
-        &str,
-        fn(f64, f64) -> Result<f64, ricemath_fluid_compressible::Error>,
-    ); 3] = [
+    let functions: [(&str, Scalar); 3] = [
         ("isentropic_temperature_ratio", isentropic_temperature_ratio),
         ("isentropic_pressure_ratio", isentropic_pressure_ratio),
         ("normal_shock_pressure_ratio", normal_shock_pressure_ratio),
