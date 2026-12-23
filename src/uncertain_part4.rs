@@ -596,6 +596,10 @@ fn polar_p_all<T: Float>(
 /// standard deviation that is negative, infinite or NaN, and [`UncertainError::Unavailable`]
 /// when no output is available.
 ///
+/// # Usage
+///
+/// Pass one [`Measured`] for each real input and read each output's value and standard deviation.
+///
 /// # Examples
 ///
 /// ```
@@ -606,6 +610,10 @@ fn polar_p_all<T: Float>(
 /// let r = shock_polar_velocity_u(g, m, b).unwrap();
 /// assert!(r.u.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`shock_polar_velocity_propagate`] and the plain function [`shock_polar_velocity`].
 pub fn shock_polar_velocity_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -629,6 +637,10 @@ pub fn shock_polar_velocity_u<T: Float>(
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
 /// has a diagonal other than 1, or is not positive semidefinite.
 ///
+/// # Usage
+///
+/// Pass arrays of values and standard deviations; read the gradient from each output.
+///
 /// # Examples
 ///
 /// ```
@@ -636,6 +648,10 @@ pub fn shock_polar_velocity_u<T: Float>(
 /// let p = shock_polar_velocity_propagate([1.4_f64, 2.0, 1.0], [0.0; 3], None).unwrap();
 /// assert_eq!(p.u.output.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`shock_polar_velocity_u`] and the plain function [`shock_polar_velocity`].
 pub fn shock_polar_velocity_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -658,6 +674,10 @@ pub fn shock_polar_velocity_propagate<T: Float>(
 /// standard deviation that is negative, infinite or NaN, and [`UncertainError::Unavailable`]
 /// when no output is available.
 ///
+/// # Usage
+///
+/// Pass one [`Measured`] for each real input and read each output's value and standard deviation.
+///
 /// # Examples
 ///
 /// ```
@@ -668,6 +688,10 @@ pub fn shock_polar_velocity_propagate<T: Float>(
 /// let r = shock_polar_pressure_u(g, m, b).unwrap();
 /// assert!(r.pressure_ratio.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`shock_polar_pressure_propagate`] and the plain function [`shock_polar_pressure`].
 pub fn shock_polar_pressure_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -694,6 +718,10 @@ pub fn shock_polar_pressure_u<T: Float>(
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
 /// has a diagonal other than 1, or is not positive semidefinite.
 ///
+/// # Usage
+///
+/// Pass arrays of values and standard deviations; read the gradient from each output.
+///
 /// # Examples
 ///
 /// ```
@@ -701,6 +729,10 @@ pub fn shock_polar_pressure_u<T: Float>(
 /// let p = shock_polar_pressure_propagate([1.4_f64, 2.0, 1.0], [0.0; 3], None).unwrap();
 /// assert_eq!(p.pressure_ratio.output.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`shock_polar_pressure_u`] and the plain function [`shock_polar_pressure`].
 pub fn shock_polar_pressure_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -844,6 +876,10 @@ fn refl_all<T: Float>(
 /// standard deviation that is negative, infinite or NaN, and [`UncertainError::Unavailable`]
 /// when no output is available.
 ///
+/// # Usage
+///
+/// Pass one [`Measured`] for each real input and read each output's value and standard deviation.
+///
 /// # Examples
 ///
 /// ```
@@ -854,6 +890,10 @@ fn refl_all<T: Float>(
 /// let r = oblique_shock_regular_reflection_u(g, m, b, ShockBranch::Weak).unwrap();
 /// assert!(r.pressure_ratio.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`oblique_shock_regular_reflection_propagate`] and the plain function [`oblique_shock_regular_reflection`].
 pub fn oblique_shock_regular_reflection_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -888,6 +928,10 @@ pub fn oblique_shock_regular_reflection_u<T: Float>(
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
 /// has a diagonal other than 1, or is not positive semidefinite.
 ///
+/// # Usage
+///
+/// Pass arrays of values and standard deviations; read the gradient from each output.
+///
 /// # Examples
 ///
 /// ```
@@ -895,6 +939,10 @@ pub fn oblique_shock_regular_reflection_u<T: Float>(
 /// let p = oblique_shock_regular_reflection_propagate([1.4_f64, 3.0, 0.65], [0.0; 3], None, ShockBranch::Weak).unwrap();
 /// assert_eq!(p.pressure_ratio.output.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`oblique_shock_regular_reflection_u`] and the plain function [`oblique_shock_regular_reflection`].
 pub fn oblique_shock_regular_reflection_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -1191,6 +1239,10 @@ fn vshock_all<T: Float>(
 /// standard deviation that is negative, infinite or NaN, and [`UncertainError::Unavailable`]
 /// when no output is available.
 ///
+/// # Usage
+///
+/// Pass one [`Measured`] for each real input and read each output's value and standard deviation.
+///
 /// # Examples
 ///
 /// ```
@@ -1202,6 +1254,10 @@ fn vshock_all<T: Float>(
 /// let r = vibrational_normal_shock_u(g, th, m, t).unwrap();
 /// assert!(r.pressure_ratio.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`vibrational_normal_shock_propagate`] and the plain function [`vibrational_normal_shock`].
 pub fn vibrational_normal_shock_u<T: Float>(
     gamma: Measured<T>,
     theta_v: Measured<T>,
@@ -1236,6 +1292,10 @@ pub fn vibrational_normal_shock_u<T: Float>(
 /// As the `_u` form, and [`UncertainError::BadCorrelation`] for a matrix that is not symmetric,
 /// has a diagonal other than 1, or is not positive semidefinite.
 ///
+/// # Usage
+///
+/// Pass arrays of values and standard deviations; read the gradient from each output.
+///
 /// # Examples
 ///
 /// ```
@@ -1243,6 +1303,10 @@ pub fn vibrational_normal_shock_u<T: Float>(
 /// let p = vibrational_normal_shock_propagate([1.4_f64, 3000.0, 3.0, 300.0], [0.0; 4], None).unwrap();
 /// assert_eq!(p.pressure_ratio.output.std_dev, 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`vibrational_normal_shock_u`] and the plain function [`vibrational_normal_shock`].
 pub fn vibrational_normal_shock_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
