@@ -62,6 +62,7 @@ FORWARD: dict[str, Formula] = {
 # inverse name -> (forward function, branches)
 INVERSE: dict[str, tuple[str, list[str]]] = {
     "isentropic_mach_from_temperature_ratio": ("isentropic_temperature_ratio", ["-"]),
+    "isentropic_mach_from_pressure_ratio": ("isentropic_pressure_ratio", ["-"]),
     "fanno_mach_from_friction_parameter": (
         "fanno_friction_parameter",
         ["sub", "super"],

@@ -134,7 +134,8 @@ pub use isentropic::{
 };
 pub use isentropic_inverse::{
     isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,
-    isentropic_mach_from_pressure_ratio, isentropic_mach_from_temperature_ratio,
+    isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_propagate,
+    isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_temperature_ratio,
     isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_temperature_ratio_u,
 };
 pub use normal_shock::{

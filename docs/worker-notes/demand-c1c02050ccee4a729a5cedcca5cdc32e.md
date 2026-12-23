@@ -1,1 +1,2 @@
 - Plan: add isentropic_mach_from_pressure_ratio_u/_propagate in src/isentropic_inverse.rs (or uncertain module) mirroring isentropic_mach_from_temperature_ratio_u; add reference rows; tests; gate.
+- Done: oracle INVERSE entry, _u/_propagate in isentropic_inverse.rs, lib.rs export, names count 16. Next: regen TSV, build, tests.
