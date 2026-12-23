@@ -400,8 +400,13 @@ fn oblique_forms_edges_and_monte_carlo() {
         oblique_shock_max_deflection_wave_angle_u(g, one),
         Err(UncertainError::Unavailable(_))
     ));
-    let exact = oblique_shock_sonic_wave_angle_u(g, Measured::exact(1.0)).unwrap_err();
-    assert!(matches!(exact, UncertainError::Unavailable(_)));
+    // The slope of an exact input is not used: only gamma is uncertain, and its slope is 0.
+    let only_gamma = oblique_shock_sonic_wave_angle_u(g, Measured::exact(1.0)).unwrap();
+    assert_eq!(only_gamma.std_dev, 0.0);
+    assert!(matches!(
+        oblique_shock_sonic_wave_angle_propagate([1.4_f64, 1.0], [0.0, 0.0], None),
+        Err(UncertainError::Unavailable(_))
+    ));
     let all =
         oblique_shock_sonic_wave_angle_u(Measured::exact(1.4_f64), Measured::exact(1.0)).unwrap();
     assert_eq!(all.std_dev, 0.0);
