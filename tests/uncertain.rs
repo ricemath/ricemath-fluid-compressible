@@ -115,6 +115,10 @@ fn reference_tsv_replay() {
             || c[0].starts_with("prandtl_meyer_")
             || c[0] == "expansion_fan_mach"
             || c[0] == "mach_angle"
+            || c[0] == "oblique_shock_max_deflection_wave_angle"
+            || c[0] == "oblique_shock_sonic_wave_angle"
+            || c[0] == "oblique_shock_sonic_deflection"
+            || c[0] == "oblique_shock_wave_angle"
         {
             continue;
         }

@@ -673,6 +673,54 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn mach_angle_u<T: Float>(mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope is infinite: an uncertain Mach number there gives no result.
 
+### oblique_shock_max_deflection_wave_angle_propagate
+
+**In plain words:** Gives the same result as [oblique_shock_max_deflection_wave_angle](#oblique_shock_max_deflection_wave_angle) (the wave angle of the largest attached deflection (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn oblique_shock_max_deflection_wave_angle_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
+### oblique_shock_max_deflection_wave_angle_u
+
+**In plain words:** Gives the same result as [oblique_shock_max_deflection_wave_angle](#oblique_shock_max_deflection_wave_angle) (the wave angle of the largest attached deflection (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Uncertain form:** `pub fn oblique_shock_max_deflection_wave_angle_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
+### oblique_shock_sonic_wave_angle_propagate
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_wave_angle](#oblique_shock_sonic_wave_angle) (the wave angle at which the flow behind the shock is at Mach 1 (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn oblique_shock_sonic_wave_angle_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
+### oblique_shock_sonic_wave_angle_u
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_wave_angle](#oblique_shock_sonic_wave_angle) (the wave angle at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Uncertain form:** `pub fn oblique_shock_sonic_wave_angle_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
+### oblique_shock_sonic_deflection_propagate
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_deflection](#oblique_shock_sonic_deflection) (the deflection at which the flow behind the shock is at Mach 1 (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn oblique_shock_sonic_deflection_propagate<T: Float>(values: [T; 2], std_devs: [T; 2], correlation: Option<&[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula has no seam; at Mach 1 the slope is 0. Every output is available; there is no corner and no jump.
+
+### oblique_shock_sonic_deflection_u
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_deflection](#oblique_shock_sonic_deflection) (the deflection at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Uncertain form:** `pub fn oblique_shock_sonic_deflection_u<T: Float>(gamma: Measured<T>, mach: Measured<T>) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula has no seam; at Mach 1 the slope is 0. Every output is available; there is no corner and no jump.
+
+### oblique_shock_wave_angle_propagate
+
+**In plain words:** Gives the same result as [oblique_shock_wave_angle](#oblique_shock_wave_angle) (the wave angle (radians) for a deflection) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Uncertain form:** `pub fn oblique_shock_wave_angle_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<Propagated<T, 3>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
+
+### oblique_shock_wave_angle_u
+
+**In plain words:** Gives the same result as [oblique_shock_wave_angle](#oblique_shock_wave_angle) (the wave angle (radians) for a deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, theta are measured numbers.
+
+**Uncertain form:** `pub fn oblique_shock_wave_angle_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, theta: Measured<T>, branch: ShockBranch) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
+
 ### isentropic_mach_from_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.

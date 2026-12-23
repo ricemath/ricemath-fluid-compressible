@@ -5,7 +5,7 @@
 use ricemath_fluid_compressible::uncertain::{Measured, UncertainError, WarningKind};
 use ricemath_fluid_compressible::*;
 
-const NAMES: [&str; 10] = [
+const NAMES: [&str; 13] = [
     "rayleigh_pressure_ratio",
     "rayleigh_temperature_ratio",
     "rayleigh_density_ratio",
@@ -15,11 +15,19 @@ const NAMES: [&str; 10] = [
     "prandtl_meyer_mach",
     "expansion_fan_mach",
     "mach_angle",
-    "",
+    "oblique_shock_max_deflection_wave_angle",
+    "oblique_shock_sonic_wave_angle",
+    "oblique_shock_sonic_deflection",
+    "oblique_shock_wave_angle",
 ];
 
 /// Value and full gradient of a function by name, from `_propagate`.
-fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<(f64, Vec<f64>, f64), UncertainError> {
+fn prop(
+    name: &str,
+    regime: &str,
+    v: &[f64],
+    s: &[f64],
+) -> Result<(f64, Vec<f64>, f64), UncertainError> {
     macro_rules! two {
         ($f:ident) => {{
             let p = $f([v[0], v[1]], [s[0], s[1]], None)?;
@@ -27,6 +35,20 @@ fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<(f64, Vec<f64>, f64), Uncert
         }};
     }
     Ok(match name {
+        "oblique_shock_max_deflection_wave_angle" => {
+            two!(oblique_shock_max_deflection_wave_angle_propagate)
+        }
+        "oblique_shock_sonic_wave_angle" => two!(oblique_shock_sonic_wave_angle_propagate),
+        "oblique_shock_sonic_deflection" => two!(oblique_shock_sonic_deflection_propagate),
+        "oblique_shock_wave_angle" => {
+            let p = oblique_shock_wave_angle_propagate(
+                [v[0], v[1], v[2]],
+                [s[0], s[1], s[2]],
+                None,
+                branch(regime),
+            )?;
+            (p.output.value, p.gradient.to_vec(), p.output.std_dev)
+        }
         "rayleigh_pressure_ratio" => two!(rayleigh_pressure_ratio_propagate),
         "rayleigh_temperature_ratio" => two!(rayleigh_temperature_ratio_propagate),
         "rayleigh_density_ratio" => two!(rayleigh_density_ratio_propagate),
@@ -49,7 +71,15 @@ fn prop(name: &str, v: &[f64], s: &[f64]) -> Result<(f64, Vec<f64>, f64), Uncert
     })
 }
 
-fn plain(name: &str, v: &[f64]) -> Result<f64, Error> {
+fn branch(regime: &str) -> ShockBranch {
+    if regime == "strong" {
+        ShockBranch::Strong
+    } else {
+        ShockBranch::Weak
+    }
+}
+
+fn plain(name: &str, regime: &str, v: &[f64]) -> Result<f64, Error> {
     match name {
         "rayleigh_pressure_ratio" => rayleigh_pressure_ratio(v[0], v[1]),
         "rayleigh_temperature_ratio" => rayleigh_temperature_ratio(v[0], v[1]),
@@ -59,6 +89,12 @@ fn plain(name: &str, v: &[f64]) -> Result<f64, Error> {
         "prandtl_meyer_mach" => prandtl_meyer_mach(v[0], v[1]),
         "prandtl_meyer_max_angle" => prandtl_meyer_max_angle(v[0]),
         "mach_angle" => mach_angle(v[0]),
+        "oblique_shock_max_deflection_wave_angle" => {
+            oblique_shock_max_deflection_wave_angle(v[0], v[1])
+        }
+        "oblique_shock_sonic_wave_angle" => oblique_shock_sonic_wave_angle(v[0], v[1]),
+        "oblique_shock_sonic_deflection" => oblique_shock_sonic_deflection(v[0], v[1]),
+        "oblique_shock_wave_angle" => oblique_shock_wave_angle(v[0], v[1], v[2], branch(regime)),
         "expansion_fan_mach" => expansion_fan_mach(v[0], v[1], v[2]),
         _ => panic!("unknown function {name}"),
     }
@@ -94,24 +130,24 @@ fn reference_tsv_replay_part3() {
         let r: Vec<f64> = (0..=n_in).map(|i| c[5 + i].parse().unwrap()).collect();
         let what = format!("{name} {line}");
         let zero = vec![0.0; n_in];
-        let (value, grad, sd) = prop(name, &v, &zero).unwrap();
+        let (value, grad, sd) = prop(name, c[1], &v, &zero).unwrap();
         close(value, r[0], &what);
         for i in 0..n_in {
             close(grad[i], r[i + 1], &what);
         }
         assert_eq!(
             value.to_bits(),
-            plain(name, &v).unwrap().to_bits(),
+            plain(name, c[1], &v).unwrap().to_bits(),
             "{what}"
         );
         assert_eq!(sd, 0.0, "{what}");
         let u: Vec<f64> = (0..n_in).map(|i| 1e-4 * (i as f64 + 1.0)).collect();
-        let (_, _, sd) = prop(name, &v, &u).unwrap();
+        let (_, _, sd) = prop(name, c[1], &v, &u).unwrap();
         let var: f64 = (0..n_in).map(|i| (r[i + 1] * u[i]).powi(2)).sum();
         close(sd, var.sqrt(), &what);
         rows += 1;
     }
-    assert_eq!(rows, 76);
+    assert_eq!(rows, 118);
 }
 
 struct Rng(u64);
@@ -168,7 +204,7 @@ fn monte_carlo_agrees() {
         .unwrap()
         .output
         .std_dev;
-        let mc = mc_std(|a, b| plain(name, &[a, b]), v, s, rho);
+        let mc = mc_std(|a, b| plain(name, "", &[a, b]), v, s, rho);
         assert!(
             (sd / mc - 1.0).abs() < 0.03,
             "{name}: {sd} vs Monte Carlo {mc}"
@@ -333,4 +369,64 @@ fn errors_are_reported() {
         ),
         Err(UncertainError::BadCorrelation { .. })
     ));
+}
+
+// Scenario: oblique shock critical angles and wave angle (bits, Mach 1 edge, near_limit, Monte Carlo).
+#[test]
+fn oblique_forms_edges_and_monte_carlo() {
+    let g = Measured::new(1.4_f64, 0.01).unwrap();
+    let m = Measured::new(2.0_f64, 0.02).unwrap();
+    assert_eq!(
+        oblique_shock_sonic_wave_angle_u(g, m)
+            .unwrap()
+            .value
+            .to_bits(),
+        oblique_shock_sonic_wave_angle(1.4_f64, 2.0_f64)
+            .unwrap()
+            .to_bits()
+    );
+    assert_eq!(
+        oblique_shock_sonic_deflection_u(g, m)
+            .unwrap()
+            .value
+            .to_bits(),
+        oblique_shock_sonic_deflection(1.4_f64, 2.0_f64)
+            .unwrap()
+            .to_bits()
+    );
+    // At Mach 1 the slope in Mach of a wave angle is infinite.
+    let one = Measured::new(1.0_f64, 0.01).unwrap();
+    assert!(matches!(
+        oblique_shock_max_deflection_wave_angle_u(g, one),
+        Err(UncertainError::Unavailable(_))
+    ));
+    let exact = oblique_shock_sonic_wave_angle_u(g, Measured::exact(1.0)).unwrap_err();
+    assert!(matches!(exact, UncertainError::Unavailable(_)));
+    let all =
+        oblique_shock_sonic_wave_angle_u(Measured::exact(1.4_f64), Measured::exact(1.0)).unwrap();
+    assert_eq!(all.std_dev, 0.0);
+    // The deflection range ends at the largest attached deflection.
+    let near = Measured::new(0.6_f64, 0.05).unwrap();
+    let w = oblique_shock_wave_angle_u(g, m, near, ShockBranch::Weak)
+        .unwrap()
+        .warning
+        .unwrap();
+    assert_eq!(w.input, "theta");
+    // Monte Carlo of the wave angle, with correlated gamma and Mach.
+    let f = |a: f64, b: f64| oblique_shock_wave_angle(a, b, 0.2, ShockBranch::Strong);
+    let r = [[1.0, 0.5], [0.5, 1.0]];
+    let p = oblique_shock_wave_angle_propagate(
+        [1.4, 3.0, 0.2],
+        [0.02, 0.03, 0.0],
+        Some(&[[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]]),
+        ShockBranch::Strong,
+    )
+    .unwrap();
+    let _ = r;
+    let mc = mc_std(f, [1.4, 3.0], [0.02, 0.03], 0.5);
+    assert!(
+        (p.output.std_dev / mc - 1.0).abs() < 0.03,
+        "{} vs {mc}",
+        p.output.std_dev
+    );
 }
