@@ -411,7 +411,7 @@ fn oblique_forms_edges_and_monte_carlo() {
         oblique_shock_sonic_wave_angle_u(Measured::exact(1.4_f64), Measured::exact(1.0)).unwrap();
     assert_eq!(all.std_dev, 0.0);
     // The deflection range ends at the largest attached deflection.
-    let near = Measured::new(0.6_f64, 0.05).unwrap();
+    let near = Measured::new(0.38_f64, 0.02).unwrap();
     let w = oblique_shock_wave_angle_u(g, m, near, ShockBranch::Weak)
         .unwrap()
         .warning

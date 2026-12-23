@@ -201,6 +201,16 @@ fn wave_propagate<T: Float>(
 /// standard deviations leaves its range; for `theta` the range ends at the largest attached
 /// deflection. At the largest deflection the slope is infinite and the output is unavailable.
 ///
+/// # Usage
+///
+/// Use it when the deflection, the Mach number or gamma is a measured number and you need the
+/// standard deviation of the wave angle. Pass the branch as for the plain function.
+///
+/// # See also
+///
+/// - [`oblique_shock_wave_angle`]: the plain call.
+/// - [`oblique_shock_wave_angle_propagate`]: the form with arrays and a correlation matrix.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] for an error of the plain call, [`UncertainError::BadStdDev`] for a
@@ -235,6 +245,15 @@ pub fn oblique_shock_wave_angle_u<T: Float>(
 
 /// The lower-level form of [`oblique_shock_wave_angle_u`]: arrays `[gamma, mach, theta]` of values
 /// and standard deviations, an optional correlation matrix, and the full gradient.
+///
+/// # Usage
+///
+/// Use it when the inputs are linked, or when you need the gradient. The gradient holds the
+/// full partial derivative of every input, also of an exact input.
+///
+/// # See also
+///
+/// - [`oblique_shock_wave_angle_u`]: the form with one measured number for each input.
 ///
 /// # Errors
 ///
