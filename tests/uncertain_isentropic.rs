@@ -10,7 +10,7 @@ type Prop = fn(
     Option<&[[f64; 2]; 2]>,
 ) -> Result<uncertain::Propagated<f64, 2>, UncertainError>;
 
-fn cases() -> [(&'static str, Plain, Prop); 4] {
+fn cases() -> [(&'static str, Plain, Prop); 10] {
     [
         (
             "temperature",
@@ -31,6 +31,36 @@ fn cases() -> [(&'static str, Plain, Prop); 4] {
             "area",
             isentropic_area_ratio::<f64>,
             isentropic_area_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_temperature_ratio",
+            fanno_temperature_ratio::<f64>,
+            fanno_temperature_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_pressure_ratio",
+            fanno_pressure_ratio::<f64>,
+            fanno_pressure_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_density_ratio",
+            fanno_density_ratio::<f64>,
+            fanno_density_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_velocity_ratio",
+            fanno_velocity_ratio::<f64>,
+            fanno_velocity_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_total_pressure_ratio",
+            fanno_total_pressure_ratio::<f64>,
+            fanno_total_pressure_ratio_propagate::<f64>,
+        ),
+        (
+            "fanno_friction_parameter",
+            fanno_friction_parameter::<f64>,
+            fanno_friction_parameter_propagate::<f64>,
         ),
     ]
 }
@@ -75,10 +105,13 @@ fn value_bits_and_exact_inputs() {
             assert_eq!(q.output.value.to_bits(), p.output.value.to_bits());
         }
     }
-    let r = isentropic_pressure_ratio_u(Measured::exact(1.4_f32), Measured::exact(2.0_f32)).unwrap();
+    let r =
+        isentropic_pressure_ratio_u(Measured::exact(1.4_f32), Measured::exact(2.0_f32)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        isentropic_pressure_ratio(1.4_f32, 2.0_f32).unwrap().to_bits()
+        isentropic_pressure_ratio(1.4_f32, 2.0_f32)
+            .unwrap()
+            .to_bits()
     );
 }
 
@@ -120,7 +153,10 @@ fn errors() {
     assert!(Measured::new(1.0_f64, f64::INFINITY).is_err());
     assert!(matches!(
         isentropic_area_ratio_u(Measured::exact(1.4), Measured::exact(0.0)),
-        Err(UncertainError::Plain(Error::InvalidInput { name: "mach", .. }))
+        Err(UncertainError::Plain(Error::InvalidInput {
+            name: "mach",
+            ..
+        }))
     ));
     assert_eq!(
         UncertainError::BadStdDev { input: "mach" }.to_string(),

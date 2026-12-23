@@ -52,6 +52,7 @@
 use crate::error::{Error, check_gamma, check_non_negative, check_positive, value};
 use crate::float::Float;
 use crate::isentropic::{half_gamma_minus_one_mach_squared, isentropic_area_ratio};
+use crate::uncertain::{Propagated, UncertainError, finish, two_input_forms};
 
 /// Use this to find how the gas temperature compares with its value at Mach 1 in a duct with friction.
 ///
@@ -405,6 +406,120 @@ pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error>
     };
     value(result)
 }
+
+/// The exact partial derivatives `[d/dgamma, d/dMach]` of the Fanno ratios, in `f64`.
+/// `kind`: 0 T/T*, 1 p/p*, 2 rho/rho*, 3 V/V*, 4 p0/p0*, 5 friction parameter.
+fn fanno_gradient(kind: u8, v: f64, g: f64, m: f64) -> [f64; 2] {
+    let c = (g + 1.0) * 0.5;
+    let t = 1.0 + (g - 1.0) * m * m * 0.5;
+    let t_m = (g - 1.0) * m;
+    match kind {
+        0 => [0.5 / t - c * (m * m * 0.5) / (t * t), -c * t_m / (t * t)],
+        1 => [
+            v * 0.5 * (0.5 / c - m * m * 0.5 / t),
+            v * (-0.5 * t_m / t - 1.0 / m),
+        ],
+        2 => [
+            v * (0.25 * m * m / t - 0.25 / c),
+            v * (0.5 * t_m / t - 1.0 / m),
+        ],
+        3 => [
+            v * (0.25 / c - 0.25 * m * m / t),
+            Float::sqrt(c) / (t * Float::sqrt(t)),
+        ],
+        4 => crate::isentropic::ratio_gradient(3, v, g, m),
+        _ => {
+            let w = m * m - 1.0;
+            let u = w / t;
+            [
+                w / (g * g * m * m) - Float::ln_1p(u) / (2.0 * g * g) - u / (2.0 * g),
+                2.0 * w / (g * m * m * m * t),
+            ]
+        }
+    }
+}
+
+fn fanno_propagate<T: Float>(
+    kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let plain = match kind {
+        0 => fanno_temperature_ratio(values[0], values[1]),
+        1 => fanno_pressure_ratio(values[0], values[1]),
+        2 => fanno_density_ratio(values[0], values[1]),
+        3 => fanno_velocity_ratio(values[0], values[1]),
+        4 => fanno_total_pressure_ratio(values[0], values[1]),
+        _ => fanno_friction_parameter(values[0], values[1]),
+    }?;
+    let grad = fanno_gradient(kind, plain.to_f64(), values[0].to_f64(), values[1].to_f64());
+    let mach_open = matches!(kind, 1 | 2 | 4 | 5);
+    finish(
+        plain,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "mach"],
+        [Some((1.0, true)), Some((0.0, mach_open))],
+    )
+}
+
+two_input_forms!(
+    0,
+    fanno_temperature_ratio_u,
+    fanno_temperature_ratio_propagate,
+    fanno_temperature_ratio,
+    "the temperature ratio T/T*",
+    fanno_propagate,
+    "There is no seam: every output is available."
+);
+two_input_forms!(
+    1,
+    fanno_pressure_ratio_u,
+    fanno_pressure_ratio_propagate,
+    fanno_pressure_ratio,
+    "the pressure ratio p/p*",
+    fanno_propagate,
+    "There is no seam: every output is available."
+);
+two_input_forms!(
+    2,
+    fanno_density_ratio_u,
+    fanno_density_ratio_propagate,
+    fanno_density_ratio,
+    "the density ratio",
+    fanno_propagate,
+    "There is no seam: every output is available."
+);
+two_input_forms!(
+    3,
+    fanno_velocity_ratio_u,
+    fanno_velocity_ratio_propagate,
+    fanno_velocity_ratio,
+    "the velocity ratio",
+    fanno_propagate,
+    "There is no seam: every output is available."
+);
+two_input_forms!(
+    4,
+    fanno_total_pressure_ratio_u,
+    fanno_total_pressure_ratio_propagate,
+    fanno_total_pressure_ratio,
+    "the total pressure ratio",
+    fanno_propagate,
+    "The slope is 0 at Mach 1, which is no seam."
+);
+two_input_forms!(
+    5,
+    fanno_friction_parameter_u,
+    fanno_friction_parameter_propagate,
+    fanno_friction_parameter,
+    "the friction parameter",
+    fanno_propagate,
+    "The slope is 0 at Mach 1, which is no seam: the branches of the plain formula are one smooth function."
+);
 
 #[cfg(test)]
 mod tests {
