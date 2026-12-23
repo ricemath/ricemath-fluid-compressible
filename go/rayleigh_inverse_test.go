@@ -25,6 +25,16 @@ func TestRayleighMachFromTotalTemperatureRatioReplayAndRoundTrips(t *testing.T) 
 // in this list, for a name here that has a Go function, and for a name here that is no longer in
 // Rust.
 var pendingGo = map[string]bool{
+	"fanno_mach_from_friction_parameter_propagate":          true,
+	"fanno_mach_from_friction_parameter_u":                  true,
+	"fanno_mach_from_pressure_ratio_propagate":              true,
+	"fanno_mach_from_pressure_ratio_u":                      true,
+	"fanno_mach_from_temperature_ratio_propagate":           true,
+	"fanno_mach_from_temperature_ratio_u":                   true,
+	"fanno_mach_from_total_pressure_ratio_propagate":        true,
+	"fanno_mach_from_total_pressure_ratio_u":                true,
+	"isentropic_mach_from_temperature_ratio_propagate":      true,
+	"isentropic_mach_from_temperature_ratio_u":              true,
 	"fanno_density_ratio_propagate":                         true,
 	"fanno_density_ratio_u":                                 true,
 	"fanno_friction_parameter_propagate":                    true,
