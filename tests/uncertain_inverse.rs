@@ -99,7 +99,9 @@ fn inverse_value_bits_and_exact() {
     let r = fanno_mach_from_pressure_ratio_u(g, e(0.5)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        fanno_mach_from_pressure_ratio(1.4_f64, 0.5).unwrap().to_bits()
+        fanno_mach_from_pressure_ratio(1.4_f64, 0.5)
+            .unwrap()
+            .to_bits()
     );
     let r = isentropic_mach_from_temperature_ratio_u(g, e(1.8)).unwrap();
     assert_eq!(
