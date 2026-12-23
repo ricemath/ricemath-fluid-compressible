@@ -198,7 +198,8 @@ cell edge. The adjacent event traces share that edge state, so their step is
 exactly zero in real arithmetic. One-sided slopes use a beta increment of
 1e-14, including all three ConeFlow components. The full RK4 march is repeated
 for each side. These are representative event-cell measurements, not bounds
-on every search decision for every possible input. C-inverse-24/53 give a rigorous upper bound on the step of the finite inverse
+on every search decision for every possible input. C-inverse-24/53 give a rigorous
+upper bound on the step of the finite inverse
 bisection at fixed gas, Mach and branch. Each selected beta lies on a uniform
 grid of width at most (pi/2)/2^digits. Both slopes with respect to cone angle
 are zero within each open decision cell. This numerical staircase meets the
