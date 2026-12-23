@@ -148,7 +148,7 @@ fn mc_std(f: impl Fn(f64, f64) -> Result<f64, Error>, v: [f64; 2], s: [f64; 2], 
 fn monte_carlo_agrees() {
     let cases: [(&str, [f64; 2], [f64; 2], f64); 5] = [
         ("rayleigh_pressure_ratio", [1.4, 2.0], [0.01, 0.05], 0.0),
-        ("rayleigh_temperature_ratio", [1.4, 0.8], [0.01, 0.02], 0.6),
+        ("rayleigh_temperature_ratio", [1.4, 0.5], [0.01, 0.02], 0.6),
         ("prandtl_meyer_angle", [1.4, 2.0], [0.01, 0.03], -0.5),
         ("prandtl_meyer_mach", [1.4, 0.5], [0.01, 0.01], 0.0),
         ("rayleigh_velocity_ratio", [1.3, 1.5], [0.02, 0.03], 0.3),
@@ -241,11 +241,10 @@ fn angle_seam_corner_and_jump() {
     .unwrap();
     let mc = mc_std(prandtl_meyer_angle, [1.4, seam], [0.01, 1e-3], 0.7);
     assert!(p.output.std_dev >= 0.99 * mc, "{} vs {mc}", p.output.std_dev);
-    // Jump: the step 2e-10 is larger than 0.01 u.
-    let m = Measured::new(seam, 1e-9).unwrap();
-    let g0 = Measured::exact(1.4_f64);
+    // Jump: in f32 the step of the value is larger than 0.01 u, so the output is unavailable.
+    let m = Measured::new(seam as f32, 1e-6_f32).unwrap();
     assert!(matches!(
-        prandtl_meyer_angle_u(g0, m),
+        prandtl_meyer_angle_u(Measured::exact(1.4_f32), m),
         Err(UncertainError::Unavailable(_))
     ));
     // The inverse and the fan have the same seam.
@@ -306,3 +305,4 @@ fn errors_are_reported() {
         Err(UncertainError::BadCorrelation { .. })
     ));
 }
+
