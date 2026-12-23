@@ -101,13 +101,19 @@ impl<const N: usize> core::ops::Div for D<N> {
 impl<const N: usize> core::ops::Add<f64> for D<N> {
     type Output = Self;
     fn add(self, o: f64) -> Self {
-        Self { v: self.v + o, d: self.d }
+        Self {
+            v: self.v + o,
+            d: self.d,
+        }
     }
 }
 impl<const N: usize> core::ops::Sub<f64> for D<N> {
     type Output = Self;
     fn sub(self, o: f64) -> Self {
-        Self { v: self.v - o, d: self.d }
+        Self {
+            v: self.v - o,
+            d: self.d,
+        }
     }
 }
 impl<const N: usize> core::ops::Mul<f64> for D<N> {
