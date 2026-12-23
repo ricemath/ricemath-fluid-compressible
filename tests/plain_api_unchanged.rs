@@ -1052,6 +1052,15 @@ fn plain_signatures_and_result_bits_are_unchanged() {
     let actual = snapshot();
     assert!(data.lines().filter(|l| l.starts_with("bits:")).count() >= 366);
     assert_eq!(check_pins(&data, &actual), Ok(()));
+    // Given the real baseline, changing any signature or result must identify its function.
+    for line in data.lines().filter(|line| !line.starts_with('#')) {
+        let (key, expected) = line.split_once('\t').unwrap();
+        let mut changed = Rows::from([(key.to_owned(), format!("{expected}changed"))]);
+        let failure = check_pins(line, &changed).unwrap_err();
+        assert!(failure.contains(key), "{failure}");
+        changed.clear();
+        assert!(check_pins(line, &changed).unwrap_err().contains(key));
+    }
 }
 
 #[test]
