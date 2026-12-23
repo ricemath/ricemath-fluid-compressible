@@ -94,6 +94,7 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
+mod uncertain_flow;
 mod uncertain_ops;
 mod uncertain_shock;
 pub mod vibrational;
@@ -160,6 +161,15 @@ pub use rayleigh::{
 pub use rayleigh_inverse::{
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio,
+};
+pub use uncertain_flow::{
+    expansion_fan_mach_propagate, expansion_fan_mach_u, mach_angle_propagate, mach_angle_u,
+    prandtl_meyer_angle_propagate, prandtl_meyer_angle_u, prandtl_meyer_mach_propagate,
+    prandtl_meyer_mach_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_max_angle_u,
+    rayleigh_density_ratio_propagate, rayleigh_density_ratio_u,
+    rayleigh_pressure_ratio_propagate, rayleigh_pressure_ratio_u,
+    rayleigh_temperature_ratio_propagate, rayleigh_temperature_ratio_u,
+    rayleigh_velocity_ratio_propagate, rayleigh_velocity_ratio_u,
 };
 pub use uncertain_shock::{
     isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u,
