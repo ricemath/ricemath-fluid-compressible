@@ -5,6 +5,10 @@
 //! of the plain functions, not against the code that makes them.
 
 use ricemath_fluid_compressible::uncertain::{Measured, UncertainError, WarningKind};
+use ricemath_fluid_compressible::conical::{
+    conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll,
+    conical_shock_wave_angle_taylor_maccoll,
+};
 use ricemath_fluid_compressible::*;
 
 fn m(v: f64, u: f64) -> Measured<f64> {
