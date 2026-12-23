@@ -3,3 +3,4 @@ Plan: add _u/_propagate for rayleigh and prandtl_meyer first (forward-mode D typ
 13:41:31 wrote src/uncertain_flow.rs (rayleigh+PM); next build, tests
 13:43:22 PM+Rayleigh done+tested; next: oblique/conical (if time), pendingGo, csharp Program.cs, docs, gate
 13:45:00 pages ok; next gate run (background), then oblique if time
+13:47:34 oblique 4 funcs done; conical remaining; gate to run
