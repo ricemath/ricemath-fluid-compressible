@@ -209,7 +209,7 @@ forms!(
     (1.4, 2.0),
     [1.4_f64, 2.0],
     [0.0, 0.0],
-    "The plain function changes its expression at Mach 1e6 and at gamma 1.01. Within 2 standard deviations of such a seam the step of the value is calculated at run time: a small step gives the result with the warning and std_dev raised by the step, a larger step gives an error."
+    "The plain function changes its expression at Mach 1e6 and at gamma 1.01. Within 2 standard deviations of such a seam the step of the value is calculated at run time: a small step gives the result with the warning and `std_dev` raised by the step, a larger step gives an error."
 );
 ns_forms!(
     normal_shock_pitot_ratio_u,
@@ -430,7 +430,7 @@ inv_forms!(
     5,
     ratio,
     0.7,
-    "At ratio 1 the slope is infinite: `_u` gives the plain value with std_dev 0 when the ratio is exact and an error otherwise; `_propagate` gives an error. A ratio inside the range near 1 gives the result with the warning."
+    "At ratio 1 the slope is infinite: `_u` gives the plain value with `std_dev` 0 when the ratio is exact and an error otherwise; `_propagate` gives an error. A ratio inside the range near 1 gives the result with the warning."
 );
 
 /// The uncertain form of [`isentropic_mach_from_area_ratio`]: the Mach number from the area
@@ -438,7 +438,7 @@ inv_forms!(
 ///
 /// One [`Measured`] for each real input, in the order of the plain function; the branch stays
 /// plain. The value has the same bits as the plain result. At ratio 1 the slope is infinite: the
-/// call gives the plain value with std_dev 0 when the ratio is exact, and an error otherwise. A
+/// call gives the plain value with `std_dev` 0 when the ratio is exact, and an error otherwise. A
 /// ratio inside the range gives the result with the warning `near_limit` when it is nearer to 1
 /// than 2 standard deviations.
 ///
@@ -642,7 +642,7 @@ fn maxdef_propagate<T: Float>(
     let (g, m) = (values[0], values[1]);
     let plain = oblique_shock_max_deflection(g, m)?;
     let (gf, mf) = (g.to_f64(), m.to_f64());
-    let grad = if mf == 1.0 {
+    let grad = if mf.to_bits() == 1.0_f64.to_bits() {
         // The maximum deflection is 0 for every gamma and grows like (M - 1)^(3/2).
         [0.0, 0.0]
     } else {

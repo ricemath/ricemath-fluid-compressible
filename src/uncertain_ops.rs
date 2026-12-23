@@ -1,5 +1,10 @@
 //! Private helpers of the uncertain forms: forward-mode derivatives, range warnings, corners.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "fixed-size arrays indexed by loops of their own length"
+)]
+
 use crate::float::Float;
 use crate::uncertain::{Propagated, Unavailable, UncertainError, Warning, WarningKind};
 
