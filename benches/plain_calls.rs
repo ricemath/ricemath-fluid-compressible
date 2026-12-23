@@ -9,7 +9,10 @@ use std::{io::Write, time::Instant};
 #[ignore = "manual timing; no speed threshold"]
 fn benchmark_plain_calls() -> std::io::Result<()> {
     // These common pressure/temperature calls are representative; no usage telemetry exists.
-    let functions: [(&str, fn(f64, f64) -> Result<f64, ricemath_fluid_compressible::Error>); 3] = [
+    let functions: [(
+        &str,
+        fn(f64, f64) -> Result<f64, ricemath_fluid_compressible::Error>,
+    ); 3] = [
         ("isentropic_temperature_ratio", isentropic_temperature_ratio),
         ("isentropic_pressure_ratio", isentropic_pressure_ratio),
         ("normal_shock_pressure_ratio", normal_shock_pressure_ratio),
@@ -31,7 +34,11 @@ fn benchmark_plain_calls() -> std::io::Result<()> {
             *timing = start.elapsed().as_secs_f64() * 1e9 / f64::from(count);
         }
         timings.sort_by(f64::total_cmp);
-        writeln!(output, "| {name} | f64 | {:.3} |", timings.get(2).copied().unwrap_or_default())?;
+        writeln!(
+            output,
+            "| {name} | f64 | {:.3} |",
+            timings.get(2).copied().unwrap_or_default()
+        )?;
     }
     Ok(())
 }
