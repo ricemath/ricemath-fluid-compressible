@@ -1249,6 +1249,284 @@ pub fn oblique_shock_max_deflection_u<T: Float>(
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
+### `rayleigh_pressure_ratio_propagate`
+
+**In plain words:** Gives the same result as [rayleigh_pressure_ratio](#rayleigh_pressure_ratio) (the pressure ratio p/p*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn rayleigh_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_pressure_ratio_u`
+
+**In plain words:** Gives the same result as [rayleigh_pressure_ratio](#rayleigh_pressure_ratio) (the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn rayleigh_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_temperature_ratio_propagate`
+
+**In plain words:** Gives the same result as [rayleigh_temperature_ratio](#rayleigh_temperature_ratio) (the temperature ratio T/T*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn rayleigh_temperature_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_temperature_ratio_u`
+
+**In plain words:** Gives the same result as [rayleigh_temperature_ratio](#rayleigh_temperature_ratio) (the temperature ratio T/T*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn rayleigh_temperature_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_density_ratio_propagate`
+
+**In plain words:** Gives the same result as [rayleigh_density_ratio](#rayleigh_density_ratio) (the density ratio rho/rho*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn rayleigh_density_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_density_ratio_u`
+
+**In plain words:** Gives the same result as [rayleigh_density_ratio](#rayleigh_density_ratio) (the density ratio rho/rho*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn rayleigh_density_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_velocity_ratio_propagate`
+
+**In plain words:** Gives the same result as [rayleigh_velocity_ratio](#rayleigh_velocity_ratio) (the velocity ratio V/V*) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn rayleigh_velocity_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `rayleigh_velocity_ratio_u`
+
+**In plain words:** Gives the same result as [rayleigh_velocity_ratio](#rayleigh_velocity_ratio) (the velocity ratio V/V*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn rayleigh_velocity_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `prandtl_meyer_angle_propagate`
+
+**In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_angle_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The plain function changes its expression at Mach sqrt(5)/2. Within 2 standard deviations of that Mach number the result has the warning `near_limit` and its standard deviation grows by the step of the value (a corner); when the step is larger than 0.01 times the standard deviation the output is unavailable (a jump).
+
+### `prandtl_meyer_angle_u`
+
+**In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_angle_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The plain function changes its expression at Mach sqrt(5)/2. Within 2 standard deviations of that Mach number the result has the warning `near_limit` and its standard deviation grows by the step of the value (a corner); when the step is larger than 0.01 times the standard deviation the output is unavailable (a jump).
+
+### `prandtl_meyer_max_angle_propagate`
+
+**In plain words:** Gives the same result as [prandtl_meyer_max_angle](#prandtl_meyer_max_angle) (the largest Prandtl-Meyer angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_max_angle_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `prandtl_meyer_max_angle_u`
+
+**In plain words:** Gives the same result as [prandtl_meyer_max_angle](#prandtl_meyer_max_angle) (the largest Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma are measured numbers.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_max_angle_u<T: Float>(
+    gamma: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+### `prandtl_meyer_mach_propagate`
+
+**In plain words:** Gives the same result as [prandtl_meyer_mach](#prandtl_meyer_mach) (the Mach number for a Prandtl-Meyer angle) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_mach_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At nu = 0 the slope in nu is infinite, so an uncertain nu there gives no result. The angle formula has a seam at Mach sqrt(5)/2: near it the result is a corner or a jump as for the angle.
+
+### `prandtl_meyer_mach_u`
+
+**In plain words:** Gives the same result as [prandtl_meyer_mach](#prandtl_meyer_mach) (the Mach number for a Prandtl-Meyer angle) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, nu are measured numbers.
+
+**Call:**
+
+```rust
+pub fn prandtl_meyer_mach_u<T: Float>(
+    gamma: Measured<T>,
+    nu: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At nu = 0 the slope in nu is infinite, so an uncertain nu there gives no result. The angle formula has a seam at Mach sqrt(5)/2: near it the result is a corner or a jump as for the angle.
+
+### `expansion_fan_mach_propagate`
+
+**In plain words:** Gives the same result as [expansion_fan_mach](#expansion_fan_mach) (the Mach number after an expansion turn) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn expansion_fan_mach_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The angle formula has a seam at Mach sqrt(5)/2, for the input and for the output Mach number: near it the result is a corner or a jump as for the angle. At Mach 1 with no turn the slope in turn is infinite.
+
+### `expansion_fan_mach_u`
+
+**In plain words:** Gives the same result as [expansion_fan_mach](#expansion_fan_mach) (the Mach number after an expansion turn) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, turn are measured numbers.
+
+**Call:**
+
+```rust
+pub fn expansion_fan_mach_u<T: Float>(
+    gamma: Measured<T>,
+    mach: Measured<T>,
+    turn: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The angle formula has a seam at Mach sqrt(5)/2, for the input and for the output Mach number: near it the result is a corner or a jump as for the angle. At Mach 1 with no turn the slope in turn is infinite.
+
+### `mach_angle_propagate`
+
+**In plain words:** Gives the same result as [mach_angle](#mach_angle) (the Mach angle (radians)) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn mach_angle_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope is infinite: an uncertain Mach number there gives no result.
+
+### `mach_angle_u`
+
+**In plain words:** Gives the same result as [mach_angle](#mach_angle) (the Mach angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when mach are measured numbers.
+
+**Call:**
+
+```rust
+pub fn mach_angle_u<T: Float>(
+    mach: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope is infinite: an uncertain Mach number there gives no result.
+
 ### `isentropic_mach_from_pressure_ratio`
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
