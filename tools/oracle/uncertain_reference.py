@@ -668,6 +668,258 @@ def lines_conical() -> list[str]:
     return lines
 
 
+def ray_tt(g: Num, m: Num) -> Num:
+    """Rayleigh total temperature ratio T0/T0*."""
+    return 2 * (g + 1) * m**2 * (1 + (g - 1) / 2 * m**2) / (1 + g * m**2) ** 2
+
+
+def ray_pt(g: Num, m: Num) -> Num:
+    """Rayleigh total pressure ratio p0/p0*."""
+    return (g + 1) / (1 + g * m**2) * ((2 + (g - 1) * m**2) / (g + 1)) ** (g / (g - 1))
+
+
+def inverse_of(f: Formula, sup: bool) -> Callable[..., Num]:
+    """The Mach number of a forward formula on a branch, by a bracketing root search."""
+    lo, hi = (mp.mpf(1), mp.mpf(60)) if sup else (mp.mpf("1e-6"), mp.mpf(1))
+
+    def inv(g: Num, r: Num) -> Num:
+        return mp.findroot(
+            lambda m: f(g, m) - r,
+            (lo, hi),
+            solver="illinois",
+            tol=mp.mpf(10) ** -45,
+            maxsteps=500,
+        )
+
+    return inv
+
+
+def end_wall(g: Num, m: Num) -> Num:
+    """Pressure ratio p5/p2 of a shock reflected from a closed end."""
+    r = 1 + 2 * g / (g + 1) * (m**2 - 1)
+    return ((3 * g - 1) * r - (g - 1)) / ((g - 1) * r + g + 1)
+
+
+def polar_loss(g: Num, m: Num, b: Num) -> Num:
+    """One minus the inverse density ratio of the normal component."""
+    mn2 = (m * mp.sin(b)) ** 2
+    return 1 - ((g - 1) * mn2 + 2) / ((g + 1) * mn2)
+
+
+def polar_u(g: Num, m: Num, b: Num) -> Num:
+    """First value of the shock polar velocity pair."""
+    return 1 - polar_loss(g, m, b) * mp.sin(b) ** 2
+
+
+def polar_v(g: Num, m: Num, b: Num) -> Num:
+    """Second value of the shock polar velocity pair."""
+    return polar_loss(g, m, b) * mp.sin(b) * mp.cos(b)
+
+
+def normal_p(g: Num, mn: Num) -> Num:
+    """Static pressure ratio of a normal shock."""
+    return 1 + 2 * g / (g + 1) * (mn**2 - 1)
+
+
+def polar_p(g: Num, m: Num, b: Num) -> Num:
+    """Pressure ratio of the shock polar."""
+    return normal_p(g, m * mp.sin(b))
+
+
+def refl_beta2(g: Num, m: Num, b: Num) -> Num:
+    """Wave angle of the reflected shock (weak branch)."""
+    d = theta(g, m, b)
+    m2 = ob_m2(g, m, b)
+    mu = mp.asin(1 / m2)
+    bmax = best_wave_angle(g, m2)
+    return mp.findroot(
+        lambda x: theta(g, m2, x) - d,
+        (mu + mp.mpf("1e-9"), bmax),
+        solver="illinois",
+        tol=mp.mpf(10) ** -45,
+        maxsteps=500,
+    )
+
+
+def refl_outputs() -> list[Callable[..., Num]]:
+    """The six outputs of a regular reflection on the weak branch."""
+    return [
+        theta,
+        ob_m2,
+        refl_beta2,
+        lambda g, m, b: refl_beta2(g, m, b) - theta(g, m, b),
+        lambda g, m, b: ob_m2(g, ob_m2(g, m, b), refl_beta2(g, m, b)),
+        lambda g, m, b: polar_p(g, m, b)
+        * normal_p(g, ob_m2(g, m, b) * mp.sin(refl_beta2(g, m, b))),
+    ]
+
+
+def vib_cp(g: Num, th: Num, t: Num) -> Num:
+    """cp/R of the gas with one vibration mode."""
+    x = th / t
+    return g / (g - 1) + x**2 * mp.exp(x) / (mp.exp(x) - 1) ** 2
+
+
+def vib_h(g: Num, th: Num, t: Num) -> Num:
+    """h/R of the gas with one vibration mode."""
+    return g / (g - 1) * t + th / (mp.exp(th / t) - 1)
+
+
+def vib_s(g: Num, th: Num, t: Num) -> Num:
+    """Temperature part of s/R."""
+    x = th / t
+    return g / (g - 1) * mp.log(t) + x / (mp.exp(x) - 1) - mp.log(1 - mp.exp(-x))
+
+
+def vib_gamma(g: Num, th: Num, t: Num) -> Num:
+    """Ratio of specific heats of the vibrating gas."""
+    c = vib_cp(g, th, t)
+    return c / (c - 1)
+
+
+def vib_mach(g: Num, th: Num, t0: Num, t: Num) -> Num:
+    """Mach number from the total and the static temperature."""
+    drop = vib_h(g, th, t0) - vib_h(g, th, t)
+    return mp.sqrt(2 * drop / (vib_gamma(g, th, t) * t))
+
+
+def vib_pr(g: Num, th: Num, t0: Num, t: Num) -> Num:
+    """Isentropic pressure ratio."""
+    return mp.exp(vib_s(g, th, t0) - vib_s(g, th, t))
+
+
+def vib_shock_e(g: Num, th: Num, m: Num, t: Num) -> Num:
+    """The velocity ratio u2/u1 of the vibrating gas shock."""
+    ge = vib_gamma(g, th, t)
+    speed = ge * m**2
+
+    def res(e: Num) -> Num:
+        tt = (1 + speed * (1 - e)) * e
+        return vib_h(g, th, t * tt) - vib_h(g, th, t) - speed * t * (1 - e) * (1 + e) / 2
+
+    e0 = ((ge - 1) * m**2 + 2) / ((ge + 1) * m**2)
+    return mp.findroot(res, e0, tol=mp.mpf(10) ** -40, maxsteps=200)
+
+
+def vib_shock_p(g: Num, th: Num, m: Num, t: Num) -> Num:
+    """Pressure ratio of the vibrating gas shock."""
+    return 1 + vib_gamma(g, th, t) * m**2 * (1 - vib_shock_e(g, th, m, t))
+
+
+def vib_shock_rho(g: Num, th: Num, m: Num, t: Num) -> Num:
+    """Density ratio of the vibrating gas shock."""
+    return 1 / vib_shock_e(g, th, m, t)
+
+
+def vib_shock_t(g: Num, th: Num, m: Num, t: Num) -> Num:
+    """Temperature ratio of the vibrating gas shock."""
+    return vib_shock_p(g, th, m, t) * vib_shock_e(g, th, m, t)
+
+
+def gen_rows(
+    name: str, regime: str, f: Callable[..., Num], pts: list[tuple[Num, ...]]
+) -> list[str]:
+    """Rows `name, regime, inputs, value, derivatives` (no padding) of part 4."""
+    out = []
+    for p in pts:
+        gr = [
+            mp.diff(
+                lambda x, i=i, p=p: f(*[x if j == i else p[j] for j in range(len(p))]),
+                p[i],
+            )
+            for i in range(len(p))
+        ]
+        cells = [*p, f(*p), *gr]
+        out.append("\t".join([name, regime, *[str(mp.nstr(x, 30)) for x in cells]]))
+    return out
+
+
+def inverse_rows(
+    name: str, regime: str, f: Formula, sup: bool, ms: tuple[str, ...]
+) -> list[str]:
+    """Rows of an inverse function: inputs (gamma, ratio), Mach number, implicit derivatives."""
+    inv = inverse_of(f, sup)
+    out = []
+    for g in GAMMAS2:
+        for m0 in ms:
+            r = f64(f(g, mp.mpf(m0)))
+            m = inv(g, r)
+            fg = mp.diff(lambda x, m=m: f(x, m), g)
+            fm = mp.diff(lambda x, g=g: f(g, x), m)
+            cells = [g, r, m, -fg / fm, 1 / fm]
+            out.append("\t".join([name, regime, *[str(mp.nstr(x, 30)) for x in cells]]))
+    return out
+
+
+def lines_part4() -> list[str]:
+    """All rows of part 4 (Rayleigh totals and inverses, reflection, polar, vibrational)."""
+    lines: list[str] = []
+    ms = [mp.mpf(m) for m in ("0.4", "0.8", "1.5", "3")]
+    fw = [(g, m) for g in GAMMAS2 for m in ms]
+    lines += gen_rows("rayleigh_total_temperature_ratio", "", ray_tt, fw)
+    lines += gen_rows("rayleigh_total_pressure_ratio", "", ray_pt, fw)
+    name = "rayleigh_mach_from_total_temperature_ratio"
+    lines += inverse_rows(name, "sub", ray_tt, False, ("0.4", "0.8"))
+    lines += inverse_rows(name, "super", ray_tt, True, ("1.5", "3"))
+    name = "rayleigh_mach_from_total_pressure_ratio"
+    lines += inverse_rows(name, "sub", ray_pt, False, ("0.4", "0.8"))
+    lines += inverse_rows(name, "super", ray_pt, True, ("1.5", "3"))
+    name = "rayleigh_mach_from_pressure_ratio"
+    lines += inverse_rows(name, "", ray_p, False, ("0.4", "0.8"))
+    ew = [(g, mp.mpf(m)) for g in GAMMAS2 for m in ("1.2", "2", "5")]
+    lines += gen_rows("end_wall_reflected_shock_pressure_ratio", "", end_wall, ew)
+    pol = [
+        (g, mp.mpf(m), mp.mpf(b))
+        for g in GAMMAS2
+        for m in ("2", "4")
+        for b in ("0.9", "1.2")
+    ]
+    lines += gen_rows("shock_polar_velocity:u", "", polar_u, pol)
+    lines += gen_rows("shock_polar_velocity:v", "", polar_v, pol)
+    lines += gen_rows("shock_polar_pressure:deflection", "", theta, pol)
+    lines += gen_rows("shock_polar_pressure:pressure_ratio", "", polar_p, pol)
+    rpts = [
+        (g, mp.mpf(m), mp.mpf(b))
+        for g in GAMMAS2
+        for m, b in (("3", "0.8"), ("4", "0.7"))
+    ]
+    outs = (
+        "deflection",
+        "intermediate_mach",
+        "reflected_wave_angle",
+        "wall_angle",
+        "downstream_mach",
+        "pressure_ratio",
+    )
+    for nm, f in zip(outs, refl_outputs(), strict=True):
+        lines += gen_rows(f"oblique_shock_regular_reflection:{nm}", "weak", f, rpts)
+    vp = [
+        (mp.mpf(g), mp.mpf(th), mp.mpf(t))
+        for g in ("1.4", "1.3")
+        for th in ("3000", "2200")
+        for t in ("300", "1000")
+    ]
+    lines += gen_rows("vibrational_gamma", "", vib_gamma, vp)
+    vs = [
+        (mp.mpf(g), mp.mpf(th), mp.mpf(t0), mp.mpf(t))
+        for g in ("1.4", "1.3")
+        for th in ("3000", "2200")
+        for t0, t in (("600", "300"), ("2000", "1000"))
+    ]
+    lines += gen_rows("vibrational_isentropic_mach", "", vib_mach, vs)
+    lines += gen_rows("vibrational_isentropic_pressure_ratio", "", vib_pr, vs)
+    vq = [
+        (mp.mpf(g), mp.mpf(th), mp.mpf(m), mp.mpf(t))
+        for g in ("1.4", "1.3")
+        for th in ("3000", "2200")
+        for m, t in (("3", "300"), ("5", "1000"))
+    ]
+    lines += gen_rows("vibrational_normal_shock:pressure_ratio", "", vib_shock_p, vq)
+    lines += gen_rows("vibrational_normal_shock:density_ratio", "", vib_shock_rho, vq)
+    lines += gen_rows("vibrational_normal_shock:temperature_ratio", "", vib_shock_t, vq)
+    return lines
+
+
 def _ok(g: Num, m: Num, b: Num) -> bool:
     """Return True when the flow at wave angle b has a cone surface."""
     try:
@@ -707,6 +959,7 @@ def main() -> None:
     rows += lines_part3()
     rows += lines_part3b()
     rows += lines_conical()
+    rows += lines_part4()
     OUTPUT.write_text(head + cols + "\n".join(rows) + "\n")
     print(len(rows), "rows", file=sys.stderr)
 
