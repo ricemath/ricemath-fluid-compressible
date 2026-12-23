@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 import mpmath as mp
-
 from conical_seams import cone_seams, output
 
 # mpmath builds its numeric classes at runtime; their arithmetic is dynamically typed.

@@ -9,7 +9,6 @@ from typing import Any
 
 import mpmath as mp
 
-
 # mpmath builds its numeric classes at runtime; their arithmetic is dynamically typed.
 
 
