@@ -718,6 +718,37 @@ Ok(2.0)
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
+### `isentropic_mach_from_temperature_ratio_u`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the stagnation temperature ratio is a measured number.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_temperature_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    value: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the temperature ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `isentropic_mach_from_temperature_ratio_propagate`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_temperature_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the temperature ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
 ### `isentropic_mach_from_pressure_ratio`
 
 **In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed.
@@ -2127,6 +2158,39 @@ Ok(0.6591702989282362)
 
 **Method:** Finds the root of the friction parameter formula with a bracketing solver.
 
+### `fanno_mach_from_friction_parameter_u`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the friction parameter is a measured number.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_friction_parameter_u<T: Float>(
+    gamma: Measured<T>,
+    value: Measured<T>,
+    regime: Regime,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the friction parameter plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `fanno_mach_from_friction_parameter_propagate`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_friction_parameter_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    regime: Regime,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the friction parameter plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
 ### `fanno_mach_from_total_pressure_ratio`
 
 **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
@@ -2177,6 +2241,39 @@ Ok(1.8541235267373255)
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
+### `fanno_mach_from_total_pressure_ratio_u`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the total pressure ratio is a measured number.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_total_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    value: Measured<T>,
+    regime: Regime,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the total pressure ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `fanno_mach_from_total_pressure_ratio_propagate`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_total_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+    regime: Regime,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the total pressure ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
 ### `fanno_mach_from_temperature_ratio`
 
 **In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1.
@@ -2218,6 +2315,37 @@ Ok(1.2909944487358056)
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
+### `fanno_mach_from_temperature_ratio_u`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the temperature ratio is a measured number.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_temperature_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    value: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the temperature ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `fanno_mach_from_temperature_ratio_propagate`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_temperature_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the temperature ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
 ### `fanno_mach_from_pressure_ratio`
 
 **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
@@ -2258,6 +2386,37 @@ Ok(1.7320508075688772)
 ```
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+### `fanno_mach_from_pressure_ratio_u`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the pressure ratio is a measured number.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    value: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the pressure ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `fanno_mach_from_pressure_ratio_propagate`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) from arrays of values and standard deviations, with an optional correlation matrix, and also the full gradient. Use it when inputs are linked.
+
+**Call:**
+
+```rust
+pub fn fanno_mach_from_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the the pressure ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
 
 ### `rayleigh_pressure_ratio`
 
