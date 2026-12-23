@@ -99,485 +99,125 @@ macro_rules! pin {
 }
 
 macro_rules! pin_points {
-    ($rows:ident, $name:ident, $v:ident, [$a:tt, $b:tt, $c:tt], $fields:tt) => {
-        pin!($rows, $name, 0, $v, $a, $fields);
-        pin!($rows, $name, 1, $v, $b, $fields);
-        pin!($rows, $name, 2, $v, $c, $fields);
+    ($rows:ident, $v:ident, [$a:tt, $b:tt, $c:tt], {$($name:ident => $fields:tt),+ $(,)?}) => {
+        $(
+            pin!($rows, $name, 0, $v, $a, $fields);
+            pin!($rows, $name, 1, $v, $b, $fields);
+            pin!($rows, $name, 2, $v, $c, $fields);
+        )+
     };
 }
 
 fn scalar_rows() -> Rows {
     let mut rows = Rows::new();
-    pin_points!(
-        rows,
-        conical_shock_flow_taylor_maccoll,
-        v,
-        [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)],
-        [v.cone_angle, v.surface_mach, v.surface_pressure_ratio]
-    );
-    pin_points!(
-        rows,
-        conical_shock_max_cone_angle_taylor_maccoll,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        conical_shock_wave_angle_taylor_maccoll,
-        v,
-        [
-            (1.3, 2.0, 0.15, ShockBranch::Weak),
-            (1.4, 2.5, 0.2, ShockBranch::Strong),
-            (1.6, 3.0, 0.25, ShockBranch::Weak)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_temperature_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_density_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_velocity_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_total_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_friction_parameter,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_mach_from_friction_parameter,
-        v,
-        [
-            (1.3, 0.05, Regime::Subsonic),
-            (1.4, 0.1, Regime::Supersonic),
-            (1.6, 0.15, Regime::Subsonic)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_mach_from_total_pressure_ratio,
-        v,
-        [
-            (1.3, 1.1, Regime::Subsonic),
-            (1.4, 1.2, Regime::Supersonic),
-            (1.6, 1.3, Regime::Subsonic)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_mach_from_temperature_ratio,
-        v,
-        [(1.3, 0.8), (1.4, 0.9), (1.6, 1.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        fanno_mach_from_pressure_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_temperature_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_density_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_area_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_mach_from_temperature_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_mach_from_pressure_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_mach_from_density_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        isentropic_mach_from_area_ratio,
-        v,
-        [
-            (1.3, 1.1, Regime::Subsonic),
-            (1.4, 1.2, Regime::Supersonic),
-            (1.6, 1.3, Regime::Subsonic)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_density_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_temperature_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_total_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_pitot_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach_from_pressure_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach_from_density_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach_from_temperature_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach_from_downstream_mach,
-        v,
-        [(1.3, 0.8), (1.4, 0.7), (1.6, 0.6)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        normal_shock_mach_from_total_pressure_ratio,
-        v,
-        [(1.3, 0.9), (1.4, 0.8), (1.6, 0.7)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_deflection,
-        v,
-        [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_downstream_mach,
-        v,
-        [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_max_deflection,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_max_deflection_wave_angle,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_sonic_wave_angle,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_sonic_deflection,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_wave_angle,
-        v,
-        [
-            (1.3, 2.0, 0.05, ShockBranch::Weak),
-            (1.4, 2.5, 0.1, ShockBranch::Strong),
-            (1.6, 3.0, 0.15, ShockBranch::Weak)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        prandtl_meyer_angle,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(rows, prandtl_meyer_max_angle, v, [(1.3), (1.4), (1.6)], [v]);
-    pin_points!(
-        rows,
-        prandtl_meyer_mach,
-        v,
-        [(1.3, 0.1), (1.4, 0.2), (1.6, 0.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        expansion_fan_mach,
-        v,
-        [(1.3, 2.0, 0.05), (1.4, 2.5, 0.1), (1.6, 3.0, 0.15)],
-        [v]
-    );
-    pin_points!(rows, mach_angle, v, [(2.0), (2.5), (3.0)], [v]);
-    pin_points!(
-        rows,
-        rayleigh_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_temperature_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_density_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_velocity_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_total_temperature_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_total_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_mach_from_total_temperature_ratio,
-        v,
-        [
-            (1.3, 0.9, Regime::Subsonic),
-            (1.4, 0.8, Regime::Supersonic),
-            (1.6, 0.7, Regime::Subsonic)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_mach_from_total_pressure_ratio,
-        v,
-        [
-            (1.3, 1.01, Regime::Subsonic),
-            (1.4, 1.02, Regime::Supersonic),
-            (1.6, 1.03, Regime::Subsonic)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        rayleigh_mach_from_pressure_ratio,
-        v,
-        [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        oblique_shock_regular_reflection,
-        v,
-        [
-            (1.3, 2.0, 0.6, ShockBranch::Weak),
-            (1.4, 2.5, 0.55, ShockBranch::Strong),
-            (1.6, 3.0, 0.5, ShockBranch::Weak)
-        ],
-        [
+    pin_points!(rows, v, [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)], {
+        conical_shock_flow_taylor_maccoll => [v.cone_angle, v.surface_mach, v.surface_pressure_ratio],
+        oblique_shock_deflection => [v],
+        oblique_shock_downstream_mach => [v],
+        shock_polar_velocity => [v.0, v.1],
+        shock_polar_pressure => [v.0, v.1],
+    });
+    pin_points!(rows, v, [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)], {
+        conical_shock_max_cone_angle_taylor_maccoll => [v],
+        fanno_temperature_ratio => [v],
+        fanno_pressure_ratio => [v],
+        fanno_density_ratio => [v],
+        fanno_velocity_ratio => [v],
+        fanno_total_pressure_ratio => [v],
+        fanno_friction_parameter => [v],
+        isentropic_temperature_ratio => [v],
+        isentropic_pressure_ratio => [v],
+        isentropic_density_ratio => [v],
+        isentropic_area_ratio => [v],
+        normal_shock_mach => [v],
+        normal_shock_pressure_ratio => [v],
+        normal_shock_density_ratio => [v],
+        normal_shock_temperature_ratio => [v],
+        normal_shock_total_pressure_ratio => [v],
+        normal_shock_pitot_ratio => [v],
+        oblique_shock_max_deflection => [v],
+        oblique_shock_max_deflection_wave_angle => [v],
+        oblique_shock_sonic_wave_angle => [v],
+        oblique_shock_sonic_deflection => [v],
+        prandtl_meyer_angle => [v],
+        rayleigh_pressure_ratio => [v],
+        rayleigh_temperature_ratio => [v],
+        rayleigh_density_ratio => [v],
+        rayleigh_velocity_ratio => [v],
+        rayleigh_total_temperature_ratio => [v],
+        rayleigh_total_pressure_ratio => [v],
+        end_wall_reflected_shock_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 2.0, 0.15, ShockBranch::Weak), (1.4, 2.5, 0.2, ShockBranch::Strong), (1.6, 3.0, 0.25, ShockBranch::Weak)], {
+        conical_shock_wave_angle_taylor_maccoll => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.05, Regime::Subsonic), (1.4, 0.1, Regime::Supersonic), (1.6, 0.15, Regime::Subsonic)], {
+        fanno_mach_from_friction_parameter => [v],
+    });
+    pin_points!(rows, v, [(1.3, 1.1, Regime::Subsonic), (1.4, 1.2, Regime::Supersonic), (1.6, 1.3, Regime::Subsonic)], {
+        fanno_mach_from_total_pressure_ratio => [v],
+        isentropic_mach_from_area_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.8), (1.4, 0.9), (1.6, 1.0)], {
+        fanno_mach_from_temperature_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 1.1), (1.4, 1.2), (1.6, 1.3)], {
+        fanno_mach_from_pressure_ratio => [v],
+        isentropic_mach_from_temperature_ratio => [v],
+        isentropic_mach_from_pressure_ratio => [v],
+        isentropic_mach_from_density_ratio => [v],
+        normal_shock_mach_from_pressure_ratio => [v],
+        normal_shock_mach_from_density_ratio => [v],
+        normal_shock_mach_from_temperature_ratio => [v],
+        rayleigh_mach_from_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.8), (1.4, 0.7), (1.6, 0.6)], {
+        normal_shock_mach_from_downstream_mach => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.9), (1.4, 0.8), (1.6, 0.7)], {
+        normal_shock_mach_from_total_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 2.0, 0.05, ShockBranch::Weak), (1.4, 2.5, 0.1, ShockBranch::Strong), (1.6, 3.0, 0.15, ShockBranch::Weak)], {
+        oblique_shock_wave_angle => [v],
+    });
+    pin_points!(rows, v, [(1.3), (1.4), (1.6)], {
+        prandtl_meyer_max_angle => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.1), (1.4, 0.2), (1.6, 0.3)], {
+        prandtl_meyer_mach => [v],
+    });
+    pin_points!(rows, v, [(1.3, 2.0, 0.05), (1.4, 2.5, 0.1), (1.6, 3.0, 0.15)], {
+        expansion_fan_mach => [v],
+    });
+    pin_points!(rows, v, [(2.0), (2.5), (3.0)], {
+        mach_angle => [v],
+    });
+    pin_points!(rows, v, [(1.3, 0.9, Regime::Subsonic), (1.4, 0.8, Regime::Supersonic), (1.6, 0.7, Regime::Subsonic)], {
+        rayleigh_mach_from_total_temperature_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 1.01, Regime::Subsonic), (1.4, 1.02, Regime::Supersonic), (1.6, 1.03, Regime::Subsonic)], {
+        rayleigh_mach_from_total_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 2.0, 0.6, ShockBranch::Weak), (1.4, 2.5, 0.55, ShockBranch::Strong), (1.6, 3.0, 0.5, ShockBranch::Weak)], {
+        oblique_shock_regular_reflection => [
             v.deflection,
             v.intermediate_mach,
             v.reflected_wave_angle,
             v.wall_angle,
             v.downstream_mach,
             v.pressure_ratio
-        ]
-    );
-    pin_points!(
-        rows,
-        end_wall_reflected_shock_pressure_ratio,
-        v,
-        [(1.3, 2.0), (1.4, 2.5), (1.6, 3.0)],
-        [v]
-    );
-    pin_points!(
-        rows,
-        shock_polar_velocity,
-        v,
-        [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)],
-        [v.0, v.1]
-    );
-    pin_points!(
-        rows,
-        shock_polar_pressure,
-        v,
-        [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)],
-        [v.0, v.1]
-    );
-    pin_points!(
-        rows,
-        vibrational_gamma,
-        v,
-        [
-            (1.3, 3055.0, 500.0),
-            (1.4, 3055.0, 800.0),
-            (1.6, 3055.0, 1000.0)
         ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        vibrational_isentropic_mach,
-        v,
-        [
-            (1.3, 3055.0, 2000.0, 500.0),
-            (1.4, 3055.0, 2000.0, 800.0),
-            (1.6, 3055.0, 2000.0, 1000.0)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        vibrational_isentropic_pressure_ratio,
-        v,
-        [
-            (1.3, 3055.0, 2000.0, 500.0),
-            (1.4, 3055.0, 2000.0, 800.0),
-            (1.6, 3055.0, 2000.0, 1000.0)
-        ],
-        [v]
-    );
-    pin_points!(
-        rows,
-        vibrational_normal_shock,
-        v,
-        [
-            (1.3, 3055.0, 2.0, 500.0),
-            (1.4, 3055.0, 2.5, 800.0),
-            (1.6, 3055.0, 3.0, 1000.0)
-        ],
-        [v.pressure_ratio, v.density_ratio, v.temperature_ratio]
-    );
+    });
+    pin_points!(rows, v, [(1.3, 3055.0, 500.0), (1.4, 3055.0, 800.0), (1.6, 3055.0, 1000.0)], {
+        vibrational_gamma => [v],
+    });
+    pin_points!(rows, v, [(1.3, 3055.0, 2000.0, 500.0), (1.4, 3055.0, 2000.0, 800.0), (1.6, 3055.0, 2000.0, 1000.0)], {
+        vibrational_isentropic_mach => [v],
+        vibrational_isentropic_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.3, 3055.0, 2.0, 500.0), (1.4, 3055.0, 2.5, 800.0), (1.6, 3055.0, 3.0, 1000.0)], {
+        vibrational_normal_shock => [v.pressure_ratio, v.density_ratio, v.temperature_ratio],
+    });
     rows
 }
 
