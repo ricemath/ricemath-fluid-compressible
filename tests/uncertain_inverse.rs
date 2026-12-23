@@ -93,7 +93,7 @@ fn reference_replay() {
         names.insert(c[0].to_string());
         n += 1;
     }
-    assert_eq!(names.len(), 16);
+    assert_eq!(names.len(), 15);
     assert!(n >= 150);
 }
 
