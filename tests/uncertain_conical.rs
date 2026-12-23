@@ -265,3 +265,75 @@ fn monte_carlo_agrees() {
     let ratio = w.output.std_dev / mc;
     assert!((0.85..=1.15).contains(&ratio), "wave angle: ratio {ratio}");
 }
+
+fn tsv_close(a: f64, b: f64, what: &str) {
+    assert!(
+        (a - b).abs() <= 1e-9 * b.abs() + 1e-13,
+        "{what}: {a} vs reference {b}"
+    );
+}
+
+// Given each conical row of the mpmath reference, when the _propagate function runs, then the
+// value and each partial derivative agree at the relative tolerance 1e-9. The reference solves
+// the Taylor-Maccoll equation with a Taylor-series solver, so it does not share the Runge-Kutta
+// error of the plain function.
+#[test]
+fn reference_tsv_replay_conical() {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/data/uncertain_reference.tsv"
+    ))
+    .unwrap();
+    let mut rows = 0;
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
+        let c: Vec<&str> = line.split('\t').collect();
+        if !c[0].starts_with("conical_") {
+            continue;
+        }
+        let n_in = c[2..5].iter().filter(|x| !x.is_empty()).count();
+        let v: Vec<f64> = (0..n_in).map(|i| c[2 + i].parse().unwrap()).collect();
+        let r: Vec<f64> = (0..=n_in).map(|i| c[5 + i].parse().unwrap()).collect();
+        let (value, grad): (f64, Vec<f64>) = match c[0] {
+            "conical_shock_flow_taylor_maccoll" => {
+                let p =
+                    conical_shock_flow_taylor_maccoll_propagate([v[0], v[1], v[2]], [0.0; 3], None)
+                        .unwrap();
+                let o = match c[1] {
+                    "cone_angle" => p.cone_angle,
+                    "surface_mach" => p.surface_mach,
+                    _ => p.surface_pressure_ratio,
+                };
+                (o.output.value, o.gradient.to_vec())
+            }
+            "conical_shock_max_cone_angle_taylor_maccoll" => {
+                let p = conical_shock_max_cone_angle_taylor_maccoll_propagate(
+                    [v[0], v[1]],
+                    [0.0; 2],
+                    None,
+                )
+                .unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+            _ => {
+                let p = conical_shock_wave_angle_taylor_maccoll_propagate(
+                    [v[0], v[1], v[2]],
+                    [0.0; 3],
+                    None,
+                    ShockBranch::Weak,
+                )
+                .unwrap();
+                (p.output.value, p.gradient.to_vec())
+            }
+        };
+        let what = format!("{} {line}", c[0]);
+        tsv_close(value, r[0], &what);
+        for i in 0..n_in {
+            tsv_close(grad[i], r[i + 1], &what);
+        }
+        rows += 1;
+    }
+    assert!(rows >= 17, "{rows} rows");
+}

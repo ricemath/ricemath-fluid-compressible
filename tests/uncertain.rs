@@ -111,7 +111,9 @@ fn reference_tsv_replay() {
         let c: Vec<&str> = line.split('\t').collect();
         // Rows of part 1 (isentropic, Fanno) are replayed by tests/uncertain_inverse.rs.
         // Rows of part 3 (Rayleigh, Prandtl-Meyer) are replayed by tests/uncertain_flow.rs.
-        if c[0].starts_with("rayleigh_")
+        // Rows of the conical shock are replayed by tests/uncertain_conical.rs.
+        if c[0].starts_with("conical_")
+            || c[0].starts_with("rayleigh_")
             || c[0].starts_with("prandtl_meyer_")
             || c[0] == "expansion_fan_mach"
             || c[0] == "mach_angle"

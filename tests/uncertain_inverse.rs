@@ -64,6 +64,7 @@ fn reference_replay() {
             || c[0] == "isentropic_mach_from_density_ratio"
             || c[0] == "isentropic_mach_from_area_ratio"
             // Rows of part 3 (Rayleigh and Prandtl-Meyer) are replayed by tests/uncertain_flow.rs.
+            || c[0].starts_with("conical_")
             || c[0].starts_with("rayleigh")
             || c[0].starts_with("prandtl_meyer")
             || c[0] == "expansion_fan_mach"
