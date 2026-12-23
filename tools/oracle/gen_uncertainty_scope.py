@@ -187,7 +187,9 @@ limits = {
     "fanno_mach_from_temperature_ratio": "0 < ratio <= (g+1)/2; upper endpoint gives M=0",
     "fanno_mach_from_pressure_ratio": "ratio > 0",
     "rayleigh_mach_from_total_temperature_ratio": "0 <= ratio <= 1 subsonic; 1-1/g² < ratio <= 1 supersonic",
-    "rayleigh_mach_from_total_pressure_ratio": "1 <= ratio <= (g+1)(2/(g+1))^(g/(g-1)) subsonic; ratio >= 1 supersonic",
+    "rayleigh_mach_from_total_pressure_ratio": (
+        "1 <= ratio <= (g+1)(2/(g+1))^(g/(g-1)) subsonic; ratio >= 1 supersonic"
+    ),
     "rayleigh_mach_from_pressure_ratio": "0 < ratio <= g+1 (compared to exact sum)",
     "normal_shock_mach_from_density_ratio": "1 <= ratio < (g+1)/(g-1)",
     "normal_shock_mach_from_total_pressure_ratio": "0 < ratio <= 1",
@@ -198,37 +200,63 @@ limits = {
     "expansion_fan_mach": "M >= 1; turn >= 0; nu(M)+turn < nu_max",
     "mach_angle": "M >= 1",
     "oblique_shock_wave_angle": "M >= 1; 0 <= theta <= theta_max(g,M); branch weak or strong",
-    "oblique_shock_regular_reflection": "M >= 1; mu <= incident_beta <= pi/2; intermediate M >= 1; turn <= attached maximum of second shock",
+    "oblique_shock_regular_reflection": (
+        "M >= 1; mu <= incident_beta <= pi/2; intermediate M >= 1; turn <="
+        " attached maximum of second shock"
+    ),
     "conical_shock_flow_taylor_maccoll": "M >= 1; mu <= beta <= pi/2; a cone surface must be found",
     "conical_shock_max_cone_angle_taylor_maccoll": "M > 1; a positive attached cone must be found",
-    "conical_shock_wave_angle_taylor_maccoll": "M > 1; 0 < cone_angle <= computed maximum; branch weak or strong",
+    "conical_shock_wave_angle_taylor_maccoll": (
+        "M > 1; 0 < cone_angle <= computed maximum; branch weak or strong"
+    ),
     "vibrational_gamma": "theta_v > 0; temperature > 0",
     "vibrational_isentropic_mach": "theta_v > 0; 0 < temperature <= total_temperature",
     "vibrational_isentropic_pressure_ratio": "theta_v > 0; 0 < temperature <= total_temperature",
     "vibrational_normal_shock": "theta_v > 0; M >= 1; temperature > 0",
 }
 seams = {
-    "oblique_shock_wave_angle": "theta=0 explicit branch answers; O-peak inverse singularity; inherits A at M=2",
+    "oblique_shock_wave_angle": (
+        "theta=0 explicit branch answers; O-peak inverse singularity; inherits A at M=2"
+    ),
     "prandtl_meyer_angle": "P24/P53; M=1 endpoint (zero angle, right slope 0)",
     "prandtl_meyer_mach": "inherits P24/P53 through inversion; nu=0 endpoint, infinite right slope",
     "expansion_fan_mach": "inherits P24/P53 in forward and inverse; zero-turn endpoint",
     "mach_angle": "A; M=1 endpoint, right slope -infinity",
     "normal_shock_total_pressure_ratio": "N-M, N-g; M=1 endpoint",
-    "normal_shock_mach_from_total_pressure_ratio": "inherits N-M/N-g through inverse; ratio=1 endpoint, infinite slope magnitude",
+    "normal_shock_mach_from_total_pressure_ratio": (
+        "inherits N-M/N-g through inverse; ratio=1 endpoint, infinite slope magnitude"
+    ),
     "fanno_friction_parameter": "F24-/F24+/F53-/F53+, F-M; M=1 minimum (slope 0)",
-    "fanno_mach_from_friction_parameter": "inherits F seams through inverse; value=0 joins regimes at M=1 with opposite infinite slopes",
-    "fanno_total_pressure_ratio": "M=1 minimum, value=1 and slope=0; identical isentropic-area formula",
+    "fanno_mach_from_friction_parameter": (
+        "inherits F seams through inverse; value=0 joins regimes at M=1 "
+        "with opposite infinite slopes"
+    ),
+    "fanno_total_pressure_ratio": (
+        "M=1 minimum, value=1 and slope=0; identical isentropic-area formula"
+    ),
     "fanno_mach_from_total_pressure_ratio": "ratio=1 joins regimes at M=1 with opposite infinite slopes",
     "isentropic_mach_from_area_ratio": "ratio=1 joins regimes at M=1 with opposite infinite slopes",
     "isentropic_area_ratio": "M=1 minimum, value=1 and slope=0",
     "rayleigh_temperature_ratio": "M=1/sqrt(g) smooth maximum, step=0 and both slopes=0",
     "rayleigh_total_temperature_ratio": "R; M=1 maximum, value=1 and slope=0",
-    "rayleigh_mach_from_total_temperature_ratio": "R24/R53; inverse of R; ratio=1 joins branches with opposite infinite slopes",
+    "rayleigh_mach_from_total_temperature_ratio": (
+        "R24/R53; inverse of R; ratio=1 joins branches with opposite infinite slopes"
+    ),
     "rayleigh_total_pressure_ratio": "M=1 minimum, value=1 and slope=0",
-    "rayleigh_mach_from_total_pressure_ratio": "ratio=1 joins regimes at M=1 with opposite infinite slopes; Mach-zero endpoint correction E",
-    "normal_shock_mach_from_density_ratio": "near excluded upper asymptote: denominator <= (g+1)*epsilon selects compensated expression E",
-    "rayleigh_mach_from_pressure_ratio": "exact upper-endpoint comparison E; zero-M endpoint has infinite slope magnitude",
-    "vibrational_normal_shock": "M=1 endpoint returns (1,1,1); physical right derivative, no left domain",
+    "rayleigh_mach_from_total_pressure_ratio": (
+        "ratio=1 joins regimes at M=1 with opposite infinite slopes; Mach-"
+        "zero endpoint correction E"
+    ),
+    "normal_shock_mach_from_density_ratio": (
+        "near excluded upper asymptote: denominator <= (g+1)*epsilon "
+        "selects compensated expression E"
+    ),
+    "rayleigh_mach_from_pressure_ratio": (
+        "exact upper-endpoint comparison E; zero-M endpoint has infinite slope magnitude"
+    ),
+    "vibrational_normal_shock": (
+        "M=1 endpoint returns (1,1,1); physical right derivative, no left domain"
+    ),
 }
 
 text = """# Uncertainty scope of the plain Rust API
@@ -267,13 +295,11 @@ for path in sorted((ROOT / "src").glob("*.rs")):
             continue
         bound = limits.get(name)
         if bound is None:
-            if name.startswith("isentropic_mach_from_") or name.startswith(
-                "normal_shock_mach_from_"
-            ):
+            if name.startswith(("isentropic_mach_from_", "normal_shock_mach_from_")):
                 bound = "ratio >= 1"
-            elif name.startswith("oblique_shock_") or name.startswith("shock_polar_"):
+            elif name.startswith(("oblique_shock_", "shock_polar_")):
                 bound = "M >= 1" + ("; mu <= beta <= pi/2" if "beta:" in signature else "")
-            elif name.startswith("normal_shock_") or name.startswith("end_wall_"):
+            elif name.startswith(("normal_shock_", "end_wall_")):
                 bound = "M >= 1"
             elif name in (
                 "isentropic_area_ratio",
@@ -286,12 +312,18 @@ for path in sorted((ROOT / "src").glob("*.rs")):
             else:
                 bound = "M >= 0"
         transition = seams.get(name, "Domain edges only")
-        if name.startswith("oblique_shock_") or name.startswith("shock_polar_"):
-            transition += "; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated"
+        if name.startswith(("oblique_shock_", "shock_polar_")):
+            transition += (
+                "; O-peak / attached limit; Mach-angle domain edge; inherits A "
+                "where mu is evaluated"
+            )
         if name.startswith("shock_polar_") or name == "oblique_shock_regular_reflection":
             transition += "; O-sonic-clamp of normal Mach to 1"
         if name.startswith("conical_"):
-            transition = "C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks"
+            transition = (
+                "C: RK event-cell switch, root refinement, peak search and "
+                "weak/strong attachment; inherits oblique boundary checks"
+            )
         text += f"| `{name}` | In scope | {bound} | {transition}; [{path.name}](../src/{path.name}#L{line}) |\n"
     if path.name == "batch.rs":
         for name in re.findall(r"batch_relation!\(\s*(\w+)", source):

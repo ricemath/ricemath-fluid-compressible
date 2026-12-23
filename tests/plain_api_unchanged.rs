@@ -778,6 +778,10 @@ fn scalar_group_15(rows: &mut Rows) {
         (1.4, 1.02, Regime::Supersonic),
         [v]
     );
+    scalar_group_15_rest(rows);
+}
+
+fn scalar_group_15_rest(rows: &mut Rows) {
     pin!(
         rows,
         rayleigh_mach_from_total_pressure_ratio,
@@ -882,6 +886,10 @@ fn scalar_group_16(rows: &mut Rows) {
         (1.6, 3.0),
         [v]
     );
+    scalar_group_16_rest(rows);
+}
+
+fn scalar_group_16_rest(rows: &mut Rows) {
     pin!(
         rows,
         shock_polar_velocity,

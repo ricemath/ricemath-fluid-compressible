@@ -5,14 +5,13 @@ inputs in both precisions. Normal tests cannot update the approved baseline.
 Run from the repository root: python3 tools/oracle/gen_plain_api.py
 """
 
-import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 run = subprocess.run(
     [
-        shutil.which("nice"),
+        "/usr/bin/nice",
         "-n",
         "10",
         "cargo",
