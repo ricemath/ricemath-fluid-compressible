@@ -99,7 +99,8 @@ def row(name: str, branch: str, point: tuple[Num, ...], deriv: tuple[Num, Num]) 
     dg, dx = deriv
     sd = mp.sqrt((dg * ug) ** 2 + (dx * ux) ** 2)
     cells = [g, x, ug, ux, value, dg, dx, sd]
-    return "\t".join([name, branch] + [mp.nstr(v, 30, strip_zeros=False) for v in cells])
+    texts: list[str] = [str(mp.nstr(v, 30, strip_zeros=False)) for v in cells]
+    return "\t".join([name, branch, *texts])
 
 
 def main() -> None:
