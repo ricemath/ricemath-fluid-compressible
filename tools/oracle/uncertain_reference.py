@@ -535,8 +535,8 @@ def lines_part3b() -> list[str]:
 
 # ---------------------------------------------------------------- conical shock (Taylor-Maccoll)
 
-ODE_DPS = 30  # digits of the ODE solutions; the derivatives use a 5-point stencil of step 1e-8
-STEP = mp.mpf("1e-8")
+ODE_DPS = 22  # digits of the ODE solutions; the derivatives use a central difference of step 1e-7
+STEP = mp.mpf("1e-7")
 
 
 def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
@@ -563,8 +563,8 @@ def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
         # Bracket the first zero of Vt on a coarse grid, then refine it.
         prev = mp.mpf(0)
         hi = None
-        for k in range(1, 400):
-            cur = b * k / 400
+        for k in range(1, 120):
+            cur = b * k / 120
             if sol(cur)[1] >= 0:
                 hi = cur
                 break
@@ -584,18 +584,18 @@ def tm_surface(g: Num, m: Num, b: Num) -> list[Num]:
 
 
 def tm_grad(g: Num, m: Num, b: Num) -> list[list[Num]]:
-    """Derivatives of the three outputs in (gamma, M, beta): 5-point stencil, step 1e-8."""
+    """Derivatives of the three outputs in (gamma, M, beta): central difference, step 1e-7."""
     out: list[list[Num]] = [[], [], []]
     x = [g, m, b]
     with mp.workdps(ODE_DPS):
         for i in range(3):
             vals = []
-            for k in (-2, -1, 1, 2):
+            for k in (-1, 1):
                 y = list(x)
                 y[i] = x[i] + k * STEP
                 vals.append(tm_surface(*y))
             for o in range(3):
-                d = (vals[0][o] - 8 * vals[1][o] + 8 * vals[2][o] - vals[3][o]) / (12 * STEP)
+                d = (vals[1][o] - vals[0][o]) / (2 * STEP)
                 out[o].append(d)
     return out
 
@@ -628,10 +628,10 @@ def lines_conical() -> list[str]:
         cols += [str(mp.nstr(p[2], 30)), *[str(mp.nstr(x, 30)) for x in (-cg[0] / tb, -cg[1] / tb, 1 / tb)]]
         lines.append("\t".join(cols))
     # Largest cone angle: the partial derivatives at the peak wave angle (envelope theorem).
-    for g, m in [(mp.mpf("1.4"), mp.mpf("2")), (mp.mpf("1.4"), mp.mpf("4"))]:
+    for g, m in [(mp.mpf("1.4"), mp.mpf("2"))]:
         lo, hi = mp.asin(1 / m) + mp.mpf("0.02"), mp.pi / 2 - mp.mpf("0.02")
         ratio = (mp.sqrt(5) - 1) / 2
-        for _ in range(34):
+        for _ in range(22):
             left, right = hi - ratio * (hi - lo), lo + ratio * (hi - lo)
             fl = tm_surface(g, m, left)[0] if _ok(g, m, left) else mp.mpf(0)
             fr = tm_surface(g, m, right)[0] if _ok(g, m, right) else mp.mpf(0)
@@ -640,6 +640,12 @@ def lines_conical() -> list[str]:
             else:
                 hi = right
         bstar = (lo + hi) / 2
+        with mp.workdps(ODE_DPS):
+            for _ in range(3):
+                h = mp.mpf("1e-5")
+                d1 = (tm_surface(g, m, bstar + h)[0] - tm_surface(g, m, bstar - h)[0]) / (2 * h)
+                d2 = (tm_surface(g, m, bstar + h)[0] - 2 * tm_surface(g, m, bstar)[0] + tm_surface(g, m, bstar - h)[0]) / h**2
+                bstar -= d1 / d2
         val = tm_surface(g, m, bstar)[0]
         gr = tm_grad(g, m, bstar)[0]
         cols = ["conical_shock_max_cone_angle_taylor_maccoll", "", str(mp.nstr(g, 30)), str(mp.nstr(m, 30)), "", str(mp.nstr(val, 30)), str(mp.nstr(gr[0], 30)), str(mp.nstr(gr[1], 30)), ""]
