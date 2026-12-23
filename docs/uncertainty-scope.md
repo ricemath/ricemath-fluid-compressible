@@ -29,16 +29,16 @@ Each record component needs its own standard deviation.
 | `conical_shock_flow_taylor_maccoll` | In scope | M >= 1; mu <= beta <= pi/2; a cone surface must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L135) |
 | `conical_shock_max_cone_angle_taylor_maccoll` | In scope | M > 1; a positive attached cone must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L224) |
 | `conical_shock_wave_angle_taylor_maccoll` | In scope | M > 1; 0 < cone_angle <= computed maximum; branch weak or strong | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L275) |
-| `fanno_temperature_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [fanno.rs](../src/fanno.rs#L101) |
-| `fanno_pressure_ratio` | In scope | M > 0 | No interior formula switch; domain edges only; [fanno.rs](../src/fanno.rs#L154) |
-| `fanno_density_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [fanno.rs](../src/fanno.rs#L207) |
-| `fanno_velocity_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [fanno.rs](../src/fanno.rs#L261) |
+| `fanno_temperature_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L101) |
+| `fanno_pressure_ratio` | In scope | M > 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L154) |
+| `fanno_density_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L207) |
+| `fanno_velocity_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L261) |
 | `fanno_total_pressure_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; identical isentropic-area formula; [fanno.rs](../src/fanno.rs#L318) |
 | `fanno_friction_parameter` | In scope | M > 0 | F24-/F24+/F53-/F53+, F-M; M=1 minimum (slope 0); [fanno.rs](../src/fanno.rs#L387) |
 | `fanno_mach_from_friction_parameter` | In scope | value >= 0; supersonic value < ((g+1)/(2g)) ln((g+1)/(g-1))-1/g | inherits F seams through inverse; value=0 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L98) |
 | `fanno_mach_from_total_pressure_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L173) |
-| `fanno_mach_from_temperature_ratio` | In scope | 0 < ratio <= (g+1)/2; upper endpoint gives M=0 | No interior formula switch; domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L245) |
-| `fanno_mach_from_pressure_ratio` | In scope | ratio > 0 | No interior formula switch; domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L303) |
+| `fanno_mach_from_temperature_ratio` | In scope | 0 < ratio <= (g+1)/2; upper endpoint gives M=0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L245) |
+| `fanno_mach_from_pressure_ratio` | In scope | ratio > 0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L303) |
 | `Float::from_f64` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::to_f64` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::abs` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
@@ -57,53 +57,53 @@ Each record component needs its own standard deviation.
 | `Float::atan2` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::is_nan` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::is_finite` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
-| `isentropic_temperature_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [isentropic.rs](../src/isentropic.rs#L77) |
-| `isentropic_pressure_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [isentropic.rs](../src/isentropic.rs#L131) |
-| `isentropic_density_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [isentropic.rs](../src/isentropic.rs#L184) |
+| `isentropic_temperature_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L77) |
+| `isentropic_pressure_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L131) |
+| `isentropic_density_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L184) |
 | `isentropic_area_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; [isentropic.rs](../src/isentropic.rs#L243) |
-| `isentropic_mach_from_temperature_ratio` | In scope | ratio >= 1 | No interior formula switch; domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L91) |
-| `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | No interior formula switch; domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L147) |
-| `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | No interior formula switch; domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L202) |
+| `isentropic_mach_from_temperature_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L91) |
+| `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L147) |
+| `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L202) |
 | `isentropic_mach_from_area_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L263) |
-| `normal_shock_mach` | In scope | M >= 1 | No interior formula switch; domain edges only; [normal_shock.rs](../src/normal_shock.rs#L88) |
-| `normal_shock_pressure_ratio` | In scope | M >= 1 | No interior formula switch; domain edges only; [normal_shock.rs](../src/normal_shock.rs#L138) |
-| `normal_shock_density_ratio` | In scope | M >= 1 | No interior formula switch; domain edges only; [normal_shock.rs](../src/normal_shock.rs#L187) |
-| `normal_shock_temperature_ratio` | In scope | M >= 1 | No interior formula switch; domain edges only; [normal_shock.rs](../src/normal_shock.rs#L237) |
+| `normal_shock_mach` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L88) |
+| `normal_shock_pressure_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L138) |
+| `normal_shock_density_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L187) |
+| `normal_shock_temperature_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L237) |
 | `normal_shock_total_pressure_ratio` | In scope | M >= 1 | N-M, N-g; M=1 endpoint; [normal_shock.rs](../src/normal_shock.rs#L289) |
-| `normal_shock_pitot_ratio` | In scope | M >= 1 | No interior formula switch; domain edges only; [normal_shock.rs](../src/normal_shock.rs#L358) |
-| `normal_shock_mach_from_pressure_ratio` | In scope | ratio >= 1 | No interior formula switch; domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L92) |
+| `normal_shock_pitot_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L358) |
+| `normal_shock_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L92) |
 | `normal_shock_mach_from_density_ratio` | In scope | 1 <= ratio < (g+1)/(g-1) | near excluded upper asymptote: denominator <= (g+1)*epsilon selects compensated expression E; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L147) |
-| `normal_shock_mach_from_temperature_ratio` | In scope | ratio >= 1 | No interior formula switch; domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L218) |
-| `normal_shock_mach_from_downstream_mach` | In scope | sqrt((g-1)/(2g)) < mach2 <= 1 | No interior formula switch; domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L282) |
+| `normal_shock_mach_from_temperature_ratio` | In scope | ratio >= 1 | Domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L218) |
+| `normal_shock_mach_from_downstream_mach` | In scope | sqrt((g-1)/(2g)) < mach2 <= 1 | Domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L282) |
 | `normal_shock_mach_from_total_pressure_ratio` | In scope | 0 < ratio <= 1 | inherits N-M/N-g through inverse; ratio=1 endpoint, infinite slope magnitude; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L345) |
-| `oblique_shock_deflection` | In scope | M >= 1; mu <= beta <= pi/2 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L159) |
-| `oblique_shock_downstream_mach` | In scope | M >= 1; mu <= beta <= pi/2 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L208) |
-| `oblique_shock_max_deflection` | In scope | M >= 1 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L260) |
-| `oblique_shock_max_deflection_wave_angle` | In scope | M >= 1 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L304) |
-| `oblique_shock_sonic_wave_angle` | In scope | M >= 1 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L349) |
-| `oblique_shock_sonic_deflection` | In scope | M >= 1 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L392) |
-| `oblique_shock_wave_angle` | In scope | M >= 1; 0 <= theta <= theta_max(g,M); branch weak or strong | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique_wave.rs](../src/oblique_wave.rs#L94) |
-| `prandtl_meyer_angle` | In scope | M >= 0 | P24/P53; M=1 endpoint (zero angle, right slope 0); [prandtl_meyer.rs](../src/prandtl_meyer.rs#L97) |
-| `prandtl_meyer_max_angle` | In scope | g > 1 | No interior formula switch; domain edges only; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L169) |
+| `oblique_shock_deflection` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L159) |
+| `oblique_shock_downstream_mach` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L208) |
+| `oblique_shock_max_deflection` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L260) |
+| `oblique_shock_max_deflection_wave_angle` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L304) |
+| `oblique_shock_sonic_wave_angle` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L349) |
+| `oblique_shock_sonic_deflection` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L392) |
+| `oblique_shock_wave_angle` | In scope | M >= 1; 0 <= theta <= theta_max(g,M); branch weak or strong | theta=0 explicit branch answers; O-peak inverse singularity; inherits A at M=2; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique_wave.rs](../src/oblique_wave.rs#L94) |
+| `prandtl_meyer_angle` | In scope | M >= 1 | P24/P53; M=1 endpoint (zero angle, right slope 0); [prandtl_meyer.rs](../src/prandtl_meyer.rs#L97) |
+| `prandtl_meyer_max_angle` | In scope | g > 1 | Domain edges only; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L169) |
 | `prandtl_meyer_mach` | In scope | 0 <= nu < (pi/2)(sqrt((g+1)/(g-1))-1) | inherits P24/P53 through inversion; nu=0 endpoint, infinite right slope; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L222) |
 | `expansion_fan_mach` | In scope | M >= 1; turn >= 0; nu(M)+turn < nu_max | inherits P24/P53 in forward and inverse; zero-turn endpoint; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L292) |
 | `mach_angle` | In scope | M >= 1 | A; M=1 endpoint, right slope -infinity; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L348) |
-| `rayleigh_pressure_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [rayleigh.rs](../src/rayleigh.rs#L95) |
-| `rayleigh_temperature_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [rayleigh.rs](../src/rayleigh.rs#L146) |
-| `rayleigh_density_ratio` | In scope | M > 0 | No interior formula switch; domain edges only; [rayleigh.rs](../src/rayleigh.rs#L198) |
-| `rayleigh_velocity_ratio` | In scope | M >= 0 | No interior formula switch; domain edges only; [rayleigh.rs](../src/rayleigh.rs#L250) |
+| `rayleigh_pressure_ratio` | In scope | M >= 0 | Domain edges only; [rayleigh.rs](../src/rayleigh.rs#L95) |
+| `rayleigh_temperature_ratio` | In scope | M >= 0 | M=1/sqrt(g) smooth maximum, step=0 and both slopes=0; [rayleigh.rs](../src/rayleigh.rs#L146) |
+| `rayleigh_density_ratio` | In scope | M > 0 | Domain edges only; [rayleigh.rs](../src/rayleigh.rs#L198) |
+| `rayleigh_velocity_ratio` | In scope | M >= 0 | Domain edges only; [rayleigh.rs](../src/rayleigh.rs#L250) |
 | `rayleigh_total_temperature_ratio` | In scope | M >= 0 | R; M=1 maximum, value=1 and slope=0; [rayleigh.rs](../src/rayleigh.rs#L309) |
 | `rayleigh_total_pressure_ratio` | In scope | M >= 0 | M=1 minimum, value=1 and slope=0; [rayleigh.rs](../src/rayleigh.rs#L373) |
 | `rayleigh_mach_from_total_temperature_ratio` | In scope | 0 <= ratio <= 1 subsonic; 1-1/g² < ratio <= 1 supersonic | R24/R53; inverse of R; ratio=1 joins branches with opposite infinite slopes; [rayleigh_inverse.rs](../src/rayleigh_inverse.rs#L99) |
 | `rayleigh_mach_from_total_pressure_ratio` | In scope | 1 <= ratio <= (g+1)(2/(g+1))^(g/(g-1)) subsonic; ratio >= 1 supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; Mach-zero endpoint correction E; [rayleigh_inverse.rs](../src/rayleigh_inverse.rs#L187) |
 | `rayleigh_mach_from_pressure_ratio` | In scope | 0 < ratio <= g+1 (compared to exact sum) | exact upper-endpoint comparison E; zero-M endpoint has infinite slope magnitude; [rayleigh_inverse.rs](../src/rayleigh_inverse.rs#L271) |
-| `oblique_shock_regular_reflection` | In scope | M >= 1; mu <= incident_beta <= pi/2; intermediate M >= 1; turn <= attached maximum of second shock | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [reflection.rs](../src/reflection.rs#L73) |
-| `end_wall_reflected_shock_pressure_ratio` | In scope | M >= 1 | No interior formula switch; domain edges only; [reflection.rs](../src/reflection.rs#L136) |
-| `shock_polar_velocity` | In scope | M >= 1; mu <= beta <= pi/2 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [shock_polar.rs](../src/shock_polar.rs#L49) |
-| `shock_polar_pressure` | In scope | M >= 1; mu <= beta <= pi/2 | No interior formula switch; domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [shock_polar.rs](../src/shock_polar.rs#L93) |
-| `vibrational_gamma` | In scope | theta_v > 0; temperature > 0 | No interior formula switch; domain edges only; [vibrational.rs](../src/vibrational.rs#L75) |
-| `vibrational_isentropic_mach` | In scope | theta_v > 0; 0 < temperature <= total_temperature | No interior formula switch; domain edges only; [vibrational.rs](../src/vibrational.rs#L132) |
-| `vibrational_isentropic_pressure_ratio` | In scope | theta_v > 0; 0 < temperature <= total_temperature | No interior formula switch; domain edges only; [vibrational.rs](../src/vibrational.rs#L179) |
+| `oblique_shock_regular_reflection` | In scope | M >= 1; mu <= incident_beta <= pi/2; intermediate M >= 1; turn <= attached maximum of second shock | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [reflection.rs](../src/reflection.rs#L73) |
+| `end_wall_reflected_shock_pressure_ratio` | In scope | M >= 1 | Domain edges only; [reflection.rs](../src/reflection.rs#L136) |
+| `shock_polar_velocity` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [shock_polar.rs](../src/shock_polar.rs#L49) |
+| `shock_polar_pressure` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; O-sonic-clamp of normal Mach to 1; [shock_polar.rs](../src/shock_polar.rs#L93) |
+| `vibrational_gamma` | In scope | theta_v > 0; temperature > 0 | Domain edges only; [vibrational.rs](../src/vibrational.rs#L75) |
+| `vibrational_isentropic_mach` | In scope | theta_v > 0; 0 < temperature <= total_temperature | Domain edges only; [vibrational.rs](../src/vibrational.rs#L132) |
+| `vibrational_isentropic_pressure_ratio` | In scope | theta_v > 0; 0 < temperature <= total_temperature | Domain edges only; [vibrational.rs](../src/vibrational.rs#L179) |
 | `vibrational_normal_shock` | In scope | theta_v > 0; M >= 1; temperature > 0 | M=1 endpoint returns (1,1,1); physical right derivative, no left domain; [vibrational.rs](../src/vibrational.rs#L236) |
 
 ## Formula switch calculations at 50 decimal digits

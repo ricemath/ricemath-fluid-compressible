@@ -134,6 +134,7 @@ limits = {
 'normal_shock_mach_from_density_ratio': '1 <= ratio < (g+1)/(g-1)',
 'normal_shock_mach_from_total_pressure_ratio': '0 < ratio <= 1',
 'normal_shock_mach_from_downstream_mach': 'sqrt((g-1)/(2g)) < mach2 <= 1',
+'prandtl_meyer_angle': 'M >= 1',
 'prandtl_meyer_max_angle': 'g > 1',
 'prandtl_meyer_mach': '0 <= nu < (pi/2)(sqrt((g+1)/(g-1))-1)',
 'expansion_fan_mach': 'M >= 1; turn >= 0; nu(M)+turn < nu_max',
@@ -149,6 +150,7 @@ limits = {
 'vibrational_normal_shock': 'theta_v > 0; M >= 1; temperature > 0',
 }
 seams = {
+'oblique_shock_wave_angle': 'theta=0 explicit branch answers; O-peak inverse singularity; inherits A at M=2',
 'prandtl_meyer_angle': 'P24/P53; M=1 endpoint (zero angle, right slope 0)',
 'prandtl_meyer_mach': 'inherits P24/P53 through inversion; nu=0 endpoint, infinite right slope',
 'expansion_fan_mach': 'inherits P24/P53 in forward and inverse; zero-turn endpoint',
@@ -161,6 +163,7 @@ seams = {
 'fanno_mach_from_total_pressure_ratio': 'ratio=1 joins regimes at M=1 with opposite infinite slopes',
 'isentropic_mach_from_area_ratio': 'ratio=1 joins regimes at M=1 with opposite infinite slopes',
 'isentropic_area_ratio': 'M=1 minimum, value=1 and slope=0',
+'rayleigh_temperature_ratio': 'M=1/sqrt(g) smooth maximum, step=0 and both slopes=0',
 'rayleigh_total_temperature_ratio': 'R; M=1 maximum, value=1 and slope=0',
 'rayleigh_mach_from_total_temperature_ratio': 'R24/R53; inverse of R; ratio=1 joins branches with opposite infinite slopes',
 'rayleigh_total_pressure_ratio': 'M=1 minimum, value=1 and slope=0',
@@ -216,7 +219,7 @@ for path in sorted((ROOT/'src').glob('*.rs')):
                 bound = 'M > 0'
             else:
                 bound = 'M >= 0'
-        transition = seams.get(name, 'No interior formula switch; domain edges only')
+        transition = seams.get(name, 'Domain edges only')
         if name.startswith('oblique_shock_') or name.startswith('shock_polar_'):
             transition += '; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated'
         if name.startswith('shock_polar_') or name=='oblique_shock_regular_reflection':

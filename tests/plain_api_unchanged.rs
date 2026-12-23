@@ -2,6 +2,8 @@
 //! Regenerate explicitly: `python3 tools/oracle/gen_plain_api.py`
 //! Tests only read `tests/data/plain_api.txt`; the generator owns all writes.
 
+use ricemath_fluid_compressible::*;
+use ricemath_fluid_compressible::{conical::*, reflection::*, shock_polar::*, vibrational::*};
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
 
 type Rows = BTreeMap<String, String>;
