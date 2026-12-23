@@ -2,7 +2,6 @@ package fluidcompressible
 
 import (
 	"regexp"
-	"strings"
 	"testing"
 )
 
