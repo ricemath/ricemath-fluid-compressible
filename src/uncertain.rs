@@ -458,12 +458,16 @@ macro_rules! ratio_inverse_forms {
             gamma: $crate::uncertain::Measured<T>,
             ratio: $crate::uncertain::Measured<T>,
         ) -> Result<$crate::uncertain::Uncertain<T>, $crate::uncertain::UncertainError> {
-            Ok($prop(
-                [gamma.value(), ratio.value()],
-                [gamma.std_dev(), ratio.std_dev()],
-                None,
-            )?
-            .output)
+            let exact = gamma.std_dev() <= T::ZERO && ratio.std_dev() <= T::ZERO;
+            $crate::uncertain::exact_fallback(
+                $prop(
+                    [gamma.value(), ratio.value()],
+                    [gamma.std_dev(), ratio.std_dev()],
+                    None,
+                ),
+                exact,
+                || $plain(gamma.value(), ratio.value()),
+            )
         }
 
         #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, ratio]` of values and standard deviations, an optional correlation matrix, and the full gradient `[d/dgamma, d/dratio]`.")]
@@ -505,5 +509,23 @@ pub(crate) fn upper_warning<T: Float>(
             kind: WarningKind::NearLimit,
             input,
         });
+    }
+}
+
+/// The `_u` rule for exact inputs: where the slope is not finite and no input has a standard
+/// deviation, the plain value with standard deviation 0 comes back.
+pub(crate) fn exact_fallback<T: Float>(
+    result: Result<Propagated<T, 2>, UncertainError>,
+    exact: bool,
+    plain: impl FnOnce() -> Result<T, Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    match result {
+        Ok(p) => Ok(p.output),
+        Err(UncertainError::Unavailable(_)) if exact => Ok(Uncertain {
+            value: plain()?,
+            std_dev: T::ZERO,
+            warning: None,
+        }),
+        Err(e) => Err(e),
     }
 }

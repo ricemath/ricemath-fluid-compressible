@@ -391,13 +391,17 @@ macro_rules! branch_forms {
             value: Measured<T>,
             regime: Regime,
         ) -> Result<Uncertain<T>, UncertainError> {
-            Ok($prop(
-                [gamma.value(), value.value()],
-                [gamma.std_dev(), value.std_dev()],
-                None,
-                regime,
-            )?
-            .output)
+            let exact = gamma.std_dev() <= T::ZERO && value.std_dev() <= T::ZERO;
+            $crate::uncertain::exact_fallback(
+                $prop(
+                    [gamma.value(), value.value()],
+                    [gamma.std_dev(), value.std_dev()],
+                    None,
+                    regime,
+                ),
+                exact,
+                || $plain(gamma.value(), value.value(), regime),
+            )
         }
 
         #[doc = concat!("The lower-level form of [`", stringify!($u), "`]: arrays `[gamma, value]` of values and standard deviations, an optional correlation matrix, and the full gradient.")]
