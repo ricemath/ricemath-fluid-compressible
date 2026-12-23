@@ -4,28 +4,57 @@
 
 ## In plain words
 
-This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
+This library does the arithmetic of gas flow at high speed. It gives you ready formulas for air that rushes through nozzles, ducts and shock fronts.
+
+**What you can do with it:**
+- Find the pressure, temperature and density of moving gas from the values in the tank, for example with [isentropic_pressure_ratio](#isentropic_pressure_ratio).
+- Find the <abbr title="The flow speed divided by the speed of sound in the same gas.">Mach number</abbr> from a measured pressure ratio, for example with [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio).
+- Find the size of a nozzle throat and exit with [isentropic_area_ratio](#isentropic_area_ratio).
+- Find the jump in pressure across a shock with [normal_shock_pressure_ratio](#normal_shock_pressure_ratio).
+- Find the turn that a slanted shock gives to a flow with [oblique_shock_deflection](#oblique_shock_deflection).
+- Find how a flow speeds up around a corner with [prandtl_meyer_angle](#prandtl_meyer_angle).
+- Find the effect of friction in a duct with [fanno_friction_parameter](#fanno_friction_parameter).
+- Find the effect of heating in a duct with [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio).
+
+**Who uses it:**
+- Aerospace engineers size rocket nozzles and jet engine inlets.
+- Wind tunnel operators turn a probe reading into a flight speed.
+- Students check the answers of their gas dynamics homework.
+- Pipeline and process engineers estimate the choking of a gas line with friction or heat.
+- Hobby rocket builders choose a nozzle shape.
+
+**Main topics:**
+- [Isentropic flow](https://en.wikipedia.org/wiki/Isentropic_process): flow with no friction, no heat exchange and no shock. It links speed to pressure, temperature and density.
+- [Normal shocks](https://en.wikipedia.org/wiki/Normal_shock): a front that stands square to the flow. It slows the flow and raises the pressure.
+- [Oblique shocks](https://en.wikipedia.org/wiki/Oblique_shock): a slanted front. It turns the flow around a wedge or a corner.
+- [Prandtl-Meyer expansion](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function): a fan of waves that speeds the flow around a convex corner.
+- [Fanno flow](https://en.wikipedia.org/wiki/Fanno_flow): flow in a duct of constant area with friction.
+- [Rayleigh flow](https://en.wikipedia.org/wiki/Rayleigh_flow): flow in a duct of constant area with heat exchange.
+
+**Worked example:** air moves at twice the speed of sound, so the Mach number is 2. The <abbr title="A number that tells how the gas stores heat. It is about 1.4 for air.">ratio of specific heats</abbr> `gamma` is 1.4. You call `isentropic_pressure_ratio` with `gamma` 1.4 and `mach` 2. The result is about 7.8. The pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow.
+
+The library assumes a <abbr title="A gas with simple properties that do not change with temperature.">perfect gas</abbr>. Each function checks its inputs and returns an error when an input makes no sense.
 
 ## Words to know
 
-- **Mach number:** the speed of the flow divided by the speed of sound in the same gas. Mach 1 is the speed of sound. Below Mach 1 the flow is subsonic. Above Mach 1 it is supersonic.
-- **Ratio of specific heats (`gamma`):** a number that tells how the gas stores heat. It is about 1.4 for air. It must be greater than 1.
-- **Perfect gas:** a gas with simple properties that do not change with temperature.
-- **Stagnation state:** the state of the gas when it is brought to rest without loss. Its values have a zero in the name, for example `p0` and `T0`.
-- **Isentropic flow:** flow with no friction, no heat exchange and no shock.
-- **Throat:** the narrowest part of a nozzle. The Mach number is 1 there in a choked nozzle.
-- **Normal shock:** a thin front that stands square to a supersonic flow. The flow slows down across it.
-- **Oblique shock:** a slanted shock front. It forms when supersonic flow meets a wedge or a corner.
+- **[Mach number](https://en.wikipedia.org/wiki/Mach_number):** the speed of the flow divided by the speed of sound in the same gas. Mach 1 is the speed of sound. Below Mach 1 the flow is subsonic. Above Mach 1 it is supersonic.
+- **[Ratio of specific heats (`gamma`)](https://en.wikipedia.org/wiki/Heat_capacity_ratio):** a number that tells how the gas stores heat. It is about 1.4 for air. It must be greater than 1.
+- **[Perfect gas](https://en.wikipedia.org/wiki/Ideal_gas):** a gas with simple properties that do not change with temperature.
+- **[Stagnation state](https://en.wikipedia.org/wiki/Stagnation_point):** the state of the gas when it is brought to rest without loss. Its values have a zero in the name, for example `p0` and `T0`.
+- **[Isentropic flow](https://en.wikipedia.org/wiki/Isentropic_process):** flow with no friction, no heat exchange and no shock.
+- **[Throat](https://en.wikipedia.org/wiki/De_Laval_nozzle):** the narrowest part of a nozzle. The Mach number is 1 there in a choked nozzle.
+- **[Normal shock](https://en.wikipedia.org/wiki/Normal_shock):** a thin front that stands square to a supersonic flow. The flow slows down across it.
+- **[Oblique shock](https://en.wikipedia.org/wiki/Oblique_shock):** a slanted shock front. It forms when supersonic flow meets a wedge or a corner.
 - **Wave angle (`beta`):** the angle between a shock and the flow direction.
 - **Turning angle (`theta`):** the angle by which a shock turns the flow.
 - **Weak and strong shock:** the two shock angles that fit one turn. The weak shock is the usual one.
-- **Prandtl-Meyer expansion:** a fan of waves that speeds up a supersonic flow around a convex corner.
-- **Mach angle:** the angle of the faint wave that a supersonic flow makes.
-- **Fanno flow:** flow in a constant-area duct with friction and no heat exchange.
-- **Rayleigh flow:** flow in a constant-area duct with heat exchange and no friction.
+- **[Prandtl-Meyer expansion](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function):** a fan of waves that speeds up a supersonic flow around a convex corner.
+- **[Mach angle](https://en.wikipedia.org/wiki/Mach_wave):** the angle of the faint wave that a supersonic flow makes.
+- **[Fanno flow](https://en.wikipedia.org/wiki/Fanno_flow):** flow in a constant-area duct with friction and no heat exchange.
+- **[Rayleigh flow](https://en.wikipedia.org/wiki/Rayleigh_flow):** flow in a constant-area duct with heat exchange and no friction.
 - **Subsonic and supersonic branch:** the two possible answers of an inverse function. You choose one with `Regime`.
-- **Radian:** a unit of angle. 180 degrees are pi radians.
-- **Pitot tube:** a probe that faces the flow and measures its stagnation pressure.
+- **[Radian](https://en.wikipedia.org/wiki/Radian):** a unit of angle. 180 degrees are pi radians.
+- **[Pitot tube](https://en.wikipedia.org/wiki/Pitot_tube):** a probe that faces the flow and measures its stagnation pressure.
 - **Error:** the type that a function returns when it has no answer. `Error::InvalidInput` means that an input is out of range. `Error::NoValue` means that no answer exists. `Error::NoConvergence` means that the solver did not finish.
 
 Every function takes `gamma` first. All ratios have no unit. Every function returns a value or an `Error`.
@@ -43,6 +72,19 @@ A **bracket** is an interval whose end results surround the target.
 **SIMD** means one processor instruction handles several values; **scalar** arithmetic handles them one at a time.
 **AVX2** and **NEON** are processor instruction sets that support SIMD.
 **Dispatch** selects which implementation runs.
+
+## How the parts fit together
+
+- **Groups:** the functions form six groups: isentropic flow, normal shock, oblique shock with Prandtl-Meyer expansion, Fanno flow, Rayleigh flow and the further models.
+- **Usual order:** start with the Mach number of the flow. Call a ratio function of one group to get a result such as a pressure ratio.
+- **Feeding results:** the Mach number after a shock, from [normal_shock_mach](#normal_shock_mach), is the input for the isentropic ratios or a duct function.
+- **Feeding results:** the Mach number after an oblique shock, from [oblique_shock_downstream_mach](#oblique_shock_downstream_mach), feeds the same functions.
+- **Alternatives:** each group has `mach_from` inverse functions, for example [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio). Use them when you know a ratio and need the Mach number.
+- **Alternatives:** for a duct, use [fanno_friction_parameter](#fanno_friction_parameter) when friction acts and [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) when heat acts.
+
+![Call map: a Mach number goes into a ratio function of a group and the result goes to an inverse function](../images/call-map.svg)
+
+![The Mach number scale: subsonic below 1, sonic at 1, supersonic above 1](../images/mach-scale.svg)
 
 ## Isentropic flow
 
