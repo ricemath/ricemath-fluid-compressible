@@ -4,6 +4,8 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>RiceMath.FluidCompressible.Replay</AssemblyName>
     <RootNamespace>RiceMath.FluidCompressible.Tests</RootNamespace>
+    <!-- The package holds the library, so the missing-library test cannot fail here. -->
+    <DefineConstants>$(DefineConstants);PACKAGE_REPLAY</DefineConstants>
     <PackageVersionUnderTest Condition="'$(PackageVersionUnderTest)' == ''">0.1.2</PackageVersionUnderTest>
   </PropertyGroup>
   <ItemGroup>
