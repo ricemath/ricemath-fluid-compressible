@@ -37,18 +37,12 @@ public final class LoaderTest {
 
     private static void child(String property, String environment, String libraryPath,
             String extraClassPath, String mode) throws Exception {
-        child(property, environment, libraryPath, extraClassPath, mode, null);
-    }
-
-    private static void child(String property, String environment, String libraryPath,
-            String extraClassPath, String mode, String arch) throws Exception {
         Path temporary = Files.createTempDirectory(Path.of("target/java"), "loader-process-").toAbsolutePath();
         temporary.toFile().deleteOnExit();
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED",
                 "-Djava.library.path=" + libraryPath, "-Djava.io.tmpdir=" + temporary));
-        if (arch != null) command.add("-Dos.arch=" + arch);
         if (mode.equals("failure")) command.add("-Dos.arch=unsupported-test");
         if (property != null) command.add("-Dricemath.fluid-compressible.lib=" + property);
         command.addAll(List.of("-cp", System.getProperty("java.class.path") + extraClassPath,
@@ -105,8 +99,12 @@ public final class LoaderTest {
         Path jar = packed(library);
         child(null, null, "", java.io.File.pathSeparator + jar, "success");
         child(bad, bad, "", java.io.File.pathSeparator + jar, "success");
-        for (String arch : List.of("amd64", "x86_64", "arm64", "aarch64")) {
-            child(null, null, "", java.io.File.pathSeparator + jar, "success", arch);
+        for (String os : List.of("Linux", "Mac OS X", "Darwin", "Windows 11")) {
+            String prefix = os.equals("Linux") ? "linux" : os.equals("Windows 11") ? "windows" : "macos";
+            for (String arch : List.of("amd64", "x86_64", "arm64", "aarch64")) {
+                String suffix = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64";
+                check(NativeLibrary.Platform.name(os, arch).equals(prefix + "-" + suffix), "platform alias");
+            }
         }
         child(bad, bad, "", "", "failure");
         System.out.println("loader: property, environment, packed jar, system path, fallbacks and failure passed");

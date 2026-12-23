@@ -39,13 +39,7 @@ final class NativeLibrary {
             try { return open(Path.of(candidate).toAbsolutePath().toString()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError error) { failures.add(error); }
         }
-        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
-        os = os.contains("mac") || os.contains("darwin") ? "macos"
-                : os.contains("win") ? "windows" : os;
-        String arch = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
-        arch = switch (arch) { case "amd64", "x86_64" -> "x86_64";
-            case "arm64", "aarch64" -> "aarch64"; default -> arch; };
-        String platform = os + "-" + arch;
+        String platform = Platform.name(System.getProperty("os.name"), System.getProperty("os.arch"));
         String resource = "/native/" + platform + "/" + NAME;
         try (InputStream input = NativeLibrary.class.getResourceAsStream(resource)) {
             if (input != null) return extract(input);
@@ -64,6 +58,19 @@ final class NativeLibrary {
                 + "=/absolute/path/" + NAME + " or " + ENVIRONMENT + ".");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    static final class Platform {
+        private Platform() {}
+
+        static String name(String os, String arch) {
+            os = os.toLowerCase(Locale.ROOT);
+            os = os.contains("mac") || os.contains("darwin") ? "macos"
+                    : os.contains("win") ? "windows" : os;
+            arch = switch (arch.toLowerCase(Locale.ROOT)) { case "amd64", "x86_64" -> "x86_64";
+                case "arm64", "aarch64" -> "aarch64"; default -> arch.toLowerCase(Locale.ROOT); };
+            return os + "-" + arch;
+        }
     }
 
     // Close the lookup before deleting the DLL: Windows locks a loaded library.
