@@ -18,3 +18,4 @@ fixed plain_api exclusion, uncertain.rs skip of part4 rows; rerunning gate
 - 2026-12-23T23:05:48Z launcher: no commit for 60 s; 1154 s elapsed. Files changed so far: docs/worker-notes/demand-a4a43febc48b4211b1a5cd7f215d4a1d.md, go/gate-run.log, go/rayleigh_inverse_test.go, tests/plain_api_unchanged.rs, tests/uncertain.rs, tests/uncertain_inverse.rs.
 - 2026-12-23T23:06:49Z launcher: no commit for 60 s; 1215 s elapsed. Files changed so far: docs/worker-notes/demand-a4a43febc48b4211b1a5cd7f215d4a1d.md, go/gate-run.log, go/rayleigh_inverse_test.go, tests/plain_api_unchanged.rs, tests/uncertain.rs, tests/uncertain_inverse.rs.
 - 2026-12-23T23:07:51Z launcher: no commit for 61 s; 1277 s elapsed. Files changed so far: docs/worker-notes/demand-a4a43febc48b4211b1a5cd7f215d4a1d.md, go/gate-run.log, go/rayleigh_inverse_test.go, tests/plain_api_unchanged.rs, tests/uncertain.rs, tests/uncertain_inverse.rs.
+gate at C# pack step, all earlier steps green; waiting
