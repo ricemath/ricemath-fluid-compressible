@@ -305,6 +305,10 @@ fn readme_quick_start_programs_match_their_tested_copies() {
     assert!(error_text.starts_with("error: "), "{error_text}");
 }
 
+fn is_uncertain_name(name: &str) -> bool {
+    name.ends_with("_u") || name.ends_with("_u_f32") || name.ends_with("_propagate")
+}
+
 #[test]
 fn readme_function_examples_run_and_print_their_result() {
     // Given each function example, when it runs, then it prints the text block after it.
@@ -358,7 +362,16 @@ fn readme_function_examples_run_and_print_their_result() {
             |(_, names)| names,
         );
         for name in names.split([',', '}']).map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
+            if is_uncertain_name(name) {
+                // The uncertain forms have a heading of their own, not an example.
+                assert_eq!(
+                    include_str!("../README.md")
+                        .matches(&format!("\n### `{name}`\n"))
+                        .count(),
+                    1,
+                    "{name}"
+                );
+            } else if name.starts_with(char::is_lowercase) {
                 exported += 1;
                 assert_eq!(seen.iter().filter(|s| *s == name).count(), 1, "{name}");
             }
@@ -379,6 +392,9 @@ fn readme_indexes_every_root_function() {
             |(_, names)| names,
         );
         for name in names.split([',', '}']).map(str::trim) {
+            if is_uncertain_name(name) {
+                continue;
+            }
             if name.starts_with(char::is_lowercase) {
                 assert_eq!(
                     readme
