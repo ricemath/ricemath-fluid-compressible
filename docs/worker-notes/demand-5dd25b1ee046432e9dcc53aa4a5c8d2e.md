@@ -13,3 +13,4 @@ The git read shim truncates large blob output, which invalidated the first prese
 The complete documentation audit passes: 64 guide sections have every required label, 2–6 detail sentences and 1–3 relationship sentences with valid cross-links. All 62 explicit public free functions and both macro-generated batch exports have purpose and method context.
 All focused checks are green, including Rustdoc with warnings denied, source preservation, section structure and live reading-link availability. The full gate has passed scalar, AVX2 and NEON checks and continues through the remaining language bindings.
 The full gate has passed Rustdoc, host no_std tests, Java replay and Java packaging checks. It is continuing through the remaining bindings; no documentation changes are pending.
+The remaining gate run is in progress; the focused documentation checks remain green.
