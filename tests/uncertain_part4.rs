@@ -230,7 +230,7 @@ fn reference_tsv_replay_part4() {
         assert_eq!(value.to_bits(), plain(key, rg, v).to_bits(), "{what}");
         assert_eq!(sd, 0.0, "{what}");
         let u: Vec<f64> = (0..n)
-            .map(|i| 1e-5 * (i as f64 + 1.0) * v[i].abs())
+            .map(|i| 1e-5 * (f64::from(u32::try_from(i).unwrap()) + 1.0) * v[i].abs())
             .collect();
         let (_, _, sd) = prop(key, rg, v, &u, None).unwrap();
         let var: f64 = (0..n).map(|i| (r[i + 1] * u[i]).powi(2)).sum();
@@ -332,6 +332,11 @@ fn near_limit_names_the_input() {
         )),
         nl("temperature")
     );
+}
+
+// Scenario: near_limit for the shock polar, reflection and vibrational shock inputs.
+#[test]
+fn near_limit_names_the_input_of_shocks() {
     let r = shock_polar_pressure_u(m(1.4, 0.01), m(1.01, 0.02), m(1.5, 0.01)).unwrap();
     assert_eq!(
         r.pressure_ratio.unwrap().warning.map(|x| x.input),
@@ -477,13 +482,13 @@ impl Rng {
     fn next(&mut self) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.next(), self.next());
-        (-2.0 * a.ln()).sqrt() * (2.0 * std::f64::consts::PI * b).cos()
+        (-2.0 * a.ln()).sqrt() * (2.0 * core::f64::consts::PI * b).cos()
     }
 }
 
@@ -510,7 +515,7 @@ fn monte_carlo(f: impl Fn(&[f64]) -> f64, v: &[f64], s: &[f64], rho: Option<f64>
 #[test]
 fn monte_carlo_agrees() {
     let check = |lin: f64, mc: f64, what: &str| {
-        assert!((lin - mc).abs() <= 0.03 * mc, "{what}: {lin} vs {mc}")
+        assert!((lin - mc).abs() <= 0.03 * mc, "{what}: {lin} vs {mc}");
     };
     let (v, s) = ([1.4, 2.0], [0.002, 0.01]);
     let l = rayleigh_total_pressure_ratio_u(m(v[0], s[0]), m(v[1], s[1]))
