@@ -5375,3 +5375,21 @@ wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/fluid-compressible	18.565s
+ok  	ricemath.com/fluid-compressible/cgo	1.269s
+?   	ricemath.com/fluid-compressible/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/fluid-compressible	0.010s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/fluid-compressible/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkRayleighPressureRatioGo-88          	       1	      2017 ns/op
+BenchmarkRayleighPressureRatioCgo-88         	       1	     22397 ns/op
+BenchmarkIsentropicTemperatureRatioGo-88     	       1	      1713 ns/op
+BenchmarkIsentropicTemperatureRatioCgo-88    	       1	      6421 ns/op
+PASS
+ok  	ricemath.com/fluid-compressible/cgo	0.045s
+?   	ricemath.com/fluid-compressible/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
