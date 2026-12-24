@@ -1952,3 +1952,22 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 == batch benchmark document and README checks
    Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.07s
+     Running benches/batch.rs (target/debug/build/ricemath-fluid-compressible/ff3d30a2f088cd20/out/batch-ff3d30a2f088cd20)
+
+running 3 tests
+test benchmark_batches ... ignored, manual release timing; see docs/benchmarks.md
+test benchmark_document_has_complete_measurement_table ... ok
+test readme_explains_simd_and_equal_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== AVX2 feature lint and tests, detected and forced scalar
+    Checking ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work)
+    Checking ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/capi)
+    Checking ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.60s
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/capi)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/wasm)
