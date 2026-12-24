@@ -1,10 +1,11 @@
 package main;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use FindBin ();
 use lib "$FindBin::Bin/lib";
-use NativeLib ();
+use NativeLib                         ();
 use Math::RiceMath::FluidCompressible ();
 my $PKG = 'Math::RiceMath::FluidCompressible';
 my $E   = "${PKG}::Error";
@@ -34,27 +35,29 @@ sub warnings_of {
 # Given plain numbers, the plain path returns a bare number and the same bits as before.
 {
     my $plain = fn('isentropic_pressure_ratio')->( 1.4, 2 );
-    is( ref \$plain, 'SCALAR', 'plain call returns a number' );
-    is( $plain, fn('isentropic_pressure_ratio')->( 1.4, 2 ), 'plain call repeats' );
+    is( ref \$plain, 'SCALAR',                                    'plain call returns a number' );
+    is( $plain,      fn('isentropic_pressure_ratio')->( 1.4, 2 ), 'plain call repeats' );
     my $m = fn('isentropic_pressure_ratio')->( 1.4, { value => 2, std_dev => 0 } );
-    is( $m->{value}, $plain, 'measured value has the plain bits' );
-    is( $m->{std_dev}, 0, 'zero deviation gives zero variance' );
+    is( $m->{value},   $plain, 'measured value has the plain bits' );
+    is( $m->{std_dev}, 0,      'zero deviation gives zero variance' );
     my $err = dies { fn('isentropic_pressure_ratio')->(1.4) };
-    like( "$err", qr/needs 2 arguments/msx, 'argument count error unchanged' );
+    like( "$err", qr/needs\ 2\ arguments/msx, 'argument count error unchanged' );
 }
 
 # Given the reference table, measured results agree in value, gradient and deviation.
 {
-    open my $fh, '<', $TSV or die "cannot open $TSV: $!";
+    open my $fh, '<', $TSV or croak "cannot open $TSV: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";    ## no critic (InputOutput::RequireBriefOpen) -- reads at once
     my ( $rows, $skipped ) = ( 0, 0 );
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /^\#/msx;
         my ( $name, $branch, $g, $x, $ug, $ux, $value, $dg, $dx, $sd ) = split /\t/msx, $line;
         next if !defined $sd;
         my $f = $PKG->can($name);
         if ( !$f || $name =~ /:/msx ) { ++$skipped; next }
-        my %br = ( sub => 'subsonic', super => 'supersonic', sup => 'supersonic' );
+        my %br   = ( sub => 'subsonic', super => 'supersonic', sup => 'supersonic' );
         my @tail = $branch eq q{-} ? () : ( $br{$branch} // $branch );
         my ( $r, $err ) = warnings_of(
             sub {
@@ -75,7 +78,6 @@ sub warnings_of {
         my $z = $f->( $g, { value => $x, std_dev => 0 }, @tail );
         is( $z->{std_dev}, 0, "$name zero deviation" ) if ref $z;
     }
-    close $fh or die "close: $!";
     ok( $rows > 100, "compared $rows reference rows ($skipped skipped)" );
 }
 
