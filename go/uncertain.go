@@ -59,7 +59,7 @@ func (*UnavailableError) Is(target error) bool { return target == ErrUnavailable
 // WarningKind is the kind of a warning.
 type WarningKind string
 
-// NearLimit: the nominal value plus or minus 2 standard deviations leaves the range of an input.
+// NearLimit marks a nominal value plus or minus 2 standard deviations that leaves the range of an input.
 const NearLimit WarningKind = "near_limit"
 
 // Warning is a note on a result that is still complete.
@@ -198,22 +198,9 @@ func Propagate[T Float](value T, grad []float64, in []Measured[T], corr [][]T, n
 		}
 		return ""
 	}
-	u := make([]float64, n)
-	for i, m := range in {
-		if !isFinite(m.StdDev) || m.StdDev < 0 {
-			return Propagated[T]{}, &BadStdDevError{Input: name(i)}
-		}
-		u[i] = float64(m.StdDev)
-	}
-	var r [][]float64
-	if corr != nil {
-		r = make([][]float64, len(corr))
-		for i := range corr {
-			r[i] = toF64s(corr[i])
-		}
-		if err := checkCorrelation(r, n); err != nil {
-			return Propagated[T]{}, err
-		}
+	u, r, err := checkInputs(in, corr, name)
+	if err != nil {
+		return Propagated[T]{}, err
 	}
 	for i, g := range grad {
 		if !isFinite(g) && u[i] > 0 {
@@ -229,6 +216,36 @@ func Propagate[T Float](value T, grad []float64, in []Measured[T], corr [][]T, n
 	for i, g := range grad {
 		p.Gradient[i] = T(g)
 	}
+	if w := rangeWarning(in, u, limits, name); w != nil {
+		p.Output.Warning = w
+	}
+	return p, nil
+}
+
+// checkInputs validates the standard deviations and the correlation matrix.
+func checkInputs[T Float](in []Measured[T], corr [][]T, name func(int) string) ([]float64, [][]float64, error) {
+	u := make([]float64, len(in))
+	for i, m := range in {
+		if !isFinite(m.StdDev) || m.StdDev < 0 {
+			return nil, nil, &BadStdDevError{Input: name(i)}
+		}
+		u[i] = float64(m.StdDev)
+	}
+	if corr == nil {
+		return u, nil, nil
+	}
+	r := make([][]float64, len(corr))
+	for i := range corr {
+		r[i] = toF64s(corr[i])
+	}
+	if err := checkCorrelation(r, len(in)); err != nil {
+		return nil, nil, err
+	}
+	return u, r, nil
+}
+
+// rangeWarning returns a near_limit warning for the first input whose interval leaves its range.
+func rangeWarning[T Float](in []Measured[T], u []float64, limits []Limit, name func(int) string) *Warning {
 	for i := range in {
 		if i >= len(limits) || !(u[i] > 0) {
 			continue
@@ -238,11 +255,10 @@ func Propagate[T Float](value T, grad []float64, in []Measured[T], corr [][]T, n
 		below := l.HasLo && (low < l.Lo || (l.LoOpen && low == l.Lo))
 		above := l.HasHi && (high > l.Hi || (l.HiOpen && high == l.Hi))
 		if below || above {
-			p.Output.Warning = &Warning{Kind: NearLimit, Input: name(i)}
-			break
+			return &Warning{Kind: NearLimit, Input: name(i)}
 		}
 	}
-	return p, nil
+	return nil
 }
 
 // Seam describes a change of expression within 2 standard deviations of an input.
