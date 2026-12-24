@@ -536,6 +536,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_fluid_compressible_wasm.was
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node wasm/tests/uncertain.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example x28_results > target/wasm/x28_results.tsv
 node wasm/tests/x28.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm < target/wasm/x28_results.tsv
 
