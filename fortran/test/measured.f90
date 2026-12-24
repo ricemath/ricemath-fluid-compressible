@@ -103,7 +103,7 @@ contains
     call isentropic_temperature_ratio(measured(1.04_c_double, 0.03_c_double), &
       measured(2.0_c_double, 0.0_c_double), r, status)
     call check(status == rm_ok .and. r%note_kind == rm_note_near_limit .and. r%note_input == 1, "near_limit note")
-    call check(index(note_text(r%note), "near_limit") > 0 .and. index(note_text(r%note), "gamma") > 0, &
+    call check(index(r%note_message, "near_limit") > 0 .and. index(r%note_message, "(input gamma)") > 0, &
       "note text names near_limit and input")
     call check(.not. ieee_is_nan(r%value) .and. r%std_dev > 0, "near limit keeps full results")
   end subroutine

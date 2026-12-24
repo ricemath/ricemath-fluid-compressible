@@ -64,13 +64,15 @@ def spec(funcs):
 
   ! One measured output. note is the packed C note (0 for none); note_kind is
   ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the
-  ! input that the note names (0 for none). gradient holds d(output)/d(input) in plain order.
+  ! input that the note names (0 for none). note_message is the note text, with the
+  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.
   type :: measured_result
     real(c_double) :: value = 0
     real(c_double) :: std_dev = 0
     integer(c_int32_t) :: note = 0
     integer(c_int32_t) :: note_kind = 0
     integer(c_int32_t) :: note_input = 0
+    character(len=:), allocatable :: note_message
     real(c_double), allocatable :: gradient(:)
   end type
 
@@ -120,6 +122,32 @@ def procs(funcs):
     text = from_c(c_note_text(note))
   end function
 """.split("\n")
+    s += """  ! Copy the C output into a measured_result; names is the comma list of input names.
+  subroutine fill_result(res, g, names, out)
+    type(c_measured_out), intent(in) :: res
+    real(c_double), intent(in) :: g(:)
+    character(len=*), intent(in) :: names
+    type(measured_result), intent(inout) :: out
+    integer :: i, first
+
+    out%value = res%value
+    out%std_dev = res%std_dev
+    out%note = res%note
+    out%note_kind = iand(res%note, 255_c_int32_t)
+    out%note_input = res%note / 256_c_int32_t
+    out%gradient = g
+    out%note_message = ""
+    if (res%note == 0) return
+    out%note_message = note_text(res%note)
+    first = 1
+    do i = 1, out%note_input
+      if (i == out%note_input) then
+        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"
+      end if
+      first = first + index(names(first:), ",")
+    end do
+  end subroutine
+""".split("\n")
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))
@@ -141,6 +169,7 @@ def procs(funcs):
         s.append("    out%std_dev = out%value")
         s.append(f"    allocate (out%gradient({n}))")
         s.append("    out%gradient = out%value")
+        s.append("    out%note_message = \"\"")
         s.append("    v = [" + ", ".join(f"{r}%value" for r in reals) + "]")
         s.append("    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
         s.append("    cp = c_null_ptr")
@@ -158,15 +187,9 @@ def procs(funcs):
             s.append(f"      {code}, &")
         s.append("      res, g, detail)")
         s.append("    if (status == rm_ok) then")
-        s.append("      out%value = res%value")
-        s.append("      out%std_dev = res%std_dev")
-        s.append("      out%note = res%note")
-        s.append("      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)")
-        s.append("      out%note_input = res%note / 256_c_int32_t")
-        s.append("      out%gradient = g")
+        s.append(f"      call fill_result(res, g, \"{','.join(reals)}\", out)")
         s.append("    end if")
         s.append("  end subroutine")
-        s.append("")
     s.append(PROC_END)
     return "\n".join(s)
 

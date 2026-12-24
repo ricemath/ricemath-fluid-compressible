@@ -1611,13 +1611,15 @@ module ricemath_fluid_compressible
 
   ! One measured output. note is the packed C note (0 for none); note_kind is
   ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the
-  ! input that the note names (0 for none). gradient holds d(output)/d(input) in plain order.
+  ! input that the note names (0 for none). note_message is the note text, with the
+  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.
   type :: measured_result
     real(c_double) :: value = 0
     real(c_double) :: std_dev = 0
     integer(c_int32_t) :: note = 0
     integer(c_int32_t) :: note_kind = 0
     integer(c_int32_t) :: note_input = 0
+    character(len=:), allocatable :: note_message
     real(c_double), allocatable :: gradient(:)
   end type
 
@@ -4252,6 +4254,32 @@ contains
     text = from_c(c_note_text(note))
   end function
 
+  ! Copy the C output into a measured_result; names is the comma list of input names.
+  subroutine fill_result(res, g, names, out)
+    type(c_measured_out), intent(in) :: res
+    real(c_double), intent(in) :: g(:)
+    character(len=*), intent(in) :: names
+    type(measured_result), intent(inout) :: out
+    integer :: i, first
+
+    out%value = res%value
+    out%std_dev = res%std_dev
+    out%note = res%note
+    out%note_kind = iand(res%note, 255_c_int32_t)
+    out%note_input = res%note / 256_c_int32_t
+    out%gradient = g
+    out%note_message = ""
+    if (res%note == 0) return
+    out%note_message = note_text(res%note)
+    first = 1
+    do i = 1, out%note_input
+      if (i == out%note_input) then
+        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"
+      end if
+      first = first + index(names(first:), ",")
+    end do
+  end subroutine
+
   subroutine isentropic_temperature_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4268,6 +4296,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4282,15 +4311,9 @@ contains
     status = c_isentropic_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine isentropic_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4307,6 +4330,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4321,15 +4345,9 @@ contains
     status = c_isentropic_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine isentropic_density_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4346,6 +4364,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4360,15 +4379,9 @@ contains
     status = c_isentropic_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine isentropic_area_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4385,6 +4398,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4399,15 +4413,9 @@ contains
     status = c_isentropic_area_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine isentropic_mach_from_temperature_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -4424,6 +4432,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -4438,15 +4447,9 @@ contains
     status = c_isentropic_mach_from_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine isentropic_mach_from_pressure_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -4463,6 +4466,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -4477,15 +4481,9 @@ contains
     status = c_isentropic_mach_from_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine isentropic_mach_from_density_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -4502,6 +4500,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -4516,15 +4515,9 @@ contains
     status = c_isentropic_mach_from_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine isentropic_mach_from_area_ratio_measured(gamma, ratio, regime, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -4542,6 +4535,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -4557,15 +4551,9 @@ contains
       regime, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4582,6 +4570,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4596,15 +4585,9 @@ contains
     status = c_normal_shock_mach_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4621,6 +4604,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4635,15 +4619,9 @@ contains
     status = c_normal_shock_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_density_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4660,6 +4638,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4674,15 +4653,9 @@ contains
     status = c_normal_shock_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_temperature_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4699,6 +4672,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4713,15 +4687,9 @@ contains
     status = c_normal_shock_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_total_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4738,6 +4706,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4752,15 +4721,9 @@ contains
     status = c_normal_shock_total_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_pitot_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4777,6 +4740,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4791,15 +4755,9 @@ contains
     status = c_normal_shock_pitot_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine oblique_shock_deflection_measured(gamma, mach, beta, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach, beta
@@ -4816,6 +4774,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(3))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value, beta%value]
     u = [gamma%std_dev, mach%std_dev, beta%std_dev]
     cp = c_null_ptr
@@ -4830,15 +4789,9 @@ contains
     status = c_oblique_shock_deflection_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach,beta", out)
     end if
   end subroutine
-
   subroutine oblique_shock_downstream_mach_measured(gamma, mach, beta, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach, beta
@@ -4855,6 +4808,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(3))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value, beta%value]
     u = [gamma%std_dev, mach%std_dev, beta%std_dev]
     cp = c_null_ptr
@@ -4869,15 +4823,9 @@ contains
     status = c_oblique_shock_downstream_mach_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach,beta", out)
     end if
   end subroutine
-
   subroutine oblique_shock_max_deflection_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4894,6 +4842,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4908,15 +4857,9 @@ contains
     status = c_oblique_shock_max_deflection_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine oblique_shock_max_deflection_wave_angle_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4933,6 +4876,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4947,15 +4891,9 @@ contains
     status = c_oblique_shock_max_deflection_wave_angle_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine oblique_shock_sonic_wave_angle_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -4972,6 +4910,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -4986,15 +4925,9 @@ contains
     status = c_oblique_shock_sonic_wave_angle_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine oblique_shock_sonic_deflection_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5011,6 +4944,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5025,15 +4959,9 @@ contains
     status = c_oblique_shock_sonic_deflection_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine prandtl_meyer_angle_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5050,6 +4978,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5064,15 +4993,9 @@ contains
     status = c_prandtl_meyer_angle_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine prandtl_meyer_max_angle_measured(gamma, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma
@@ -5089,6 +5012,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(1))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value]
     u = [gamma%std_dev]
     cp = c_null_ptr
@@ -5103,15 +5027,9 @@ contains
     status = c_prandtl_meyer_max_angle_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma", out)
     end if
   end subroutine
-
   subroutine prandtl_meyer_mach_measured(gamma, nu, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, nu
@@ -5128,6 +5046,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, nu%value]
     u = [gamma%std_dev, nu%std_dev]
     cp = c_null_ptr
@@ -5142,15 +5061,9 @@ contains
     status = c_prandtl_meyer_mach_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,nu", out)
     end if
   end subroutine
-
   subroutine expansion_fan_mach_measured(gamma, mach, turn, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach, turn
@@ -5167,6 +5080,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(3))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value, turn%value]
     u = [gamma%std_dev, mach%std_dev, turn%std_dev]
     cp = c_null_ptr
@@ -5181,15 +5095,9 @@ contains
     status = c_expansion_fan_mach_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach,turn", out)
     end if
   end subroutine
-
   subroutine mach_angle_measured(mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: mach
@@ -5206,6 +5114,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(1))
     out%gradient = out%value
+    out%note_message = ""
     v = [mach%value]
     u = [mach%std_dev]
     cp = c_null_ptr
@@ -5220,15 +5129,9 @@ contains
     status = c_mach_angle_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "mach", out)
     end if
   end subroutine
-
   subroutine fanno_temperature_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5245,6 +5148,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5259,15 +5163,9 @@ contains
     status = c_fanno_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine fanno_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5284,6 +5182,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5298,15 +5197,9 @@ contains
     status = c_fanno_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine fanno_density_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5323,6 +5216,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5337,15 +5231,9 @@ contains
     status = c_fanno_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine fanno_velocity_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5362,6 +5250,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5376,15 +5265,9 @@ contains
     status = c_fanno_velocity_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine fanno_total_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5401,6 +5284,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5415,15 +5299,9 @@ contains
     status = c_fanno_total_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine fanno_friction_parameter_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5440,6 +5318,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5454,15 +5333,9 @@ contains
     status = c_fanno_friction_parameter_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5479,6 +5352,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5493,15 +5367,9 @@ contains
     status = c_rayleigh_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_temperature_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5518,6 +5386,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5532,15 +5401,9 @@ contains
     status = c_rayleigh_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_density_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5557,6 +5420,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5571,15 +5435,9 @@ contains
     status = c_rayleigh_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_velocity_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5596,6 +5454,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5610,15 +5469,9 @@ contains
     status = c_rayleigh_velocity_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_total_temperature_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5635,6 +5488,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5649,15 +5503,9 @@ contains
     status = c_rayleigh_total_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine rayleigh_total_pressure_ratio_measured(gamma, mach, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach
@@ -5674,6 +5522,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value]
     u = [gamma%std_dev, mach%std_dev]
     cp = c_null_ptr
@@ -5688,15 +5537,9 @@ contains
     status = c_rayleigh_total_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_from_pressure_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5713,6 +5556,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5727,15 +5571,9 @@ contains
     status = c_normal_shock_mach_from_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_from_density_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5752,6 +5590,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5766,15 +5605,9 @@ contains
     status = c_normal_shock_mach_from_density_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_from_temperature_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5791,6 +5624,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5805,15 +5639,9 @@ contains
     status = c_normal_shock_mach_from_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_from_total_pressure_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5830,6 +5658,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5844,15 +5673,9 @@ contains
     status = c_normal_shock_mach_from_total_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine normal_shock_mach_from_downstream_mach_measured(gamma, mach2, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach2
@@ -5869,6 +5692,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach2%value]
     u = [gamma%std_dev, mach2%std_dev]
     cp = c_null_ptr
@@ -5883,15 +5707,9 @@ contains
     status = c_normal_shock_mach_from_downstream_mach_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach2", out)
     end if
   end subroutine
-
   subroutine fanno_mach_from_temperature_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5908,6 +5726,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5922,15 +5741,9 @@ contains
     status = c_fanno_mach_from_temperature_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine fanno_mach_from_pressure_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5947,6 +5760,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -5961,15 +5775,9 @@ contains
     status = c_fanno_mach_from_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine rayleigh_mach_from_pressure_ratio_measured(gamma, ratio, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -5986,6 +5794,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -6000,15 +5809,9 @@ contains
     status = c_rayleigh_mach_from_pressure_ratio_prop(v, u, cp, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine fanno_mach_from_friction_parameter_measured(gamma, value, regime, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, value
@@ -6026,6 +5829,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, value%value]
     u = [gamma%std_dev, value%std_dev]
     cp = c_null_ptr
@@ -6041,15 +5845,9 @@ contains
       regime, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,value", out)
     end if
   end subroutine
-
   subroutine fanno_mach_from_total_pressure_ratio_measured(gamma, ratio, regime, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -6067,6 +5865,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -6082,15 +5881,9 @@ contains
       regime, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine rayleigh_mach_from_total_temperature_ratio_measured(gamma, ratio, regime, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -6108,6 +5901,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -6123,15 +5917,9 @@ contains
       regime, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine rayleigh_mach_from_total_pressure_ratio_measured(gamma, ratio, regime, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, ratio
@@ -6149,6 +5937,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(2))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, ratio%value]
     u = [gamma%std_dev, ratio%std_dev]
     cp = c_null_ptr
@@ -6164,15 +5953,9 @@ contains
       regime, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,ratio", out)
     end if
   end subroutine
-
   subroutine oblique_shock_wave_angle_measured(gamma, mach, theta, branch, &
       out, status, detail, correlation)
     type(measured), intent(in) :: gamma, mach, theta
@@ -6190,6 +5973,7 @@ contains
     out%std_dev = out%value
     allocate (out%gradient(3))
     out%gradient = out%value
+    out%note_message = ""
     v = [gamma%value, mach%value, theta%value]
     u = [gamma%std_dev, mach%std_dev, theta%std_dev]
     cp = c_null_ptr
@@ -6205,14 +5989,8 @@ contains
       branch, &
       res, g, detail)
     if (status == rm_ok) then
-      out%value = res%value
-      out%std_dev = res%std_dev
-      out%note = res%note
-      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
-      out%note_input = res%note / 256_c_int32_t
-      out%gradient = g
+      call fill_result(res, g, "gamma,mach,theta", out)
     end if
   end subroutine
-
   ! END GENERATED MEASURED PROCEDURES
 end module ricemath_fluid_compressible
