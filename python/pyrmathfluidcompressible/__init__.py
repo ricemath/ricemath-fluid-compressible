@@ -10,7 +10,12 @@ uses the ctypes layer over the C library. `_backend` names the layer in use: "py
 from importlib.metadata import version
 
 from . import _errors
-from ._errors import BadCorrelationError, BadStdDevError, NearLimitWarning, UnavailableError
+from ._errors import (
+    BadCorrelationError,
+    BadStdDevError,
+    NearLimitWarning,
+    UnavailableError,
+)
 from ._functions import FUNCTIONS
 from ._functions import Regime as _CtypesRegime
 from ._native import LibraryNotFoundError, load
@@ -62,16 +67,16 @@ __version__ = _core_version()
 __all__ = [
     "BadCorrelationError",
     "BadStdDevError",
-    "NearLimitWarning",
-    "UnavailableError",
     "CorePanicError",
     "FluidCompressibleError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
     "Regime",
+    "UnavailableError",
     "UnknownCoreError",
 ]
 __all__ += list(FUNCTIONS)  # the 50 functions of the table and their `_f32` twins

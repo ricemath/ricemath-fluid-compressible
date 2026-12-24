@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 os.environ.setdefault("RICEMATH_FLUID_COMPRESSIBLE_LIB", str(ROOT / "target/release/libricemath_fluid_compressible_capi.so"))
 
-from pyrmathfluidcompressible import _errors, _functions  # noqa: E402
-from pyrmathfluidcompressible._native import Detail, MeasuredOut, load  # noqa: E402
+from pyrmathfluidcompressible import _errors, _functions
+from pyrmathfluidcompressible._native import Detail, MeasuredOut, load
 
 F = _functions.FUNCTIONS
 TABLE = dict(_functions.TABLE)
@@ -151,7 +151,7 @@ def test_python_preserves_correlations_across_calls() -> None:
     assert (a - b).std_dev == 0.0
     c = F["isentropic_pressure_ratio"](1.4, shared)
     step = 1e-6
-    slope = lambda n: (F[n](1.4, 0.3 + step) - F[n](1.4, 0.3 - step)) / (2 * step)  # noqa: E731
+    slope = lambda n: (F[n](1.4, 0.3 + step) - F[n](1.4, 0.3 - step)) / (2 * step)
     expected = abs(slope("isentropic_pressure_ratio") - slope("isentropic_temperature_ratio")) * 0.01
     assert (c - a).std_dev == pytest.approx(expected, rel=1e-6)
     # Two inputs linked by one source: the covariance accessor reaches C as a correlation.
@@ -212,5 +212,5 @@ def test_python_preserves_api_and_execution_guardrails() -> None:
     stub = (ROOT / "python/pyrmathfluidcompressible/__init__.pyi").read_text()
     name = "isentropic_temperature_ratio"
     plain = f"@overload\ndef {name}(gamma: float, mach: float) -> float: ..."
-    uncertain = f"@overload\ndef {name}(gamma: float | U, mach: float | U) -> U: ..."
+    uncertain = f"@overload\ndef {name}(gamma: float | _U, mach: float | _U) -> _U: ..."
     assert stub.index(plain) < stub.index(uncertain)
