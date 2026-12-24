@@ -123,6 +123,40 @@ is
                Failure : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      --  Uncertainty types. Plain calls do not use them.
+      --  A measured number: nominal value and standard deviation.
+      type Measured is record
+         Value, Std_Dev : Real;
+      end record;
+      type Gradient is array (Positive range <>) of Real;
+      Max_Input_Name : constant := 16;
+      --  A note: near_limit names the input whose two-deviation interval
+      --  leaves the range of the function.
+      type Note is record
+         Near_Limit  : Boolean := False;
+         Input_Length : Natural range 0 .. Max_Input_Name := 0;
+         Input       : String (1 .. Max_Input_Name) := (others => ' ');
+      end record;
+      function Image (Item : Note) return String
+      is (if Item.Near_Limit
+          then "near_limit: " & Item.Input (1 .. Item.Input_Length)
+          else "");
+      type Measured_Result
+        (Ok                         : Boolean;
+         Kind                       : Error_Kind;
+         Name_Length, Reason_Length : Text_Length;
+         Count                      : Natural)
+      is record
+         case Ok is
+            when True =>
+               Item     : Measured;
+               Grad     : Gradient (1 .. Count);
+               Remark   : Note;
+
+            when False =>
+               Failure : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
    end Numerics;
    package Float_32 is new Numerics (Float);
    package Float_64 is new Numerics (Long_Float);
