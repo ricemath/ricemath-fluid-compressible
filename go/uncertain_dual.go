@@ -6,7 +6,7 @@ import "math"
 // exactly. All of the work is in float64.
 type dual struct {
 	v float64
-	d [4]float64
+	d [5]float64
 }
 
 func dconst(v float64) dual { return dual{v: v} }
@@ -86,3 +86,5 @@ func (a dual) atan2(x dual) dual {
 	}
 	return r
 }
+
+func (a dual) expm1() dual { return a.apply(math.Expm1(a.v), math.Exp(a.v)) }
