@@ -11,7 +11,10 @@ fn ada_measured_matches_reference_table() {
         eprintln!("SKIPPED: Ada check program not built");
         return;
     }
-    let out = Command::new(bin).arg("tests/data/uncertain_reference.tsv").output().unwrap();
+    let out = Command::new(bin)
+        .arg("tests/data/uncertain_reference.tsv")
+        .output()
+        .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{text}");
     assert!(text.contains("0 failures"), "{text}");
