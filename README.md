@@ -922,6 +922,35 @@ pub fn normal_shock_mach_from_pressure_ratio_propagate<T: Float>(
 
 **Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
+### `isentropic_mach_from_pressure_ratio_u`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) and also the standard deviation from the standard deviations of gamma and of the pressure ratio p0/p. The slope is exact and is not finite at ratio = 1, where the call gives an error.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_pressure_ratio_u<T: Float>(
+    gamma: Measured<T>,
+    ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError>
+```
+
+**Uncertain form:** The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or the ratio plus or minus 2 standard deviations leaves its range. A corner gives the result with the warning; a jump or a point without a finite slope gives the output as unavailable with a reason. See docs/uncertainty-scope.md.
+
+### `isentropic_mach_from_pressure_ratio_propagate`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) from arrays of values and standard deviations of gamma and of the pressure ratio p0/p, with an optional correlation. The slope is not finite at ratio = 1, where the call gives an error.
+
+**Call:**
+
+```rust
+pub fn isentropic_mach_from_pressure_ratio_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError>
+```
+
 ### `normal_shock_mach_from_pressure_ratio_u`
 
 **In plain words:** Gives the same result as [normal_shock_mach_from_pressure_ratio](#normal_shock_mach_from_pressure_ratio) (normal shock mach from pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
