@@ -1193,3 +1193,7 @@ The Rust-only batch kernels have no exports in the named C header.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured inputs and uncertainty
+
+Each in-scope method has an overload with one `Measured` argument per real input, in plain-call order (a regime or branch code stays a plain `int`), and a method ending in `Propagate(double[] values, double[] stdDevs, double[][] correlation)` (the code follows the matrix). Both return an `Uncertain` with value, `stdDev()`, `gradient()` and `warnings()`; a null matrix is the identity. They call the C `_propagate` functions; `tools/capi/gen_java_uncertain.py` writes them. A single-output call whose output has no correct standard deviation throws `FluidCompressibleException` of kind `UNAVAILABLE`.
