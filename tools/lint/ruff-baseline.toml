@@ -2,3 +2,4 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/wasm/gen_dts_overloads.py" = ["E501"]
+"tools/gen_fortran_measured.py" = ["ANN001","ANN201","B007","D103","E501","E741","EXE001","Q003","SIM905"]
