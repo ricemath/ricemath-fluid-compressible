@@ -5657,3 +5657,330 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 48 column 5
 
+test_pkg.m: 1 of 1 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/matlab/tests/test_replay.m
+Octave replay: 13262 rows (f64 6653, f32 6609), 0 differences
+test_replay.m: 2 of 2 passed
+>>>>> processing /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/matlab/tests/test_x28.m
+test_x28.m: 1 of 1 passed
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given metadata, when checked, then all 50 functions match
+ok 1 - Given metadata, when checked, then all 50 functions match
+  ---
+  duration_ms: 85.655694
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then the function and line are named
+ok 2 - Given changed param text, when checked, then the function and line are named
+  ---
+  duration_ms: 273.214678
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then bad namespace, resources and XML fail
+ok 3 - Given a manifest, when checked, then bad namespace, resources and XML fail
+  ---
+  duration_ms: 506.761628
+  type: 'test'
+  ...
+# Subtest: Given registration, when readied in Node, then exactly the metadata ids associate
+ok 4 - Given registration, when readied in Node, then exactly the metadata ids associate
+  ---
+  duration_ms: 17.286247
+  type: 'test'
+  ...
+# Subtest: Given a ready host, when registered, then wasm loads before every association
+ok 5 - Given a ready host, when registered, then wasm loads before every association
+  ---
+  duration_ms: 56.202028
+  type: 'test'
+  ...
+# Subtest: Given build inputs, when built, then compiled sources and resources exist
+ok 6 - Given build inputs, when built, then compiled sources and resources exist
+  ---
+  duration_ms: 2001.844863
+  type: 'test'
+  ...
+# Subtest: Given no engine, when engine is read, then it throws
+ok 7 - Given no engine, when engine is read, then it throws
+  ---
+  duration_ms: 2.077232
+  type: 'test'
+  ...
+# Subtest: Given wasm, when four custom functions run, then f64 bits match
+ok 8 - Given wasm, when four custom functions run, then f64 bits match
+  ---
+  duration_ms: 2.126391
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs or overflow, when called, then NUM names the input
+ok 9 - Given invalid inputs or overflow, when called, then NUM names the input
+  ---
+  duration_ms: 1.16663
+  type: 'test'
+  ...
+# Subtest: Given other failures, when called, then VALUE or the original exception escapes
+ok 10 - Given other failures, when called, then VALUE or the original exception escapes
+  ---
+  duration_ms: 0.75629
+  type: 'test'
+  ...
+# Subtest: Given an Excel error factory, when called, then its error is thrown
+ok 11 - Given an Excel error factory, when called, then its error is thrown
+  ---
+  duration_ms: 0.827899
+  type: 'test'
+  ...
+# Subtest: Given an Office error object, when mapped, then its identity is preserved
+ok 12 - Given an Office error object, when mapped, then its identity is preserved
+  ---
+  duration_ms: 0.647591
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the example runs, then every output line matches
+ok 13 - Given the guide, when the example runs, then every output line matches
+  ---
+  duration_ms: 226.098656
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names its line
+ok 14 - Given a changed output line, when compared, then the failure names its line
+  ---
+  duration_ms: 8.559697
+  type: 'test'
+  ...
+# Subtest: Given the example source, when documented, then its TypeScript block is exact
+ok 15 - Given the example source, when documented, then its TypeScript block is exact
+  ---
+  duration_ms: 1.653101
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the guide is read, then every id and argument is documented
+ok 16 - Given metadata, when the guide is read, then every id and argument is documented
+  ---
+  duration_ms: 10.314651
+  type: 'test'
+  ...
+# Subtest: Given the guide, when each example is replayed, then the shown result is the same
+ok 17 - Given the guide, when each example is replayed, then the shown result is the same
+  ---
+  duration_ms: 49.52407
+  type: 'test'
+  ...
+# Subtest: Given the guide, when read, then required sections and owner steps are present
+ok 18 - Given the guide, when read, then required sections and owner steps are present
+  ---
+  duration_ms: 2.535858
+  type: 'test'
+  ...
+# Subtest: Given normal_shock_mach_from_downstream_mach, when called with two valid inputs, then wrapper bits match
+ok 19 - Given normal_shock_mach_from_downstream_mach, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 3.35294
+  type: 'test'
+  ...
+# Subtest: Given normal_shock_mach_from_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+ok 20 - Given normal_shock_mach_from_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.683461
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_deflection, when called with two valid inputs, then wrapper bits match
+ok 21 - Given oblique_shock_deflection, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.666968
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_downstream_mach, when called with two valid inputs, then wrapper bits match
+ok 22 - Given oblique_shock_downstream_mach, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.315808
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_max_deflection, when called with two valid inputs, then wrapper bits match
+ok 23 - Given oblique_shock_max_deflection, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.640282
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_max_deflection_wave_angle, when called with two valid inputs, then wrapper bits match
+ok 24 - Given oblique_shock_max_deflection_wave_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.445448
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_sonic_wave_angle, when called with two valid inputs, then wrapper bits match
+ok 25 - Given oblique_shock_sonic_wave_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.257746
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_sonic_deflection, when called with two valid inputs, then wrapper bits match
+ok 26 - Given oblique_shock_sonic_deflection, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.255983
+  type: 'test'
+  ...
+# Subtest: Given oblique_shock_wave_angle, when called with two valid inputs, then wrapper bits match
+ok 27 - Given oblique_shock_wave_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.560445
+  type: 'test'
+  ...
+# Subtest: Given prandtl_meyer_angle, when called with two valid inputs, then wrapper bits match
+ok 28 - Given prandtl_meyer_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.331874
+  type: 'test'
+  ...
+# Subtest: Given prandtl_meyer_max_angle, when called with two valid inputs, then wrapper bits match
+ok 29 - Given prandtl_meyer_max_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.249256
+  type: 'test'
+  ...
+# Subtest: Given prandtl_meyer_mach, when called with two valid inputs, then wrapper bits match
+ok 30 - Given prandtl_meyer_mach, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.363181
+  type: 'test'
+  ...
+# Subtest: Given expansion_fan_mach, when called with two valid inputs, then wrapper bits match
+ok 31 - Given expansion_fan_mach, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.286975
+  type: 'test'
+  ...
+# Subtest: Given mach_angle, when called with two valid inputs, then wrapper bits match
+ok 32 - Given mach_angle, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.262374
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_pressure_ratio, when called with two valid inputs, then wrapper bits match
+ok 33 - Given rayleigh_pressure_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.197767
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_temperature_ratio, when called with two valid inputs, then wrapper bits match
+ok 34 - Given rayleigh_temperature_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.178134
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_density_ratio, when called with two valid inputs, then wrapper bits match
+ok 35 - Given rayleigh_density_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.182751
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_velocity_ratio, when called with two valid inputs, then wrapper bits match
+ok 36 - Given rayleigh_velocity_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.192366
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_total_temperature_ratio, when called with two valid inputs, then wrapper bits match
+ok 37 - Given rayleigh_total_temperature_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.321969
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+ok 38 - Given rayleigh_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.436252
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_mach_from_total_temperature_ratio, when called with two valid inputs, then wrapper bits match
+ok 39 - Given rayleigh_mach_from_total_temperature_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.666114
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_mach_from_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+ok 40 - Given rayleigh_mach_from_total_pressure_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.738162
+  type: 'test'
+  ...
+# Subtest: Given rayleigh_mach_from_pressure_ratio, when called with two valid inputs, then wrapper bits match
+ok 41 - Given rayleigh_mach_from_pressure_ratio, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 0.343854
+  type: 'test'
+  ...
+# Subtest: Given invalid input in each module, when called, then Excel NUM errors result
+ok 42 - Given invalid input in each module, when called, then Excel NUM errors result
+  ---
+  duration_ms: 1.738966
+  type: 'test'
+  ...
+# Subtest: Given invalid branch numbers, when called, then Excel VALUE errors result
+ok 43 - Given invalid branch numbers, when called, then Excel VALUE errors result
+  ---
+  duration_ms: 1.458662
+  type: 'test'
+  ...
+# Subtest: Given the f64 wrapper, when checked, then every member has one custom function
+ok 44 - Given the f64 wrapper, when checked, then every member has one custom function
+  ---
+  duration_ms: 5.472977
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when checked, then failure names the member
+ok 45 - Given a missing custom function, when checked, then failure names the member
+  ---
+  duration_ms: 4.75044
+  type: 'test'
+  ...
+# Excel replay: 6653 f64 lines; 0 unbound
+# Subtest: Given fixtures, when replayed, then every f64 row has equal bits or Excel error
+ok 46 - Given fixtures, when replayed, then every f64 row has equal bits or Excel error
+  ---
+  duration_ms: 282.193664
+  type: 'test'
+  ...
+# Subtest: Given absent result bits, when decoded, then no hex conversion occurs
+ok 47 - Given absent result bits, when decoded, then no hex conversion occurs
+  ---
+  duration_ms: 0.54759
+  type: 'test'
+  ...
+# Subtest: Given invalid regimes, when called, then branched functions map BAD_CALL to VALUE
+ok 48 - Given invalid regimes, when called, then branched functions map BAD_CALL to VALUE
+  ---
+  duration_ms: 1.528241
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3128.823658
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.95s
+
+== XLL: cross build with -Werror
