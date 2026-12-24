@@ -23,7 +23,11 @@ fn value_bits_match_plain_call() {
             continue; // the slope at ratio 1 is not finite, so only the _u form is checked there
         }
         let p = isentropic_mach_from_pressure_ratio_propagate([g, r], [0.0, 0.0], None).unwrap();
-        assert_eq!(p.output.value.to_bits(), plain.to_bits(), "propagate g={g} r={r}");
+        assert_eq!(
+            p.output.value.to_bits(),
+            plain.to_bits(),
+            "propagate g={g} r={r}"
+        );
     }
 }
 
@@ -51,7 +55,12 @@ fn slope_matches_finite_difference_near_edge() {
     let dm = (isentropic_mach_from_pressure_ratio(g, r + h).unwrap()
         - isentropic_mach_from_pressure_ratio(g, r - h).unwrap())
         / (2.0 * h);
-    assert!((u.std_dev - dm.abs() * ur).abs() <= 1e-6 * u.std_dev, "{} vs {}", u.std_dev, dm * ur);
+    assert!(
+        (u.std_dev - dm.abs() * ur).abs() <= 1e-6 * u.std_dev,
+        "{} vs {}",
+        u.std_dev,
+        dm * ur
+    );
 }
 
 // Given gamma and ratio linked by a correlation, when the propagate form runs, then the standard
