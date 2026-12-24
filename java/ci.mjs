@@ -40,7 +40,7 @@ switch (command) {
   }
   case 'replay': {
     mkdirSync('target/java/tests', { recursive: true });
-    const sources = ['BindingTest', 'LoaderTest', 'PackagingTest'].map(name =>
+    const sources = ['BindingTest', 'LoaderTest', 'PackagingTest', 'MeasuredTest'].map(name =>
       `java/src/test/java/com/ricemath/fluidcompressible/${name}.java`);
     const jar = resolve(`dist/${artifact}.jar`);
     run('javac', ['--release', '22', '-Xlint:all', '-Werror', '-cp', jar, '-d', 'target/java/tests', ...sources]);
