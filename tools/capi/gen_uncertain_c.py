@@ -112,8 +112,7 @@ for d, core, args, code in fns:
     vf = ", ".join(f"(float)v[{i}]" for i in range(n))
     md = ", ".join(f"m{i}" for i in range(n))
     decl_d = " ".join(
-        f"rm_measured m{i}; m{i}.value = v[{i}]; m{i}.std_dev = s[{i}];"
-        for i in range(n)
+        f"rm_measured m{i}; m{i}.value = v[{i}]; m{i}.std_dev = s[{i}];" for i in range(n)
     )
     decl_f = " ".join(
         f"rm_measured_f32 m{i}; m{i}.value = (float)v[{i}]; m{i}.std_dev = (float)s[{i}];"
@@ -134,7 +133,8 @@ for d, core, args, code in fns:
     t.append(
         f"static int a_{core}_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) {{ {ks}return {d}_propagate(v, s, r{k}, out, g, NULL); }}"  # noqa: E501
     )
-    t.append(f"""static int a_{core}_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {{  # noqa: E501
+    t.append(f"""static int a_{core}_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {{  # noqa: E501
     float fv[{n}], fs[{n}], fr[{n * n}], fg[{n}];
     int i, st;
     {ks}for (i = 0; i < {n}; i++) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}

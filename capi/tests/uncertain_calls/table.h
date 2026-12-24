@@ -16,7 +16,8 @@ static int a_isentropic_temperature_ratio_plain32(const double *v, int code, flo
 static int a_isentropic_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -30,7 +31,8 @@ static int a_isentropic_pressure_ratio_plain32(const double *v, int code, float 
 static int a_isentropic_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -44,7 +46,8 @@ static int a_isentropic_density_ratio_plain32(const double *v, int code, float *
 static int a_isentropic_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_density_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -58,7 +61,8 @@ static int a_isentropic_area_ratio_plain32(const double *v, int code, float *out
 static int a_isentropic_area_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_area_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_area_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_area_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_area_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_area_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_area_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_area_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -72,7 +76,8 @@ static int a_isentropic_mach_from_temperature_ratio_plain32(const double *v, int
 static int a_isentropic_mach_from_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_mach_from_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_mach_from_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_mach_from_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -86,7 +91,8 @@ static int a_isentropic_mach_from_pressure_ratio_plain32(const double *v, int co
 static int a_isentropic_mach_from_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_mach_from_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_mach_from_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_mach_from_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -100,7 +106,8 @@ static int a_isentropic_mach_from_density_ratio_plain32(const double *v, int cod
 static int a_isentropic_mach_from_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_mach_from_density_ratio_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_mach_from_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_isentropic_mach_from_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_isentropic_mach_from_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_isentropic_mach_from_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_mach_from_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -114,7 +121,8 @@ static int a_isentropic_mach_from_area_ratio_plain32(const double *v, int code, 
 static int a_isentropic_mach_from_area_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_isentropic_mach_from_area_ratio_u(m0, m1, code, out, NULL); }
 static int a_isentropic_mach_from_area_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_isentropic_mach_from_area_ratio_f32_u(m0, m1, code, out, NULL); }
 static int a_isentropic_mach_from_area_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_isentropic_mach_from_area_ratio_propagate(v, s, r, code, out, g, NULL); }
-static int a_isentropic_mach_from_area_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_isentropic_mach_from_area_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -128,7 +136,8 @@ static int a_normal_shock_mach_plain32(const double *v, int code, float *out) { 
 static int a_normal_shock_mach_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -142,7 +151,8 @@ static int a_normal_shock_pressure_ratio_plain32(const double *v, int code, floa
 static int a_normal_shock_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -156,7 +166,8 @@ static int a_normal_shock_density_ratio_plain32(const double *v, int code, float
 static int a_normal_shock_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_density_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -170,7 +181,8 @@ static int a_normal_shock_temperature_ratio_plain32(const double *v, int code, f
 static int a_normal_shock_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -184,7 +196,8 @@ static int a_normal_shock_total_pressure_ratio_plain32(const double *v, int code
 static int a_normal_shock_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_total_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_total_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_total_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -198,7 +211,8 @@ static int a_normal_shock_pitot_ratio_plain32(const double *v, int code, float *
 static int a_normal_shock_pitot_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_pitot_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_pitot_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_pitot_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_pitot_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_pitot_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_pitot_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_pitot_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -212,7 +226,8 @@ static int a_oblique_shock_deflection_plain32(const double *v, int code, float *
 static int a_oblique_shock_deflection_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; rm_measured m2; m2.value = v[2]; m2.std_dev = s[2]; return rm_comp_oblique_shock_deflection_u(m0, m1, m2, out, NULL); }
 static int a_oblique_shock_deflection_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; rm_measured_f32 m2; m2.value = (float)v[2]; m2.std_dev = (float)s[2]; return rm_comp_oblique_shock_deflection_f32_u(m0, m1, m2, out, NULL); }
 static int a_oblique_shock_deflection_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_deflection_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_deflection_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_deflection_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[3], fs[3], fr[9], fg[3];
     int i, st;
     (void)code; for (i = 0; i < 3; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -226,7 +241,8 @@ static int a_oblique_shock_downstream_mach_plain32(const double *v, int code, fl
 static int a_oblique_shock_downstream_mach_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; rm_measured m2; m2.value = v[2]; m2.std_dev = s[2]; return rm_comp_oblique_shock_downstream_mach_u(m0, m1, m2, out, NULL); }
 static int a_oblique_shock_downstream_mach_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; rm_measured_f32 m2; m2.value = (float)v[2]; m2.std_dev = (float)s[2]; return rm_comp_oblique_shock_downstream_mach_f32_u(m0, m1, m2, out, NULL); }
 static int a_oblique_shock_downstream_mach_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_downstream_mach_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_downstream_mach_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_downstream_mach_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[3], fs[3], fr[9], fg[3];
     int i, st;
     (void)code; for (i = 0; i < 3; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -240,7 +256,8 @@ static int a_oblique_shock_max_deflection_plain32(const double *v, int code, flo
 static int a_oblique_shock_max_deflection_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_oblique_shock_max_deflection_u(m0, m1, out, NULL); }
 static int a_oblique_shock_max_deflection_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_oblique_shock_max_deflection_f32_u(m0, m1, out, NULL); }
 static int a_oblique_shock_max_deflection_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_max_deflection_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_max_deflection_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_max_deflection_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -254,7 +271,8 @@ static int a_oblique_shock_max_deflection_wave_angle_plain32(const double *v, in
 static int a_oblique_shock_max_deflection_wave_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_oblique_shock_max_deflection_wave_angle_u(m0, m1, out, NULL); }
 static int a_oblique_shock_max_deflection_wave_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_oblique_shock_max_deflection_wave_angle_f32_u(m0, m1, out, NULL); }
 static int a_oblique_shock_max_deflection_wave_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_max_deflection_wave_angle_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_max_deflection_wave_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_max_deflection_wave_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -268,7 +286,8 @@ static int a_oblique_shock_sonic_wave_angle_plain32(const double *v, int code, f
 static int a_oblique_shock_sonic_wave_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_oblique_shock_sonic_wave_angle_u(m0, m1, out, NULL); }
 static int a_oblique_shock_sonic_wave_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_oblique_shock_sonic_wave_angle_f32_u(m0, m1, out, NULL); }
 static int a_oblique_shock_sonic_wave_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_sonic_wave_angle_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_sonic_wave_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_sonic_wave_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -282,7 +301,8 @@ static int a_oblique_shock_sonic_deflection_plain32(const double *v, int code, f
 static int a_oblique_shock_sonic_deflection_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_oblique_shock_sonic_deflection_u(m0, m1, out, NULL); }
 static int a_oblique_shock_sonic_deflection_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_oblique_shock_sonic_deflection_f32_u(m0, m1, out, NULL); }
 static int a_oblique_shock_sonic_deflection_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_oblique_shock_sonic_deflection_propagate(v, s, r, out, g, NULL); }
-static int a_oblique_shock_sonic_deflection_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_sonic_deflection_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -296,7 +316,8 @@ static int a_prandtl_meyer_angle_plain32(const double *v, int code, float *out) 
 static int a_prandtl_meyer_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_prandtl_meyer_angle_u(m0, m1, out, NULL); }
 static int a_prandtl_meyer_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_prandtl_meyer_angle_f32_u(m0, m1, out, NULL); }
 static int a_prandtl_meyer_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_prandtl_meyer_angle_propagate(v, s, r, out, g, NULL); }
-static int a_prandtl_meyer_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_prandtl_meyer_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -310,7 +331,8 @@ static int a_prandtl_meyer_max_angle_plain32(const double *v, int code, float *o
 static int a_prandtl_meyer_max_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; return rm_comp_prandtl_meyer_max_angle_u(m0, out, NULL); }
 static int a_prandtl_meyer_max_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; return rm_comp_prandtl_meyer_max_angle_f32_u(m0, out, NULL); }
 static int a_prandtl_meyer_max_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_prandtl_meyer_max_angle_propagate(v, s, r, out, g, NULL); }
-static int a_prandtl_meyer_max_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_prandtl_meyer_max_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[1], fs[1], fr[1], fg[1];
     int i, st;
     (void)code; for (i = 0; i < 1; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -324,7 +346,8 @@ static int a_prandtl_meyer_mach_plain32(const double *v, int code, float *out) {
 static int a_prandtl_meyer_mach_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_prandtl_meyer_mach_u(m0, m1, out, NULL); }
 static int a_prandtl_meyer_mach_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_prandtl_meyer_mach_f32_u(m0, m1, out, NULL); }
 static int a_prandtl_meyer_mach_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_prandtl_meyer_mach_propagate(v, s, r, out, g, NULL); }
-static int a_prandtl_meyer_mach_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_prandtl_meyer_mach_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -338,7 +361,8 @@ static int a_expansion_fan_mach_plain32(const double *v, int code, float *out) {
 static int a_expansion_fan_mach_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; rm_measured m2; m2.value = v[2]; m2.std_dev = s[2]; return rm_comp_expansion_fan_mach_u(m0, m1, m2, out, NULL); }
 static int a_expansion_fan_mach_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; rm_measured_f32 m2; m2.value = (float)v[2]; m2.std_dev = (float)s[2]; return rm_comp_expansion_fan_mach_f32_u(m0, m1, m2, out, NULL); }
 static int a_expansion_fan_mach_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_expansion_fan_mach_propagate(v, s, r, out, g, NULL); }
-static int a_expansion_fan_mach_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_expansion_fan_mach_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[3], fs[3], fr[9], fg[3];
     int i, st;
     (void)code; for (i = 0; i < 3; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -352,7 +376,8 @@ static int a_mach_angle_plain32(const double *v, int code, float *out) { (void)c
 static int a_mach_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; return rm_comp_mach_angle_u(m0, out, NULL); }
 static int a_mach_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; return rm_comp_mach_angle_f32_u(m0, out, NULL); }
 static int a_mach_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_mach_angle_propagate(v, s, r, out, g, NULL); }
-static int a_mach_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_mach_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[1], fs[1], fr[1], fg[1];
     int i, st;
     (void)code; for (i = 0; i < 1; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -366,7 +391,8 @@ static int a_fanno_temperature_ratio_plain32(const double *v, int code, float *o
 static int a_fanno_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -380,7 +406,8 @@ static int a_fanno_pressure_ratio_plain32(const double *v, int code, float *out)
 static int a_fanno_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -394,7 +421,8 @@ static int a_fanno_density_ratio_plain32(const double *v, int code, float *out) 
 static int a_fanno_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_density_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -408,7 +436,8 @@ static int a_fanno_velocity_ratio_plain32(const double *v, int code, float *out)
 static int a_fanno_velocity_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_velocity_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_velocity_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_velocity_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_velocity_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_velocity_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_velocity_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_velocity_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -422,7 +451,8 @@ static int a_fanno_total_pressure_ratio_plain32(const double *v, int code, float
 static int a_fanno_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_total_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_total_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_total_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -436,7 +466,8 @@ static int a_fanno_friction_parameter_plain32(const double *v, int code, float *
 static int a_fanno_friction_parameter_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_friction_parameter_u(m0, m1, out, NULL); }
 static int a_fanno_friction_parameter_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_friction_parameter_f32_u(m0, m1, out, NULL); }
 static int a_fanno_friction_parameter_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_friction_parameter_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_friction_parameter_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_friction_parameter_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -450,7 +481,8 @@ static int a_rayleigh_pressure_ratio_plain32(const double *v, int code, float *o
 static int a_rayleigh_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -464,7 +496,8 @@ static int a_rayleigh_temperature_ratio_plain32(const double *v, int code, float
 static int a_rayleigh_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -478,7 +511,8 @@ static int a_rayleigh_density_ratio_plain32(const double *v, int code, float *ou
 static int a_rayleigh_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_density_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -492,7 +526,8 @@ static int a_rayleigh_velocity_ratio_plain32(const double *v, int code, float *o
 static int a_rayleigh_velocity_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_velocity_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_velocity_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_velocity_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_velocity_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_velocity_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_velocity_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_velocity_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -506,7 +541,8 @@ static int a_rayleigh_total_temperature_ratio_plain32(const double *v, int code,
 static int a_rayleigh_total_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_total_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_total_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_total_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_total_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_total_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_total_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_total_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -520,7 +556,8 @@ static int a_rayleigh_total_pressure_ratio_plain32(const double *v, int code, fl
 static int a_rayleigh_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_total_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_total_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_total_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -534,7 +571,8 @@ static int a_normal_shock_mach_from_pressure_ratio_plain32(const double *v, int 
 static int a_normal_shock_mach_from_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_from_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_from_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_from_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -548,7 +586,8 @@ static int a_normal_shock_mach_from_density_ratio_plain32(const double *v, int c
 static int a_normal_shock_mach_from_density_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_from_density_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_density_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_from_density_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_density_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_from_density_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_from_density_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_from_density_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -562,7 +601,8 @@ static int a_normal_shock_mach_from_temperature_ratio_plain32(const double *v, i
 static int a_normal_shock_mach_from_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_from_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_from_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_from_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -576,7 +616,8 @@ static int a_normal_shock_mach_from_total_pressure_ratio_plain32(const double *v
 static int a_normal_shock_mach_from_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_from_total_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_from_total_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -590,7 +631,8 @@ static int a_normal_shock_mach_from_downstream_mach_plain32(const double *v, int
 static int a_normal_shock_mach_from_downstream_mach_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_normal_shock_mach_from_downstream_mach_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_downstream_mach_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_normal_shock_mach_from_downstream_mach_f32_u(m0, m1, out, NULL); }
 static int a_normal_shock_mach_from_downstream_mach_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_normal_shock_mach_from_downstream_mach_propagate(v, s, r, out, g, NULL); }
-static int a_normal_shock_mach_from_downstream_mach_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_normal_shock_mach_from_downstream_mach_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -604,7 +646,8 @@ static int a_fanno_mach_from_temperature_ratio_plain32(const double *v, int code
 static int a_fanno_mach_from_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_mach_from_temperature_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_mach_from_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_mach_from_temperature_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_mach_from_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_mach_from_temperature_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_mach_from_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -618,7 +661,8 @@ static int a_fanno_mach_from_pressure_ratio_plain32(const double *v, int code, f
 static int a_fanno_mach_from_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_mach_from_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_fanno_mach_from_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_mach_from_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_fanno_mach_from_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_fanno_mach_from_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_fanno_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -632,7 +676,8 @@ static int a_rayleigh_mach_from_pressure_ratio_plain32(const double *v, int code
 static int a_rayleigh_mach_from_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { (void)code; rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_mach_from_pressure_ratio_u(m0, m1, out, NULL); }
 static int a_rayleigh_mach_from_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { (void)code; rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_mach_from_pressure_ratio_f32_u(m0, m1, out, NULL); }
 static int a_rayleigh_mach_from_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { (void)code; return rm_comp_rayleigh_mach_from_pressure_ratio_propagate(v, s, r, out, g, NULL); }
-static int a_rayleigh_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_mach_from_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     (void)code; for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -646,7 +691,8 @@ static int a_fanno_mach_from_friction_parameter_plain32(const double *v, int cod
 static int a_fanno_mach_from_friction_parameter_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_mach_from_friction_parameter_u(m0, m1, code, out, NULL); }
 static int a_fanno_mach_from_friction_parameter_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_mach_from_friction_parameter_f32_u(m0, m1, code, out, NULL); }
 static int a_fanno_mach_from_friction_parameter_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_fanno_mach_from_friction_parameter_propagate(v, s, r, code, out, g, NULL); }
-static int a_fanno_mach_from_friction_parameter_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_mach_from_friction_parameter_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -660,7 +706,8 @@ static int a_fanno_mach_from_total_pressure_ratio_plain32(const double *v, int c
 static int a_fanno_mach_from_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_fanno_mach_from_total_pressure_ratio_u(m0, m1, code, out, NULL); }
 static int a_fanno_mach_from_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_fanno_mach_from_total_pressure_ratio_f32_u(m0, m1, code, out, NULL); }
 static int a_fanno_mach_from_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_fanno_mach_from_total_pressure_ratio_propagate(v, s, r, code, out, g, NULL); }
-static int a_fanno_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_fanno_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -674,7 +721,8 @@ static int a_rayleigh_mach_from_total_temperature_ratio_plain32(const double *v,
 static int a_rayleigh_mach_from_total_temperature_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_mach_from_total_temperature_ratio_u(m0, m1, code, out, NULL); }
 static int a_rayleigh_mach_from_total_temperature_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_mach_from_total_temperature_ratio_f32_u(m0, m1, code, out, NULL); }
 static int a_rayleigh_mach_from_total_temperature_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate(v, s, r, code, out, g, NULL); }
-static int a_rayleigh_mach_from_total_temperature_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_mach_from_total_temperature_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -688,7 +736,8 @@ static int a_rayleigh_mach_from_total_pressure_ratio_plain32(const double *v, in
 static int a_rayleigh_mach_from_total_pressure_ratio_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; return rm_comp_rayleigh_mach_from_total_pressure_ratio_u(m0, m1, code, out, NULL); }
 static int a_rayleigh_mach_from_total_pressure_ratio_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; return rm_comp_rayleigh_mach_from_total_pressure_ratio_f32_u(m0, m1, code, out, NULL); }
 static int a_rayleigh_mach_from_total_pressure_ratio_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate(v, s, r, code, out, g, NULL); }
-static int a_rayleigh_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_rayleigh_mach_from_total_pressure_ratio_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[2], fs[2], fr[4], fg[2];
     int i, st;
     for (i = 0; i < 2; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
@@ -702,7 +751,8 @@ static int a_oblique_shock_wave_angle_plain32(const double *v, int code, float *
 static int a_oblique_shock_wave_angle_u(const double *v, const double *s, int code, rm_measured_out *out) { rm_measured m0; m0.value = v[0]; m0.std_dev = s[0]; rm_measured m1; m1.value = v[1]; m1.std_dev = s[1]; rm_measured m2; m2.value = v[2]; m2.std_dev = s[2]; return rm_comp_oblique_shock_wave_angle_u(m0, m1, m2, code, out, NULL); }
 static int a_oblique_shock_wave_angle_u32(const double *v, const double *s, int code, rm_measured_out_f32 *out) { rm_measured_f32 m0; m0.value = (float)v[0]; m0.std_dev = (float)s[0]; rm_measured_f32 m1; m1.value = (float)v[1]; m1.std_dev = (float)s[1]; rm_measured_f32 m2; m2.value = (float)v[2]; m2.std_dev = (float)s[2]; return rm_comp_oblique_shock_wave_angle_f32_u(m0, m1, m2, code, out, NULL); }
 static int a_oblique_shock_wave_angle_p(const double *v, const double *s, const double *r, int code, rm_measured_out *out, double *g) { return rm_comp_oblique_shock_wave_angle_propagate(v, s, r, code, out, g, NULL); }
-static int a_oblique_shock_wave_angle_p32(const double *v, const double *s, const double *r, int code, rm_measured_out_f32 *out, double *g) {
+static int a_oblique_shock_wave_angle_p32(const double *v, const double *s, const double *r, int code,
+    rm_measured_out_f32 *out, double *g) {  # noqa: E501
     float fv[3], fs[3], fr[9], fg[3];
     int i, st;
     for (i = 0; i < 3; i++) { fv[i] = (float)v[i]; fs[i] = (float)s[i]; }
