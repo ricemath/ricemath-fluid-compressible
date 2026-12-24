@@ -116,7 +116,7 @@ macro_rules! forms {
                 }
                 $(let $code = $conv($code).ok_or_else(|| code_fault(names, stringify!($code), $reason))?;)?
                 let r: Uncertain<$t> = run(names, || {
-                    Ok(math::$cu($(measured::<$t>(stringify!($arg), $arg.value, $arg.std_dev)?,)+ $($code)?)?)
+                    math::$cu($(measured::<$t>(stringify!($arg), $arg.value, $arg.std_dev)?,)+ $($code)?)
                 })?;
                 Ok(<$mo>::from(out_of(&r, inputs)))
             })();
@@ -152,7 +152,7 @@ macro_rules! forms {
                 };
                 let p: Propagated<$t, $n> = run(inputs, || {
                     check_devs(inputs, &s)?;
-                    Ok(math::$cp(v, s, c.as_ref() $(, $code)?)?)
+                    math::$cp(v, s, c.as_ref() $(, $code)?)
                 })?;
                 Ok((<$mo>::from(out_of(&p.output, inputs)), p.gradient))
             })();
