@@ -21,7 +21,7 @@ fn fortran_measured_matches_reference_table() {
         eprintln!("SKIPPED: Fortran measured check not built");
         return;
     };
-    let out = Command::new(bin)
+    let out = Command::new(bin.canonicalize().unwrap())
         .current_dir("fortran")
         .env("LD_LIBRARY_PATH", "../target/release")
         .output()
