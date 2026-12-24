@@ -127,3 +127,4 @@ sub warnings_of {
     is( $r->{unavailable}, {}, 'nothing is unavailable' );
 }
 done_testing;
+1;
