@@ -19,7 +19,7 @@ The package is `fluidcompressible`. It handles one-dimensional flow of a perfect
 
 ## Install
 
-Go has no release of this package today. The command `go get` does not work yet. Build from a checkout of the repository:
+Install the module with `go get ricemath.com/fluid-compressible@v0.1.2`. To build from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-compressible
