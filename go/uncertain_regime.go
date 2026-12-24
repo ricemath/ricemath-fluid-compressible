@@ -118,8 +118,6 @@ func ofRegimeF(f func(float64, float64, Regime) (float64, error), r Regime) func
 	return func(g, x float64) (float64, error) { return f(g, x, r) }
 }
 
-func noEdge(_, _, fx float64) (bool, bool) { return !isFinite(fx) || fx == 0, false }
-
 func areaSpec[T Float](r Regime) regimeSpec[T] {
 	return regimeSpec[T]{
 		name:   "ratio",
