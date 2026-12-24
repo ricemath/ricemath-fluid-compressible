@@ -29,14 +29,9 @@ final class UncertainSupport {
             warnings.add(warning);
             logger.log(System.Logger.Level.WARNING, "{0}: {1}", output, warning);
         }
-        if (kind == NOTE_UNAVAILABLE || Double.isNaN(value) && Double.isNaN(stdDev) && note != 0) {
+        if (kind == NOTE_UNAVAILABLE) {
             return Uncertain.unavailable(output, "the output has no correct standard deviation", warnings);
         }
         return Uncertain.available(output, value, stdDev, gradient, warnings);
-    }
-
-    /** Raise the shared error of a failed uncertain call. */
-    static FluidCompressibleException failure(int status, java.lang.foreign.MemorySegment detail) {
-        return new FluidCompressibleException(status, detail);
     }
 }
