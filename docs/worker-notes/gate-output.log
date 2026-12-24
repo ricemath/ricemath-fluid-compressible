@@ -5459,3 +5459,76 @@ SKIPPED: gnatcheck
 Phase 1 of 3: generation of data representation information ...
 Phase 2 of 3: generation of Global contracts ...
 Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (17 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          fixture_reader.adb
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK Version matches Cargo
+OK Rust error texts
+OK Both float contracts
+OK Fixture contracts
+OK Isentropic replay and properties
+OK Fanno replay and properties
+OK Inverse replay and properties
+OK Oblique replay and properties
+OK Rayleigh replay and properties
+
+Total Tests Run:   9
+Successful Tests:  9
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/FluidCompressible/Error.pm syntax OK
+perl/lib/Math/RiceMath/FluidCompressible/FFI.pm syntax OK
+perl/lib/Math/RiceMath/FluidCompressible.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/04-alien.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-page-examples.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/NativeLib.pm syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/FluidCompressible/Error.pm source OK
+perl/lib/Math/RiceMath/FluidCompressible/FFI.pm source OK
+perl/lib/Math/RiceMath/FluidCompressible.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/04-alien.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-page-examples.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/NativeLib.pm source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ........... ok
+perl/t/01-smoke.t .......... ok
+perl/t/02-part2.t .......... ok
