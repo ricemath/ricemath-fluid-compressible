@@ -425,7 +425,13 @@ fn measured_section_comes_after_plain_usage() {
     let before = &page[..measured];
     assert!(!before.contains("std_dev") && !before.to_lowercase().contains("uncertain"));
     let section = &page[measured..at("\n## Errors\n")];
-    for word in ["independent", "gradient", "do not change", "near_limit", "unavailable"] {
+    for word in [
+        "independent",
+        "gradient",
+        "do not change",
+        "near_limit",
+        "unavailable",
+    ] {
         assert!(section.contains(word), "section lacks {word}");
     }
 }
