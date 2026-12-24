@@ -51,18 +51,7 @@ func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 			high := coneBisect(a, theta, vr, vt, h.v)
 			hv := dvar(high, 3)
 			radialEnd, tangentEnd := coneStepD(a, theta, vr, vt, hv)
-			var dh [3]float64
-			for k := range dh {
-				dh[k] = -tangentEnd.d[k] / tangentEnd.d[3]
-			}
-			fold := func(x dual) dual {
-				r := dual{v: x.v}
-				for k := 0; k < 3; k++ {
-					r.d[k] = x.d[k] + x.d[3]*dh[k]
-				}
-				return r
-			}
-			surface := fold(radialEnd)
+			surface, dh := coneFold(radialEnd, tangentEnd)
 			root := dual{v: high}
 			copy(root.d[:3], dh[:])
 			cone := theta.sub(root)
@@ -95,6 +84,19 @@ func coneBisect(a, theta, vr, vt dual, hi float64) float64 {
 		}
 	}
 	return high
+}
+
+// coneFold moves the end of the last step onto the surface, where the tangent speed is zero.
+func coneFold(radialEnd, tangentEnd dual) (dual, [3]float64) {
+	var dh [3]float64
+	for k := range dh {
+		dh[k] = -tangentEnd.d[k] / tangentEnd.d[3]
+	}
+	r := dual{v: radialEnd.v}
+	for k := 0; k < 3; k++ {
+		r.d[k] = radialEnd.d[k] + radialEnd.d[3]*dh[k]
+	}
+	return r, dh
 }
 
 func noConeSurface() error {
