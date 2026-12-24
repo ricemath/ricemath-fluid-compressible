@@ -5984,3 +5984,10 @@ ok 48 - Given invalid regimes, when called, then branched functions map BAD_CALL
     Finished `release` profile [optimized] target(s) in 5.95s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/tests/harness.c.
+159185 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/tests/docs.c.
