@@ -214,10 +214,16 @@ Run the examples and document checks from `go/`: `go test -race -run 'Example|Do
 
 ## Uncertainty
 
-Each function with a seam-free formula has a `U` form that takes `Measured` values
-in the plain order and a `Propagate` form that takes slices and a correlation
-matrix. The plain calls do not change: the plain and the uncertain call side by
-side, and the plain result bits stay the same.
+Every function listed in `docs/uncertainty-scope.md` has a `U` form that takes
+`Measured` values in the plain order and a `Propagate` form that takes slices
+and a correlation matrix. This includes the functions that cross a formula seam
+(total pressure ratio of a normal shock, the Rayleigh total temperature ratio,
+the Prandtl-Meyer functions), the inverses that take a regime or a branch, and the
+functions with several outputs (shock polar, regular reflection, vibrational
+shock, cone flow). A regime or a branch is a plain argument after the measured
+values. The plain calls do not change: the plain and the uncertain call side by
+side, and the plain result bits stay the same. A function with several outputs
+returns one `Field` for each output; a `Field` with `Err` set holds NaN.
 
 ```go
 t, err := fluidcompressible.IsentropicTemperatureRatio(1.4, 2.0)
