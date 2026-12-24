@@ -142,8 +142,10 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             "  memset(&out, 0, sizeof out);",
             f"  int32_t code = rm_comp_{name}_propagate(v, s, use_r ? r : NULL, {extra}&out, g, &detail);",
             f"  for (int i = 0; i < {count}; i++) wide[i] = (double)g[i];",
-            "  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide,"
-            f" {count});",
+            (
+                "  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide,"
+                f" {count});"
+            ),
             "}",
             "",
         ]
@@ -200,8 +202,10 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         out += [
             f"{name} <- function({', '.join(names)}) {{",
             f"  if ({test}) {{",
-            f"    return(rm_propagate(r_{name}_propagate, c({quoted_reals}),"
-            f" list({', '.join(reals)}), list({code_list})))",
+            (
+                f"    return(rm_propagate(r_{name}_propagate, c({quoted_reals}),"
+                f" list({', '.join(reals)}), list({code_list})))"
+            ),
             "  }",
             f"  rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))",
             "}",
