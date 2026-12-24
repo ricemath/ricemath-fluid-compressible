@@ -104,8 +104,66 @@ export async function load(source) {
     throw new CompressibleError(status,
       text(abi.rm_comp_wasm_status_name(status)), text(pointer + 4, 28), text(pointer + 32, 96));
   }
-  /** @param {ModuleExports["rm_comp_wasm_call"]} invoke @returns {Functions} */
-  function functions(invoke) {
+  /** @param {number} kind @param {Branch | undefined} branch @returns {number} */
+  function branchCode(kind, branch) {
+    if (kind !== 0) {
+      if (branch === 0 || branch === "subsonic" || branch === "weak") return 0;
+      if (branch === 1 || branch === "supersonic" || branch === "strong") return 1;
+      badCall("an explicit valid branch is required");
+    } else if (branch !== undefined) badCall("function has no branch");
+    return 0;
+  }
+  /** @param {number} index @returns {string[]} */
+  function argumentNames(index) {
+    return text(abi.rm_comp_wasm_u_arg_names(index)).split(" ");
+  }
+  /**
+   * A call with measured inputs. Plain numbers are exact; records `{ value, stdDev }` are independent.
+   * Reached only when the plain path finds an argument that is not a number.
+   * @param {string} name @param {{index: number, arity: number, kind: number}} shape
+   * @param {any[]} args @param {Branch | undefined} branch @param {boolean} single
+   */
+  function measuredCall(name, shape, args, branch, single) {
+    const names = argumentNames(shape.index);
+    const input = new Float64Array(abi.memory.buffer, abi.rm_comp_wasm_u_input_ptr(), 6);
+    args.forEach((arg, i) => {
+      if (typeof arg === "number") { input[i] = arg; input[3 + i] = 0; return; }
+      const label = names[i] ?? String(i);
+      if (arg !== null && typeof arg === "object" && (arg.isUncertain === true || arg.constructor?.name === "Uncertain")) {
+        badCall(`${label}: a RiceMath Uncertain object is rejected because it would lose the correlation between inputs; `
+          + "pass { value, stdDev } records for independent inputs, or apply the gradient and the correlation matrix yourself");
+      }
+      const proto = arg === null || typeof arg !== "object" ? undefined : Object.getPrototypeOf(arg);
+      const keys = proto === Object.prototype || proto === null ? Object.keys(arg).sort().join() : "";
+      if (keys !== "stdDev,value" || typeof arg.value !== "number" || typeof arg.stdDev !== "number") {
+        badCall(typeof arg === "object" && keys ? `${label}: a record needs the numbers value and stdDev` : "arguments must be numbers or { value, stdDev } records");
+      }
+      input[i] = arg.value; input[3 + i] = arg.stdDev;
+    });
+    const code = branchCode(shape.kind, branch);
+    if (single) badCall("measured inputs are computed in f64 only");
+    const status = abi.rm_comp_wasm_u_call(shape.index, code, args.length);
+    if (status !== STATUS.OK) {
+      const pointer = abi.rm_comp_wasm_u_error_ptr();
+      const kind = status & 255;
+      const label = names[(status >> 8) - 1] ?? "";
+      const reason = text(pointer + 32, 96);
+      throw new CompressibleError(status, text(abi.rm_comp_wasm_u_status_name(status)),
+        kind === 7 ? `stdDev of ${label}` : (text(pointer + 4, 28) || label),
+        kind === 7 ? "stdDev must be finite and not negative" : reason);
+    }
+    const out = new Float64Array(abi.memory.buffer, abi.rm_comp_wasm_u_output_ptr(), 7);
+    const note = out[5];
+    /** @type {{kind: string, input: string}[]} */
+    const warnings = [];
+    if (note !== 0) {
+      warnings.push({ kind: "near_limit", input: names[(note >> 8) - 1] ?? "" });
+      console.warn(`${name}: near_limit: ${warnings[0].input} is within two standard deviations of a limit`);
+    }
+    return { value: out[0], stdDev: out[1], gradient: Array.from(out.subarray(2, 2 + args.length)), warnings, unavailable: {} };
+  }
+  /** @param {ModuleExports["rm_comp_wasm_call"]} invoke @param {boolean} [single] @returns {Functions} */
+  function functions(invoke, single = false) {
     /** @type {Functions} */
     const result = {
       call(name, args, branch) {
@@ -113,14 +171,9 @@ export async function load(source) {
         if (!shape) badCall("unknown function name");
         if (!Array.isArray(args) || args.length !== shape.arity) badCall("wrong argument count");
         for (let i = 0; i < args.length; i++) {
-          if (typeof args[i] !== "number") badCall("arguments must be numbers");
+          if (typeof args[i] !== "number") return measuredCall(name, shape, args, branch, single);
         }
-        let code = 0;
-        if (shape.kind !== 0) {
-          if (branch === 0 || branch === "subsonic" || branch === "weak") code = 0;
-          else if (branch === 1 || branch === "supersonic" || branch === "strong") code = 1;
-          else badCall("an explicit valid branch is required");
-        } else if (branch !== undefined) badCall("function has no branch");
+        const code = branchCode(shape.kind, branch);
         const status = invoke(shape.index, code, args.length, args[0] ?? 0, args[1] ?? 0, args[2] ?? 0);
         if (status === STATUS.OK) return abi.rm_comp_wasm_result();
         fail();
