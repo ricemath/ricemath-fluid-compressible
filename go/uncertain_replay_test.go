@@ -160,6 +160,9 @@ func TestCompleteReferenceReplay(t *testing.T) {
 		}
 		f := strings.Split(line, "\t")
 		name, suffix, _ := strings.Cut(f[0], ":")
+		if suffix == "" && name == "conical_shock_flow_taylor_maccoll" {
+			suffix = f[1] // these rows name the output in the branch column
+		}
 		fn, ok := fns[name]
 		if !ok {
 			continue
@@ -209,11 +212,11 @@ func TestCompleteReferenceReplay(t *testing.T) {
 			sum += math.Pow(ref[i+1]*u[i], 2)
 		}
 		require(t, refClose(outs[k].p.Output.StdDev, math.Sqrt(sum)), line, outs[k].p.Output.StdDev, math.Sqrt(sum))
-		seen[f[0]]++
+		seen[name+":"+suffix]++
 	}
 	for name, fn := range fns {
 		if fn.outs == nil {
-			require(t, seen[name] > 0, "no reference row for", name)
+			require(t, seen[name+":"] > 0, "no reference row for", name)
 		}
 		for _, o := range fn.outs {
 			require(t, seen[name+":"+o] > 0, "no reference row for", name, o)
