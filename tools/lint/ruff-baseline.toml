@@ -1,4 +1,5 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/capi/gen_java_uncertain.py" = ["ANN001", "ANN201", "D103", "E501", "Q000", "Q001"]
 "tools/wasm/gen_dts_overloads.py" = ["E501"]
