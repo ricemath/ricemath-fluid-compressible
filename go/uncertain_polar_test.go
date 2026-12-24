@@ -45,3 +45,31 @@ func TestPolarUncertainMatchesDifference(t *testing.T) {
 		t.Error(e, err)
 	}
 }
+
+// TestReflectionUncertainMatchesDifference checks each output of the regular reflection.
+func TestReflectionUncertainMatchesDifference(t *testing.T) {
+	x := [3]float64{1.4, 3, 0.7}
+	sd := [3]float64{0.01, 0.02, 0.005}
+	r, err := ObliqueShockRegularReflectionU(Measured[float64]{Value: x[0], StdDev: sd[0]}, Measured[float64]{Value: x[1], StdDev: sd[1]}, Measured[float64]{Value: x[2], StdDev: sd[2]}, ShockBranchWeak)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := []float64{r.Deflection.StdDev, r.IntermediateMach.StdDev, r.ReflectedWaveAngle.StdDev, r.WallAngle.StdDev, r.DownstreamMach.StdDev, r.PressureRatio.StdDev}
+	pick := func(a [3]float64, i int) float64 {
+		s, _ := ObliqueShockRegularReflection(a[0], a[1], a[2], ShockBranchWeak)
+		return []float64{s.Deflection, s.IntermediateMach, s.ReflectedWaveAngle, s.WallAngle, s.DownstreamMach, s.PressureRatio}[i]
+	}
+	const h = 1e-6
+	for i := range got {
+		var sum float64
+		for k := range x {
+			a, b := x, x
+			a[k] += h
+			b[k] -= h
+			sum += math.Pow((pick(a, i)-pick(b, i))/(2*h)*sd[k], 2)
+		}
+		if want := math.Sqrt(sum); math.Abs(got[i]-want) > 1e-4*want {
+			t.Errorf("output %d std_dev %g want %g", i, got[i], want)
+		}
+	}
+}
