@@ -43,6 +43,9 @@ impl<const N: usize> D<N> {
         let r = Float::exp(self.v);
         self.chain(r, r)
     }
+    pub(crate) fn exp_m1(self) -> Self {
+        self.chain(Float::exp_m1(self.v), Float::exp(self.v))
+    }
     pub(crate) fn ln(self) -> Self {
         self.chain(Float::ln(self.v), 1.0 / self.v)
     }

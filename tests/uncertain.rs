@@ -112,7 +112,13 @@ fn reference_tsv_replay() {
         // Rows of part 1 (isentropic, Fanno) are replayed by tests/uncertain_inverse.rs.
         // Rows of part 3 (Rayleigh, Prandtl-Meyer) are replayed by tests/uncertain_flow.rs.
         // Rows of the conical shock are replayed by tests/uncertain_conical.rs.
+        // Rows of part 4 (reflection, shock polar, vibrational) are replayed by
+        // tests/uncertain_part4.rs.
         if c[0].starts_with("conical_")
+            || c[0].starts_with("end_wall_")
+            || c[0].starts_with("oblique_shock_regular_reflection")
+            || c[0].starts_with("shock_polar_")
+            || c[0].starts_with("vibrational_")
             || c[0].starts_with("rayleigh_")
             || c[0].starts_with("prandtl_meyer_")
             || c[0] == "expansion_fan_mach"

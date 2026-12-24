@@ -119,12 +119,51 @@ var pendingGo = map[string]bool{
 	"conical_shock_max_cone_angle_taylor_maccoll_propagate": true,
 	"conical_shock_wave_angle_taylor_maccoll_u":             true,
 	"conical_shock_wave_angle_taylor_maccoll_propagate":     true,
+	"rayleigh_total_temperature_ratio_propagate":            true,
+	"rayleigh_total_temperature_ratio_u":                    true,
+	"rayleigh_total_pressure_ratio_propagate":               true,
+	"rayleigh_total_pressure_ratio_u":                       true,
+	"rayleigh_mach_from_total_temperature_ratio_propagate":  true,
+	"rayleigh_mach_from_total_temperature_ratio_u":          true,
+	"rayleigh_mach_from_total_pressure_ratio_propagate":     true,
+	"rayleigh_mach_from_total_pressure_ratio_u":             true,
+	"rayleigh_mach_from_pressure_ratio_propagate":           true,
+	"rayleigh_mach_from_pressure_ratio_u":                   true,
+	"oblique_shock_regular_reflection_propagate":            true,
+	"oblique_shock_regular_reflection_u":                    true,
+	"end_wall_reflected_shock_pressure_ratio_propagate":     true,
+	"end_wall_reflected_shock_pressure_ratio_u":             true,
+	"shock_polar_velocity_propagate":                        true,
+	"shock_polar_velocity_u":                                true,
+	"shock_polar_pressure_propagate":                        true,
+	"shock_polar_pressure_u":                                true,
+	"vibrational_gamma_propagate":                           true,
+	"vibrational_gamma_u":                                   true,
+	"vibrational_isentropic_mach_propagate":                 true,
+	"vibrational_isentropic_mach_u":                         true,
+	"vibrational_isentropic_pressure_ratio_propagate":       true,
+	"vibrational_isentropic_pressure_ratio_u":               true,
+	"vibrational_normal_shock_propagate":                    true,
+	"vibrational_normal_shock_u":                            true,
+}
+
+// rustResultTypes names, in full, the Rust result types of the uncertain forms that src/lib.rs
+// re-exports. They are types, not functions; the Go row for uncertain numbers decides their form.
+var rustResultTypes = map[string]bool{
+	"RegularReflectionPropagated":  true,
+	"RegularReflectionUncertain":   true,
+	"ShockPolarPressurePropagated": true,
+	"ShockPolarPressureUncertain":  true,
+	"ShockPolarVelocityPropagated": true,
+	"ShockPolarVelocityUncertain":  true,
+	"VibrationalShockPropagated":   true,
+	"VibrationalShockUncertain":    true,
 }
 
 // Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	source := string(repoFile(t, "src/lib.rs"))
-	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_]+)::([^;]+);`)
+	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_0-9]+)::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
 	rust := make(map[string]bool)
 	seenPending := make(map[string]bool)
@@ -137,7 +176,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 				seenPending[name] = true
 				continue
 			}
-			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" {
+			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" &&
+				!rustResultTypes[name] {
 				rust[name] = true
 			}
 		}
