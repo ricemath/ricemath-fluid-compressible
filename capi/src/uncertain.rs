@@ -85,7 +85,9 @@ pub fn note_of<T>(result: &Uncertain<T>, inputs: &[&str]) -> i32 {
 pub extern "C" fn rm_fluid_compressible_note_text(note: i32) -> *const c_char {
     match (note == 0, note & 255) {
         (true, _) => c"no note",
-        (_, RM_NOTE_NEAR_LIMIT) => c"near_limit: an input is within 2 standard deviations of a limit",
+        (_, RM_NOTE_NEAR_LIMIT) => {
+            c"near_limit: an input is within 2 standard deviations of a limit"
+        }
         (_, RM_NOTE_UNAVAILABLE) => c"unavailable: the output has no correct standard deviation",
         _ => c"unknown note",
     }
