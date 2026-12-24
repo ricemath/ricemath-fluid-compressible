@@ -1,5 +1,5 @@
 //! Given / When / Then tests of the optional uncertainty headers in the C release archive and in
-//! `docs/c-api.md`. Scenarios: tests/features/compressible_uncertain_release.feature.
+//! `docs/c-api.md`. Scenarios: `tests/features/compressible_uncertain_release.feature`.
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
@@ -17,7 +17,13 @@ mod tests {
         let exe = std::env::current_exe().expect("test binary path");
         let name = "libricemath_fluid_compressible_capi.a";
         exe.ancestors()
-            .flat_map(|d| [d.join(name), d.join("release").join(name), d.join("debug").join(name)])
+            .flat_map(|d| {
+                [
+                    d.join(name),
+                    d.join("release").join(name),
+                    d.join("debug").join(name),
+                ]
+            })
             .find(|lib| lib.exists())
             .unwrap_or_else(|| panic!("no static library above {}", exe.display()))
     }
@@ -26,8 +32,15 @@ mod tests {
         let wf = read(".github/workflows/c-release.yml");
         let mut names = Vec::new();
         for key in ["LIB_HEADER:", "LIB_UNCERTAIN_HEADERS:"] {
-            let line = wf.lines().find(|l| l.trim_start().starts_with(key)).expect("env line");
-            names.extend(line.trim_start()[key.len()..].split_whitespace().map(str::to_string));
+            let line = wf
+                .lines()
+                .find(|l| l.trim_start().starts_with(key))
+                .expect("env line");
+            names.extend(
+                line.trim_start()[key.len()..]
+                    .split_whitespace()
+                    .map(str::to_string),
+            );
         }
         names
     }
@@ -42,9 +55,17 @@ mod tests {
             .arg(out)
             .output()
             .expect("run cc");
-        assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+        assert!(
+            build.status.success(),
+            "{}",
+            String::from_utf8_lossy(&build.stderr)
+        );
         let run = Command::new(out).output().expect("run program");
-        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stdout));
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stdout)
+        );
     }
 
     // Given the workflow file list, when the archive include folder is staged from it, then it holds
@@ -58,7 +79,8 @@ mod tests {
         let names = workflow_headers();
         assert_eq!(names.len(), 3, "{names:?}");
         for n in &names {
-            std::fs::copy(root().join("capi/include").join(n), include.join(n)).expect("copy header");
+            std::fs::copy(root().join("capi/include").join(n), include.join(n))
+                .expect("copy header");
         }
         std::fs::copy(
             root().join("capi/include/ricemath_fluid_compressible_x28.h"),
@@ -66,7 +88,10 @@ mod tests {
         )
         .expect("copy x28");
         let plain = read("capi/include/ricemath_fluid_compressible.h");
-        assert!(!plain.contains("rm_measured"), "plain header must not need uncertainty types");
+        assert!(
+            !plain.contains("rm_measured"),
+            "plain header must not need uncertainty types"
+        );
         let lib = static_library();
         let plain_src = work.join("plain.c");
         std::fs::write(
@@ -75,7 +100,12 @@ mod tests {
         )
         .expect("write");
         compile_and_run(&include, &plain_src, &lib, &work.join("plain"));
-        compile_and_run(&include, &root().join("capi/tests/uncertain_smoke.c"), &lib, &work.join("measured"));
+        compile_and_run(
+            &include,
+            &root().join("capi/tests/uncertain_smoke.c"),
+            &lib,
+            &work.join("measured"),
+        );
         let wf = read(".github/workflows/c-release.yml");
         assert!(wf.contains("uncertain_smoke.c") && wf.contains("LIB_UNCERTAIN_HEADERS"));
         let _ = std::fs::remove_dir_all(&work);
@@ -88,12 +118,19 @@ mod tests {
         let page = read("docs/c-api.md");
         let pos = |h: &str| page.find(h).unwrap_or_else(|| panic!("missing {h}"));
         let sec = pos("\n## Numbers with an uncertainty\n");
-        for h in ["\n## Install\n", "\n## Quick start\n", "\n## Prebuilt archives\n", "\n## Functions\n", "\n## Errors\n"] {
+        for h in [
+            "\n## Install\n",
+            "\n## Quick start\n",
+            "\n## Prebuilt archives\n",
+            "\n## Functions\n",
+            "\n## Errors\n",
+        ] {
             assert!(pos(h) < sec, "{h} must come first");
         }
         assert!(page.starts_with(page.split("\n## Install").next().unwrap()));
         let text = &page[sec..];
-        let plain = "int32_t rm_comp_isentropic_pressure_ratio(double gamma, double mach, double *out,";
+        let plain =
+            "int32_t rm_comp_isentropic_pressure_ratio(double gamma, double mach, double *out,";
         let measured = "int32_t rm_comp_isentropic_pressure_ratio_u(rm_measured gamma, rm_measured mach, rm_measured_out *out,";
         assert!(text.find(plain).unwrap() < text.find(measured).unwrap());
         let calls = read("capi/include/ricemath_fluid_compressible_uncertain_calls.h");
@@ -106,10 +143,22 @@ mod tests {
     fn demonstrate_reading_successful_output_notes() {
         let header = read("capi/include/ricemath_fluid_compressible_uncertain.h");
         assert!(header.contains("A call with a note returns status 0"));
-        assert!(header.contains("inspect note") || header.contains("read note"), "header must say to read note");
+        assert!(
+            header.contains("inspect note") || header.contains("read note"),
+            "header must say to read note"
+        );
         let page = read("docs/c-api.md");
         let sec = &page[page.find("\n## Numbers with an uncertainty\n").unwrap()..];
-        for t in ["Read the note after status 0", "Always read `out->note`", "RM_NOTE_NEAR_LIMIT", "RM_NOTE_UNAVAILABLE", "NaN", "RM_COMP_UNAVAILABLE", "RM_COMP_BAD_STD_DEV", "warning on input"] {
+        for t in [
+            "Read the note after status 0",
+            "Always read `out->note`",
+            "RM_NOTE_NEAR_LIMIT",
+            "RM_NOTE_UNAVAILABLE",
+            "NaN",
+            "RM_COMP_UNAVAILABLE",
+            "RM_COMP_BAD_STD_DEV",
+            "warning on input",
+        ] {
             assert!(sec.contains(t), "section lacks {t}");
         }
     }
@@ -122,8 +171,18 @@ mod tests {
         let sec = &page[page.find("\n## Numbers with an uncertainty\n").unwrap()..];
         let sec = sec.split("\n## Release notes").next().unwrap();
         let last = sec.rsplit("\n### ").next().unwrap();
-        assert!(last.starts_with("Linked inputs"), "propagate must be the last subsection");
-        for t in ["row-major N by N", "`NULL`", "out_grad", "exact input", "`detail`, last", "order of the plain call"] {
+        assert!(
+            last.starts_with("Linked inputs"),
+            "propagate must be the last subsection"
+        );
+        for t in [
+            "row-major N by N",
+            "`NULL`",
+            "out_grad",
+            "exact input",
+            "`detail`, last",
+            "order of the plain call",
+        ] {
             assert!(last.contains(t), "last subsection lacks {t}");
         }
         let calls = read("capi/include/ricemath_fluid_compressible_uncertain_calls.h");
