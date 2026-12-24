@@ -28,7 +28,9 @@ fn names(header: &str, suffix_filter: impl Fn(&str) -> bool) -> Vec<String> {
 fn every_plain_function_has_its_uncertain_forms() {
     let plain = read("include/ricemath_fluid_compressible.h");
     let calls = read("include/ricemath_fluid_compressible_uncertain_calls.h");
-    let plain_names = names(&plain, |n| n.starts_with("rm_comp_") && !n.ends_with("_f32") && !n.contains("error_kind"));
+    let plain_names = names(&plain, |n| {
+        n.starts_with("rm_comp_") && !n.ends_with("_f32") && !n.contains("error_kind")
+    });
     assert_eq!(plain_names.len(), 50);
     for n in &plain_names {
         let sig = |full: &str| {
@@ -45,17 +47,30 @@ fn every_plain_function_has_its_uncertain_forms() {
         let real: Vec<&str> = args
             .iter()
             .filter(|a| a.starts_with("double "))
-            .map(|a| a.trim_start_matches("double ").trim_end_matches(')').trim_end_matches(';'))
+            .map(|a| {
+                a.trim_start_matches("double ")
+                    .trim_end_matches(')')
+                    .trim_end_matches(';')
+            })
             .filter(|a| !a.starts_with('*'))
             .collect();
         for form in ["_u", "_f32_u", "_propagate", "_f32_propagate"] {
             let line = sig(&format!("{n}{form}"));
-            assert!(line.ends_with("rm_comp_error_detail *detail);"), "{n}{form}: detail last");
+            assert!(
+                line.ends_with("rm_comp_error_detail *detail);"),
+                "{n}{form}: detail last"
+            );
             if form.ends_with("_u") {
                 let mut at = 0;
                 for r in &real {
-                    let m = if form == "_u" { "rm_measured " } else { "rm_measured_f32 " };
-                    let p = line.find(&format!("{m}{r}")).unwrap_or_else(|| panic!("{n}{form}: {r}"));
+                    let m = if form == "_u" {
+                        "rm_measured "
+                    } else {
+                        "rm_measured_f32 "
+                    };
+                    let p = line
+                        .find(&format!("{m}{r}"))
+                        .unwrap_or_else(|| panic!("{n}{form}: {r}"));
                     assert!(p >= at, "{n}{form}: order of {r}");
                     at = p;
                 }
