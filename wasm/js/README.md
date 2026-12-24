@@ -1930,6 +1930,41 @@ It has these fields:
 `STATUS` also holds 0 OK, 4 NULL_POINTER, 5 PANIC and 6 UNKNOWN_ERROR.
 A Rust panic is a `WebAssembly.RuntimeError`, not a `CompressibleError`.
 
+## Measured inputs (optional)
+
+Use this section only when an input is a measurement with a known error. You do not need it for the plain calls above.
+A call with a measured input has the same name. Give a number for an exact input, or a record
+`{ value, stdDev }` for a measured input (`stdDev` is the standard deviation, in the unit of the value).
+The call returns `value`, `stdDev` and `gradient` (the slope of the result for each input, in argument order).
+
+```js
+// The plain call and the measured call, side by side.
+const plain = flow.f64.isentropicPressureRatio(1.4, 2);                       // 7.824449066867264
+const r = flow.f64.isentropicPressureRatio(1.4, { value: 2, stdDev: 0.02 });
+// r.value 7.824449066867264, r.stdDev 0.2434273043025371, r.gradient [1.683995402127093, 12.171365215126855]
+```
+
+- Plain calls do not change: the same value bits, the same errors and no extra argument. Records are looked at only when an argument is not a number.
+- The inputs are independent, and a plain number is exact (its deviation is zero). Here `stdDev` is `|gradient[1]| * 0.02`.
+- `r.value` is the bits of the plain result.
+- `r.warnings` holds `{ kind: "near_limit", input }` when two deviations from the value leave the range of the input. The call also writes the same text with `console.warn`.
+- An output that has no correct deviation (for example at a seam that jumps) is `unavailable`: because these functions have one output, the call throws a `CompressibleError` with the reason. `r.unavailable` is an empty object when the call succeeds.
+- A negative, infinite or NaN `stdDev` throws a `CompressibleError` that names `stdDev` and the input.
+- A RiceMath `Uncertain` object is rejected: it would lose the correlation between inputs. Pass records.
+- Measured inputs are computed in `f64`. The `f32` object throws a `bad_call` for a record.
+
+For correlated inputs, use the full `gradient` and your correlation matrix `C`. The variance is `g^T S C S g`, where `S` holds the `stdDev` values on its diagonal. Do not use `r.stdDev`, which assumes no correlation.
+
+```js
+const q = flow.f64.isentropicPressureRatio({ value: 1.4, stdDev: 0.01 }, { value: 2, stdDev: 0.02 });
+const [sg, sm] = [0.01, 0.02];
+const rho = 0.5; // correlation of the two inputs
+const variance = (q.gradient[0] * sg) ** 2 + (q.gradient[1] * sm) ** 2 + 2 * rho * q.gradient[0] * sg * q.gradient[1] * sm;
+console.log(Math.sqrt(variance)); // 0.25226918389572506
+```
+
+The file `wasm/js/measured-example.mjs` runs these examples.
+
 ## Number types
 
 - All values are JavaScript numbers. TypeScript calls them `number`.
