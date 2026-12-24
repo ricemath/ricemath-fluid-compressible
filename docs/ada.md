@@ -1547,6 +1547,24 @@ Error: invalid input gamma: must be finite and greater than 1
 
 Gamma 1.4 and Mach 2.0 are the inputs; the last line passes `gamma` = 1.0, which is not allowed. Build and run it with `gprbuild -P ada/examples/examples.gpr`.
 
+## Numbers with an uncertainty (optional)
+
+This section is optional. The plain calls above do not change: a program that uses only plain calls needs no new type. Plain calls with bare literals compile as before.
+
+Four functions have a measured form so far: `Isentropic_Temperature_Ratio`, `Isentropic_Pressure_Ratio`, `Isentropic_Density_Ratio` and `Isentropic_Area_Ratio`. Each takes one `F.Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and returns an `F.Measured_Result`. The result holds `Item` (value and deviation), `Grad` (the gradient, in input order) and `Remark` (the note). `F.Image (Remark)` gives the note text: it is empty, or `near_limit: ` and the input name when the interval of two deviations leaves the valid range.
+
+Plain call and measured call side by side:
+
+```ada
+Plain    : constant F.Result := I.Isentropic_Pressure_Ratio (1.4, 2.0);
+Measured : constant F.Measured_Result :=
+  I.Isentropic_Pressure_Ratio ((1.4, 0.002), (2.0, 0.02));
+--  Measured.Item.Value = Plain.Value (same bits)
+--  Measured.Item.Std_Dev, Measured.Grad (1 .. 2), F.Image (Measured.Remark)
+```
+
+An extra argument `R` (a 2 by 2 `F.Correlation`) gives linked inputs. The variance is the full sum of `g(i) g(j) u(i) u(j) r(i, j)`. A negative, infinite or NaN deviation gives `Invalid_Input` with the name `std_dev`. The other functions have no measured form in Ada yet.
+
 ## Release notes
 
 The newest release is first.
