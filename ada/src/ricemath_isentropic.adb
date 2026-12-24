@@ -181,44 +181,76 @@ package body Ricemath_Isentropic is
    function Isentropic_Temperature_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value), Temperature, Gamma, Mach, No_R));
+         (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value),
+          Temperature,
+          Gamma,
+          Mach,
+          No_R));
 
    function Isentropic_Temperature_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation)
       return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value), Temperature, Gamma, Mach, R));
+         (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value),
+          Temperature,
+          Gamma,
+          Mach,
+          R));
 
    function Isentropic_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value), Pressure, Gamma, Mach, No_R));
+         (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value),
+          Pressure,
+          Gamma,
+          Mach,
+          No_R));
 
    function Isentropic_Pressure_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation)
       return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value), Pressure, Gamma, Mach, R));
+         (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value),
+          Pressure,
+          Gamma,
+          Mach,
+          R));
 
    function Isentropic_Density_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Density_Ratio (Gamma.Value, Mach.Value), Density, Gamma, Mach, No_R));
+         (Isentropic_Density_Ratio (Gamma.Value, Mach.Value),
+          Density,
+          Gamma,
+          Mach,
+          No_R));
 
    function Isentropic_Density_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation)
       return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Density_Ratio (Gamma.Value, Mach.Value), Density, Gamma, Mach, R));
+         (Isentropic_Density_Ratio (Gamma.Value, Mach.Value),
+          Density,
+          Gamma,
+          Mach,
+          R));
 
    function Isentropic_Area_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Area_Ratio (Gamma.Value, Mach.Value), Area, Gamma, Mach, No_R));
+         (Isentropic_Area_Ratio (Gamma.Value, Mach.Value),
+          Area,
+          Gamma,
+          Mach,
+          No_R));
 
    function Isentropic_Area_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation)
       return F.Measured_Result
    is (Measured_Call
-         (Isentropic_Area_Ratio (Gamma.Value, Mach.Value), Area, Gamma, Mach, R));
+         (Isentropic_Area_Ratio (Gamma.Value, Mach.Value),
+          Area,
+          Gamma,
+          Mach,
+          R));
 end Ricemath_Isentropic;
