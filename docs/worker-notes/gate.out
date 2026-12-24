@@ -879,3 +879,19 @@ lint standard v1: self-test ok
 [3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/tests/uncertain_abi/layout.c.
 7487 warnings generated.
 [4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/tests/uncertain_calls/main.c.
+13476 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/wasm)
