@@ -1,8 +1,7 @@
 --  Copyright (c) 2026 Kevin J. Rice
---  Check the measured isentropic overloads against tests/data/uncertain_reference.tsv.
+--  Check the measured isentropic overloads against the reference table.
 --  Also compiles plain calls with bare literals (no qualified expressions).
 with Ada.Command_Line;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Fluid_Compressible;
 with Ricemath_Isentropic;
@@ -10,7 +9,6 @@ with Ricemath_Isentropic;
 procedure Check_Measured is
    package F is new Ricemath_Fluid_Compressible.Numerics (Long_Float);
    package I is new Ricemath_Isentropic (Long_Float, F);
-   use type F.Gradient;
    Path     : constant String :=
      (if Ada.Command_Line.Argument_Count > 0
       then Ada.Command_Line.Argument (1)
@@ -22,6 +20,7 @@ procedure Check_Measured is
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 1.0E-12 * (1.0 + abs B));
 
+   procedure Row (Line : String);
    procedure Row (Line : String) is
       Field : array (1 .. 10) of Natural;
       Last  : Natural := Line'First - 1;
@@ -38,26 +37,37 @@ procedure Check_Measured is
             Last := K;
          end if;
       end loop;
+      if Line (Start (1) .. Field (1))'Length < 21
+        or else Line (Start (1) .. Start (1) + 10) /= "isentropic_"
+        or else Count /= 10
+      then
+         return;
+      end if;
       declare
          Name   : constant String := Line (Start (1) .. Field (1));
          Gamma  : constant F.Measured := (Num (3), Num (5));
          Mach   : constant F.Measured := (Num (4), Num (6));
-         R      : F.Measured_Result (True, Ricemath_Fluid_Compressible.No_Value, 0, 0, 2);
+         R      : F.Measured_Result
+           (True, Ricemath_Fluid_Compressible.No_Value, 0, 0, 2);
          Plain  : Long_Float;
          Ok     : Boolean;
       begin
          if Name = "isentropic_temperature_ratio" then
             R := I.Isentropic_Temperature_Ratio (Gamma, Mach);
-            Plain := I.Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value).Value;
+            Plain :=
+              I.Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value).Value;
          elsif Name = "isentropic_pressure_ratio" then
             R := I.Isentropic_Pressure_Ratio (Gamma, Mach);
-            Plain := I.Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value).Value;
+            Plain :=
+              I.Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value).Value;
          elsif Name = "isentropic_density_ratio" then
             R := I.Isentropic_Density_Ratio (Gamma, Mach);
-            Plain := I.Isentropic_Density_Ratio (Gamma.Value, Mach.Value).Value;
+            Plain :=
+              I.Isentropic_Density_Ratio (Gamma.Value, Mach.Value).Value;
          elsif Name = "isentropic_area_ratio" then
             R := I.Isentropic_Area_Ratio (Gamma, Mach);
-            Plain := I.Isentropic_Area_Ratio (Gamma.Value, Mach.Value).Value;
+            Plain :=
+              I.Isentropic_Area_Ratio (Gamma.Value, Mach.Value).Value;
          else
             return;
          end if;
