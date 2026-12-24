@@ -54,6 +54,9 @@
 //! theta = atan2(2 * sqrt(om) * ms1, sqrt(s2) * (x * ((g - 1) + 2 * om) + 2))
 //! ```
 //!
+//! The code divides every term by `x` (`r = 1 / x`, `w / x = ((M - 1) / M) ((M + 1) / M)`), which is
+//! the same algebra without a power of `M` that overflows `f32` at a very large Mach number.
+//!
 //! At Mach 1 these give `beta = pi / 2` and `theta = 0` exactly. The form
 //! `asin(sqrt(sin^2(beta)))` of the textbook loses half of the digits near Mach 1 and fails
 //! the fixture rows of `M = 1 + 2^-20`. Each result goes through `crate::error::value`.
@@ -86,29 +89,32 @@ fn check_shock<T: Float>(gamma: T, mach: T, beta: T) -> Result<(), Error> {
 fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
-    let x = mach * mach;
-    let w = (mach - T::ONE) * (mach + T::ONE);
+    // Every term is divided by x = M * M (r = 1 / M^2), so no power of M overflows (C7).
+    let inv = T::ONE / mach;
+    let r = inv * inv;
+    let wr = ((mach - T::ONE) * inv) * ((mach + T::ONE) * inv);
     let gm1 = gamma - T::ONE;
     let gp1 = gamma + T::ONE;
     let three = T::from_f64(3.0);
     let four = T::from_f64(4.0);
     let (root, a) = if sonic {
         (
-            (gp1 * ((gp1 * x - T::TWO * (three - gamma)) * x + gamma + T::from_f64(9.0))).sqrt(),
-            (three * gamma - T::ONE) * x + (three - gamma),
+            (gp1 * ((gp1 - T::TWO * (three - gamma) * r) + (gamma + T::from_f64(9.0)) * r * r))
+                .sqrt(),
+            (three * gamma - T::ONE) + (three - gamma) * r,
         )
     } else {
         (
-            (gp1 * ((gp1 * x + T::from_f64(8.0) * gm1) * x + T::from_f64(16.0))).sqrt(),
-            (three * gamma - T::ONE) * x + four,
+            (gp1 * ((gp1 + T::from_f64(8.0) * gm1 * r) + T::from_f64(16.0) * r * r)).sqrt(),
+            (three * gamma - T::ONE) + four * r,
         )
     };
-    let frac = T::TWO * (gm1 * x + T::TWO) / (a + root);
-    let om = w * frac / x;
+    let frac = T::TWO * (gm1 + T::TWO * r) / (a + root);
+    let om = wr * frac;
     let s2 = T::ONE - om;
     let beta = s2.sqrt().atan2(om.sqrt());
-    let ms1 = w * (T::ONE - frac);
-    let theta = (T::TWO * om.sqrt() * ms1).atan2(s2.sqrt() * (x * (gm1 + T::TWO * om) + T::TWO));
+    let ms1 = wr * (T::ONE - frac);
+    let theta = (T::TWO * om.sqrt() * ms1).atan2(s2.sqrt() * ((gm1 + T::TWO * om) + T::TWO * r));
     Ok((beta, theta))
 }
 
