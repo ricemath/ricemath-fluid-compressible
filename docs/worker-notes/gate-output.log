@@ -5148,3 +5148,18 @@ ok 4 - manual runs, branches and mismatched versions cannot publish
 # duration_ms 174.065628
 
 == Java: jar with host native library, replay with no loader override
+coverage: 104 C functions
+replay f64: 6653 rows, 50 functions
+replay f32: 6609 rows, 50 functions
+errors: typed details, decoding and recovery passed
+threads: 4 threads, independent success and error details passed
+page: compiled example output, errors, release notes and source link passed
+probe passed
+
+== C#: build with warnings as errors, format check, header coverage, fixture replay, threads
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.85
