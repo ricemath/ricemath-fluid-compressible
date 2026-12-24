@@ -5,6 +5,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Python (ctypes layer): the scalar functions accept arguments that have `nominal` and `std_dev`, mixed with plain numbers. They use the C `_propagate` functions, warn with `NearLimitWarning`, and raise `BadStdDevError` or `UnavailableError`. Plain calls do not change. The compiled pyo3 layer is not changed yet.
+
 - Rust: the three Taylor-Maccoll conical shock functions have `_u` and `_propagate` forms that take numbers with an uncertainty. The plain calls do not change.
 
 - Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
