@@ -1,4 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
+# The plain overload comes first on purpose. The second overload also accepts plain floats
+# (mixed plain and uncertain arguments), so the checkers report an overlap that is intended.
+# pyright: reportOverlappingOverload=false
+# mypy: disable-error-code="overload-overlap"
 import enum
 from typing import Protocol, TypeVar, overload
 
