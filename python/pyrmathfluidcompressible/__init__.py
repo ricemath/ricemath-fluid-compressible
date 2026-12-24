@@ -10,12 +10,6 @@ uses the ctypes layer over the C library. `_backend` names the layer in use: "py
 from importlib.metadata import version
 
 from . import _errors
-from ._errors import (
-    BadCorrelationError,
-    BadStdDevError,
-    NearLimitWarning,
-    UnavailableError,
-)
 from ._functions import FUNCTIONS
 from ._functions import Regime as _CtypesRegime
 from ._native import LibraryNotFoundError, load
@@ -26,12 +20,16 @@ except ImportError:
     _pyo3 = None
 
 _ERROR_NAMES = (
+    "BadCorrelationError",
+    "BadStdDevError",
     "CorePanicError",
     "FluidCompressibleError",
     "InvalidInputError",
     "NoConvergenceError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
+    "UnavailableError",
     "UnknownCoreError",
 )
 
@@ -43,6 +41,10 @@ else:
     _source = {**vars(_errors), **FUNCTIONS, "Regime": _CtypesRegime}
 
 globals().update({name: _source[name] for name in (*_ERROR_NAMES, "Regime", *FUNCTIONS)})
+BadCorrelationError = _source["BadCorrelationError"]
+BadStdDevError = _source["BadStdDevError"]
+NearLimitWarning = _source["NearLimitWarning"]
+UnavailableError = _source["UnavailableError"]
 CorePanicError = _source["CorePanicError"]
 FluidCompressibleError = _source["FluidCompressibleError"]
 InvalidInputError = _source["InvalidInputError"]
