@@ -68,12 +68,12 @@ func (a dual) apply(v, slope float64) dual {
 	return r
 }
 
-func (a dual) sqrt() dual { s := math.Sqrt(a.v); return a.apply(s, 0.5/s) }
-func (a dual) ln() dual   { return a.apply(math.Log(a.v), 1/a.v) }
-func (a dual) ln1p() dual { return a.apply(math.Log1p(a.v), 1/(1+a.v)) }
-func (a dual) exp() dual  { e := math.Exp(a.v); return a.apply(e, e) }
-func (a dual) sin() dual  { return a.apply(math.Sin(a.v), math.Cos(a.v)) }
-func (a dual) cos() dual  { return a.apply(math.Cos(a.v), -math.Sin(a.v)) }
-func (a dual) tan() dual  { t := math.Tan(a.v); return a.apply(t, 1+t*t) }
-func (a dual) atan() dual { return a.apply(math.Atan(a.v), 1/(1+a.v*a.v)) }
+func (a dual) sqrt() dual  { s := math.Sqrt(a.v); return a.apply(s, 0.5/s) }
+func (a dual) ln() dual    { return a.apply(math.Log(a.v), 1/a.v) }
+func (a dual) ln1p() dual  { return a.apply(math.Log1p(a.v), 1/(1+a.v)) }
+func (a dual) exp() dual   { e := math.Exp(a.v); return a.apply(e, e) }
+func (a dual) sin() dual   { return a.apply(math.Sin(a.v), math.Cos(a.v)) }
+func (a dual) cos() dual   { return a.apply(math.Cos(a.v), -math.Sin(a.v)) }
+func (a dual) tan() dual   { t := math.Tan(a.v); return a.apply(t, 1+t*t) }
+func (a dual) atan() dual  { return a.apply(math.Atan(a.v), 1/(1+a.v*a.v)) }
 func (a dual) recip() dual { return dconst(1).div(a) }

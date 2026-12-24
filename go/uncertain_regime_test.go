@@ -15,11 +15,21 @@ func TestRegimeInverseUncertainMatchesDifference(t *testing.T) {
 	}
 	sub, sup := RegimeSubsonic, RegimeSupersonic
 	cases := []tc{
-		{"area-sup", 1.4, 2, func(g, y float64) (float64, error) { return IsentropicMachFromAreaRatio(g, y, sup) }, func(g, y Measured[float64]) (Uncertain[float64], error) { return IsentropicMachFromAreaRatioU(g, y, sup) }},
-		{"fanno-pt", 1.4, 1.5, func(g, y float64) (float64, error) { return FannoMachFromTotalPressureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) { return FannoMachFromTotalPressureRatioU(g, y, sub) }},
-		{"fanno-f", 1.4, 0.5, func(g, y float64) (float64, error) { return FannoMachFromFrictionParameter(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) { return FannoMachFromFrictionParameterU(g, y, sub) }},
-		{"ray-tt", 1.4, 0.8, func(g, y float64) (float64, error) { return RayleighMachFromTotalTemperatureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) { return RayleighMachFromTotalTemperatureRatioU(g, y, sub) }},
-		{"ray-pt", 1.4, 1.05, func(g, y float64) (float64, error) { return RayleighMachFromTotalPressureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) { return RayleighMachFromTotalPressureRatioU(g, y, sub) }},
+		{"area-sup", 1.4, 2, func(g, y float64) (float64, error) { return IsentropicMachFromAreaRatio(g, y, sup) }, func(g, y Measured[float64]) (Uncertain[float64], error) {
+			return IsentropicMachFromAreaRatioU(g, y, sup)
+		}},
+		{"fanno-pt", 1.4, 1.5, func(g, y float64) (float64, error) { return FannoMachFromTotalPressureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) {
+			return FannoMachFromTotalPressureRatioU(g, y, sub)
+		}},
+		{"fanno-f", 1.4, 0.5, func(g, y float64) (float64, error) { return FannoMachFromFrictionParameter(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) {
+			return FannoMachFromFrictionParameterU(g, y, sub)
+		}},
+		{"ray-tt", 1.4, 0.8, func(g, y float64) (float64, error) { return RayleighMachFromTotalTemperatureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) {
+			return RayleighMachFromTotalTemperatureRatioU(g, y, sub)
+		}},
+		{"ray-pt", 1.4, 1.05, func(g, y float64) (float64, error) { return RayleighMachFromTotalPressureRatio(g, y, sub) }, func(g, y Measured[float64]) (Uncertain[float64], error) {
+			return RayleighMachFromTotalPressureRatioU(g, y, sub)
+		}},
 		{"ray-p", 1.4, 0.5, RayleighMachFromPressureRatio[float64], RayleighMachFromPressureRatioU[float64]},
 	}
 	for _, c := range cases {
