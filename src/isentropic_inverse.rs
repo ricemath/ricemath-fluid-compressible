@@ -321,3 +321,39 @@ ratio_inverse_forms!(
     temperature_inverse_propagate,
     "1.8"
 );
+
+fn pressure_inverse_propagate<T: Float>(
+    _kind: u8,
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let mach = isentropic_mach_from_pressure_ratio(values[0], values[1])?;
+    let (g, r, m) = (values[0].to_f64(), values[1].to_f64(), mach.to_f64());
+    // M^2 = q = 2 / (g - 1) (E - 1), E = r^((g - 1) / g), so dE/dr = E / (g r) and dE/dg = E L / g^2 with L = ln r
+    let lr = values[1].ln();
+    let big_e = ((values[0] - T::ONE) / values[0] * lr).exp();
+    let (e, l) = (big_e.to_f64(), lr.to_f64());
+    let grad_r = e / (g * r * m);
+    let dq_dg = -2.0 / ((g - 1.0) * (g - 1.0)) * (e - 1.0) + 2.0 / (g - 1.0) * e * l / (g * g);
+    let grad = [dq_dg / (2.0 * m), grad_r];
+    finish(
+        mach,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "ratio"],
+        [Some((1.0, true)), Some((1.0, false))],
+    )
+}
+
+ratio_inverse_forms!(
+    0,
+    isentropic_mach_from_pressure_ratio_u,
+    isentropic_mach_from_pressure_ratio_propagate,
+    isentropic_mach_from_pressure_ratio,
+    "the Mach number of the pressure ratio p0/p",
+    pressure_inverse_propagate,
+    "1.8"
+);
