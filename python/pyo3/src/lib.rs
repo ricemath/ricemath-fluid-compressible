@@ -16,7 +16,7 @@ const MODULE: &str = "pyrmathfluidcompressible._native_pyo3";
 /// The first status code that carries an argument position (as in `_errors.py`).
 const FIRST_POSITION_CODE: i32 = 256;
 /// The status kind names, indexed by kind (as `rm_comp_status_name`).
-const KIND_NAMES: [&str; 7] = [
+const KIND_NAMES: [&str; 10] = [
     "ok",
     "invalid_input",
     "no_value",
@@ -24,6 +24,9 @@ const KIND_NAMES: [&str; 7] = [
     "null_pointer",
     "panic",
     "unknown_error",
+    "bad_std_dev",
+    "bad_correlation",
+    "unavailable",
 ];
 /// The class of a status kind that has no class of its own.
 const UNKNOWN_CLASS: &str = "UnknownCoreError";
@@ -72,6 +75,28 @@ const CLASSES: [(&str, Option<i32>, Option<&str>, &str); 6] = [
     (UNKNOWN_CLASS, None, None, "An unrecognized core error."),
 ];
 
+/// The uncertainty classes: name, status kind, name of the class below and doc string.
+const UNCERTAIN_CLASSES: [(&str, i32, &str, &str); 3] = [
+    (
+        "BadStdDevError",
+        7,
+        "InvalidInputError",
+        "A standard deviation is negative, infinite or NaN (`name` is `std_dev`).",
+    ),
+    (
+        "BadCorrelationError",
+        8,
+        "InvalidInputError",
+        "The correlation matrix is not valid.",
+    ),
+    (
+        "UnavailableError",
+        9,
+        "NoValueError",
+        "The only output has no correct standard deviation.",
+    ),
+];
+
 /// Builds the exception of status `code` with `field` and `reason`, as the ctypes `check` does
 /// for a detail struct that carries only the field and the reason.
 fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<PyErr> {
@@ -79,7 +104,9 @@ fn status_error(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResul
     let class = CLASSES
         .iter()
         .find(|c| c.1 == Some(kind))
-        .map_or(UNKNOWN_CLASS, |c| c.0);
+        .map(|c| c.0)
+        .or_else(|| UNCERTAIN_CLASSES.iter().find(|c| c.1 == kind).map(|c| c.0))
+        .unwrap_or(UNKNOWN_CLASS);
     let kind_name = usize::try_from(kind)
         .ok()
         .and_then(|k| KIND_NAMES.get(k))
@@ -414,6 +441,13 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
             kinds.set_item(status, class)?;
         }
     }
+    for (name, status, below, doc) in UNCERTAIN_CLASSES {
+        let class = add_class(module, name, vec![module.getattr(below)?], doc)?;
+        kinds.set_item(status, class)?;
+    }
+    let warning = py.import("builtins")?.getattr("UserWarning")?;
+    let doc = "An input is within two standard deviations of a limit or a nearby corner.";
+    add_class(module, "NearLimitWarning", vec![warning], doc)?;
     module.add("_KINDS", kinds)?;
     module.add("FIRST_POSITION_CODE", FIRST_POSITION_CODE)?;
     module.add("_FIELDS", FIELDS.to_vec())?;

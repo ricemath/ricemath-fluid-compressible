@@ -40,7 +40,8 @@ const m = await namespace.load(readFileSync(process.argv[2]));
 function members(name) {
   const body = new RegExp(`^export interface ${name} \\{\\n([\\s\\S]*?)^\\}`, "m").exec(declarations);
   if (!body) fail(`compressible.d.ts: no interface ${name}`);
-  return [...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[(:]/gm)].map((match) => match[1]);
+  // An overloaded member is declared once per overload; count each name once.
+  return [...new Set([...body[1].matchAll(/^\s*([A-Za-z_$][\w$]*)\s*[(:]/gm)].map((match) => match[1]))];
 }
 const functions = members("Functions");
 sameNames(functions, Object.keys(m.f64), "interface Functions against m.f64");
