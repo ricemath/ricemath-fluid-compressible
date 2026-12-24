@@ -77,3 +77,12 @@ func (a dual) cos() dual   { return a.apply(math.Cos(a.v), -math.Sin(a.v)) }
 func (a dual) tan() dual   { t := math.Tan(a.v); return a.apply(t, 1+t*t) }
 func (a dual) atan() dual  { return a.apply(math.Atan(a.v), 1/(1+a.v*a.v)) }
 func (a dual) recip() dual { return dconst(1).div(a) }
+
+func (a dual) atan2(x dual) dual {
+	den := a.v*a.v + x.v*x.v
+	r := dual{v: math.Atan2(a.v, x.v)}
+	for i := range r.d {
+		r.d[i] = (x.v*a.d[i] - a.v*x.d[i]) / den
+	}
+	return r
+}
