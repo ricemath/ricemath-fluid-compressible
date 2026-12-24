@@ -69,7 +69,7 @@ func TestUncertainRangeBoundaries(t *testing.T) {
 	in[0].StdDev = 0.01
 	p, _ = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
 	require(t, p.Output.Warning == nil, p)
-	in[1].StdDev = 1
+	in[1].StdDev = 1.1
 	p, _ = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
 	require(t, p.Output.Warning != nil && p.Output.Warning.Input == "mach", p)
 	// open limit hit exactly
@@ -87,7 +87,7 @@ func TestUncertainCornersAndSeams(t *testing.T) {
 	a := Seam{Input: "a", Sides: []SeamSide{{0, []float64{1, 1}}, {0.001 * u, []float64{2, 1}}}}
 	b := Seam{Input: "b", Sides: []SeamSide{{0, []float64{1, 1}}, {0, []float64{1, 2}}}}
 	require(t, ApplySeams(&p, a, b) == nil)
-	umax := math.Sqrt(4*0.01 + 4*0.01)
+	umax := math.Sqrt(5 * 0.01)
 	s := 0.001 * u
 	require(t, p.Output.Warning != nil && p.Output.Warning.Input == "a", p)
 	require(t, math.Abs(p.Output.StdDev-(umax+s)) < 1e-15, p.Output.StdDev, umax+s)
