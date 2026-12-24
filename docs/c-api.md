@@ -2502,7 +2502,11 @@ int main(void)
 }
 ```
 ```text
-EXPECTED
+valid: 7.82445 +- 0.609
+near limit: 7.39013 +- 0.728, warning on input 0: near_limit: an input is within 2 standard deviations of a limit
+bad std_dev: error bad_std_dev (std_dev: std_dev is negative, infinite or NaN)
+propagate: 7.82445 +- 0.609
+gradient: 1.684 12.1714
 ```
 
 ### Linked inputs: the propagate form
