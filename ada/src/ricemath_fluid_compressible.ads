@@ -129,6 +129,8 @@ is
          Value, Std_Dev : Real;
       end record;
       type Gradient is array (Positive range <>) of Real;
+      --  Correlation matrix of the inputs; no rows means identity.
+      type Correlation is array (Positive range <>, Positive range <>) of Real;
       Max_Input_Name : constant := 16;
       --  A note: near_limit names the input whose two-deviation interval
       --  leaves the range of the function.

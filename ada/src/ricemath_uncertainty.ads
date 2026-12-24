@@ -6,13 +6,12 @@ generic
    with package F is new Ricemath_Fluid_Compressible.Numerics (Real);
 package Ricemath_Uncertainty with SPARK_Mode => Off is
    --  Floating-point arithmetic needs IEEE behavior.
-   type Correlation is array (Positive range <>, Positive range <>) of Real;
    --  Check one deviation. Invalid_Input names std_dev: negative, infinite
    --  and NaN deviations are errors.
    function Check_Std_Dev (Name : String; U : Real) return F.Result;
    --  Variance is the double sum of g[i] g[j] u[i] u[j] r[i][j]. An absent
    --  correlation is the identity. The result is the square root, at least 0.
-   function Std_Dev (G, U : F.Gradient; R : Correlation) return Real
+   function Std_Dev (G, U : F.Gradient; R : F.Correlation) return Real
    with Pre => G'First = 1 and then U'First = 1 and then G'Length = U'Length
      and then R'Length (1) = G'Length and then R'Length (2) = G'Length
      and then R'First (1) = 1 and then R'First (2) = 1;
@@ -24,6 +23,6 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
    --  A Correlation with no rows means the identity.
    function Build
      (Nominal : Real; G, U : F.Gradient; Names : String;
-      Lows : F.Gradient; Values : F.Gradient; R : Correlation)
+      Lows : F.Gradient; Values : F.Gradient; R : F.Correlation)
       return F.Measured_Result;
 end Ricemath_Uncertainty;

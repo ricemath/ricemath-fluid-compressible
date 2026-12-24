@@ -29,6 +29,34 @@ package Ricemath_Isentropic with SPARK_Mode => Off is
    --  Invalid_Input: gamma finite > 1, then mach finite > 0.
    --  No_Value: the result is not finite.
    function Isentropic_Area_Ratio (Gamma, Mach : Real) return F.Result;
+
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Std_dev errors name std_dev.
+   function Isentropic_Temperature_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Isentropic_Temperature_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
+     and then R'First (1) = 1 and then R'First (2) = 1;
+   function Isentropic_Pressure_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Isentropic_Pressure_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
+     and then R'First (1) = 1 and then R'First (2) = 1;
+   function Isentropic_Density_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Isentropic_Density_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
+     and then R'First (1) = 1 and then R'First (2) = 1;
+   function Isentropic_Area_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Isentropic_Area_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
+     and then R'First (1) = 1 and then R'First (2) = 1;
 private
    function Half_Gamma_Minus_One_Mach_Squared (Gamma, Mach : Real) return Real;
 end Ricemath_Isentropic;

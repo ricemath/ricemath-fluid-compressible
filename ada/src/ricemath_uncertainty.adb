@@ -21,6 +21,7 @@ package body Ricemath_Uncertainty is
           Field & " (" & Name & ")"));
    end Check_Std_Dev;
 
+   function Variance_Sum (G, U : F.Gradient) return Real;
    function Variance_Sum (G, U : F.Gradient) return Real is
       Sum : Real := F.Zero;
    begin
@@ -36,7 +37,7 @@ package body Ricemath_Uncertainty is
       return (if V > F.Zero then F.Sqrt (V) else F.Zero);
    end Std_Dev;
 
-   function Std_Dev (G, U : F.Gradient; R : Correlation) return Real is
+   function Std_Dev (G, U : F.Gradient; R : F.Correlation) return Real is
       Sum : Real := F.Zero;
    begin
       for I in G'Range loop
@@ -49,7 +50,7 @@ package body Ricemath_Uncertainty is
 
    function Build
      (Nominal : Real; G, U : F.Gradient; Names : String;
-      Lows : F.Gradient; Values : F.Gradient; R : Correlation)
+      Lows : F.Gradient; Values : F.Gradient; R : F.Correlation)
       return F.Measured_Result
    is
       Remark : F.Note;
