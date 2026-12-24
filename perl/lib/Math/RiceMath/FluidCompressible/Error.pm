@@ -34,7 +34,8 @@ our %KIND_CLASS;
 my $kind = 0;
 for my $short (
     qw(LibraryNotFound InvalidInput NoValue NoConvergence NullPointer Panic UnknownError
-        BadStdDev BadCorrelation Unavailable))
+    BadStdDev BadCorrelation Unavailable)
+    )
 {
     my $class = __PACKAGE__ . "::$short";
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclasses from one list

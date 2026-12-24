@@ -24,6 +24,7 @@ use Math::RiceMath::FluidCompressible::Error;
         'string(128)' => 'reason',
     );
 }
+
 # Layouts of rm_measured_out and rm_measured_out_f32 (the f64 record has 4 bytes of tail padding).
 {
 

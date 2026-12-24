@@ -2,7 +2,7 @@ package Math::RiceMath::FluidCompressible;
 use strict;
 use warnings;
 use feature 'state';
-use Carp qw(croak carp);
+use Carp         qw(croak carp);
 use Scalar::Util qw(blessed looks_like_number);
 use Math::RiceMath::FluidCompressible::Error;
 use Math::RiceMath::FluidCompressible::FFI;
@@ -96,9 +96,8 @@ sub _throw_u {
     return _throw( $code, $d ) if ( $code & 255 ) < 7;
     state $u_name = $FFI_CLASS->can('ffi')->()
         ->function( rm_fluid_compressible_u_status_name => ['sint32'] => 'string' );
-    my $kind = $code & 255;
-    my $class
-        = $Math::RiceMath::FluidCompressible::Error::KIND_CLASS{$kind}
+    my $kind  = $code & 255;
+    my $class = $Math::RiceMath::FluidCompressible::Error::KIND_CLASS{$kind}
         || 'Math::RiceMath::FluidCompressible::Error::UnknownError';
     return $class->throw(
         status    => $code,
@@ -116,7 +115,7 @@ sub _bad_record {
     my $class = "Math::RiceMath::FluidCompressible::Error::$kind";
     return $class->throw(
         status    => 0,
-        kind      => $kind eq 'BadStdDev' ? 7 : 1,
+        kind      => $kind eq 'BadStdDev' ? 7             : 1,
         kind_name => $kind eq 'BadStdDev' ? 'bad_std_dev' : 'invalid_input',
         field     => $field,
         reason    => $reason,
@@ -134,7 +133,8 @@ sub _split_arg {
     my $class = blessed $arg;
     if ( defined $class ) {
         return _bad_record(
-            'InvalidInput', $name,
+            'InvalidInput',
+            $name,
             "a $class object is not accepted: an Uncertain object carries correlations that this call"
                 . ' would lose without a message; pass { value => ..., std_dev => ... } and combine'
                 . ' the gradient with your own correlation matrix',
@@ -160,21 +160,22 @@ sub _split_arg {
 # Builds the measured form of one function; it is made at the first measured call.
 sub _make_measured {
     my ( $name, $args, $float ) = @_;
-    my @real = grep { $_ ne 'regime' && $_ ne 'branch' } @{$args};
-    my $n    = scalar @real;
-    my @code = grep { $_ eq 'regime' || $_ eq 'branch' } @{$args};
-    my $f32  = $float eq 'float';
-    my $out_class
-        = 'Math::RiceMath::FluidCompressible::FFI::MeasuredOut' . ( $f32 ? 'F32' : q{} );
+    my @real      = grep { $_ ne 'regime' && $_ ne 'branch' } @{$args};
+    my $n         = scalar @real;
+    my @code      = grep { $_ eq 'regime' || $_ eq 'branch' } @{$args};
+    my $f32       = $float eq 'float';
+    my $out_class = 'Math::RiceMath::FluidCompressible::FFI::MeasuredOut' . ( $f32 ? 'F32' : q{} );
     my $c;
     return sub {
         my @in = @_;
         $c ||= $FFI_CLASS->can('ffi')->()->function(
-            "rm_comp_$name" . ( $f32 ? '_f32' : q{} ) . '_propagate' => [
-                "$float\[$n]", "$float\[$n]", 'opaque', ( map {'sint32'} @code ),
+                  "rm_comp_$name"
+                . ( $f32 ? '_f32' : q{} )
+                . '_propagate' => [
+                "$float\[$n]",         "$float\[$n]", 'opaque', ( map {'sint32'} @code ),
                 "record($out_class)*", "$float\[$n]",
                 'record(Math::RiceMath::FluidCompressible::FFI::Detail)*'
-            ] => 'sint32'
+                ] => 'sint32'
         );
         my ( @values, @devs, $code );
         my $pos = 0;
@@ -200,7 +201,7 @@ sub _make_measured {
 # The result record: value, std_dev, gradient, and the reason of each output that is undef.
 sub _measured_result {
     my ( $out, $grad, $real ) = @_;
-    my $note = $out->note;
+    my $note   = $out->note;
     my %result = ( value => $out->value, std_dev => $out->std_dev, gradient => [ @{$grad} ] );
     my %unavailable;
     if ( ( $note & 255 ) == 2 ) {
