@@ -1971,6 +1971,39 @@ f32: 1.647509
 
 - **Method:** Inverts the closed formula of the pressure ratio.
 
+## Measured inputs
+
+Each function also takes a measured input in place of a number. Write `{ value => 2, std_dev => 0.02 }` where the number goes.
+Other arguments keep their order and their meaning. A plain number is exact. The call gives a hash reference with the keys
+`value`, `std_dev` and `gradient`, and `unavailable` for outputs that have no valid deviation.
+
+Plain call:
+
+```text
+my $ratio = isentropic_pressure_ratio( 1.4, 2 );
+```
+
+Equivalent measured call:
+
+```text
+my $r = isentropic_pressure_ratio( { value => 1.4, std_dev => 0.002 }, { value => 2, std_dev => 0.02 } );
+# $r->{value}    7.824449 (the same bits as the plain call)
+# $r->{std_dev}  0.243451
+# $r->{gradient} [ 1.683995, 12.171365 ] (one entry per input, in argument order)
+```
+
+Plain calls do not change. The module looks for a record only after it finds an argument that is not a number. The inputs are
+independent, and a temperature deviation is a difference in the unit of the input.
+
+To combine inputs that are correlated, use the gradient with your own covariance matrix. For two inputs with deviations `$sa` and `$sb`
+and correlation `$rho`, the variance is
+`($g->[0]*$sa)**2 + ($g->[1]*$sb)**2 + 2*$rho*$g->[0]*$g->[1]*$sa*$sb`.
+
+An object of `Math::RiceMath::Uncertain` is an error, because its correlations would be lost. A negative, infinite or NaN `std_dev`
+throws `Error::BadStdDev`. When an input is within two deviations of its limit, or of a seam, the call returns the full result
+and `carp` gives a `near_limit` warning that names the input. When a seam gives a jump, the affected output is `undef`, its reason
+is in `$r->{unavailable}`, and a call with no available output throws `Error::Unavailable`.
+
 ## Errors
 
 A function that has no answer throws an object. Its class is under `Math::RiceMath::FluidCompressible::`. Catch it with

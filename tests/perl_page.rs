@@ -412,3 +412,20 @@ fn the_long_program_is_the_example_file() {
     let script = std::fs::read_to_string("perl/examples/example.pl").expect("script");
     assert!(page.contains(&format!("```perl\n{script}```")));
 }
+
+#[test]
+fn measured_section_comes_after_plain_usage() {
+    // Given docs/perl.md, when its sections are ordered, then plain usage comes first and the page has no uncertainty term before the Measured inputs section.
+    let page = std::fs::read_to_string(PAGE).expect("page");
+    let at = |h: &str| page.find(h).unwrap_or_else(|| panic!("missing {h}"));
+    let measured = at("\n## Measured inputs\n");
+    assert!(at("\n## Quick start\n") < at("\n## Functions\n"));
+    assert!(at("\n## Functions\n") < measured);
+    assert!(measured < at("\n## Errors\n"));
+    let before = &page[..measured];
+    assert!(!before.contains("std_dev") && !before.to_lowercase().contains("uncertain"));
+    let section = &page[measured..at("\n## Errors\n")];
+    for word in ["independent", "gradient", "do not change", "near_limit", "unavailable"] {
+        assert!(section.contains(word), "section lacks {word}");
+    }
+}
