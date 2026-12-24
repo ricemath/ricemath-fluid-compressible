@@ -53,7 +53,7 @@ fn code_fault(names: &[&str], field: &'static str, reason: &'static str) -> Faul
 /// `p` is valid for `N` reads.
 unsafe fn read_vec<T: Copy, const N: usize>(p: *const T) -> [T; N] {
     // SAFETY: the caller guarantees `N` readable values at `p`.
-    core::array::from_fn(|i| unsafe { p.add(i).read() })
+    core::array::from_fn(|i| unsafe { p.wrapping_add(i).read() })
 }
 
 /// Reads a row-major `N` by `N` matrix, or `None` for a null pointer.
@@ -61,9 +61,13 @@ unsafe fn read_vec<T: Copy, const N: usize>(p: *const T) -> [T; N] {
 /// # Safety
 /// `p` is null or valid for `N * N` reads.
 unsafe fn read_matrix<T: Copy, const N: usize>(p: *const T) -> Option<[[T; N]; N]> {
-    // SAFETY: the caller guarantees `N * N` readable values at a non-null `p`.
     (!p.is_null()).then(|| {
-        core::array::from_fn(|i| core::array::from_fn(|j| unsafe { p.add(i * N + j).read() }))
+        core::array::from_fn(|i| {
+            core::array::from_fn(|j| {
+                // SAFETY: the caller guarantees `N * N` readable values at a non-null `p`.
+                unsafe { p.wrapping_add(i * N + j).read() }
+            })
+        })
     })
 }
 
@@ -75,7 +79,7 @@ unsafe fn write_grad<T: Copy, const N: usize>(p: *mut T, g: &[T; N]) {
     if !p.is_null() {
         for (i, v) in g.iter().enumerate() {
             // SAFETY: the caller guarantees `N` writable values at a non-null `p`.
-            unsafe { p.add(i).write(*v) };
+            unsafe { p.wrapping_add(i).write(*v) };
         }
     }
 }
@@ -146,18 +150,25 @@ macro_rules! forms {
                     return Err(null_fault(&[], "out"));
                 }
                 $(let $code = $conv($code).ok_or_else(|| code_fault(&[], stringify!($code), $reason))?;)?
-                // SAFETY: the caller guarantees `$n` values, deviations and (when not null) `$n * $n` correlations.
-                let (v, s, c) = unsafe {
-                    (read_vec::<$t, $n>(values), read_vec::<$t, $n>(std_devs), read_matrix::<$t, $n>(correlation))
-                };
+                // SAFETY: the caller guarantees `$n` values at `values`.
+                let v = unsafe { read_vec::<$t, $n>(values) };
+                // SAFETY: the caller guarantees `$n` deviations at `std_devs`.
+                let s = unsafe { read_vec::<$t, $n>(std_devs) };
+                // SAFETY: the caller guarantees `$n * $n` correlations at a non-null `correlation`.
+                let c = unsafe { read_matrix::<$t, $n>(correlation) };
                 let p: Propagated<$t, $n> = run(inputs, || {
                     check_devs(inputs, &s)?;
                     math::$cp(v, s, c.as_ref() $(, $code)?)
                 })?;
                 Ok((<$mo>::from(out_of(&p.output, inputs)), p.gradient))
             })();
-            // SAFETY: `result` is `Ok` only after the null checks; the caller guarantees the writes.
-            finish(result.map(|(o, g)| unsafe { out.write(o); write_grad(out_grad, &g); }), detail)
+            let written = result.map(|(o, g)| {
+                // SAFETY: `result` is `Ok` only after the null check of `out`; the caller guarantees a valid write.
+                unsafe { out.write(o) };
+                // SAFETY: the caller guarantees that `out_grad` is null or valid for `$n` writes.
+                unsafe { write_grad(out_grad, &g) };
+            });
+            finish(written, detail)
         }
     };
 }
