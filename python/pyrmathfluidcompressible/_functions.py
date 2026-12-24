@@ -7,6 +7,7 @@ import inspect
 import math
 import warnings
 from collections.abc import Callable
+from typing import Any
 
 from ._errors import NearLimitWarning, check
 from ._native import PROTOTYPES, Detail, MeasuredOut, MeasuredOutF32, load
@@ -115,10 +116,10 @@ def _correlation(items: list[object], stds: list[float]) -> list[float] | None:
         for j in range(count):
             if i == j or not (stds[i] > 0.0 and stds[j] > 0.0):
                 continue
-            accessor = getattr(items[i], "covariance", None)
+            accessor: Any = getattr(items[i], "covariance", None)
             if not callable(accessor) or not _is_uncertain(items[j]):
                 continue
-            cov = float(accessor(items[j]))
+            cov = float(accessor(items[j]))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             r = cov / (stds[i] * stds[j])
             matrix[i * count + j] = r
             found = found or r != 0.0
