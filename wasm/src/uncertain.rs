@@ -271,6 +271,12 @@ pub extern "C" fn rm_comp_wasm_u_call(function: u32, branch: i32, count: u32) ->
             )
         },
     };
+    store(status, &out, grad, &detail, want);
+    status
+}
+
+/// Keeps the output or the error record of a call.
+fn store(status: i32, out: &RmMeasuredOut, grad: [f64; 3], detail: &RmCompErrorDetail, want: u32) {
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         if status == 0 {
@@ -293,5 +299,4 @@ pub extern "C" fn rm_comp_wasm_u_call(function: u32, branch: i32, count: u32) ->
             s.error = record;
         }
     });
-    status
 }
