@@ -41,6 +41,12 @@ export class CompressibleError extends Error {
  * @property {() => number} rm_comp_wasm_version
  * @property {(single: number, functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
  * @property {(index: number) => number} rm_comp_wasm_x28_result
+ * @property {() => number} rm_comp_wasm_u_input_ptr
+ * @property {() => number} rm_comp_wasm_u_output_ptr
+ * @property {() => number} rm_comp_wasm_u_error_ptr
+ * @property {(status: number) => number} rm_comp_wasm_u_status_name
+ * @property {(functionNumber: number) => number} rm_comp_wasm_u_arg_names
+ * @property {(functionNumber: number, branch: number, count: number) => number} rm_comp_wasm_u_call
  */
 
 /** File name of the module that the npm package holds next to this file. */
@@ -221,7 +227,7 @@ export async function load(source) {
   }
   return {
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
-    f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32),
+    f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32, true),
     highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
   };
 }
