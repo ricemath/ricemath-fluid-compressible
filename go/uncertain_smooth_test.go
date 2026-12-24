@@ -86,8 +86,8 @@ func TestSmoothFixtureCopyIsIdentical(t *testing.T) {
 	if err != nil {
 		t.Skip("canonical table is not next to the module")
 	}
-	copy, err := os.ReadFile("testdata/uncertain_reference.tsv")
-	require(t, err == nil && bytes.Equal(canon, copy), err)
+	standalone, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	require(t, err == nil && bytes.Equal(canon, standalone), err)
 }
 
 // Scenario "Smooth propagation and units": correlation and exact inputs.
