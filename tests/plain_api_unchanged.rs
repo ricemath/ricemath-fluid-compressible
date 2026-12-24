@@ -24,6 +24,7 @@ fn signatures() -> Rows {
             || path.ends_with("uncertain_shock.rs")
             || path.ends_with("uncertain_wave.rs")
             || path.ends_with("uncertain_conical.rs")
+            || path.ends_with("uncertain_part4.rs")
         {
             // The uncertain types are new API, not a plain signature.
             continue;

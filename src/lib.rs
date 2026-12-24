@@ -97,6 +97,7 @@ pub mod uncertain;
 pub mod uncertain_conical;
 mod uncertain_flow;
 mod uncertain_ops;
+mod uncertain_part4;
 mod uncertain_shock;
 mod uncertain_wave;
 pub mod vibrational;
@@ -178,6 +179,23 @@ pub use uncertain_flow::{
     rayleigh_density_ratio_propagate, rayleigh_density_ratio_u, rayleigh_pressure_ratio_propagate,
     rayleigh_pressure_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_temperature_ratio_u,
     rayleigh_velocity_ratio_propagate, rayleigh_velocity_ratio_u,
+};
+pub use uncertain_part4::{
+    RegularReflectionPropagated, RegularReflectionUncertain, ShockPolarPressurePropagated,
+    ShockPolarPressureUncertain, ShockPolarVelocityPropagated, ShockPolarVelocityUncertain,
+    VibrationalShockPropagated, VibrationalShockUncertain,
+    end_wall_reflected_shock_pressure_ratio_propagate, end_wall_reflected_shock_pressure_ratio_u,
+    oblique_shock_regular_reflection_propagate, oblique_shock_regular_reflection_u,
+    rayleigh_mach_from_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u,
+    rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u,
+    rayleigh_mach_from_total_temperature_ratio_propagate,
+    rayleigh_mach_from_total_temperature_ratio_u, rayleigh_total_pressure_ratio_propagate,
+    rayleigh_total_pressure_ratio_u, rayleigh_total_temperature_ratio_propagate,
+    rayleigh_total_temperature_ratio_u, shock_polar_pressure_propagate, shock_polar_pressure_u,
+    shock_polar_velocity_propagate, shock_polar_velocity_u, vibrational_gamma_propagate,
+    vibrational_gamma_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_mach_u,
+    vibrational_isentropic_pressure_ratio_propagate, vibrational_isentropic_pressure_ratio_u,
+    vibrational_normal_shock_propagate, vibrational_normal_shock_u,
 };
 pub use uncertain_shock::{
     isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u,

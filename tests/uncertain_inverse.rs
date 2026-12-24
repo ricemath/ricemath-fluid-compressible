@@ -66,6 +66,9 @@ fn reference_replay() {
             // Rows of part 3 (Rayleigh and Prandtl-Meyer) are replayed by tests/uncertain_flow.rs.
             || c[0].starts_with("conical_")
             || c[0].starts_with("rayleigh")
+            || c[0].starts_with("end_wall_")
+            || c[0].starts_with("shock_polar_")
+            || c[0].starts_with("vibrational_")
             || c[0].starts_with("prandtl_meyer")
             || c[0] == "expansion_fan_mach"
             || c[0] == "mach_angle"
