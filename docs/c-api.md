@@ -2427,6 +2427,101 @@ The batch functions and `batch_kernel` are in the Rust library only.
 
 Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
 
+## Numbers with an uncertainty
+
+This section is optional. The plain calls above do not change. A program that uses only the plain header needs no new type and no new library. To use the measured calls, add `#include "ricemath_fluid_compressible_uncertain_calls.h"`. It includes `ricemath_fluid_compressible_uncertain.h`, which defines the types `rm_measured` (`value`, `std_dev`) and `rm_measured_out` (`value`, `std_dev`, `note`), the `float` types `rm_measured_f32` and `rm_measured_out_f32`, and the extra codes. The release archive holds all three headers in `include`, and they link with the same library. Each plain function `F` has four more entry points: `F_u` and `F_f32_u` for independent measured inputs, and `F_propagate` and `F_f32_propagate` for linked inputs.
+
+### Plain and measured calls side by side
+
+The measured call takes the same inputs in the same order. Each real input becomes an `rm_measured`. A `regime` or `branch` code stays a plain `int32_t` at its plain position. The output is an `rm_measured_out *`, then the error detail, which is last in both forms.
+
+```c
+/* plain */
+int32_t rm_comp_isentropic_pressure_ratio(double gamma, double mach, double *out, rm_comp_error_detail *detail);
+/* measured */
+int32_t rm_comp_isentropic_pressure_ratio_u(rm_measured gamma, rm_measured mach, rm_measured_out *out, rm_comp_error_detail *detail);
+```
+
+### Read the note after status 0
+
+Status 0 does not mean that nothing needs attention. Always read `out->note` after a status of 0.
+
+- `note` 0: nothing to report.
+- `note` kind 1 is `RM_NOTE_NEAR_LIMIT`: an input, or a corner of the calculation, is within two standard deviations of its limit. The value and `std_dev` are still valid numbers. Treat the note as a warning.
+- `note` kind 2 is `RM_NOTE_UNAVAILABLE`: the output has no correct standard deviation, and `value` and `std_dev` are NaN. Do not use them.
+- The kind is `note & 255`. The input position is `(note >> 8) - 1`, counted from 0 in the order of the call. A note of kind alone, with no position, is not tied to one input. `rm_fluid_compressible_note_text(note)` gives static text. Do not free it.
+
+Every call of this library has one output. When that output has no correct standard deviation, the call fails with `RM_COMP_UNAVAILABLE` (9) and does not write the output. The other errors are the plain ones, plus `RM_COMP_BAD_STD_DEV` (7, a standard deviation that is negative, infinite or NaN, with the field `std_dev`) and `RM_COMP_BAD_CORRELATION` (8). A nominal value outside the range of the function is an error too. After any failed call every output buffer is unchanged. `rm_fluid_compressible_u_status_name(status)` gives the name of a status.
+
+The program below shows a valid call, a call with a near-limit warning, a bad `std_dev`, and a linked-input call. The second call has `gamma` 1.015 with a deviation of 0.01, so two deviations reach below the limit 1.
+
+<!-- c-example -->
+```c
+#include <stdio.h>
+#include "ricemath_fluid_compressible_uncertain_calls.h"
+
+static void show(const char *label, int32_t status, const rm_measured_out *out, const rm_comp_error_detail *detail)
+{
+    if (status != RM_COMP_OK) {
+        printf("%s: error %s (%s: %s)\n", label, rm_fluid_compressible_u_status_name(status),
+               detail->field, detail->reason);
+        return;
+    }
+    /* Status 0 is not the end: read note as well. */
+    if (out->note == 0) {
+        printf("%s: %.6g +- %.3g\n", label, out->value, out->std_dev);
+    } else if ((out->note & 255) == RM_NOTE_NEAR_LIMIT) {
+        printf("%s: %.6g +- %.3g, warning on input %d: %s\n", label, out->value, out->std_dev,
+               (int)(out->note >> 8) - 1, rm_fluid_compressible_note_text(out->note));
+    } else {
+        printf("%s: unavailable: %s\n", label, rm_fluid_compressible_note_text(out->note));
+    }
+}
+
+int main(void)
+{
+    rm_measured_out out = {0.0, 0.0, 0};
+    rm_comp_error_detail detail;
+    rm_measured gamma = {1.4, 0.01};
+    rm_measured mach = {2.0, 0.05};
+    rm_measured low_gamma = {1.015, 0.01};
+    rm_measured bad = {1.4, -1.0};
+    double values[2] = {1.4, 2.0}, std_devs[2] = {0.01, 0.05}, grad[2];
+    int32_t status;
+
+    status = rm_comp_isentropic_pressure_ratio_u(gamma, mach, &out, &detail);
+    show("valid", status, &out, &detail);
+    status = rm_comp_isentropic_pressure_ratio_u(low_gamma, mach, &out, &detail);
+    show("near limit", status, &out, &detail);
+    status = rm_comp_isentropic_pressure_ratio_u(bad, mach, &out, &detail);
+    show("bad std_dev", status, &out, &detail);
+    status = rm_comp_isentropic_pressure_ratio_propagate(values, std_devs, NULL, &out, grad, &detail);
+    show("propagate", status, &out, &detail);
+    printf("gradient: %.6g %.6g\n", grad[0], grad[1]);
+    return 0;
+}
+```
+```text
+valid: 7.82445 +- 0.609
+near limit: 7.39013 +- 0.728, warning on input 0: near_limit: an input is within 2 standard deviations of a limit
+bad std_dev: error bad_std_dev (std_dev: std_dev is negative, infinite or NaN)
+propagate: 7.82445 +- 0.609
+gradient: 1.684 12.1714
+```
+
+### Linked inputs: the propagate form
+
+Use `F_propagate` (`double`) or `F_f32_propagate` (`float`) when the inputs are not independent, or when you want the derivatives. Its arguments are, in this order:
+
+- `values` and `std_devs`: arrays of the real inputs, in the order of the plain call. A `regime` or `branch` code is not in these arrays.
+- `correlation`: a row-major N by N matrix, where N is the number of real inputs, or `NULL`. `NULL` means that the inputs are independent (the identity matrix).
+- the `regime` or `branch` code, if the plain call has one, directly after `correlation`.
+- `out`, an `rm_measured_out *`.
+- `out_grad`: N numbers, the derivative of the output with respect to each input in the same order, or `NULL`. An input with `std_dev` 0 (an exact input) still has its derivative in `out_grad`.
+- `detail`, last, as in every call.
+
+The variance is the full sum of `g[i] g[j] u[i] u[j] r[i][j]`, with the gradient `g`, the deviations `u` and the correlation `r`. A bad correlation matrix gives `RM_COMP_BAD_CORRELATION`. In the error code of a propagate call, the position part is the index of the input in the arrays plus one. A null pointer has position 0, and `detail.field` names it (`values`, `std_devs` or `out`). `detail` is the trailing argument and holds the field and the reason of the error. On success it is all zero.
+
 ## Release notes
 
 Newest first. Only what a user of the C library can see.
