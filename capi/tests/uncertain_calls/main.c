@@ -298,7 +298,7 @@ static void errors_input(tally *t, const call_row *row)
 {
     double v[2] = {1.4, 2.0};
     double s[2] = {0.01, 0.01};
-    double bad[3] = {-1.0, (double)INFINITY, (double)NAN};
+    const double bad[3] = {-1.0, (double)INFINITY, (double)NAN};
     double g[2] = {0.0, 0.0};
     double g0[2];
     double r[4] = {2.0, 0.0, 0.0, 1.0};
@@ -335,8 +335,8 @@ static void errors_input(tally *t, const call_row *row)
 
 static void errors_null(tally *t, const call_row *row)
 {
-    double v[2] = {1.4, 2.0};
-    double s[2] = {0.01, 0.01};
+    const double v[2] = {1.4, 2.0};
+    const double s[2] = {0.01, 0.01};
     double g[2] = {0.0, 0.0};
     rm_measured_out o = {0.0, 0.0, 0};
     rm_comp_error_detail d;
