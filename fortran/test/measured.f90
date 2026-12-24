@@ -106,6 +106,10 @@ contains
     call check(index(r%note_message, "near_limit") > 0 .and. index(r%note_message, "(input gamma)") > 0, &
       "note text names near_limit and input")
     call check(.not. ieee_is_nan(r%value) .and. r%std_dev > 0, "near limit keeps full results")
+    ! The slope of the area ratio is not finite at ratio 1: no output remains available.
+    call isentropic_area_ratio(measured(1.4_c_double, 0.0_c_double), &
+      measured(1.0_c_double, 0.01_c_double), r, status)
+    call check(error_kind(status) == rm_unavailable, "jump reports unavailable")
   end subroutine
 
   subroutine table(path)
