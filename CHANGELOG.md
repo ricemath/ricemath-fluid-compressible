@@ -71,3 +71,5 @@ First release on crates.io, as `ricemath-fluid-compressible`.
   `rayleigh_mach_from_pressure_ratio`.
 - Where an inverse function has two answers, you choose one with `Regime` (subsonic or supersonic) or `ShockBranch` (weak or strong).
 - The [validation report](docs/validation-report.json) checks 100 cases (50 functions, both number types) against an independent high-precision calculation.
+
+- Java: measured overloads and `*Propagate` methods for the in-scope functions (`tools/capi/gen_java_uncertain.py`).
