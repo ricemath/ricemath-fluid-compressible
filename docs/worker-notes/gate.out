@@ -5185,3 +5185,85 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:08.98
+coverage: 104 C functions
+replay f64: 6653 rows, 50 functions
+replay f32: 6609 rows, 50 functions
+errors: typed details, decoding and recovery passed
+threads: 4 threads passed
+loader: failure message names the variable and the file
+ALL C# TESTS PASSED
+
+== C#: pack the NuGet package, check its metadata, replay from the local package
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.48
+coverage: 104 C functions
+replay f64: 6653 rows, 50 functions
+replay f32: 6609 rows, 50 functions
+errors: typed details, decoding and recovery passed
+threads: 4 threads passed
+ALL C# TESTS PASSED
+
+== R package: install and test
+* installing *source* package ‘ricemathfluidcompressible’ ...
+** this is package ‘ricemathfluidcompressible’ version ‘0.1.0’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I../../capi/include      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c wrappers.c -o wrappers.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemathfluidcompressible.so wrappers.o ../../target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -L/usr/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/target/r-lib/00LOCK-r/00new/ricemathfluidcompressible/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathfluidcompressible)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 19 ]
+
+== Fortran: build with warnings as errors, replay the fixtures, example as in fortran/README.md
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%] ricemath_fluid_compressible.f9
+[ 11%] ricemath_fluid_compressible.f9  done.
+[ 11%] libricemath_fluid_compressible
+[ 22%] libricemath_fluid_compressible  done.
+[ 22%]                 quickstart.f90
+[ 33%]                 quickstart.f90  done.
+[ 33%]                      calls.f90
+[ 44%]                      calls.f90  done.
+[ 44%]                     errors.f90
+[ 55%]                     errors.f90  done.
+[ 55%]                     quickstart
+[ 66%]                     quickstart  done.
+[ 66%]                         errors
+[ 77%]                         errors  done.
+[ 77%]                     replay.f90
+[ 88%]                     replay.f90  done.
+[ 88%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+ errors: ok
+ ../tests/fixtures/values.tsv rows:        6653
+ ../tests/fixtures/values_f32.tsv rows:        6609
+ replay: ok
+Project is up to date
+
+== C library: C99 smoke test
+checks: 168
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi)
