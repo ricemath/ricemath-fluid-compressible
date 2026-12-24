@@ -212,6 +212,25 @@ error: invalid input gamma: must be finite and greater than 1
 
 Run the examples and document checks from `go/`: `go test -race -run 'Example|Docs' -v ./...`.
 
+## Uncertainty
+
+Each function with a seam-free formula has a `U` form that takes `Measured` values
+in the plain order and a `Propagate` form that takes slices and a correlation
+matrix. The plain calls do not change: the plain and the uncertain call side by
+side, and the plain result bits stay the same.
+
+```go
+t, err := fluidcompressible.IsentropicTemperatureRatio(1.4, 2.0)
+u, err := fluidcompressible.IsentropicTemperatureRatioU(
+	fluidcompressible.Measured[float64]{Value: 1.4, StdDev: 0.01},
+	fluidcompressible.Measured[float64]{Value: 2.0, StdDev: 0.02},
+)
+// u.Value has the same bits as t; u.StdDev is the propagated standard deviation.
+```
+
+A `near_limit` warning is visible in `u.Warning` with a nil error. An output that
+has no correct standard deviation returns an `*UnavailableError`; use `errors.As`.
+
 ## cgo package
 
 The optional package `ricemath.com/fluid-compressible/cgo`
