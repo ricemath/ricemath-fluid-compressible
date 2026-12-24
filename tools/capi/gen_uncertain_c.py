@@ -112,14 +112,15 @@ def rust_and_header(fns: list) -> tuple[list[str], list[str]]:
         mf = ", ".join(f"rm_measured_f32 {x}" for x in args)
         pa = "const double *values, const double *std_devs, const double *correlation"
         pf = "const float *values, const float *std_devs, const float *correlation"
-        hdr.append(f"int32_t {d}_u({m}{c1}, rm_measured_out *out, {TAIL}")
-        hdr.append(f"int32_t {d}_f32_u({mf}{c1}, rm_measured_out_f32 *out, {TAIL}")
-        hdr.append(
-            f"int32_t {d}_propagate({pa}{c1}, rm_measured_out *out, double *out_grad, {TAIL}",
-        )
-        hdr.append(
-            f"int32_t {d}_f32_propagate({pf}{c1}, rm_measured_out_f32 *out, "
-            f"float *out_grad, {TAIL}",
+        hdr.extend(
+            (
+                f"int32_t {d}_u({m}{c1}, rm_measured_out *out, {TAIL}",
+                f"int32_t {d}_f32_u({mf}{c1}, rm_measured_out_f32 *out, {TAIL}",
+                f"int32_t {d}_propagate({pa}{c1}, rm_measured_out *out, "
+                f"double *out_grad, {TAIL}",
+                f"int32_t {d}_f32_propagate({pf}{c1}, rm_measured_out_f32 *out, "
+                f"float *out_grad, {TAIL}",
+            ),
         )
     return out, hdr
 
@@ -142,27 +143,29 @@ def table(fns: list) -> str:
             f"rm_measured_f32 m{i} = {{(float)v[{i}], (float)s[{i}]}};"
             for i in range(n)
         )
-        t.append(f"static int a_{core}_plain(const double *v, int code, double *out)")
-        t.append(f"{{ {ks}return {d}({vd}{k}, out, NULL); }}")
-        t.append(f"static int a_{core}_plain32(const double *v, int code, float *out)")
-        t.append(f"{{ {ks}return {d}_f32({vf}{k}, out, NULL); }}")
-        t.append(f"static int a_{core}_u(const double *v, const double *s, int code,")
-        t.append("                     rm_measured_out *out)")
-        t.append(f"{{ {ks}{dd} return {d}_u({md}{k}, out, NULL); }}")
-        t.append(f"static int a_{core}_u32(const double *v, const double *s, int code,")
-        t.append("                       rm_measured_out_f32 *out)")
-        t.append(f"{{ {ks}{df} return {d}_f32_u({md}{k}, out, NULL); }}")
-        t.append(f"static int a_{core}_p(const double *v, const double *s, const double *r,")
-        t.append("                     int code, rm_measured_out *out, double *g)")
-        t.append(f"{{ {ks}return {d}_propagate(v, s, r{k}, out, g, NULL); }}")
-        t.append(P32.format(core=core, n=n, nn=n * n, ks=ks, d=d, k=k))
+        t.extend(
+            (
+                f"static int a_{core}_plain(const double *v, int code, double *out)",
+                f"{{ {ks}return {d}({vd}{k}, out, NULL); }}",
+                f"static int a_{core}_plain32(const double *v, int code, float *out)",
+                f"{{ {ks}return {d}_f32({vf}{k}, out, NULL); }}",
+                f"static int a_{core}_u(const double *v, const double *s, int code,",
+                "                     rm_measured_out *out)",
+                f"{{ {ks}{dd} return {d}_u({md}{k}, out, NULL); }}",
+                f"static int a_{core}_u32(const double *v, const double *s, int code,",
+                "                       rm_measured_out_f32 *out)",
+                f"{{ {ks}{df} return {d}_f32_u({md}{k}, out, NULL); }}",
+                f"static int a_{core}_p(const double *v, const double *s, const double *r,",
+                "                     int code, rm_measured_out *out, double *g)",
+                f"{{ {ks}return {d}_propagate(v, s, r{k}, out, g, NULL); }}",
+                P32.format(core=core, n=n, nn=n * n, ks=ks, d=d, k=k),
+            ),
+        )
         rows.append(
             f'    {{"{core}", {n}, {1 if code else 0}, a_{core}_plain, a_{core}_plain32, '
             f"a_{core}_u, a_{core}_u32, a_{core}_p, a_{core}_p32}}",
         )
-    t.append("\nstatic const call_row rows[] = {")
-    t.append(",\n".join(rows))
-    t.append("};\n")
+    t.extend(("\nstatic const call_row rows[] = {", ",\n".join(rows), "};\n"))
     return "\n".join(t)
 
 
