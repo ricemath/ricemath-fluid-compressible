@@ -1952,3 +1952,5 @@ test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
     Blocking waiting for file lock on package cache
     Blocking waiting for file lock on package cache
    Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/wasm)
