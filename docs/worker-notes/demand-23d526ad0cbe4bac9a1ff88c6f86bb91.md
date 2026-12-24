@@ -1,0 +1,3 @@
+# Worker notes: demand-23d526ad0cbe4bac9a1ff88c6f86bb91
+
+- 2026-12-24T18:09:11Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: java/ci.mjs, java/src/main/java/com/ricemath/fluidcompressible/FluidCompressibleException.java, java/src/main/java/com/ricemath/fluidcompressible/Measured.java, java/src/main/java/com/ricemath/fluidcompressible/Uncertain.java, java/src/main/java/com/ricemath/fluidcompressible/UncertainSupport.java, java/src/main/java/com/ricemath/fluidcompressible/Warning.java, java/src/test/java/com/ricemath/fluidcompressible/MeasuredTest.java, tests/features/java_measured.feature, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/wasm/gen_dts_overloads.py.
