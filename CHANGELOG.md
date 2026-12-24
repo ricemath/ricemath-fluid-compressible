@@ -5,6 +5,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Ada: the four isentropic ratio functions have measured forms with a gradient and a note. The plain calls do not change. The other Ada functions have no measured form yet.
+
 - Rust: the three Taylor-Maccoll conical shock functions have `_u` and `_propagate` forms that take numbers with an uncertainty. The plain calls do not change.
 
 - Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
