@@ -38,7 +38,8 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			b[k] -= h
 			ya, _ := f.p(a[0], a[1], a[2])
 			yb, _ := f.p(b[0], b[1], b[2])
-			sum += math.Pow((ya-yb)/(2*h)*s, 2)
+			d := (ya - yb) / (2 * h) * s
+			sum += d * d
 		}
 		if want := math.Sqrt(sum); math.Abs(r.StdDev-want) > 1e-5*want {
 			t.Errorf("case %d std_dev %g want %g", i, r.StdDev, want)

@@ -21,7 +21,7 @@ func TestUncertaintyScopeComplete(t *testing.T) {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
-		b, _ := os.ReadFile(f)
+		b, _ := os.ReadFile(f) //nolint:gosec // f comes from a fixed glob
 		src.Write(b)
 	}
 	text := src.String()

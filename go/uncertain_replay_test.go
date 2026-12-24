@@ -153,6 +153,8 @@ func peakClose(a, b float64) bool { return math.Abs(a-b) <= 1e-6*math.Abs(b)+1e-
 // Scenario "Complete reference replay": the functions that cross seams, take a regime or a branch,
 // or have several outputs. Each row gives value, gradient and standard deviation, and the
 // plain bits of the nominal value.
+//
+//nolint:gocyclo // one table-driven replay keeps every reference row together
 func TestCompleteReferenceReplay(t *testing.T) {
 	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	require(t, err == nil, err)
@@ -207,23 +209,24 @@ func TestCompleteReferenceReplay(t *testing.T) {
 		require(t, refClose(o.p.Output.Value, ref[0]), line, o.p.Output.Value, ref[0])
 		require(t, o.p.Output.StdDev == 0, line)
 		for i := 0; i < n; i++ {
-			close := refClose
+			closeFn := refClose
 			if name == "conical_shock_max_cone_angle_taylor_maccoll" {
-				close = peakClose
+				closeFn = peakClose
 			}
-			require(t, close(float64(o.p.Gradient[i]), ref[i+1]), line, i, o.p.Gradient[i], ref[i+1])
+			require(t, closeFn(float64(o.p.Gradient[i]), ref[i+1]), line, i, o.p.Gradient[i], ref[i+1])
 		}
 		outs, err = fn.run(f[1], v, u)
 		require(t, err == nil, line, err)
 		var sum float64
 		for i := 0; i < n; i++ {
-			sum += math.Pow(ref[i+1]*u[i], 2)
+			d := ref[i+1] * u[i]
+			sum += d * d
 		}
-		close := refClose
+		closeFn := refClose
 		if name == "conical_shock_max_cone_angle_taylor_maccoll" {
-			close = peakClose
+			closeFn = peakClose
 		}
-		require(t, close(outs[k].p.Output.StdDev, math.Sqrt(sum)), line, outs[k].p.Output.StdDev, math.Sqrt(sum))
+		require(t, closeFn(outs[k].p.Output.StdDev, math.Sqrt(sum)), line, outs[k].p.Output.StdDev, math.Sqrt(sum))
 		seen[name+":"+suffix]++
 	}
 	for name, fn := range fns {

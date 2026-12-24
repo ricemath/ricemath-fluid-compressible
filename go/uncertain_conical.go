@@ -31,6 +31,8 @@ func conePressureRatioD(g, m dual) dual {
 
 // coneFlowDual returns the dual numbers of the cone angle, the surface Mach number and the surface
 // pressure ratio, or false when the march finds no surface.
+//
+//nolint:funlen // one march with its root fold stays in one function
 func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 	g, m, b := dvar(gf, 0), dvar(mf, 1), dvar(bf, 2)
 	deflection := obDual(0, g, m, b)

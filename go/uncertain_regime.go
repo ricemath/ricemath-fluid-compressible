@@ -155,7 +155,7 @@ func rayleighSpec[T Float](kind int, r Regime) regimeSpec[T] {
 		s.plainF = RayleighMachFromPressureRatio[float64]
 		s.fwd = func(g, y, m float64) [2]float64 { return gradRayP(newSmoothTerms(y, g, m)) }
 	}
-	s.edge = func(_, _, _ float64) (bool, bool) {
+	s.edge = func(_, m, fx float64) (bool, bool) {
 		atOne := m == 1 && kind < 2
 		return atOne || m == 0 || !isFinite(fx) || fx == 0, atOne || (m == 0 && kind == 0)
 	}
@@ -170,11 +170,11 @@ func rayleighSpec[T Float](kind int, r Regime) regimeSpec[T] {
 		case 1:
 			l := lim(1, false)
 			if r == RegimeSubsonic {
-				l = hiLim(l, (g+1)*math.Exp(g/(g-1)*math.Log(2/(g+1))), false)
+				l = hiLim(l, (g+1)*math.Exp(g/(g-1)*math.Log(2/(g+1))))
 			}
 			return l
 		}
-		return hiLim(lim(0, true), g+1, false)
+		return hiLim(lim(0, true), g+1)
 	}
 	return s
 }
