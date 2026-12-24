@@ -9,7 +9,49 @@ use core::{cell::RefCell, ffi::c_char};
 use ricemath_fluid_compressible_capi::{
     RmCompErrorDetail,
     uncertain::{RmMeasuredOut, rm_fluid_compressible_u_status_name},
-    uncertain_calls::*,
+    uncertain_calls::{
+        rm_comp_expansion_fan_mach_propagate, rm_comp_fanno_density_ratio_propagate,
+        rm_comp_fanno_friction_parameter_propagate,
+        rm_comp_fanno_mach_from_friction_parameter_propagate,
+        rm_comp_fanno_mach_from_pressure_ratio_propagate,
+        rm_comp_fanno_mach_from_temperature_ratio_propagate,
+        rm_comp_fanno_mach_from_total_pressure_ratio_propagate,
+        rm_comp_fanno_pressure_ratio_propagate, rm_comp_fanno_temperature_ratio_propagate,
+        rm_comp_fanno_total_pressure_ratio_propagate, rm_comp_fanno_velocity_ratio_propagate,
+        rm_comp_isentropic_area_ratio_propagate, rm_comp_isentropic_density_ratio_propagate,
+        rm_comp_isentropic_mach_from_area_ratio_propagate,
+        rm_comp_isentropic_mach_from_density_ratio_propagate,
+        rm_comp_isentropic_mach_from_pressure_ratio_propagate,
+        rm_comp_isentropic_mach_from_temperature_ratio_propagate,
+        rm_comp_isentropic_pressure_ratio_propagate,
+        rm_comp_isentropic_temperature_ratio_propagate, rm_comp_mach_angle_propagate,
+        rm_comp_normal_shock_density_ratio_propagate,
+        rm_comp_normal_shock_mach_from_density_ratio_propagate,
+        rm_comp_normal_shock_mach_from_downstream_mach_propagate,
+        rm_comp_normal_shock_mach_from_pressure_ratio_propagate,
+        rm_comp_normal_shock_mach_from_temperature_ratio_propagate,
+        rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate,
+        rm_comp_normal_shock_mach_propagate, rm_comp_normal_shock_pitot_ratio_propagate,
+        rm_comp_normal_shock_pressure_ratio_propagate,
+        rm_comp_normal_shock_temperature_ratio_propagate,
+        rm_comp_normal_shock_total_pressure_ratio_propagate,
+        rm_comp_oblique_shock_deflection_propagate,
+        rm_comp_oblique_shock_downstream_mach_propagate,
+        rm_comp_oblique_shock_max_deflection_propagate,
+        rm_comp_oblique_shock_max_deflection_wave_angle_propagate,
+        rm_comp_oblique_shock_sonic_deflection_propagate,
+        rm_comp_oblique_shock_sonic_wave_angle_propagate,
+        rm_comp_oblique_shock_wave_angle_propagate, rm_comp_prandtl_meyer_angle_propagate,
+        rm_comp_prandtl_meyer_mach_propagate, rm_comp_prandtl_meyer_max_angle_propagate,
+        rm_comp_rayleigh_density_ratio_propagate,
+        rm_comp_rayleigh_mach_from_pressure_ratio_propagate,
+        rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate,
+        rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate,
+        rm_comp_rayleigh_pressure_ratio_propagate, rm_comp_rayleigh_temperature_ratio_propagate,
+        rm_comp_rayleigh_total_pressure_ratio_propagate,
+        rm_comp_rayleigh_total_temperature_ratio_propagate,
+        rm_comp_rayleigh_velocity_ratio_propagate,
+    },
 };
 
 /// Status of a bad uncertain call (same value as the plain bad call).
@@ -80,7 +122,11 @@ struct State {
     error: RmCompError,
     names: Vec<u8>,
 }
-const EMPTY_ERROR: RmCompError = RmCompError { status: 0, name: [0; 28], reason: [0; 96] };
+const EMPTY_ERROR: RmCompError = RmCompError {
+    status: 0,
+    name: [0; 28],
+    reason: [0; 96],
+};
 thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { input: [0.0; 6], output: [f64::NAN; 7], error: EMPTY_ERROR, names: Vec::new() }) };
 }
@@ -130,7 +176,11 @@ pub extern "C" fn rm_comp_wasm_u_status_name(status: i32) -> u32 {
 /// The address of the NUL-terminated, space separated argument names of a function, 0 if unknown.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_u_arg_names(function: u32) -> u32 {
-    let Some(name) = usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).and_then(|c| c.to_str().ok()) else {
+    let Some(name) = usize::try_from(function)
+        .ok()
+        .and_then(|i| FUNCTION_NAMES.get(i))
+        .and_then(|c| c.to_str().ok())
+    else {
         return 0;
     };
     let key = format!("rm_comp_{name}_u, ");
@@ -152,7 +202,9 @@ pub extern "C" fn rm_comp_wasm_u_arg_names(function: u32) -> u32 {
 /// Returns 0 or the status of the C library; failure leaves the output area at NaN.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_comp_wasm_u_call(function: u32, branch: i32, count: u32) -> i32 {
-    let Some(want) = arity(function) else { return bad_call("unknown function number") };
+    let Some(want) = arity(function) else {
+        return bad_call("unknown function number");
+    };
     if count != want {
         return bad_call("wrong argument count");
     }
@@ -160,32 +212,77 @@ pub extern "C" fn rm_comp_wasm_u_call(function: u32, branch: i32, count: u32) ->
     if (kind != 0 && !(0..=1).contains(&branch)) || (kind == 0 && branch != 0) {
         return bad_call("bad branch code");
     }
-    let Some(form) = usize::try_from(function).ok().and_then(|i| FORMS.get(i)).copied() else {
+    let Some(form) = usize::try_from(function)
+        .ok()
+        .and_then(|i| FORMS.get(i))
+        .copied()
+    else {
         return bad_call("unknown function number");
     };
     let (values, devs) = STATE.with(|s| {
         let s = s.borrow();
-        ([s.input[0], s.input[1], s.input[2]], [s.input[3], s.input[4], s.input[5]])
+        (
+            [s.input[0], s.input[1], s.input[2]],
+            [s.input[3], s.input[4], s.input[5]],
+        )
     });
-    let mut out = RmMeasuredOut { value: f64::NAN, std_dev: f64::NAN, note: 0 };
+    let mut out = RmMeasuredOut {
+        value: f64::NAN,
+        std_dev: f64::NAN,
+        note: 0,
+    };
     let mut grad = [f64::NAN; 3];
     let mut detail = RmCompErrorDetail {
-        code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0,
-        field: [0; 32], reason: [0; 128],
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
     };
     // SAFETY: `values`, `devs` and `grad` hold three numbers, enough for every function (at most
     // three arguments); the correlation is null (independent inputs); `out` and `detail` are
     // valid, aligned locals that live for the call.
-    let status = unsafe {
-        match form {
-            P(f) => f(values.as_ptr(), devs.as_ptr(), core::ptr::null(), &raw mut out, grad.as_mut_ptr(), &raw mut detail),
-            C(f) => f(values.as_ptr(), devs.as_ptr(), core::ptr::null(), branch, &raw mut out, grad.as_mut_ptr(), &raw mut detail),
-        }
+    let status = match form {
+        // SAFETY: as above.
+        P(f) => unsafe {
+            f(
+                values.as_ptr(),
+                devs.as_ptr(),
+                core::ptr::null(),
+                &raw mut out,
+                grad.as_mut_ptr(),
+                &raw mut detail,
+            )
+        },
+        // SAFETY: as above.
+        C(f) => unsafe {
+            f(
+                values.as_ptr(),
+                devs.as_ptr(),
+                core::ptr::null(),
+                branch,
+                &raw mut out,
+                grad.as_mut_ptr(),
+                &raw mut detail,
+            )
+        },
     };
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         if status == 0 {
-            s.output = [out.value, out.std_dev, grad[0], grad[1], grad[2], f64::from(out.note), f64::from(want)];
+            s.output = [
+                out.value,
+                out.std_dev,
+                grad[0],
+                grad[1],
+                grad[2],
+                f64::from(out.note),
+                f64::from(want),
+            ];
             s.error = EMPTY_ERROR;
         } else {
             s.output = [f64::NAN; 7];
