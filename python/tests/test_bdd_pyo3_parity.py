@@ -137,22 +137,26 @@ def test_gil_is_released_around_pure_math() -> None:
             ticks[0] += 1
 
     def work() -> None:
-        for _ in range(5000):
+        # Run until told to stop, so the workers overlap the whole measuring window.
+        while not stop.is_set():
             native.oblique_shock_wave_angle(1.4, 3.0, 0.3, 1)
 
     counter = threading.Thread(target=count)
     workers = [threading.Thread(target=work) for _ in range(2)]
     counter.start()
-    start = time.monotonic()
+    deadline = time.monotonic() + 20
+    while ticks[0] == 0 and time.monotonic() < deadline:
+        time.sleep(0.001)
     for w in workers:
         w.start()
     before = ticks[0]
-    for w in workers:
-        w.join(timeout=50)
+    time.sleep(0.5)
+    progressed = ticks[0] - before
     stop.set()
+    for w in workers:
+        w.join(timeout=20)
     counter.join(timeout=5)
-    assert time.monotonic() - start < 50
-    assert ticks[0] > before
+    assert progressed > 0
 
 
 def test_stubs_match_the_pyo3_module() -> None:
