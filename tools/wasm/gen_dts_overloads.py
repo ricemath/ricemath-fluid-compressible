@@ -29,6 +29,7 @@ export interface Measured {
 
 
 def main() -> None:
+    """Insert plain-first measured overloads into the declaration file."""
     text = Path(PATH).read_text(encoding="utf-8")
     start = text.index("/** A measured input:") if "/** A measured input:" in text else -1
     if start >= 0:
