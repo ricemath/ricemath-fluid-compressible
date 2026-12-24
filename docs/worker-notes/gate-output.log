@@ -5358,4 +5358,17 @@ wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
    Compiling pyo3-macros v0.30.1
    Compiling pyrmathfluidcompressible-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/python/pyo3)
     Finished `release` profile [optimized] target(s) in 25.01s
-......................
+...............................                                          [100%]
+============================= slowest 5 durations ==============================
+12.53s call     tests/test_bdd_pyo3_parity.py::test_gil_is_released_around_pure_math
+0.19s call     tests/test_x28.py::test_status_and_bits_match_rust[ctypes]
+0.18s call     tests/test_x28.py::test_status_and_bits_match_rust[pyo3]
+0.18s call     tests/test_bdd_pyo3_parity.py::test_f64_and_f32_forms_match_ctypes
+0.16s call     tests/test_bdd_pyo3_errors.py::test_pyo3_package_builds_outside_the_root_workspace
+31 passed in 13.43s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
