@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 os.environ.setdefault("RICEMATH_FLUID_COMPRESSIBLE_LIB", str(ROOT / "target/release/libricemath_fluid_compressible_capi.so"))
 
-from pyrmathfluidcompressible import _errors, _functions
-from pyrmathfluidcompressible._native import Detail, MeasuredOut, load
+from pyrmathfluidcompressible import _errors, _functions  # pyright: ignore[reportMissingImports]
+from pyrmathfluidcompressible._native import Detail, MeasuredOut, load  # pyright: ignore[reportMissingImports]
 
 F = _functions.FUNCTIONS
 TABLE = dict(_functions.TABLE)
@@ -80,10 +80,6 @@ class Bare:
     def __init__(self, nominal: float, std_dev: float) -> None:
         self.nominal = nominal
         self.std_dev = std_dev
-
-
-def plain_c(name: str, *args: float) -> float:
-    return F[name](*args)
 
 
 def reference_rows() -> list[tuple[str, str, float, float, float, float, float]]:

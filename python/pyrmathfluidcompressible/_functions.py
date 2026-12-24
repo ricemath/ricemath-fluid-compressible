@@ -118,7 +118,8 @@ def _correlation(items: list[object], stds: list[float]) -> list[float] | None:
             accessor = getattr(items[i], "covariance", None)
             if not callable(accessor) or not _is_uncertain(items[j]):
                 continue
-            r = float(accessor(items[j])) / (stds[i] * stds[j])
+            cov: float = accessor(items[j])
+            r = cov / (stds[i] * stds[j])
             matrix[i * count + j] = r
             found = found or r != 0.0
     return matrix if found else None
@@ -149,7 +150,7 @@ def _propagate(
     out = (MeasuredOutF32 if single else MeasuredOut)()
     grad = (c_type * count)()
     detail = Detail()
-    extra = [int(a) for p, a in zip(params, bound_args, strict=True) if p in _CODES]
+    extra = [int(a) for p, a in zip(params, bound_args, strict=True) if p in _CODES]  # type: ignore[call-overload]  # pyright: ignore[reportArgumentType]
     code = native(
         (c_type * count)(*values),
         (c_type * count)(*stds),
