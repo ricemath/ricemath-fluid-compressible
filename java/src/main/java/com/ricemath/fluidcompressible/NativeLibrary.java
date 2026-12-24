@@ -124,6 +124,13 @@ final class NativeLibrary {
         return bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, inputs));
     }
 
+    static MethodHandle bindPropagate(String symbol, boolean branch) {
+        MemoryLayout[] inputs = new MemoryLayout[branch ? 7 : 6];
+        java.util.Arrays.fill(inputs, ValueLayout.ADDRESS);
+        if (branch) inputs[3] = ValueLayout.JAVA_INT;
+        return bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, inputs));
+    }
+
     static Object invoke(MethodHandle handle, Object... args) {
         try { return handle.invokeWithArguments(args); }
         catch (RuntimeException | Error error) { throw error; }
