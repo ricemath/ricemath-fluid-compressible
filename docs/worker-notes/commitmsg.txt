@@ -1,5 +1,0 @@
-Fix lint findings in gen_fortran_measured.py
-
-Drop the shebang, replace literal str.split with a helper, type the line list.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
