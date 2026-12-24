@@ -2629,3 +2629,30 @@ test round_trips_and_gas_law ... ok
 test prandtl_meyer_properties_f64 ... ok
 test oblique_properties_f64 ... ok
 test common::tests::replay_rejects_unknown_function - should panic ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+test fresh_points_worst_error_in_bound_units ... ok
+
+test result: ok. 34 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/uncertain.rs (target/debug/build/ricemath-fluid-compressible/99d07fde560687af/out/uncertain-99d07fde560687af)
+
+running 7 tests
+test errors_are_reported ... ok
+test infinite_slope_edges ... ok
+test near_limit_names_the_input ... ok
+test u_forms_keep_plain_bits ... ok
+test reference_tsv_replay ... ok
+test total_pressure_seams_are_corners ... ok
+test monte_carlo_agrees ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+
+     Running tests/uncertain_conical.rs (target/debug/build/ricemath-fluid-compressible/b31ed7cff5be54a8/out/uncertain_conical-b31ed7cff5be54a8)
+
+running 6 tests
+test errors ... ok
+test near_limit_warnings ... ok
+test reference_tsv_replay_conical ... ok
+test value_bits_and_exact_inputs ... ok
+test gradients_match_central_differences ... ok
