@@ -65,8 +65,12 @@ typedef struct {
 P32 = """static int a_{core}_p32(const double *v, const double *s, const double *r,
                         int code, rm_measured_out_f32 *out, double *g)
 {{
-    float fv[{n}], fs[{n}], fr[{nn}], fg[{n}];
-    int i, st;
+    float fv[{n}] = {{0.0f}};
+    float fs[{n}] = {{0.0f}};
+    float fr[{nn}] = {{0.0f}};
+    float fg[{n}] = {{0.0f}};
+    int i;
+    int st;
     {ks}for (i = 0; i < {n}; i++) {{ fv[i] = (float)v[i]; fs[i] = (float)s[i]; }}
     if (r != NULL) {{ for (i = 0; i < {nn}; i++) {{ fr[i] = (float)r[i]; }} }}
     st = {d}_f32_propagate(fv, fs, r != NULL ? fr : NULL{k}, out, g != NULL ? fg : NULL, NULL);
@@ -132,10 +136,10 @@ def table(fns: list) -> str:
         vf = ", ".join(f"(float)v[{i}]" for i in range(n))
         md = ", ".join(f"m{i}" for i in range(n))
         dd = " ".join(
-            f"rm_measured m{i}; m{i}.value = v[{i}]; m{i}.std_dev = s[{i}];" for i in range(n)
+            f"rm_measured m{i} = {{v[{i}], s[{i}]}};" for i in range(n)
         )
         df = " ".join(
-            f"rm_measured_f32 m{i}; m{i}.value = (float)v[{i}]; m{i}.std_dev = (float)s[{i}];"
+            f"rm_measured_f32 m{i} = {{(float)v[{i}], (float)s[{i}]}};"
             for i in range(n)
         )
         t.append(f"static int a_{core}_plain(const double *v, int code, double *out)")
