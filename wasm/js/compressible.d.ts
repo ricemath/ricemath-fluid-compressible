@@ -10,60 +10,122 @@ export declare class CompressibleError extends Error {
   reason: string;
   constructor(status: number, code: string, input?: string, reason?: string);
 }
+/** A measured input: a value and its standard deviation (independent of the other inputs). */
+export interface MeasuredInput { value: number; stdDev: number }
+/** A note on an input: `near_limit` means that its two-deviation interval leaves the valid range. */
+export interface MeasuredWarning { kind: "near_limit"; input: string }
+/** Result of a call with at least one measured input; `gradient` is in argument order. */
+export interface Measured {
+  value: number;
+  stdDev: number;
+  gradient: number[];
+  warnings: MeasuredWarning[];
+  unavailable: Record<string, string>;
+}
 export type Regime = "subsonic" | "supersonic" | 0 | 1;
 export type ShockBranch = "weak" | "strong" | 0 | 1;
 export interface Functions {
   call(name: string, args: number[], branch?: Regime | ShockBranch): number;
   expansionFanMach(gamma: number, mach: number, turn: number): number;
+  expansionFanMach(gamma: number | MeasuredInput, mach: number | MeasuredInput, turn: number | MeasuredInput): Measured;
   fannoDensityRatio(gamma: number, mach: number): number;
+  fannoDensityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   fannoFrictionParameter(gamma: number, mach: number): number;
+  fannoFrictionParameter(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   fannoMachFromFrictionParameter(gamma: number, value: number, regime: Regime): number;
+  fannoMachFromFrictionParameter(gamma: number | MeasuredInput, value: number | MeasuredInput, regime: Regime): Measured;
   fannoMachFromPressureRatio(gamma: number, ratio: number): number;
+  fannoMachFromPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   fannoMachFromTemperatureRatio(gamma: number, ratio: number): number;
+  fannoMachFromTemperatureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   fannoMachFromTotalPressureRatio(gamma: number, ratio: number, regime: Regime): number;
+  fannoMachFromTotalPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput, regime: Regime): Measured;
   fannoPressureRatio(gamma: number, mach: number): number;
+  fannoPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   fannoTemperatureRatio(gamma: number, mach: number): number;
+  fannoTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   fannoTotalPressureRatio(gamma: number, mach: number): number;
+  fannoTotalPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   fannoVelocityRatio(gamma: number, mach: number): number;
+  fannoVelocityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   isentropicAreaRatio(gamma: number, mach: number): number;
+  isentropicAreaRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   isentropicDensityRatio(gamma: number, mach: number): number;
+  isentropicDensityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   isentropicMachFromAreaRatio(gamma: number, ratio: number, regime: Regime): number;
+  isentropicMachFromAreaRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput, regime: Regime): Measured;
   isentropicMachFromDensityRatio(gamma: number, ratio: number): number;
+  isentropicMachFromDensityRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   isentropicMachFromPressureRatio(gamma: number, ratio: number): number;
+  isentropicMachFromPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   isentropicMachFromTemperatureRatio(gamma: number, ratio: number): number;
+  isentropicMachFromTemperatureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   isentropicPressureRatio(gamma: number, mach: number): number;
+  isentropicPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   isentropicTemperatureRatio(gamma: number, mach: number): number;
+  isentropicTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   machAngle(mach: number): number;
+  machAngle(mach: number | MeasuredInput): Measured;
   normalShockDensityRatio(gamma: number, mach: number): number;
+  normalShockDensityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   normalShockMach(gamma: number, mach: number): number;
+  normalShockMach(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   normalShockMachFromDensityRatio(gamma: number, ratio: number): number;
+  normalShockMachFromDensityRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   normalShockMachFromDownstreamMach(gamma: number, mach2: number): number;
+  normalShockMachFromDownstreamMach(gamma: number | MeasuredInput, mach2: number | MeasuredInput): Measured;
   normalShockMachFromPressureRatio(gamma: number, ratio: number): number;
+  normalShockMachFromPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   normalShockMachFromTemperatureRatio(gamma: number, ratio: number): number;
+  normalShockMachFromTemperatureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   normalShockMachFromTotalPressureRatio(gamma: number, ratio: number): number;
+  normalShockMachFromTotalPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   normalShockPitotRatio(gamma: number, mach: number): number;
+  normalShockPitotRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   normalShockPressureRatio(gamma: number, mach: number): number;
+  normalShockPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   normalShockTemperatureRatio(gamma: number, mach: number): number;
+  normalShockTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   normalShockTotalPressureRatio(gamma: number, mach: number): number;
+  normalShockTotalPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   obliqueShockDeflection(gamma: number, mach: number, beta: number): number;
+  obliqueShockDeflection(gamma: number | MeasuredInput, mach: number | MeasuredInput, beta: number | MeasuredInput): Measured;
   obliqueShockDownstreamMach(gamma: number, mach: number, beta: number): number;
+  obliqueShockDownstreamMach(gamma: number | MeasuredInput, mach: number | MeasuredInput, beta: number | MeasuredInput): Measured;
   obliqueShockMaxDeflection(gamma: number, mach: number): number;
+  obliqueShockMaxDeflection(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   obliqueShockMaxDeflectionWaveAngle(gamma: number, mach: number): number;
+  obliqueShockMaxDeflectionWaveAngle(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   obliqueShockSonicDeflection(gamma: number, mach: number): number;
+  obliqueShockSonicDeflection(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   obliqueShockSonicWaveAngle(gamma: number, mach: number): number;
+  obliqueShockSonicWaveAngle(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   obliqueShockWaveAngle(gamma: number, mach: number, theta: number, branch: ShockBranch): number;
+  obliqueShockWaveAngle(gamma: number | MeasuredInput, mach: number | MeasuredInput, theta: number | MeasuredInput, branch: ShockBranch): Measured;
   prandtlMeyerAngle(gamma: number, mach: number): number;
+  prandtlMeyerAngle(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   prandtlMeyerMach(gamma: number, nu: number): number;
+  prandtlMeyerMach(gamma: number | MeasuredInput, nu: number | MeasuredInput): Measured;
   prandtlMeyerMaxAngle(gamma: number): number;
+  prandtlMeyerMaxAngle(gamma: number | MeasuredInput): Measured;
   rayleighDensityRatio(gamma: number, mach: number): number;
+  rayleighDensityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighMachFromPressureRatio(gamma: number, ratio: number): number;
+  rayleighMachFromPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput): Measured;
   rayleighMachFromTotalPressureRatio(gamma: number, ratio: number, regime: Regime): number;
+  rayleighMachFromTotalPressureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput, regime: Regime): Measured;
   rayleighMachFromTotalTemperatureRatio(gamma: number, ratio: number, regime: Regime): number;
+  rayleighMachFromTotalTemperatureRatio(gamma: number | MeasuredInput, ratio: number | MeasuredInput, regime: Regime): Measured;
   rayleighPressureRatio(gamma: number, mach: number): number;
+  rayleighPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighTemperatureRatio(gamma: number, mach: number): number;
+  rayleighTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighTotalPressureRatio(gamma: number, mach: number): number;
+  rayleighTotalPressureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighTotalTemperatureRatio(gamma: number, mach: number): number;
+  rayleighTotalTemperatureRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
   rayleighVelocityRatio(gamma: number, mach: number): number;
+  rayleighVelocityRatio(gamma: number | MeasuredInput, mach: number | MeasuredInput): Measured;
 }
 /** X28: angles in radians; `thetaV` is the vibration temperature, in the unit of the temperatures. */
 export interface HighSpeedFunctions {

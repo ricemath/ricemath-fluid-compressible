@@ -223,6 +223,32 @@ const flow = await load(bytes);
 console.log(flow.f64.isentropicAreaRatio(1.4, 2));
 ```
 
+## Measured inputs (optional)
+
+The plain calls above are unchanged. A call can also take `{ value, stdDev }` records in place of numbers, and
+returns `value`, `stdDev` and `gradient` (the slope for each input, in argument order). The JavaScript page
+`wasm/js/README.md` has the examples and the rules; this section gives the module part.
+
+| Export | Meaning |
+| --- | --- |
+| `rm_comp_wasm_u_input_ptr() -> u32` | Address of six `f64`: three values, then three standard deviations |
+| `rm_comp_wasm_u_call(function, branch, count) -> i32` | Calls the `_propagate` form of the C library for independent inputs; returns 0 or the C status |
+| `rm_comp_wasm_u_output_ptr() -> u32` | Address of seven `f64`: value, deviation, three gradient places, note, count |
+| `rm_comp_wasm_u_error_ptr() -> u32` | Address of the error record (same layout as the plain one) |
+| `rm_comp_wasm_u_status_name(status) -> u32` | Text of a status, including `bad_std_dev`, `bad_correlation` and `unavailable` |
+| `rm_comp_wasm_u_arg_names(function) -> u32` | Space separated argument names of a function |
+
+Paired calls (plain, then measured). The inputs are independent, and a plain number is exact:
+
+```js
+const plain = flow.f64.isentropicPressureRatio(1.4, 2);
+const measured = flow.f64.isentropicPressureRatio(1.4, { value: 2, stdDev: 0.02 });
+```
+
+For correlated inputs use `measured.gradient` and the correlation matrix: the variance is the product of the
+gradient, the deviations, the matrix and the same terms again (`g^T S C S g`). `stdDev` assumes no correlation.
+`tools/wasm/gen_dts_overloads.py` writes the measured overloads of `wasm/js/compressible.d.ts`, plain signature first.
+
 ## Rules
 
 - One instance is for one thread.
