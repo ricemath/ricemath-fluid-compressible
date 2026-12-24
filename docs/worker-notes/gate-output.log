@@ -1,0 +1,862 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++
+ok 1 - missing tool c++
+  ---
+  duration_ms: 28.536333
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 2 - missing tool cargo
+  ---
+  duration_ms: 15.620835
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 3 - missing tool cc
+  ---
+  duration_ms: 12.750635
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 4 - missing tool clang-tidy
+  ---
+  duration_ms: 14.218125
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 5 - missing tool cppcheck
+  ---
+  duration_ms: 16.93329
+  type: 'test'
+  ...
+# Subtest: missing tool fpm
+ok 6 - missing tool fpm
+  ---
+  duration_ms: 17.288014
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 7 - missing tool g++
+  ---
+  duration_ms: 19.226506
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 8 - missing tool gcc
+  ---
+  duration_ms: 16.044555
+  type: 'test'
+  ...
+# Subtest: missing tool gfortran
+ok 9 - missing tool gfortran
+  ---
+  duration_ms: 17.8618
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 10 - missing tool go
+  ---
+  duration_ms: 20.390043
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 11 - missing tool gofumpt
+  ---
+  duration_ms: 13.278506
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 12 - missing tool goimports
+  ---
+  duration_ms: 14.826003
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 13 - missing tool golangci-lint
+  ---
+  duration_ms: 16.729956
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 14 - missing tool mh_lint
+  ---
+  duration_ms: 19.294602
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 15 - missing tool mh_metric
+  ---
+  duration_ms: 15.768992
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 16 - missing tool mh_style
+  ---
+  duration_ms: 15.262473
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 17 - missing tool mkoctfile
+  ---
+  duration_ms: 15.495825
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 18 - missing tool node
+  ---
+  duration_ms: 15.361045
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 19 - missing tool octave
+  ---
+  duration_ms: 15.093549
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 20 - missing tool perl
+  ---
+  duration_ms: 14.034556
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 21 - missing tool perlcritic
+  ---
+  duration_ms: 16.771066
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 22 - missing tool perltidy
+  ---
+  duration_ms: 15.684296
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker
+ok 23 - missing tool podchecker
+  ---
+  duration_ms: 15.619286
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 24 - missing tool prove
+  ---
+  duration_ms: 14.111662
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 25 - missing tool python3
+  ---
+  duration_ms: 18.776629
+  type: 'test'
+  ...
+# Subtest: missing tool R
+ok 26 - missing tool R
+  ---
+  duration_ms: 19.247098
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript
+ok 27 - missing tool Rscript
+  ---
+  duration_ms: 12.897909
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 28 - missing tool ruff
+  ---
+  duration_ms: 14.23128
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 29 - missing tool rustup
+  ---
+  duration_ms: 15.168097
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 30 - missing tool staticcheck
+  ---
+  duration_ms: 15.115248
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 31 - missing tool tsc
+  ---
+  duration_ms: 14.617001
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 32 - missing tool wine
+  ---
+  duration_ms: 14.396203
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 33 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 15.122778
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf
+ok 34 - missing target thumbv7em-none-eabihf
+  ---
+  duration_ms: 26.069198
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown
+ok 35 - missing target wasm32-unknown-unknown
+  ---
+  duration_ms: 25.452619
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu
+ok 36 - missing target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 27.566316
+  type: 'test'
+  ...
+# Subtest: rustup failure
+ok 37 - rustup failure
+  ---
+  duration_ms: 23.486282
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 38 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 40.44257
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 39 - missing Perl module Test2::V0
+  ---
+  duration_ms: 39.069581
+  type: 'test'
+  ...
+# Subtest: missing rustfmt
+ok 40 - missing rustfmt
+  ---
+  duration_ms: 35.701304
+  type: 'test'
+  ...
+# Subtest: missing clippy
+ok 41 - missing clippy
+  ---
+  duration_ms: 50.605198
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite @types/node
+ok 42 - missing Office.js prerequisite @types/node
+  ---
+  duration_ms: 38.993401
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite typescript-eslint
+ok 43 - missing Office.js prerequisite typescript-eslint
+  ---
+  duration_ms: 35.597156
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite eslint
+ok 44 - missing Office.js prerequisite eslint
+  ---
+  duration_ms: 37.961638
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite prettier
+ok 45 - missing Office.js prerequisite prettier
+  ---
+  duration_ms: 44.784224
+  type: 'test'
+  ...
+# Subtest: setup installs tool c++
+ok 46 - setup installs tool c++
+  ---
+  duration_ms: 0.47511
+  type: 'test'
+  ...
+# Subtest: setup installs tool cargo
+ok 47 - setup installs tool cargo
+  ---
+  duration_ms: 0.236938
+  type: 'test'
+  ...
+# Subtest: setup installs tool cc
+ok 48 - setup installs tool cc
+  ---
+  duration_ms: 0.206461
+  type: 'test'
+  ...
+# Subtest: setup installs tool clang-tidy
+ok 49 - setup installs tool clang-tidy
+  ---
+  duration_ms: 0.213854
+  type: 'test'
+  ...
+# Subtest: setup installs tool cppcheck
+ok 50 - setup installs tool cppcheck
+  ---
+  duration_ms: 0.202558
+  type: 'test'
+  ...
+# Subtest: setup installs tool fpm
+ok 51 - setup installs tool fpm
+  ---
+  duration_ms: 0.212148
+  type: 'test'
+  ...
+# Subtest: setup installs tool g++
+ok 52 - setup installs tool g++
+  ---
+  duration_ms: 0.191319
+  type: 'test'
+  ...
+# Subtest: setup installs tool gcc
+ok 53 - setup installs tool gcc
+  ---
+  duration_ms: 0.184056
+  type: 'test'
+  ...
+# Subtest: setup installs tool gfortran
+ok 54 - setup installs tool gfortran
+  ---
+  duration_ms: 0.202998
+  type: 'test'
+  ...
+# Subtest: setup installs tool go
+ok 55 - setup installs tool go
+  ---
+  duration_ms: 0.216933
+  type: 'test'
+  ...
+# Subtest: setup installs tool gofumpt
+ok 56 - setup installs tool gofumpt
+  ---
+  duration_ms: 0.200657
+  type: 'test'
+  ...
+# Subtest: setup installs tool goimports
+ok 57 - setup installs tool goimports
+  ---
+  duration_ms: 0.210334
+  type: 'test'
+  ...
+# Subtest: setup installs tool golangci-lint
+ok 58 - setup installs tool golangci-lint
+  ---
+  duration_ms: 0.215903
+  type: 'test'
+  ...
+# Subtest: setup installs tool mh_lint
+ok 59 - setup installs tool mh_lint
+  ---
+  duration_ms: 0.23032
+  type: 'test'
+  ...
+# Subtest: setup installs tool mh_metric
+ok 60 - setup installs tool mh_metric
+  ---
+  duration_ms: 0.222512
+  type: 'test'
+  ...
+# Subtest: setup installs tool mh_style
+ok 61 - setup installs tool mh_style
+  ---
+  duration_ms: 0.219955
+  type: 'test'
+  ...
+# Subtest: setup installs tool mkoctfile
+ok 62 - setup installs tool mkoctfile
+  ---
+  duration_ms: 0.203021
+  type: 'test'
+  ...
+# Subtest: setup installs tool node
+ok 63 - setup installs tool node
+  ---
+  duration_ms: 0.192563
+  type: 'test'
+  ...
+# Subtest: setup installs tool octave
+ok 64 - setup installs tool octave
+  ---
+  duration_ms: 0.190546
+  type: 'test'
+  ...
+# Subtest: setup installs tool perl
+ok 65 - setup installs tool perl
+  ---
+  duration_ms: 0.19163
+  type: 'test'
+  ...
+# Subtest: setup installs tool perlcritic
+ok 66 - setup installs tool perlcritic
+  ---
+  duration_ms: 0.212784
+  type: 'test'
+  ...
+# Subtest: setup installs tool perltidy
+ok 67 - setup installs tool perltidy
+  ---
+  duration_ms: 0.199245
+  type: 'test'
+  ...
+# Subtest: setup installs tool podchecker
+ok 68 - setup installs tool podchecker
+  ---
+  duration_ms: 0.173787
+  type: 'test'
+  ...
+# Subtest: setup installs tool prove
+ok 69 - setup installs tool prove
+  ---
+  duration_ms: 0.184807
+  type: 'test'
+  ...
+# Subtest: setup installs tool python3
+ok 70 - setup installs tool python3
+  ---
+  duration_ms: 0.319296
+  type: 'test'
+  ...
+# Subtest: setup installs tool R
+ok 71 - setup installs tool R
+  ---
+  duration_ms: 0.177111
+  type: 'test'
+  ...
+# Subtest: setup installs tool Rscript
+ok 72 - setup installs tool Rscript
+  ---
+  duration_ms: 0.171216
+  type: 'test'
+  ...
+# Subtest: setup installs tool ruff
+ok 73 - setup installs tool ruff
+  ---
+  duration_ms: 0.209604
+  type: 'test'
+  ...
+# Subtest: setup installs tool rustup
+ok 74 - setup installs tool rustup
+  ---
+  duration_ms: 0.176865
+  type: 'test'
+  ...
+# Subtest: setup installs tool staticcheck
+ok 75 - setup installs tool staticcheck
+  ---
+  duration_ms: 0.192105
+  type: 'test'
+  ...
+# Subtest: setup installs tool tsc
+ok 76 - setup installs tool tsc
+  ---
+  duration_ms: 0.184024
+  type: 'test'
+  ...
+# Subtest: setup installs tool wine
+ok 77 - setup installs tool wine
+  ---
+  duration_ms: 0.197966
+  type: 'test'
+  ...
+# Subtest: setup installs tool x86_64-w64-mingw32-gcc
+ok 78 - setup installs tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.184963
+  type: 'test'
+  ...
+# Subtest: setup installs tool eslint
+ok 79 - setup installs tool eslint
+  ---
+  duration_ms: 0.186955
+  type: 'test'
+  ...
+# Subtest: setup installs tool prettier
+ok 80 - setup installs tool prettier
+  ---
+  duration_ms: 0.178809
+  type: 'test'
+  ...
+# Subtest: setup adds Rust target thumbv7em-none-eabihf
+ok 81 - setup adds Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 0.357844
+  type: 'test'
+  ...
+# Subtest: setup adds Rust target wasm32-unknown-unknown
+ok 82 - setup adds Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 0.268981
+  type: 'test'
+  ...
+# Subtest: setup adds Rust target x86_64-pc-windows-gnu
+ok 83 - setup adds Rust target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 0.194246
+  type: 'test'
+  ...
+# Subtest: setup installs Perl module FFI::Platypus
+ok 84 - setup installs Perl module FFI::Platypus
+  ---
+  duration_ms: 0.30991
+  type: 'test'
+  ...
+# Subtest: setup installs Perl module Test2::V0
+ok 85 - setup installs Perl module Test2::V0
+  ---
+  duration_ms: 0.204673
+  type: 'test'
+  ...
+# Subtest: setup installs pytest, which the gate runs
+ok 86 - setup installs pytest, which the gate runs
+  ---
+  duration_ms: 0.674441
+  type: 'test'
+  ...
+# Subtest: setup fetches every Cargo.lock of the repository
+ok 87 - setup fetches every Cargo.lock of the repository
+  ---
+  duration_ms: 6.677189
+  type: 'test'
+  ...
+# Subtest: complete prerequisites reach the build
+ok 88 - complete prerequisites reach the build
+  ---
+  duration_ms: 100.295576
+  type: 'test'
+  ...
+# Subtest: unpinned action
+ok 89 - unpinned action
+  ---
+  duration_ms: 57.482817
+  type: 'test'
+  ...
+# Subtest: pinned action
+ok 90 - pinned action
+  ---
+  duration_ms: 73.78818
+  type: 'test'
+  ...
+# Subtest: pinned action subpath
+ok 91 - pinned action subpath
+  ---
+  duration_ms: 67.334883
+  type: 'test'
+  ...
+# Subtest: short hash
+ok 92 - short hash
+  ---
+  duration_ms: 57.909321
+  type: 'test'
+  ...
+# Subtest: missing tag comment
+ok 93 - missing tag comment
+  ---
+  duration_ms: 62.271211
+  type: 'test'
+  ...
+# Subtest: no workflows
+ok 94 - no workflows
+  ---
+  duration_ms: 70.690461
+  type: 'test'
+  ...
+# Subtest: only repository-file skips remain
+ok 95 - only repository-file skips remain
+  ---
+  duration_ms: 1.513582
+  type: 'test'
+  ...
+# Subtest: repository workflows pass the gate pin check
+ok 96 - repository workflows pass the gate pin check
+  ---
+  duration_ms: 205.899232
+  type: 'test'
+  ...
+# Subtest: release files: real metadata passes with empty owner fields
+ok 97 - release files: real metadata passes with empty owner fields
+  ---
+  duration_ms: 74.302733
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects doi: "filled"
+ok 98 - release files: citation rejects doi: "filled"
+  ---
+  duration_ms: 63.854522
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects doi: 
+ok 99 - release files: citation rejects doi: 
+  ---
+  duration_ms: 60.573969
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects doi: ''
+ok 100 - release files: citation rejects doi: ''
+  ---
+  duration_ms: 52.649449
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects doi: null
+ok 101 - release files: citation rejects doi: null
+  ---
+  duration_ms: 66.658656
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects orcid: "filled"
+ok 102 - release files: citation rejects orcid: "filled"
+  ---
+  duration_ms: 58.604239
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects orcid: 
+ok 103 - release files: citation rejects orcid: 
+  ---
+  duration_ms: 62.866343
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects orcid: ''
+ok 104 - release files: citation rejects orcid: ''
+  ---
+  duration_ms: 79.635441
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects orcid: null
+ok 105 - release files: citation rejects orcid: null
+  ---
+  duration_ms: 66.528156
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects date-released: "filled"
+ok 106 - release files: citation rejects date-released: "filled"
+  ---
+  duration_ms: 80.23505
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects date-released: 
+ok 107 - release files: citation rejects date-released: 
+  ---
+  duration_ms: 62.180324
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects date-released: ''
+ok 108 - release files: citation rejects date-released: ''
+  ---
+  duration_ms: 68.266222
+  type: 'test'
+  ...
+# Subtest: release files: citation rejects date-released: null
+ok 109 - release files: citation rejects date-released: null
+  ---
+  duration_ms: 59.214666
+  type: 'test'
+  ...
+# Subtest: release files: Zenodo rejects changed doi
+ok 110 - release files: Zenodo rejects changed doi
+  ---
+  duration_ms: 65.61974
+  type: 'test'
+  ...
+# Subtest: release files: Zenodo rejects changed publication_date
+ok 111 - release files: Zenodo rejects changed publication_date
+  ---
+  duration_ms: 87.794231
+  type: 'test'
+  ...
+# Subtest: release files: Zenodo rejects changed orcid
+ok 112 - release files: Zenodo rejects changed orcid
+  ---
+  duration_ms: 59.785893
+  type: 'test'
+  ...
+# Subtest: release files: Zenodo rejects changed title
+ok 113 - release files: Zenodo rejects changed title
+  ---
+  duration_ms: 59.706192
+  type: 'test'
+  ...
+# Subtest: release files: Zenodo rejects changed license
+ok 114 - release files: Zenodo rejects changed license
+  ---
+  duration_ms: 58.893533
+  type: 'test'
+  ...
+# Subtest: release files: explicit empty citation fields pass
+ok 115 - release files: explicit empty citation fields pass
+  ---
+  duration_ms: 69.338989
+  type: 'test'
+  ...
+# Subtest: release files: citation requires cff-version
+ok 116 - release files: citation requires cff-version
+  ---
+  duration_ms: 61.378145
+  type: 'test'
+  ...
+# Subtest: release files: citation requires title
+ok 117 - release files: citation requires title
+  ---
+  duration_ms: 86.843737
+  type: 'test'
+  ...
+# Subtest: release files: citation requires license
+ok 118 - release files: citation requires license
+  ---
+  duration_ms: 65.524607
+  type: 'test'
+  ...
+# Subtest: release files: malformed JSON fails
+ok 119 - release files: malformed JSON fails
+  ---
+  duration_ms: 67.970054
+  type: 'test'
+  ...
+# Subtest: push and pull request workflow runs the full gate
+ok 120 - push and pull request workflow runs the full gate
+  ---
+  duration_ms: 62.780398
+  type: 'test'
+  ...
+# Subtest: crates.io package: list of this repository passes
+ok 121 - crates.io package: list of this repository passes
+  ---
+  duration_ms: 104.559953
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 122 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 82.391815
+  type: 'test'
+  ...
+# Subtest: crates.io package: a missing LICENSE-MIT fails
+ok 123 - crates.io package: a missing LICENSE-MIT fails
+  ---
+  duration_ms: 75.679748
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 124 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 73.974086
+  type: 'test'
+  ...
+# Subtest: release workflow publishes by trusted publishing only from a tag
+ok 125 - release workflow publishes by trusted publishing only from a tag
+  ---
+  duration_ms: 88.319557
+  type: 'test'
+  ...
+# Subtest: release workflow rejects mutation: stored token at job level
+ok 126 - release workflow rejects mutation: stored token at job level
+  ---
+  duration_ms: 72.037206
+  type: 'test'
+  ...
+# Subtest: release workflow rejects mutation: stored token in a second step
+ok 127 - release workflow rejects mutation: stored token in a second step
+  ---
+  duration_ms: 134.890445
+  type: 'test'
+  ...
+# Subtest: release workflow rejects mutation: id-token moved to the check job
+ok 128 - release workflow rejects mutation: id-token moved to the check job
+  ---
+  duration_ms: 64.597599
+  type: 'test'
+  ...
+# Subtest: release workflow rejects mutation: environment removed
+ok 129 - release workflow rejects mutation: environment removed
+  ---
+  duration_ms: 68.009722
+  type: 'test'
+  ...
+# Subtest: release workflow rejects mutation: gate run in the check job
+ok 130 - release workflow rejects mutation: gate run in the check job
+  ---
+  duration_ms: 81.538626
+  type: 'test'
+  ...
+# Subtest: platform template documents this library's values
+ok 131 - platform template documents this library's values
+  ---
+  duration_ms: 0.949574
+  type: 'test'
+  ...
+# Subtest: platform workflows use local jobs and portable runners
+ok 132 - platform workflows use local jobs and portable runners
+  ---
+  duration_ms: 2.135694
+  type: 'test'
+  ...
+# Subtest: platform workflows retain the template matrices and library replay
+ok 133 - platform workflows retain the template matrices and library replay
+  ---
+  duration_ms: 4.770473
+  type: 'test'
+  ...
+# Subtest: nuget workflow publishes only on a v tag, from the nuget environment, with pinned actions
+ok 134 - nuget workflow publishes only on a v tag, from the nuget environment, with pinned actions
+  ---
+  duration_ms: 1.374727
+  type: 'test'
+  ...
+1..134
+# tests 134
+# suites 0
+# pass 134
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4515.354043
+
+== workflow actions are pinned by full commit hash
+
+== workflow runners: no retired macOS runner in .github/workflows (standard-library check)
+workflow runners: no retired macOS runner
+
+== Python wheels workflow: py-v* publish job with trusted publishing (standard-library check)
+wheels workflow: py-v* trigger, publish job, pinned actions
+
+== npm workflow: publish only on npm-v tags from environment npm, manual run is a dry run
+check_npm_workflow self-test: good file passes, each bad case fails
+npm workflow: .github/workflows/npm.yml publishes only on npm-v tags from environment npm
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== action pins: no bad pypi pin, every uses sha is 40 hex
+action pins self-test: bad pin, short sha and correct file
+action pins: every uses: line is a 40-character sha; no bad pypi pin
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 83 files, archive 595211 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, Languages line, footer (standard-library check)
+check_pages: self-test ok
+check_pages: ok (175 functions, 29 pages looked at)
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 12 specs, 53 functions, 53 implemented, all consistent
+
+== each public function has Usage, Examples, See also (and Errors) rustdoc sections (standard-library check)
+self-test ok
+check_fn_docs: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work)
+    Checking ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/capi)
+    Checking ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/wasm)
