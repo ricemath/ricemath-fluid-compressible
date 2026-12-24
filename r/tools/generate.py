@@ -190,8 +190,19 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             for a in names
         ]
         quoted = ", ".join(f'"{a}"' for a in names)
+        reals = [a for t, a in args if t != "int32_t"]
+        codes = [a for t, a in args if t == "int32_t"]
+        test = " || ".join(f"is.object({a}) || is.list({a})" for a in reals)
+        code_list = ", ".join(
+            f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))' for a in codes
+        )
+        quoted_reals = ", ".join(f'"{a}"' for a in reals)
         out += [
             f"{name} <- function({', '.join(names)}) {{",
+            f"  if ({test}) {{",
+            f"    return(rm_propagate(r_{name}_propagate, c({quoted_reals}),"
+            f" list({', '.join(reals)}), list({code_list})))",
+            "  }",
             f"  rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))",
             "}",
             "",
