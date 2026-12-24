@@ -20,12 +20,16 @@ except ImportError:
     _pyo3 = None
 
 _ERROR_NAMES = (
+    "BadCorrelationError",
+    "BadStdDevError",
     "CorePanicError",
     "FluidCompressibleError",
     "InvalidInputError",
     "NoConvergenceError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
+    "UnavailableError",
     "UnknownCoreError",
 )
 
@@ -37,6 +41,10 @@ else:
     _source = {**vars(_errors), **FUNCTIONS, "Regime": _CtypesRegime}
 
 globals().update({name: _source[name] for name in (*_ERROR_NAMES, "Regime", *FUNCTIONS)})
+BadCorrelationError = _source["BadCorrelationError"]
+BadStdDevError = _source["BadStdDevError"]
+NearLimitWarning = _source["NearLimitWarning"]
+UnavailableError = _source["UnavailableError"]
 CorePanicError = _source["CorePanicError"]
 FluidCompressibleError = _source["FluidCompressibleError"]
 InvalidInputError = _source["InvalidInputError"]
@@ -59,14 +67,18 @@ def _core_version() -> str:
 
 __version__ = _core_version()
 __all__ = [
+    "BadCorrelationError",
+    "BadStdDevError",
     "CorePanicError",
     "FluidCompressibleError",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
     "NullPointerError",
     "Regime",
+    "UnavailableError",
     "UnknownCoreError",
 ]
 __all__ += list(FUNCTIONS)  # the 50 functions of the table and their `_f32` twins

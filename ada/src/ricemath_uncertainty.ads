@@ -12,9 +12,15 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
    --  Variance is the double sum of g[i] g[j] u[i] u[j] r[i][j]. An absent
    --  correlation is the identity. The result is the square root, at least 0.
    function Std_Dev (G, U : F.Gradient; R : F.Correlation) return Real
-   with Pre => G'First = 1 and then U'First = 1 and then G'Length = U'Length
-     and then R'Length (1) = G'Length and then R'Length (2) = G'Length
-     and then R'First (1) = 1 and then R'First (2) = 1;
+   with
+     Pre =>
+       G'First = 1
+       and then U'First = 1
+       and then G'Length = U'Length
+       and then R'Length (1) = G'Length
+       and then R'Length (2) = G'Length
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
    function Std_Dev (G, U : F.Gradient) return Real
    with Pre => G'First = 1 and then U'First = 1 and then G'Length = U'Length;
    --  Build the result: the plain nominal value is kept bit for bit.
@@ -22,7 +28,10 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
    --  a valid input whose nominal - 2 u is below its low gets near_limit.
    --  A Correlation with no rows means the identity.
    function Build
-     (Nominal : Real; G, U : F.Gradient; Names : String;
-      Lows : F.Gradient; Values : F.Gradient; R : F.Correlation)
-      return F.Measured_Result;
+     (Nominal : Real;
+      G, U    : F.Gradient;
+      Names   : String;
+      Lows    : F.Gradient;
+      Values  : F.Gradient;
+      R       : F.Correlation) return F.Measured_Result;
 end Ricemath_Uncertainty;

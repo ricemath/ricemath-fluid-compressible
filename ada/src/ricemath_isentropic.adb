@@ -105,19 +105,23 @@ package body Ricemath_Isentropic is
    type Which is (Temperature, Pressure, Density, Area);
 
    function Measured_Call
-     (Plain : F.Result; Kind : Which; Gamma, Mach : F.Measured;
-      R : F.Correlation) return F.Measured_Result;
+     (Plain       : F.Result;
+      Kind        : Which;
+      Gamma, Mach : F.Measured;
+      R           : F.Correlation) return F.Measured_Result;
    function Measured_Call
-     (Plain : F.Result; Kind : Which; Gamma, Mach : F.Measured;
-      R : F.Correlation) return F.Measured_Result
+     (Plain       : F.Result;
+      Kind        : Which;
+      Gamma, Mach : F.Measured;
+      R           : F.Correlation) return F.Measured_Result
    is
       function Fail (E : F.Result) return F.Measured_Result
       is (False, E.Kind, E.Name_Length, E.Reason_Length, 0, E.Failure);
-      Gm1    : constant Real := Gamma.Value - F.One;
-      M2     : constant Real := Mach.Value * Mach.Value;
-      Q      : constant Real := Gm1 * M2 * F.Half;
-      L1q    : Real;
-      Dg, Dm : Real;
+      Gm1     : constant Real := Gamma.Value - F.One;
+      M2      : constant Real := Mach.Value * Mach.Value;
+      Q       : constant Real := Gm1 * M2 * F.Half;
+      L1q     : Real;
+      Dg, Dm  : Real;
       Check_G : constant F.Result := U.Check_Std_Dev ("gamma", Gamma.Std_Dev);
       Check_M : constant F.Result := U.Check_Std_Dev ("mach", Mach.Std_Dev);
    begin
@@ -135,20 +139,20 @@ package body Ricemath_Isentropic is
             Dg := M2 * F.Half;
             Dm := Gm1 * Mach.Value;
 
-         when Pressure =>
+         when Pressure    =>
             Dg :=
               Plain.Value
               * (-L1q / (Gm1 * Gm1)
                  + Gamma.Value / Gm1 * (M2 * F.Half) / (F.One + Q));
             Dm := Plain.Value * (Gamma.Value * Mach.Value / (F.One + Q));
 
-         when Density =>
+         when Density     =>
             Dg :=
               Plain.Value
               * (-L1q / (Gm1 * Gm1) + (M2 * F.Half) / (Gm1 * (F.One + Q)));
             Dm := Plain.Value * (Mach.Value / (F.One + Q));
 
-         when Area =>
+         when Area        =>
             declare
                Gp1 : constant Real := Gamma.Value + F.One;
                D   : constant Real := Gm1 * (M2 - F.One) / Gp1;
@@ -160,7 +164,9 @@ package body Ricemath_Isentropic is
                  * (-F.Ln_1p (D) / (Gm1 * Gm1) + E * Dd / (F.One + D));
                Dm :=
                  Plain.Value
-                 * (E * (F.Two * Gm1 * Mach.Value / Gp1) / (F.One + D)
+                 * (E
+                    * (F.Two * Gm1 * Mach.Value / Gp1)
+                    / (F.One + D)
                     - F.One / Mach.Value);
             end;
       end case;
@@ -188,8 +194,7 @@ package body Ricemath_Isentropic is
           No_R));
 
    function Isentropic_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    is (Measured_Call
          (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value),
           Temperature,
@@ -207,8 +212,7 @@ package body Ricemath_Isentropic is
           No_R));
 
    function Isentropic_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    is (Measured_Call
          (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value),
           Pressure,
@@ -226,8 +230,7 @@ package body Ricemath_Isentropic is
           No_R));
 
    function Isentropic_Density_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    is (Measured_Call
          (Isentropic_Density_Ratio (Gamma.Value, Mach.Value),
           Density,
@@ -245,8 +248,7 @@ package body Ricemath_Isentropic is
           No_R));
 
    function Isentropic_Area_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    is (Measured_Call
          (Isentropic_Area_Ratio (Gamma.Value, Mach.Value),
           Area,

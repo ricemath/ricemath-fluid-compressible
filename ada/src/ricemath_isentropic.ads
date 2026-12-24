@@ -37,26 +37,42 @@ package Ricemath_Isentropic with SPARK_Mode => Off is
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Isentropic_Temperature_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
-     and then R'First (1) = 1 and then R'First (2) = 1;
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
    function Isentropic_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Isentropic_Pressure_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
-     and then R'First (1) = 1 and then R'First (2) = 1;
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
    function Isentropic_Density_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Isentropic_Density_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
-     and then R'First (1) = 1 and then R'First (2) = 1;
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
    function Isentropic_Area_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Isentropic_Area_Ratio
      (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   with Pre => R'Length (1) = 2 and then R'Length (2) = 2
-     and then R'First (1) = 1 and then R'First (2) = 1;
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 private
    function Half_Gamma_Minus_One_Mach_Squared (Gamma, Mach : Real) return Real;
 end Ricemath_Isentropic;

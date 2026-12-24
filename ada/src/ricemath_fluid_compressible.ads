@@ -131,13 +131,13 @@ is
       type Gradient is array (Positive range <>) of Real;
       --  Correlation matrix of the inputs; no rows means identity.
       type Correlation is array (Positive range <>, Positive range <>) of Real;
-      Max_Input_Name : constant := 16;
+      Max_Input_Name  : constant := 16;
       --  A note: near_limit names the input whose two-deviation interval
       --  leaves the range of the function.
       type Note is record
-         Near_Limit  : Boolean := False;
+         Near_Limit   : Boolean := False;
          Input_Length : Natural range 0 .. Max_Input_Name := 0;
-         Input       : String (1 .. Max_Input_Name) := [others => ' '];
+         Input        : String (1 .. Max_Input_Name) := [others => ' '];
       end record;
       function Image (Item : Note) return String
       is (if Item.Near_Limit
@@ -151,9 +151,9 @@ is
       is record
          case Ok is
             when True =>
-               Item     : Measured;
-               Grad     : Gradient (1 .. Count);
-               Remark   : Note;
+               Item   : Measured;
+               Grad   : Gradient (1 .. Count);
+               Remark : Note;
 
             when False =>
                Failure : Error (Kind, Name_Length, Reason_Length);

@@ -101,6 +101,18 @@ class Detail(ctypes.Structure):
     )
 
 
+class MeasuredOut(ctypes.Structure):
+    """Mirror of `rm_measured_out`."""
+
+    _fields_ = (("value", ctypes.c_double), ("std_dev", ctypes.c_double), ("note", ctypes.c_int32))
+
+
+class MeasuredOutF32(ctypes.Structure):
+    """Mirror of `rm_measured_out_f32`."""
+
+    _fields_ = (("value", ctypes.c_float), ("std_dev", ctypes.c_float), ("note", ctypes.c_int32))
+
+
 def library_name() -> str:
     """File name of the C library on this platform."""
     if sys.platform == "win32":
@@ -132,6 +144,23 @@ def _bind(lib: ctypes.CDLL) -> None:
                 ctypes.POINTER(Detail),
             ]
             native.restype = ctypes.c_int32
+            propagate = getattr(lib, f"rm_comp_{name}{suffix}_propagate")
+            pointer = ctypes.POINTER(float_type)
+            out_type = MeasuredOutF32 if suffix else MeasuredOut
+            propagate.argtypes = [
+                pointer,
+                pointer,
+                pointer,
+                *([ctypes.c_int32] if letters.endswith("i") else []),
+                ctypes.POINTER(out_type),
+                pointer,
+                ctypes.POINTER(Detail),
+            ]
+            propagate.restype = ctypes.c_int32
+    lib.rm_fluid_compressible_note_text.argtypes = [ctypes.c_int32]
+    lib.rm_fluid_compressible_note_text.restype = ctypes.c_char_p
+    lib.rm_fluid_compressible_u_status_name.argtypes = [ctypes.c_int32]
+    lib.rm_fluid_compressible_u_status_name.restype = ctypes.c_char_p
     for name, (result, arguments) in FIXED.items():
         native = getattr(lib, f"rm_comp_{name}")
         native.argtypes = list(arguments)

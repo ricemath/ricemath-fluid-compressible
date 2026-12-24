@@ -49,9 +49,12 @@ package body Ricemath_Uncertainty is
    end Std_Dev;
 
    function Build
-     (Nominal : Real; G, U : F.Gradient; Names : String;
-      Lows : F.Gradient; Values : F.Gradient; R : F.Correlation)
-      return F.Measured_Result
+     (Nominal : Real;
+      G, U    : F.Gradient;
+      Names   : String;
+      Lows    : F.Gradient;
+      Values  : F.Gradient;
+      R       : F.Correlation) return F.Measured_Result
    is
       Remark : F.Note;
       Start  : Positive := Names'First;
@@ -82,7 +85,6 @@ package body Ricemath_Uncertainty is
       end loop;
       Sigma :=
         (if R'Length (1) = 0 then Std_Dev (G, U) else Std_Dev (G, U, R));
-      return
-        (True, No_Value, 0, 0, G'Length, (Nominal, Sigma), G, Remark);
+      return (True, No_Value, 0, 0, G'Length, (Nominal, Sigma), G, Remark);
    end Build;
 end Ricemath_Uncertainty;

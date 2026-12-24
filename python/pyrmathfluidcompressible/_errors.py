@@ -12,6 +12,7 @@ from ._native import (
 )
 
 FIRST_POSITION_CODE = 256
+FIRST_UNCERTAIN_KIND = 7
 
 
 class FluidCompressibleError(Exception):
@@ -23,7 +24,11 @@ class FluidCompressibleError(Exception):
         flags = detail.set
         self.status = status
         self.kind: int = lib.rm_comp_error_kind(status)
-        self.kind_name: str = lib.rm_comp_error_kind_name(status).decode()
+        self.kind_name: str = (
+            lib.rm_fluid_compressible_u_status_name(status).decode()
+            if self.kind >= FIRST_UNCERTAIN_KIND
+            else lib.rm_comp_error_kind_name(status).decode()
+        )
         self.name: str = detail.field.decode()
         self.reason: str = detail.reason.decode()
         self.position: int | None = (status >> 8) - 1 if status >= FIRST_POSITION_CODE else None
@@ -61,7 +66,26 @@ class UnknownCoreError(FluidCompressibleError):
     """An unrecognized core error."""
 
 
+class BadStdDevError(InvalidInputError):
+    """A standard deviation is negative, infinite or NaN (`name` is `std_dev`)."""
+
+
+class BadCorrelationError(InvalidInputError):
+    """The correlation matrix is not valid."""
+
+
+class UnavailableError(NoValueError):
+    """The only output has no correct standard deviation."""
+
+
+class NearLimitWarning(UserWarning):
+    """An input is within two standard deviations of a limit or a nearby corner."""
+
+
 _KINDS: dict[int, type[FluidCompressibleError]] = {
+    7: BadStdDevError,
+    8: BadCorrelationError,
+    9: UnavailableError,
     1: InvalidInputError,
     2: NoValueError,
     3: NoConvergenceError,
