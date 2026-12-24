@@ -33,6 +33,8 @@ func smoothCases() map[string]smoothCase {
 		"rayleigh_pressure_ratio":        {RayleighPressureRatio[float64], RayleighPressureRatioU[float64], RayleighPressureRatioPropagate[float64]},
 		"rayleigh_density_ratio":         {RayleighDensityRatio[float64], RayleighDensityRatioU[float64], RayleighDensityRatioPropagate[float64]},
 		"rayleigh_velocity_ratio":        {RayleighVelocityRatio[float64], RayleighVelocityRatioU[float64], RayleighVelocityRatioPropagate[float64]},
+		"rayleigh_temperature_ratio":     {RayleighTemperatureRatio[float64], RayleighTemperatureRatioU[float64], RayleighTemperatureRatioPropagate[float64]},
+		"prandtl_meyer_angle":            {PrandtlMeyerAngle[float64], PrandtlMeyerAngleU[float64], PrandtlMeyerAnglePropagate[float64]},
 	}
 }
 
