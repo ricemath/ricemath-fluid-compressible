@@ -31,8 +31,6 @@ func conePressureRatioD(g, m dual) dual {
 
 // coneFlowDual returns the dual numbers of the cone angle, the surface Mach number and the surface
 // pressure ratio, or false when the march finds no surface.
-//
-// one march with its root fold stays in one function
 func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 	g, m, b := dvar(gf, 0), dvar(mf, 1), dvar(bf, 2)
 	deflection := obDual(0, g, m, b)
@@ -50,15 +48,7 @@ func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 	for i := 1; i < steps; i++ {
 		nr, nt := coneStepD(a, theta, vr, vt, h)
 		if nt.v >= 0 {
-			low, high := 0.0, h.v
-			for j := 0; j < 53; j++ {
-				mid := (low + high) / 2
-				if _, t := coneStepD(a, theta, vr, vt, dconst(mid)); t.v < 0 {
-					low = mid
-				} else {
-					high = mid
-				}
-			}
+			high := coneBisect(a, theta, vr, vt, h.v)
 			hv := dvar(high, 3)
 			radialEnd, tangentEnd := coneStepD(a, theta, vr, vt, hv)
 			var dh [3]float64
@@ -91,6 +81,20 @@ func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 		vr, vt = nr, nt
 	}
 	return [3]dual{}, false
+}
+
+// coneBisect finds the step length below hi at which the tangent speed reaches zero.
+func coneBisect(a, theta, vr, vt dual, hi float64) float64 {
+	low, high := 0.0, hi
+	for j := 0; j < 53; j++ {
+		mid := (low + high) / 2
+		if _, t := coneStepD(a, theta, vr, vt, dconst(mid)); t.v < 0 {
+			low = mid
+		} else {
+			high = mid
+		}
+	}
+	return high
 }
 
 func noConeSurface() error {

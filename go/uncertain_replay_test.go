@@ -150,11 +150,50 @@ func refClose(a, b float64) bool { return math.Abs(a-b) <= 1e-9*math.Abs(b)+1e-1
 // search finds the peak wave angle to about 1e-8 and a partial derivative changes at first order with it.
 func peakClose(a, b float64) bool { return math.Abs(a-b) <= 1e-6*math.Abs(b)+1e-13 }
 
+// replayClose picks the tolerance of the reference rows of a function.
+func replayClose(name string) func(a, b float64) bool {
+	if name == "conical_shock_max_cone_angle_taylor_maccoll" {
+		return peakClose
+	}
+	return refClose
+}
+
+// replayRow splits the numbers of a row into inputs, standard deviations and reference values.
+func replayRow(fn refFn, fields []string) (v, u, ref []float64) {
+	var nums []float64
+	for _, s := range fields {
+		if s != "" {
+			nums = append(nums, must(strconv.ParseFloat(s, 64)))
+		}
+	}
+	n := fn.n
+	if n == 2 && len(nums) == 8 { // gamma, x, u_gamma, u_x, value, gradient, std_dev
+		return nums[:2], nums[2:4], nums[4:7]
+	}
+	u = make([]float64, n)
+	for i := range u {
+		u[i] = 1e-5 * float64(i+1) * math.Abs(nums[i])
+	}
+	return nums[:n], u, nums[n : 2*n+1]
+}
+
+// replayOutput gives the index of the named output of a function.
+func replayOutput(t *testing.T, fn refFn, suffix, row string) int {
+	if fn.outs == nil {
+		return 0
+	}
+	for i, o := range fn.outs {
+		if o == suffix {
+			return i
+		}
+	}
+	require(t, false, "unknown output", row)
+	return 0
+}
+
 // Scenario "Complete reference replay": the functions that cross seams, take a regime or a branch,
 // or have several outputs. Each row gives value, gradient and standard deviation, and the
 // plain bits of the nominal value.
-//
-// one table-driven replay keeps every reference row together
 func TestCompleteReferenceReplay(t *testing.T) {
 	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	require(t, err == nil, err)
@@ -173,34 +212,9 @@ func TestCompleteReferenceReplay(t *testing.T) {
 		if !ok {
 			continue
 		}
-		var nums []float64
-		for _, s := range f[2:] {
-			if s != "" {
-				nums = append(nums, must(strconv.ParseFloat(s, 64)))
-			}
-		}
+		v, u, ref := replayRow(fn, f[2:])
 		n := fn.n
-		var v, ref []float64
-		var u []float64
-		if n == 2 && len(nums) == 8 { // gamma, x, u_gamma, u_x, value, gradient, std_dev
-			v, u, ref = nums[:2], nums[2:4], nums[4:7]
-		} else {
-			v, ref = nums[:n], nums[n:2*n+1]
-			u = make([]float64, n)
-			for i := range u {
-				u[i] = 1e-5 * float64(i+1) * math.Abs(v[i])
-			}
-		}
-		k := 0
-		if fn.outs != nil {
-			k = -1
-			for i, o := range fn.outs {
-				if o == suffix {
-					k = i
-				}
-			}
-			require(t, k >= 0, "unknown output", f[0])
-		}
+		k := replayOutput(t, fn, suffix, f[0])
 		zero := make([]float64, n)
 		outs, err := fn.run(f[1], v, zero)
 		require(t, err == nil, line, err)
@@ -209,11 +223,7 @@ func TestCompleteReferenceReplay(t *testing.T) {
 		require(t, refClose(o.p.Output.Value, ref[0]), line, o.p.Output.Value, ref[0])
 		require(t, o.p.Output.StdDev == 0, line)
 		for i := 0; i < n; i++ {
-			closeFn := refClose
-			if name == "conical_shock_max_cone_angle_taylor_maccoll" {
-				closeFn = peakClose
-			}
-			require(t, closeFn(float64(o.p.Gradient[i]), ref[i+1]), line, i, o.p.Gradient[i], ref[i+1])
+			require(t, replayClose(name)(float64(o.p.Gradient[i]), ref[i+1]), line, i, o.p.Gradient[i], ref[i+1])
 		}
 		outs, err = fn.run(f[1], v, u)
 		require(t, err == nil, line, err)
@@ -222,11 +232,7 @@ func TestCompleteReferenceReplay(t *testing.T) {
 			d := ref[i+1] * u[i]
 			sum += d * d
 		}
-		closeFn := refClose
-		if name == "conical_shock_max_cone_angle_taylor_maccoll" {
-			closeFn = peakClose
-		}
-		require(t, closeFn(outs[k].p.Output.StdDev, math.Sqrt(sum)), line, outs[k].p.Output.StdDev, math.Sqrt(sum))
+		require(t, replayClose(name)(outs[k].p.Output.StdDev, math.Sqrt(sum)), line, outs[k].p.Output.StdDev, math.Sqrt(sum))
 		seen[name+":"+suffix]++
 	}
 	for name, fn := range fns {

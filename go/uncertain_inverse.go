@@ -56,8 +56,10 @@ func invForward(k invKind, y, g, m float64) [2]float64 {
 		return gradFannoT(s)
 	case iFannoP:
 		return gradFannoP(s)
+	case iNsPt:
+		return gradNsPt(s)
 	}
-	return gradNsPt(s)
+	return [2]float64{}
 }
 
 // invLimits returns the names and the limits of [gamma, second input] of kind k.
@@ -74,6 +76,8 @@ func invLimits(k invKind, g float64) (string, Limit) {
 		return "ratio", Limit{Lo: 0, HasLo: true, LoOpen: true}
 	case iNsPt:
 		return "ratio", Limit{Lo: 0, HasLo: true, LoOpen: true, Hi: 1, HasHi: true}
+	case iIsenT, iIsenP, iIsenRho, iNsP, iNsT:
+		// these kinds only need the lower limit of one
 	}
 	return "ratio", one
 }
