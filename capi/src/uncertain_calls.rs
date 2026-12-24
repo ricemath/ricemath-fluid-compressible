@@ -17,10 +17,7 @@ use ricemath_fluid_compressible::{
 use std::panic::catch_unwind;
 
 /// Runs `call` and turns an error or a panic into a fault. `names` are the argument names of the call.
-fn run<R>(
-    names: &[&str],
-    call: impl FnOnce() -> Result<R, UncertainError>,
-) -> Result<R, Fault> {
+fn run<R>(names: &[&str], call: impl FnOnce() -> Result<R, UncertainError>) -> Result<R, Fault> {
     match catch_unwind(AssertUnwindSafe(call)) {
         Ok(Ok(v)) => Ok(v),
         Ok(Err(e)) => Err(fault_of_uncertain(&e, names)),
@@ -65,8 +62,9 @@ unsafe fn read_vec<T: Copy, const N: usize>(p: *const T) -> [T; N] {
 /// `p` is null or valid for `N * N` reads.
 unsafe fn read_matrix<T: Copy, const N: usize>(p: *const T) -> Option<[[T; N]; N]> {
     // SAFETY: the caller guarantees `N * N` readable values at a non-null `p`.
-    (!p.is_null())
-        .then(|| core::array::from_fn(|i| core::array::from_fn(|j| unsafe { p.add(i * N + j).read() })))
+    (!p.is_null()).then(|| {
+        core::array::from_fn(|i| core::array::from_fn(|j| unsafe { p.add(i * N + j).read() }))
+    })
 }
 
 /// Writes the gradient when the buffer exists.
@@ -90,32 +88,77 @@ fn check_devs<T: Float>(inputs: &[&'static str], std_devs: &[T]) -> Result<(), U
     Ok(())
 }
 
-/// The output of a result.
+/// The value, deviation and note of a result.
 fn out_of<T: Float>(r: &Uncertain<T>, inputs: &[&str]) -> (T, T, i32) {
     (r.value, r.std_dev, note_of(r, inputs))
 }
 
-/// Keeps the type of a propagated result in one place.
-fn grad_of<T: Float, const N: usize>(p: &Propagated<T, N>) -> [T; N] {
-    p.gradient
-}
-
 macro_rules! forms {
-    ($base:ident, $core:ident, $n:literal, [$($arg:ident),+] $(, $code:ident => $conv:ident, $reason:literal)?) => {
-        forms!(@u $base, "", f64, RmMeasured, RmMeasuredOut, $core, [$($arg),+] $(, $code => $conv, $reason)?);
-        forms!(@u $base, "_f32", f32, RmMeasuredF32, RmMeasuredOutF32, $core, [$($arg),+] $(, $code => $conv, $reason)?);
-        forms!(@p $base, "", f64, RmMeasuredOut, $core, $n, [$($arg),+] $(, $code => $conv, $reason)?);
-        forms!(@p $base, "_f32", f32, RmMeasuredOutF32, $core, $n, [$($arg),+] $(, $code => $conv, $reason)?);
+    ($u:ident, $uf:ident, $p:ident, $pf:ident, $cu:ident, $cp:ident, $n:literal, [$($arg:ident),+] $(, $code:ident => $conv:ident, $reason:literal)?) => {
+        forms!(@u $u, f64, RmMeasured, RmMeasuredOut, $cu, [$($arg),+] $(, $code => $conv, $reason)?);
+        forms!(@u $uf, f32, RmMeasuredF32, RmMeasuredOutF32, $cu, [$($arg),+] $(, $code => $conv, $reason)?);
+        forms!(@p $p, f64, RmMeasuredOut, $cp, $n, [$($arg),+] $(, $code => $conv, $reason)?);
+        forms!(@p $pf, f32, RmMeasuredOutF32, $cp, $n, [$($arg),+] $(, $code => $conv, $reason)?);
     };
-    (@u $base:ident, $suffix:literal, $t:ty, $m:ty, $mo:ty, $core:ident, [$($arg:ident),+] $(, $code:ident => $conv:ident, $reason:literal)?) => {
-        const _: () = {
-            #[doc = concat!("The `_u` form of `", stringify!($base), "`: measured inputs in plain order, a note in the output.")]
-            ///
-            /// Writes `out` only on success and returns the status code.
-            /// # Safety
-            /// `out` is null or valid for one aligned write; `detail` is null or valid for one aligned write.
-            #[unsafe(no_mangle)]
-            pub unsafe extern "C" fn $base(){}
-        };
+    (@u $name:ident, $t:ty, $m:ty, $mo:ty, $cu:ident, [$($arg:ident),+] $(, $code:ident => $conv:ident, $reason:literal)?) => {
+        #[doc = concat!("The uncertain form `", stringify!($name), "`: measured inputs in plain order, a note in the output.")]
+        ///
+        /// Writes `out` only on success and returns the status code.
+        /// # Safety
+        /// `out` is null or valid for one aligned write; `detail` is null or valid for one aligned write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $m,)+ $($code: i32,)? out: *mut $mo, detail: *mut RmCompErrorDetail) -> i32 {
+            let names: &[&'static str] = &[$(stringify!($arg),)+ $(stringify!($code),)? "out"];
+            let inputs: &[&'static str] = &[$(stringify!($arg)),+];
+            let result = (|| -> Result<$mo, Fault> {
+                if out.is_null() {
+                    return Err(null_fault(names, "out"));
+                }
+                $(let $code = $conv($code).ok_or_else(|| code_fault(names, stringify!($code), $reason))?;)?
+                let r: Uncertain<$t> = run(names, || {
+                    Ok(math::$cu($(measured::<$t>(stringify!($arg), $arg.value, $arg.std_dev)?,)+ $($code)?)?)
+                })?;
+                Ok(<$mo>::from(out_of(&r, inputs)))
+            })();
+            // SAFETY: `result` is `Ok` only after the null check of `out`; the caller guarantees a valid write.
+            finish(result.map(|o| unsafe { out.write(o) }), detail)
+        }
+    };
+    (@p $name:ident, $t:ty, $mo:ty, $cp:ident, $n:literal, [$($arg:ident),+] $(, $code:ident => $conv:ident, $reason:literal)?) => {
+        #[doc = concat!("The lower-level form `", stringify!($name), "`: row-major values, deviations and correlation, the full gradient.")]
+        ///
+        /// Writes `out` and `out_grad` only on success and returns the status code.
+        /// # Safety
+        /// `values` and `std_devs` are valid for N reads, `correlation` is null or valid for N*N reads,
+        /// `out` is valid for one aligned write, `out_grad` is null or valid for N writes, and `detail`
+        /// is null or valid for one aligned write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(values: *const $t, std_devs: *const $t, correlation: *const $t, $($code: i32,)? out: *mut $mo, out_grad: *mut $t, detail: *mut RmCompErrorDetail) -> i32 {
+            let inputs: &[&'static str] = &[$(stringify!($arg)),+];
+            let result = (|| -> Result<($mo, [$t; $n]), Fault> {
+                if values.is_null() {
+                    return Err(null_fault(&[], "values"));
+                }
+                if std_devs.is_null() {
+                    return Err(null_fault(&[], "std_devs"));
+                }
+                if out.is_null() {
+                    return Err(null_fault(&[], "out"));
+                }
+                $(let $code = $conv($code).ok_or_else(|| code_fault(&[], stringify!($code), $reason))?;)?
+                // SAFETY: the caller guarantees `$n` values, deviations and (when not null) `$n * $n` correlations.
+                let (v, s, c) = unsafe {
+                    (read_vec::<$t, $n>(values), read_vec::<$t, $n>(std_devs), read_matrix::<$t, $n>(correlation))
+                };
+                let p: Propagated<$t, $n> = run(inputs, || {
+                    check_devs(inputs, &s)?;
+                    Ok(math::$cp(v, s, c.as_ref() $(, $code)?)?)
+                })?;
+                Ok((<$mo>::from(out_of(&p.output, inputs)), p.gradient))
+            })();
+            // SAFETY: `result` is `Ok` only after the null checks; the caller guarantees the writes.
+            finish(result.map(|(o, g)| unsafe { out.write(o); write_grad(out_grad, &g); }), detail)
+        }
     };
 }
+include!("uncertain_calls_list.rs");
