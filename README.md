@@ -52,7 +52,7 @@ The repository of this crate also has ports and bindings for other languages. Ea
 
 - Python: `pip install pyrmathfluidcompressible`. This is a platform wheel with the C library inside. See [Python guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/python.md).
 - JavaScript and TypeScript: `npm install @ricemath/fluid-compressible`. Use Node 22 or later. This is a WebAssembly module with types, in `f64` and `f32`. See [WebAssembly guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/wasm.md).
-- Go: package `fluidcompressible`, standard library only. `go get` does not work yet. Build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
+- Go: package `fluidcompressible`, standard library only. Install it with `go get ricemath.com/fluid-compressible@v0.1.2`. You can also build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
 - C: a static and a shared library with `f64` and `f32` entry points. In a checkout, run `cargo build --release -p ricemath-fluid-compressible-capi`. See the [C guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md).
 - Perl (FFI::Platypus, `f64` and `f32`): `cpanm Math::RiceMath::FluidCompressible`, or build from a checkout. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
 - MATLAB and Octave (double and single): build from a checkout. See the [MATLAB guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md).
