@@ -9,3 +9,4 @@
 - 2026-12-24T01:49:17Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-baba575bd8df4b4b8fb09a8ac98b778e.md, go/uncertain_smooth.go.
 - 2026-12-24T01:50:18Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-baba575bd8df4b4b8fb09a8ac98b778e.md, go/uncertain_smooth.go.
 - 2026-12-24T01:51:18Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-baba575bd8df4b4b8fb09a8ac98b778e.md, go/uncertain_smooth.go.
+gofumpt fix committed (3070ee15); gate running in background to confirm green.
