@@ -32,14 +32,15 @@ procedure Check_Measured is
       for K in Line'Range loop
          if Line (K) = ASCII.HT or else K = Line'Last then
             Count := Count + 1;
-            Start (Count) := Last + 1;
-            Field (Count) := (if Line (K) = ASCII.HT then K - 1 else K);
+            if Count <= 10 then
+               Start (Count) := Last + 1;
+               Field (Count) := (if Line (K) = ASCII.HT then K - 1 else K);
+            end if;
             Last := K;
          end if;
       end loop;
-      if Line (Start (1) .. Field (1))'Length < 21
+      if Count /= 10 or else Field (1) - Start (1) < 20
         or else Line (Start (1) .. Start (1) + 10) /= "isentropic_"
-        or else Count /= 10
       then
          return;
       end if;
