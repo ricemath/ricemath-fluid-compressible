@@ -6,6 +6,7 @@ RICEMATH_FLUID_COMPRESSIBLE_LIB or target/release (build with the gate's cargo c
 """
 
 import ctypes
+import importlib
 import inspect
 import math
 import os
@@ -17,10 +18,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-os.environ.setdefault("RICEMATH_FLUID_COMPRESSIBLE_LIB", str(ROOT / "target/release/libricemath_fluid_compressible_capi.so"))
+LIB = ROOT / "target/release/libricemath_fluid_compressible_capi.so"
+os.environ.setdefault("RICEMATH_FLUID_COMPRESSIBLE_LIB", str(LIB))
 
-from pyrmathfluidcompressible import _errors, _functions  # pyright: ignore[reportMissingImports]
-from pyrmathfluidcompressible._native import Detail, MeasuredOut, load  # pyright: ignore[reportMissingImports]
+_errors = importlib.import_module("pyrmathfluidcompressible._errors")
+_functions = importlib.import_module("pyrmathfluidcompressible._functions")
+_native = importlib.import_module("pyrmathfluidcompressible._native")
+Detail, MeasuredOut, load = _native.Detail, _native.MeasuredOut, _native.load
 
 F = _functions.FUNCTIONS
 TABLE = dict(_functions.TABLE)
@@ -31,20 +35,24 @@ class Aff:
     """A small offline uncertain number: nominal plus linear terms in independent unit sources."""
 
     def __init__(self, nominal: float, terms: dict[int, float]) -> None:
+        """Store the nominal value and the linear terms."""
         self.nominal = nominal
         self.terms = terms
 
     @classmethod
     def new(cls, nominal: float, std_dev: float) -> "Aff":
+        """Make a value with its own independent source."""
         key = len(BASES)
         BASES[key] = 1.0
         return cls(nominal, {key: std_dev})
 
     @property
     def std_dev(self) -> float:
+        """Return the standard deviation."""
         return math.sqrt(sum(c * c * BASES[k] ** 2 for k, c in self.terms.items()))
 
     def covariance(self, other: "Aff") -> float:
+        """Return the covariance with another value."""
         return sum(c * other.terms.get(k, 0.0) for k, c in self.terms.items())
 
     def _lin(self, other: object, sign: float, scale: float = 1.0) -> "Aff":
@@ -58,17 +66,21 @@ class Aff:
         return Aff(nominal, terms)
 
     def __add__(self, other: object) -> "Aff":
+        """Add a number or value."""
         return self._lin(other, 1.0)
 
     __radd__ = __add__
 
     def __sub__(self, other: object) -> "Aff":
+        """Subtract a number or value."""
         return self._lin(other, -1.0)
 
     def __rsub__(self, other: object) -> "Aff":
+        """Subtract from a number."""
         return (self * -1.0) + other
 
     def __mul__(self, scale: float) -> "Aff":
+        """Scale by a number."""
         return Aff(self.nominal * scale, {k: c * scale for k, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -78,11 +90,13 @@ class Bare:
     """An uncertain number with no covariance accessor and no operators needed."""
 
     def __init__(self, nominal: float, std_dev: float) -> None:
+        """Store the nominal value and deviation."""
         self.nominal = nominal
         self.std_dev = std_dev
 
 
 def reference_rows() -> list[tuple[str, str, float, float, float, float, float]]:
+    """Read the reference rows of the generator file."""
     rows = []
     for line in (ROOT / "tests/data/uncertain_reference.tsv").read_text().splitlines():
         parts = line.split("\t")
@@ -90,7 +104,8 @@ def reference_rows() -> list[tuple[str, str, float, float, float, float, float]]
             continue
         if len(TABLE[parts[0]]) < 2 or TABLE[parts[0]][:1] != ("gamma",):
             continue
-        rows.append((parts[0], parts[1], *(float(p) for p in (parts[2], parts[3], parts[4], parts[5], parts[9]))))
+        numbers = [float(parts[i]) for i in (2, 3, 4, 5, 9)]
+        rows.append((parts[0], parts[1], *numbers))
     return rows
 
 
@@ -147,8 +162,12 @@ def test_python_preserves_correlations_across_calls() -> None:
     assert (a - b).std_dev == 0.0
     c = F["isentropic_pressure_ratio"](1.4, shared)
     step = 1e-6
-    slope = lambda n: (F[n](1.4, 0.3 + step) - F[n](1.4, 0.3 - step)) / (2 * step)
-    expected = abs(slope("isentropic_pressure_ratio") - slope("isentropic_temperature_ratio")) * 0.01
+
+    def slope(n: str) -> float:
+        return (F[n](1.4, 0.3 + step) - F[n](1.4, 0.3 - step)) / (2 * step)
+
+    difference = slope("isentropic_pressure_ratio") - slope("isentropic_temperature_ratio")
+    expected = abs(difference) * 0.01
     assert (c - a).std_dev == pytest.approx(expected, rel=1e-6)
     # Two inputs linked by one source: the covariance accessor reaches C as a correlation.
     source = Aff.new(0.0, 1.0)
@@ -186,7 +205,8 @@ def test_python_preserves_complete_corner_gradients() -> None:
     name = "fanno_friction_parameter"
     values, stds = (ctypes.c_double * 2)(1.4, 1.0), (ctypes.c_double * 2)(0.0, 0.0001)
     out, grad, detail = MeasuredOut(), (ctypes.c_double * 2)(), Detail()
-    code = getattr(load(), f"rm_comp_{name}_propagate")(values, stds, None, ctypes.byref(out), grad, ctypes.byref(detail))
+    propagate = getattr(load(), f"rm_comp_{name}_propagate")
+    code = propagate(values, stds, None, ctypes.byref(out), grad, ctypes.byref(detail))
     assert code == 0
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
