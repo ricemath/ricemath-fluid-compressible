@@ -867,3 +867,95 @@ All checks passed!
    Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi)
    Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work)
    Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 35.23s
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-compressible/4db63a85bf4d03e3/out/ricemath_fluid_compressible-4db63a85bf4d03e3)
+
+running 36 tests
+test error::tests::checks_gamma ... ok
+test error::tests::checks_at_least_one ... ok
+test error::tests::checks_non_negative ... ok
+test error::tests::checks_value ... ok
+test error::tests::checks_positive ... ok
+test error::tests::checks_wave_angle ... ok
+test error::tests::errors_display ... ok
+test fanno::tests::series_matches_logarithm ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test isentropic::tests::errors ... ok
+test isentropic::tests::mach_zero_and_one ... ok
+test rayleigh_inverse::tests::exponential_reciprocals_keep_the_low_part ... ok
+test rayleigh_inverse::tests::logarithm_reduction_and_series_keep_double_precision ... ok
+test rayleigh_inverse::tests::mach_zero_pressure_limit_has_an_exact_side ... ok
+test rayleigh_inverse::tests::mach_zero_pressure_limit_at_an_exact_dyadic_value_is_not_above ... ok
+test rayleigh_inverse::tests::multiplication_keeps_both_cross_terms ... ok
+test rayleigh_inverse::tests::split_product_preserves_the_rounding_residual ... ok
+test rayleigh_inverse::tests::logarithm_boundary_matches_independent_exponential_bounds ... ok
+test regime::tests::branches_differ ... ok
+test solve::mutants_9_tests::exact_root_stops_before_testing_its_residual_sign ... ok
+test solve::tests::a_step_function_stops_at_the_jump ... ok
+test solve::tests::ends_and_no_value ... ok
+test solve::tests::errors_pass_through ... ok
+test solve::tests::mutation_illinois_repeated_endpoint_weights ... ok
+test solve::tests::mutation_growth_limit_and_no_growth_counts ... ok
+test solve::tests::mutation_interpolation_and_safeguard_trace ... ok
+test solve::tests::growth ... ok
+test solve::tests::mutation_refinement_limit_is_an_error ... ok
+test solve::tests::mutation_refinement_selects_closer_endpoint_and_breaks_ties_low ... ok
+test solve::tests::mutation_rounded_secant_uses_midpoint_instead_of_stopping ... ok
+test solve::tests::mutation_subnormal_midpoint_cannot_advance ... ok
+test solve::tests::mutation_tolerance_and_residual_ties ... ok
+test solve::tests::rising_and_falling ... ok
+test tests::version_is_set ... ok
+test rayleigh_inverse::tests::pressure_endpoint_sides_match_exact_integer_powers ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-compressible/44360d2912ae8079/out/batch-44360d2912ae8079)
+
+running 8 tests
+test common::tests::field_rejects_missing_column - should panic ... ok
+test common::tests::parsing_branches_and_bounds ... ok
+test runtime_dispatch ... ok
+test length_errors_write_nothing ... ok
+test finite_bit_patterns ... ok
+test isolated_errors ... ok
+values.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.9999999999999998 }
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 1.5935814066080218 }
+values_f32.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 11, x_rows: 110, mono_steps: 104, worst: 0.7572815972208744 }
+values_f32.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 56, x_rows: 66, mono_steps: 60, worst: 0.8920198382163561 }
+test fixture_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-fluid-compressible/0dcceb29001efc8b/out/doc_examples-0dcceb29001efc8b)
+
+running 17 tests
+test guide_fanno_flow_block_2 ... ok
+test guide_index_lists_every_page ... ok
+test guide_isentropic_ratios_block_2 ... ok
+test guide_normal_shock_block_1 ... ok
+test guide_normal_shock_block_2 ... ok
+test guide_fanno_flow_block_1 ... ok
+test guide_isentropic_ratios_block_1 ... ok
+test guide_oblique_shock_block_1 ... ok
+test guide_oblique_shock_block_2 ... ok
+test guide_prandtl_meyer_block_1 ... ok
+test guide_prandtl_meyer_block_2 ... ok
+test guide_rayleigh_flow_block_1 ... ok
+test guide_rayleigh_flow_block_2 ... ok
+test readme_quick_start_programs_match_their_tested_copies ... ok
+test guide_and_readme_links_resolve_to_files ... ok
+test readme_indexes_every_root_function ... ok
+test readme_function_examples_run_and_print_their_result ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/expansion_x28.rs (target/debug/build/ricemath-fluid-compressible/8537364637453734/out/expansion_x28-8537364637453734)
+
+running 6 tests
+test polar_matches_reference ... ok
+test reflections_match_reference ... ok
+test edge_cases_and_bad_inputs ... ok
+test vibrating_gas_matches_reference ... ok
+test cone_flow_matches_reference ... ok
