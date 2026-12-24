@@ -294,64 +294,93 @@ static void limits(tally *t)
 }
 
 /* Given invalid calls, when they run, then each reports its error and keeps every output byte. */
-static void errors(tally *t)
+static void errors_input(tally *t, const call_row *row)
 {
-    const call_row *row = find("normal_shock_mach");
-    const call_row *area = find("isentropic_mach_from_area_ratio");
-    double v[2] = {1.4, 2.0}, s[2] = {0.01, 0.01}, bad[3] = {-1.0, (double)INFINITY, (double)NAN};
-    double g[2], g0[2];
+    double v[2] = {1.4, 2.0};
+    double s[2] = {0.01, 0.01};
+    double bad[3] = {-1.0, (double)INFINITY, (double)NAN};
+    double g[2] = {0.0, 0.0};
+    double g0[2];
     double r[4] = {2.0, 0.0, 0.0, 1.0};
-    rm_measured_out o, o0;
+    rm_measured_out o = {0.0, 0.0, 0};
+    rm_measured_out o0;
     rm_comp_error_detail d;
-    rm_measured m1, m2;
-    int i, st;
-    t->checked++;
-    if (row == NULL || area == NULL) {
-        t->failures++;
-        return;
-    }
+    rm_measured m1 = {1.4, 0.0};
+    rm_measured m2 = {2.0, -1.0};
+    int i;
+    int st;
     memset(&o0, 0xAB, sizeof o0);
     memset(g0, 0xCD, sizeof g0);
     for (i = 0; i < 3; i++) {
         s[1] = bad[i];
-        memcpy(&o, &o0, sizeof o);
+        o = o0;
         memcpy(g, g0, sizeof g);
         check(t, kind(row->u(v, s, 0, &o)) == RM_COMP_BAD_STD_DEV, "u bad std_dev", row->name);
         check(t, kind(row->p(v, s, NULL, 0, &o, g)) == RM_COMP_BAD_STD_DEV, "propagate bad std_dev", row->name);
-        check(t, memcmp(&o, &o0, sizeof o) == 0 && memcmp(g, g0, sizeof g) == 0, "bad std_dev keeps buffers", row->name);
+        check(t, same_out(&o, &o0) && same_arr(g, g0, 2), "bad std_dev keeps buffers", row->name);
     }
-    m1.value = 1.4;
-    m1.std_dev = 0.0;
-    m2.value = 2.0;
-    m2.std_dev = bad[0];
     memset(&d, 0x55, sizeof d);
     st = rm_comp_normal_shock_mach_u(m1, m2, &o, &d);
     check(t, kind(st) == RM_COMP_BAD_STD_DEV && (st >> 8) - 1 == 1 && st == d.code, "bad std_dev code and position", row->name);
     check(t, strcmp(d.field, "std_dev") == 0, "bad std_dev field", row->name);
     s[1] = 0.01;
     v[1] = 0.5;
-    memcpy(&o, &o0, sizeof o);
-    check(t, kind(row->u(v, s, 0, &o)) == RM_COMP_INVALID_INPUT && memcmp(&o, &o0, sizeof o) == 0, "out of range nominal", row->name);
-    check(t, kind(row->p(v, s, NULL, 0, &o, g)) == RM_COMP_INVALID_INPUT && memcmp(g, g0, sizeof g) == 0, "propagate out of range", row->name);
+    o = o0;
+    check(t, kind(row->u(v, s, 0, &o)) == RM_COMP_INVALID_INPUT && same_out(&o, &o0), "out of range nominal", row->name);
+    check(t, kind(row->p(v, s, NULL, 0, &o, g)) == RM_COMP_INVALID_INPUT && same_arr(g, g0, 2), "propagate out of range", row->name);
     v[1] = 2.0;
     memcpy(g, g0, sizeof g);
-    check(t, kind(row->p(v, s, r, 0, &o, g)) == RM_COMP_BAD_CORRELATION && memcmp(g, g0, sizeof g) == 0, "bad correlation", row->name);
+    check(t, kind(row->p(v, s, r, 0, &o, g)) == RM_COMP_BAD_CORRELATION && same_arr(g, g0, 2), "bad correlation", row->name);
+}
+
+static void errors_null(tally *t, const call_row *row)
+{
+    double v[2] = {1.4, 2.0};
+    double s[2] = {0.01, 0.01};
+    double g[2] = {0.0, 0.0};
+    rm_measured_out o = {0.0, 0.0, 0};
+    rm_comp_error_detail d;
+    rm_measured m1 = {1.4, 0.0};
+    memset(&d, 0x55, sizeof d);
     check(t, kind(rm_comp_normal_shock_mach_u(m1, m1, NULL, &d)) == RM_COMP_NULL_POINTER, "NULL out", row->name);
     check(t, kind(rm_comp_normal_shock_mach_propagate(NULL, s, NULL, &o, g, &d)) == RM_COMP_NULL_POINTER, "NULL values", row->name);
     check(t, strcmp(d.field, "values") == 0, "NULL values field", row->name);
     check(t, kind(rm_comp_normal_shock_mach_propagate(v, NULL, NULL, &o, g, NULL)) == RM_COMP_NULL_POINTER, "NULL std_devs", row->name);
     check(t, kind(rm_comp_normal_shock_mach_propagate(v, s, NULL, NULL, g, NULL)) == RM_COMP_NULL_POINTER, "NULL out propagate", row->name);
-    /* The slope of the area ratio is not finite at ratio 1: no output is available. */
-    v[0] = 1.4;
-    v[1] = 1.0;
-    s[0] = 0.0;
-    s[1] = 0.01;
-    memcpy(&o, &o0, sizeof o);
+}
+
+/* The slope of the area ratio is not finite at ratio 1: no output is available. */
+static void errors_unavailable(tally *t, const call_row *area)
+{
+    double v[2] = {1.4, 1.0};
+    double s[2] = {0.0, 0.01};
+    double g[2];
+    double g0[2];
+    rm_measured_out o0;
+    rm_measured_out o;
+    int st;
+    memset(&o0, 0xAB, sizeof o0);
+    memset(g0, 0xCD, sizeof g0);
+    o = o0;
     memcpy(g, g0, sizeof g);
     st = area->u(v, s, 0, &o);
-    check(t, kind(st) == RM_COMP_UNAVAILABLE && memcmp(&o, &o0, sizeof o) == 0, "no available output", area->name);
-    check(t, kind(area->p(v, s, NULL, 0, &o, g)) == RM_COMP_UNAVAILABLE && memcmp(g, g0, sizeof g) == 0, "propagate no output", area->name);
+    check(t, kind(st) == RM_COMP_UNAVAILABLE && same_out(&o, &o0), "no available output", area->name);
+    check(t, kind(area->p(v, s, NULL, 0, &o, g)) == RM_COMP_UNAVAILABLE && same_arr(g, g0, 2), "propagate no output", area->name);
     check(t, strcmp(rm_fluid_compressible_u_status_name(st), "unavailable") == 0, "status name", area->name);
+}
+
+static void errors(tally *t)
+{
+    const call_row *row = find("normal_shock_mach");
+    const call_row *area = find("isentropic_mach_from_area_ratio");
+    t->checked++;
+    if (row == NULL || area == NULL) {
+        t->failures++;
+        return;
+    }
+    errors_input(t, row);
+    errors_null(t, row);
+    errors_unavailable(t, area);
 }
 
 typedef struct {
