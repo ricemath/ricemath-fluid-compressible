@@ -112,8 +112,8 @@ func smoothPropagate[T Float](k smoothKind, plain func(T, T) (T, error), values,
 		return Propagated[T]{}, err
 	}
 	grad := smoothGradient(k, float64(v), float64(values[0]), float64(values[1]))
-	in := []Measured[T]{Measured[T]{Value: values[0], StdDev: stdDevs[0]}, Measured[T]{Value: values[1], StdDev: stdDevs[1]}}
-	lim := []Limit{Limit{Lo: 1, HasLo: true, LoOpen: true}, smoothMachLimit(k)}
+	in := []Measured[T]{{Value: values[0], StdDev: stdDevs[0]}, {Value: values[1], StdDev: stdDevs[1]}}
+	lim := []Limit{{Lo: 1, HasLo: true, LoOpen: true}, smoothMachLimit(k)}
 	return Propagate(v, grad[:], in, corr, []string{"gamma", "mach"}, lim)
 }
 
