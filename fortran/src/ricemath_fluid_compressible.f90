@@ -1595,6 +1595,758 @@ module ricemath_fluid_compressible
     end function
   end interface
 
+  ! BEGIN GENERATED MEASURED SPEC (tools/gen_fortran_measured.py)
+  public :: measured, measured_result, note_text
+  integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7
+  integer(c_int32_t), parameter, public :: rm_bad_correlation = 8
+  integer(c_int32_t), parameter, public :: rm_unavailable = 9
+  integer(c_int32_t), parameter, public :: rm_note_near_limit = 1
+  integer(c_int32_t), parameter, public :: rm_note_unavailable = 2
+
+  ! One measured input: a value and its standard deviation (0 for an exact input).
+  type :: measured
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+  end type
+
+  ! One measured output. note is the packed C note (0 for none); note_kind is
+  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the
+  ! input that the note names (0 for none). gradient holds d(output)/d(input) in plain order.
+  type :: measured_result
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer(c_int32_t) :: note = 0
+    integer(c_int32_t) :: note_kind = 0
+    integer(c_int32_t) :: note_input = 0
+    real(c_double), allocatable :: gradient(:)
+  end type
+
+  type, bind(c) :: c_measured_out
+    real(c_double) :: value = 0
+    real(c_double) :: std_dev = 0
+    integer(c_int32_t) :: note = 0
+  end type
+
+  interface isentropic_temperature_ratio
+    module procedure isentropic_temperature_ratio_measured
+  end interface isentropic_temperature_ratio
+  interface isentropic_pressure_ratio
+    module procedure isentropic_pressure_ratio_measured
+  end interface isentropic_pressure_ratio
+  interface isentropic_density_ratio
+    module procedure isentropic_density_ratio_measured
+  end interface isentropic_density_ratio
+  interface isentropic_area_ratio
+    module procedure isentropic_area_ratio_measured
+  end interface isentropic_area_ratio
+  interface isentropic_mach_from_temperature_ratio
+    module procedure isentropic_mach_from_temperature_ratio_measured
+  end interface isentropic_mach_from_temperature_ratio
+  interface isentropic_mach_from_pressure_ratio
+    module procedure isentropic_mach_from_pressure_ratio_measured
+  end interface isentropic_mach_from_pressure_ratio
+  interface isentropic_mach_from_density_ratio
+    module procedure isentropic_mach_from_density_ratio_measured
+  end interface isentropic_mach_from_density_ratio
+  interface isentropic_mach_from_area_ratio
+    module procedure isentropic_mach_from_area_ratio_measured
+  end interface isentropic_mach_from_area_ratio
+  interface normal_shock_mach
+    module procedure normal_shock_mach_measured
+  end interface normal_shock_mach
+  interface normal_shock_pressure_ratio
+    module procedure normal_shock_pressure_ratio_measured
+  end interface normal_shock_pressure_ratio
+  interface normal_shock_density_ratio
+    module procedure normal_shock_density_ratio_measured
+  end interface normal_shock_density_ratio
+  interface normal_shock_temperature_ratio
+    module procedure normal_shock_temperature_ratio_measured
+  end interface normal_shock_temperature_ratio
+  interface normal_shock_total_pressure_ratio
+    module procedure normal_shock_total_pressure_ratio_measured
+  end interface normal_shock_total_pressure_ratio
+  interface normal_shock_pitot_ratio
+    module procedure normal_shock_pitot_ratio_measured
+  end interface normal_shock_pitot_ratio
+  interface oblique_shock_deflection
+    module procedure oblique_shock_deflection_measured
+  end interface oblique_shock_deflection
+  interface oblique_shock_downstream_mach
+    module procedure oblique_shock_downstream_mach_measured
+  end interface oblique_shock_downstream_mach
+  interface oblique_shock_max_deflection
+    module procedure oblique_shock_max_deflection_measured
+  end interface oblique_shock_max_deflection
+  interface oblique_shock_max_deflection_wave_angle
+    module procedure oblique_shock_max_deflection_wave_angle_measured
+  end interface oblique_shock_max_deflection_wave_angle
+  interface oblique_shock_sonic_wave_angle
+    module procedure oblique_shock_sonic_wave_angle_measured
+  end interface oblique_shock_sonic_wave_angle
+  interface oblique_shock_sonic_deflection
+    module procedure oblique_shock_sonic_deflection_measured
+  end interface oblique_shock_sonic_deflection
+  interface prandtl_meyer_angle
+    module procedure prandtl_meyer_angle_measured
+  end interface prandtl_meyer_angle
+  interface prandtl_meyer_max_angle
+    module procedure prandtl_meyer_max_angle_measured
+  end interface prandtl_meyer_max_angle
+  interface prandtl_meyer_mach
+    module procedure prandtl_meyer_mach_measured
+  end interface prandtl_meyer_mach
+  interface expansion_fan_mach
+    module procedure expansion_fan_mach_measured
+  end interface expansion_fan_mach
+  interface mach_angle
+    module procedure mach_angle_measured
+  end interface mach_angle
+  interface fanno_temperature_ratio
+    module procedure fanno_temperature_ratio_measured
+  end interface fanno_temperature_ratio
+  interface fanno_pressure_ratio
+    module procedure fanno_pressure_ratio_measured
+  end interface fanno_pressure_ratio
+  interface fanno_density_ratio
+    module procedure fanno_density_ratio_measured
+  end interface fanno_density_ratio
+  interface fanno_velocity_ratio
+    module procedure fanno_velocity_ratio_measured
+  end interface fanno_velocity_ratio
+  interface fanno_total_pressure_ratio
+    module procedure fanno_total_pressure_ratio_measured
+  end interface fanno_total_pressure_ratio
+  interface fanno_friction_parameter
+    module procedure fanno_friction_parameter_measured
+  end interface fanno_friction_parameter
+  interface rayleigh_pressure_ratio
+    module procedure rayleigh_pressure_ratio_measured
+  end interface rayleigh_pressure_ratio
+  interface rayleigh_temperature_ratio
+    module procedure rayleigh_temperature_ratio_measured
+  end interface rayleigh_temperature_ratio
+  interface rayleigh_density_ratio
+    module procedure rayleigh_density_ratio_measured
+  end interface rayleigh_density_ratio
+  interface rayleigh_velocity_ratio
+    module procedure rayleigh_velocity_ratio_measured
+  end interface rayleigh_velocity_ratio
+  interface rayleigh_total_temperature_ratio
+    module procedure rayleigh_total_temperature_ratio_measured
+  end interface rayleigh_total_temperature_ratio
+  interface rayleigh_total_pressure_ratio
+    module procedure rayleigh_total_pressure_ratio_measured
+  end interface rayleigh_total_pressure_ratio
+  interface normal_shock_mach_from_pressure_ratio
+    module procedure normal_shock_mach_from_pressure_ratio_measured
+  end interface normal_shock_mach_from_pressure_ratio
+  interface normal_shock_mach_from_density_ratio
+    module procedure normal_shock_mach_from_density_ratio_measured
+  end interface normal_shock_mach_from_density_ratio
+  interface normal_shock_mach_from_temperature_ratio
+    module procedure normal_shock_mach_from_temperature_ratio_measured
+  end interface normal_shock_mach_from_temperature_ratio
+  interface normal_shock_mach_from_total_pressure_ratio
+    module procedure normal_shock_mach_from_total_pressure_ratio_measured
+  end interface normal_shock_mach_from_total_pressure_ratio
+  interface normal_shock_mach_from_downstream_mach
+    module procedure normal_shock_mach_from_downstream_mach_measured
+  end interface normal_shock_mach_from_downstream_mach
+  interface fanno_mach_from_temperature_ratio
+    module procedure fanno_mach_from_temperature_ratio_measured
+  end interface fanno_mach_from_temperature_ratio
+  interface fanno_mach_from_pressure_ratio
+    module procedure fanno_mach_from_pressure_ratio_measured
+  end interface fanno_mach_from_pressure_ratio
+  interface rayleigh_mach_from_pressure_ratio
+    module procedure rayleigh_mach_from_pressure_ratio_measured
+  end interface rayleigh_mach_from_pressure_ratio
+  interface fanno_mach_from_friction_parameter
+    module procedure fanno_mach_from_friction_parameter_measured
+  end interface fanno_mach_from_friction_parameter
+  interface fanno_mach_from_total_pressure_ratio
+    module procedure fanno_mach_from_total_pressure_ratio_measured
+  end interface fanno_mach_from_total_pressure_ratio
+  interface rayleigh_mach_from_total_temperature_ratio
+    module procedure rayleigh_mach_from_total_temperature_ratio_measured
+  end interface rayleigh_mach_from_total_temperature_ratio
+  interface rayleigh_mach_from_total_pressure_ratio
+    module procedure rayleigh_mach_from_total_pressure_ratio_measured
+  end interface rayleigh_mach_from_total_pressure_ratio
+  interface oblique_shock_wave_angle
+    module procedure oblique_shock_wave_angle_measured
+  end interface oblique_shock_wave_angle
+  interface
+    function c_note_text(note) bind(c, name="rm_fluid_compressible_note_text") result(text)
+      import
+      integer(c_int32_t), value :: note
+      type(c_ptr) :: text
+    end function
+    function c_isentropic_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_area_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_area_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_mach_from_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_mach_from_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_mach_from_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_mach_from_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_mach_from_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_mach_from_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_isentropic_mach_from_area_ratio_prop(values, std_devs, correlation, &
+        regime, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_isentropic_mach_from_area_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: regime
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_total_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_pitot_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_pitot_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_deflection_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_deflection_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_downstream_mach_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_downstream_mach_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_max_deflection_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_max_deflection_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_max_deflection_wave_angle_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_max_deflection_wave_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_sonic_wave_angle_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_sonic_wave_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_sonic_deflection_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_sonic_deflection_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_prandtl_meyer_angle_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_prandtl_meyer_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_prandtl_meyer_max_angle_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_prandtl_meyer_max_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_prandtl_meyer_mach_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_prandtl_meyer_mach_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_expansion_fan_mach_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_expansion_fan_mach_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_mach_angle_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_mach_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_velocity_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_velocity_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_total_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_friction_parameter_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_friction_parameter_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_velocity_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_velocity_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_total_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_total_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_total_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_from_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_from_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_from_density_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_from_density_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_from_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_from_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_from_total_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_normal_shock_mach_from_downstream_mach_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_normal_shock_mach_from_downstream_mach_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_mach_from_temperature_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_mach_from_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_mach_from_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_mach_from_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_mach_from_pressure_ratio_prop(values, std_devs, correlation, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_mach_from_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_mach_from_friction_parameter_prop(values, std_devs, correlation, &
+        regime, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_mach_from_friction_parameter_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: regime
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_fanno_mach_from_total_pressure_ratio_prop(values, std_devs, correlation, &
+        regime, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_fanno_mach_from_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: regime
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_mach_from_total_temperature_ratio_prop(values, std_devs, correlation, &
+        regime, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: regime
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_rayleigh_mach_from_total_pressure_ratio_prop(values, std_devs, correlation, &
+        regime, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: regime
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+    function c_oblique_shock_wave_angle_prop(values, std_devs, correlation, &
+        branch, &
+        out, out_grad, detail) &
+        bind(c, name="rm_comp_oblique_shock_wave_angle_propagate") result(code)
+      import
+      real(c_double), intent(in) :: values(*), std_devs(*)
+      type(c_ptr), value :: correlation
+      integer(c_int32_t), value :: branch
+      type(c_measured_out), intent(inout) :: out
+      real(c_double), intent(inout) :: out_grad(*)
+      type(error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function
+  end interface
+  ! END GENERATED MEASURED SPEC
 contains
 
   ! The error kind of a status: one of the rm_ constants.
@@ -3492,4 +4244,1975 @@ contains
       out, &
       detail)
   end subroutine
+  ! BEGIN GENERATED MEASURED PROCEDURES (tools/gen_fortran_measured.py)
+  ! The text of a note (the note component of a measured_result).
+  function note_text(note) result(text)
+    integer(c_int32_t), intent(in) :: note
+    character(len=:), allocatable :: text
+    text = from_c(c_note_text(note))
+  end function
+
+  subroutine isentropic_temperature_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_density_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_area_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_area_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_mach_from_temperature_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_mach_from_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_mach_from_pressure_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_mach_from_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_mach_from_density_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_mach_from_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine isentropic_mach_from_area_ratio_measured(gamma, ratio, regime, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    integer(c_int32_t), intent(in) :: regime
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_isentropic_mach_from_area_ratio_prop(v, u, cp, &
+      regime, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_density_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_temperature_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_total_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_total_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_pitot_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_pitot_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_deflection_measured(gamma, mach, beta, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach, beta
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(3), u(3), cm(9)
+    real(c_double) :: g(3)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(3))
+    out%gradient = out%value
+    v = [gamma%value, mach%value, beta%value]
+    u = [gamma%std_dev, mach%std_dev, beta%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_deflection_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_downstream_mach_measured(gamma, mach, beta, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach, beta
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(3), u(3), cm(9)
+    real(c_double) :: g(3)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(3))
+    out%gradient = out%value
+    v = [gamma%value, mach%value, beta%value]
+    u = [gamma%std_dev, mach%std_dev, beta%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_downstream_mach_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_max_deflection_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_max_deflection_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_max_deflection_wave_angle_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_max_deflection_wave_angle_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_sonic_wave_angle_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_sonic_wave_angle_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_sonic_deflection_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_sonic_deflection_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine prandtl_meyer_angle_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_prandtl_meyer_angle_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine prandtl_meyer_max_angle_measured(gamma, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(1), u(1), cm(1)
+    real(c_double) :: g(1)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(1))
+    out%gradient = out%value
+    v = [gamma%value]
+    u = [gamma%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 1 .or. size(correlation, 2) /= 1) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_prandtl_meyer_max_angle_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine prandtl_meyer_mach_measured(gamma, nu, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, nu
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, nu%value]
+    u = [gamma%std_dev, nu%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_prandtl_meyer_mach_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine expansion_fan_mach_measured(gamma, mach, turn, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach, turn
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(3), u(3), cm(9)
+    real(c_double) :: g(3)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(3))
+    out%gradient = out%value
+    v = [gamma%value, mach%value, turn%value]
+    u = [gamma%std_dev, mach%std_dev, turn%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_expansion_fan_mach_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine mach_angle_measured(mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(1), u(1), cm(1)
+    real(c_double) :: g(1)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(1))
+    out%gradient = out%value
+    v = [mach%value]
+    u = [mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 1 .or. size(correlation, 2) /= 1) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_mach_angle_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_temperature_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_density_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_velocity_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_velocity_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_total_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_total_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_friction_parameter_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_friction_parameter_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_temperature_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_density_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_velocity_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_velocity_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_total_temperature_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_total_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_total_pressure_ratio_measured(gamma, mach, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach%value]
+    u = [gamma%std_dev, mach%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_total_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_from_pressure_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_from_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_from_density_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_from_density_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_from_temperature_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_from_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_from_total_pressure_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_from_total_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine normal_shock_mach_from_downstream_mach_measured(gamma, mach2, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach2
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, mach2%value]
+    u = [gamma%std_dev, mach2%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_normal_shock_mach_from_downstream_mach_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_mach_from_temperature_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_mach_from_temperature_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_mach_from_pressure_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_mach_from_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_mach_from_pressure_ratio_measured(gamma, ratio, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_mach_from_pressure_ratio_prop(v, u, cp, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_mach_from_friction_parameter_measured(gamma, value, regime, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, value
+    integer(c_int32_t), intent(in) :: regime
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, value%value]
+    u = [gamma%std_dev, value%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_mach_from_friction_parameter_prop(v, u, cp, &
+      regime, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine fanno_mach_from_total_pressure_ratio_measured(gamma, ratio, regime, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    integer(c_int32_t), intent(in) :: regime
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_fanno_mach_from_total_pressure_ratio_prop(v, u, cp, &
+      regime, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_mach_from_total_temperature_ratio_measured(gamma, ratio, regime, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    integer(c_int32_t), intent(in) :: regime
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_mach_from_total_temperature_ratio_prop(v, u, cp, &
+      regime, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine rayleigh_mach_from_total_pressure_ratio_measured(gamma, ratio, regime, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, ratio
+    integer(c_int32_t), intent(in) :: regime
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(2), u(2), cm(4)
+    real(c_double) :: g(2)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(2))
+    out%gradient = out%value
+    v = [gamma%value, ratio%value]
+    u = [gamma%std_dev, ratio%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 2 .or. size(correlation, 2) /= 2) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_rayleigh_mach_from_total_pressure_ratio_prop(v, u, cp, &
+      regime, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  subroutine oblique_shock_wave_angle_measured(gamma, mach, theta, branch, &
+      out, status, detail, correlation)
+    type(measured), intent(in) :: gamma, mach, theta
+    integer(c_int32_t), intent(in) :: branch
+    type(measured_result), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    type(error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:, :)
+    real(c_double), target :: v(3), u(3), cm(9)
+    real(c_double) :: g(3)
+    type(c_measured_out) :: res
+    type(c_ptr) :: cp
+
+    out%value = ieee_value(out%value, ieee_quiet_nan)
+    out%std_dev = out%value
+    allocate (out%gradient(3))
+    out%gradient = out%value
+    v = [gamma%value, mach%value, theta%value]
+    u = [gamma%std_dev, mach%std_dev, theta%std_dev]
+    cp = c_null_ptr
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 3 .or. size(correlation, 2) /= 3) then
+        status = rm_bad_correlation
+        return
+      end if
+      cm = reshape(transpose(correlation), [size(cm)])
+      cp = c_loc(cm)
+    end if
+    status = c_oblique_shock_wave_angle_prop(v, u, cp, &
+      branch, &
+      res, g, detail)
+    if (status == rm_ok) then
+      out%value = res%value
+      out%std_dev = res%std_dev
+      out%note = res%note
+      out%note_kind = int(iand(res%note, 255_c_int32_t), c_int32_t)
+      out%note_input = res%note / 256_c_int32_t
+      out%gradient = g
+    end if
+  end subroutine
+
+  ! END GENERATED MEASURED PROCEDURES
 end module ricemath_fluid_compressible
