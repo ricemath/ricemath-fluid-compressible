@@ -317,3 +317,14 @@ func RayleighVelocityRatioU[T Float](gamma, mach Measured[T]) (Uncertain[T], err
 func RayleighVelocityRatioPropagate[T Float](values, stdDevs []T, corr [][]T) (Propagated[T], error) {
 	return smoothPropagate(kRayV, RayleighVelocityRatio[T], values, stdDevs, corr)
 }
+
+// FannoTotalPressureRatioU is FannoTotalPressureRatio with a standard deviation. The formula is the
+// isentropic area ratio: at Mach 1 the value is 1 and the slope is 0.
+func FannoTotalPressureRatioU[T Float](gamma, mach Measured[T]) (Uncertain[T], error) {
+	return smoothU(kIsenA, FannoTotalPressureRatio[T], gamma, mach)
+}
+
+// FannoTotalPressureRatioPropagate takes slices [gamma, mach] and an optional correlation matrix.
+func FannoTotalPressureRatioPropagate[T Float](values, stdDevs []T, corr [][]T) (Propagated[T], error) {
+	return smoothPropagate(kIsenA, FannoTotalPressureRatio[T], values, stdDevs, corr)
+}
