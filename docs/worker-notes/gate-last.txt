@@ -851,3 +851,25 @@ lint standard v1: self-test ok
    Compiling libm v0.2.16
    Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work)
    Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.86s
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi/examples/example.c.
+1725 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi/tests/smoke.c.
+5824 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi/tests/uncertain_abi/layout.c.
+7487 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/wasm)
