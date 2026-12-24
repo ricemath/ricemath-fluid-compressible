@@ -5372,3 +5372,6 @@ wheel uses pyrmathfluidcompressible._native_pyo3 _native_pyo3.abi3.so
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
