@@ -167,15 +167,16 @@ package body Ricemath_Isentropic is
       return
         U.Build
           (Plain.Value,
-           (Dg, Dm),
-           (Gamma.Std_Dev, Mach.Std_Dev),
+           [Dg, Dm],
+           [Gamma.Std_Dev, Mach.Std_Dev],
            "gamma,mach",
-           (F.One, F.Zero),
-           (Gamma.Value, Mach.Value),
+           [F.One, F.Zero],
+           [Gamma.Value, Mach.Value],
            R);
    end Measured_Call;
 
-   No_R : constant F.Correlation (1 .. 0, 1 .. 0) := (others => (others => F.Zero));
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
 
    function Isentropic_Temperature_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result
@@ -183,7 +184,8 @@ package body Ricemath_Isentropic is
          (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value), Temperature, Gamma, Mach, No_R));
 
    function Isentropic_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is (Measured_Call
          (Isentropic_Temperature_Ratio (Gamma.Value, Mach.Value), Temperature, Gamma, Mach, R));
 
@@ -193,7 +195,8 @@ package body Ricemath_Isentropic is
          (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value), Pressure, Gamma, Mach, No_R));
 
    function Isentropic_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is (Measured_Call
          (Isentropic_Pressure_Ratio (Gamma.Value, Mach.Value), Pressure, Gamma, Mach, R));
 
@@ -203,7 +206,8 @@ package body Ricemath_Isentropic is
          (Isentropic_Density_Ratio (Gamma.Value, Mach.Value), Density, Gamma, Mach, No_R));
 
    function Isentropic_Density_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is (Measured_Call
          (Isentropic_Density_Ratio (Gamma.Value, Mach.Value), Density, Gamma, Mach, R));
 
@@ -213,7 +217,8 @@ package body Ricemath_Isentropic is
          (Isentropic_Area_Ratio (Gamma.Value, Mach.Value), Area, Gamma, Mach, No_R));
 
    function Isentropic_Area_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is (Measured_Call
          (Isentropic_Area_Ratio (Gamma.Value, Mach.Value), Area, Gamma, Mach, R));
 end Ricemath_Isentropic;

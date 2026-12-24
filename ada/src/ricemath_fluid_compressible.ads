@@ -137,7 +137,7 @@ is
       type Note is record
          Near_Limit  : Boolean := False;
          Input_Length : Natural range 0 .. Max_Input_Name := 0;
-         Input       : String (1 .. Max_Input_Name) := (others => ' ');
+         Input       : String (1 .. Max_Input_Name) := [others => ' '];
       end record;
       function Image (Item : Note) return String
       is (if Item.Near_Limit
