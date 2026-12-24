@@ -33,6 +33,8 @@ var pendingGo = map[string]bool{
 	"fanno_mach_from_temperature_ratio_u":                   true,
 	"fanno_mach_from_total_pressure_ratio_propagate":        true,
 	"fanno_mach_from_total_pressure_ratio_u":                true,
+	"isentropic_mach_from_pressure_ratio_propagate":         true,
+	"isentropic_mach_from_pressure_ratio_u":                 true,
 	"isentropic_mach_from_temperature_ratio_propagate":      true,
 	"isentropic_mach_from_temperature_ratio_u":              true,
 	"fanno_density_ratio_propagate":                         true,
