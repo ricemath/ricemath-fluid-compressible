@@ -2706,3 +2706,294 @@ test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/c_page_examples.rs (target/debug/build/ricemath-fluid-compressible-capi/45a6a4f3e194ff9a/out/c_page_examples-45a6a4f3e194ff9a)
 
 running 1 test
+test tests::every_c_example_prints_what_the_page_shows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.15s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-fluid-compressible-capi/d8929ac67220c4c2/out/c_release_workflow-d8929ac67220c4c2)
+
+running 3 tests
+test dispatch_release_is_detected ... ok
+test removed_pin_is_detected ... ok
+test workflow_and_docs_are_correct ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-fluid-compressible-capi/f570e3a12e9c8f44/out/replay-f570e3a12e9c8f44)
+
+running 2 tests
+test tests::replay_f64 ... ok
+test tests::replay_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/threads.rs (target/debug/build/ricemath-fluid-compressible-capi/43a0526e6edd062c/out/threads-43a0526e6edd062c)
+
+running 2 tests
+test tests::code_survives_thread_exit_and_another_failure ... ok
+test tests::four_threads_match_serial_fixture_calls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/uncertain_abi.rs (target/debug/build/ricemath-fluid-compressible-capi/023f7813101855ab/out/uncertain_abi-023f7813101855ab)
+
+running 5 tests
+test tests::errors_translate_without_committing ... ok
+test tests::measured_layouts_are_frozen ... ok
+test tests::notes_encode_and_describe ... ok
+test tests::plain_header_is_byte_for_byte_unchanged ... ok
+test tests::c99_and_cpp_headers_compile_in_both_orders ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s
+
+     Running tests/x28.rs (target/debug/build/ricemath-fluid-compressible-capi/ae843073d03438ab/out/x28-ae843073d03438ab)
+
+running 3 tests
+test errors_leave_out_and_give_codes ... ok
+test f32_bits ... ok
+test f64_bits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-fluid-compressible-wasm/92139e71f6683fcb/out/ricemath_fluid_compressible_wasm-92139e71f6683fcb)
+
+running 6 tests
+test core_part::tests::core_error_and_bad_calls ... ok
+test core_part::tests::core_bits ... ok
+test core_part::tests::record_layout_and_bounded_text ... ok
+test core_part::tests::names_and_texts ... ok
+test core_part::tests::first_value_rows_f32 ... ok
+test core_part::tests::first_value_rows_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_fluid_compressible
+
+running 191 tests
+test src/batch.rs - batch::batch_kernel (line 48) ... ok
+test src/fanno.rs - fanno::fanno_friction_parameter (line 366) ... ok
+test src/batch.rs - batch::isentropic_temperature_ratio_batch (line 89) ... ok
+test src/conical.rs - conical::conical_shock_flow_taylor_maccoll (line 116) ... ok
+test src/batch.rs - batch::normal_shock_pressure_ratio_batch (line 89) ... ok
+test src/fanno.rs - fanno::fanno_density_ratio (line 186) ... ok
+test src/fanno.rs - fanno::fanno_temperature_ratio (line 80) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_friction_parameter (line 77) ... ok
+test src/fanno.rs - fanno::fanno_pressure_ratio (line 133) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_friction_parameter_propagate (line 419) ... ok
+test src/fanno.rs - fanno::fanno_total_pressure_ratio (line 296) ... ok
+test src/fanno.rs - fanno::fanno_velocity_ratio (line 240) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_friction_parameter_u (line 386) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_pressure_ratio (line 285) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_total_pressure_ratio_u (line 386) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_temperature_ratio (line 227) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_total_pressure_ratio_propagate (line 419) ... ok
+test src/isentropic.rs - isentropic::isentropic_area_ratio (line 221) ... ok
+test src/fanno_inverse.rs - fanno_inverse::fanno_mach_from_total_pressure_ratio (line 154) ... ok
+test src/isentropic.rs - isentropic::isentropic_pressure_ratio (line 110) ... ok
+test src/isentropic.rs - isentropic::isentropic_density_ratio (line 164) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_density_ratio (line 182) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_pressure_ratio (line 127) ... ok
+test src/isentropic.rs - isentropic::isentropic_temperature_ratio (line 56) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_area_ratio (line 241) ... ok
+test src/isentropic_inverse.rs - isentropic_inverse::isentropic_mach_from_temperature_ratio (line 70) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_density_ratio (line 167) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_mach (line 69) ... ok
+test src/lib.rs - (line 21) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_pressure_ratio (line 118) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_temperature_ratio (line 215) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_total_pressure_ratio (line 270) ... ok
+test src/normal_shock.rs - normal_shock::normal_shock_pitot_ratio (line 336) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_density_ratio (line 128) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_pressure_ratio (line 74) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_temperature_ratio (line 199) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_downstream_mach (line 261) ... ok
+test src/oblique.rs - oblique::oblique_shock_deflection (line 140) ... ok
+test src/oblique.rs - oblique::oblique_shock_downstream_mach (line 188) ... ok
+test src/normal_shock_inverse.rs - normal_shock_inverse::normal_shock_mach_from_total_pressure_ratio (line 322) ... ok
+test src/oblique.rs - oblique::oblique_shock_max_deflection (line 242) ... ok
+test src/oblique.rs - oblique::oblique_shock_max_deflection_wave_angle (line 285) ... ok
+test src/oblique.rs - oblique::oblique_shock_sonic_wave_angle (line 330) ... ok
+test src/oblique.rs - oblique::oblique_shock_sonic_deflection (line 374) ... ok
+test src/oblique_wave.rs - oblique_wave::oblique_shock_wave_angle (line 70) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::expansion_fan_mach (line 266) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_angle (line 73) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::mach_angle (line 325) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_max_angle (line 146) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_density_ratio (line 175) ... ok
+test src/prandtl_meyer.rs - prandtl_meyer::prandtl_meyer_mach (line 197) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_pressure_ratio (line 72) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_total_pressure_ratio (line 348) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_total_temperature_ratio (line 284) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_velocity_ratio (line 227) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_pressure_ratio (line 247) ... ok
+test src/rayleigh.rs - rayleigh::rayleigh_temperature_ratio (line 123) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_total_pressure_ratio (line 162) ... ok
+test src/rayleigh_inverse.rs - rayleigh_inverse::rayleigh_mach_from_total_temperature_ratio (line 74) ... ok
+test src/reflection.rs - reflection::end_wall_reflected_shock_pressure_ratio (line 118) ... ok
+test src/reflection.rs - reflection::oblique_shock_regular_reflection (line 53) ... ok
+test src/shock_polar.rs - shock_polar::shock_polar_velocity (line 31) ... ok
+test src/shock_polar.rs - shock_polar::shock_polar_pressure (line 75) ... ok
+test src/uncertain.rs - fanno::fanno_density_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_friction_parameter_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_friction_parameter_u (line 388) ... ok
+test src/uncertain.rs - fanno::fanno_pressure_ratio_u (line 388) ... ok
+test src/uncertain.rs - fanno::fanno_density_ratio_u (line 388) ... ok
+test src/uncertain.rs - fanno::fanno_pressure_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_temperature_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_temperature_ratio_u (line 388) ... ok
+test src/uncertain.rs - fanno::fanno_total_pressure_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_velocity_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - fanno::fanno_velocity_ratio_u (line 388) ... ok
+test src/uncertain.rs - fanno::fanno_total_pressure_ratio_u (line 388) ... ok
+test src/uncertain.rs - fanno_inverse::fanno_mach_from_pressure_ratio_u (line 450) ... ok
+test src/uncertain.rs - fanno_inverse::fanno_mach_from_pressure_ratio_propagate (line 481) ... ok
+test src/uncertain.rs - fanno_inverse::fanno_mach_from_temperature_ratio_u (line 450) ... ok
+test src/uncertain.rs - fanno_inverse::fanno_mach_from_temperature_ratio_propagate (line 481) ... ok
+test src/uncertain.rs - isentropic::isentropic_area_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - isentropic::isentropic_area_ratio_u (line 388) ... ok
+test src/uncertain.rs - isentropic::isentropic_density_ratio_u (line 388) ... ok
+test src/uncertain.rs - isentropic::isentropic_density_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - isentropic::isentropic_temperature_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - isentropic::isentropic_pressure_ratio_u (line 388) ... ok
+test src/uncertain.rs - isentropic::isentropic_pressure_ratio_propagate (line 416) ... ok
+test src/uncertain.rs - isentropic_inverse::isentropic_mach_from_temperature_ratio_propagate (line 481) ... ok
+test src/uncertain.rs - isentropic_inverse::isentropic_mach_from_temperature_ratio_u (line 450) ... ok
+test src/uncertain.rs - isentropic::isentropic_temperature_ratio_u (line 388) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 71) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 47) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 116) ... ok
+test src/uncertain.rs - uncertain::Measured (line 21) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 95) ... ok
+test src/uncertain_conical.rs - uncertain_conical::conical_shock_flow_taylor_maccoll_propagate (line 319) ... ok
+test src/uncertain_ops.rs - uncertain_flow::expansion_fan_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::expansion_fan_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::mach_angle_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::mach_angle_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_angle_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_angle_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_max_angle_propagate (line 274) ... ok
+test src/uncertain_conical.rs - uncertain_conical::conical_shock_flow_taylor_maccoll_u (line 264) ... ok
+test src/uncertain_ops.rs - uncertain_flow::prandtl_meyer_max_angle_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_density_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_density_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_temperature_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_temperature_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_velocity_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_flow::rayleigh_velocity_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::end_wall_reflected_shock_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_part4::end_wall_reflected_shock_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_mach_from_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_mach_from_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_total_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_total_pressure_ratio_u (line 243) ... ok
+test src/conical.rs - conical::conical_shock_max_cone_angle_taylor_maccoll (line 206) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_total_temperature_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::rayleigh_total_temperature_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_gamma_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_gamma_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_isentropic_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_isentropic_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_isentropic_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_part4::vibrational_isentropic_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::isentropic_mach_from_density_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::isentropic_mach_from_density_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_density_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_density_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_density_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_density_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_downstream_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_downstream_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_temperature_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_temperature_ratio_u (line 243) ... ok
+test src/conical.rs - conical::conical_shock_wave_angle_taylor_maccoll (line 256) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_total_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_from_total_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_pitot_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_pitot_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_temperature_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_temperature_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_total_pressure_ratio_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::normal_shock_total_pressure_ratio_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_deflection_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_deflection_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_downstream_mach_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_downstream_mach_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_max_deflection_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_max_deflection_wave_angle_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_shock::oblique_shock_max_deflection_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_sonic_deflection_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_max_deflection_wave_angle_u (line 243) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_sonic_deflection_u (line 243) ... ok
+test src/uncertain_part4.rs - uncertain_part4::oblique_shock_regular_reflection_propagate (line 946) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_sonic_wave_angle_propagate (line 274) ... ok
+test src/uncertain_part4.rs - uncertain_part4::oblique_shock_regular_reflection_u (line 888) ... ok
+test src/uncertain_ops.rs - uncertain_wave::oblique_shock_sonic_wave_angle_u (line 243) ... ok
+test src/uncertain_part4.rs - uncertain_part4::rayleigh_mach_from_total_pressure_ratio_u (line 335) ... ok
+test src/uncertain_part4.rs - uncertain_part4::rayleigh_mach_from_total_pressure_ratio_propagate (line 367) ... ok
+test src/uncertain_part4.rs - uncertain_part4::rayleigh_mach_from_total_temperature_ratio_propagate (line 367) ... ok
+test src/uncertain_part4.rs - uncertain_part4::rayleigh_mach_from_total_temperature_ratio_u (line 335) ... ok
+test src/uncertain_part4.rs - uncertain_part4::shock_polar_pressure_u (line 690) ... ok
+test src/uncertain_part4.rs - uncertain_part4::shock_polar_velocity_propagate (line 653) ... ok
+test src/uncertain_part4.rs - uncertain_part4::shock_polar_pressure_propagate (line 734) ... ok
+test src/uncertain_part4.rs - uncertain_part4::shock_polar_velocity_u (line 612) ... ok
+test src/uncertain_part4.rs - uncertain_part4::vibrational_normal_shock_propagate (line 1311) ... ok
+test src/uncertain_part4.rs - uncertain_part4::vibrational_normal_shock_u (line 1253) ... ok
+test src/uncertain_shock.rs - uncertain_shock::isentropic_mach_from_area_ratio_propagate (line 498) ... ok
+test src/uncertain_wave.rs - uncertain_wave::oblique_shock_wave_angle_propagate (line 270) ... ok
+test src/uncertain_shock.rs - uncertain_shock::isentropic_mach_from_area_ratio_u (line 457) ... ok
+test src/uncertain_wave.rs - uncertain_wave::oblique_shock_wave_angle_u (line 227) ... ok
+test src/vibrational.rs - vibrational::vibrational_gamma (line 57) ... ok
+test src/vibrational.rs - vibrational::vibrational_isentropic_mach (line 114) ... ok
+test src/vibrational.rs - vibrational::vibrational_isentropic_pressure_ratio (line 160) ... ok
+test src/vibrational.rs - vibrational::vibrational_normal_shock (line 217) ... ok
+test src/uncertain_ops.rs - uncertain_conical::conical_shock_max_cone_angle_taylor_maccoll_propagate (line 274) ... ok
+test src/uncertain_ops.rs - uncertain_conical::conical_shock_max_cone_angle_taylor_maccoll_u (line 243) ... ok
+test src/uncertain_conical.rs - uncertain_conical::conical_shock_wave_angle_taylor_maccoll_propagate (line 496) ... ok
+test src/uncertain_conical.rs - uncertain_conical::conical_shock_wave_angle_taylor_maccoll_u (line 452) ... ok
+
+test result: ok. 191 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+all doctests ran in 1.86s; merged doctests compilation took 1.51s
+   Doc-tests ricemath_fluid_compressible_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_fluid_compressible_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/batch.rs (target/debug/build/ricemath-fluid-compressible/0ef4404d3100da32/out/batch-0ef4404d3100da32)
+
+running 8 tests
+test common::tests::parsing_branches_and_bounds ... ok
+test common::tests::field_rejects_missing_column - should panic ... ok
+test length_errors_write_nothing ... ok
+test runtime_dispatch ... ok
+test finite_bit_patterns ... ok
+test isolated_errors ... ok
+values.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 7, x_rows: 114, mono_steps: 108, worst: 0.9999999999999998 }
+test common::tests::replay_rejects_unknown_function - should panic ... ok
+values.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 50, x_rows: 72, mono_steps: 66, worst: 1.5935814066080218 }
+values_f32.tsv isentropic_temperature_ratio: Report { rows: 121, error_rows: 11, x_rows: 110, mono_steps: 104, worst: 0.7572815972208744 }
+values_f32.tsv normal_shock_pressure_ratio: Report { rows: 122, error_rows: 56, x_rows: 66, mono_steps: 60, worst: 0.8920198382163561 }
+test fixture_bits ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work)
