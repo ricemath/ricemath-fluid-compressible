@@ -1391,4 +1391,1374 @@ public final class FluidCompressible {
     public static String version() {
         return NativeLibrary.string((MemorySegment) NativeLibrary.invoke(H_VERSION));
     }
+
+    // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)
+
+    private static FluidCompressibleException bad(int status, String field, String reason) {
+        return new FluidCompressibleException(status, field, reason);
+    }
+
+    private static Uncertain propagate(MethodHandle handle, String output, String[] inputs,
+            double[] values, double[] stdDevs, double[][] correlation, boolean branch, int code) {
+        int n = inputs.length;
+        if (values == null || stdDevs == null) {
+            throw bad(4, values == null ? "values" : "std_devs", "the array is null");
+        }
+        if (values.length != n) {
+            throw bad(1, "values", "expected " + n + " values, found " + values.length);
+        }
+        if (stdDevs.length != n) {
+            throw bad(1, "std_devs", "expected " + n + " standard deviations, found " + stdDevs.length);
+        }
+        double[] flat = null;
+        if (correlation != null) {
+            flat = new double[n * n];
+            if (correlation.length != n) {
+                throw bad(8, "correlation", "expected " + n + " rows, found " + correlation.length);
+            }
+            for (int i = 0; i < n; i++) {
+                if (correlation[i] == null || correlation[i].length != n) {
+                    throw bad(8, "correlation", "row " + i + " must have " + n + " numbers");
+                }
+                System.arraycopy(correlation[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, values);
+            MemorySegment s = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, stdDevs);
+            MemorySegment r = flat == null ? MemorySegment.NULL
+                    : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, flat);
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment grad = arena.allocate(8L * n, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(v, s, r));
+            if (branch) args.add(code);
+            args.add(out);
+            args.add(grad);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            Uncertain result = UncertainSupport.decode(output,
+                    out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8),
+                    out.get(ValueLayout.JAVA_INT, 16), inputs, grad.toArray(ValueLayout.JAVA_DOUBLE));
+            if (!result.isAvailable()) throw bad(9, output, result.reason());
+            return result;
+        }
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_temperature_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_TEMPERATURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes isentropicTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicTemperatureRatio(Measured gamma, Measured mach) {
+        return isentropicTemperatureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_TEMPERATURE_RATIO, "isentropicTemperatureRatio", HP_ISENTROPIC_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_pressure_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes isentropicPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicPressureRatio(Measured gamma, Measured mach) {
+        return isentropicPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_PRESSURE_RATIO, "isentropicPressureRatio", HP_ISENTROPIC_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_density_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_DENSITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes isentropicDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicDensityRatio(Measured gamma, Measured mach) {
+        return isentropicDensityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_DENSITY_RATIO, "isentropicDensityRatio", HP_ISENTROPIC_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_AREA_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_area_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_AREA_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes isentropicAreaRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicAreaRatio(Measured gamma, Measured mach) {
+        return isentropicAreaRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicAreaRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicAreaRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_AREA_RATIO, "isentropicAreaRatio", HP_ISENTROPIC_AREA_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_mach_from_temperature_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes isentropicMachFromTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicMachFromTemperatureRatio(Measured gamma, Measured ratio) {
+        return isentropicMachFromTemperatureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicMachFromTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicMachFromTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO, "isentropicMachFromTemperatureRatio", HP_ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_MACH_FROM_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_mach_from_pressure_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_MACH_FROM_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes isentropicMachFromPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicMachFromPressureRatio(Measured gamma, Measured ratio) {
+        return isentropicMachFromPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicMachFromPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicMachFromPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_MACH_FROM_PRESSURE_RATIO, "isentropicMachFromPressureRatio", HP_ISENTROPIC_MACH_FROM_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_MACH_FROM_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_mach_from_density_ratio_propagate", false);
+    private static final String[] HP_ISENTROPIC_MACH_FROM_DENSITY_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes isentropicMachFromDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicMachFromDensityRatio(Measured gamma, Measured ratio) {
+        return isentropicMachFromDensityRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes isentropicMachFromDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicMachFromDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_ISENTROPIC_MACH_FROM_DENSITY_RATIO, "isentropicMachFromDensityRatio", HP_ISENTROPIC_MACH_FROM_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_ISENTROPIC_MACH_FROM_AREA_RATIO = NativeLibrary.bindPropagate("rm_comp_isentropic_mach_from_area_ratio_propagate", true);
+    private static final String[] HP_ISENTROPIC_MACH_FROM_AREA_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes isentropicMachFromAreaRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain isentropicMachFromAreaRatio(Measured gamma, Measured ratio, int regime) {
+        return isentropicMachFromAreaRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null, regime);
+    }
+
+    /**
+     * Computes isentropicMachFromAreaRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain isentropicMachFromAreaRatioPropagate(double[] values, double[] stdDevs, double[][] correlation, int regime) {
+        return propagate(HP_ISENTROPIC_MACH_FROM_AREA_RATIO, "isentropicMachFromAreaRatio", HP_ISENTROPIC_MACH_FROM_AREA_RATIO_INPUTS, values, stdDevs, correlation, true, regime);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMach(Measured gamma, Measured mach) {
+        return normalShockMachPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH, "normalShockMach", HP_NORMAL_SHOCK_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_pressure_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockPressureRatio(Measured gamma, Measured mach) {
+        return normalShockPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_PRESSURE_RATIO, "normalShockPressureRatio", HP_NORMAL_SHOCK_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_density_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_DENSITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockDensityRatio(Measured gamma, Measured mach) {
+        return normalShockDensityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_DENSITY_RATIO, "normalShockDensityRatio", HP_NORMAL_SHOCK_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_temperature_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_TEMPERATURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockTemperatureRatio(Measured gamma, Measured mach) {
+        return normalShockTemperatureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_TEMPERATURE_RATIO, "normalShockTemperatureRatio", HP_NORMAL_SHOCK_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_total_pressure_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockTotalPressureRatio(Measured gamma, Measured mach) {
+        return normalShockTotalPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_TOTAL_PRESSURE_RATIO, "normalShockTotalPressureRatio", HP_NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_PITOT_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_pitot_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_PITOT_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes normalShockPitotRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockPitotRatio(Measured gamma, Measured mach) {
+        return normalShockPitotRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockPitotRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockPitotRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_PITOT_RATIO, "normalShockPitotRatio", HP_NORMAL_SHOCK_PITOT_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_DEFLECTION = NativeLibrary.bindPropagate("rm_comp_oblique_shock_deflection_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_DEFLECTION_INPUTS = {"gamma", "mach", "beta"};
+
+    /**
+     * Computes obliqueShockDeflection from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockDeflection(Measured gamma, Measured mach, Measured beta) {
+        return obliqueShockDeflectionPropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockDeflection from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockDeflectionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_DEFLECTION, "obliqueShockDeflection", HP_OBLIQUE_SHOCK_DEFLECTION_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_DOWNSTREAM_MACH = NativeLibrary.bindPropagate("rm_comp_oblique_shock_downstream_mach_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_DOWNSTREAM_MACH_INPUTS = {"gamma", "mach", "beta"};
+
+    /**
+     * Computes obliqueShockDownstreamMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockDownstreamMach(Measured gamma, Measured mach, Measured beta) {
+        return obliqueShockDownstreamMachPropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockDownstreamMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockDownstreamMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_DOWNSTREAM_MACH, "obliqueShockDownstreamMach", HP_OBLIQUE_SHOCK_DOWNSTREAM_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_MAX_DEFLECTION = NativeLibrary.bindPropagate("rm_comp_oblique_shock_max_deflection_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_MAX_DEFLECTION_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes obliqueShockMaxDeflection from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockMaxDeflection(Measured gamma, Measured mach) {
+        return obliqueShockMaxDeflectionPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockMaxDeflection from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockMaxDeflectionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_MAX_DEFLECTION, "obliqueShockMaxDeflection", HP_OBLIQUE_SHOCK_MAX_DEFLECTION_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE = NativeLibrary.bindPropagate("rm_comp_oblique_shock_max_deflection_wave_angle_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes obliqueShockMaxDeflectionWaveAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockMaxDeflectionWaveAngle(Measured gamma, Measured mach) {
+        return obliqueShockMaxDeflectionWaveAnglePropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockMaxDeflectionWaveAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockMaxDeflectionWaveAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE, "obliqueShockMaxDeflectionWaveAngle", HP_OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_SONIC_WAVE_ANGLE = NativeLibrary.bindPropagate("rm_comp_oblique_shock_sonic_wave_angle_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes obliqueShockSonicWaveAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockSonicWaveAngle(Measured gamma, Measured mach) {
+        return obliqueShockSonicWaveAnglePropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockSonicWaveAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockSonicWaveAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_SONIC_WAVE_ANGLE, "obliqueShockSonicWaveAngle", HP_OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_SONIC_DEFLECTION = NativeLibrary.bindPropagate("rm_comp_oblique_shock_sonic_deflection_propagate", false);
+    private static final String[] HP_OBLIQUE_SHOCK_SONIC_DEFLECTION_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes obliqueShockSonicDeflection from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockSonicDeflection(Measured gamma, Measured mach) {
+        return obliqueShockSonicDeflectionPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes obliqueShockSonicDeflection from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockSonicDeflectionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_OBLIQUE_SHOCK_SONIC_DEFLECTION, "obliqueShockSonicDeflection", HP_OBLIQUE_SHOCK_SONIC_DEFLECTION_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_PRANDTL_MEYER_ANGLE = NativeLibrary.bindPropagate("rm_comp_prandtl_meyer_angle_propagate", false);
+    private static final String[] HP_PRANDTL_MEYER_ANGLE_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes prandtlMeyerAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain prandtlMeyerAngle(Measured gamma, Measured mach) {
+        return prandtlMeyerAnglePropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes prandtlMeyerAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain prandtlMeyerAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_PRANDTL_MEYER_ANGLE, "prandtlMeyerAngle", HP_PRANDTL_MEYER_ANGLE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_PRANDTL_MEYER_MAX_ANGLE = NativeLibrary.bindPropagate("rm_comp_prandtl_meyer_max_angle_propagate", false);
+    private static final String[] HP_PRANDTL_MEYER_MAX_ANGLE_INPUTS = {"gamma"};
+
+    /**
+     * Computes prandtlMeyerMaxAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain prandtlMeyerMaxAngle(Measured gamma) {
+        return prandtlMeyerMaxAnglePropagate(new double[] {gamma.value()}, new double[] {gamma.stdDev()}, null);
+    }
+
+    /**
+     * Computes prandtlMeyerMaxAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain prandtlMeyerMaxAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_PRANDTL_MEYER_MAX_ANGLE, "prandtlMeyerMaxAngle", HP_PRANDTL_MEYER_MAX_ANGLE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_PRANDTL_MEYER_MACH = NativeLibrary.bindPropagate("rm_comp_prandtl_meyer_mach_propagate", false);
+    private static final String[] HP_PRANDTL_MEYER_MACH_INPUTS = {"gamma", "nu"};
+
+    /**
+     * Computes prandtlMeyerMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param nu measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain prandtlMeyerMach(Measured gamma, Measured nu) {
+        return prandtlMeyerMachPropagate(new double[] {gamma.value(), nu.value()}, new double[] {gamma.stdDev(), nu.stdDev()}, null);
+    }
+
+    /**
+     * Computes prandtlMeyerMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain prandtlMeyerMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_PRANDTL_MEYER_MACH, "prandtlMeyerMach", HP_PRANDTL_MEYER_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_EXPANSION_FAN_MACH = NativeLibrary.bindPropagate("rm_comp_expansion_fan_mach_propagate", false);
+    private static final String[] HP_EXPANSION_FAN_MACH_INPUTS = {"gamma", "mach", "turn"};
+
+    /**
+     * Computes expansionFanMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param turn measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain expansionFanMach(Measured gamma, Measured mach, Measured turn) {
+        return expansionFanMachPropagate(new double[] {gamma.value(), mach.value(), turn.value()}, new double[] {gamma.stdDev(), mach.stdDev(), turn.stdDev()}, null);
+    }
+
+    /**
+     * Computes expansionFanMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain expansionFanMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_EXPANSION_FAN_MACH, "expansionFanMach", HP_EXPANSION_FAN_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_MACH_ANGLE = NativeLibrary.bindPropagate("rm_comp_mach_angle_propagate", false);
+    private static final String[] HP_MACH_ANGLE_INPUTS = {"mach"};
+
+    /**
+     * Computes machAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain machAngle(Measured mach) {
+        return machAnglePropagate(new double[] {mach.value()}, new double[] {mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes machAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain machAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_MACH_ANGLE, "machAngle", HP_MACH_ANGLE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_temperature_ratio_propagate", false);
+    private static final String[] HP_FANNO_TEMPERATURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoTemperatureRatio(Measured gamma, Measured mach) {
+        return fannoTemperatureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_TEMPERATURE_RATIO, "fannoTemperatureRatio", HP_FANNO_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_pressure_ratio_propagate", false);
+    private static final String[] HP_FANNO_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoPressureRatio(Measured gamma, Measured mach) {
+        return fannoPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_PRESSURE_RATIO, "fannoPressureRatio", HP_FANNO_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_density_ratio_propagate", false);
+    private static final String[] HP_FANNO_DENSITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoDensityRatio(Measured gamma, Measured mach) {
+        return fannoDensityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_DENSITY_RATIO, "fannoDensityRatio", HP_FANNO_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_VELOCITY_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_velocity_ratio_propagate", false);
+    private static final String[] HP_FANNO_VELOCITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoVelocityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoVelocityRatio(Measured gamma, Measured mach) {
+        return fannoVelocityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoVelocityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoVelocityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_VELOCITY_RATIO, "fannoVelocityRatio", HP_FANNO_VELOCITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_total_pressure_ratio_propagate", false);
+    private static final String[] HP_FANNO_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoTotalPressureRatio(Measured gamma, Measured mach) {
+        return fannoTotalPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_TOTAL_PRESSURE_RATIO, "fannoTotalPressureRatio", HP_FANNO_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_FRICTION_PARAMETER = NativeLibrary.bindPropagate("rm_comp_fanno_friction_parameter_propagate", false);
+    private static final String[] HP_FANNO_FRICTION_PARAMETER_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes fannoFrictionParameter from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoFrictionParameter(Measured gamma, Measured mach) {
+        return fannoFrictionParameterPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoFrictionParameter from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoFrictionParameterPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_FRICTION_PARAMETER, "fannoFrictionParameter", HP_FANNO_FRICTION_PARAMETER_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_pressure_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighPressureRatio(Measured gamma, Measured mach) {
+        return rayleighPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_PRESSURE_RATIO, "rayleighPressureRatio", HP_RAYLEIGH_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_temperature_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_TEMPERATURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighTemperatureRatio(Measured gamma, Measured mach) {
+        return rayleighTemperatureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_TEMPERATURE_RATIO, "rayleighTemperatureRatio", HP_RAYLEIGH_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_density_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_DENSITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighDensityRatio(Measured gamma, Measured mach) {
+        return rayleighDensityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_DENSITY_RATIO, "rayleighDensityRatio", HP_RAYLEIGH_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_VELOCITY_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_velocity_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_VELOCITY_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighVelocityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighVelocityRatio(Measured gamma, Measured mach) {
+        return rayleighVelocityRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighVelocityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighVelocityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_VELOCITY_RATIO, "rayleighVelocityRatio", HP_RAYLEIGH_VELOCITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_TOTAL_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_total_temperature_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_TOTAL_TEMPERATURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighTotalTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighTotalTemperatureRatio(Measured gamma, Measured mach) {
+        return rayleighTotalTemperatureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighTotalTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighTotalTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_TOTAL_TEMPERATURE_RATIO, "rayleighTotalTemperatureRatio", HP_RAYLEIGH_TOTAL_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_total_pressure_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes rayleighTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighTotalPressureRatio(Measured gamma, Measured mach) {
+        return rayleighTotalPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_TOTAL_PRESSURE_RATIO, "rayleighTotalPressureRatio", HP_RAYLEIGH_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_from_pressure_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes normalShockMachFromPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMachFromPressureRatio(Measured gamma, Measured ratio) {
+        return normalShockMachFromPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMachFromPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachFromPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO, "normalShockMachFromPressureRatio", HP_NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_from_density_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes normalShockMachFromDensityRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMachFromDensityRatio(Measured gamma, Measured ratio) {
+        return normalShockMachFromDensityRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMachFromDensityRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachFromDensityRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO, "normalShockMachFromDensityRatio", HP_NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_from_temperature_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes normalShockMachFromTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMachFromTemperatureRatio(Measured gamma, Measured ratio) {
+        return normalShockMachFromTemperatureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMachFromTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachFromTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO, "normalShockMachFromTemperatureRatio", HP_NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes normalShockMachFromTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMachFromTotalPressureRatio(Measured gamma, Measured ratio) {
+        return normalShockMachFromTotalPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMachFromTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachFromTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO, "normalShockMachFromTotalPressureRatio", HP_NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH = NativeLibrary.bindPropagate("rm_comp_normal_shock_mach_from_downstream_mach_propagate", false);
+    private static final String[] HP_NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_INPUTS = {"gamma", "mach2"};
+
+    /**
+     * Computes normalShockMachFromDownstreamMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach2 measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain normalShockMachFromDownstreamMach(Measured gamma, Measured mach2) {
+        return normalShockMachFromDownstreamMachPropagate(new double[] {gamma.value(), mach2.value()}, new double[] {gamma.stdDev(), mach2.stdDev()}, null);
+    }
+
+    /**
+     * Computes normalShockMachFromDownstreamMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain normalShockMachFromDownstreamMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH, "normalShockMachFromDownstreamMach", HP_NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_MACH_FROM_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_mach_from_temperature_ratio_propagate", false);
+    private static final String[] HP_FANNO_MACH_FROM_TEMPERATURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes fannoMachFromTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoMachFromTemperatureRatio(Measured gamma, Measured ratio) {
+        return fannoMachFromTemperatureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoMachFromTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoMachFromTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_MACH_FROM_TEMPERATURE_RATIO, "fannoMachFromTemperatureRatio", HP_FANNO_MACH_FROM_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_MACH_FROM_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_mach_from_pressure_ratio_propagate", false);
+    private static final String[] HP_FANNO_MACH_FROM_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes fannoMachFromPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoMachFromPressureRatio(Measured gamma, Measured ratio) {
+        return fannoMachFromPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes fannoMachFromPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoMachFromPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_FANNO_MACH_FROM_PRESSURE_RATIO, "fannoMachFromPressureRatio", HP_FANNO_MACH_FROM_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_MACH_FROM_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_mach_from_pressure_ratio_propagate", false);
+    private static final String[] HP_RAYLEIGH_MACH_FROM_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes rayleighMachFromPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighMachFromPressureRatio(Measured gamma, Measured ratio) {
+        return rayleighMachFromPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null);
+    }
+
+    /**
+     * Computes rayleighMachFromPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighMachFromPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_RAYLEIGH_MACH_FROM_PRESSURE_RATIO, "rayleighMachFromPressureRatio", HP_RAYLEIGH_MACH_FROM_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_FANNO_MACH_FROM_FRICTION_PARAMETER = NativeLibrary.bindPropagate("rm_comp_fanno_mach_from_friction_parameter_propagate", true);
+    private static final String[] HP_FANNO_MACH_FROM_FRICTION_PARAMETER_INPUTS = {"gamma", "value"};
+
+    /**
+     * Computes fannoMachFromFrictionParameter from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param value measured input, same position as in the plain call
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoMachFromFrictionParameter(Measured gamma, Measured value, int regime) {
+        return fannoMachFromFrictionParameterPropagate(new double[] {gamma.value(), value.value()}, new double[] {gamma.stdDev(), value.stdDev()}, null, regime);
+    }
+
+    /**
+     * Computes fannoMachFromFrictionParameter from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoMachFromFrictionParameterPropagate(double[] values, double[] stdDevs, double[][] correlation, int regime) {
+        return propagate(HP_FANNO_MACH_FROM_FRICTION_PARAMETER, "fannoMachFromFrictionParameter", HP_FANNO_MACH_FROM_FRICTION_PARAMETER_INPUTS, values, stdDevs, correlation, true, regime);
+    }
+
+    private static final MethodHandle HP_FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_fanno_mach_from_total_pressure_ratio_propagate", true);
+    private static final String[] HP_FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes fannoMachFromTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain fannoMachFromTotalPressureRatio(Measured gamma, Measured ratio, int regime) {
+        return fannoMachFromTotalPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null, regime);
+    }
+
+    /**
+     * Computes fannoMachFromTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain fannoMachFromTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation, int regime) {
+        return propagate(HP_FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO, "fannoMachFromTotalPressureRatio", HP_FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, true, regime);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate", true);
+    private static final String[] HP_RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes rayleighMachFromTotalTemperatureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighMachFromTotalTemperatureRatio(Measured gamma, Measured ratio, int regime) {
+        return rayleighMachFromTotalTemperatureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null, regime);
+    }
+
+    /**
+     * Computes rayleighMachFromTotalTemperatureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighMachFromTotalTemperatureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation, int regime) {
+        return propagate(HP_RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO, "rayleighMachFromTotalTemperatureRatio", HP_RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_INPUTS, values, stdDevs, correlation, true, regime);
+    }
+
+    private static final MethodHandle HP_RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate", true);
+    private static final String[] HP_RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS = {"gamma", "ratio"};
+
+    /**
+     * Computes rayleighMachFromTotalPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param ratio measured input, same position as in the plain call
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain rayleighMachFromTotalPressureRatio(Measured gamma, Measured ratio, int regime) {
+        return rayleighMachFromTotalPressureRatioPropagate(new double[] {gamma.value(), ratio.value()}, new double[] {gamma.stdDev(), ratio.stdDev()}, null, regime);
+    }
+
+    /**
+     * Computes rayleighMachFromTotalPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param regime explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain rayleighMachFromTotalPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation, int regime) {
+        return propagate(HP_RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO, "rayleighMachFromTotalPressureRatio", HP_RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, true, regime);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_WAVE_ANGLE = NativeLibrary.bindPropagate("rm_comp_oblique_shock_wave_angle_propagate", true);
+    private static final String[] HP_OBLIQUE_SHOCK_WAVE_ANGLE_INPUTS = {"gamma", "mach", "theta"};
+
+    /**
+     * Computes obliqueShockWaveAngle from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param theta measured input, same position as in the plain call
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain obliqueShockWaveAngle(Measured gamma, Measured mach, Measured theta, int branch) {
+        return obliqueShockWaveAnglePropagate(new double[] {gamma.value(), mach.value(), theta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), theta.stdDev()}, null, branch);
+    }
+
+    /**
+     * Computes obliqueShockWaveAngle from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain obliqueShockWaveAnglePropagate(double[] values, double[] stdDevs, double[][] correlation, int branch) {
+        return propagate(HP_OBLIQUE_SHOCK_WAVE_ANGLE, "obliqueShockWaveAngle", HP_OBLIQUE_SHOCK_WAVE_ANGLE_INPUTS, values, stdDevs, correlation, true, branch);
+    }
+
+    // END GENERATED UNCERTAIN
 }
