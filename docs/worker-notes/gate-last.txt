@@ -5187,3 +5187,108 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemathfluidcompressible)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 19 ]
+
+== Fortran: build with warnings as errors, replay the fixtures, example as in fortran/README.md
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%] ricemath_fluid_compressible.f9
+[ 11%] ricemath_fluid_compressible.f9  done.
+[ 11%] libricemath_fluid_compressible
+[ 22%] libricemath_fluid_compressible  done.
+[ 22%]                 quickstart.f90
+[ 33%]                 quickstart.f90  done.
+[ 33%]                      calls.f90
+[ 44%]                      calls.f90  done.
+[ 44%]                     errors.f90
+[ 55%]                     errors.f90  done.
+[ 55%]                     quickstart
+[ 66%]                     quickstart  done.
+[ 66%]                         errors
+[ 77%]                         errors  done.
+[ 77%]                     replay.f90
+[ 88%]                     replay.f90  done.
+[ 88%]                         replay
+[100%]                         replay  done.
+[100%] Project compiled successfully.
+ errors: ok
+ ../tests/fixtures/values.tsv rows:        6653
+ ../tests/fixtures/values_f32.tsv rows:        6609
+ replay: ok
+Project is up to date
+
+== C library: C99 smoke test
+checks: 168
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/capi)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.92s
+types check: 3 exports, 8 declarations, 57 members match
+wasm replay: 13262 fixture rows with equal bits (f64 6653, f32 6609), 15 wrapper checks
+TAP version 13
+# Subtest: sections are in order, links are https, no line names the old repository
+ok 1 - sections are in order, links are https, no line names the old repository
+  ---
+  duration_ms: 7.426506
+  type: 'test'
+  ...
+# Subtest: the check fails and names a line with the old repository
+ok 2 - the check fails and names a line with the old repository
+  ---
+  duration_ms: 1.491536
+  type: 'test'
+  ...
+# Subtest: each js example that has a text block after it prints the text of that block
+ok 3 - each js example that has a text block after it prints the text of that block
+  ---
+  duration_ms: 3533.960382
+  type: 'test'
+  ...
+# Subtest: the browser example loads the module from bytes
+ok 4 - the browser example loads the module from bytes
+  ---
+  duration_ms: 103.912651
+  type: 'test'
+  ...
+# Subtest: each function of the type declarations has a section with the required parts
+ok 5 - each function of the type declarations has a section with the required parts
+  ---
+  duration_ms: 4.340456
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3768.630883
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: wheel (maturin layout: pyo3 module and ctypes layer), install and replay
+    Finished `release` profile [optimized] target(s) in 0.01s
+maturin is not installed: tools/python/build_wheel.py writes the maturin layout
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154204-c535a69003434cf696ad0bd76df3d7ea/demand-d8d0474d6c2d4f86b1a03d5662644e3a-20261223-201704/work)
