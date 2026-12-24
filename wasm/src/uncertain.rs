@@ -45,7 +45,7 @@ use Form::{C, P};
 /// The forms, in the order of `FUNCTION_NAMES`.
 #[rustfmt::skip]
 static FORMS: [Form; 50] = [
-    C(rm_comp_expansion_fan_mach_propagate), P(rm_comp_fanno_density_ratio_propagate),
+    P(rm_comp_expansion_fan_mach_propagate), P(rm_comp_fanno_density_ratio_propagate),
     P(rm_comp_fanno_friction_parameter_propagate), C(rm_comp_fanno_mach_from_friction_parameter_propagate),
     P(rm_comp_fanno_mach_from_pressure_ratio_propagate), P(rm_comp_fanno_mach_from_temperature_ratio_propagate),
     C(rm_comp_fanno_mach_from_total_pressure_ratio_propagate), P(rm_comp_fanno_pressure_ratio_propagate),
@@ -89,7 +89,8 @@ fn address<P>(p: *const P) -> u32 {
 }
 fn copy_text(dst: &mut [c_char], src: &[c_char]) {
     let end = src.iter().position(|c| *c == 0).unwrap_or(src.len());
-    for (d, s) in dst.iter_mut().zip(src.iter().take(end)).take(dst.len().saturating_sub(1)) {
+    let room = dst.len().saturating_sub(1);
+    for (d, s) in dst.iter_mut().zip(src.iter().take(end)).take(room) {
         *d = *s;
     }
 }
