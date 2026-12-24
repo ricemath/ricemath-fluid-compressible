@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Adds the measured overloads to the `Functions` interface of wasm/js/compressible.d.ts.
 
 Each numbered function keeps its plain signature first; a second line with the same name takes
@@ -9,6 +8,7 @@ Standard library only.
 """
 import re
 import sys
+from pathlib import Path
 
 PATH = sys.argv[1] if len(sys.argv) > 1 else "wasm/js/compressible.d.ts"
 PLAIN = re.compile(r"^  ([a-z][A-Za-z0-9]*)\((.*)\): number;$")
@@ -29,8 +29,7 @@ export interface Measured {
 
 
 def main() -> None:
-    with open(PATH, encoding="utf-8") as f:
-        text = f.read()
+    text = Path(PATH).read_text(encoding="utf-8")
     start = text.index("/** A measured input:") if "/** A measured input:" in text else -1
     if start >= 0:
         end = text.index("export type Regime")
@@ -50,8 +49,7 @@ def main() -> None:
         if match and match.group(1) != "call":
             args = re.sub(r"(\w+): number", r"\1: number | MeasuredInput", match.group(2))
             out.append(f"  {match.group(1)}({args}): Measured;")
-    with open(PATH, "w", encoding="utf-8") as f:
-        f.write("\n".join(out))
+    Path(PATH).write_text("\n".join(out), encoding="utf-8")
 
 
 main()
