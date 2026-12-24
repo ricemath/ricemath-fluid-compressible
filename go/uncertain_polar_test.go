@@ -48,7 +48,7 @@ func TestPolarUncertainMatchesDifference(t *testing.T) {
 
 // TestReflectionUncertainMatchesDifference checks each output of the regular reflection.
 func TestReflectionUncertainMatchesDifference(t *testing.T) {
-	x := [3]float64{1.4, 3, 0.7}
+	x := [3]float64{1.4, 4, 0.5}
 	sd := [3]float64{0.01, 0.02, 0.005}
 	r, err := ObliqueShockRegularReflectionU(Measured[float64]{Value: x[0], StdDev: sd[0]}, Measured[float64]{Value: x[1], StdDev: sd[1]}, Measured[float64]{Value: x[2], StdDev: sd[2]}, ShockBranchWeak)
 	if err != nil {
