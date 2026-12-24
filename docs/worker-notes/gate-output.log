@@ -5991,3 +5991,17 @@ ok 48 - Given invalid regimes, when called, then branched functions map BAD_CALL
 [2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/tests/harness.c.
 159185 warnings generated.
 [3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/tests/docs.c.
+240062 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/excel-xll/tests/replay.c.
+321370 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156481-a29104c9efa44abaa7e3a1473a940e0e/demand-fd7673882ff44595b0d1b04a025a0c0c-20261223-235422/work/target/xll/wine'
+COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2) = 7.82444906687
+COMPRESSIBLE.NORMAL_SHOCK_MACH(1.4,2) = 0.57735026919
+COMPRESSIBLE.FANNO_FRICTION_PARAMETER(1.4,2) = 0.304996502581
+COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
+XLL replay: 6653 f64 rows, 0 unregistered, 0 differences (13262 total R lines)
+XLL: 50 UDFs checked, 0 failures
+
+GATE GREEN
