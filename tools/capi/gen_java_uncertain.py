@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the Java uncertain overloads and Propagate methods of FluidCompressible.
 
 Reads capi/include/ricemath_fluid_compressible_uncertain_calls.h (the _u declarations give the
