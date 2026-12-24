@@ -118,7 +118,7 @@ def _correlation(items: list[object], stds: list[float]) -> list[float] | None:
             accessor = getattr(items[i], "covariance", None)
             if not callable(accessor) or not _is_uncertain(items[j]):
                 continue
-            cov: float = accessor(items[j])
+            cov = float(accessor(items[j]))
             r = cov / (stds[i] * stds[j])
             matrix[i * count + j] = r
             found = found or r != 0.0
