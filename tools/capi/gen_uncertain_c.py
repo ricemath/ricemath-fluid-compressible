@@ -116,10 +116,14 @@ def rust_and_header(fns: list) -> tuple[list[str], list[str]]:
             (
                 f"int32_t {d}_u({m}{c1}, rm_measured_out *out, {TAIL}",
                 f"int32_t {d}_f32_u({mf}{c1}, rm_measured_out_f32 *out, {TAIL}",
-                f"int32_t {d}_propagate({pa}{c1}, rm_measured_out *out, "
-                f"double *out_grad, {TAIL}",
-                f"int32_t {d}_f32_propagate({pf}{c1}, rm_measured_out_f32 *out, "
-                f"float *out_grad, {TAIL}",
+                (
+                    f"int32_t {d}_propagate({pa}{c1}, rm_measured_out *out, "
+                    f"double *out_grad, {TAIL}"
+                ),
+                (
+                    f"int32_t {d}_f32_propagate({pf}{c1}, rm_measured_out_f32 *out, "
+                    f"float *out_grad, {TAIL}"
+                ),
             ),
         )
     return out, hdr
