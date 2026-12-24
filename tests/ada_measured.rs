@@ -1,5 +1,5 @@
-//! Runs the Ada measured-overload check against tests/data/uncertain_reference.tsv.
-//! The check program is built by `gprbuild -P ada/examples/examples.gpr`; the test is
+//! Runs the Ada measured-overload check against `tests/data/uncertain_reference.tsv`.
+//! The check program is built by `gprbuild -P `ada/examples/examples.gpr``; the test is
 //! skipped when the binary is absent (Ada tools are optional, as in the gate).
 use std::path::Path;
 use std::process::Command;
