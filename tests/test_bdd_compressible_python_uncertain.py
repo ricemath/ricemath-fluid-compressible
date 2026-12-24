@@ -150,7 +150,9 @@ def test_python_preserves_correlations_across_calls() -> None:
     b = F["isentropic_temperature_ratio"](1.4, shared)
     assert (a - b).std_dev == 0.0
     c = F["isentropic_pressure_ratio"](1.4, shared)
-    expected = abs(0.4 * 0.3 - 1.4 * 0.3 / (1 + 0.2 * 0.09) ** (1.4 / 0.4 - 1) * 1.0) * 0.01
+    step = 1e-6
+    slope = lambda n: (F[n](1.4, 0.3 + step) - F[n](1.4, 0.3 - step)) / (2 * step)  # noqa: E731
+    expected = abs(slope("isentropic_pressure_ratio") - slope("isentropic_temperature_ratio")) * 0.01
     assert (c - a).std_dev == pytest.approx(expected, rel=1e-6)
     # Two inputs linked by one source: the covariance accessor reaches C as a correlation.
     source = Aff.new(0.0, 1.0)
@@ -200,7 +202,7 @@ def test_python_preserves_complete_corner_gradients() -> None:
 def test_python_reports_jump_outputs() -> None:
     """Scenario: Python reports jump outputs (one output: the binding error)."""
     with pytest.raises(_errors.UnavailableError) as caught:
-        F["isentropic_area_ratio"](1.4, Aff.new(1.0, 0.01))
+        F["isentropic_mach_from_area_ratio"](1.4, Aff.new(1.0, 0.01), 0)
     assert caught.value.kind_name == "unavailable"
     assert isinstance(caught.value, _errors.FluidCompressibleError)
 
@@ -209,5 +211,6 @@ def test_python_preserves_api_and_execution_guardrails() -> None:
     """Scenario: Python preserves API and execution guardrails."""
     stub = (ROOT / "python/pyrmathfluidcompressible/__init__.pyi").read_text()
     name = "isentropic_temperature_ratio"
-    first = stub.index(f"def {name}(")
-    assert "overload" in stub[max(0, first - 40) : first]
+    plain = f"@overload\ndef {name}(gamma: float, mach: float) -> float: ..."
+    uncertain = f"@overload\ndef {name}(gamma: float | U, mach: float | U) -> U: ..."
+    assert stub.index(plain) < stub.index(uncertain)
