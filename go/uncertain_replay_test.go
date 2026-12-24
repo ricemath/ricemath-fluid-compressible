@@ -154,7 +154,7 @@ func peakClose(a, b float64) bool { return math.Abs(a-b) <= 1e-6*math.Abs(b)+1e-
 // or have several outputs. Each row gives value, gradient and standard deviation, and the
 // plain bits of the nominal value.
 //
-//nolint:gocyclo // one table-driven replay keeps every reference row together
+//nolint:gocyclo,funlen // one table-driven replay keeps every reference row together
 func TestCompleteReferenceReplay(t *testing.T) {
 	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	require(t, err == nil, err)
