@@ -19,7 +19,7 @@ fn value_bits_match_plain_call() {
         let plain = isentropic_mach_from_pressure_ratio(g, r).unwrap();
         let u = isentropic_mach_from_pressure_ratio_u(m(g, 0.0), m(r, 0.0)).unwrap();
         assert_eq!(u.value.to_bits(), plain.to_bits(), "g={g} r={r}");
-        if r == 1.0 {
+        if (r - 1.0).abs() < f64::EPSILON {
             continue; // the slope at ratio 1 is not finite, so only the _u form is checked there
         }
         let p = isentropic_mach_from_pressure_ratio_propagate([g, r], [0.0, 0.0], None).unwrap();
