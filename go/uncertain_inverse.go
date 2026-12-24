@@ -18,6 +18,8 @@ const (
 	iNsT
 	iNsMach2
 	iNsPt
+	iFannoT
+	iFannoP
 )
 
 // gradNsPt is [d/dgamma, d/dM] of the normal-shock total pressure ratio with value s.v.
@@ -50,6 +52,10 @@ func invForward(k invKind, y, g, m float64) [2]float64 {
 		return gradNsT(s)
 	case iNsMach2:
 		return gradNsM(s)
+	case iFannoT:
+		return gradFannoT(s)
+	case iFannoP:
+		return gradFannoP(s)
 	}
 	return gradNsPt(s)
 }
@@ -62,6 +68,10 @@ func invLimits(k invKind, g float64) (string, Limit) {
 		one.HasHi, one.HiOpen, one.Hi = true, true, (g+1)/(g-1)
 	case iNsMach2:
 		return "mach2", Limit{Lo: math.Sqrt((g - 1) / (2 * g)), HasLo: true, LoOpen: true, Hi: 1, HasHi: true}
+	case iFannoT:
+		return "ratio", Limit{Lo: 0, HasLo: true, LoOpen: true, Hi: (g + 1) / 2, HasHi: true}
+	case iFannoP:
+		return "ratio", Limit{Lo: 0, HasLo: true, LoOpen: true}
 	case iNsPt:
 		return "ratio", Limit{Lo: 0, HasLo: true, LoOpen: true, Hi: 1, HasHi: true}
 	}
@@ -179,4 +189,24 @@ func NormalShockMachFromTotalPressureRatioU[T Float](gamma, ratio Measured[T]) (
 // matrix. It returns an *UnavailableError at ratio 1.
 func NormalShockMachFromTotalPressureRatioPropagate[T Float](values, stdDevs []T, corr [][]T) (Propagated[T], error) {
 	return invPropagate(iNsPt, NormalShockMachFromTotalPressureRatio[T], true, values, stdDevs, corr)
+}
+
+// FannoMachFromTemperatureRatioU is FannoMachFromTemperatureRatio with a standard deviation.
+func FannoMachFromTemperatureRatioU[T Float](gamma, ratio Measured[T]) (Uncertain[T], error) {
+	return invU(iFannoT, FannoMachFromTemperatureRatio[T], gamma, ratio)
+}
+
+// FannoMachFromTemperatureRatioPropagate takes slices [gamma, ratio] and an optional correlation matrix.
+func FannoMachFromTemperatureRatioPropagate[T Float](values, stdDevs []T, corr [][]T) (Propagated[T], error) {
+	return invPropagate(iFannoT, FannoMachFromTemperatureRatio[T], true, values, stdDevs, corr)
+}
+
+// FannoMachFromPressureRatioU is FannoMachFromPressureRatio with a standard deviation.
+func FannoMachFromPressureRatioU[T Float](gamma, ratio Measured[T]) (Uncertain[T], error) {
+	return invU(iFannoP, FannoMachFromPressureRatio[T], gamma, ratio)
+}
+
+// FannoMachFromPressureRatioPropagate takes slices [gamma, ratio] and an optional correlation matrix.
+func FannoMachFromPressureRatioPropagate[T Float](values, stdDevs []T, corr [][]T) (Propagated[T], error) {
+	return invPropagate(iFannoP, FannoMachFromPressureRatio[T], true, values, stdDevs, corr)
 }

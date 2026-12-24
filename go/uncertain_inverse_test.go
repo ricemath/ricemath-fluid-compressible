@@ -23,6 +23,8 @@ func invCases() []invCase {
 		{"NsRho", NormalShockMachFromDensityRatioU[float64], NormalShockMachFromDensityRatio[float64], 2.0},
 		{"NsT", NormalShockMachFromTemperatureRatioU[float64], NormalShockMachFromTemperatureRatio[float64], 1.5},
 		{"NsM2", NormalShockMachFromDownstreamMachU[float64], NormalShockMachFromDownstreamMach[float64], 0.8},
+		{"FannoT", FannoMachFromTemperatureRatioU[float64], FannoMachFromTemperatureRatio[float64], 1.1},
+		{"FannoP", FannoMachFromPressureRatioU[float64], FannoMachFromPressureRatio[float64], 1.5},
 		{"NsPt", NormalShockMachFromTotalPressureRatioU[float64], NormalShockMachFromTotalPressureRatio[float64], 0.7},
 	}
 }
@@ -75,5 +77,13 @@ func TestInverseUncertainErrors(t *testing.T) {
 	r, err = IsentropicMachFromDensityRatioU(Measured[float64]{1.4, 0}, Measured[float64]{1.01, 0.01})
 	if err != nil || r.Warning == nil || r.Warning.Kind != NearLimit {
 		t.Fatalf("want near_limit with nil err: %v %v", r, err)
+	}
+}
+
+func TestFannoTotalPressureUncertain(t *testing.T) {
+	r, err := FannoTotalPressureRatioU(Measured[float64]{1.4, 0.01}, Measured[float64]{2, 0.01})
+	v, _ := FannoTotalPressureRatio(1.4, 2.0)
+	if err != nil || math.Float64bits(r.Value) != math.Float64bits(v) || !(r.StdDev > 0) {
+		t.Fatalf("%v %v", r, err)
 	}
 }
