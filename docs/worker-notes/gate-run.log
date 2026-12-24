@@ -5083,3 +5083,9 @@ page: compiled example output, errors, release notes and source link passed
 probe passed
 
 == C#: build with warnings as errors, format check, header coverage, fixture replay, threads
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.30
