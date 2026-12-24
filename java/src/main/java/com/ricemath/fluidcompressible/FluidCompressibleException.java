@@ -15,12 +15,16 @@ public final class FluidCompressibleException extends RuntimeException {
         /** Solver did not converge. */ NO_CONVERGENCE,
         /** Null output pointer. */ NULL_POINTER,
         /** Rust panic at the C boundary. */ PANIC,
-        /** Unrecognized native failure. */ UNKNOWN_ERROR;
+        /** Unrecognized native failure. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** The only output has no correct standard deviation. */ UNAVAILABLE;
 
         static Kind fromCode(int code) {
             return switch (code & 255) {
                 case 0 -> OK; case 1 -> INVALID_INPUT; case 2 -> NO_VALUE;
                 case 3 -> NO_CONVERGENCE; case 4 -> NULL_POINTER; case 5 -> PANIC;
+                case 7 -> BAD_STD_DEV; case 8 -> BAD_CORRELATION; case 9 -> UNAVAILABLE;
                 default -> UNKNOWN_ERROR;
             };
         }
@@ -57,6 +61,23 @@ public final class FluidCompressibleException extends RuntimeException {
         foundValue = detail.get(ValueLayout.JAVA_DOUBLE, 40);
         field = detail.asSlice(48, 32).getString(0);
         reason = detail.asSlice(80, 128).getString(0);
+    }
+
+    /** Build a failure raised by the binding itself, with the native kind code and no numeric detail.
+     * @param status native kind code
+     * @param field input or output name
+     * @param reason explanation */
+    FluidCompressibleException(int status, String field, String reason) {
+        super(Kind.fromCode(status) + ": " + field + ": " + reason);
+        code = status;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
     }
 
     /** Get the typed failure.
