@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Add the measured generic interfaces to fortran/src/ricemath_fluid_compressible.f90.
 
 Reads capi/include/ricemath_fluid_compressible_uncertain_calls.h (double calls only) and
@@ -47,9 +46,13 @@ def strip(text, begin, end):
     return "\n".join(out)
 
 
+def _lines(text: str) -> list[str]:
+    return text.split("\n")
+
+
 def spec(funcs):
     s = [SPEC_BEGIN]
-    s += """  public :: measured, measured_result, note_text
+    s += _lines("""  public :: measured, measured_result, note_text
   integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7
   integer(c_int32_t), parameter, public :: rm_bad_correlation = 8
   integer(c_int32_t), parameter, public :: rm_unavailable = 9
@@ -81,7 +84,7 @@ def spec(funcs):
     real(c_double) :: std_dev = 0
     integer(c_int32_t) :: note = 0
   end type
-""".split("\n")
+""")
     for name, _, _ in funcs:
         s.append(f"  interface {name}")
         s.append(f"    module procedure {name}_measured")
@@ -115,14 +118,14 @@ def spec(funcs):
 
 def procs(funcs):
     s = [PROC_BEGIN]
-    s += """  ! The text of a note (the note component of a measured_result).
+    s += _lines("""  ! The text of a note (the note component of a measured_result).
   function note_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text
     text = from_c(c_note_text(note))
   end function
-""".split("\n")
-    s += """  ! Copy the C output into a measured_result; names is the comma list of input names.
+""")
+    s += _lines("""  ! Copy the C output into a measured_result; names is the comma list of input names.
   subroutine fill_result(res, g, names, out)
     type(c_measured_out), intent(in) :: res
     real(c_double), intent(in) :: g(:)
@@ -147,7 +150,7 @@ def procs(funcs):
       first = first + index(names(first:), ",")
     end do
   end subroutine
-""".split("\n")
+""")
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))
@@ -196,9 +199,8 @@ def procs(funcs):
 
 def main():
     funcs = parse()
-    text = MODULE.read_text()
-    text = strip(strip(text, SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END)
-    lines = text.split("\n")
+    text = strip(strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END)
+    lines: list[str] = _lines(text)
     ci = lines.index("contains")
     lines.insert(ci, spec(funcs))
     ei = max(i for i, l in enumerate(lines) if l.startswith("end module"))
