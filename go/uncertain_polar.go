@@ -43,10 +43,10 @@ func endWallPropagate[T Float](strict bool, values, stdDevs []T, corr [][]T) (Pr
 		return Propagated[T]{}, err
 	}
 	g, m := dvar(float64(values[0]), 0), dvar(float64(values[1]), 1)
-	w := m.subc(1).mul(m.addc(1))
+	w := m.dec().mul(m.addc(1))
 	r := g.scale(2).div(g.addc(1)).mul(w).addc(1)
-	gm1 := g.subc(1)
-	f := g.scale(3).subc(1).mul(r).sub(gm1).div(gm1.mul(r).add(g).addc(1))
+	gm1 := g.dec()
+	f := g.scale(3).dec().mul(r).sub(gm1).div(gm1.mul(r).add(g).addc(1))
 	return fin(v, f.d[:2], values, stdDevs, corr, []string{"gamma", "incident_mach"}, []Limit{gammaLimit, {Lo: 1, HasLo: true}}, strict)
 }
 
@@ -72,7 +72,7 @@ func normalPDual(g, mn dual) dual {
 	if mn.v < 1 {
 		return dconst(1)
 	}
-	return g.scale(2).div(g.addc(1)).mul(mn.subc(1).mul(mn.addc(1))).addc(1)
+	return g.scale(2).div(g.addc(1)).mul(mn.dec().mul(mn.addc(1))).addc(1)
 }
 
 // ShockPolarVelocityUncertain holds the two outputs of ShockPolarVelocityU.
@@ -102,7 +102,7 @@ func polarVelAll[T Float](strict bool, values, stdDevs []T, corr [][]T) ([]Propa
 		mn = dconst(1)
 	}
 	mm := mn.mul(mn)
-	rho := g.addc(1).mul(mm).div(g.subc(1).mul(mm).addc(2))
+	rho := g.addc(1).mul(mm).div(g.dec().mul(mm).addc(2))
 	loss := dconst(1).sub(rho.recip())
 	u := dconst(1).sub(loss.mul(s).mul(s))
 	v := loss.mul(s).mul(c)

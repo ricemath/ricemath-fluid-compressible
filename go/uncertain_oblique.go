@@ -11,12 +11,12 @@ func obDual(kind int, g, m, b dual) dual {
 	s, c := b.sin(), b.cos()
 	mn := m.mul(s)
 	if kind == 0 {
-		y := c.scale(2).mul(mn.subc(1).mul(mn.addc(1)))
+		y := c.scale(2).mul(mn.dec().mul(mn.addc(1)))
 		x := s.mul(m.mul(m).mul(g.add(c.sub(s).mul(c.add(s)))).addc(2))
 		return y.atan2(x)
 	}
 	rn := mn.mul(mn).recip()
-	gm1 := g.subc(1)
+	gm1 := g.dec()
 	delta := s.mul(gm1.add(rn.scale(2))).atan2(c.mul(g.addc(1)))
 	return rn.scale(2).add(gm1).div(g.scale(2).sub(gm1.mul(rn))).sqrt().div(delta.sin())
 }
@@ -24,15 +24,15 @@ func obDual(kind int, g, m, b dual) dual {
 // critDual gives the wave angle and the deflection of the critical conditions.
 func critDual(sonic bool, g, m dual) (beta, theta dual) {
 	x := m.mul(m)
-	w := m.subc(1).mul(m.addc(1))
-	gm1, gp1 := g.subc(1), g.addc(1)
+	w := m.dec().mul(m.addc(1))
+	gm1, gp1 := g.dec(), g.addc(1)
 	var root, a dual
 	if sonic {
 		root = gp1.mul(gp1.mul(x).sub(dconst(3).sub(g).scale(2)).mul(x).add(g).addc(9)).sqrt()
-		a = g.scale(3).subc(1).mul(x).add(dconst(3).sub(g))
+		a = g.scale(3).dec().mul(x).add(dconst(3).sub(g))
 	} else {
 		root = gp1.mul(gp1.mul(x).add(gm1.scale(8)).mul(x).addc(16)).sqrt()
-		a = g.scale(3).subc(1).mul(x).addc(4)
+		a = g.scale(3).dec().mul(x).addc(4)
 	}
 	frac := gm1.mul(x).addc(2).scale(2).div(a.add(root))
 	om := w.mul(frac).div(x)

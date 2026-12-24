@@ -8,18 +8,18 @@ import "math"
 func vCp(g, th, t dual) dual {
 	nx := th.div(t).scale(-1)
 	ratio := nx.div(nx.expm1())
-	return g.div(g.subc(1)).add(ratio.mul(ratio).mul(nx.exp()))
+	return g.div(g.dec()).add(ratio.mul(ratio).mul(nx.exp()))
 }
 
 func vEnthalpy(g, th, t dual) dual {
 	nx := th.div(t).scale(-1)
-	return g.div(g.subc(1)).mul(t).add(th.mul(nx.exp()).div(nx.expm1().scale(-1)))
+	return g.div(g.dec()).mul(t).add(th.mul(nx.exp()).div(nx.expm1().scale(-1)))
 }
 
 func vEntropy(g, th, t dual) dual {
 	nx := th.div(t).scale(-1)
 	rest := nx.expm1().scale(-1)
-	return g.div(g.subc(1)).mul(t.ln()).add(nx.scale(-1).mul(nx.exp()).div(rest)).sub(rest.ln())
+	return g.div(g.dec()).mul(t.ln()).add(nx.scale(-1).mul(nx.exp()).div(rest)).sub(rest.ln())
 }
 
 func vibGammaPropagate[T Float](strict bool, values, stdDevs []T, corr [][]T) (Propagated[T], error) {
@@ -32,7 +32,7 @@ func vibGammaPropagate[T Float](strict bool, values, stdDevs []T, corr [][]T) (P
 	}
 	g, th, t := dvar(float64(values[0]), 0), dvar(float64(values[1]), 1), dvar(float64(values[2]), 2)
 	c := vCp(g, th, t)
-	f := c.div(c.subc(1))
+	f := c.div(c.dec())
 	return fin(v, f.d[:3], values, stdDevs, corr, []string{"gamma", "theta_v", "temperature"}, []Limit{gammaLimit, lim(0, true), lim(0, true)}, strict)
 }
 
@@ -69,7 +69,7 @@ func vibStatesPropagate[T Float](pressure, strict bool, values, stdDevs []T, cor
 	} else {
 		c := vCp(g, th, t)
 		drop := vEnthalpy(g, th, big).sub(vEnthalpy(g, th, t))
-		arg := drop.scale(2).div(c.div(c.subc(1)).mul(t))
+		arg := drop.scale(2).div(c.div(c.dec()).mul(t))
 		if arg.v <= 0 {
 			// The square root at 0: a slope is infinite where the argument changes.
 			for i := range d.d {
@@ -142,7 +142,7 @@ func vshockAll[T Float](strict bool, values, stdDevs []T, corr [][]T) ([]Propaga
 	if mf == 1 {
 		// The physical right derivative at the endpoint: the weak-shock limit.
 		c := vCp(g, th, t)
-		ge := c.div(c.subc(1)).v
+		ge := c.div(c.dec()).v
 		a, b := 4*ge/(ge+1), 4/(ge+1)
 		mk := func(x float64) dual { r := dual{v: 1}; r.d[2] = x; return r }
 		dp, dr, dt = mk(a), mk(b), mk(a-b)
@@ -152,7 +152,7 @@ func vshockAll[T Float](strict bool, values, stdDevs []T, corr [][]T) ([]Propaga
 		g5, th5, m5, t5 := dvar(gf, 0), dvar(thf, 1), dvar(mf, 2), dvar(tf, 3)
 		e5 := dvar(e, 4)
 		c5 := vCp(g5, th5, t5)
-		speed5 := c5.div(c5.subc(1)).mul(m5.mul(m5))
+		speed5 := c5.div(c5.dec()).mul(m5.mul(m5))
 		tt5 := dconst(1).add(speed5.mul(dconst(1).sub(e5))).mul(e5)
 		rise := vEnthalpy(g5, th5, t5.mul(tt5)).sub(vEnthalpy(g5, th5, t5))
 		res := rise.sub(speed5.scale(0.5).mul(t5).mul(dconst(1).sub(e5)).mul(dconst(1).add(e5)))
@@ -161,7 +161,7 @@ func vshockAll[T Float](strict bool, values, stdDevs []T, corr [][]T) ([]Propaga
 			e4.d[k] = -res.d[k] / res.d[4]
 		}
 		c := vCp(g, th, t)
-		speed := c.div(c.subc(1)).mul(m.mul(m))
+		speed := c.div(c.dec()).mul(m.mul(m))
 		pressure := dconst(1).add(speed.mul(dconst(1).sub(e4)))
 		dp, dr, dt = pressure, e4.recip(), pressure.mul(e4)
 	}

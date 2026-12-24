@@ -6,7 +6,7 @@ import "math"
 
 // nsLogDual is the logarithm of the total pressure ratio (kind 4) or of the Pitot ratio.
 func nsLogDual(pitot bool, g, m dual) dual {
-	gm1, gp1 := g.subc(1), g.addc(1)
+	gm1, gp1 := g.dec(), g.addc(1)
 	mm := m.mul(m)
 	r := mm.recip()
 	if pitot {
@@ -14,7 +14,7 @@ func nsLogDual(pitot bool, g, m dual) dual {
 		f := g.scale(2).mul(mm).sub(gm1).div(gp1)
 		return f.ln().add(g.div(gm1).mul(gm1.mul(a).scale(0.5).ln1p()))
 	}
-	w := m.subc(1).mul(m.addc(1))
+	w := m.dec().mul(m.addc(1))
 	p := g.scale(2).div(gp1).mul(w).addc(1)
 	rho := gp1.div(r.scale(2).add(gm1))
 	return g.div(gm1).mul(rho.ln()).sub(p.ln().div(gm1))

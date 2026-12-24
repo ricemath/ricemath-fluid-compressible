@@ -26,7 +26,7 @@ func coneStepD(a, theta, vr, vt, h dual) (dual, dual) {
 }
 
 func conePressureRatioD(g, m dual) dual {
-	return g.div(g.subc(1)).mul(g.subc(1).scale(0.5).mul(m).mul(m).ln1p()).exp()
+	return g.div(g.dec()).mul(g.dec().scale(0.5).mul(m).mul(m).ln1p()).exp()
 }
 
 // coneFlowDual returns the dual numbers of the cone angle, the surface Mach number and the surface
@@ -35,7 +35,7 @@ func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 	g, m, b := dvar(gf, 0), dvar(mf, 1), dvar(bf, 2)
 	deflection := obDual(0, g, m, b)
 	behind := obDual(1, g, m, b)
-	a := g.subc(1).scale(0.5)
+	a := g.dec().scale(0.5)
 	speed := dconst(1).add(a.mul(behind).mul(behind).recip()).recip().sqrt()
 	const steps = 4000
 	h := b.scale(1.0 / steps)
@@ -79,7 +79,7 @@ func coneFlowDual(gf, mf, bf float64) ([3]dual, bool) {
 			mn := m.mul(b.sin())
 			w := dconst(0)
 			if mn.v > 1 {
-				w = mn.subc(1).mul(mn.addc(1))
+				w = mn.dec().mul(mn.addc(1))
 			}
 			jump := g.scale(2).div(g.addc(1)).mul(w).addc(1)
 			rise := conePressureRatioD(g, behind).div(conePressureRatioD(g, mc))
@@ -202,7 +202,7 @@ func coneWavePropagate[T Float](branch ShockBranch, strict bool, values, stdDevs
 		return Propagated[T]{}, err
 	}
 	return Propagate(v, grad, measuredOf(values, stdDevs), corr, []string{"gamma", "mach", "cone_angle"},
-		[]Limit{gammaLimit, lim(1, true), hiLim(lim(0, true), float64(tmax), false)})
+		[]Limit{gammaLimit, lim(1, true), hiLim(lim(0, true), float64(tmax))})
 }
 
 // ConicalShockWaveAngleTaylorMaccollU is ConicalShockWaveAngleTaylorMaccoll with a standard deviation.

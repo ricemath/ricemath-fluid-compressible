@@ -50,7 +50,7 @@ func (a dual) div(b dual) dual {
 }
 
 func (a dual) addc(c float64) dual { a.v += c; return a }
-func (a dual) subc(c float64) dual { a.v -= c; return a }
+func (a dual) dec() dual { a.v--; return a }
 
 func (a dual) scale(c float64) dual {
 	for i := range a.d {

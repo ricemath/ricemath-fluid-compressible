@@ -15,8 +15,8 @@ func slopeReason(name string) string {
 
 func lim(lo float64, loOpen bool) Limit { return Limit{Lo: lo, HasLo: true, LoOpen: loOpen} }
 
-func hiLim(l Limit, hi float64, open bool) Limit {
-	l.Hi, l.HasHi, l.HiOpen = hi, true, open
+func hiLim(l Limit, hi float64) Limit {
+	l.Hi, l.HasHi = hi, true
 	return l
 }
 
@@ -155,7 +155,7 @@ func rayleighSpec[T Float](kind int, r Regime) regimeSpec[T] {
 		s.plainF = RayleighMachFromPressureRatio[float64]
 		s.fwd = func(g, y, m float64) [2]float64 { return gradRayP(newSmoothTerms(y, g, m)) }
 	}
-	s.edge = func(_, m, fx float64) (bool, bool) {
+	s.edge = func(_, _, _ float64) (bool, bool) {
 		atOne := m == 1 && kind < 2
 		return atOne || m == 0 || !isFinite(fx) || fx == 0, atOne || (m == 0 && kind == 0)
 	}
@@ -166,7 +166,7 @@ func rayleighSpec[T Float](kind int, r Regime) regimeSpec[T] {
 			if r != RegimeSubsonic {
 				l = lim((g-1)/g*((g+1)/g), true)
 			}
-			return hiLim(l, 1, false)
+			return hiLim(l, 1)
 		case 1:
 			l := lim(1, false)
 			if r == RegimeSubsonic {
@@ -219,7 +219,7 @@ func branchSpec[T Float](friction bool, r Regime) regimeSpec[T] {
 		s.plainT, s.plainF = ofRegime(FannoMachFromTotalPressureRatio[T], r), ofRegimeF(FannoMachFromTotalPressureRatio[float64], r)
 		s.fwd = func(g, y, m float64) [2]float64 { return gradIsenA(newSmoothTerms(y, g, m)) }
 	}
-	s.edge = func(_, m, fx float64) (bool, bool) { return false, false }
+	s.edge = func(_, _, _ float64) (bool, bool) { return false, false }
 	s.limits = func(float64) Limit {
 		if friction {
 			return lim(0, false)
@@ -248,7 +248,7 @@ func branchPropagate[T Float](friction bool, r Regime, values, stdDevs []T, corr
 		}
 		return f
 	}
-	s.edge = func(_, _, fx float64) (bool, bool) { return false, false }
+	s.edge = func(_, _, _ float64) (bool, bool) { return false, false }
 	return regimePropagate(s, false, values, stdDevs, corr)
 }
 
