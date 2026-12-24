@@ -15,10 +15,12 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 	for i, f := range []c3{
 		{ObliqueShockDeflection[float64], ObliqueShockDeflectionU[float64]},
 		{ObliqueShockDownstreamMach[float64], ObliqueShockDownstreamMachU[float64]},
-		{func(g, mm, th float64) (float64, error) { return ObliqueShockWaveAngle(g, mm, th, ShockBranchWeak) },
+		{
+			func(g, mm, th float64) (float64, error) { return ObliqueShockWaveAngle(g, mm, th, ShockBranchWeak) },
 			func(g, mm, th Measured[float64]) (Uncertain[float64], error) {
 				return ObliqueShockWaveAngleU(g, mm, th, ShockBranchWeak)
-			}},
+			},
+		},
 	} {
 		x := [3]float64{1.4, 2, 0.8}
 		if i == 2 {
