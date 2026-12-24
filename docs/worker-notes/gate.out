@@ -860,3 +860,22 @@ check_fn_docs: ok
     Checking ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work)
     Checking ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi)
     Checking ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.02s
+
+== lint standard v1
+lint standard v1: ok, 17 baseline exceptions
+lint standard v1: ok, 17 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work)
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi)
+    Finished `release` profile [optimized] target(s) in 12.58s
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/examples/example.c.
+1725 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/tests/smoke.c.
+5824 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/tests/uncertain_abi/layout.c.
+7487 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156833-bbeb9a7942d9432fb63ef42ce878c199/demand-d4f67bef47934dd0bcd955c96721f3e8-20261224-060808/work/capi/tests/uncertain_calls/main.c.
