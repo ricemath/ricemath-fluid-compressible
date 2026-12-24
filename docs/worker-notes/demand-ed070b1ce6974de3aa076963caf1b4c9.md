@@ -21,3 +21,4 @@ Plan: fix gate failure check_lints ruff-baseline mismatch; run gate.
 - 2026-12-24T18:09:40Z launcher: no commit for 60 s; 1238 s elapsed. Files changed so far: docs/worker-notes/demand-ed070b1ce6974de3aa076963caf1b4c9.md, tests/test_bdd_compressible_python_uncertain.py.
 Gate failed in pyo3 wheel parity (missing uncertainty error classes); added them to python/pyo3/src/lib.rs. Rerunning gate.
 - 2026-12-24T18:11:11Z launcher: no commit for 60 s; 1329 s elapsed. Files changed so far: docs/worker-notes/demand-ed070b1ce6974de3aa076963caf1b4c9.md, python/pyo3/src/lib.rs, tests/test_bdd_compressible_python_uncertain.py.
+- 2026-12-24T18:12:12Z launcher: no commit for 60 s; 1390 s elapsed. Files changed so far: docs/worker-notes/demand-ed070b1ce6974de3aa076963caf1b4c9.md, python/pyo3/src/lib.rs, tests/test_bdd_compressible_python_uncertain.py.
