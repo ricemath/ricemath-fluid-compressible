@@ -37,7 +37,7 @@ func gradNsPt(s smoothTerms) [2]float64 {
 
 func invForward(k invKind, y, g, m float64) [2]float64 {
 	s := newSmoothTerms(y, g, m)
-	switch k { //nolint:exhaustive // the remaining kinds share the default case
+	switch k {
 	case iIsenT:
 		return gradIsenT(s)
 	case iIsenP:
@@ -63,7 +63,7 @@ func invForward(k invKind, y, g, m float64) [2]float64 {
 // invLimits returns the names and the limits of [gamma, second input] of kind k.
 func invLimits(k invKind, g float64) (string, Limit) {
 	one := Limit{Lo: 1, HasLo: true}
-	switch k { //nolint:exhaustive // the remaining kinds share the default case
+	switch k {
 	case iNsRho:
 		one.HasHi, one.HiOpen, one.Hi = true, true, (g+1)/(g-1)
 	case iNsMach2:
