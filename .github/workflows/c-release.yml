@@ -13,6 +13,7 @@ env:
   LIB_CAPI_PACKAGE: ricemath-fluid-compressible-capi
   LIB_CAPI_FILE: ricemath_fluid_compressible_capi
   LIB_HEADER: ricemath_fluid_compressible.h
+  LIB_UNCERTAIN_HEADERS: ricemath_fluid_compressible_uncertain.h ricemath_fluid_compressible_uncertain_calls.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -79,6 +80,7 @@ jobs:
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
+          for header in $LIB_UNCERTAIN_HEADERS; do cp capi/include/"$header" "$package/include/"; done
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
@@ -96,9 +98,13 @@ jobs:
           if [[ "$TARGET" == x86_64-apple-darwin ]]; then flags+=(-arch x86_64); fi
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-smoke-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/uncertain_smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-uncertain-static
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/uncertain_smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-uncertain-shared
           if [[ "$TARGET" != x86_64-apple-darwin ]]; then
             target/capi-smoke-static
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
+            target/capi-uncertain-static
+            LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-uncertain-shared
           fi
       - name: Compile, link and run the staged Windows DLL
         if: runner.os == 'Windows'
@@ -108,7 +114,7 @@ jobs:
           $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (-not $vs) { throw 'MSVC was not found' }
           $env:PATH = "$pwd\$env:PACKAGE\lib;$env:PATH"
-          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=x64 && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe"
+          & cmd.exe /c "`"$vs\Common7\Tools\VsDevCmd.bat`" -arch=x64 && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-smoke.exe && target\capi-smoke.exe && cl /nologo /W3 /I $env:PACKAGE\include capi\tests\uncertain_smoke.c $env:PACKAGE\lib\$($env:LIB_CAPI_FILE).dll.lib /Fe:target\capi-uncertain.exe && target\capi-uncertain.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
       - name: Pack with stable entry order and timestamps
         run: |
@@ -154,6 +160,7 @@ jobs:
               *) tar -tzf "$f" > listing.txt ;;
             esac
             grep -q "include/$LIB_HEADER" listing.txt
+            for header in $LIB_UNCERTAIN_HEADERS; do grep -q "include/$header" listing.txt; done
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt

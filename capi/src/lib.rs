@@ -3,6 +3,7 @@ use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 use std::panic::catch_unwind;
 pub mod uncertain;
+pub mod uncertain_calls;
 pub mod x28;
 /// Success.
 pub const RM_COMP_OK: i32 = 0;

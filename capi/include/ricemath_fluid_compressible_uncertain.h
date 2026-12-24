@@ -10,7 +10,8 @@
  *
  * note: 0 is nothing to report; otherwise kind + 256 * (input position + 1), the position
  * being zero-based. Kind 1 is near_limit. Kind 2 is unavailable: value and std_dev are NaN.
- * A note of kind alone is a seam with no named input. A call with a note returns status 0.
+ * A note of kind alone is a seam with no named input. A call with a note returns status 0:
+ * inspect note even after status 0.
  * rm_fluid_compressible_note_text(note) returns static text; do not free it.
  *
  * New error kinds (low 8 bits of a status; the plain kinds 0 to 6 are unchanged):

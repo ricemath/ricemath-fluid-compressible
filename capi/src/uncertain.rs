@@ -59,6 +59,25 @@ pub struct RmMeasuredOutF32 {
     pub note: i32,
 }
 
+impl From<(f64, f64, i32)> for RmMeasuredOut {
+    fn from((value, std_dev, note): (f64, f64, i32)) -> Self {
+        Self {
+            value,
+            std_dev,
+            note,
+        }
+    }
+}
+impl From<(f32, f32, i32)> for RmMeasuredOutF32 {
+    fn from((value, std_dev, note): (f32, f32, i32)) -> Self {
+        Self {
+            value,
+            std_dev,
+            note,
+        }
+    }
+}
+
 /// The note of kind `kind` for the zero-based input `position`, or kind alone for `None`.
 #[must_use]
 pub fn encode_note(kind: i32, position: Option<usize>) -> i32 {
