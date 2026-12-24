@@ -4,787 +4,787 @@ TAP version 13
 # Subtest: missing tool c++
 ok 1 - missing tool c++
   ---
-  duration_ms: 25.355433
+  duration_ms: 33.250893
   type: 'test'
   ...
 # Subtest: missing tool cargo
 ok 2 - missing tool cargo
   ---
-  duration_ms: 15.899771
+  duration_ms: 16.461953
   type: 'test'
   ...
 # Subtest: missing tool cc
 ok 3 - missing tool cc
   ---
-  duration_ms: 16.266442
+  duration_ms: 15.428393
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy
 ok 4 - missing tool clang-tidy
   ---
-  duration_ms: 17.117851
+  duration_ms: 16.196153
   type: 'test'
   ...
 # Subtest: missing tool cppcheck
 ok 5 - missing tool cppcheck
   ---
-  duration_ms: 17.124621
+  duration_ms: 17.174207
   type: 'test'
   ...
 # Subtest: missing tool fpm
 ok 6 - missing tool fpm
   ---
-  duration_ms: 15.117187
+  duration_ms: 17.672566
   type: 'test'
   ...
 # Subtest: missing tool g++
 ok 7 - missing tool g++
   ---
-  duration_ms: 13.955224
+  duration_ms: 16.446919
   type: 'test'
   ...
 # Subtest: missing tool gcc
 ok 8 - missing tool gcc
   ---
-  duration_ms: 15.793588
+  duration_ms: 21.021673
   type: 'test'
   ...
 # Subtest: missing tool gfortran
 ok 9 - missing tool gfortran
   ---
-  duration_ms: 17.820336
+  duration_ms: 20.64998
   type: 'test'
   ...
 # Subtest: missing tool go
 ok 10 - missing tool go
   ---
-  duration_ms: 14.748213
+  duration_ms: 17.552905
   type: 'test'
   ...
 # Subtest: missing tool gofumpt
 ok 11 - missing tool gofumpt
   ---
-  duration_ms: 15.301372
+  duration_ms: 15.44294
   type: 'test'
   ...
 # Subtest: missing tool goimports
 ok 12 - missing tool goimports
   ---
-  duration_ms: 16.537334
+  duration_ms: 13.642586
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint
 ok 13 - missing tool golangci-lint
   ---
-  duration_ms: 15.956414
+  duration_ms: 15.650532
   type: 'test'
   ...
 # Subtest: missing tool mh_lint
 ok 14 - missing tool mh_lint
   ---
-  duration_ms: 15.669795
+  duration_ms: 17.489024
   type: 'test'
   ...
 # Subtest: missing tool mh_metric
 ok 15 - missing tool mh_metric
   ---
-  duration_ms: 12.649176
+  duration_ms: 14.804378
   type: 'test'
   ...
 # Subtest: missing tool mh_style
 ok 16 - missing tool mh_style
   ---
-  duration_ms: 12.594985
+  duration_ms: 18.31206
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile
 ok 17 - missing tool mkoctfile
   ---
-  duration_ms: 17.703976
+  duration_ms: 17.623818
   type: 'test'
   ...
 # Subtest: missing tool node
 ok 18 - missing tool node
   ---
-  duration_ms: 17.932391
+  duration_ms: 16.005704
   type: 'test'
   ...
 # Subtest: missing tool octave
 ok 19 - missing tool octave
   ---
-  duration_ms: 16.764707
+  duration_ms: 17.32532
   type: 'test'
   ...
 # Subtest: missing tool perl
 ok 20 - missing tool perl
   ---
-  duration_ms: 15.960406
+  duration_ms: 16.519123
   type: 'test'
   ...
 # Subtest: missing tool perlcritic
 ok 21 - missing tool perlcritic
   ---
-  duration_ms: 20.173157
+  duration_ms: 14.625226
   type: 'test'
   ...
 # Subtest: missing tool perltidy
 ok 22 - missing tool perltidy
   ---
-  duration_ms: 17.13897
+  duration_ms: 19.551282
   type: 'test'
   ...
 # Subtest: missing tool podchecker
 ok 23 - missing tool podchecker
   ---
-  duration_ms: 16.329944
+  duration_ms: 18.068636
   type: 'test'
   ...
 # Subtest: missing tool prove
 ok 24 - missing tool prove
   ---
-  duration_ms: 13.991225
+  duration_ms: 15.76215
   type: 'test'
   ...
 # Subtest: missing tool python3
 ok 25 - missing tool python3
   ---
-  duration_ms: 18.720242
+  duration_ms: 15.639321
   type: 'test'
   ...
 # Subtest: missing tool R
 ok 26 - missing tool R
   ---
-  duration_ms: 17.880823
+  duration_ms: 15.627818
   type: 'test'
   ...
 # Subtest: missing tool Rscript
 ok 27 - missing tool Rscript
   ---
-  duration_ms: 18.269742
+  duration_ms: 16.004677
   type: 'test'
   ...
 # Subtest: missing tool ruff
 ok 28 - missing tool ruff
   ---
-  duration_ms: 14.877378
+  duration_ms: 17.882978
   type: 'test'
   ...
 # Subtest: missing tool rustup
 ok 29 - missing tool rustup
   ---
-  duration_ms: 17.149095
+  duration_ms: 17.147845
   type: 'test'
   ...
 # Subtest: missing tool staticcheck
 ok 30 - missing tool staticcheck
   ---
-  duration_ms: 19.979935
+  duration_ms: 18.402448
   type: 'test'
   ...
 # Subtest: missing tool tsc
 ok 31 - missing tool tsc
   ---
-  duration_ms: 16.895407
+  duration_ms: 14.792579
   type: 'test'
   ...
 # Subtest: missing tool wine
 ok 32 - missing tool wine
   ---
-  duration_ms: 17.331403
+  duration_ms: 18.081439
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc
 ok 33 - missing tool x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 13.432604
+  duration_ms: 16.291695
   type: 'test'
   ...
 # Subtest: missing target thumbv7em-none-eabihf
 ok 34 - missing target thumbv7em-none-eabihf
   ---
-  duration_ms: 30.942074
+  duration_ms: 32.400671
   type: 'test'
   ...
 # Subtest: missing target wasm32-unknown-unknown
 ok 35 - missing target wasm32-unknown-unknown
   ---
-  duration_ms: 47.446404
+  duration_ms: 37.609799
   type: 'test'
   ...
 # Subtest: missing target x86_64-pc-windows-gnu
 ok 36 - missing target x86_64-pc-windows-gnu
   ---
-  duration_ms: 33.71615
+  duration_ms: 36.819691
   type: 'test'
   ...
 # Subtest: rustup failure
 ok 37 - rustup failure
   ---
-  duration_ms: 26.697548
+  duration_ms: 25.632828
   type: 'test'
   ...
 # Subtest: missing Perl module FFI::Platypus
 ok 38 - missing Perl module FFI::Platypus
   ---
-  duration_ms: 53.258651
+  duration_ms: 35.222462
   type: 'test'
   ...
 # Subtest: missing Perl module Test2::V0
 ok 39 - missing Perl module Test2::V0
   ---
-  duration_ms: 53.749087
+  duration_ms: 45.622726
   type: 'test'
   ...
 # Subtest: missing rustfmt
 ok 40 - missing rustfmt
   ---
-  duration_ms: 50.149408
+  duration_ms: 44.259668
   type: 'test'
   ...
 # Subtest: missing clippy
 ok 41 - missing clippy
   ---
-  duration_ms: 63.314793
+  duration_ms: 48.65236
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite @types/node
 ok 42 - missing Office.js prerequisite @types/node
   ---
-  duration_ms: 49.445637
+  duration_ms: 39.555496
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite typescript-eslint
 ok 43 - missing Office.js prerequisite typescript-eslint
   ---
-  duration_ms: 46.244687
+  duration_ms: 42.331349
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite eslint
 ok 44 - missing Office.js prerequisite eslint
   ---
-  duration_ms: 37.493869
+  duration_ms: 47.894274
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite prettier
 ok 45 - missing Office.js prerequisite prettier
   ---
-  duration_ms: 39.793131
+  duration_ms: 55.11732
   type: 'test'
   ...
 # Subtest: setup installs tool c++
 ok 46 - setup installs tool c++
   ---
-  duration_ms: 0.480063
+  duration_ms: 0.355457
   type: 'test'
   ...
 # Subtest: setup installs tool cargo
 ok 47 - setup installs tool cargo
   ---
-  duration_ms: 0.216236
+  duration_ms: 0.213749
   type: 'test'
   ...
 # Subtest: setup installs tool cc
 ok 48 - setup installs tool cc
   ---
-  duration_ms: 0.240896
+  duration_ms: 0.174887
   type: 'test'
   ...
 # Subtest: setup installs tool clang-tidy
 ok 49 - setup installs tool clang-tidy
   ---
-  duration_ms: 0.257712
+  duration_ms: 0.184577
   type: 'test'
   ...
 # Subtest: setup installs tool cppcheck
 ok 50 - setup installs tool cppcheck
   ---
-  duration_ms: 0.305992
+  duration_ms: 0.159286
   type: 'test'
   ...
 # Subtest: setup installs tool fpm
 ok 51 - setup installs tool fpm
   ---
-  duration_ms: 0.326405
+  duration_ms: 0.170214
   type: 'test'
   ...
 # Subtest: setup installs tool g++
 ok 52 - setup installs tool g++
   ---
-  duration_ms: 0.28096
+  duration_ms: 0.153233
   type: 'test'
   ...
 # Subtest: setup installs tool gcc
 ok 53 - setup installs tool gcc
   ---
-  duration_ms: 0.353295
+  duration_ms: 0.144264
   type: 'test'
   ...
 # Subtest: setup installs tool gfortran
 ok 54 - setup installs tool gfortran
   ---
-  duration_ms: 0.282273
+  duration_ms: 0.160551
   type: 'test'
   ...
 # Subtest: setup installs tool go
 ok 55 - setup installs tool go
   ---
-  duration_ms: 0.304123
+  duration_ms: 0.148148
   type: 'test'
   ...
 # Subtest: setup installs tool gofumpt
 ok 56 - setup installs tool gofumpt
   ---
-  duration_ms: 0.282252
+  duration_ms: 0.17246
   type: 'test'
   ...
 # Subtest: setup installs tool goimports
 ok 57 - setup installs tool goimports
   ---
-  duration_ms: 0.29523
+  duration_ms: 0.161888
   type: 'test'
   ...
 # Subtest: setup installs tool golangci-lint
 ok 58 - setup installs tool golangci-lint
   ---
-  duration_ms: 0.338077
+  duration_ms: 0.176267
   type: 'test'
   ...
 # Subtest: setup installs tool mh_lint
 ok 59 - setup installs tool mh_lint
   ---
-  duration_ms: 0.315638
+  duration_ms: 0.175126
   type: 'test'
   ...
 # Subtest: setup installs tool mh_metric
 ok 60 - setup installs tool mh_metric
   ---
-  duration_ms: 0.309882
+  duration_ms: 0.180256
   type: 'test'
   ...
 # Subtest: setup installs tool mh_style
 ok 61 - setup installs tool mh_style
   ---
-  duration_ms: 0.275222
+  duration_ms: 0.171529
   type: 'test'
   ...
 # Subtest: setup installs tool mkoctfile
 ok 62 - setup installs tool mkoctfile
   ---
-  duration_ms: 0.285872
+  duration_ms: 0.151526
   type: 'test'
   ...
 # Subtest: setup installs tool node
 ok 63 - setup installs tool node
   ---
-  duration_ms: 0.325067
+  duration_ms: 0.144019
   type: 'test'
   ...
 # Subtest: setup installs tool octave
 ok 64 - setup installs tool octave
   ---
-  duration_ms: 0.281715
+  duration_ms: 0.151422
   type: 'test'
   ...
 # Subtest: setup installs tool perl
 ok 65 - setup installs tool perl
   ---
-  duration_ms: 0.45944
+  duration_ms: 0.219605
   type: 'test'
   ...
 # Subtest: setup installs tool perlcritic
 ok 66 - setup installs tool perlcritic
   ---
-  duration_ms: 0.29731
+  duration_ms: 0.167492
   type: 'test'
   ...
 # Subtest: setup installs tool perltidy
 ok 67 - setup installs tool perltidy
   ---
-  duration_ms: 0.292146
+  duration_ms: 0.14922
   type: 'test'
   ...
 # Subtest: setup installs tool podchecker
 ok 68 - setup installs tool podchecker
   ---
-  duration_ms: 0.264986
+  duration_ms: 0.146452
   type: 'test'
   ...
 # Subtest: setup installs tool prove
 ok 69 - setup installs tool prove
   ---
-  duration_ms: 0.22856
+  duration_ms: 0.169119
   type: 'test'
   ...
 # Subtest: setup installs tool python3
 ok 70 - setup installs tool python3
   ---
-  duration_ms: 0.257378
+  duration_ms: 0.150317
   type: 'test'
   ...
 # Subtest: setup installs tool R
 ok 71 - setup installs tool R
   ---
-  duration_ms: 0.321858
+  duration_ms: 0.145894
   type: 'test'
   ...
 # Subtest: setup installs tool Rscript
 ok 72 - setup installs tool Rscript
   ---
-  duration_ms: 0.164667
+  duration_ms: 0.24641
   type: 'test'
   ...
 # Subtest: setup installs tool ruff
 ok 73 - setup installs tool ruff
   ---
-  duration_ms: 0.276837
+  duration_ms: 0.144839
   type: 'test'
   ...
 # Subtest: setup installs tool rustup
 ok 74 - setup installs tool rustup
   ---
-  duration_ms: 0.248979
+  duration_ms: 0.143259
   type: 'test'
   ...
 # Subtest: setup installs tool staticcheck
 ok 75 - setup installs tool staticcheck
   ---
-  duration_ms: 0.284278
+  duration_ms: 0.155791
   type: 'test'
   ...
 # Subtest: setup installs tool tsc
 ok 76 - setup installs tool tsc
   ---
-  duration_ms: 0.293851
+  duration_ms: 0.1511
   type: 'test'
   ...
 # Subtest: setup installs tool wine
 ok 77 - setup installs tool wine
   ---
-  duration_ms: 0.291602
+  duration_ms: 0.142861
   type: 'test'
   ...
 # Subtest: setup installs tool x86_64-w64-mingw32-gcc
 ok 78 - setup installs tool x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 0.339785
+  duration_ms: 0.14347
   type: 'test'
   ...
 # Subtest: setup installs tool eslint
 ok 79 - setup installs tool eslint
   ---
-  duration_ms: 0.271746
+  duration_ms: 0.158477
   type: 'test'
   ...
 # Subtest: setup installs tool prettier
 ok 80 - setup installs tool prettier
   ---
-  duration_ms: 0.281861
+  duration_ms: 0.149176
   type: 'test'
   ...
 # Subtest: setup adds Rust target thumbv7em-none-eabihf
 ok 81 - setup adds Rust target thumbv7em-none-eabihf
   ---
-  duration_ms: 0.583798
+  duration_ms: 0.230704
   type: 'test'
   ...
 # Subtest: setup adds Rust target wasm32-unknown-unknown
 ok 82 - setup adds Rust target wasm32-unknown-unknown
   ---
-  duration_ms: 0.282137
+  duration_ms: 0.149048
   type: 'test'
   ...
 # Subtest: setup adds Rust target x86_64-pc-windows-gnu
 ok 83 - setup adds Rust target x86_64-pc-windows-gnu
   ---
-  duration_ms: 0.292408
+  duration_ms: 0.236783
   type: 'test'
   ...
 # Subtest: setup installs Perl module FFI::Platypus
 ok 84 - setup installs Perl module FFI::Platypus
   ---
-  duration_ms: 0.257715
+  duration_ms: 0.217995
   type: 'test'
   ...
 # Subtest: setup installs Perl module Test2::V0
 ok 85 - setup installs Perl module Test2::V0
   ---
-  duration_ms: 0.165991
+  duration_ms: 0.153325
   type: 'test'
   ...
 # Subtest: setup installs pytest, which the gate runs
 ok 86 - setup installs pytest, which the gate runs
   ---
-  duration_ms: 0.642091
+  duration_ms: 0.461202
   type: 'test'
   ...
 # Subtest: setup fetches every Cargo.lock of the repository
 ok 87 - setup fetches every Cargo.lock of the repository
   ---
-  duration_ms: 6.179134
+  duration_ms: 6.600422
   type: 'test'
   ...
 # Subtest: complete prerequisites reach the build
 ok 88 - complete prerequisites reach the build
   ---
-  duration_ms: 102.138714
+  duration_ms: 125.796642
   type: 'test'
   ...
 # Subtest: unpinned action
 ok 89 - unpinned action
   ---
-  duration_ms: 57.409943
+  duration_ms: 74.797932
   type: 'test'
   ...
 # Subtest: pinned action
 ok 90 - pinned action
   ---
-  duration_ms: 74.032744
+  duration_ms: 86.115705
   type: 'test'
   ...
 # Subtest: pinned action subpath
 ok 91 - pinned action subpath
   ---
-  duration_ms: 69.675844
+  duration_ms: 86.483342
   type: 'test'
   ...
 # Subtest: short hash
 ok 92 - short hash
   ---
-  duration_ms: 94.447279
+  duration_ms: 70.80619
   type: 'test'
   ...
 # Subtest: missing tag comment
 ok 93 - missing tag comment
   ---
-  duration_ms: 76.576195
+  duration_ms: 66.973551
   type: 'test'
   ...
 # Subtest: no workflows
 ok 94 - no workflows
   ---
-  duration_ms: 67.821468
+  duration_ms: 73.00153
   type: 'test'
   ...
 # Subtest: only repository-file skips remain
 ok 95 - only repository-file skips remain
   ---
-  duration_ms: 1.299244
+  duration_ms: 1.478701
   type: 'test'
   ...
 # Subtest: repository workflows pass the gate pin check
 ok 96 - repository workflows pass the gate pin check
   ---
-  duration_ms: 209.862977
+  duration_ms: 271.962405
   type: 'test'
   ...
 # Subtest: release files: real metadata passes with empty owner fields
 ok 97 - release files: real metadata passes with empty owner fields
   ---
-  duration_ms: 101.710296
+  duration_ms: 83.136718
   type: 'test'
   ...
 # Subtest: release files: citation rejects doi: "filled"
 ok 98 - release files: citation rejects doi: "filled"
   ---
-  duration_ms: 70.826015
+  duration_ms: 77.828125
   type: 'test'
   ...
 # Subtest: release files: citation rejects doi: 
 ok 99 - release files: citation rejects doi: 
   ---
-  duration_ms: 73.735265
+  duration_ms: 63.86501
   type: 'test'
   ...
 # Subtest: release files: citation rejects doi: ''
 ok 100 - release files: citation rejects doi: ''
   ---
-  duration_ms: 61.230945
+  duration_ms: 64.542379
   type: 'test'
   ...
 # Subtest: release files: citation rejects doi: null
 ok 101 - release files: citation rejects doi: null
   ---
-  duration_ms: 51.612364
+  duration_ms: 100.285956
   type: 'test'
   ...
 # Subtest: release files: citation rejects orcid: "filled"
 ok 102 - release files: citation rejects orcid: "filled"
   ---
-  duration_ms: 69.957401
+  duration_ms: 56.774486
   type: 'test'
   ...
 # Subtest: release files: citation rejects orcid: 
 ok 103 - release files: citation rejects orcid: 
   ---
-  duration_ms: 81.281969
+  duration_ms: 61.895622
   type: 'test'
   ...
 # Subtest: release files: citation rejects orcid: ''
 ok 104 - release files: citation rejects orcid: ''
   ---
-  duration_ms: 74.822121
+  duration_ms: 79.520703
   type: 'test'
   ...
 # Subtest: release files: citation rejects orcid: null
 ok 105 - release files: citation rejects orcid: null
   ---
-  duration_ms: 50.865391
+  duration_ms: 64.063087
   type: 'test'
   ...
 # Subtest: release files: citation rejects date-released: "filled"
 ok 106 - release files: citation rejects date-released: "filled"
   ---
-  duration_ms: 59.96257
+  duration_ms: 78.302007
   type: 'test'
   ...
 # Subtest: release files: citation rejects date-released: 
 ok 107 - release files: citation rejects date-released: 
   ---
-  duration_ms: 76.419551
+  duration_ms: 87.634226
   type: 'test'
   ...
 # Subtest: release files: citation rejects date-released: ''
 ok 108 - release files: citation rejects date-released: ''
   ---
-  duration_ms: 91.233772
+  duration_ms: 62.617432
   type: 'test'
   ...
 # Subtest: release files: citation rejects date-released: null
 ok 109 - release files: citation rejects date-released: null
   ---
-  duration_ms: 67.437821
+  duration_ms: 55.084043
   type: 'test'
   ...
 # Subtest: release files: Zenodo rejects changed doi
 ok 110 - release files: Zenodo rejects changed doi
   ---
-  duration_ms: 62.633174
+  duration_ms: 74.100192
   type: 'test'
   ...
 # Subtest: release files: Zenodo rejects changed publication_date
 ok 111 - release files: Zenodo rejects changed publication_date
   ---
-  duration_ms: 75.665115
+  duration_ms: 52.866445
   type: 'test'
   ...
 # Subtest: release files: Zenodo rejects changed orcid
 ok 112 - release files: Zenodo rejects changed orcid
   ---
-  duration_ms: 55.509092
+  duration_ms: 80.850401
   type: 'test'
   ...
 # Subtest: release files: Zenodo rejects changed title
 ok 113 - release files: Zenodo rejects changed title
   ---
-  duration_ms: 67.948267
+  duration_ms: 83.573933
   type: 'test'
   ...
 # Subtest: release files: Zenodo rejects changed license
 ok 114 - release files: Zenodo rejects changed license
   ---
-  duration_ms: 77.627588
+  duration_ms: 63.256418
   type: 'test'
   ...
 # Subtest: release files: explicit empty citation fields pass
 ok 115 - release files: explicit empty citation fields pass
   ---
-  duration_ms: 63.755519
+  duration_ms: 71.058441
   type: 'test'
   ...
 # Subtest: release files: citation requires cff-version
 ok 116 - release files: citation requires cff-version
   ---
-  duration_ms: 60.26066
+  duration_ms: 81.055611
   type: 'test'
   ...
 # Subtest: release files: citation requires title
 ok 117 - release files: citation requires title
   ---
-  duration_ms: 52.585834
+  duration_ms: 66.608691
   type: 'test'
   ...
 # Subtest: release files: citation requires license
 ok 118 - release files: citation requires license
   ---
-  duration_ms: 65.963473
+  duration_ms: 62.217715
   type: 'test'
   ...
 # Subtest: release files: malformed JSON fails
 ok 119 - release files: malformed JSON fails
   ---
-  duration_ms: 71.846846
+  duration_ms: 65.252916
   type: 'test'
   ...
 # Subtest: push and pull request workflow runs the full gate
 ok 120 - push and pull request workflow runs the full gate
   ---
-  duration_ms: 75.132376
+  duration_ms: 81.60715
   type: 'test'
   ...
 # Subtest: crates.io package: list of this repository passes
 ok 121 - crates.io package: list of this repository passes
   ---
-  duration_ms: 101.683862
+  duration_ms: 115.943113
   type: 'test'
   ...
 # Subtest: crates.io package: an extra path fails and is named
 ok 122 - crates.io package: an extra path fails and is named
   ---
-  duration_ms: 109.165401
+  duration_ms: 95.131509
   type: 'test'
   ...
 # Subtest: crates.io package: a missing LICENSE-MIT fails
 ok 123 - crates.io package: a missing LICENSE-MIT fails
   ---
-  duration_ms: 84.380846
+  duration_ms: 90.03118
   type: 'test'
   ...
 # Subtest: crates.io package: a failing cargo fails
 ok 124 - crates.io package: a failing cargo fails
   ---
-  duration_ms: 93.946444
+  duration_ms: 99.642868
   type: 'test'
   ...
 # Subtest: release workflow publishes with the organization token only from a tag
 ok 125 - release workflow publishes with the organization token only from a tag
   ---
-  duration_ms: 68.116985
+  duration_ms: 55.888712
   type: 'test'
   ...
 # Subtest: release workflow rejects token at job level
 ok 126 - release workflow rejects token at job level
   ---
-  duration_ms: 80.17155
+  duration_ms: 80.1148
   type: 'test'
   ...
 # Subtest: release workflow rejects token at second step level
 ok 127 - release workflow rejects token at second step level
   ---
-  duration_ms: 77.37605
+  duration_ms: 56.564748
   type: 'test'
   ...
 # Subtest: platform template documents this library's values
 ok 128 - platform template documents this library's values
   ---
-  duration_ms: 0.965271
+  duration_ms: 0.654609
   type: 'test'
   ...
 # Subtest: platform workflows use local jobs and portable runners
 ok 129 - platform workflows use local jobs and portable runners
   ---
-  duration_ms: 1.471361
+  duration_ms: 1.357121
   type: 'test'
   ...
 # Subtest: platform workflows retain the template matrices and library replay
 ok 130 - platform workflows retain the template matrices and library replay
   ---
-  duration_ms: 3.361337
+  duration_ms: 3.520561
   type: 'test'
   ...
 # Subtest: nuget workflow publishes only on a v tag, from the nuget environment, with pinned actions
 ok 131 - nuget workflow publishes only on a v tag, from the nuget environment, with pinned actions
   ---
-  duration_ms: 0.999003
+  duration_ms: 1.126068
   type: 'test'
   ...
 1..131
@@ -795,7 +795,7 @@ ok 131 - nuget workflow publishes only on a v tag, from the nuget environment, w
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4530.83594
+# duration_ms 4768.99556
 
 == workflow actions are pinned by full commit hash
 
@@ -838,7 +838,7 @@ check_fn_docs: ok
 == cargo fmt --check
 
 == cargo clippy -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
 
 == lint standard v1
 lint standard v1: ok, 16 baseline exceptions
@@ -846,170 +846,24 @@ lint standard v1: ok, 16 baseline exceptions
 lint standard v1: self-test ok
 
 == C lint v1
-   Compiling libm v0.2.16
-   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work)
-   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi)
-    Finished `release` profile [optimized] target(s) in 7.20s
+    Finished `release` profile [optimized] target(s) in 0.10s
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/examples/example.c.
 1725 warnings generated.
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/smoke.c.
 5824 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c.
-7489 warnings generated.
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:16:5: error: function 'main' has cognitive complexity of 39 (threshold 20) [readability-function-cognitive-complexity,-warnings-as-errors]
-   16 | int main(void)
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:19:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   19 |     CHECK(sizeof(rm_measured) == 16 && offsetof(rm_measured, value) == 0 && offsetof(rm_measured, std_dev) == 8);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:19:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   19 |     CHECK(sizeof(rm_measured) == 16 && offsetof(rm_measured, value) == 0 && offsetof(rm_measured, std_dev) == 8);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:19:74: note: +1
-   19 |     CHECK(sizeof(rm_measured) == 16 && offsetof(rm_measured, value) == 0 && offsetof(rm_measured, std_dev) == 8);
-      |                                                                          ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:20:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   20 |     CHECK(sizeof(rm_measured_out) == 24 && offsetof(rm_measured_out, std_dev) == 8 && offsetof(rm_measured_out, note) == 16);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:20:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   20 |     CHECK(sizeof(rm_measured_out) == 24 && offsetof(rm_measured_out, std_dev) == 8 && offsetof(rm_measured_out, note) == 16);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:20:84: note: +1
-   20 |     CHECK(sizeof(rm_measured_out) == 24 && offsetof(rm_measured_out, std_dev) == 8 && offsetof(rm_measured_out, note) == 16);
-      |                                                                                    ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:21:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   21 |     CHECK(sizeof(rm_measured_f32) == 8 && offsetof(rm_measured_f32, std_dev) == 4);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:21:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   21 |     CHECK(sizeof(rm_measured_f32) == 8 && offsetof(rm_measured_f32, std_dev) == 4);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:21:40: note: +1
-   21 |     CHECK(sizeof(rm_measured_f32) == 8 && offsetof(rm_measured_f32, std_dev) == 4);
-      |                                        ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:22:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   22 |     CHECK(sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f32, std_dev) == 4 && offsetof(rm_measured_out_f32, note) == 8);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:22:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   22 |     CHECK(sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f32, std_dev) == 4 && offsetof(rm_measured_out_f32, note) == 8);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:22:92: note: +1
-   22 |     CHECK(sizeof(rm_measured_out_f32) == 12 && offsetof(rm_measured_out_f32, std_dev) == 4 && offsetof(rm_measured_out_f32, note) == 8);
-      |                                                                                            ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:23:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   23 |     CHECK(second_library_sum(m) == 1.75);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:23:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   23 |     CHECK(second_library_sum(m) == 1.75);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:24:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   24 |     CHECK(strstr(rm_fluid_compressible_note_text(0), "no note") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:24:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   24 |     CHECK(strstr(rm_fluid_compressible_note_text(0), "no note") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:25:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   25 |     CHECK(strstr(rm_fluid_compressible_note_text(RM_NOTE_NEAR_LIMIT + 256 * 3), "near_limit") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:25:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   25 |     CHECK(strstr(rm_fluid_compressible_note_text(RM_NOTE_NEAR_LIMIT + 256 * 3), "near_limit") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:26:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   26 |     CHECK(strstr(rm_fluid_compressible_note_text(RM_NOTE_UNAVAILABLE), "unavailable") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:26:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   26 |     CHECK(strstr(rm_fluid_compressible_note_text(RM_NOTE_UNAVAILABLE), "unavailable") != NULL);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:27:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   27 |     CHECK(RM_COMP_BAD_STD_DEV == 7 && RM_COMP_BAD_CORRELATION == 8 && RM_COMP_UNAVAILABLE == 9);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:27:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   27 |     CHECK(RM_COMP_BAD_STD_DEV == 7 && RM_COMP_BAD_CORRELATION == 8 && RM_COMP_UNAVAILABLE == 9);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:27:68: note: +1
-   27 |     CHECK(RM_COMP_BAD_STD_DEV == 7 && RM_COMP_BAD_CORRELATION == 8 && RM_COMP_UNAVAILABLE == 9);
-      |                                                                    ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:28:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   28 |     CHECK(strcmp(rm_fluid_compressible_u_status_name(RM_COMP_BAD_STD_DEV + 256), "bad_std_dev") == 0);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:28:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   28 |     CHECK(strcmp(rm_fluid_compressible_u_status_name(RM_COMP_BAD_STD_DEV + 256), "bad_std_dev") == 0);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:29:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   29 |     CHECK(strcmp(rm_fluid_compressible_u_status_name(RM_COMP_INVALID_INPUT), "invalid_input") == 0);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:18: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                  ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:29:5: note: +2, including nesting penalty of 1, nesting level increased to 2
-   29 |     CHECK(strcmp(rm_fluid_compressible_u_status_name(RM_COMP_INVALID_INPUT), "invalid_input") == 0);
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:14:23: note: expanded from macro 'CHECK'
-   14 | #define CHECK(c) do { if (!(c)) { failures++; printf("FAILED: %s\n", #c); } } while (0)
-      |                       ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:30:5: note: +1, including nesting penalty of 0, nesting level increased to 1
-   30 |     if (failures) return 1;
-      |     ^
-/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi/tests/uncertain_abi/layout.c:30:18: error: statement should be inside braces [readability-braces-around-statements,-warnings-as-errors]
-   30 |     if (failures) return 1;
-      |                  ^         
-      |                   {
+7487 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling ricemath-fluid-compressible-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/capi)
+   Compiling ricemath-fluid-compressible v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work)
+   Compiling ricemath-fluid-compressible-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-154867-c3582233f53641e680e8f18ce7712492/demand-6aac0e46ca8b4a668677192f44829cf4-20261223-184126/work/wasm)
