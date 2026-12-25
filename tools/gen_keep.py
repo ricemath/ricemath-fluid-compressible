@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Make python/pyo3/src/keep.rs from the C headers of capi/include.
 
-Usage: python3 -I tools/gen_keep.py [--check]
+Usage: python3 -I tools/gen_keep.py [--check] [--file <path>]
 
 Without an option the file is written. With --check the file is compared and the exit code is 1
 when it differs (for example a new C function is not in it). Standard library only.
@@ -77,13 +77,16 @@ def render():
 
 def main(argv):
     text = render()
+    target = OUT
+    if "--file" in argv:
+        target = Path(argv[argv.index("--file") + 1])
     if "--check" in argv:
-        if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
+        if not target.is_file() or target.read_text(encoding="utf-8") != text:
             print("gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py")
             return 1
         print("gen_keep: keep.rs is current")
         return 0
-    OUT.write_text(text, encoding="utf-8")
+    target.write_text(text, encoding="utf-8")
     return 0
 
 
