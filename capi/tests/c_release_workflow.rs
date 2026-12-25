@@ -41,8 +41,10 @@ fn matrix(wf: &str) -> Vec<(String, String)> {
         let t = line.trim();
         if let Some(v) = t.strip_prefix("- target: ") {
             target = Some(v.to_string());
-        } else if let (Some(v), Some(tg)) = (t.strip_prefix("level: "), target.take()) {
-            out.push((tg, v.to_string()));
+        } else if let Some(v) = t.strip_prefix("level: ") {
+            if let Some(tg) = target.take() {
+                out.push((tg, v.to_string()));
+            }
         }
     }
     out
@@ -118,7 +120,10 @@ fn problems(wf: &str, doc: &str) -> Vec<String> {
     {
         p.push("docs/c-api.md lacks the archive table".into());
     }
-    if let (Some(a), Some(b)) = (doc.find("`x86_64-unknown-linux-gnu` |"), doc.find("-x86-64-v3` |")) {
+    if let (Some(a), Some(b)) = (
+        doc.find("-x86_64-unknown-linux-gnu` |"),
+        doc.find("-x86-64-v3` |"),
+    ) {
         if a > b {
             p.push("normal archive is not first in the table".into());
         }
@@ -182,7 +187,11 @@ fn dispatch_release_is_detected() -> std::io::Result<()> {
 #[test]
 fn nine_entries_are_detected() -> std::io::Result<()> {
     let wf = read(".github/workflows/c-release.yml")?;
-    let bad = wf.replacen("            level: x86-64-v4\n", "            level: x86-64-v3\n", 1);
+    let bad = wf.replacen(
+        "            level: x86-64-v4\n",
+        "            level: x86-64-v3\n",
+        1,
+    );
     assert!(
         problems(&bad, &read("docs/c-api.md")?)
             .iter()
