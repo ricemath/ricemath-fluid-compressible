@@ -680,6 +680,152 @@ Each function below also has a form that ends in `_f32`, for example `isentropic
 
 **Result:** The shock angle (radian) of the branch that you chose.
 
+### conical_shock_flow_taylor_maccoll
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+`conical_shock_flow_taylor_maccoll(gamma, mach, beta)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+- `beta` : the wave angle in radians
+
+**Result:** A named vector of numbers: cone_angle, surface_mach, surface_pressure_ratio.
+
+### conical_shock_max_cone_angle_taylor_maccoll
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+`conical_shock_max_cone_angle_taylor_maccoll(gamma, mach)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+
+**Result:** A number.
+
+### conical_shock_wave_angle_taylor_maccoll
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+`conical_shock_wave_angle_taylor_maccoll(gamma, mach, theta, branch)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+- `theta` : the cone angle in radians
+- `branch` : the shock branch: "weak" or "strong"
+
+**Result:** A number.
+
+### shock_polar_velocity
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+`shock_polar_velocity(gamma, mach, beta)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+- `beta` : the wave angle in radians
+
+**Result:** A named vector of numbers: u, v.
+
+### shock_polar_pressure
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+`shock_polar_pressure(gamma, mach, beta)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+- `beta` : the wave angle in radians
+
+**Result:** A named vector of numbers: deflection, pressure_ratio.
+
+### oblique_shock_regular_reflection
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+`oblique_shock_regular_reflection(gamma, mach, beta, branch)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+- `beta` : the wave angle in radians
+- `branch` : the shock branch: "weak" or "strong"
+
+**Result:** A named vector of numbers: deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio.
+
+### end_wall_reflected_shock_pressure_ratio
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+`end_wall_reflected_shock_pressure_ratio(gamma, mach)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `mach` : the Mach number
+
+**Result:** A number.
+
+### vibrational_gamma
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+`vibrational_gamma(gamma, theta_v, temperature)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `theta_v` : the vibrational temperature in kelvin
+- `temperature` : the static temperature in kelvin
+
+**Result:** A number.
+
+### vibrational_isentropic_mach
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+`vibrational_isentropic_mach(gamma, theta_v, total_temperature, temperature)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `theta_v` : the vibrational temperature in kelvin
+- `total_temperature` : the total temperature in kelvin
+- `temperature` : the static temperature in kelvin
+
+**Result:** A number.
+
+### vibrational_isentropic_pressure_ratio
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+`vibrational_isentropic_pressure_ratio(gamma, theta_v, total_temperature, temperature)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `theta_v` : the vibrational temperature in kelvin
+- `total_temperature` : the total temperature in kelvin
+- `temperature` : the static temperature in kelvin
+
+**Result:** A number.
+
+### vibrational_normal_shock
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+`vibrational_normal_shock(gamma, theta_v, mach, temperature)`
+
+**Inputs:**
+- `gamma` : the ratio of specific heats, finite and above 1
+- `theta_v` : the vibrational temperature in kelvin
+- `mach` : the Mach number
+- `temperature` : the static temperature in kelvin
+
+**Result:** A named vector of numbers: pressure_ratio, density_ratio, temperature_ratio.
+
 ## Numbers with an uncertainty (optional)
 
 This section is optional. Plain calls do not change: a plain number gives the same type and the same result bits as before, and the package has no `Imports` entry for an uncertainty package.
