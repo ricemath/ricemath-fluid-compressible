@@ -88,7 +88,7 @@ test_that("an invalid input is an R error that names the input", {
 
 test_that("every X28 function of the C header is in the package", {
   text <- readLines(file.path(root, "capi/include/ricemath_fluid_compressible_x28.h"))
-  found <- grep("^int32_t rm_comp_.*rm_comp_error_detail \\*detail\\);", text, value = TRUE)
+  found <- grep("^int32_t rm_comp_\\w+\\(.*rm_comp_error_detail \\*detail\\);", text, value = TRUE)
   names <- sub("_f32$", "", sub("^int32_t rm_comp_(\\w+)\\(.*", "\\1", found))
   missing <- setdiff(unique(names), getNamespaceExports("ricemathfluidcompressible"))
   expect_identical(missing, character())
