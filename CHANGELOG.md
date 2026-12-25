@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Rust: new module `pipe_flow` for gas flow in a long pipe with Darcy friction: isothermal mass flux, outlet and inlet pressure and the choke ratio, adiabatic (Fanno) mass flux from the two pressures, and the volume flow at a reference state. No present function changes.
 - COBOL: the copybook `RMCOMPU.cpy` has one `-U` entry for each of the 50 C measured functions. The call passes arrays by reference to the C `_propagate` function and reads the note text. The plain calls do not change.
 - Fortran: every function has a measured form (one `measured` value per input, an optional correlation matrix, a gradient and a note). The plain calls do not change.
 - Ada: the four isentropic ratio functions have measured forms with a gradient and a note. The plain calls do not change. The other Ada functions have no measured form yet.
