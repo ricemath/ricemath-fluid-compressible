@@ -42,7 +42,7 @@ sub warnings_of {
 }
 
 # Given the reference table, measured results agree in value, gradient and deviation.
-{
+if ( -e $TSV ) {    # the reference table exists only in a repository checkout
     open my $fh, '<', $TSV or croak "cannot open $TSV: $!";
     my @lines = <$fh>;
     close $fh or croak "close: $!";    ## no critic (InputOutput::RequireBriefOpen) -- reads at once
