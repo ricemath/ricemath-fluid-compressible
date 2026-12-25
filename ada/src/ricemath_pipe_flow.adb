@@ -19,11 +19,7 @@ package body Ricemath_Pipe_Flow is
          return Missing_Iso ("the result is not a finite value of the type");
       end if;
       return
-        (False,
-         Item.Kind,
-         Item.Name_Length,
-         Item.Reason_Length,
-         Item.Failure);
+        (False, Item.Kind, Item.Name_Length, Item.Reason_Length, Item.Failure);
    end Failed_Iso;
    function Failed_Adi (Item : F.Result) return Adiabatic_Result;
    function Failed_Adi (Item : F.Result) return Adiabatic_Result is
@@ -38,11 +34,7 @@ package body Ricemath_Pipe_Flow is
             (No_Value, 0, Reason'Length, Reason));
       end if;
       return
-        (False,
-         Item.Kind,
-         Item.Name_Length,
-         Item.Reason_Length,
-         Item.Failure);
+        (False, Item.Kind, Item.Name_Length, Item.Reason_Length, Item.Failure);
    end Failed_Adi;
 
    function Positive_Input (Name : String; X : Real) return F.Result
@@ -65,16 +57,14 @@ package body Ricemath_Pipe_Flow is
    is (First_Failure (A, First_Failure (B, C)));
    function First_Failure (A, B, C, D : F.Result) return F.Result
    is (First_Failure (A, First_Failure (B, C, D)));
-   function First_Failure
-     (A, B, C, D, E, G, H : F.Result) return F.Result
+   function First_Failure (A, B, C, D, E, G, H : F.Result) return F.Result
    is (First_Failure (A, First_Failure (B, C, D, E), First_Failure (G, H)));
 
    generic
       with function Evaluate (X : Real) return F.Result;
-   function Bisect (Lo_In, Hi_In : Real; Lo_Negative : Boolean)
-      return F.Result;
-   function Bisect (Lo_In, Hi_In : Real; Lo_Negative : Boolean)
-      return F.Result
+   function Bisect
+     (Lo_In, Hi_In : Real; Lo_Negative : Boolean) return F.Result;
+   function Bisect (Lo_In, Hi_In : Real; Lo_Negative : Boolean) return F.Result
    is
       Lo  : Real := Lo_In;
       Hi  : Real := Hi_In;
@@ -104,8 +94,8 @@ package body Ricemath_Pipe_Flow is
       Checked : constant F.Result :=
         First_Failure
           (Positive_Input ("friction_factor", Ff),
-            Positive_Input ("length", L),
-            Positive_Input ("diameter", D));
+           Positive_Input ("length", L),
+           Positive_Input ("diameter", D));
    begin
       if not Checked.Ok then
          return Checked;
@@ -138,23 +128,21 @@ package body Ricemath_Pipe_Flow is
       return Core.Value (F.One + Choke_S (Loss));
    end Isothermal_Choke_Pressure_Ratio;
 
-   function Check_Isothermal
-     (Temperature, Gas_Constant : Real) return F.Result
+   function Check_Isothermal (Temperature, Gas_Constant : Real) return F.Result
    is (First_Failure
-          (Positive_Input ("temperature", Temperature),
+         (Positive_Input ("temperature", Temperature),
           Positive_Input ("gas_constant", Gas_Constant)));
 
    function Isothermal_Mass_Flux
-     (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter
-        : Real)
-      return Isothermal_Result
+     (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter :
+        Real) return Isothermal_Result
    is
       Checked : constant F.Result :=
         First_Failure
           (Positive_Input ("p1", P1),
-            Positive_Input ("p2", P2),
-            Order_Input (P1, P2),
-            Check_Isothermal (Temperature, Gas_Constant));
+           Positive_Input ("p2", P2),
+           Order_Input (P1, P2),
+           Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -181,7 +169,8 @@ package body Ricemath_Pipe_Flow is
          if P2 /= P1 then
             Flux :=
               F.Sqrt
-                ((P1 - P2) * (P1 + P2)
+                ((P1 - P2)
+                 * (P1 + P2)
                  / (RT * (N.Value + F.Two * F.Ln_1p ((P1 - P2) / P2))));
          end if;
          declare
@@ -196,14 +185,19 @@ package body Ricemath_Pipe_Flow is
    end Isothermal_Mass_Flux;
 
    function Isothermal_Outlet_Pressure
-     (P1, Mass_Flux, Temperature, Gas_Constant, Friction_Factor, Length,
+     (P1,
+      Mass_Flux,
+      Temperature,
+      Gas_Constant,
+      Friction_Factor,
+      Length,
       Diameter : Real) return F.Result
    is
       Checked : constant F.Result :=
         First_Failure
           (Positive_Input ("p1", P1),
-            Non_Negative_Input ("mass_flux", Mass_Flux),
-            Check_Isothermal (Temperature, Gas_Constant));
+           Non_Negative_Input ("mass_flux", Mass_Flux),
+           Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -218,8 +212,7 @@ package body Ricemath_Pipe_Flow is
          B      : constant Real := Mass_Flux * Mass_Flux * RT / (P1 * P1);
          function Psi (X : Real) return F.Result
          is (Core.Value
-               ((F.One - X) * (F.One + X)
-                - B * (N.Value - F.Two * F.Ln (X))));
+               ((F.One - X) * (F.One + X) - B * (N.Value - F.Two * F.Ln (X))));
          function Solve is new Bisect (Psi);
          Reason : constant String :=
            "the mass flux is above the choked maximum for this inlet "
@@ -247,14 +240,19 @@ package body Ricemath_Pipe_Flow is
    end Isothermal_Outlet_Pressure;
 
    function Isothermal_Inlet_Pressure
-     (P2, Mass_Flux, Temperature, Gas_Constant, Friction_Factor, Length,
+     (P2,
+      Mass_Flux,
+      Temperature,
+      Gas_Constant,
+      Friction_Factor,
+      Length,
       Diameter : Real) return F.Result
    is
       Checked : constant F.Result :=
         First_Failure
           (Positive_Input ("p2", P2),
-            Non_Negative_Input ("mass_flux", Mass_Flux),
-            Check_Isothermal (Temperature, Gas_Constant));
+           Non_Negative_Input ("mass_flux", Mass_Flux),
+           Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -305,22 +303,18 @@ package body Ricemath_Pipe_Flow is
       Checked     : constant F.Result :=
         First_Failure
           (Gamma_Check,
-            Positive_Input ("p1", P1),
-            Positive_Input ("t1", T1),
-            Positive_Input ("p2", P2),
-            Order_Input (P1, P2),
-            Positive_Input ("gas_constant", Gas_Constant),
-            Positive_Input ("loss", Loss));
+           Positive_Input ("p1", P1),
+           Positive_Input ("t1", T1),
+           Positive_Input ("p2", P2),
+           Order_Input (P1, P2),
+           Positive_Input ("gas_constant", Gas_Constant),
+           Positive_Input ("loss", Loss));
    begin
       if not Checked.Ok then
          return Failed_Adi (Checked);
       elsif P2 = P1 then
          return
-           (True,
-            No_Value,
-            0,
-            0,
-            (F.Zero, F.Zero, F.Zero, T1, P1, False));
+           (True, No_Value, 0, 0, (F.Zero, F.Zero, F.Zero, T1, P1, False));
       end if;
       declare
          Factor : constant Real := F.Sqrt (Gamma / (Gas_Constant * T1));
@@ -383,8 +377,7 @@ package body Ricemath_Pipe_Flow is
                   declare
                      G  : constant F.Result :=
                        Core.Value (P1 * M_Ch.Value * Factor);
-                     T2 : constant F.Result :=
-                       Core.Value (T1 / Choke_T.Value);
+                     T2 : constant F.Result := Core.Value (T1 / Choke_T.Value);
                   begin
                      if not G.Ok then
                         return Failed_Adi (G);
@@ -396,8 +389,7 @@ package body Ricemath_Pipe_Flow is
                         No_Value,
                         0,
                         0,
-                        (G.Value, M_Ch.Value, F.One, T2.Value, P1 * RC,
-                         True));
+                        (G.Value, M_Ch.Value, F.One, T2.Value, P1 * RC, True));
                   end;
                end if;
                declare
@@ -439,7 +431,11 @@ package body Ricemath_Pipe_Flow is
                               No_Value,
                               0,
                               0,
-                              (G.Value, M1.Value, M2.Value, T2.Value, P2,
+                              (G.Value,
+                               M1.Value,
+                               M2.Value,
+                               T2.Value,
+                               P2,
                                False));
                         end;
                      end;
@@ -451,23 +447,24 @@ package body Ricemath_Pipe_Flow is
    end Adiabatic_Mass_Flux;
 
    function Volumetric_Flow_At_Reference
-     (Mass_Flow, Gas_Constant, Reference_Pressure, Reference_Temperature
-        : Real)
-      return F.Result
+     (Mass_Flow, Gas_Constant, Reference_Pressure, Reference_Temperature :
+        Real) return F.Result
    is
       Checked : constant F.Result :=
         First_Failure
           (Non_Negative_Input ("mass_flow", Mass_Flow),
-            Positive_Input ("gas_constant", Gas_Constant),
-            Positive_Input ("reference_pressure", Reference_Pressure),
-            Positive_Input ("reference_temperature", Reference_Temperature));
+           Positive_Input ("gas_constant", Gas_Constant),
+           Positive_Input ("reference_pressure", Reference_Pressure),
+           Positive_Input ("reference_temperature", Reference_Temperature));
    begin
       if not Checked.Ok then
          return Checked;
       end if;
       return
         Core.Value
-          (Mass_Flow * Gas_Constant * Reference_Temperature
+          (Mass_Flow
+           * Gas_Constant
+           * Reference_Temperature
            / Reference_Pressure);
    end Volumetric_Flow_At_Reference;
 end Ricemath_Pipe_Flow;

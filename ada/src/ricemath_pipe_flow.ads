@@ -57,18 +57,27 @@ package Ricemath_Pipe_Flow with SPARK_Mode => Off is
    --  length, diameter finite and > 0, in this order; p2 at most p1.
    --  No_Value: the result is not finite.
    function Isothermal_Mass_Flux
-     (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter
-        : Real)
-      return Isothermal_Result;
+     (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter :
+        Real) return Isothermal_Result;
    --  Outlet pressure for inlet pressure P1 and a mass flux at least 0.
    --  No_Value: the mass flux is above the choked maximum.
    function Isothermal_Outlet_Pressure
-     (P1, Mass_Flux, Temperature, Gas_Constant, Friction_Factor, Length,
+     (P1,
+      Mass_Flux,
+      Temperature,
+      Gas_Constant,
+      Friction_Factor,
+      Length,
       Diameter : Real) return F.Result;
    --  Inlet pressure for outlet pressure P2 and a mass flux at least 0.
    --  No_Value: the outlet velocity would be above sqrt(R*T).
    function Isothermal_Inlet_Pressure
-     (P2, Mass_Flux, Temperature, Gas_Constant, Friction_Factor, Length,
+     (P2,
+      Mass_Flux,
+      Temperature,
+      Gas_Constant,
+      Friction_Factor,
+      Length,
       Diameter : Real) return F.Result;
    --  Subsonic adiabatic (Fanno) flow. Invalid_Input: gamma finite > 1,
    --  then p1, t1, p2, gas_constant, loss finite and > 0; p2 at most p1.
@@ -79,7 +88,6 @@ package Ricemath_Pipe_Flow with SPARK_Mode => Off is
    --  Volume flow m*R*T_ref/p_ref of an ideal gas. Invalid_Input:
    --  mass_flow finite and at least 0; the others finite and > 0.
    function Volumetric_Flow_At_Reference
-     (Mass_Flow, Gas_Constant, Reference_Pressure, Reference_Temperature
-        : Real)
-      return F.Result;
+     (Mass_Flow, Gas_Constant, Reference_Pressure, Reference_Temperature :
+        Real) return F.Result;
 end Ricemath_Pipe_Flow;
