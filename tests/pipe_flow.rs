@@ -212,3 +212,32 @@ fn invalid_inputs_name_their_argument() {
         "reference_temperature",
     );
 }
+
+#[test]
+fn measured_accuracy_against_the_integration() {
+    let rel = |a: f64, b: f64| (a - b).abs() / b.abs();
+    let (mut iso, mut adi) = (0.0_f64, 0.0_f64);
+    for &[p1, g, t, r, f, l, d, p2] in refs::ISO {
+        iso = iso.max(rel(
+            isothermal_mass_flux(p1, p2, t, r, f, l, d)
+                .unwrap()
+                .mass_flux,
+            g,
+        ));
+        iso = iso.max(rel(
+            isothermal_outlet_pressure(p1, g, t, r, f, l, d).unwrap(),
+            p2,
+        ));
+        iso = iso.max(rel(
+            isothermal_inlet_pressure(p2, g, t, r, f, l, d).unwrap(),
+            p1,
+        ));
+    }
+    for &[gamma, m1, n, m2, pr, tr] in refs::ADI {
+        let flow = adiabatic_mass_flux(gamma, 3.0e5, 300.0, 3.0e5 * pr, 287.05, n).unwrap();
+        adi = adi.max(rel(flow.mach1, m1)).max(rel(flow.mach2, m2));
+        adi = adi.max(rel(flow.temperature2, 300.0 * tr));
+    }
+    println!("isothermal max relative error {iso:e}, adiabatic {adi:e}");
+    assert!(iso < 1e-10 && adi < 1e-8);
+}
