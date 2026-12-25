@@ -1,2 +1,3 @@
 fix rustfmt diff in tests/scope_gate_check.rs, run gate
 ada test back to base (Ada forms now exist); ruff fix; rerun gate
+- 2026-12-25T11:07:30Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-8bfeb0d412ce4f268d5acd0cb859aaea.md, tests/ada_measured.rs, tests/scope_gate_check.rs, tools/check_scope_c_forms.py.
