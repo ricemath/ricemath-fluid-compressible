@@ -46,4 +46,28 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
        and then R'Length (2) = 2
        and then R'First (1) = 1
        and then R'First (2) = 1;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Std_dev errors name std_dev. Gradients come from
+   --  extrapolated central differences of the plain call.
+   function Normal_Shock_Density_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Density_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Normal_Shock_Mach
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Mach
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Normal_Shock;

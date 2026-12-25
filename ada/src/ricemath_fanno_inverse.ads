@@ -69,4 +69,50 @@ package Ricemath_Fanno_Inverse with SPARK_Mode => Off is
        and then R'Length (2) = 2
        and then R'First (1) = 1
        and then R'First (2) = 1;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Std_dev errors name std_dev. Gradients come from
+   --  extrapolated central differences of the plain call.
+   function Fanno_Mach_From_Friction_Parameter
+     (Gamma, Value : F.Measured; Branch : Regime) return F.Measured_Result;
+   function Fanno_Mach_From_Friction_Parameter
+     (Gamma, Value : F.Measured; Branch : Regime;
+      R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Fanno_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result;
+   function Fanno_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime;
+      R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Fanno_Mach_From_Temperature_Ratio
+     (Gamma, Ratio : F.Measured) return F.Measured_Result;
+   function Fanno_Mach_From_Temperature_Ratio
+     (Gamma, Ratio : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Fanno_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured) return F.Measured_Result;
+   function Fanno_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Fanno_Inverse;
