@@ -105,6 +105,7 @@ public final class UncertainTest {
             if (c.length == 11 || c[0].contains(":")) continue;
             String name = camel(c[0]);
             if (find(name + "Propagate", 3, double[].class, true) == null) continue;
+            if (find(name + "Propagate", 3, double[].class, true).getReturnType().isArray()) continue;
             List<Double> v = new ArrayList<>();
             double[] u;
             double value;

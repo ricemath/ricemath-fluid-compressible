@@ -86,16 +86,19 @@ public final class UncertainX28Test {
                 index = java.util.Arrays.asList(outs).indexOf(want);
                 check(index >= 0, "unknown output " + c[0] + " " + c[1]);
             }
-            int n = (c.length - 3) / 2;
-            double[] in = new double[n];
-            for (int i = 0; i < n; i++) in[i] = Double.parseDouble(c[2 + i]);
-            double value = Double.parseDouble(c[2 + n]);
+            int first = 2;
+            int valueAt = c.length == 7 ? 4 : c.length == 9 ? 5 : 6;
+            java.util.List<Double> inputs = new java.util.ArrayList<>();
+            for (int i = first; i < valueAt; i++) if (!c[i].isEmpty()) inputs.add(Double.parseDouble(c[i]));
+            int n = inputs.size();
+            double[] in = inputs.stream().mapToDouble(Double::doubleValue).toArray();
+            double value = Double.parseDouble(c[valueAt]);
             int code = c[1].equals("strong") || c[1].equals("super") ? 1 : 0;
             Object result = call(method, in, new double[n], code);
             Uncertain r = outs == null ? (Uncertain) result : ((Uncertain[]) result)[index];
             check(close(r.value(), value), line);
             check(r.gradient().length == n, line);
-            for (int i = 0; i < n; i++) check(close(r.gradient()[i], Double.parseDouble(c[3 + n + i])), line);
+            for (int i = 0; i < n; i++) check(close(r.gradient()[i], Double.parseDouble(c[valueAt + 1 + i])), line);
             rows++;
         }
         check(rows >= 20, "too few reference rows: " + rows);
