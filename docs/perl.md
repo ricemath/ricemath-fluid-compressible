@@ -2674,7 +2674,7 @@ later call does not change an earlier error.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) covers all 50 functions, each in f64 and in f32.
+The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) lists each function that has independent reference values, in f64 and in f32.
 The results of the library were compared with a high-precision reference (mpmath at 70 digits), and also with numpy and
 scipy. The report states the error as `|result - reference| / (eps * scale)`, where eps is the rounding unit of the
 number type. The largest value in the report is 127.9. This is a measured value, not a guarantee.

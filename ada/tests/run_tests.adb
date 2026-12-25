@@ -35,6 +35,10 @@ procedure Run_Tests is
       procedure Run;
    end Rayleigh_Tests;
    package body Rayleigh_Tests is separate;
+   package Pipe_Flow_Tests is
+      procedure Run;
+   end Pipe_Flow_Tests;
+   package body Pipe_Flow_Tests is separate;
    package Contracts is
       type Test is new AUnit.Test_Fixtures.Test_Fixture with null record;
       procedure Version_Matches_Cargo (Object : in out Test);
@@ -46,6 +50,7 @@ procedure Run_Tests is
       procedure Inverse_Relations (Object : in out Test);
       procedure Oblique (Object : in out Test);
       procedure Rayleigh (Object : in out Test);
+      procedure Pipe_Flow (Object : in out Test);
    end Contracts;
    package body Contracts is
       procedure Inverse_Relations (Object : in out Test) is
@@ -64,6 +69,11 @@ procedure Run_Tests is
       begin
          Oblique_Tests.Run;
       end Oblique;
+      procedure Pipe_Flow (Object : in out Test) is
+         pragma Unreferenced (Object);
+      begin
+         Pipe_Flow_Tests.Run;
+      end Pipe_Flow;
       procedure Fanno (Object : in out Test) is
          pragma Unreferenced (Object);
       begin
@@ -277,6 +287,9 @@ procedure Run_Tests is
       Tests.Add_Test
         (Caller.Create
            ("Rayleigh replay and properties", Contracts.Rayleigh'Access));
+      Tests.Add_Test
+        (Caller.Create
+           ("Pipe flow replay and properties", Contracts.Pipe_Flow'Access));
       return Tests;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
