@@ -2,26 +2,27 @@
 
 use core::cell::RefCell;
 use ricemath_fluid_compressible::{
-    Regime, ShockBranch, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
-    fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
+    Regime, ShockBranch, adiabatic_mass_flux, expansion_fan_mach, fanno_density_ratio,
+    fanno_friction_parameter, fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
     fanno_mach_from_temperature_ratio, fanno_mach_from_total_pressure_ratio, fanno_pressure_ratio,
     fanno_temperature_ratio, fanno_total_pressure_ratio, fanno_velocity_ratio,
     isentropic_area_ratio, isentropic_density_ratio, isentropic_mach_from_area_ratio,
     isentropic_mach_from_density_ratio, isentropic_mach_from_pressure_ratio,
     isentropic_mach_from_temperature_ratio, isentropic_pressure_ratio,
-    isentropic_temperature_ratio, mach_angle, normal_shock_density_ratio, normal_shock_mach,
-    normal_shock_mach_from_density_ratio, normal_shock_mach_from_downstream_mach,
-    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_temperature_ratio,
-    normal_shock_mach_from_total_pressure_ratio, normal_shock_pitot_ratio,
-    normal_shock_pressure_ratio, normal_shock_temperature_ratio, normal_shock_total_pressure_ratio,
-    oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection,
-    oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
-    oblique_shock_sonic_wave_angle, oblique_shock_wave_angle, prandtl_meyer_angle,
-    prandtl_meyer_mach, prandtl_meyer_max_angle, rayleigh_density_ratio,
+    isentropic_temperature_ratio, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
+    isothermal_mass_flux, isothermal_outlet_pressure, mach_angle, normal_shock_density_ratio,
+    normal_shock_mach, normal_shock_mach_from_density_ratio,
+    normal_shock_mach_from_downstream_mach, normal_shock_mach_from_pressure_ratio,
+    normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_total_pressure_ratio,
+    normal_shock_pitot_ratio, normal_shock_pressure_ratio, normal_shock_temperature_ratio,
+    normal_shock_total_pressure_ratio, oblique_shock_deflection, oblique_shock_downstream_mach,
+    oblique_shock_max_deflection, oblique_shock_max_deflection_wave_angle,
+    oblique_shock_sonic_deflection, oblique_shock_sonic_wave_angle, oblique_shock_wave_angle,
+    prandtl_meyer_angle, prandtl_meyer_mach, prandtl_meyer_max_angle, rayleigh_density_ratio,
     rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
     rayleigh_mach_from_total_temperature_ratio, rayleigh_pressure_ratio,
     rayleigh_temperature_ratio, rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio,
-    rayleigh_velocity_ratio,
+    rayleigh_velocity_ratio, volumetric_flow_at_reference,
 };
 
 thread_local! {
@@ -272,6 +273,22 @@ fn call_second_half(name: &str, args: &[&str]) -> Option<String> {
         }
         "rayleigh_mach_from_pressure_ratio" => {
             run!(rayleigh_mach_from_pressure_ratio, num 0, num 1)
+        }
+        "isothermal_choke_pressure_ratio" => run!(isothermal_choke_pressure_ratio, num 0),
+        "isothermal_mass_flux" => {
+            run!(isothermal_mass_flux, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "isothermal_outlet_pressure" => {
+            run!(isothermal_outlet_pressure, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "isothermal_inlet_pressure" => {
+            run!(isothermal_inlet_pressure, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "adiabatic_mass_flux" => {
+            run!(adiabatic_mass_flux, num 0, num 1, num 2, num 3, num 4, num 5)
+        }
+        "volumetric_flow_at_reference" => {
+            run!(volumetric_flow_at_reference, num 0, num 1, num 2, num 3)
         }
         _ => None,
     }

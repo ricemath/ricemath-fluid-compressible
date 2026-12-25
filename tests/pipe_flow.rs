@@ -241,13 +241,3 @@ fn measured_accuracy_against_the_integration() {
     println!("isothermal max relative error {iso:e}, adiabatic {adi:e}");
     assert!(iso < 1e-11 && adi < 1e-12);
 }
-
-#[test]
-fn print_readme_values() {
-    println!("A {:?}", isothermal_choke_pressure_ratio(40.0_f64));
-    println!("B {:?}", isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05));
-    println!("C {:?}", isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05));
-    println!("D {:?}", isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05));
-    println!("E {:?}", adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 16.0));
-    println!("F {:?}", volumetric_flow_at_reference(1.0_f64, 287.05, 101325.0, 273.15));
-}
