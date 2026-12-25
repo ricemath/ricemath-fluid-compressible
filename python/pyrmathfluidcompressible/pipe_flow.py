@@ -16,7 +16,6 @@ from typing import Any
 from . import _errors
 from ._native import Detail, load
 
-
 # Isothermal flux; `choked` is True when the flow is at its maximum.
 IsothermalFlow = namedtuple("IsothermalFlow", "mass_flux outlet_pressure choked")
 # Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1.
@@ -89,7 +88,9 @@ def _make(name: str, *, single: bool) -> Callable[..., Any]:
 
 
 isothermal_choke_pressure_ratio = _make("isothermal_choke_pressure_ratio", single=False)
-isothermal_choke_pressure_ratio_f32 = _make("isothermal_choke_pressure_ratio", single=True)
+isothermal_choke_pressure_ratio_f32 = _make(
+    "isothermal_choke_pressure_ratio", single=True
+)
 isothermal_mass_flux = _make("isothermal_mass_flux", single=False)
 isothermal_mass_flux_f32 = _make("isothermal_mass_flux", single=True)
 isothermal_outlet_pressure = _make("isothermal_outlet_pressure", single=False)
