@@ -221,4 +221,81 @@ package body Ricemath_Uncertainty is
               R);
       end;
    end Numeric_Inverse;
+
+   function Numeric_Set
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Set_Result
+   is
+      N     : constant Positive := X'Length;
+      Items : F.Measured_Array (1 .. Outputs) := [others => (F.Zero, F.Zero)];
+      Grad  : F.Gradient (1 .. Outputs * N) := [others => F.Zero];
+      Cov   : F.Gradient (1 .. Outputs * Outputs) := [others => F.Zero];
+      Note  : F.Note;
+
+      function Weight (A, B : Positive) return Real
+      is (if R'Length (1) = 0
+          then (if A = B then F.One else F.Zero)
+          else R (A, B));
+   begin
+      for K in 1 .. Outputs loop
+         declare
+            function One (V : F.Gradient) return F.Result
+            is (Plain (V, K));
+            function Run is new Numeric (One);
+            Item : constant F.Measured_Result := Run (X, U, Lows, Names, R);
+         begin
+            if not Item.Ok then
+               return
+                 (False,
+                  Item.Kind,
+                  Item.Name_Length,
+                  Item.Reason_Length,
+                  Outputs,
+                  Outputs * N,
+                  Outputs * Outputs,
+                  Item.Failure);
+            end if;
+            Items (K) := Item.Item;
+            for J in 1 .. N loop
+               Grad ((K - 1) * N + J) := Item.Grad (J);
+            end loop;
+            if Item.Remark.Near_Limit and then not Note.Near_Limit then
+               Note := Item.Remark;
+            end if;
+         end;
+      end loop;
+      for A in 1 .. Outputs loop
+         for B in 1 .. Outputs loop
+            declare
+               Sum : Real := F.Zero;
+            begin
+               for I in 1 .. N loop
+                  for J in 1 .. N loop
+                     Sum :=
+                       Sum
+                       + Grad ((A - 1) * N + I)
+                         * Grad ((B - 1) * N + J)
+                         * U (I)
+                         * U (J)
+                         * Weight (I, J);
+                  end loop;
+               end loop;
+               Cov ((A - 1) * Outputs + B) := Sum;
+            end;
+         end loop;
+      end loop;
+      return
+        (True,
+         No_Value,
+         0,
+         0,
+         Outputs,
+         Outputs * N,
+         Outputs * Outputs,
+         Items,
+         Grad,
+         Cov,
+         Note);
+   end Numeric_Set;
+
 end Ricemath_Uncertainty;

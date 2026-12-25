@@ -35,4 +35,42 @@ package Ricemath_Conical with SPARK_Mode => Off is
      (Gamma, Mach : Real) return F.Result;
    function Conical_Shock_Wave_Angle_Taylor_Maccoll
      (Gamma, Mach, Theta : Real; Branch : Shock_Branch) return F.Result;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Gradients come from extrapolated central differences.
+   function Conical_Shock_Flow_Taylor_Maccoll
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result;
+   function Conical_Shock_Flow_Taylor_Maccoll
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Conical_Shock_Max_Cone_Angle_Taylor_Maccoll
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Conical_Shock_Max_Cone_Angle_Taylor_Maccoll
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Conical_Shock_Wave_Angle_Taylor_Maccoll
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Result;
+   function Conical_Shock_Wave_Angle_Taylor_Maccoll
+     (Gamma, Mach, Theta : F.Measured;
+      Branch             : Shock_Branch;
+      R                  : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+
 end Ricemath_Conical;

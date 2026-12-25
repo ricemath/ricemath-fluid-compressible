@@ -89,6 +89,7 @@ class CommandLineTest(unittest.TestCase):
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_calls.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_pipe_flow.h"),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_x28.h"),
     )
 
     def run_check(self, headers):
