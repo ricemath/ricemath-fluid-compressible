@@ -50,22 +50,48 @@ fn ada_coverage_check_self_test_passes() {
 }
 
 #[test]
-fn ada_first_half_of_forms_is_not_missing() {
+fn ada_no_form_is_missing() {
+    // Given the real capi/include/ and ada/, When the coverage check runs,
+    // Then it exits 0 and prints no name.
     let out = Command::new("python3")
         .args(["-I", "tools/check_ada_uncertain_coverage.py"])
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    let missing: Vec<&str> = text.lines().collect();
-    // First half (round up) of the 46 names missing before this task, in alphabetical order.
-    assert_eq!(missing.len(), 23, "{text}");
-    let mut sorted = missing.clone();
-    sorted.sort_unstable();
-    assert_eq!(missing, sorted);
-    assert!(
-        missing
-            .first()
-            .is_some_and(|n| *n > "normal_shock_mach_from_total_pressure_ratio"),
-        "{text}"
-    );
+    assert!(out.status.success(), "{text}");
+    assert!(text.trim().is_empty(), "{text}");
+}
+
+#[test]
+fn ada_exception_without_valid_reason_is_refused() {
+    // Given an exception with an empty reason or "Not written yet",
+    // When the coverage check runs, Then it exits non-zero and prints the name.
+    for entry in ["zed=", "zed=Not written yet"] {
+        let out = Command::new("python3")
+            .args(["-I", "tools/check_ada_uncertain_coverage.py", "--except", entry])
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(!out.status.success(), "{entry}: {text}");
+        assert_eq!(text.trim(), "zed", "{entry}");
+    }
+}
+
+#[test]
+fn ada_exception_with_reason_is_not_reported() {
+    let out = Command::new("python3")
+        .args([
+            "-I",
+            "tools/check_ada_uncertain_coverage.py",
+            "--headers",
+            "capi/include",
+            "--ada",
+            "tests",
+            "--except",
+            "zed=has no scalar form",
+        ])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(!text.lines().any(|l| l == "zed"), "{text}");
 }
