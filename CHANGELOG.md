@@ -6,6 +6,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 ## Unreleased
 
 - Rust: new module `pipe_flow` for gas flow in a long pipe with Darcy friction: isothermal mass flux, outlet and inlet pressure and the choke ratio, adiabatic (Fanno) mass flux from the two pressures, and the volume flow at a reference state. No present function changes.
+- Rust: new module `nozzle` with perfect-gas nozzle flow: mass flow and choking, the regime from the back pressure, the shock position, the thrust coefficient, `c*` and specific impulse, and `_u` forms for the mass flow and the thrust. The other functions do not change.
+- COBOL: a user page, [cobol/README.md](cobol/README.md), with install steps, one example and its real output, how to read an error, and all 50 functions with inputs, units and results, plain and measured. The gate builds and runs the COBOL tests.
 - C archives: a new archive for Windows on ARM64 and level builds (x86-64-v3 and x86-64-v4) for Linux and Windows. The normal archives do not change.
 - COBOL: the copybook `RMCOMPU.cpy` has one `-U` entry for each of the 50 C measured functions. The call passes arrays by reference to the C `_propagate` function and reads the note text. The plain calls do not change.
 - Fortran: every function has a measured form (one `measured` value per input, an optional correlation matrix, a gradient and a note). The plain calls do not change.

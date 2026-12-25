@@ -18,6 +18,7 @@ Java=java/README.md
 Ada=docs/ada.md
 Kotlin{u}={c}kotlin
 Fortran=fortran/README.md
+COBOL=cobol/README.md
 MATLAB and Octave=docs/matlab.md
 C# and .NET=csharp/README.md
 Excel=docs/excel.md
@@ -47,6 +48,7 @@ PAGES = [
     "csharp/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
     "docs/*.md",
 ]
 PAGES += ["docs/pages/*.md"]
