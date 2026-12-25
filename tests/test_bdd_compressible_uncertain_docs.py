@@ -49,9 +49,13 @@ def test_plain_examples_precede_uncertainty_examples() -> None:
 def test_examples_and_binding_coverage_agree() -> None:
     """Scenario: Examples and binding coverage agree."""
     section = text("python/README.md").split(HEADING, 1)[1]
-    code = re.search(r"```python\n(.*?)```", section, re.DOTALL)[1]
-    expected = re.search(r"```text\n(.*?)```", section, re.DOTALL)[1]
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    code_match = re.search(r"```python\n(.*?)```", section, re.DOTALL)
+    expected_match = re.search(r"```text\n(.*?)```", section, re.DOTALL)
+    assert code_match
+    assert expected_match
+    code = code_match[1]
+    expected = expected_match[1]
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     done = subprocess.run(
         [sys.executable, "-c", code],
         cwd=tempfile.gettempdir(),
