@@ -94,7 +94,7 @@ package body Ricemath_Uncertainty is
       R          : F.Correlation) return F.Measured_Result
    is
       N       : constant Positive := X'Length;
-      Levels  : constant := 5;
+      Levels  : constant := 3;
       Base    : constant F.Result := Plain (X);
       G       : F.Gradient (1 .. N) := [others => F.Zero];
       Start   : Positive := Names'First;
@@ -126,7 +126,7 @@ package body Ricemath_Uncertainty is
       function Derivative (I : Positive) return Real is
          T     : array (0 .. Levels, 0 .. Levels) of Real :=
            [others => [others => F.Zero]];
-         H     : Real := F.Half * F.Half
+         H     : Real := F.Half * F.Half * F.Half
                          * (if abs X (I) > F.Half then abs X (I) else F.Half);
          Ok    : Boolean := False;
          Best  : Real := F.Zero;
