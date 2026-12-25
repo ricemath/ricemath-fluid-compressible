@@ -4,3 +4,4 @@
 - 18:29 probe run EXIT 0; examine SKIP lines and gaps
 - 18:29 helper SKIP now written via io::stderr (eprintln captured by libtest); rerun capi tests
 - 2026-12-25T18:30:21Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: CHANGELOG.md, README.md, capi/include/ricemath_fluid_compressible_nozzle_pipeline.h, capi/src/lib.rs, capi/src/nozzle_pipeline.rs, capi/tests/nozzle_pipeline.rs, capi/tests/tool_present/mod.rs, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/expansion/nozzle-flow-rs.md.
+- 18:30 proof rerun EXIT 0: 695 passed, 0 failed, 21 SKIP lines; committing
