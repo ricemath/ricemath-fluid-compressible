@@ -98,12 +98,33 @@ macro_rules! branch {
 }
 
 fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
-    call_isentropic(name, a, single)
+    call_x28(name, a, single)
+        .or_else(|| call_isentropic(name, a, single))
         .or_else(|| call_fanno(name, a, single))
         .or_else(|| call_normal(name, a, single))
         .or_else(|| call_oblique(name, a, single))
         .or_else(|| call_rayleigh(name, a, single))
         .unwrap_or_else(|| panic!("unknown function {name}"))
+}
+
+/// Functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
+fn call_x28(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    use ricemath_fluid_compressible::{conical, reflection, shock_polar, vibrational};
+    macro_rules! pick {
+        ($path:path, $n:expr, $first:expr) => {{
+            let _ = $n;
+            if single {
+                let r = $path($first(a, true));
+                r
+            } else {
+                unreachable!()
+            }
+        }};
+    }
+    let _ = pick_unused();
+    match name {
+        _ => x28_body(name, a, single, conical::ConeFlow::<f64>::default_marker()),
+    }
 }
 
 fn call_isentropic(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {

@@ -2001,6 +2001,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(conical_shock_flow_taylor_maccoll conical_shock_flow_taylor_maccoll_f32);
+
+printf "f64: %.6f\n", (conical_shock_flow_taylor_maccoll(1.3, 2.0, 0.7))[0];
+printf "f32: %.6f\n", (conical_shock_flow_taylor_maccoll_f32(1.3, 2.0, 0.7))[0];
+```
+
+```text
+x
+```
+
 - **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
 
 ### `conical_shock_max_cone_angle_taylor_maccoll`
@@ -2019,6 +2034,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(conical_shock_max_cone_angle_taylor_maccoll conical_shock_max_cone_angle_taylor_maccoll_f32);
+
+printf "f64: %.6f\n", conical_shock_max_cone_angle_taylor_maccoll(1.3, 2.0);
+printf "f32: %.6f\n", conical_shock_max_cone_angle_taylor_maccoll_f32(1.3, 2.0);
+```
+
+```text
+x
+```
+
 - **Method:** Golden-section search over Taylor-Maccoll cone solutions.
 
 ### `conical_shock_wave_angle_taylor_maccoll`
@@ -2039,6 +2069,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(conical_shock_wave_angle_taylor_maccoll conical_shock_wave_angle_taylor_maccoll_f32);
+
+printf "f64: %.6f\n", conical_shock_wave_angle_taylor_maccoll(1.3, 2.0, 0.15, 'weak');
+printf "f32: %.6f\n", conical_shock_wave_angle_taylor_maccoll_f32(1.3, 2.0, 0.15, 'weak');
+```
+
+```text
+x
+```
+
 - **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
 
 ### `shock_polar_velocity`
@@ -2058,6 +2103,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(shock_polar_velocity shock_polar_velocity_f32);
+
+printf "f64: %.6f\n", (shock_polar_velocity(1.3, 2.0, 0.7))[0];
+printf "f32: %.6f\n", (shock_polar_velocity_f32(1.3, 2.0, 0.7))[0];
+```
+
+```text
+x
+```
+
 - **Method:** Oblique-shock relations and the density jump.
 
 ### `shock_polar_pressure`
@@ -2077,6 +2137,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(shock_polar_pressure shock_polar_pressure_f32);
+
+printf "f64: %.6f\n", (shock_polar_pressure(1.3, 2.0, 0.7))[0];
+printf "f32: %.6f\n", (shock_polar_pressure_f32(1.3, 2.0, 0.7))[0];
+```
+
+```text
+x
+```
+
 - **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
 
 ### `oblique_shock_regular_reflection`
@@ -2097,6 +2172,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(oblique_shock_regular_reflection oblique_shock_regular_reflection_f32);
+
+printf "f64: %.6f\n", (oblique_shock_regular_reflection(1.3, 2.0, 0.6, 'weak'))[0];
+printf "f32: %.6f\n", (oblique_shock_regular_reflection_f32(1.3, 2.0, 0.6, 'weak'))[0];
+```
+
+```text
+x
+```
+
 - **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
 
 ### `end_wall_reflected_shock_pressure_ratio`
@@ -2115,6 +2205,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(end_wall_reflected_shock_pressure_ratio end_wall_reflected_shock_pressure_ratio_f32);
+
+printf "f64: %.6f\n", end_wall_reflected_shock_pressure_ratio(1.3, 2.0);
+printf "f32: %.6f\n", end_wall_reflected_shock_pressure_ratio_f32(1.3, 2.0);
+```
+
+```text
+x
+```
+
 - **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
 
 ### `vibrational_gamma`
@@ -2134,6 +2239,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(vibrational_gamma vibrational_gamma_f32);
+
+printf "f64: %.6f\n", vibrational_gamma(1.3, 3055, 500);
+printf "f32: %.6f\n", vibrational_gamma_f32(1.3, 3055, 500);
+```
+
+```text
+x
+```
+
 - **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
 
 ### `vibrational_isentropic_mach`
@@ -2154,6 +2274,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(vibrational_isentropic_mach vibrational_isentropic_mach_f32);
+
+printf "f64: %.6f\n", vibrational_isentropic_mach(1.3, 3055, 2000, 500);
+printf "f32: %.6f\n", vibrational_isentropic_mach_f32(1.3, 3055, 2000, 500);
+```
+
+```text
+x
+```
+
 - **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
 
 ### `vibrational_isentropic_pressure_ratio`
@@ -2174,6 +2309,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(vibrational_isentropic_pressure_ratio vibrational_isentropic_pressure_ratio_f32);
+
+printf "f64: %.6f\n", vibrational_isentropic_pressure_ratio(1.3, 3055, 2000, 500);
+printf "f32: %.6f\n", vibrational_isentropic_pressure_ratio_f32(1.3, 3055, 2000, 500);
+```
+
+```text
+x
+```
+
 - **Method:** Exponential of the temperature-dependent entropy difference.
 
 ### `vibrational_normal_shock`
@@ -2194,6 +2344,21 @@ The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_sh
 - **Errors:** the function throws an error object (see [Errors](#errors)).
   - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
   - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::X28 qw(vibrational_normal_shock vibrational_normal_shock_f32);
+
+printf "f64: %.6f\n", (vibrational_normal_shock(1.3, 3055, 2.0, 500))[0];
+printf "f32: %.6f\n", (vibrational_normal_shock_f32(1.3, 3055, 2.0, 500))[0];
+```
+
+```text
+x
+```
+
 - **Method:** Bisection of the energy balance with mass and momentum conservation.
 
 
