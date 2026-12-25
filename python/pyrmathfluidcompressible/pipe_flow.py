@@ -9,30 +9,20 @@ the loss number is `f L / D`. A core error raises the same error class as the ot
 import ctypes
 import functools
 import inspect
+from collections import namedtuple
 from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import Any
 
 from . import _errors
 from ._native import Detail, load
 
 
-class IsothermalFlow(NamedTuple):
-    """Isothermal flux; `choked` is True when the flow is at its maximum."""
-
-    mass_flux: float
-    outlet_pressure: float
-    choked: bool
-
-
-class AdiabaticFlow(NamedTuple):
-    """Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1."""
-
-    mass_flux: float
-    mach1: float
-    mach2: float
-    temperature2: float
-    outlet_pressure: float
-    choked: bool
+# Isothermal flux; `choked` is True when the flow is at its maximum.
+IsothermalFlow = namedtuple("IsothermalFlow", "mass_flux outlet_pressure choked")
+# Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1.
+AdiabaticFlow = namedtuple(
+    "AdiabaticFlow", "mass_flux mach1 mach2 temperature2 outlet_pressure choked"
+)
 
 
 _ISO = "temperature gas_constant friction_factor length diameter"
