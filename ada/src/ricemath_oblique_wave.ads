@@ -13,4 +13,17 @@ package Ricemath_Oblique_Wave with SPARK_Mode => Off is
    --  No_Convergence: solver step limit.
    function Oblique_Shock_Wave_Angle
      (Gamma, Mach, Theta : Real; Branch : Shock_Branch) return F.Result;
+   --  Measured overloads of the functions above: one measured number per
+   --  input, in plain-call order; the nominal value is the plain result.
+   function Oblique_Shock_Wave_Angle
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch) return F.Measured_Result;
+   function Oblique_Shock_Wave_Angle
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Oblique_Wave;

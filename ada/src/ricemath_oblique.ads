@@ -31,4 +31,72 @@ package Ricemath_Oblique with SPARK_Mode => Off is
      (Gamma, Mach : Real) return F.Result;
    --  Shared theta-beta-M formula in radians; no checks or errors.
    function Deflection_Of (Gamma, Mach, Beta : Real) return Real;
+   --  Measured overloads of the functions above: one measured number per
+   --  input, in plain-call order; the nominal value is the plain result.
+   function Oblique_Shock_Deflection
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Deflection
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Oblique_Shock_Downstream_Mach
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Downstream_Mach
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Oblique_Shock_Max_Deflection
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Max_Deflection
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Oblique_Shock_Max_Deflection_Wave_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Max_Deflection_Wave_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Oblique_Shock_Sonic_Deflection
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Sonic_Deflection
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Oblique_Shock_Sonic_Wave_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Oblique_Shock_Sonic_Wave_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Oblique;

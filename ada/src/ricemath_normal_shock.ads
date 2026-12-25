@@ -46,4 +46,50 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
        and then R'Length (2) = 2
        and then R'First (1) = 1
        and then R'First (2) = 1;
+   --  Measured overloads of the functions above: one measured number per
+   --  input, in plain-call order; the nominal value is the plain result.
+   function Normal_Shock_Pitot_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Pitot_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Normal_Shock_Pressure_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Pressure_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Normal_Shock_Temperature_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Temperature_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Normal_Shock_Total_Pressure_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Normal_Shock_Total_Pressure_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Normal_Shock;
