@@ -421,6 +421,10 @@ timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.LoaderTest
 
+timeout 60 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.PipeFlowX28Test
+
 step "Java: Maven metadata, release policy and CI helper regression tests"
 java -cp target/java/classes com.ricemath.fluidcompressible.PackagingTest
 java -cp target/java/classes com.ricemath.fluidcompressible.MeasuredTest

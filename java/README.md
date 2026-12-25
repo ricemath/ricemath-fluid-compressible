@@ -1168,6 +1168,361 @@ Calls can run on multiple threads. Every call uses its own confined arena; retur
 **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
 
 
+## Pipe flow and shock functions
+
+Each function below has a `double` method and a `float` method. A function with more than one result returns an array of numbers in the order that the result line gives. A flag such as `choked` is `1.0` or `0.0`. The C library has no uncertain form for the pipe flow functions. The uncertain forms of the shock functions are not in this package yet (see the list at the end of this page).
+
+### conicalShockFlowTaylorMaccoll
+
+`conicalShockFlowTaylorMaccoll(double gamma, double mach, double beta)` → `double[]`.
+
+`conicalShockFlowTaylorMaccoll(float gamma, float mach, float beta)` → `float[]`.
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `beta` (radian): the shock wave angle.
+
+**Result:** An array of 3 numbers: cone angle (radian), surface Mach number, pressure ratio p_cone/p1.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### conicalShockMaxConeAngleTaylorMaccoll
+
+`conicalShockMaxConeAngleTaylorMaccoll(double gamma, double mach)` → `double`.
+
+`conicalShockMaxConeAngleTaylorMaccoll(float gamma, float mach)` → `float`.
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+
+**Result:** Largest cone angle (radian) with an attached shock.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### conicalShockWaveAngleTaylorMaccoll
+
+`conicalShockWaveAngleTaylorMaccoll(double gamma, double mach, double theta, int branch)` → `double`.
+
+`conicalShockWaveAngleTaylorMaccoll(float gamma, float mach, float theta, int branch)` → `float`.
+
+**In plain words:** Tells you the shock angle that a sharp cone of a known angle makes.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `theta` (radian): the cone angle.
+- `branch` (code): which of the two possible shocks you want (`WEAK` or `STRONG`).
+
+**Result:** Shock wave angle (radian).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### shockPolarVelocity
+
+`shockPolarVelocity(double gamma, double mach, double beta)` → `double[]`.
+
+`shockPolarVelocity(float gamma, float mach, float beta)` → `float[]`.
+
+**In plain words:** Tells you the speed components of the flow behind an oblique shock of a known angle.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `beta` (radian): the shock wave angle.
+
+**Result:** An array of 2 numbers: u/V1, v/V1.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### shockPolarPressure
+
+`shockPolarPressure(double gamma, double mach, double beta)` → `double[]`.
+
+`shockPolarPressure(float gamma, float mach, float beta)` → `float[]`.
+
+**In plain words:** Tells you the flow turn and pressure rise of an oblique shock of a known angle.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `beta` (radian): the shock wave angle.
+
+**Result:** An array of 2 numbers: deflection (radian), pressure ratio p2/p1.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### obliqueShockRegularReflection
+
+`obliqueShockRegularReflection(double gamma, double mach, double beta, int branch)` → `double[]`.
+
+`obliqueShockRegularReflection(float gamma, float mach, float beta, int branch)` → `float[]`.
+
+**In plain words:** Tells you the flow after an oblique shock hits a wall and reflects.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `beta` (radian): the shock wave angle.
+- `branch` (code): which of the two possible shocks you want (`WEAK` or `STRONG`).
+
+**Result:** An array of 6 numbers: deflection (radian), intermediate Mach number, reflected wave angle (radian), wall angle (radian), downstream Mach number, pressure ratio p3/p1.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### endWallReflectedShockPressureRatio
+
+`endWallReflectedShockPressureRatio(double gamma, double mach)` → `double`.
+
+`endWallReflectedShockPressureRatio(float gamma, float mach)` → `float`.
+
+**In plain words:** Tells you how much the pressure rises when a shock reflects from a closed end.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+
+**Result:** Pressure ratio of the shock after it reflects from a closed end.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### vibrationalGamma
+
+`vibrationalGamma(double gamma, double thetaV, double temperature)` → `double`.
+
+`vibrationalGamma(float gamma, float thetaV, float temperature)` → `float`.
+
+**In plain words:** Tells you the ratio of specific heats of a gas whose molecules vibrate.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `thetaV` (K): the vibrational temperature of the gas.
+- `temperature` (K): the temperature.
+
+**Result:** Ratio of specific heats of the vibrating gas.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### vibrationalIsentropicMach
+
+`vibrationalIsentropicMach(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
+
+`vibrationalIsentropicMach(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
+
+**In plain words:** Tells you the Mach number of a vibrating gas in a smooth flow.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `thetaV` (K): the vibrational temperature of the gas.
+- `totalTemperature` (K): the total temperature.
+- `temperature` (K): the temperature.
+
+**Result:** Mach number of the vibrating gas.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### vibrationalIsentropicPressureRatio
+
+`vibrationalIsentropicPressureRatio(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
+
+`vibrationalIsentropicPressureRatio(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
+
+**In plain words:** Tells you the pressure ratio of a vibrating gas in a smooth flow.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `thetaV` (K): the vibrational temperature of the gas.
+- `totalTemperature` (K): the total temperature.
+- `temperature` (K): the temperature.
+
+**Result:** Pressure ratio of the vibrating gas.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### vibrationalNormalShock
+
+`vibrationalNormalShock(double gamma, double thetaV, double mach, double temperature)` → `double[]`.
+
+`vibrationalNormalShock(float gamma, float thetaV, float mach, float temperature)` → `float[]`.
+
+**In plain words:** Tells you the jump over a normal shock in a vibrating gas.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `thetaV` (K): the vibrational temperature of the gas.
+- `mach` (no unit): the flow speed divided by the speed of sound.
+- `temperature` (K): the temperature.
+
+**Result:** An array of 3 numbers: pressure ratio, density ratio, temperature ratio.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+
+
+### isothermalChokePressureRatio
+
+`isothermalChokePressureRatio(double loss)` → `double`.
+
+`isothermalChokePressureRatio(float loss)` → `float`.
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+**Inputs:**
+- `loss` (no unit): the friction loss number f L / D. It is finite and at least 0.
+
+**Result:** Ratio p1 / p2* (no unit).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
+### isothermalMassFlux
+
+`isothermalMassFlux(double p1, double p2, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double[]`.
+
+`isothermalMassFlux(float p1, float p2, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float[]`.
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+**Inputs:**
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `temperature` (K): the temperature.
+- `gasConstant` (J/(kg K)): the gas constant of the gas.
+- `frictionFactor` (no unit): the Darcy friction factor.
+- `length` (m): the pipe length.
+- `diameter` (m): the pipe inner diameter.
+
+**Result:** An array of 3 numbers: mass flux (kg/(m^2 s)), outlet pressure (Pa), choked (1.0 or 0.0).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
+### isothermalOutletPressure
+
+`isothermalOutletPressure(double p1, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
+
+`isothermalOutletPressure(float p1, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature.
+
+**Inputs:**
+- `p1` (Pa): the inlet pressure.
+- `massFlux` (kg/(m^2 s)): the mass flow for each unit of pipe area.
+- `temperature` (K): the temperature.
+- `gasConstant` (J/(kg K)): the gas constant of the gas.
+- `frictionFactor` (no unit): the Darcy friction factor.
+- `length` (m): the pipe length.
+- `diameter` (m): the pipe inner diameter.
+
+**Result:** Outlet pressure (Pa).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
+### isothermalInletPressure
+
+`isothermalInletPressure(double p2, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
+
+`isothermalInletPressure(float p2, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature.
+
+**Inputs:**
+- `p2` (Pa): the outlet pressure.
+- `massFlux` (kg/(m^2 s)): the mass flow for each unit of pipe area.
+- `temperature` (K): the temperature.
+- `gasConstant` (J/(kg K)): the gas constant of the gas.
+- `frictionFactor` (no unit): the Darcy friction factor.
+- `length` (m): the pipe length.
+- `diameter` (m): the pipe inner diameter.
+
+**Result:** Inlet pressure (Pa).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
+### adiabaticMassFlux
+
+`adiabaticMassFlux(double gamma, double p1, double t1, double p2, double gasConstant, double loss)` → `double[]`.
+
+`adiabaticMassFlux(float gamma, float p1, float t1, float p2, float gasConstant, float loss)` → `float[]`.
+
+**In plain words:** Tells you how much gas per area flows through a pipe with friction and no heat exchange.
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas. It is finite and greater than 1.
+- `p1` (Pa): the inlet pressure.
+- `t1` (K): the inlet temperature.
+- `p2` (Pa): the outlet pressure.
+- `gasConstant` (J/(kg K)): the gas constant of the gas.
+- `loss` (no unit): the friction loss number f L / D. It is finite and at least 0.
+
+**Result:** An array of 6 numbers: mass flux (kg/(m^2 s)), Mach 1, Mach 2, outlet temperature (K), outlet pressure (Pa), choked (1.0 or 0.0).
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
+### volumetricFlowAtReference
+
+`volumetricFlowAtReference(double massFlow, double gasConstant, double referencePressure, double referenceTemperature)` → `double`.
+
+`volumetricFlowAtReference(float massFlow, float gasConstant, float referencePressure, float referenceTemperature)` → `float`.
+
+**In plain words:** Tells you the volume of a gas flow at a chosen reference pressure and temperature.
+
+**Inputs:**
+- `massFlow` (kg/s): the mass flow.
+- `gasConstant` (J/(kg K)): the gas constant of the gas.
+- `referencePressure` (Pa): the pressure of the reference state.
+- `referenceTemperature` (K): the temperature of the reference state.
+
+**Result:** Volume flow (m^3/s) at the reference state.
+
+**It fails when:**
+- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
+
+
 ## Native utility methods
 
 ### errorKind
@@ -1190,11 +1545,9 @@ Calls can run on multiple threads. Every call uses its own confined arena; retur
 
 Every function declared in `capi/include/ricemath_fluid_compressible.h` is callable. There are no exceptions in that header. It declares no slice, callback or struct-result functions, so no Java array, callback or result-record adapter is needed for it.
 
-The separate X28 header is outside this Java API. These functions have no Java methods: `rm_comp_conical_shock_flow_taylor_maccoll`, `rm_comp_conical_shock_max_cone_angle_taylor_maccoll`, `rm_comp_conical_shock_wave_angle_taylor_maccoll`, `rm_comp_shock_polar_velocity`, `rm_comp_shock_polar_pressure`, `rm_comp_oblique_shock_regular_reflection`, `rm_comp_end_wall_reflected_shock_pressure_ratio`, `rm_comp_vibrational_gamma`, `rm_comp_vibrational_isentropic_mach`, `rm_comp_vibrational_isentropic_pressure_ratio` and `rm_comp_vibrational_normal_shock`, including their `_f32` forms. They belong to `ricemath_fluid_compressible_x28.h`, not the header covered by this package.
+The X28 header (`ricemath_fluid_compressible_x28.h`) and the pipe flow header (`ricemath_fluid_compressible_pipe_flow.h`) are also covered: each plain function has a Java method for `double` and for `float`. `PipeFlowX28Test` reads both headers and fails when a plain function has no method.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll, conical_shock_wave_angle_taylor_maccoll, shock_polar_velocity, shock_polar_pressure, oblique_shock_regular_reflection, end_wall_reflected_shock_pressure_ratio, vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio, vibrational_normal_shock, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
-
-The pipe-flow functions (isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference) are in the Rust library and the C library. This language has no wrapper for them yet, because the work of this release stopped at the C library and Python.
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
 
 The Rust-only batch kernels have no exports in the named C header.
 
