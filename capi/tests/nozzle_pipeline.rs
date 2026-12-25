@@ -34,7 +34,7 @@ fn rows(name: &str) -> Vec<Vec<f64>> {
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| {
             let mut f = l.split('\t');
-            (f.next() == Some(name)).then(|| f.map(|x| x.parse().unwrap()).collect())
+            (f.next() == Some(name)).then(|| f.map(|x| x.parse().unwrap_or(f64::NAN)).collect())
         })
         .collect()
 }
