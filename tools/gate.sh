@@ -633,7 +633,7 @@ cp "$PYO3_TARGET/release/lib_native_pyo3.so" target/pyo3-site/pyrmathfluidcompre
 env PYTHONPATH="$PWD/target/pyo3-site" \
   RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS="$PWD/target/wasm/x28_results.tsv" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
-  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py python/tests/test_x28.py
+  timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py python/tests/test_x28.py python/tests/test_pipe_flow.py
 
 step "Python: keep list of the C exports, free-threaded check, source package"
 python3 -I tools/gen_keep.py --check
