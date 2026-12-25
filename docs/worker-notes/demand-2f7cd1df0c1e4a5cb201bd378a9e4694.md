@@ -1,2 +1,3 @@
 - start: fix review findings: csharp tests Program.cs missing PipeFlowX28Tests/UncertainX28Tests; java CompatibilityTest signatures; java -Werror warning; perl_page clippy too_many_lines
 - csharp replay csproj: add 2 test files
+- java compat passes now; checking perl_page, ruff
