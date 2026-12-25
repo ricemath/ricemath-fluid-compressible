@@ -32,9 +32,8 @@
 //! efficiency  eta_s = [PR^((k-1)/k) - 1] / [PR^((k-1)/(k eta_p)) - 1]   (derived for this task)
 //! ```
 //!
-//! The inverse of the last relation is a bisection of `eta_p` on `(0, 1]`. The `_u` forms
-//! propagate standard deviations with exact derivatives, uncorrelated inputs; `eta` and `eta_p`
-//! relations without `_u` have no stated use of uncertain inputs in this task.
+//! The inverse of the last relation is a bisection of `eta_p` on `(0, 1]`. The `_u` and
+//! `_propagate` forms of the two work functions use exact derivatives and uncorrelated inputs.
 //!
 //! # Left out
 //!

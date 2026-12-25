@@ -60,7 +60,7 @@ closed form except for Spitzglass and Oliphant (bisection of `ln D` on 1e-4 m to
 
 - `_f32` functions: the functions are generic over `Float`, so `f32` works (test `f32_works`); no separate names.
 - `_u` forms of `isentropic_t_rise_compression`, the polytropic functions and the power functions: the
-  first-order rule is useful, but the task limit of 50 functions and the size of the row stop here; a later task adds them.
+  first-order rule is useful, but they were not written in the time of this task; a later task adds them.
 - Elevation change, the compressibility from the composition, and a rule for the choice of a formula.
 - The batch, C, and language-folder versions (`capi/` and others): the next tasks do that.
 - Rows for these functions in `docs/uncertainty-scope.md` were written by hand, because the generator
