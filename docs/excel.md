@@ -59,14 +59,11 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 
 | Name | What it does |
 | --- | --- |
-<<<<<<< HEAD
 | [`ADIABATIC_MASS_FLUX`](#adiabatic_mass_flux) | Tells you how much gas flows through a long pipe with friction when the pipe is insulated, from the pressure at both ends. |
-=======
 | [`CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL`](#conical_shock_flow_taylor_maccoll) | Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow. |
 | [`CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL`](#conical_shock_max_cone_angle_taylor_maccoll) | Tells you the widest sharp cone whose shock can remain attached at the given speed. |
 | [`CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL`](#conical_shock_wave_angle_taylor_maccoll) | Tells you the shock angle around a sharp cone when you know the cone half angle. |
 | [`END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO`](#end_wall_reflected_shock_pressure_ratio) | Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube. |
->>>>>>> origin/dev-002
 | [`EXPANSION_FAN_MACH`](#expansion_fan_mach) | Tells you the Mach number after a flow turns around a convex corner. |
 | [`FANNO_DENSITY_RATIO`](#fanno_density_ratio) | Tells you how the density compares with its value at Mach 1 in a duct with friction. |
 | [`FANNO_FRICTION_PARAMETER`](#fanno_friction_parameter) | Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. |
@@ -122,16 +119,13 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 | [`RAYLEIGH_TOTAL_PRESSURE_RATIO`](#rayleigh_total_pressure_ratio) | Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating. |
 | [`RAYLEIGH_TOTAL_TEMPERATURE_RATIO`](#rayleigh_total_temperature_ratio) | Tells you how much heat the flow can still take before it reaches Mach 1. |
 | [`RAYLEIGH_VELOCITY_RATIO`](#rayleigh_velocity_ratio) | Tells you how the gas speed compares with its value at Mach 1 in a duct with heating. |
-<<<<<<< HEAD
-| [`VOLUMETRIC_FLOW_AT_REFERENCE`](#volumetric_flow_at_reference) | Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas. |
-=======
 | [`SHOCK_POLAR_PRESSURE`](#shock_polar_pressure) | Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states. |
 | [`SHOCK_POLAR_VELOCITY`](#shock_polar_velocity) | Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction. |
 | [`VIBRATIONAL_GAMMA`](#vibrational_gamma) | Tells you how molecular vibration changes the way a hot gas stores heat. |
 | [`VIBRATIONAL_ISENTROPIC_MACH`](#vibrational_isentropic_mach) | Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration. |
 | [`VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO`](#vibrational_isentropic_pressure_ratio) | Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration. |
 | [`VIBRATIONAL_NORMAL_SHOCK`](#vibrational_normal_shock) | Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate. |
->>>>>>> origin/dev-002
+| [`VOLUMETRIC_FLOW_AT_REFERENCE`](#volumetric_flow_at_reference) | Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas. |
 
 Arguments:
 
@@ -1484,40 +1478,15 @@ Arguments:
 
 - **Method:** Closed formula of the Mach number and gamma.
 
-<<<<<<< HEAD
-### `VOLUMETRIC_FLOW_AT_REFERENCE`
-
-**In plain words:** Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas.
-
-- **Call:** `=COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(mass_flow, gas_constant, reference_pressure, reference_temperature)`
-=======
 ### `CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL`
 
 **In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
 
 - **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL(gamma, mach, beta)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
-  | `mass_flow` | number | kg/s | The mass flow of the gas. | finite and at least 0. |
-  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-  | `reference_pressure` | number | pascal | The pressure of the reference state. | finite and greater than 0. |
-  | `reference_temperature` | number | kelvin | The temperature of the reference state. | finite and greater than 0. |
-
-- **Result:** A number. The volume flow (m^3/s) at the reference state.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(2,287.05,101325,273.15) = 1.54764781643
-  ```
-
-- **Method:** Q = m R T / p of an ideal gas.
-=======
   | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
   | `mach` | number | no unit | Mach number. | finite and at least 1. |
   | `beta` | number | radians | Shock wave angle. | finite and greater than 0. |
@@ -1786,7 +1755,31 @@ Arguments:
   ```
 
 - **Method:** Bisection of the energy balance with mass and momentum conservation.
->>>>>>> origin/dev-002
+
+### `VOLUMETRIC_FLOW_AT_REFERENCE`
+
+**In plain words:** Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas.
+
+- **Call:** `=COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(mass_flow, gas_constant, reference_pressure, reference_temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mass_flow` | number | kg/s | The mass flow of the gas. | finite and at least 0. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `reference_pressure` | number | pascal | The pressure of the reference state. | finite and greater than 0. |
+  | `reference_temperature` | number | kelvin | The temperature of the reference state. | finite and greater than 0. |
+
+- **Result:** A number. The volume flow (m^3/s) at the reference state.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(2,287.05,101325,273.15) = 1.54764781643
+  ```
+
+- **Method:** Q = m R T / p of an ideal gas.
 
 ## Errors
 
