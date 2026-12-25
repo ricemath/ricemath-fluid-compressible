@@ -50,8 +50,10 @@ def self_test():
     cases = [
         ("int32_t rm_comp_foo_u(rm_measured x);\n", "package P is end P;\n", ["foo"]),
         (
-            "int32_t rm_comp_foo_u(rm_measured x);\nint32_t rm_comp_foo_f32_u(rm_measured_f32 x);\n"
-            "int32_t rm_comp_foo_propagate(const double *v);\n",
+            (
+                "int32_t rm_comp_foo_u(rm_measured x);\nint32_t rm_comp_foo_f32_u(rm_measured_f32 x);\n"
+                "int32_t rm_comp_foo_propagate(const double *v);\n"
+            ),
             spec,
             [],
         ),
