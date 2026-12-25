@@ -2,7 +2,7 @@
 //! `ricemath_fluid_compressible_nozzle_pipeline.h` gives the order of the results.
 use super::{RmCompErrorDetail, finish, invoke};
 use ricemath_fluid_compressible::{
-    Error, Float, NozzleRegime, compression as c, nozzle as n,
+    Error, Float, compression as c, nozzle::{self as n, NozzleRegime},
     pipeline::{self as p, PIPELINE_FORMULAS, PipelineInput},
 };
 
