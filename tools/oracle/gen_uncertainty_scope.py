@@ -363,6 +363,16 @@ for path in sorted((ROOT / "src").glob("*.rs")):
                 f"[{path.name}](../src/{path.name}#L{line}) |\n"
             )
             continue
+        if path.name == "nozzle.rs":
+            text += (
+                f"| `{name}` | "
+                f"In scope | "
+                f"positive areas, pressures and temperatures; gamma > 1 | "
+                f"Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, "
+                f"curvature jumps; regime limits r1, r2, r3; "
+                f"[{path.name}](../src/{path.name}#L{line}) |\n"
+            )
+            continue
         bound = limits.get(name)
         if bound is None:
             if name.startswith(("isentropic_mach_from_", "normal_shock_mach_from_")):
