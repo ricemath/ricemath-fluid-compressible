@@ -13,8 +13,8 @@ HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 HEADER_X28 = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
 # Record functions: K outputs in the order of the plain result (ricemath_fluid_compressible_x28.h).
 RECORDS = {
-    "rm_comp_conical_shock_flow_taylor_maccoll": ["cone_angle", "surface_mach", "pressure_ratio"],
-    "rm_comp_shock_polar_velocity": ["u_over_v1", "v_over_v1"],
+    "rm_comp_conical_shock_flow_taylor_maccoll": ["cone_angle", "surface_mach", "surface_pressure_ratio"],
+    "rm_comp_shock_polar_velocity": ["u", "v"],
     "rm_comp_shock_polar_pressure": ["deflection", "pressure_ratio"],
     "rm_comp_oblique_shock_regular_reflection": ["deflection", "intermediate_mach",
         "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"],

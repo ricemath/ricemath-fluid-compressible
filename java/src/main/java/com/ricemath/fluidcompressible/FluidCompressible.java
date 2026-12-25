@@ -3282,14 +3282,14 @@ public final class FluidCompressible {
 
     private static final MethodHandle HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL = NativeLibrary.bindPropagateRecord("rm_comp_conical_shock_flow_taylor_maccoll_propagate", false);
     private static final String[] HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_INPUTS = {"gamma", "mach", "beta"};
-    private static final String[] HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_OUTPUTS = {"cone_angle", "surface_mach", "pressure_ratio"};
+    private static final String[] HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_OUTPUTS = {"cone_angle", "surface_mach", "surface_pressure_ratio"};
 
     /**
      * Computes conicalShockFlowTaylorMaccoll from measured inputs with native uncertainty propagation; independent inputs.
      * @param gamma measured input, same position as in the plain call
      * @param mach measured input, same position as in the plain call
      * @param beta measured input, same position as in the plain call
-     * @return 3 values in the order of the plain result (cone_angle, surface_mach, pressure_ratio), each with standard deviation, gradient and warnings
+     * @return 3 values in the order of the plain result (cone_angle, surface_mach, surface_pressure_ratio), each with standard deviation, gradient and warnings
      * @throws FluidCompressibleException if the native call fails
      */
     public static Uncertain[] conicalShockFlowTaylorMaccoll(Measured gamma, Measured mach, Measured beta) {
@@ -3365,14 +3365,14 @@ public final class FluidCompressible {
 
     private static final MethodHandle HP_SHOCK_POLAR_VELOCITY = NativeLibrary.bindPropagateRecord("rm_comp_shock_polar_velocity_propagate", false);
     private static final String[] HP_SHOCK_POLAR_VELOCITY_INPUTS = {"gamma", "mach", "beta"};
-    private static final String[] HP_SHOCK_POLAR_VELOCITY_OUTPUTS = {"u_over_v1", "v_over_v1"};
+    private static final String[] HP_SHOCK_POLAR_VELOCITY_OUTPUTS = {"u", "v"};
 
     /**
      * Computes shockPolarVelocity from measured inputs with native uncertainty propagation; independent inputs.
      * @param gamma measured input, same position as in the plain call
      * @param mach measured input, same position as in the plain call
      * @param beta measured input, same position as in the plain call
-     * @return 2 values in the order of the plain result (u_over_v1, v_over_v1), each with standard deviation, gradient and warnings
+     * @return 2 values in the order of the plain result (u, v), each with standard deviation, gradient and warnings
      * @throws FluidCompressibleException if the native call fails
      */
     public static Uncertain[] shockPolarVelocity(Measured gamma, Measured mach, Measured beta) {
