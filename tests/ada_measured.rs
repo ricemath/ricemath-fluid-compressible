@@ -3,9 +3,9 @@
 //! skipped when the binary is absent (Ada tools are optional, as in the gate).
 /// Helper that checks whether a program starts.
 pub mod tool_present;
-use tool_present::tool_present;
 use std::path::Path;
 use std::process::Command;
+use tool_present::tool_present;
 
 #[test]
 fn ada_measured_matches_reference_table() {

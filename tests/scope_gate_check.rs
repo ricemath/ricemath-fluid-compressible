@@ -1,10 +1,10 @@
 //! Scenarios of the scope-page versus C-header gate check (`tools/check_scope_c_forms.py`).
 /// Helper that checks whether a program starts.
 pub mod tool_present;
-use tool_present::tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use tool_present::tool_present;
 
 const CHECK: &str = "tools/check_scope_c_forms.py";
 
@@ -85,8 +85,7 @@ fn gate_runs_the_check() {
         return;
     }
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
-    assert!(
-        gate.lines()
-            .any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py")
-    );
+    assert!(gate
+        .lines()
+        .any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py"));
 }
