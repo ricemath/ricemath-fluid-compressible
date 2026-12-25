@@ -1,0 +1,2 @@
+- Plan: fix post-check findings in tools/check_user_text.py only: chmod +x (EXE001), rewrite loop at line 53 as list comprehension (FURB138). Then run check tool self-test + ruff/refurb on that file.
+- Removed shebang (EXE001) instead of chmod: chmod was denied. Self-test + repo check pass.

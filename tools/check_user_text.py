@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when user-facing text names work items of the build.
 
 Standard library only. Checks the pages a user reads and the citation fields of spec/:
@@ -50,13 +49,10 @@ def scan_lines(lines, name, keep=None):
 
 
 def targets():
-    files = []
-    for name in ("README.md", "CHANGELOG.md"):
-        files.append(ROOT / name)
+    files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
     files += sorted(ROOT.glob("*/README.md"))
     files += sorted((ROOT / "docs").glob("*.md"))
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        files += sorted(p for p in (ROOT / folder).rglob("*") if p.is_file())
+    files += [p for folder in ("docs/pages", "docs/guide", "docs/validation") for p in sorted((ROOT / folder).rglob("*"))]
     return [f for f in files if f.is_file() and rel(f) not in WORK_NOTES]
 
 
