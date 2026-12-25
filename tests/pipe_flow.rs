@@ -1,10 +1,11 @@
 //! Pipe flow with friction: isothermal and adiabatic, against the values of
 //! `tools/oracle/gen_pipe_flow.py` (numeric integration of the differential equations).
 
-use ricemath_fluid_compressible::{
-    Error, Float, adiabatic_mass_flux, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
+use ricemath_fluid_compressible::pipe_flow::{
+    adiabatic_mass_flux, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
     isothermal_mass_flux, isothermal_outlet_pressure, volumetric_flow_at_reference,
 };
+use ricemath_fluid_compressible::{Error, Float};
 
 #[rustfmt::skip] // generated file
 #[path = "pipe_flow/refs.rs"]
