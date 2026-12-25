@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the C header(s) and the exported C functions of a static library list the same names.
 
 Usage: python3 -I tools/check_c_exports.py <static-library> <header> [<header> ...]

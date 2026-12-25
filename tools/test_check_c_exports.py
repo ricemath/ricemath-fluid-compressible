@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Unit tests of the header reader in tools/check_c_exports.py (standard library, unittest).
 
 Run: python3 -I tools/test_check_c_exports.py
@@ -100,12 +99,12 @@ class CommandLineTest(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
 
-    @unittest.skipUnless(os.path.exists(LIBRARY), "the release library is not built")
+    @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_real_headers_equal_exports(self):
         result = self.run_check(self.HEADERS)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    @unittest.skipUnless(os.path.exists(LIBRARY), "the release library is not built")
+    @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_one_removed_declaration_exits_1(self):
         import tempfile
 
