@@ -9,3 +9,4 @@ reverted PackagingTest edit; reordered new matrix entries (os first) so java reg
 - 2026-12-25T01:14:52Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: .github/workflows/c-release.yml, docs/worker-notes/demand-8b3bead6c0fa4a2d9c4639f79cecc336.md, java/src/test/java/com/ricemath/fluidcompressible/PackagingTest.java.
 - 2026-12-25T01:15:53Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: .github/workflows/c-release.yml, docs/worker-notes/demand-8b3bead6c0fa4a2d9c4639f79cecc336.md, java/src/test/java/com/ricemath/fluidcompressible/PackagingTest.java.
 - 2026-12-25T01:16:54Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: .github/workflows/c-release.yml, docs/worker-notes/demand-8b3bead6c0fa4a2d9c4639f79cecc336.md, java/src/test/java/com/ricemath/fluidcompressible/PackagingTest.java.
+matrix keys now target,level,os; java test unchanged; gate rerun
