@@ -1976,7 +1976,7 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 
 ### adiabatic_mass_flux
 
-**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start.
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
 
 **More detail:** It finds the inlet Mach number `M1` so that the Fanno line with `f L / D` (Darcy `f`) ends at `p2`, then `G = p1 M1 sqrt(k / (R T1))`. When `p2` is at or below the pressure where `M2 = 1`, the flow is choked. Only the subsonic branch is solved.
 
