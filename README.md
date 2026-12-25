@@ -4707,7 +4707,7 @@ the Prandtl-Meyer integral and the Fanno and Rayleigh relations, as textbooks gi
 We did not read NACA Report 1135, and we did not port code from another gas-dynamics library.
 We used mpmath, sympy, numpy and scipy to make reference values for the tests only. We did not read their source code.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/PROVENANCE.md) lists each source, its version and licence, and what was read.
-Source register: 50 of 131 public functions have a complete source or derivation; the others are in docs/missing-citations.txt. See [the bibliography](docs/pages/bibliography.md).
+Source register: 50 of 131 public functions have a complete source or derivation; the others are in docs/missing-citations.txt. See [the bibliography](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 
