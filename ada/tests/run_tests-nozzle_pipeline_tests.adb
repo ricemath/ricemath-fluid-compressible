@@ -41,6 +41,9 @@ package body Nozzle_Pipeline_Tests is
             end if;
          end;
       end loop;
+      if Last > 0 and then Count < Item'Last then
+         Item (Count + 1) := Long_Float'Value (Text (1 .. Last));
+      end if;
    end Parse;
 
    generic
