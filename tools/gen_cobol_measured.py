@@ -45,9 +45,9 @@ FIXED = """\
    05 RM-NOTE           PIC S9(9) COMP-5.
    05 FILLER            PIC X(4).
 *> A record function (RM-<NAME>-U-OUTS is its number of results K, at most 6) writes K results to
-*> RM-OUTS(1..K) in place of RM-OUT, K by N gradients to RM-GRAD (row k holds output k), and K by K
+*> RM-OUTS-ITEM(1..K) in place of RM-OUT, K by N gradients to RM-GRAD (row k holds output k), and K by K
 *> covariances to RM-COV. Its call has RM-COV after RM-GRAD(1):
-*>   ... BY REFERENCE RM-OUTS(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL
+*>   ... BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL
 01 RM-OUTS.
    05 RM-OUTS-ITEM      OCCURS 6 TIMES.
       10 RM-OUTS-VALUE    COMP-2.
