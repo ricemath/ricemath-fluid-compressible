@@ -39,7 +39,7 @@ fn matrix(wf: &str) -> Vec<(String, String)> {
     let mut target = None;
     for line in wf.lines() {
         let t = line.trim();
-        if let Some(v) = t.strip_prefix("- target: ").or_else(|| t.strip_prefix("target: ")) {
+        if let Some(v) = t.strip_prefix("- target: ") {
             target = Some(v.to_string());
         } else if let Some(v) = t.strip_prefix("level: ") {
             if let Some(tg) = target.take() {
