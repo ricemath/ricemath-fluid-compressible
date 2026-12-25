@@ -235,7 +235,7 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
     double deviation = with_u ? numbers[m - 1] : sqrt(gradient_squares);
     if (strcmp(fields[1], "strong") == 0 || strcmp(fields[1], "sup") == 0 || strcmp(fields[1], "super") == 0) { branch = 1; }
     for (size_t i = 0; i < sizeof output_names / sizeof output_names[0]; ++i) {
-        if (strcmp(output_names[i].function, fields[0]) == 0 && strcmp(output_names[i].output, output) == 0) { index = output_names[i].index; }
+        if (strcmp(output_names[i].function, fields[0]) == 0 && (strcmp(output_names[i].output, output) == 0 || strcmp(output_names[i].output, fields[1]) == 0)) { index = output_names[i].index; }
     }
     double a[9] = {0}; int has_branch = strchr(uncertain->shape, 'I') != NULL;
     for (unsigned i = 0; i < n; ++i) { a[2 * i] = x[i]; a[2 * i + 1] = u[i]; }
@@ -250,6 +250,10 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
                         ? near_value(value->val.num, expected) : cell_is(value, index, expected));
         if (same) { invalid_inputs(module, plain, uncertain, x, u, branch); ++plain->valid; }
     } else if (same && uncertain->valid == 0) { invalid_inputs(module, NULL, uncertain, x, u, branch); }
+    if (!same && actual != NULL && actual->xltype == xltypeMulti) {
+        (void)fprintf(stderr, "  expected %.12g and %.12g, got %.12g and %.12g\n", expected, deviation,
+                      actual->val.array.lparray[3 * (size_t)index].val.num, actual->val.array.lparray[3 * (size_t)index + 1].val.num);
+    }
     if (same) { ++uncertain->valid; ++*checked; }
     return same;
 }
