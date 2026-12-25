@@ -1,6 +1,7 @@
 """Write cobol/copy/RMCOMPU.cpy: the measured (-U) entries of the COBOL binding.
 
-Reads capi/include/ricemath_fluid_compressible_uncertain_calls.h (double calls only). For
+Reads capi/include/ricemath_fluid_compressible_uncertain_calls.h and the X28 header
+ricemath_fluid_compressible_uncertain_x28.h (double calls only). For
 each function F it writes three constants: RM-F-U (the C name of F_propagate), RM-F-U-N
 (the number of real inputs) and RM-F-U-CODE (1 when a regime or branch code follows the
 correlation, else 0). Run again to refresh; never edit the copybook by hand. Standard
@@ -12,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_fluid_compressible_uncertain_calls.h"
+HEADER_X28 = ROOT / "capi/include/ricemath_fluid_compressible_uncertain_x28.h"
 OUT = ROOT / "cobol/copy/RMCOMPU.cpy"
 
 FIXED = """\
@@ -53,7 +55,8 @@ FIXED = """\
 
 def parse():
     funcs = []
-    for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", HEADER.read_text()):
+    text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
+    for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", text):
         name, args = m.group(1), m.group(2)
         if name.endswith("_f32"):
             continue
