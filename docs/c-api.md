@@ -2360,6 +2360,125 @@ The `_f32` partner of each function takes the same arguments with every `double`
   ```
 - **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
+### `isothermal_choke_pressure_ratio`
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isothermal_choke_pressure_ratio(double loss, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isothermal_choke_pressure_ratio_f32(float loss, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Pressure ratio p1 / p2* at the top flow, with no unit. A flag is 1.0 or 0.0.
+- **Inputs:** Finite `loss >= 0`. Names in order: `loss`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** `loss` is negative or not finite (`Error::InvalidInput`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** Bisection of N + 2 ln r = r^2 - 1 on r.
+
+### `isothermal_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isothermal_mass_flux(double p1, double p2, double temperature, double gas_constant, double friction_factor, double length, double diameter, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isothermal_mass_flux_f32(float p1, float p2, float temperature, float gas_constant, float friction_factor, float length, float diameter, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Mass flux in kg/(m^2 s), the outlet pressure in Pa and the choked flag. A flag is 1.0 or 0.0.
+- **Inputs:** Positive finite `p1` (Pa), `p2` (Pa, not above `p1`), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m) and `diameter` (m). Names in order: `p1`, `p2`, `temperature`, `gas_constant`, `friction_factor`, `length`, `diameter`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** An input is invalid (`Error::InvalidInput`) or no result exists (`Error::NoValue`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** G^2 = (p1^2 - p2^2) / (R T (N + 2 ln(p1 / p2))), with the choke limit.
+
+### `isothermal_outlet_pressure`
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isothermal_outlet_pressure(double p1, double mass_flux, double temperature, double gas_constant, double friction_factor, double length, double diameter, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isothermal_outlet_pressure_f32(float p1, float mass_flux, float temperature, float gas_constant, float friction_factor, float length, float diameter, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Outlet pressure in Pa. A flag is 1.0 or 0.0.
+- **Inputs:** Positive finite `p1` (Pa), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m), `diameter` (m); `mass_flux` in kg/(m^2 s) is finite and at least 0. Names in order: `p1`, `mass_flux`, `temperature`, `gas_constant`, `friction_factor`, `length`, `diameter`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** An input is invalid (`Error::InvalidInput`) or the flux is above the top flux (`Error::NoValue`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** Bisection on the pressure with the isothermal flux equation.
+
+### `isothermal_inlet_pressure`
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_isothermal_inlet_pressure(double p2, double mass_flux, double temperature, double gas_constant, double friction_factor, double length, double diameter, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_isothermal_inlet_pressure_f32(float p2, float mass_flux, float temperature, float gas_constant, float friction_factor, float length, float diameter, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Inlet pressure in Pa. A flag is 1.0 or 0.0.
+- **Inputs:** Positive finite `p2` (Pa), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m), `diameter` (m); `mass_flux` in kg/(m^2 s) is finite and at least 0. Names in order: `p2`, `mass_flux`, `temperature`, `gas_constant`, `friction_factor`, `length`, `diameter`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** An input is invalid (`Error::InvalidInput`) or no inlet pressure exists (`Error::NoValue`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** Closed bracket and bisection on the isothermal flux equation.
+
+### `adiabatic_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_adiabatic_mass_flux(double gamma, double p1, double t1, double p2, double gas_constant, double loss, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_adiabatic_mass_flux_f32(float gamma, float p1, float t1, float p2, float gas_constant, float loss, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Mass flux in kg/(m^2 s), Mach 1, Mach 2, outlet temperature in K, outlet pressure in Pa and the choked flag. A flag is 1.0 or 0.0.
+- **Inputs:** Finite `gamma > 1`; positive finite `p1` (Pa), `t1` (K), `p2` (Pa, not above `p1`) and `gas_constant` (J/(kg K)); finite `loss > 0`. Names in order: `gamma`, `p1`, `t1`, `p2`, `gas_constant`, `loss`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** An input is invalid (`Error::InvalidInput`) or no result exists (`Error::NoValue`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** Bisection on the inlet Mach number with the Fanno friction parameter and pressure ratio.
+
+### `volumetric_flow_at_reference`
+
+**In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
+
+- **Call:**
+  ```c
+  int32_t rm_comp_volumetric_flow_at_reference(double mass_flow, double gas_constant, double reference_pressure, double reference_temperature, double *out, rm_comp_error_detail *detail);
+  int32_t rm_comp_volumetric_flow_at_reference_f32(float mass_flow, float gas_constant, float reference_pressure, float reference_temperature, float *out, rm_comp_error_detail *detail);
+  ```
+  Header: `ricemath_fluid_compressible_pipe_flow.h`. The caller gives `out` room for 6 values. Results: Volume flow in m^3/s. A flag is 1.0 or 0.0.
+- **Inputs:** Finite `mass_flow >= 0` (kg/s); positive finite `gas_constant` (J/(kg K)), `reference_pressure` (Pa) and `reference_temperature` (K). Names in order: `mass_flow`, `gas_constant`, `reference_pressure`, `reference_temperature`.
+- **Result:** `int32_t` status. On status 0, `out` holds the values in the order above. On any other status `out` does not change.
+- **Errors:** An input is invalid (`Error::InvalidInput`). The status is `RM_COMP_INVALID_INPUT` or `RM_COMP_NO_VALUE`; `RM_COMP_NULL_POINTER` when `out` is null. Correct the input that `detail->field` names.
+- **Method:** Q = m R T_ref / p_ref.
+
+### Example for the pipe-flow functions
+
+<!-- c-example -->
+```c
+#include <stdio.h>
+#include "ricemath_fluid_compressible.h"
+#include "ricemath_fluid_compressible_pipe_flow.h"
+
+int main(void)
+{
+    double out[6] = {0.0};
+    /* Air at 300 K, 5 bar to 4.5 bar in 100 m of 50 mm pipe, Darcy f = 0.02, isothermal. */
+    int32_t status = rm_comp_isothermal_mass_flux(500000.0, 450000.0, 300.0, 287.05, 0.02, 100.0, 0.05, out, NULL);
+    printf("%d %.10g %.10g %g\n", (int)status, out[0], out[1], out[2]);
+    /* Adiabatic, loss number 40, 3 bar to 2.5 bar. */
+    status = rm_comp_adiabatic_mass_flux(1.4, 300000.0, 300.0, 250000.0, 287.05, 40.0, out, NULL);
+    printf("%d %.10g %.10g %.10g %.10g %.10g %g\n", (int)status, out[0], out[1], out[2], out[3], out[4], out[5]);
+    /* An invalid inlet pressure: status 1 (invalid input) plus 256 for the argument position. */
+    status = rm_comp_isothermal_mass_flux(0.0, 450000.0, 300.0, 287.05, 0.02, 100.0, 0.05, out, NULL);
+    printf("%d %d\n", (int)(status & 255), (int)(status >> 8));
+    return 0;
+}
+```
+```text
+0 117.1214584 450000 0
+0 88.95631741 0.07354123625 0.08822854586 299.8576638 250000 0
+1 1
+```
+
 ## Errors
 
 Every function that computes returns 0 on success. On failure it returns a code: `kind + 256 * (position + 1)`. Here `position` is the zero-based position of the argument among all C arguments (the output pointer counts). If no argument applies, the position part is zero and the code equals the kind.
@@ -2444,7 +2563,7 @@ The full report is [docs/validation-report.json](https://github.com/ricemath/ric
 
 The batch functions and `batch_kernel` are in the Rust library only.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
 
 ## Numbers with an uncertainty
 

@@ -2101,6 +2101,105 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+### `isothermal_choke_pressure_ratio`
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+**Call:** `pipe_flow.isothermal_choke_pressure_ratio(loss: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `isothermal_choke_pressure_ratio_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Finite `loss >= 0`.
+
+**Result:** Pressure ratio p1 / p2* at the top flow, with no unit. The flags are `bool`.
+
+**Errors:** `loss` is negative or not finite (`Error::InvalidInput`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+### `isothermal_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+**Call:** `pipe_flow.isothermal_mass_flux(p1: float, p2: float, temperature: float, gas_constant: float, friction_factor: float, length: float, diameter: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `isothermal_mass_flux_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Positive finite `p1` (Pa), `p2` (Pa, not above `p1`), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m) and `diameter` (m).
+
+**Result:** Mass flux in kg/(m^2 s), the outlet pressure in Pa and the choked flag. The flags are `bool`.
+
+**Errors:** An input is invalid (`Error::InvalidInput`) or no result exists (`Error::NoValue`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+### `isothermal_outlet_pressure`
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+**Call:** `pipe_flow.isothermal_outlet_pressure(p1: float, mass_flux: float, temperature: float, gas_constant: float, friction_factor: float, length: float, diameter: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `isothermal_outlet_pressure_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Positive finite `p1` (Pa), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m), `diameter` (m); `mass_flux` in kg/(m^2 s) is finite and at least 0.
+
+**Result:** Outlet pressure in Pa. The flags are `bool`.
+
+**Errors:** An input is invalid (`Error::InvalidInput`) or the flux is above the top flux (`Error::NoValue`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+### `isothermal_inlet_pressure`
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+**Call:** `pipe_flow.isothermal_inlet_pressure(p2: float, mass_flux: float, temperature: float, gas_constant: float, friction_factor: float, length: float, diameter: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `isothermal_inlet_pressure_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Positive finite `p2` (Pa), `temperature` (K), `gas_constant` (J/(kg K)), `friction_factor`, `length` (m), `diameter` (m); `mass_flux` in kg/(m^2 s) is finite and at least 0.
+
+**Result:** Inlet pressure in Pa. The flags are `bool`.
+
+**Errors:** An input is invalid (`Error::InvalidInput`) or no inlet pressure exists (`Error::NoValue`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+### `adiabatic_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
+
+**Call:** `pipe_flow.adiabatic_mass_flux(gamma: float, p1: float, t1: float, p2: float, gas_constant: float, loss: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `adiabatic_mass_flux_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Finite `gamma > 1`; positive finite `p1` (Pa), `t1` (K), `p2` (Pa, not above `p1`) and `gas_constant` (J/(kg K)); finite `loss > 0`.
+
+**Result:** Mass flux in kg/(m^2 s), Mach 1, Mach 2, outlet temperature in K, outlet pressure in Pa and the choked flag. The flags are `bool`.
+
+**Errors:** An input is invalid (`Error::InvalidInput`) or no result exists (`Error::NoValue`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+### `volumetric_flow_at_reference`
+
+**In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
+
+**Call:** `pipe_flow.volumetric_flow_at_reference(mass_flow: float, gas_constant: float, reference_pressure: float, reference_temperature: float)` from `from pyrmathfluidcompressible import pipe_flow`
+
+The form `volumetric_flow_at_reference_f32` has the same arguments. It calculates in f32 (see [Number types](#number-types)). The module uses the C library through ctypes.
+
+**Inputs:** Finite `mass_flow >= 0` (kg/s); positive finite `gas_constant` (J/(kg K)), `reference_pressure` (Pa) and `reference_temperature` (K).
+
+**Result:** Volume flow in m^3/s. The flags are `bool`.
+
+**Errors:** An input is invalid (`Error::InvalidInput`). A bad input raises `InvalidInputError` (a `ValueError`); no result raises `NoValueError`. A wrong argument type or count gives a `TypeError`.
+
+**Example:**
+
+```python
+from pyrmathfluidcompressible import pipe_flow
+
+flow = pipe_flow.isothermal_mass_flux(500000.0, 450000.0, 300.0, 287.05, 0.02, 100.0, 0.05)
+print(f"{flow.mass_flux:.6f} {flow.outlet_pressure:.1f} {flow.choked}")
+```
+
+Output:
+
+```text
+117.121458 450000.0 False
+```
+
 ## Errors
 
 All calculation errors are subclasses of `FluidCompressibleError`.
@@ -2168,8 +2267,9 @@ This value is not a guarantee of relative error.
 There is no comparison with the printed NACA Report 1135 tables or with another gas-dynamics package.
 
 The batch functions and `batch_kernel` are in the Rust library only.
+The pipe-flow functions are in the module `pipe_flow` through ctypes; the compiled pyo3 module does not have them yet.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
 
 ## Release notes
 
