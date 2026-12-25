@@ -239,5 +239,5 @@ fn measured_accuracy_against_the_integration() {
         adi = adi.max(rel(flow.temperature2, 300.0 * tr));
     }
     println!("isothermal max relative error {iso:e}, adiabatic {adi:e}");
-    assert!(iso < 1e-10 && adi < 1e-8);
+    assert!(iso < 1e-11 && adi < 1e-12);
 }
