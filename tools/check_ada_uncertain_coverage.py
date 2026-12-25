@@ -19,6 +19,18 @@ ADA_FUNC = re.compile(
 )
 
 
+# Functions that cannot have a Measured form: C name (no rm_comp_ prefix) -> reason.
+# A name here is not reported. An empty reason, or "Not written yet", fails the check.
+EXCEPTIONS: dict[str, str] = {}
+
+BAD_REASONS = {"", "not written yet"}
+
+
+def bad_exceptions(exceptions: dict[str, str]) -> list[str]:
+    """Return the sorted names whose reason is empty or is 'Not written yet'."""
+    return sorted(n for n, r in exceptions.items() if r.strip().rstrip(".").lower() in BAD_REASONS)
+
+
 def strip_c_comments(text: str) -> str:
     """Remove C block and line comments."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
@@ -44,10 +56,13 @@ def ada_functions(ada_dir: str | Path) -> set[str]:
     return names
 
 
-def missing(header_dir: str | Path, ada_dir: str | Path) -> list[str]:
-    """Return the sorted C names with no Ada Measured form."""
+def missing(
+    header_dir: str | Path, ada_dir: str | Path, exceptions: dict[str, str] | None = None
+) -> list[str]:
+    """Return the sorted C names with no Ada Measured form and no exception."""
+    skip = EXCEPTIONS if exceptions is None else exceptions
     have = ada_functions(ada_dir)
-    return sorted(n for n in c_functions(header_dir) if n not in have)
+    return sorted(n for n in c_functions(header_dir) if n not in have and n not in skip)
 
 
 def self_test() -> int:
@@ -78,6 +93,17 @@ def self_test() -> int:
         if got != want:
             print(f"FAIL: want {want} got {got}")
             bad = 1
+    if bad_exceptions({"a": "", "b": "Not written yet", "c": "needs a branch string", "d": "  "}) != ["a", "b", "d"]:
+        print("FAIL: bad_exceptions")
+        bad = 1
+    with tempfile.TemporaryDirectory() as d:
+        h, a = Path(d, "h"), Path(d, "a")
+        h.mkdir()
+        a.mkdir()
+        (h / "x.h").write_text("rm_comp_foo_u(a);\n")
+        if missing(h, a, {"foo": "has no scalar form"}) != []:
+            print("FAIL: exception not honoured")
+            bad = 1
     return bad
 
 
@@ -88,10 +114,21 @@ def main() -> int:
     ap.add_argument("--headers", default=str(root / "capi" / "include"))
     ap.add_argument("--ada", default=str(root / "ada"))
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--except", dest="excepts", action="append", default=[], metavar="NAME=REASON",
+                    help="add an exception (for tests); repeat as needed")
     args = ap.parse_args()
     if args.self_test:
         return self_test()
-    found = missing(args.headers, args.ada)
+    exceptions = dict(EXCEPTIONS)
+    for item in args.excepts:
+        name, _, reason = item.partition("=")
+        exceptions[name] = reason
+    bad = bad_exceptions(exceptions)
+    if bad:
+        for name in bad:
+            print(name)
+        return 1
+    found = missing(args.headers, args.ada, exceptions)
     for name in found:
         print(name)
     return 1 if found else 0

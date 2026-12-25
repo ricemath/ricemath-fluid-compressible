@@ -482,6 +482,46 @@ begin
       end;
    end loop;
    Ada.Text_IO.Close (File);
+   --  Correlated, seam and near-limit cases of the forms added last.
+   declare
+      Full_R : constant F.Correlation (1 .. 2, 1 .. 2) :=
+        [[1.0, 1.0], [1.0, 1.0]];
+      G      : constant F.Measured := (1.4, 0.01);
+      Mc     : constant F.Measured := (2.0, 0.05);
+      Corr   : constant F.Measured_Result :=
+        P_Rayleigh.Rayleigh_Pressure_Ratio (G, Mc, Full_R);
+      Ind    : constant F.Measured_Result :=
+        P_Rayleigh.Rayleigh_Pressure_Ratio (G, Mc);
+      Seam   : constant F.Measured_Result :=
+        P_Normal_Shock.Normal_Shock_Pressure_Ratio (G, (1.0, 0.1));
+      Near   : constant F.Measured_Result :=
+        P_Rayleigh.Rayleigh_Pressure_Ratio (G, (0.05, 0.1));
+      Ok     : Boolean;
+   begin
+      Rows := Rows + 3;
+      Ok :=
+        Corr.Ok and then Ind.Ok
+        and then Close
+          (Corr.Item.Std_Dev,
+           abs (Corr.Grad (1) * 0.01 + Corr.Grad (2) * 0.05))
+        and then Close
+          (Ind.Item.Std_Dev,
+           F.Sqrt ((Ind.Grad (1) * 0.01) ** 2 + (Ind.Grad (2) * 0.05) ** 2));
+      if not Ok then
+         Failures := Failures + 1;
+         Ada.Text_IO.Put_Line ("MISMATCH correlated rayleigh_pressure_ratio");
+      end if;
+      if not (Seam.Ok and then Seam.Remark.Near_Limit) then
+         Failures := Failures + 1;
+         Ada.Text_IO.Put_Line ("MISMATCH seam normal_shock_pressure_ratio");
+      end if;
+      if not (Near.Ok and then Near.Remark.Near_Limit
+              and then F.Image (Near.Remark) = "near_limit: mach")
+      then
+         Failures := Failures + 1;
+         Ada.Text_IO.Put_Line ("MISMATCH near_limit rayleigh_pressure_ratio");
+      end if;
+   end;
    Ada.Text_IO.Put_Line (Rows'Image & " rows," & Failures'Image & " failures");
    if Rows = 0 or else Failures > 0 then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
