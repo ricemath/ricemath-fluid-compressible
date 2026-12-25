@@ -6,7 +6,7 @@ Integrals of the model, per `R` (the code functions `cp`, `enthalpy`, `entropy`)
 
 ## vibrational_gamma
 
-`gamma(T) = cp/(cp - R) = c/(c - 1)` with `c = cp/R` of the model. Steps in the code: check `gamma > 1`, `theta_v > 0`, `T > 0`; `c = g/(g-1) + (x/(1 - e^-x))^2 e^-x`; return `c/(c - 1)` through `value`. It is `g` as `T -> 0` and tends to `g` again only through the model's limit; for 3055 K and 1500 K and `g = 1.4` it lies between 1.28 and 1.4.
+`gamma(T) = cp/(cp - R) = c/(c - 1)` with `c = cp/R` of the model. Steps in the code: check `gamma > 1`, `theta_v > 0`, `T > 0`; `c = g/(g-1) + (x/(1 - e^-x))^2 e^-x`; return `c/(c - 1)` through `value`. It is `g` as `T -> 0` (the extra term of `cp` goes to 0) and falls as the vibration mode fills; for `theta_v = 3055` K, `T = 1500` K and `g = 1.4` the doc test checks that it lies between 1.28 and 1.4.
 
 ## vibrational_isentropic_mach
 
