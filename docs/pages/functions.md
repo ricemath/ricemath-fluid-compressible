@@ -3002,7 +3002,7 @@ With default features this returns `"scalar"`. With `simd`, it can return `"avx2
 
 These functions are in the C library and in Python (ctypes). Units are SI: Pa, K, m, kg, s. A bad input gives the invalid-input status (C) or the package error (Python). The Rust names are in `docs/expansion/nozzle-flow-rs.md` and `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 
-### Nozzle flow
+#### Nozzle flow
 
 **In plain words:** Gives the mass flow through a nozzle, the pressure ratios at which it chokes, the operating regime for a back pressure, the place of a shock in the divergent part, and the thrust numbers.
 
@@ -3010,13 +3010,13 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **It fails when:** an input is outside its range, or the shock location is asked for a regime with no shock inside.
 
-### Compressor work
+#### Compressor work
 
 **In plain words:** Gives the work to compress a gas (isothermal and isentropic), the temperature rise, the polytropic exponent and efficiency, and the power.
 
 **C names:** `rm_comp_isothermal_work_compression`, `rm_comp_isentropic_work_compression`, `rm_comp_isentropic_t_rise_compression`, `rm_comp_polytropic_exponent`, `rm_comp_polytropic_efficiency_from_exponent`, `rm_comp_isentropic_efficiency_from_polytropic`, `rm_comp_polytropic_efficiency_from_isentropic`, `rm_comp_compression_power`, `rm_comp_compression_power_mass`, each with an `_f32` twin.
 
-### Pipeline formulas
+#### Pipeline formulas
 
 **In plain words:** Gives the flow in a gas pipeline from eight named formulas, and the inlet pressure, outlet pressure, length or diameter for a given flow.
 
