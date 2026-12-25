@@ -19,7 +19,7 @@ public final class PipeFlowX28Test {
         if (!condition) throw new AssertionError(message);
     }
 
-    private static String camel(String name) {
+    static String camel(String name) {
         StringBuilder out = new StringBuilder();
         boolean upper = false;
         for (char c : name.toCharArray()) {

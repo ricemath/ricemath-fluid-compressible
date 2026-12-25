@@ -36,13 +36,7 @@ public final class UncertainX28Test {
     }
 
     private static String camel(String name) {
-        StringBuilder out = new StringBuilder();
-        boolean upper = false;
-        for (char c : name.toCharArray()) {
-            if (c == '_') upper = true;
-            else { out.append(upper ? Character.toUpperCase(c) : c); upper = false; }
-        }
-        return out.toString();
+        return PipeFlowX28Test.camel(name);
     }
 
     private static Method propagate(String name) {
@@ -93,10 +87,9 @@ public final class UncertainX28Test {
                 index = java.util.Arrays.asList(outs).indexOf(want);
                 check(index >= 0, "unknown output " + c[0] + " " + c[1]);
             }
-            int first = 2;
             int valueAt = c.length == 7 ? 4 : c.length == 9 ? 5 : 6;
             java.util.List<Double> inputs = new java.util.ArrayList<>();
-            for (int i = first; i < valueAt; i++) if (!c[i].isEmpty()) inputs.add(Double.parseDouble(c[i]));
+            for (int i = 2; i < valueAt; i++) if (!c[i].isEmpty()) inputs.add(Double.parseDouble(c[i]));
             int n = inputs.size();
             double[] in = inputs.stream().mapToDouble(Double::doubleValue).toArray();
             double value = Double.parseDouble(c[valueAt]);
@@ -120,13 +113,10 @@ public final class UncertainX28Test {
             double[] in = new double[n];
             java.util.Arrays.fill(in, 2.0);
             in[0] = 0.5;
-            boolean thrown = false;
             try {
                 call(method, in, new double[n], 0);
-            } catch (FluidCompressibleException e) {
-                thrown = true;
-            }
-            check(thrown, name + " accepted gamma 0.5");
+                throw new AssertionError(name + " accepted gamma 0.5");
+            } catch (FluidCompressibleException expected) { /* the wanted error */ }
         }
     }
 

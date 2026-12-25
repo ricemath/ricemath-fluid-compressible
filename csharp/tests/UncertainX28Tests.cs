@@ -25,13 +25,8 @@ internal static class UncertainX28Tests
         Errors();
     }
 
-    private static void Check(bool condition, string message)
-    {
-        if (!condition)
-        {
-            throw new InvalidOperationException(message);
-        }
-    }
+    private static void Check(bool condition, string message) =>
+        _ = condition ? 0 : throw new InvalidOperationException(message);
 
     private static string Pascal(string name) =>
         string.Concat(name.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
@@ -61,10 +56,7 @@ internal static class UncertainX28Tests
         foreach (Match m in Regex.Matches(header, @"rm_comp_(\w+?)_propagate\("))
         {
             string name = m.Groups[1].Value;
-            if (name.EndsWith("_f32", StringComparison.Ordinal))
-            {
-                continue;
-            }
+            if (name.EndsWith("_f32", StringComparison.Ordinal)) { continue; }
 
             Check(Propagate(name) != null, "no C# method for " + name);
             count++;
@@ -79,10 +71,7 @@ internal static class UncertainX28Tests
         int rows = 0;
         foreach (string line in File.ReadAllLines(Path.Combine(root, "tests/data/uncertain_reference.tsv")))
         {
-            if (line.StartsWith('#') || line.Length == 0)
-            {
-                continue;
-            }
+            if (line.StartsWith('#') || line.Length == 0) { continue; }
 
             string[] c = line.Split('\t');
             string baseName = c[0].Contains(':', StringComparison.Ordinal) ? c[0][..c[0].IndexOf(':', StringComparison.Ordinal)] : c[0];
@@ -108,10 +97,7 @@ internal static class UncertainX28Tests
             Uncertain r = result is Uncertain[] many ? many[index] : (Uncertain)result;
             Check(Close(r.Value, value), line);
             Check(r.Gradient.Count == input.Length, line);
-            for (int i = 0; i < input.Length; i++)
-            {
-                Check(Close(r.Gradient[i], double.Parse(c[valueAt + 1 + i], CultureInfo.InvariantCulture)), line);
-            }
+            for (int i = 0; i < input.Length; i++) { Check(Close(r.Gradient[i], double.Parse(c[valueAt + 1 + i], CultureInfo.InvariantCulture)), line); }
 
             rows++;
         }
@@ -124,32 +110,18 @@ internal static class UncertainX28Tests
             or "end_wall_reflected_shock_pressure_ratio" or "vibrational_gamma" or "vibrational_isentropic_mach"
             or "vibrational_isentropic_pressure_ratio";
 
+    private static bool Throws<T>(Action action) where T : Exception
+    {
+        try { action(); }
+        catch (T) { return true; }
+        return false;
+    }
+
     // Scenario: an invalid input gives FluidCompressibleException; a wrong array length gives ArgumentException.
     private static void Errors()
     {
-        bool thrown = false;
-        try
-        {
-            Compressible.ShockPolarVelocity(new Measured(0.5, 0.0), new Measured(2.0, 0.0), new Measured(0.7, 0.0));
-        }
-        catch (FluidCompressibleException)
-        {
-            thrown = true;
-        }
-
-        Check(thrown, "gamma 0.5 was accepted");
-
-        thrown = false;
-        try
-        {
-            Compressible.EndWallReflectedShockPressureRatioPropagate([1.4], [0.0], null);
-        }
-        catch (ArgumentException)
-        {
-            thrown = true;
-        }
-
-        Check(thrown, "a short array was accepted");
+        Check(Throws<FluidCompressibleException>(() => Compressible.ShockPolarVelocity(new Measured(0.5, 0.0), new Measured(2.0, 0.0), new Measured(0.7, 0.0))), "gamma 0.5 was accepted");
+        Check(Throws<ArgumentException>(() => Compressible.EndWallReflectedShockPressureRatioPropagate([1.4], [0.0], null)), "a short array was accepted");
         Check(Compressible.EndWallReflectedShockPressureRatio(new Measured(1.4, 0.01), Measured.Exact(2.0)).Gradient.Count == 2, "gradient size");
     }
 }
