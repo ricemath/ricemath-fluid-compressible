@@ -2,3 +2,4 @@ Plan: read AGENTS.md, build tools/bibliography.py, registers, methods for 10 mod
 t+8min: read specs; no paid standards found; plan: tool, registers, methods (derived where closed form), gaps otherwise
 - 2026-12-25T21:28:51Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-b4ba883bd81f4ef18f5d987fcbecc86d.md.
 t+15min: wrote tools/bibliography.py; next: scan names, registers, methods
+t+22min: verified code forms for derivations; writing method files next
