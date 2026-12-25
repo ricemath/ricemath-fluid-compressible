@@ -23,6 +23,74 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "volumetric_flow_at_reference",
         "no reference rows: tests/pipe_flow.rs checks it only against the ideal-gas formula at one point",
     ),
+    (
+        "batch_kernel",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "compression_power",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "compression_power_mass",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "isentropic_efficiency_from_polytropic",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "isentropic_t_rise_compression",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "isentropic_work_compression",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "isothermal_work_compression",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_diameter",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_flow",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_flow_all",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_flow_budget",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_inlet_pressure",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_length",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "pipeline_outlet_pressure",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "polytropic_efficiency_from_exponent",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "polytropic_efficiency_from_isentropic",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
+    (
+        "polytropic_exponent",
+        "not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report",
+    ),
 ];
 
 fn documented() -> BTreeSet<String> {
@@ -63,7 +131,10 @@ fn a_listed_function_is_not_in_the_report_and_has_a_reason() {
     let report = reported();
     let docs = documented();
     for &(name, reason) in NOT_IN_REPORT {
-        assert!(!report.contains(name), "{name} is in the report and in NOT_IN_REPORT");
+        assert!(
+            !report.contains(name),
+            "{name} is in the report and in NOT_IN_REPORT"
+        );
         assert!(docs.contains(name), "{name} has no section in functions.md");
         assert!(reason.len() > 10, "{name} needs a reason");
     }
@@ -73,8 +144,16 @@ fn a_listed_function_is_not_in_the_report_and_has_a_reason() {
 fn each_report_entry_has_both_types_and_rows() {
     let text = include_str!("../docs/validation-report.json");
     let entries = text.lines().filter(|l| l.starts_with('{')).count();
-    assert_eq!(entries, reported().len() * 2, "one f64 and one f32 entry for each name");
-    assert!(text.lines().filter(|l| l.starts_with('{')).all(|l| !l.contains("\"rows\":0,")));
+    assert_eq!(
+        entries,
+        reported().len() * 2,
+        "one f64 and one f32 entry for each name"
+    );
+    assert!(
+        text.lines()
+            .filter(|l| l.starts_with('{'))
+            .all(|l| !l.contains("\"rows\":0,"))
+    );
 }
 
 #[test]
@@ -86,7 +165,10 @@ fn no_page_gives_a_count_of_report_functions() {
         ("wasm/js/README.md", include_str!("../wasm/js/README.md")),
     ];
     for (file, text) in pages {
-        for sentence in text.split(". ").filter(|s| s.to_lowercase().contains("validation report")) {
+        for sentence in text
+            .split(". ")
+            .filter(|s| s.to_lowercase().contains("validation report"))
+        {
             let words: Vec<&str> = sentence.split_whitespace().collect();
             for pair in words.windows(2) {
                 let number = pair[0].trim_matches(|c: char| !c.is_ascii_digit());
