@@ -3,6 +3,7 @@
 
 import ctypes
 import functools
+import importlib.machinery
 import importlib.util
 import os
 import sys
@@ -135,10 +136,14 @@ def _default_path() -> Path:
 
 def _module_path() -> Path | None:
     """Return the file of the pyo3 module, found without an import (it holds the C exports)."""
+    name = f"{__package__}._native_pyo3"
     try:
-        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+        spec = importlib.util.find_spec(name)
     except (ImportError, ValueError):
-        return None
+        # A test or a caller may have put None in sys.modules for the name: look at the folder.
+        spec = None
+    if spec is None:
+        spec = importlib.machinery.PathFinder.find_spec(name, [str(Path(__file__).parent)])
     if spec is None or not spec.origin:
         return None
     return Path(spec.origin)
