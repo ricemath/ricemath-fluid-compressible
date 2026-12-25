@@ -220,17 +220,19 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
     ReplayRow *plain = find_row(fields[0]); ReplayRow *uncertain = find_row(uncertain_name);
     if (uncertain == NULL) { return 1; }
     unsigned n = real_count(uncertain->shape);
-    int with_u = count == 4 + 3 * (size_t)n;
-    if (!with_u && count != 3 + 2 * (size_t)n) { return 0; }
+    double numbers[REF_FIELDS] = {0}; size_t m = 0;
+    for (size_t i = 2; i < count; ++i) { if (fields[i][0] != '\0') { numbers[m++] = strtod(fields[i], NULL); } }
+    int with_u = m == 3 * (size_t)n + 2;
+    if (!with_u && m != 2 * (size_t)n + 1) { return 0; }
     double x[4] = {0}; double u[4] = {0}; double branch = 0; unsigned index = 0; double gradient_squares = 0;
-    for (unsigned i = 0; i < n; ++i) { x[i] = strtod(fields[2 + i], NULL); }
-    double expected = strtod(fields[2 + n + (with_u ? n : 0)], NULL);
+    size_t value_at = with_u ? 2 * (size_t)n : n; double expected = numbers[value_at];
     for (unsigned i = 0; i < n; ++i) {
-        u[i] = with_u ? strtod(fields[2 + n + i], NULL) : 1e-3 * fabs(x[i]);
-        double gradient = strtod(fields[3 + (with_u ? 2U : 1U) * n + i], NULL);
+        x[i] = numbers[i];
+        u[i] = with_u ? numbers[n + i] : 1e-3 * fabs(x[i]);
+        double gradient = numbers[value_at + 1 + i];
         gradient_squares += gradient * gradient * u[i] * u[i];
     }
-    double deviation = with_u ? strtod(fields[3 + 3 * n], NULL) : sqrt(gradient_squares);
+    double deviation = with_u ? numbers[m - 1] : sqrt(gradient_squares);
     if (strcmp(fields[1], "strong") == 0 || strcmp(fields[1], "sup") == 0 || strcmp(fields[1], "super") == 0) { branch = 1; }
     for (size_t i = 0; i < sizeof output_names / sizeof output_names[0]; ++i) {
         if (strcmp(output_names[i].function, fields[0]) == 0 && strcmp(output_names[i].output, output) == 0) { index = output_names[i].index; }

@@ -16,7 +16,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     else {
         int32_t kind = rm_comp_error_kind(code);
         result.xltype = xltypeErr;
-        result.val.err = kind == RM_COMP_INVALID_INPUT || kind == RM_COMP_NO_VALUE ? xlerrNum : xlerrValue;
+        result.val.err = kind == RM_COMP_INVALID_INPUT || kind == RM_COMP_NO_VALUE || kind == RM_COMP_BAD_STD_DEV ? xlerrNum : xlerrValue;
     }
     return &result;
 }
