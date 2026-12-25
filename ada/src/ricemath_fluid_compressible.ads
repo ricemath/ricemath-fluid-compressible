@@ -159,6 +159,28 @@ is
                Failure : Error (Kind, Name_Length, Reason_Length);
          end case;
       end record;
+      --  Several measured outputs of one call. Items holds the outputs in
+      --  plain-call order. Grad holds the gradient of output i with respect
+      --  to input j at (i - 1) * Inputs + j. Cov holds the covariance of
+      --  outputs i and j at (i - 1) * Outputs + j.
+      type Measured_Array is array (Positive range <>) of Measured;
+      type Measured_Set_Result
+        (Ok                         : Boolean;
+         Kind                       : Error_Kind;
+         Name_Length, Reason_Length : Text_Length;
+         Outputs, Inputs            : Natural)
+      is record
+         case Ok is
+            when True =>
+               Items  : Measured_Array (1 .. Outputs);
+               Grad   : Gradient (1 .. Outputs * Inputs);
+               Cov    : Gradient (1 .. Outputs * Outputs);
+               Remark : Note;
+
+            when False =>
+               Failure : Error (Kind, Name_Length, Reason_Length);
+         end case;
+      end record;
    end Numerics;
    package Float_32 is new Numerics (Float);
    package Float_64 is new Numerics (Long_Float);

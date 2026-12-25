@@ -54,4 +54,14 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
    function Numeric_Inverse
      (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
       return F.Measured_Result;
+
+   --  Measured form of a call with Outputs results. Plain (X, K) is output
+   --  K of the plain call. Each output uses Numeric. Cov comes from the
+   --  gradients, the deviations and R.
+   generic
+      Outputs : Positive;
+      with function Plain (X : F.Gradient; K : Positive) return F.Result;
+   function Numeric_Set
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Set_Result;
 end Ricemath_Uncertainty;
