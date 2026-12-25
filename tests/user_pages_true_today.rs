@@ -19,12 +19,26 @@ fn no_page_claims_unsafe_free_without_the_simd_note() {
 #[test]
 fn registry_commands_follow_source_steps() {
     for (p, lead, cmd) in [
-        ("csharp/README.md", "When the package is on NuGet, this command installs it", "dotnet add package"),
-        ("java/README.md", "When the package is on Maven Central, this command installs it", "<dependency>"),
-        ("docs/perl.md", "When the package is on CPAN, this command installs it", "cpanm Math"),
+        (
+            "csharp/README.md",
+            "When the package is on NuGet, this command installs it",
+            "dotnet add package",
+        ),
+        (
+            "java/README.md",
+            "When the package is on Maven Central, this command installs it",
+            "<dependency>",
+        ),
+        (
+            "docs/perl.md",
+            "When the package is on CPAN, this command installs it",
+            "cpanm Math",
+        ),
     ] {
         let s = page(p);
-        let a = s.find("Until then, build it from the source").unwrap_or_else(|| panic!("{p}"));
+        let a = s
+            .find("Until then, build it from the source")
+            .unwrap_or_else(|| panic!("{p}"));
         let b = s.find(lead).unwrap_or_else(|| panic!("{p}"));
         assert!(a < b, "{p}");
         assert!(s[b..].contains(cmd), "{p}");
