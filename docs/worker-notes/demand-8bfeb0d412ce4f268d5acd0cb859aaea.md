@@ -1,0 +1,1 @@
+- removed unused noqa E402 in check_scope_c_forms.py; strip_c_comments already imported

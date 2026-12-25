@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_ada_uncertain_coverage import strip_c_comments  # noqa: E402
+from check_ada_uncertain_coverage import strip_c_comments
 
 ROW = re.compile(r"^\|\s*`([a-z][a-z0-9_]*)`\s*\|\s*(In scope|Out of scope)\b", re.MULTILINE)
 
