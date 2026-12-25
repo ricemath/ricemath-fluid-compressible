@@ -21,8 +21,6 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 - Rust: the three Taylor-Maccoll conical shock functions have `_u` and `_propagate` forms that take numbers with an uncertainty. The plain calls do not change.
 
-- Rust: two batch functions accept slices and return a value or error for each lane. Results have the same bits as scalar calls. Length errors leave the output unchanged. `batch_kernel()` returns `"scalar"`.
-
 - The library can be used from more languages. These are in this repository and in no package registry yet. Build each one from a checkout:
   - C: a static and a shared library with a header, `capi/include/ricemath_fluid_compressible.h`. Every function is there in `f64` and `f32`. See [docs/c-api.md](docs/c-api.md).
   - Go: see [docs/go.md](docs/go.md). `go get` does not work yet.
@@ -31,6 +29,17 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
   - C# and .NET: the NuGet package `RiceMath.FluidCompressible` holds the C library for each platform. It is built by `.github/workflows/nuget.yml` and is not published yet. See [csharp/README.md](csharp/README.md).
   - Excel: see [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
 - New pages in plain words: [docs/pages/functions.md](docs/pages/functions.md) explains each function. [docs/pages/under-construction.md](docs/pages/under-construction.md) lists the languages that are not ready.
+
+## 0.1.2 for Rust and Python (2026-12-14)
+
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-17
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example. [docs/pages/functions.md](docs/pages/functions.md) explains each function.
+- Rust: new batch functions `isentropic_temperature_ratio_batch` and `normal_shock_pressure_ratio_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and does not change the output. `batch_kernel` gives the name of the code that the batch functions use.
+- Rust: the opt-in feature `simd` lets the batch functions use AVX2 processor steps. The default build does not use it and has no unsafe code.
+- No change to the other functions or their results. The Python package has no batch functions.
 
 ## 0.1.1 for Python (2026-12-13)
 

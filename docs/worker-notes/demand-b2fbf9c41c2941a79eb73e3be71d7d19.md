@@ -1,0 +1,1 @@
+- Plan: restore 0.1.2 section in CHANGELOG.md from task text, move dup Unreleased entries, merge Unreleased headings, check tests/tools comparing CHANGELOG.
