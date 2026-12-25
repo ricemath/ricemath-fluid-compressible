@@ -8,3 +8,4 @@ extend = "ruff.toml"
 "tools/gen_cobol_measured.py" = ["ANN201","D103"]
 "tools/check_c_exports.py" = ["ANN001","ANN201","ANN202","D103","E501","EM101","EM102","PTH123","S603","S607","TRY003"]
 "tools/test_check_c_exports.py" = ["ANN001","ANN201","D101","D102","E501","PLC0415","PT009","PTH100","PTH118","PTH120","PTH123","Q003","S603"]
+"tools/gen_keep.py" = ["ANN001","ANN201","D103","E501","EM101","EM102","PERF401","TRY003"]
