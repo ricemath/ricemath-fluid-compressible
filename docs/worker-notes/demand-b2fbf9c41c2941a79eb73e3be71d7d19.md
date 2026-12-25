@@ -1,1 +1,3 @@
 - Plan: restore 0.1.2 section in CHANGELOG.md from task text, move dup Unreleased entries, merge Unreleased headings, check tests/tools comparing CHANGELOG.
+- Committed CHANGELOG 0.1.2 section + removed duplicate batch entry from Unreleased. Next: check tests/readme_for_users.rs compares nothing version-related; run that test.
+- readme_for_users: 9 passed. Finishing.
