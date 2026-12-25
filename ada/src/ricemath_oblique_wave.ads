@@ -16,9 +16,12 @@ package Ricemath_Oblique_Wave with SPARK_Mode => Off is
    --  Measured overloads of the functions above: one measured number per
    --  input, in plain-call order; the nominal value is the plain result.
    function Oblique_Shock_Wave_Angle
-     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch) return F.Measured_Result;
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Result;
    function Oblique_Shock_Wave_Angle
-     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch; R : F.Correlation)
+     (Gamma, Mach, Theta : F.Measured;
+      Branch             : Shock_Branch;
+      R                  : F.Correlation)
       return F.Measured_Result
    with
      Pre =>
