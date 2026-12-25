@@ -68,6 +68,18 @@ procedure Check_Measured_More is
       if not Good then
          Failures := Failures + 1;
          Ada.Text_IO.Put_Line ("MISMATCH " & Name);
+         if RR.Ok then
+            for K in 1 .. N loop
+               Ada.Text_IO.Put_Line
+                 ("  grad" & K'Image & Long_Float'Image (RR.Grad (K))
+                  & " want" & Long_Float'Image (Tok (First + K - 1)));
+            end loop;
+            Ada.Text_IO.Put_Line
+              ("  value" & Long_Float'Image (RR.Item.Value) & " want"
+               & Long_Float'Image (Value));
+         else
+            Ada.Text_IO.Put_Line ("  failed");
+         end if;
       end if;
    end Verify;
 
@@ -99,7 +111,7 @@ procedure Check_Measured_More is
          Pos := Pos + 1;
       end loop;
       Branch :=
-        (if Br_Len >= 5 and then Br (1 .. 5) = "super"
+        (if Br_Len >= 3 and then Br (1 .. 3) = "sup"
          then Ricemath_Fluid_Compressible.Supersonic
          else Ricemath_Fluid_Compressible.Subsonic);
       declare

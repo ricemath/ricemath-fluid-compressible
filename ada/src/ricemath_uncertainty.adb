@@ -126,9 +126,8 @@ package body Ricemath_Uncertainty is
       function Derivative (I : Positive) return Real is
          T     : array (0 .. Levels, 0 .. Levels) of Real :=
            [others => [others => F.Zero]];
-         H     : Real := F.Half * F.Half * F.Half * F.Half * F.Half
-                         * (if abs X (I) > F.Half then abs X (I) else F.Half)
-                         * F.Two;
+         H     : Real := F.Half * F.Half
+                         * (if abs X (I) > F.Half then abs X (I) else F.Half);
          Ok    : Boolean := False;
          Best  : Real := F.Zero;
          Err   : Real := F.Zero;
