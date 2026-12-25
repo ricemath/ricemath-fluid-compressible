@@ -18,3 +18,4 @@ docs, changelog done; running tools/gate.sh
 lint fixes; rerunning gate
 - 2026-12-25T01:52:42Z launcher: no commit for 60 s; 1151 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/nozzle-flow-rs.md, docs/pages/functions.md, docs/worker-notes/demand-f44fff8706eb4b9bbc25cbee86f508a1.md, src/lib.rs, src/nozzle.rs, tests/data/nozzle_reference.tsv, tests/nozzle.rs, tools/lint/ruff-baseline.toml, tools/oracle/gen_nozzle.py.
 - 2026-12-25T01:53:43Z launcher: no commit for 60 s; 1211 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/nozzle-flow-rs.md, docs/pages/functions.md, docs/worker-notes/demand-f44fff8706eb4b9bbc25cbee86f508a1.md, src/lib.rs, src/nozzle.rs, tests/data/nozzle_reference.tsv, tests/nozzle.rs, tools/lint/ruff-baseline.toml, tools/oracle/gen_nozzle.py.
+added nozzle rows to uncertainty-scope; rerunning gate
