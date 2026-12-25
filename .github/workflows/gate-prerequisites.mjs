@@ -688,11 +688,11 @@ test("platform workflows retain the template matrices and library replay", () =>
   assert.equal(
     (wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? [])
       .length,
-    2,
+    4,
   );
   assert.equal(
     (wheels.match(/python\/tests\/test_replay.py/g) ?? []).length,
-    2,
+    3,
   );
   assert.equal(
     (
@@ -700,7 +700,7 @@ test("platform workflows retain the template matrices and library replay", () =>
         /PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 RICEMATH_FLUID_COMPRESSIBLE_RESULTS=/g,
       ) ?? []
     ).length,
-    2,
+    3,
   );
   assert.match(wheels, /name: publish to PyPI \(trusted publishing\)/);
   assert.match(
