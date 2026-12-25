@@ -145,7 +145,7 @@ fn choke_s<T: Float>(n: T) -> T {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isothermal_choke_pressure_ratio;
+/// use ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio;
 /// assert_eq!(isothermal_choke_pressure_ratio(0.0_f64), Ok(1.0));
 /// let r = isothermal_choke_pressure_ratio(40.0_f64).unwrap();
 /// assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
@@ -189,7 +189,7 @@ fn check_iso<T: Float>(temperature: T, gas_constant: T) -> Result<(), Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isothermal_mass_flux;
+/// use ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux;
 /// // Air at 300 K, 5 bar to 4.5 bar in 100 m of 50 mm pipe, Darcy f = 0.02.
 /// let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!(!r.choked);
@@ -259,7 +259,7 @@ pub fn isothermal_mass_flux<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::{isothermal_mass_flux, isothermal_outlet_pressure};
+/// use ricemath_fluid_compressible::pipe_flow::{isothermal_mass_flux, isothermal_outlet_pressure};
 /// let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// let p2 = isothermal_outlet_pressure(5.0e5_f64, r.mass_flux, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!((p2 - 4.5e5).abs() < 1e-3);
@@ -316,7 +316,7 @@ pub fn isothermal_outlet_pressure<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::isothermal_inlet_pressure;
+/// use ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure;
 /// let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!((p1 - 5.0e5).abs() < 500.0);
 /// ```
@@ -377,7 +377,7 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::adiabatic_mass_flux;
+/// use ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux;
 /// // Air, 3 bar and 300 K at the inlet, 2.5 bar at the outlet, 20 m of 25 mm pipe, f = 0.02.
 /// let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
 /// assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
@@ -473,7 +473,7 @@ pub fn adiabatic_mass_flux<T: Float>(
 /// # Examples
 ///
 /// ```
-/// use ricemath_fluid_compressible::volumetric_flow_at_reference;
+/// use ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference;
 /// // 1 kg/s of air at 101325 Pa and 273.15 K.
 /// let q = volumetric_flow_at_reference(1.0_f64, 287.05, 101_325.0, 273.15).unwrap();
 /// assert!((q - 0.7738).abs() < 1e-3);

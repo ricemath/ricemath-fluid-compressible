@@ -1890,7 +1890,7 @@ These functions give the flow of an ideal gas through a long pipe of constant in
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::isothermal_mass_flux;
+use ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux;
 let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
 ```
@@ -1916,7 +1916,7 @@ assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::isothermal_outlet_pressure;
+use ricemath_fluid_compressible::pipe_flow::isothermal_outlet_pressure;
 let p2 = isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 assert!((p2 - 4.5e5).abs() < 500.0);
 ```
@@ -1942,7 +1942,7 @@ assert!((p2 - 4.5e5).abs() < 500.0);
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::isothermal_inlet_pressure;
+use ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure;
 let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 assert!((p1 - 5.0e5).abs() < 500.0);
 ```
@@ -1968,7 +1968,7 @@ assert!((p1 - 5.0e5).abs() < 500.0);
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::isothermal_choke_pressure_ratio;
+use ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio;
 assert_eq!(isothermal_choke_pressure_ratio(0.0_f64), Ok(1.0));
 let r = isothermal_choke_pressure_ratio(40.0_f64).unwrap();
 assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
@@ -1997,7 +1997,7 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::adiabatic_mass_flux;
+use ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux;
 let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
 assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 ```
@@ -2023,7 +2023,7 @@ assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::volumetric_flow_at_reference;
+use ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference;
 let q = volumetric_flow_at_reference(1.0_f64, 287.05, 101_325.0, 273.15).unwrap();
 assert!((q - 0.7738).abs() < 1e-3);
 ```
