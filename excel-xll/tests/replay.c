@@ -141,8 +141,10 @@ static const OutputName output_names[] = {
     {"vibrational_normal_shock", "pressure_ratio", 0}, {"vibrational_normal_shock", "density_ratio", 1},
     {"vibrational_normal_shock", "temperature_ratio", 2},
 };
+/* The largest cone angle is a numerical peak: the Rust test compares its gradient at 1e-4. */
+static double tolerance = 1e-7;
 static int near_value(double actual, double expected) {
-    return fabs(actual - expected) <= 1e-7 * fabs(expected) + 1e-12;
+    return fabs(actual - expected) <= tolerance * fabs(expected) + 1e-12;
 }
 static size_t split_tabs(char *line, char **fields, size_t capacity) {
     size_t count = 0; char *cursor = line;
@@ -211,6 +213,16 @@ static void invalid_inputs(HMODULE module, ReplayRow *plain, ReplayRow *uncertai
         }
     }
 }
+/* The reference file has no rows for the inverse of the pressure ratio: invert each pressure ratio row. */
+static int pressure_ratio_round_trip(HMODULE module, double gamma, double ratio, double mach) {
+    ReplayRow *inverse = find_row("isentropic_mach_from_pressure_ratio_u");
+    if (inverse == NULL) { return 0; }
+    const double a[4] = {gamma, 0.0, ratio, 1e-3 * ratio};
+    const XLOPER12 *actual = call_numbers(module, inverse->name, a, 4);
+    int same = cell_is(actual, 0, mach) && actual->val.array.lparray[1].val.num > 0;
+    if (same) { ++inverse->valid; }
+    return same;
+}
 static int reference_line(HMODULE module, char *line, unsigned *checked) {
     char *fields[REF_FIELDS]; size_t count = split_tabs(line, fields, REF_FIELDS);
     if (count < 5) { return 0; }
@@ -220,6 +232,7 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
     ReplayRow *plain = find_row(fields[0]); ReplayRow *uncertain = find_row(uncertain_name);
     if (uncertain == NULL) { return 1; }
     unsigned n = real_count(uncertain->shape);
+    tolerance = strstr(fields[0], "max_cone_angle") != NULL ? 1e-4 : 1e-7;
     double numbers[REF_FIELDS] = {0}; size_t m = 0;
     for (size_t i = 2; i < count; ++i) { if (fields[i][0] != '\0') { numbers[m++] = strtod(fields[i], NULL); } }
     int with_u = m == 3 * (size_t)n + 2;
@@ -254,6 +267,7 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
         (void)fprintf(stderr, "  expected %.12g and %.12g, got %.12g and %.12g\n", expected, deviation,
                       actual->val.array.lparray[3 * (size_t)index].val.num, actual->val.array.lparray[3 * (size_t)index + 1].val.num);
     }
+    if (same && strcmp(fields[0], "isentropic_pressure_ratio") == 0) { same = pressure_ratio_round_trip(module, x[0], expected, x[1]); }
     if (same) { ++uncertain->valid; ++*checked; }
     return same;
 }
