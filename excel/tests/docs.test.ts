@@ -114,7 +114,7 @@ await test("Given the guide, when each example is replayed, then the shown resul
   const { setEngine } = await import("../src/engine.ts");
   const flow = (await import("../src/functions.ts")) as unknown as Record<
     string,
-    (...args: number[]) => number
+    (...args: number[]) => number | number[][]
   >;
   setEngine(await load(readFileSync(module)));
   const document = guide().split("\n## Technical notes\n")[0] ?? "";
@@ -127,7 +127,11 @@ await test("Given the guide, when each example is replayed, then the shown resul
     assert.ok(fn, `${id} is not a function`);
     let actual: string;
     try {
-      actual = fn(...args.split(",").map(Number)).toPrecision(12);
+      const out = fn(...args.split(",").map(Number));
+      // A function that returns one row is shown as its numbers, separated by a comma and a space.
+      actual = Array.isArray(out)
+        ? (out[0] ?? []).map((x): string => x.toPrecision(12)).join(", ")
+        : out.toPrecision(12);
     } catch (error: unknown) {
       if (!(error instanceof Error)) throw error;
       actual = error.message;

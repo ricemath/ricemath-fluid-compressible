@@ -20,7 +20,7 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given metadata, when checked, then all 50 functions match", (): void => {
+await test("Given metadata, when checked, then all 56 functions match", (): void => {
   sandbox((root): void => {
     assert.equal(run(root, "functions-json", "--check").status, 0);
     const metadata = JSON.parse(
@@ -28,7 +28,7 @@ await test("Given metadata, when checked, then all 50 functions match", (): void
     ) as {
       functions: { id: string }[];
     };
-    assert.equal(metadata.functions.length, 50);
+    assert.equal(metadata.functions.length, 56);
   });
 });
 await test("Given changed param text, when checked, then the function and line are named", (): void => {
@@ -97,7 +97,7 @@ await test("Given a ready host, when registered, then wasm loads before every as
   try {
     const { register } = await import("../src/register.ts");
     await register();
-    assert.equal(associated.size, 50);
+    assert.equal(associated.size, 56);
     const fn = associated.get("ISENTROPIC_TEMPERATURE_RATIO");
     assert.ok(fn);
     assert.equal(fn(1.4, 0), 1);
