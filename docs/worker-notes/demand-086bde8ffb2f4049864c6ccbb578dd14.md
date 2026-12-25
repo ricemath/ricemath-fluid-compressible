@@ -1,0 +1,2 @@
+- Plan: remove task names, 'plan row', private file names from spec citations, src doc comments, docs; add tools/check_user_text.py + gate step + self-test. Run only focused checks, not full gate.
+- turn: wrote tools/check_user_text.py; next: fix listed hits
