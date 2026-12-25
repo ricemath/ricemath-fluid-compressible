@@ -3,6 +3,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include <string.h>
+#include "ricemath_fluid_compressible_x28.h"
 #include "ricemath_fluid_compressible_uncertain_calls.h"
 
 /* list(value, code, argument position, kind name, reason) */
