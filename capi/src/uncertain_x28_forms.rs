@@ -20,10 +20,12 @@ fn field_of<T: Float>(f: &Result<Uncertain<T>, math::uncertain::Unavailable>, in
 /// The covariance of two outputs from their gradients: the full sum of g[i] h[j] u[i] u[j] r[i][j].
 fn covariance<T: Float, const N: usize>(g: &[T; N], h: &[T; N], s: &[T; N], r: Option<&[[T; N]; N]>) -> T {
     let mut sum = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            let rho = r.map_or(f64::from(u8::from(i == j)), |m| m[i][j].to_f64());
-            sum += g[i].to_f64() * h[j].to_f64() * s[i].to_f64() * s[j].to_f64() * rho;
+    for (i, (gi, si)) in g.iter().zip(s).enumerate() {
+        for (j, (hj, sj)) in h.iter().zip(s).enumerate() {
+            let rho = r.map_or(f64::from(u8::from(i == j)), |m| {
+                m.get(i).and_then(|row| row.get(j)).map_or(0.0, |x| x.to_f64())
+            });
+            sum += gi.to_f64() * hj.to_f64() * si.to_f64() * sj.to_f64() * rho;
         }
     }
     T::from_f64(sum)
@@ -101,9 +103,7 @@ macro_rules! records {
                 })?;
                 let grads: [[$t; $n]; $k] = [$(p.$fld.gradient),+];
                 let outs = [$(<$mo>::from(out_of(&p.$fld.output, inputs))),+];
-                let cov: [[$t; $k]; $k] = core::array::from_fn(|a| {
-                    core::array::from_fn(|b| covariance(&grads[a], &grads[b], &s, c.as_ref()))
-                });
+                let cov: [[$t; $k]; $k] = grads.map(|ga| grads.map(|gb| covariance(&ga, &gb, &s, c.as_ref())));
                 Ok((outs, grads, cov))
             })();
             let written = result.map(|(o, g, cv)| {
