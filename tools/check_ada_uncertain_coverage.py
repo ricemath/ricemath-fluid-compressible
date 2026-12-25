@@ -13,15 +13,20 @@ import tempfile
 from pathlib import Path
 
 C_FORM = re.compile(r"\b(?:rm_comp_)?([a-z][a-z0-9_]*?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^)]*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
+ADA_FUNC = re.compile(
+    r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^)]*\))?\s*return\b",
+    re.DOTALL | re.IGNORECASE,
+)
 
 
-def strip_c_comments(text):
+def strip_c_comments(text: str) -> str:
+    """Remove C block and line comments."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     return re.sub(r"//[^\n]*", " ", text)
 
 
-def c_functions(header_dir):
+def c_functions(header_dir: str | Path) -> set[str]:
+    """Return the base names that have a _u or _propagate form."""
     names = set()
     for path in sorted(Path(header_dir).glob("*.h")):
         for m in C_FORM.finditer(strip_c_comments(path.read_text())):
@@ -29,7 +34,8 @@ def c_functions(header_dir):
     return names
 
 
-def ada_functions(ada_dir):
+def ada_functions(ada_dir: str | Path) -> set[str]:
+    """Return the lower-case names of Ada functions that take a Measured."""
     names = set()
     for path in sorted(Path(ada_dir).rglob("*.ads")):
         text = re.sub(r"--[^\n]*", "", path.read_text())
@@ -39,19 +45,21 @@ def ada_functions(ada_dir):
     return names
 
 
-def missing(header_dir, ada_dir):
+def missing(header_dir: str | Path, ada_dir: str | Path) -> list[str]:
+    """Return the sorted C names with no Ada Measured form."""
     have = ada_functions(ada_dir)
     return sorted(n for n in c_functions(header_dir) if n not in have)
 
 
-def self_test():
+def self_test() -> int:
     """Run the checks on small temporary inputs; return 0 when all pass."""
     spec = "package P is\n  function Foo (X : F.Measured) return F.Measured_Result;\nend P;\n"
     cases = [
         ("int32_t rm_comp_foo_u(rm_measured x);\n", "package P is end P;\n", ["foo"]),
         (
             (
-                "int32_t rm_comp_foo_u(rm_measured x);\nint32_t rm_comp_foo_f32_u(rm_measured_f32 x);\n"
+                "int32_t rm_comp_foo_u(rm_measured x);\n"
+                "int32_t rm_comp_foo_f32_u(rm_measured_f32 x);\n"
                 "int32_t rm_comp_foo_propagate(const double *v);\n"
             ),
             spec,
@@ -74,7 +82,8 @@ def self_test():
     return bad
 
 
-def main():
+def main() -> int:
+    """Run the check and return the exit code."""
     root = Path(__file__).resolve().parent.parent
     ap = argparse.ArgumentParser()
     ap.add_argument("--headers", default=str(root / "capi" / "include"))
