@@ -5,17 +5,14 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin ();
 use lib "$FindBin::Bin/lib";
-use NativeLib                         ();
-use Math::RiceMath::FluidCompressible ();
+use NativeLib ();
 my $PKG = 'Math::RiceMath::FluidCompressible';
 my $E   = "${PKG}::Error";
 
 if ( defined( my $why = NativeLib::skip_reason() ) ) {
-    diag "SKIP native tests: $why";
-    ok( 1, 'skipped without the C library' );
-    done_testing;
-    exit 0;
+    plan skip_all => $why;
 }
+require Math::RiceMath::FluidCompressible;
 my $TSV = "$FindBin::Bin/../../tests/data/uncertain_reference.tsv";
 
 sub fn {
