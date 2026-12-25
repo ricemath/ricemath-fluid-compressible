@@ -4687,7 +4687,7 @@ No unsafe code in the default build. The optional feature `simd` uses unsafe cod
 ## Accuracy
 
 We compared the results of the crate with independent calculations.
-The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) covers 50 functions.
+The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) lists each function that has independent reference values, in `f64` and in `f32`.
 It has 6,653 `f64` rows and 6,609 `f32` rows. Of these, 1,159 `f64` rows and 1,212 `f32` rows expect an error.
 
 - We compared every result with the Python library mpmath, which calculates with 70 digits.
@@ -4727,7 +4727,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - All 50 functions work for `f32` and `f64`, and each is available at the crate root.
 - The library has no allocation. It has no `unsafe` code in the default build. The optional feature `simd` uses `unsafe` code for the processor instructions, in `src/simd/` only. It works without the standard library (`no_std`). Its only dependency is `libm`, so results are the same on every platform.
 - Where an inverse function has two answers, you choose one with `Regime` (subsonic or supersonic) or `ShockBranch` (weak or strong).
-- The validation report checks 100 cases (50 functions, both number types) against an independent high-precision calculation.
+- The validation report checks each function that has reference values, for both number types, against an independent high-precision calculation. Functions with no reference rows are not in it.
 
 ## Help
 

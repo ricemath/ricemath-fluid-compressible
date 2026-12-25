@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: shock_polar
+module: shock_polar
+status: implemented
+row: COMPRESSIBLE-SHOCK-POLAR
+functions: [shock_polar_velocity, shock_polar_pressure]
+signatures: |
+  pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error>
+  pub fn shock_polar_pressure<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error>
+summary: "points of the shock polar for a wave angle: velocity components behind the shock, and deflection with pressure ratio"
+fixture: tests/expansion_x28/refs.rs all
+formula: "the oblique-shock relations with the wave angle beta as the parameter; u = cos^2 beta + sin^2 beta / (rho2/rho1) and v / u = tan theta"
+range_note: "gamma > 1, Mach above 1, wave angle between the Mach angle and a right angle"
+citations:
+  - source: "A. Busemann, the shock polar construction"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the values of tools/oracle/gen_expansion_x28.py (mpmath, scipy) in tests/expansion_x28/refs.rs"
+    test: tests/expansion_x28.rs
+  - route: X
+    what: "v / u equals tan of the deflection and u follows from the density ratio of the same row"
+    test: tests/expansion_x28.rs
+  - route: P
+    what: "the uncertain forms agree with central finite differences of the plain functions"
+    test: tests/uncertain_part4.rs
+types: [f32, f64]

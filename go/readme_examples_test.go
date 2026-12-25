@@ -73,7 +73,7 @@ func TestPageExamplesPrintTheShownResult(t *testing.T) {
 	if len(programs) != 2 {
 		t.Fatalf("README.md: %d complete programs, want 2 (a result and an error)", len(programs))
 	}
-	if len(snippets) != 50 {
+	if len(snippets) != 51 {
 		t.Fatalf("README.md: %d function examples, want 50", len(snippets))
 	}
 	for i, p := range programs {
