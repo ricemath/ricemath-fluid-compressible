@@ -89,6 +89,11 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// offset from the temperature ratio and takes a square root. The [isentropic-flow
 /// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. A ratio of one
 /// gives Mach 0, and a ratio below one has no solution.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let q = (ratio - T::ONE) * T::TWO / (gamma - T::ONE);
@@ -145,6 +150,11 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// power law with a logarithm and an exponential. The [isentropic-flow
 /// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates
 /// the exponential minus one directly to keep small differences when gamma is near one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) / gamma * ratio.ln();
@@ -200,6 +210,11 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// power law with a logarithm and an exponential. The [isentropic-flow
 /// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It evaluates
 /// the exponential minus one directly to keep small differences when gamma is near one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) * ratio.ln();
@@ -261,6 +276,12 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// whose area ratios surround the target, then narrows that interval. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The branches meet at a
 /// ratio of one, where small ratio errors can cause larger Mach errors.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio.
+/// - formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn isentropic_mach_from_area_ratio<T: Float>(
     gamma: T,
     ratio: T,

@@ -62,6 +62,10 @@ impl core::error::Error for BatchError {}
 /// [SIMD dispatch](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) supplies the
 /// method. The default build uses scalar arithmetic, and enabled SIMD builds can select AVX2 or
 /// NEON.
+///
+/// # References
+///
+/// - Kind: definition. Derivation or definition: docs/methods/batch.md#batch_kernel.
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if crate::x86_64::available() {

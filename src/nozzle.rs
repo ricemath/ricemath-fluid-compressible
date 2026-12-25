@@ -85,6 +85,10 @@ fn flow_param<T: Float>(k: T, mach: T) -> T {
 ///
 /// - [`choked_flow_parameter`]: the value at Mach 1.
 /// - [`mass_flow`]: the mass flow in kg/s.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#mass_flow_parameter.
 pub fn mass_flow_parameter<T: Float>(mach: T, k: T) -> Result<T, Error> {
     check_gamma(k)?;
     crate::error::check_non_negative("mach", mach)?;
@@ -116,6 +120,10 @@ pub fn mass_flow_parameter<T: Float>(mach: T, k: T) -> Result<T, Error> {
 ///
 /// - [`mass_flow_parameter`]: at any Mach number.
 /// - [`choked_mass_flow`]: the mass flow in kg/s.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#choked_flow_parameter.
 pub fn choked_flow_parameter<T: Float>(k: T) -> Result<T, Error> {
     check_gamma(k)?;
     value(flow_param(k, T::ONE))
@@ -148,6 +156,10 @@ pub fn choked_flow_parameter<T: Float>(k: T) -> Result<T, Error> {
 ///
 /// - [`choked_mass_flow`]: the case of Mach 1.
 /// - [`throat_area_for_mass_flow`]: the inverse for the area.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#mass_flow.
 pub fn mass_flow<T: Float>(area: T, mach: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error> {
     check_positive("area", area)?;
     crate::error::check_non_negative("mach", mach)?;
@@ -183,6 +195,10 @@ pub fn mass_flow<T: Float>(area: T, mach: T, p0: T, t0: T, k: T, r: T) -> Result
 ///
 /// - [`choked_mass_flow_u`]: with uncertainty.
 /// - [`throat_area_for_mass_flow`]: the inverse for the area.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#choked_mass_flow.
 pub fn choked_mass_flow<T: Float>(throat_area: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error> {
     mass_flow(throat_area, T::ONE, p0, t0, k, r)
 }
@@ -211,6 +227,10 @@ pub fn choked_mass_flow<T: Float>(throat_area: T, p0: T, t0: T, k: T, r: T) -> R
 /// # See also
 ///
 /// - [`choked_mass_flow`]: the inverse.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#throat_area_for_mass_flow.
 pub fn throat_area_for_mass_flow<T: Float>(mdot: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error> {
     check_positive("mdot", mdot)?;
     check_positive("p0", p0)?;
@@ -242,6 +262,10 @@ pub fn throat_area_for_mass_flow<T: Float>(mdot: T, p0: T, t0: T, k: T, r: T) ->
 /// # See also
 ///
 /// - [`discharge_mass_flow`]: uses it as the choking limit.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#critical_pressure_ratio.
 pub fn critical_pressure_ratio<T: Float>(k: T) -> Result<T, Error> {
     check_gamma(k)?;
     value(pw(T::TWO / (k + T::ONE), k / (k - T::ONE)))
@@ -277,6 +301,11 @@ pub fn critical_pressure_ratio<T: Float>(k: T) -> Result<T, Error> {
 ///
 /// - [`discharge_mass_flow_u`]: with uncertainty.
 /// - [`choked_mass_flow`]: the choked value.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/nozzle.md#discharge_mass_flow.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn discharge_mass_flow<T: Float>(
     area: T,
     p0: T,
@@ -346,6 +375,11 @@ fn static_ratio<T: Float>(k: T, mach: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`nozzle_regime`]: classifies a back pressure with them.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_pressure_ratios.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn nozzle_pressure_ratios<T: Float>(area_ratio: T, k: T) -> Result<(T, T, T), Error> {
     check_area_ratio(area_ratio)?;
     check_gamma(k)?;
@@ -406,6 +440,11 @@ fn check_back_ratio<T: Float>(x: T) -> Result<(), Error> {
 ///
 /// - [`nozzle_pressure_ratios`]: the limits.
 /// - [`nozzle_shock_location`]: for `ShockInside`.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_regime.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn nozzle_regime<T: Float>(
     area_ratio: T,
     back_pressure_ratio: T,
@@ -460,6 +499,11 @@ pub fn nozzle_regime<T: Float>(
 /// # See also
 ///
 /// - [`nozzle_regime`]: tells whether the shock is inside.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_shock_location.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn nozzle_shock_location<T: Float>(
     area_ratio: T,
     back_pressure_ratio: T,
@@ -514,6 +558,11 @@ pub fn nozzle_shock_location<T: Float>(
 ///
 /// - [`thrust`]: the force.
 /// - [`specific_impulse`]: from the coefficient.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: docs/methods/nozzle.md#thrust_coefficient.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn thrust_coefficient<T: Float>(
     area_ratio: T,
     ambient_pressure_ratio: T,
@@ -553,6 +602,10 @@ pub fn thrust_coefficient<T: Float>(
 /// # See also
 ///
 /// - [`thrust_u`]: with uncertainty.
+///
+/// # References
+///
+/// - Kind: definition. Derivation or definition: docs/methods/nozzle.md#thrust.
 pub fn thrust<T: Float>(throat_area: T, p0: T, coefficient: T) -> Result<T, Error> {
     check_positive("area", throat_area)?;
     check_positive("p0", p0)?;
@@ -588,6 +641,10 @@ pub fn thrust<T: Float>(throat_area: T, p0: T, coefficient: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`specific_impulse`]: uses it.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/nozzle.md#characteristic_velocity.
 pub fn characteristic_velocity<T: Float>(t0: T, k: T, r: T) -> Result<T, Error> {
     check_positive("t0", t0)?;
     check_k_r(k, r)?;
@@ -618,6 +675,10 @@ pub fn characteristic_velocity<T: Float>(t0: T, k: T, r: T) -> Result<T, Error> 
 /// # See also
 ///
 /// - [`thrust_coefficient`], [`characteristic_velocity`]: the inputs.
+///
+/// # References
+///
+/// - Kind: definition. Derivation or definition: docs/methods/nozzle.md#specific_impulse.
 pub fn specific_impulse<T: Float>(
     thrust_coefficient: T,
     characteristic_velocity: T,
@@ -669,6 +730,10 @@ fn finish_u<T: Float, const N: usize>(
 /// # See also
 ///
 /// - [`choked_mass_flow`]: the plain form.
+///
+/// # References
+///
+/// - Same method as `choked_mass_flow`.
 pub fn choked_mass_flow_u<T: Float>(
     throat_area: Measured<T>,
     p0: Measured<T>,
@@ -731,6 +796,11 @@ pub fn choked_mass_flow_u<T: Float>(
 /// # See also
 ///
 /// - [`discharge_mass_flow`]: the plain form.
+///
+/// # References
+///
+/// - Same method as `discharge_mass_flow`.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn discharge_mass_flow_u<T: Float>(
     area: Measured<T>,
     p0: Measured<T>,
@@ -802,6 +872,10 @@ pub fn discharge_mass_flow_u<T: Float>(
 /// # See also
 ///
 /// - [`thrust`]: the plain form.
+///
+/// # References
+///
+/// - Same method as `thrust`.
 pub fn thrust_u<T: Float>(
     throat_area: Measured<T>,
     p0: Measured<T>,

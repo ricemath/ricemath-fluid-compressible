@@ -99,6 +99,11 @@ use crate::uncertain::{Propagated, UncertainError, finish, two_input_forms};
 /// Energy conservation relates the temperature drop to the increase in squared Mach number. The
 /// [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must
 /// be positive, and the ratio is one at Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_temperature_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -152,6 +157,11 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// combines the temperature change with the speed change in the constant-area duct. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
 /// and the ratio is one at Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_pressure_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -205,6 +215,11 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// makes this ratio the reciprocal of the velocity ratio. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
 /// and the ratio is one at Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_density_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -259,6 +274,11 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// the Mach number with the square root of the temperature ratio. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. Mach must be positive,
 /// and the ratio is one at Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_velocity_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -316,6 +336,11 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// algebra as the isentropic area ratio gives this Fanno ratio. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The minimum is one at
 /// Mach 1, and two branches can give the same larger ratio.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_total_pressure_ratio.
+/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -385,6 +410,12 @@ fn log_remainder<T: Float>(u: T) -> T {
 /// combines a speed term with a logarithm of the temperature and speed terms. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. It evaluates the small
 /// terms near Mach 1 with a series to reduce rounding loss.
+///
+/// # References
+///
+/// - Kind: textbook. Method: docs/methods/fanno.md#fanno_friction_parameter.
+/// - formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;

@@ -132,6 +132,12 @@ fn march<T: Float>(gamma: T, mach: T, beta: T) -> Result<Option<(T, T, T)>, Erro
 /// integration. The [fourth-order Runge-Kutta
 /// method](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods) supplies the method. It uses
 /// 4000 steps for f64 or 500 for f32, and accuracy falls for very thin cones.
+///
+/// # References
+///
+/// - Kind: published. Method: docs/methods/conical.md#conical_shock_flow_taylor_maccoll.
+/// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_flow_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,
@@ -221,6 +227,12 @@ pub(crate) fn peak<T: Float>(gamma: T, mach: T) -> Result<(T, T), Error> {
 /// repeatedly removes the part of a wave-angle interval that cannot contain the peak. The
 /// [golden-section search](https://en.wikipedia.org/wiki/Golden-section_search) supplies the
 /// method. It runs 40 search steps and inherits the loss of accuracy for very thin cones.
+///
+/// # References
+///
+/// - Kind: published. Method: docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll.
+/// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,
@@ -272,6 +284,12 @@ pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
 /// interval of wave angles and tests which side gives the required cone angle. The [bisection
 /// method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. The cone angle must
 /// be positive and no greater than the computed attached maximum.
+///
+/// # References
+///
+/// - Kind: published. Method: docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll.
+/// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_wave_angle_taylor_maccoll<T: Float>(
     gamma: T,
     mach: T,
