@@ -196,7 +196,7 @@ internal static class PipeFlowX28Tests
                     var args = new List<object>();
                     foreach (double v in values[i])
                     {
-                        args.Add(single ? (float)v : v);
+                        args.Add(single ? (object)(float)v : v);
                     }
 
                     if (branch != null)
