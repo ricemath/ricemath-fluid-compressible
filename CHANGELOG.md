@@ -6,6 +6,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 ## Unreleased
 
 - Ada: measured forms (value and standard deviation per input, optional correlation matrix, gradient, note) for 23 more functions: `Expansion_Fan_Mach`, `Mach_Angle`, six Fanno functions, four Fanno and isentropic inverses, `Normal_Shock_Density_Ratio`, `Normal_Shock_Mach` and five shock inverses. The gradient comes from extrapolated central differences of the plain call. The plain calls do not change. A new check, `tools/check_ada_uncertain_coverage.py`, lists the C functions that still have no Ada form (23 remain).
+- Python: the wheels workflow builds a source package (it needs Rust to install and holds no built C library) and wheels for free-threaded Python 3.14t. Both are not on PyPI yet. The normal wheels do not change.
 - Rust: new module `nozzle` with perfect-gas nozzle flow: mass flow and choking, the regime from the back pressure, the shock position, the thrust coefficient, `c*` and specific impulse, and `_u` forms for the mass flow and the thrust. The other functions do not change.
 - COBOL: a user page, [cobol/README.md](cobol/README.md), with install steps, one example and its real output, how to read an error, and all 50 functions with inputs, units and results, plain and measured. The gate builds and runs the COBOL tests.
 - C archives: a new archive for Windows on ARM64 and level builds (x86-64-v3 and x86-64-v4) for Linux and Windows. The normal archives do not change.

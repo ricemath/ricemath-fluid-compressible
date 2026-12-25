@@ -659,6 +659,8 @@ test("platform workflows retain the template matrices and library replay", () =>
       source.match(/^      matrix:\n[\s\S]*?(?=^    [a-z])/gm);
     // c-release.yml adds a level to each entry and 5 entries (D214); the rest must match the template.
     const own = (source) => {
+      // wheels.yml adds a free-threaded job with its own matrix; the first matrix is the template build matrix.
+      if (name === "wheels.yml") return matrix(source).slice(0, 1);
       if (name !== "c-release.yml") return matrix(source);
       const parts = matrix(source)[0]
         .replace(/^            level: .*\n/gm, "")
@@ -686,11 +688,11 @@ test("platform workflows retain the template matrices and library replay", () =>
   assert.equal(
     (wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? [])
       .length,
-    2,
+    4,
   );
   assert.equal(
     (wheels.match(/python\/tests\/test_replay.py/g) ?? []).length,
-    2,
+    3,
   );
   assert.equal(
     (
@@ -698,7 +700,7 @@ test("platform workflows retain the template matrices and library replay", () =>
         /PYRMATHFLUIDCOMPRESSIBLE_REQUIRE_PYO3=1 RICEMATH_FLUID_COMPRESSIBLE_RESULTS=/g,
       ) ?? []
     ).length,
-    2,
+    3,
   );
   assert.match(wheels, /name: publish to PyPI \(trusted publishing\)/);
   assert.match(
