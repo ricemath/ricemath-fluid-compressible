@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import sys
 import tomllib
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -360,7 +361,7 @@ def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[s
     works, funcs = reg["works"], reg["funcs"]
     head = "% Written by tools/bibliography.py --write.\n"
     out: dict[str, str] = {
-        "docs/bibliography/works.bib": head + "\n".join(bibtex(k, w) for k, w in sorted(works.items())),
+        "docs/bibliography/works.bib": head + "\n".join(starmap(bibtex, sorted(works.items()))),
         "docs/pages/bibliography.md": bibliography_page(works, funcs),
     }
     done = sum(1 for n in names if complete(n, reg, root, cache))
