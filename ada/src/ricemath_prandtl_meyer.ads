@@ -46,4 +46,36 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
        and then R'Length (2) = 1
        and then R'First (1) = 1
        and then R'First (2) = 1;
+   --  Measured overloads of the functions above: one measured number per
+   --  input, in plain-call order; the nominal value is the plain result.
+   function Prandtl_Meyer_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result;
+   function Prandtl_Meyer_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Prandtl_Meyer_Max_Angle
+     (Gamma : F.Measured) return F.Measured_Result;
+   function Prandtl_Meyer_Max_Angle
+     (Gamma : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 1
+       and then R'Length (2) = 1
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Prandtl_Meyer_Mach
+     (Gamma, Nu : F.Measured) return F.Measured_Result;
+   function Prandtl_Meyer_Mach
+     (Gamma, Nu : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Prandtl_Meyer;
