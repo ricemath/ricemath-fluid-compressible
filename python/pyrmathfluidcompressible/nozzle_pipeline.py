@@ -6,6 +6,7 @@ functions of the package. The pipeline formula and the nozzle regime are names (
 """
 
 import ctypes
+import functools
 from collections.abc import Callable
 from typing import Any
 
@@ -115,7 +116,6 @@ def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[...
             out = _run(f"rm_comp_{name}", [], args, count, single=single)
             return out[0] if count == 1 else tuple(out)
 
-        function.__name__ = name + ("_f32" if single else "")
         return function
 
     return make(False), make(True)
@@ -145,20 +145,19 @@ def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[...
 (compression_power_mass, compression_power_mass_f32) = _simple("compression_power_mass")
 
 
-def _discharge_pair(single: bool) -> Callable[..., tuple[float, bool]]:
-    raw = _discharge_f32 if single else _discharge
-
-    def function(area: float, p0: float, t0: float, back_pressure: float,
-                 k: float, r: float, discharge_coefficient: float) -> tuple[float, bool]:
-        """Return the mass flow in kg/s and whether the nozzle is choked."""
-        flow, choked = raw(area, p0, t0, back_pressure, k, r, discharge_coefficient)
-        return flow, choked == 1.0
-
-    return function
+def _discharge_flow(raw: Callable[..., Any], *args: float) -> tuple[float, bool]:
+    """Return the mass flow in kg/s and whether the nozzle is choked."""
+    flow, choked = raw(*args)
+    return flow, choked == 1.0
 
 
-nozzle_discharge_mass_flow = _discharge_pair(False)
-nozzle_discharge_mass_flow_f32 = _discharge_pair(True)
+def nozzle_discharge_mass_flow(area: float, p0: float, t0: float, back_pressure: float,
+                               k: float, r: float, discharge_coefficient: float) -> tuple[float, bool]:
+    """Return the mass flow in kg/s and whether the nozzle is choked."""
+    return _discharge_flow(_discharge, area, p0, t0, back_pressure, k, r, discharge_coefficient)
+
+
+nozzle_discharge_mass_flow_f32 = functools.partial(_discharge_flow, _discharge_f32)
 
 
 def nozzle_regime(area_ratio: float, back_pressure_ratio: float, k: float, *, single: bool = False) -> str:
@@ -223,7 +222,6 @@ def _solver(name: str) -> Callable[..., float]:
     def function(formula: str, q: float, *, single: bool = False, **inputs: float) -> float:
         return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single)[0]
 
-    function.__name__ = f"pipeline_{name}"
     return function
 
 
