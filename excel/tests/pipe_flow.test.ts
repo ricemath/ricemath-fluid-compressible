@@ -25,7 +25,10 @@ const adi = tables[1] ?? [];
 
 function close(got: number | undefined, want: number | undefined, tol: number): void {
   assert.ok(got !== undefined && want !== undefined);
-  assert.ok(Math.abs(got - want) <= tol * Math.abs(want), `got ${got}, want ${want}`);
+  assert.ok(
+    Math.abs(got - want) <= tol * Math.abs(want),
+    `got ${String(got)}, want ${String(want)}`,
+  );
 }
 
 await test("Given the isothermal reference rows, when the functions run, then they agree to 1e-9", (): void => {
