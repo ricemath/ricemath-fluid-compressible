@@ -17,13 +17,8 @@ internal static class PipeFlowX28Tests
         Errors();
     }
 
-    private static void Check(bool condition, string message)
-    {
-        if (!condition)
-        {
-            throw new InvalidOperationException(message);
-        }
-    }
+    private static void Check(bool condition, string message) =>
+        _ = condition ? 0 : throw new InvalidOperationException(message);
 
     private static string Pascal(string name) =>
         string.Concat(name.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
@@ -63,10 +58,7 @@ internal static class PipeFlowX28Tests
             foreach (Match m in Regex.Matches(header, @"int32_t (rm_comp_\w+)\(([^;]*), (?:double|float) \*out, rm_comp_error_detail \*detail\);"))
             {
                 string symbol = m.Groups[1].Value;
-                if (symbol.EndsWith("_propagate", StringComparison.Ordinal) || symbol.EndsWith("_u", StringComparison.Ordinal) || symbol.Contains("_u_", StringComparison.Ordinal))
-                {
-                    continue;
-                }
+                if (symbol.EndsWith("_propagate", StringComparison.Ordinal) || symbol.EndsWith("_u", StringComparison.Ordinal) || symbol.Contains("_u_", StringComparison.Ordinal)) { continue; }
 
                 bool single = symbol.EndsWith("_f32", StringComparison.Ordinal);
                 string name = Pascal(Regex.Replace(symbol[8..], "_f32$", string.Empty));
@@ -88,21 +80,9 @@ internal static class PipeFlowX28Tests
         bool inside = false;
         foreach (string line in lines)
         {
-            if (line.Contains("const " + tag + ":", StringComparison.Ordinal))
-            {
-                inside = true;
-                continue;
-            }
-
-            if (!inside)
-            {
-                continue;
-            }
-
-            if (line.StartsWith("];", StringComparison.Ordinal))
-            {
-                break;
-            }
+            if (line.Contains("const " + tag + ":", StringComparison.Ordinal)) { inside = true; continue; }
+            if (!inside) { continue; }
+            if (line.StartsWith("];", StringComparison.Ordinal)) { break; }
 
             string list = Regex.Replace(line.Trim(), @"[\[\]_ ]", string.Empty).TrimEnd(',');
             rows.Add(list.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray());
@@ -160,11 +140,7 @@ internal static class PipeFlowX28Tests
         var bits = new Dictionary<string, string[]>();
         foreach (string line in File.ReadLines(Path.Combine(root, "tests/data/plain_api.txt")))
         {
-            if (line.StartsWith("bits:", StringComparison.Ordinal))
-            {
-                string[] f = line.Split('\t');
-                bits[f[0]] = f[1].Split(',');
-            }
+            if (line.StartsWith("bits:", StringComparison.Ordinal)) { string[] f = line.Split('\t'); bits[f[0]] = f[1].Split(','); }
         }
 
         double[][] three = [[1.3, 2.0, 0.7], [1.4, 2.5, 0.8], [1.6, 3.0, 0.9]];
@@ -193,16 +169,8 @@ internal static class PipeFlowX28Tests
                 foreach (bool single in new[] { false, true })
                 {
                     string[] want = bits[$"bits:{name}:{(single ? "f32" : "f64")}:{i}"];
-                    var args = new List<object>();
-                    foreach (double v in values[i])
-                    {
-                        args.Add(single ? (object)(float)v : v);
-                    }
-
-                    if (branch != null)
-                    {
-                        args.Add(branch[i] == "strong" ? 1 : 0);
-                    }
+                    var args = values[i].Select(v => single ? (object)(float)v : v).ToList();
+                    if (branch != null) { args.Add(branch[i] == "strong" ? 1 : 0); }
 
                     double[] got = Call(name, args.ToArray());
                     Check(got.Length == want.Length, name + " result count");
