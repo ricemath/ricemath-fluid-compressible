@@ -142,6 +142,17 @@ export interface HighSpeedFunctions {
   vibrationalIsentropicPressureRatio: (gamma: number, thetaV: number, totalTemperature: number, temperature: number) => number;
   vibrationalNormalShock: (gamma: number, thetaV: number, mach: number, temperature: number) => Record<'pressureRatio' | 'densityRatio' | 'temperatureRatio', number>;
 }
+/** Pipe flow with friction. SI units: Pa, K, J/(kg K), m, kg/(m^2 s). `friction` is the Darcy factor; `loss` is f L / D. */
+export interface PipeFlowFunctions {
+  isothermalChokePressureRatio: (loss: number) => number;
+  isothermalMassFlux: (p1: number, p2: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number) =>
+    { massFlux: number; outletPressure: number; choked: boolean };
+  isothermalOutletPressure: (p1: number, massFlux: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number) => number;
+  isothermalInletPressure: (p2: number, massFlux: number, temperature: number, gasConstant: number, friction: number, length: number, diameter: number) => number;
+  adiabaticMassFlux: (gamma: number, p1: number, t1: number, p2: number, gasConstant: number, loss: number) =>
+    { massFlux: number; mach1: number; mach2: number; temperature2: number; outletPressure: number; choked: boolean };
+  volumetricFlowAtReference: (massFlow: number, gasConstant: number, referencePressure: number, referenceTemperature: number) => number;
+}
 export interface Compressible {
   version: string;
   exports: WebAssembly.Exports;
@@ -149,6 +160,7 @@ export interface Compressible {
   f64: Functions;
   f32: Functions;
   highSpeed: { readonly f64: HighSpeedFunctions; readonly f32: HighSpeedFunctions };
+  pipeFlow: { readonly f64: PipeFlowFunctions; readonly f32: PipeFlowFunctions };
 }
 /** With no argument, load the module file that the npm package holds next to the JavaScript file. */
 export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Compressible>;

@@ -1,0 +1,29 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: conical
+module: conical
+status: implemented
+row: COMPRESSIBLE-CONICAL-SHOCK
+functions: [conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll, conical_shock_wave_angle_taylor_maccoll]
+signatures: |
+  pub fn conical_shock_flow_taylor_maccoll<T: Float>(gamma: T, mach: T, beta: T) -> Result<ConeFlow<T>, Error>
+  pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(gamma: T, mach: T) -> Result<T, Error>
+  pub fn conical_shock_wave_angle_taylor_maccoll<T: Float>(gamma: T, mach: T, cone_angle: T, branch: ShockBranch) -> Result<T, Error>
+summary: "the conical shock of a sharp cone at zero incidence (Taylor-Maccoll equation): cone angle, surface Mach and pressure for a wave angle, the largest cone angle and the wave angle for a cone angle"
+fixture: tests/expansion_x28/refs.rs all
+formula: "dVr/dtheta = Vt; dVt/dtheta = (Vt^2 Vr - c (2 Vr + Vt cot theta)) / (c - Vt^2) with c = (gamma - 1) / 2 (1 - Vr^2 - Vt^2), integrated from the oblique-shock start values to Vt = 0"
+range_note: "gamma > 1, Mach above 1, wave angle between the Mach angle and a right angle; NoValue when no cone surface or no attached shock exists"
+citations:
+  - source: "G. I. Taylor and J. W. Maccoll, The air pressure on a cone moving at high speeds, Proceedings of the Royal Society A, 1933"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the values of tools/oracle/gen_expansion_x28.py (mpmath, scipy) in tests/expansion_x28/refs.rs"
+    test: tests/expansion_x28.rs
+  - route: X
+    what: "the wave angle returned for the cone angle of a reference row is the wave angle of that row on one of the two branches"
+    test: tests/expansion_x28.rs
+  - route: P
+    what: "the uncertain forms agree with central finite differences of the plain functions"
+    test: tests/uncertain_conical.rs
+types: [f32, f64]

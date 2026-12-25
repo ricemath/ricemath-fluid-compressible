@@ -11,12 +11,23 @@ const path = process.env.RICEMATH_FLUID_COMPRESSIBLE_WASM;
 assert.ok(path, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
 const wasm = await load(await readFile(path));
 setEngine(wasm);
-const bindings: Record<string, ((...args: number[]) => number) | undefined> = functions;
+// The pipe-flow functions take 4 to 7 arguments and two of them return a row, so they are tested in pipe_flow.test.ts.
+const pipeFlow = new Set([
+  "isothermal_choke_pressure_ratio",
+  "isothermal_mass_flux",
+  "isothermal_outlet_pressure",
+  "isothermal_inlet_pressure",
+  "adiabatic_mass_flux",
+  "volumetric_flow_at_reference",
+]);
+const bindings = Object.fromEntries(
+  Object.entries(functions).filter(([name]): boolean => !pipeFlow.has(name)),
+) as Record<string, ((...args: number[]) => number) | undefined>;
 
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)].map(
-  (match): string => match[1] ?? "",
-);
+const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)]
+  .map((match): string => match[1] ?? "")
+  .filter((id): boolean => !pipeFlow.has(id.toLowerCase()));
 
 function checkCoverage(available: typeof bindings): void {
   for (const member of Object.keys(wasm.f64).filter((name): boolean => name !== "call")) {

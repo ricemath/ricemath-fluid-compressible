@@ -133,10 +133,11 @@ await test("Given the guide, when each example is replayed, then the shown resul
     assert.ok(fn, `${id} is not a function`);
     let actual: string;
     try {
-      const value = fn(...args.split(",").map(Number));
-      actual = Array.isArray(value)
-        ? (value[0] ?? []).map((n): string => n.toPrecision(12)).join(", ")
-        : value.toPrecision(12);
+      const out = fn(...args.split(",").map(Number));
+      // A function that returns one row is shown as its numbers, separated by a comma and a space.
+      actual = Array.isArray(out)
+        ? (out[0] ?? []).map((x): string => x.toPrecision(12)).join(", ")
+        : out.toPrecision(12);
     } catch (error: unknown) {
       if (!(error instanceof Error)) throw error;
       actual = error.message;
