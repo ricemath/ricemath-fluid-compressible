@@ -1,8 +1,7 @@
 //! Rayleigh flow (flow with heat addition and no friction in a duct of constant area): the
 //! ratios to the sonic state.
 //!
-//! Status: implemented. Row `RAYLEIGH-FLOW-RATIOS`, spec `spec/rayleigh.yaml`, tests
-//! `tests/rayleigh.rs`.
+//! The specification is in `spec/rayleigh.yaml`; the tests are in `tests/rayleigh.rs`.
 //!
 //! Functions (each signature is the one in the spec). A star is the sonic state of the
 //! same flow:

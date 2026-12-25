@@ -35,14 +35,14 @@ def problems(line):
     return found
 
 
-def scan_lines(lines, name, keep):
+def scan_lines(lines, name, keep=None):
     bad = []
     in_code = False
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("```"):
             in_code = not in_code
             continue
-        if in_code or not keep(line):
+        if in_code or (keep is not None and not keep(line)):
             continue
         for reason in problems(line):
             bad.append(f"{name}:{number}: {reason}")
@@ -69,7 +69,7 @@ def check_repo():
     for path in targets():
         if path.suffix in (".md", ".html", ".txt", ".rst", ".yaml"):
             lines = path.read_text(encoding="utf-8").splitlines()
-            bad += scan_lines(lines, rel(path), lambda _line: True)
+            bad += scan_lines(lines, rel(path))
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         lines = path.read_text(encoding="utf-8").splitlines()
         bad += scan_lines(lines, rel(path), lambda line: CITATION.match(line) is not None)

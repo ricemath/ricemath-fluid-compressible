@@ -19,10 +19,10 @@ fixture: tests/pipeline/refs.rs all
 formula: "Q = C E (Ts/Ps)^a [dP2/(L SG^b T Z)]^n D^d with dP2 = p1^2 - p2^2; Spitzglass and Oliphant have their own D factor; Muller and IGT have mu and a flat SG power (the equations are in the module doc)"
 range_note: "all inputs finite and greater than 0, p2 < p1; empirical formulas for natural gas in the turbulent range; diameter by bisection on [1e-4, 1e3] m for Spitzglass and Oliphant; the derived or not-read items are named in docs/expansion/pipeline-formulas-and-compression-rs.md"
 citations:
-  - source: "The task text COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the task text; no fluids code was read"
+  - source: "The text that asked for this function, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the request; no fluids code was read"
     locator: "missing"
     read: via
-    via: "the work packet of the task COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS"
+    via: "the work packet"
   - source: "Menon, Gas Pipeline Hydraulics; Crane Technical Paper 410; GPSA Engineering Data Book; Coelho and Pinho 2007 (cited by the page above)"
     locator: "missing"
     read: none

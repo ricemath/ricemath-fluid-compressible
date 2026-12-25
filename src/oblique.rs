@@ -1,7 +1,7 @@
 //! The oblique shock: the deflection from the wave angle (the theta-beta-M relation), the
 //! downstream Mach number, the maximum deflection and the sonic point.
 //!
-//! Row `OBLIQUE-SHOCK-ANGLES`. Spec: `spec/oblique_shock.yaml`.
+//! The specification is in `spec/oblique_shock.yaml`.
 //! Replay and property tests: `tests/oblique.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
