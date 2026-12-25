@@ -93,7 +93,9 @@ def self_test() -> int:
         if got != want:
             print(f"FAIL: want {want} got {got}")
             bad = 1
-    if bad_exceptions({"a": "", "b": "Not written yet", "c": "needs a branch string", "d": "  "}) != ["a", "b", "d"]:
+    if bad_exceptions(
+        {"a": "", "b": "Not written yet", "c": "needs a branch string", "d": "  "}
+    ) != ["a", "b", "d"]:
         print("FAIL: bad_exceptions")
         bad = 1
     with tempfile.TemporaryDirectory() as d:
@@ -114,8 +116,14 @@ def main() -> int:
     ap.add_argument("--headers", default=str(root / "capi" / "include"))
     ap.add_argument("--ada", default=str(root / "ada"))
     ap.add_argument("--self-test", action="store_true")
-    ap.add_argument("--except", dest="excepts", action="append", default=[], metavar="NAME=REASON",
-                    help="add an exception (for tests); repeat as needed")
+    ap.add_argument(
+        "--except",
+        dest="excepts",
+        action="append",
+        default=[],
+        metavar="NAME=REASON",
+        help="add an exception (for tests); repeat as needed",
+    )
     args = ap.parse_args()
     if args.self_test:
         return self_test()
