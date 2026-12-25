@@ -58,18 +58,16 @@ package body Ricemath_Pipe_Flow is
        then Core.Invalid ("p2", "must not exceed p1")
        else Core.Value (F.Zero));
 
-   --  The first failed check of a list, or a success.
-   type Checks is array (Positive range <>) of F.Result;
-   function First_Failure (List : Checks) return F.Result;
-   function First_Failure (List : Checks) return F.Result is
-   begin
-      for Item of List loop
-         if not Item.Ok then
-            return Item;
-         end if;
-      end loop;
-      return Core.Value (F.Zero);
-   end First_Failure;
+   --  The first failed check of a list, or the last one when all pass.
+   function First_Failure (A, B : F.Result) return F.Result
+   is (if A.Ok then B else A);
+   function First_Failure (A, B, C : F.Result) return F.Result
+   is (First_Failure (A, First_Failure (B, C)));
+   function First_Failure (A, B, C, D : F.Result) return F.Result
+   is (First_Failure (A, First_Failure (B, C, D)));
+   function First_Failure
+     (A, B, C, D, E, G, H : F.Result) return F.Result
+   is (First_Failure (A, First_Failure (B, C, D, E), First_Failure (G, H)));
 
    generic
       with function Evaluate (X : Real) return F.Result;
@@ -105,9 +103,9 @@ package body Ricemath_Pipe_Flow is
    function Loss_Number (Ff, L, D : Real) return F.Result is
       Checked : constant F.Result :=
         First_Failure
-          ([Positive_Input ("friction_factor", Ff),
+          (Positive_Input ("friction_factor", Ff),
             Positive_Input ("length", L),
-            Positive_Input ("diameter", D)]);
+            Positive_Input ("diameter", D));
    begin
       if not Checked.Ok then
          return Checked;
@@ -143,8 +141,8 @@ package body Ricemath_Pipe_Flow is
    function Check_Isothermal
      (Temperature, Gas_Constant : Real) return F.Result
    is (First_Failure
-         ([Positive_Input ("temperature", Temperature),
-           Positive_Input ("gas_constant", Gas_Constant)]));
+         (Positive_Input ("temperature", Temperature),
+         Positive_Input ("gas_constant", Gas_Constant))));
 
    function Isothermal_Mass_Flux
      (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter
@@ -153,10 +151,10 @@ package body Ricemath_Pipe_Flow is
    is
       Checked : constant F.Result :=
         First_Failure
-          ([Positive_Input ("p1", P1),
+          (Positive_Input ("p1", P1),
             Positive_Input ("p2", P2),
             Order_Input (P1, P2),
-            Check_Isothermal (Temperature, Gas_Constant)]);
+            Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -203,9 +201,9 @@ package body Ricemath_Pipe_Flow is
    is
       Checked : constant F.Result :=
         First_Failure
-          ([Positive_Input ("p1", P1),
+          (Positive_Input ("p1", P1),
             Non_Negative_Input ("mass_flux", Mass_Flux),
-            Check_Isothermal (Temperature, Gas_Constant)]);
+            Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -254,9 +252,9 @@ package body Ricemath_Pipe_Flow is
    is
       Checked : constant F.Result :=
         First_Failure
-          ([Positive_Input ("p2", P2),
+          (Positive_Input ("p2", P2),
             Non_Negative_Input ("mass_flux", Mass_Flux),
-            Check_Isothermal (Temperature, Gas_Constant)]);
+            Check_Isothermal (Temperature, Gas_Constant));
       N       : constant F.Result :=
         (if Checked.Ok
          then Loss_Number (Friction_Factor, Length, Diameter)
@@ -306,13 +304,13 @@ package body Ricemath_Pipe_Flow is
          else Core.Value (F.Zero));
       Checked     : constant F.Result :=
         First_Failure
-          ([Gamma_Check,
+          (Gamma_Check,
             Positive_Input ("p1", P1),
             Positive_Input ("t1", T1),
             Positive_Input ("p2", P2),
             Order_Input (P1, P2),
             Positive_Input ("gas_constant", Gas_Constant),
-            Positive_Input ("loss", Loss)]);
+            Positive_Input ("loss", Loss));
    begin
       if not Checked.Ok then
          return Failed_Adi (Checked);
@@ -459,10 +457,10 @@ package body Ricemath_Pipe_Flow is
    is
       Checked : constant F.Result :=
         First_Failure
-          ([Non_Negative_Input ("mass_flow", Mass_Flow),
+          (Non_Negative_Input ("mass_flow", Mass_Flow),
             Positive_Input ("gas_constant", Gas_Constant),
             Positive_Input ("reference_pressure", Reference_Pressure),
-            Positive_Input ("reference_temperature", Reference_Temperature)]);
+            Positive_Input ("reference_temperature", Reference_Temperature));
    begin
       if not Checked.Ok then
          return Checked;
