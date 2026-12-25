@@ -50,6 +50,49 @@ fn matrix(wf: &str) -> Vec<(String, String)> {
     out
 }
 
+/// Returns the problems of the matrix, the flags, the count and the archive table.
+fn level_problems(wf: &str, doc: &str) -> Vec<String> {
+    let mut p = Vec::new();
+    let mut got = matrix(wf);
+    let mut want: Vec<(String, String)> = ENTRIES
+        .iter()
+        .map(|(t, l)| ((*t).to_string(), (*l).to_string()))
+        .collect();
+    got.sort();
+    want.sort();
+    if got != want {
+        p.push(format!("matrix is {got:?}"));
+    }
+    if !wf.contains("-C target-cpu=$LEVEL -C target-feature=-fma") || wf.contains("native") {
+        p.push("RUSTFLAGS text is wrong".into());
+    }
+    if !wf.contains("-eq 10") || wf.contains("-eq 5") {
+        p.push("archive count is not 10".into());
+    }
+    if !wf.contains("-arch=$arch -host_arch=$arch") || !wf.contains("VC.Tools.ARM64") {
+        p.push("Windows architecture is not set from the target".into());
+    }
+    if !wf.contains("python/tests/test_replay.py") || !wf.contains("built and not run") {
+        p.push("replay or not-run note missing".into());
+    }
+    if !doc.contains("| `ricemath-fluid-compressible-capi-<version>-<target>`")
+        && !doc.contains("### Archive table")
+    {
+        p.push("docs/c-api.md lacks the archive table".into());
+    }
+    if let (Some(a), Some(b)) = (
+        doc.find("-x86_64-unknown-linux-gnu` |"),
+        doc.find("-x86-64-v3` |"),
+    ) {
+        if a > b {
+            p.push("normal archive is not first in the table".into());
+        }
+    } else {
+        p.push("archive table rows missing".into());
+    }
+    p
+}
+
 /// Returns the problems found in the workflow text and the document text.
 fn problems(wf: &str, doc: &str) -> Vec<String> {
     let mut p = Vec::new();
@@ -93,43 +136,7 @@ fn problems(wf: &str, doc: &str) -> Vec<String> {
             }
         }
     }
-    let mut got = matrix(wf);
-    let mut want: Vec<(String, String)> = ENTRIES
-        .iter()
-        .map(|(t, l)| ((*t).to_string(), (*l).to_string()))
-        .collect();
-    got.sort();
-    want.sort();
-    if got != want {
-        p.push(format!("matrix is {got:?}"));
-    }
-    if !wf.contains("-C target-cpu=$LEVEL -C target-feature=-fma") || wf.contains("native") {
-        p.push("RUSTFLAGS text is wrong".into());
-    }
-    if !wf.contains("-eq 10") || wf.contains("-eq 5") {
-        p.push("archive count is not 10".into());
-    }
-    if !wf.contains("-arch=$arch -host_arch=$arch") || !wf.contains("VC.Tools.ARM64") {
-        p.push("Windows architecture is not set from the target".into());
-    }
-    if !wf.contains("python/tests/test_replay.py") || !wf.contains("built and not run") {
-        p.push("replay or not-run note missing".into());
-    }
-    if !doc.contains("| `ricemath-fluid-compressible-capi-<version>-<target>`")
-        && !doc.contains("### Archive table")
-    {
-        p.push("docs/c-api.md lacks the archive table".into());
-    }
-    if let (Some(a), Some(b)) = (
-        doc.find("-x86_64-unknown-linux-gnu` |"),
-        doc.find("-x86-64-v3` |"),
-    ) {
-        if a > b {
-            p.push("normal archive is not first in the table".into());
-        }
-    } else {
-        p.push("archive table rows missing".into());
-    }
+    p.extend(level_problems(wf, doc));
     for t in [
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-fluid-compressible/releases",

@@ -662,7 +662,9 @@ test("platform workflows retain the template matrices and library replay", () =>
       const parts = matrix(source)[0]
         .replace(/^            level: .*\n/gm, "")
         .split(/(?=^          - target:)/m);
-      const kept = parts.filter((part) => template.includes(part));
+      const kept = parts.filter(
+        (part, i) => template.includes(part) && parts.indexOf(part) === i,
+      );
       assert.equal(parts.length - kept.length, 5, "added matrix entries");
       return [kept.join("")];
     };
