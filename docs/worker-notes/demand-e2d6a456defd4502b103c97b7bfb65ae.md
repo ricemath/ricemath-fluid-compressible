@@ -2,3 +2,4 @@
 - Keeping gate.sh and test files within scope; running only focused tests, not the full gate.
 - Added # Panics doc and must_use to tool_present; next: clippy on capi tests.
 - clippy and fmt clean on capi; running no-tool test on capi package.
+- 2026-12-25T20:50:07Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: capi/tests/tool_present/mod.rs, docs/worker-notes/demand-e2d6a456defd4502b103c97b7bfb65ae-20261225-144835.md, docs/worker-notes/demand-e2d6a456defd4502b103c97b7bfb65ae.md, tests/tool_present/mod.rs.
