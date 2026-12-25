@@ -57,8 +57,9 @@ fn ada_first_half_of_forms_is_not_missing() {
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     let missing: Vec<&str> = text.lines().collect();
-    // First half (round up) of the 46 names missing before this task, in alphabetical order.
-    assert_eq!(missing.len(), 23, "{text}");
+    // First half (round up) of the 46 names missing before this task, in alphabetical order, plus the
+    // 11 X28 names whose C forms exist and whose Ada forms are not written yet.
+    assert_eq!(missing.len(), 23 + 11, "{text}");
     let mut sorted = missing.clone();
     sorted.sort_unstable();
     assert_eq!(missing, sorted);
