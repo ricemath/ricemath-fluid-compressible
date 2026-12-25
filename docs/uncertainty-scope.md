@@ -26,6 +26,15 @@ Each record component needs its own standard deviation.
 | `batch_kernel` | Out of scope: helper returning a kernel name | build and CPU selection | [batch.rs](../src/batch.rs#L65) |
 | `isentropic_temperature_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
 | `normal_shock_pressure_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
+| `isothermal_work_compression` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L88) |
+| `isentropic_work_compression` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L111) |
+| `isentropic_t_rise_compression` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L144) |
+| `polytropic_exponent` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L175) |
+| `polytropic_efficiency_from_exponent` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L201) |
+| `isentropic_efficiency_from_polytropic` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L250) |
+| `polytropic_efficiency_from_isentropic` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L277) |
+| `compression_power` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L315) |
+| `compression_power_mass` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L334) |
 | `conical_shock_flow_taylor_maccoll` | In scope | M >= 1; mu <= beta <= pi/2; a cone surface must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L135) |
 | `conical_shock_max_cone_angle_taylor_maccoll` | In scope | M > 1; a positive attached cone must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L224) |
 | `conical_shock_wave_angle_taylor_maccoll` | In scope | M > 1; 0 < cone_angle <= computed maximum; branch weak or strong | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L275) |
@@ -65,12 +74,6 @@ Each record component needs its own standard deviation.
 | `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L148) |
 | `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L203) |
 | `isentropic_mach_from_area_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L264) |
-| `isothermal_choke_pressure_ratio` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L158) |
-| `isothermal_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L203) |
-| `isothermal_outlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L272) |
-| `isothermal_inlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
-| `adiabatic_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
-| `volumetric_flow_at_reference` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
 | `normal_shock_mach` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L88) |
 | `normal_shock_pressure_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L138) |
 | `normal_shock_density_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L187) |
@@ -106,6 +109,19 @@ Each record component needs its own standard deviation.
 | `oblique_shock_sonic_wave_angle` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L349) |
 | `oblique_shock_sonic_deflection` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L392) |
 | `oblique_shock_wave_angle` | In scope | M >= 1; 0 <= theta <= theta_max(g,M); branch weak or strong | theta=0 explicit branch answers; O-peak inverse singularity; inherits A at M=2; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique_wave.rs](../src/oblique_wave.rs#L94) |
+| `isothermal_choke_pressure_ratio` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L158) |
+| `isothermal_mass_flux` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L203) |
+| `isothermal_outlet_pressure` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L272) |
+| `isothermal_inlet_pressure` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
+| `adiabatic_mass_flux` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
+| `volumetric_flow_at_reference` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
+| `pipeline_flow` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L403) |
+| `pipeline_flow_all` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L426) |
+| `pipeline_inlet_pressure` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L463) |
+| `pipeline_outlet_pressure` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L490) |
+| `pipeline_length` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L522) |
+| `pipeline_diameter` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L551) |
+| `pipeline_flow_budget` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L693) |
 | `prandtl_meyer_angle` | In scope | M >= 1 | P24/P53; M=1 endpoint (zero angle, right slope 0); [prandtl_meyer.rs](../src/prandtl_meyer.rs#L97) |
 | `prandtl_meyer_max_angle` | In scope | g > 1 | Domain edges only; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L169) |
 | `prandtl_meyer_mach` | In scope | 0 <= nu < (pi/2)(sqrt((g+1)/(g-1))-1) | inherits P24/P53 through inversion; nu=0 endpoint, infinite right slope; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L222) |
