@@ -5,10 +5,10 @@ SOURCES <- new.env()
 aff <- function(nominal, std_dev) {
   key <- as.character(length(ls(SOURCES)) + 1L)
   assign(key, 1, envir = SOURCES)
-  structure(list(nominal = nominal, terms = setNames(std_dev, key)), class = c("aff", "uncertain"))
+  structure(list(nominal = nominal, terms = setNames(std_dev, key), raw = std_dev), class = c("aff", "uncertain"))
 }
 nominal.aff <- function(x) x$nominal
-std_dev.aff <- function(x) sqrt(sum(x$terms^2))
+std_dev.aff <- function(x) if (is.null(x$raw)) sqrt(sum(x$terms^2)) else x$raw
 covariance.aff <- function(x, y) {
   keys <- intersect(names(x$terms), names(y$terms))
   sum(x$terms[keys] * y$terms[keys])
