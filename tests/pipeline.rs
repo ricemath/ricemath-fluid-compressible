@@ -19,6 +19,8 @@ fn close(got: f64, want: f64, tol: f64) {
     );
 }
 
+type Edit = fn(&mut PipelineInput<f64>);
+
 fn page_input() -> PipelineInput<f64> {
     PipelineInput::new(0.693, 277.15, 160_000.0, 0.340, 9.0e6, 2.0e6)
 }
@@ -30,9 +32,14 @@ fn invalid(r: Result<impl core::fmt::Debug, Error>, name: &str) {
     }
 }
 
+fn formula_of(x: f64) -> PipelineFormula {
+    let k = (0_u8..8).find(|&k| (f64::from(k) - x).abs() < 0.5).unwrap();
+    PIPELINE_FORMULAS[usize::from(k)]
+}
+
 fn case(row: &[f64; 11]) -> (PipelineFormula, PipelineInput<f64>, f64) {
-    let f = PIPELINE_FORMULAS[row[0] as usize];
-    let mut i = PipelineInput::new(row[1 + 0], row[2], row[3], row[4], row[5], row[6]);
+    let f = formula_of(row[0]);
+    let mut i = PipelineInput::new(row[1], row[2], row[3], row[4], row[5], row[6]);
     i.z_avg = row[7];
     i.efficiency = row[8];
     i.viscosity = row[9];
@@ -42,7 +49,7 @@ fn case(row: &[f64; 11]) -> (PipelineFormula, PipelineInput<f64>, f64) {
 #[test]
 fn page_example_matches_rounded_constants_and_page() {
     for row in refs::PAGE {
-        let f = PIPELINE_FORMULAS[row[0] as usize];
+        let f = formula_of(row[0]);
         let mut i = page_input();
         i.efficiency = row[1];
         let q = pipeline_flow(f, &i).unwrap();
@@ -82,7 +89,7 @@ fn sixty_cases_and_inverses() {
 fn invalid_inputs() {
     let f = PipelineFormula::Weymouth;
     let ok = page_input();
-    let set: [(&str, fn(&mut PipelineInput<f64>)); 10] = [
+    let set: [(&str, Edit); 10] = [
         ("sg", |i| i.sg = 0.0),
         ("t_avg", |i| i.t_avg = -1.0),
         ("length", |i| i.length = 0.0),
@@ -166,7 +173,7 @@ fn uncertainty_matches_finite_difference() {
                 pipeline_flow(f, &j).unwrap()
             };
             let d = (set(xs[k] + h) - set(xs[k] - h)) / (2.0 * h);
-            if d != 0.0 {
+            if d.abs() > 1e-300 {
                 close(p.gradient[k], d, 1e-6);
             } else {
                 assert!(p.gradient[k].abs() < 1e-12);
