@@ -13,11 +13,8 @@ package body Pipe_Flow_Tests is
    Max_Rows : constant := 32;
    --  Reads the rows of tests/pipe_flow/refs.rs in place. Section 1 is the
    --  isothermal table (8 columns), section 2 the adiabatic one (6).
-   procedure Load
-     (Iso, Adi : out Rows; Iso_Count, Adi_Count : out Natural);
-   procedure Load
-     (Iso, Adi : out Rows; Iso_Count, Adi_Count : out Natural)
-   is
+   procedure Load (Iso, Adi : out Rows; Iso_Count, Adi_Count : out Natural);
+   procedure Load (Iso, Adi : out Rows; Iso_Count, Adi_Count : out Natural) is
       File    : Ada.Text_IO.File_Type;
       Section : Natural := 0;
    begin
@@ -25,8 +22,7 @@ package body Pipe_Flow_Tests is
       Adi := [others => [others => 0.0]];
       Iso_Count := 0;
       Adi_Count := 0;
-      Ada.Text_IO.Open
-        (File, Ada.Text_IO.In_File, "tests/pipe_flow/refs.rs");
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/pipe_flow/refs.rs");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
             Line  : constant String := Ada.Text_IO.Get_Line (File);
@@ -76,16 +72,16 @@ package body Pipe_Flow_Tests is
    function Near (Got, Want, Tol : Long_Float) return Boolean
    is (abs (Got - Want) <= Tol * abs (Want));
    procedure Run is
-      Iso, Adi                : Rows (1 .. Max_Rows);
-      Iso_Count, Adi_Count    : Natural;
-      Gas                     : constant Long_Float := 287.05;
+      Iso, Adi             : Rows (1 .. Max_Rows);
+      Iso_Count, Adi_Count : Natural;
+      Gas                  : constant Long_Float := 287.05;
    begin
       Load (Iso, Adi, Iso_Count, Adi_Count);
       Assert (Iso_Count > 0 and then Adi_Count > 0, "reference rows read");
       for K in 1 .. Iso_Count loop
          declare
-            R    : Row renames Iso (K);
-            Flow : constant P.Isothermal_Result :=
+            R     : Row renames Iso (K);
+            Flow  : constant P.Isothermal_Result :=
               P.Isothermal_Mass_Flux
                 (R (1), R (8), R (3), R (4), R (5), R (6), R (7));
             Out_P : constant F.Result :=
@@ -97,24 +93,27 @@ package body Pipe_Flow_Tests is
          begin
             Assert (Flow.Ok and then not Flow.Value.Choked, "iso ok");
             Assert (Near (Flow.Value.Mass_Flux, R (2), 1.0e-9), "iso flux");
-            Assert (Out_P.Ok and then Near (Out_P.Value, R (8), 1.0e-9),
-                    "iso outlet pressure");
-            Assert (In_P.Ok and then Near (In_P.Value, R (1), 1.0e-9),
-                    "iso inlet pressure");
+            Assert
+              (Out_P.Ok and then Near (Out_P.Value, R (8), 1.0e-9),
+               "iso outlet pressure");
+            Assert
+              (In_P.Ok and then Near (In_P.Value, R (1), 1.0e-9),
+               "iso inlet pressure");
          end;
       end loop;
       for K in 1 .. Adi_Count loop
          declare
             R    : Row renames Adi (K);
             Flow : constant P.Adiabatic_Result :=
-              P.Adiabatic_Mass_Flux (R (1), 3.0e5, 300.0, 3.0e5 * R (5),
-                                     Gas, R (3));
+              P.Adiabatic_Mass_Flux
+                (R (1), 3.0e5, 300.0, 3.0e5 * R (5), Gas, R (3));
          begin
             Assert (Flow.Ok and then not Flow.Value.Choked, "adi ok");
             Assert (Near (Flow.Value.Mach1, R (2), 1.0e-8), "adi mach1");
             Assert (Near (Flow.Value.Mach2, R (4), 1.0e-8), "adi mach2");
-            Assert (Near (Flow.Value.Temperature2, 300.0 * R (6), 1.0e-9),
-                    "adi temperature");
+            Assert
+              (Near (Flow.Value.Temperature2, 300.0 * R (6), 1.0e-9),
+               "adi temperature");
          end;
       end loop;
       declare
@@ -124,21 +123,31 @@ package body Pipe_Flow_Tests is
            P.Volumetric_Flow_At_Reference (2.0, Gas, 101_325.0, 273.15);
          Ratio  : constant F.Result := P.Isothermal_Choke_Pressure_Ratio (0.0);
          Bad    : constant P.Isothermal_Result :=
-           P.Isothermal_Mass_Flux
-             (0.0, 4.5e5, 300.0, Gas, 0.02, 100.0, 0.05);
+           P.Isothermal_Mass_Flux (0.0, 4.5e5, 300.0, Gas, 0.02, 100.0, 0.05);
          Bad_V  : constant F.Result :=
            P.Volumetric_Flow_At_Reference (1.0, Gas, 1.0e5, 0.0);
       begin
-         Assert (Choked.Ok and then Choked.Value.Choked
-                 and then Choked.Value.Mach2 = 1.0, "adiabatic choke");
-         Assert (Q.Ok and then Near (Q.Value, 2.0 * Gas * 273.15 / 101_325.0,
-                                     1.0e-14), "volume flow");
+         Assert
+           (Choked.Ok
+            and then Choked.Value.Choked
+            and then Choked.Value.Mach2 = 1.0,
+            "adiabatic choke");
+         Assert
+           (Q.Ok
+            and then Near (Q.Value, 2.0 * Gas * 273.15 / 101_325.0, 1.0e-14),
+            "volume flow");
          Assert (Ratio.Ok and then Ratio.Value = 1.0, "zero loss ratio");
-         Assert (not Bad.Ok and then Bad.Kind = Invalid_Input
-                 and then Bad.Failure.Name = "p1", "invalid p1");
-         Assert (not Bad_V.Ok and then Bad_V.Kind = Invalid_Input
-                 and then Bad_V.Failure.Name = "reference_temperature",
-                 "invalid reference temperature");
+         Assert
+           (not Bad.Ok
+            and then Bad.Kind = Invalid_Input
+            and then Bad.Failure.Name = "p1",
+            "invalid p1");
+         Assert
+           (not Bad_V.Ok
+            and then Bad_V.Kind = Invalid_Input
+            and then Bad_V.Failure.Name = "reference_temperature",
+            "invalid reference temperature");
       end;
    end Run;
 end Pipe_Flow_Tests;
+
