@@ -133,7 +133,7 @@ static const rmx_uentry *find_measured(const mxArray *p)
     }
     mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument",
                       "%s does not accept measured inputs", name);
-    return NULL;
+    return &rmx_utable[0];
 }
 static void measured_error(int32_t code, const rm_comp_error_detail *detail)
 {

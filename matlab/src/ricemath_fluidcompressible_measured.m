@@ -55,7 +55,8 @@ function x = scalar_of(arg, label, part)
             id = 'bad_std_dev';
         end
         error(['ricemath:fluidcompressible:' id], ...
-              'input %s: %s must be a real numeric scalar (std_dev is the field name)', label, part);
+              'input %s: %s must be a real numeric scalar (std_dev is the field name)', ...
+              label, part);
     end
     x = double(arg);
 end

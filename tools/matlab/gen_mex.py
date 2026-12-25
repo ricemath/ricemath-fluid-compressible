@@ -79,8 +79,8 @@ def measured_table(rows: list[tuple]) -> list[str]:
     have = measured_names()
     out = ["typedef int32_t (*rmx_ucall)(const double *v, const double *s, int32_t k,",
            "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail);",
-           "typedef struct rmx_uentry {\n    const char *name;\n    const char *args;\n"
-           "    int nfloat;\n    int has_int;\n    rmx_ucall call;\n} rmx_uentry;\n"]
+           ("typedef struct rmx_uentry {\n    const char *name;\n    const char *args;\n"
+            "    int nfloat;\n    int has_int;\n    rmx_ucall call;\n} rmx_uentry;\n")]
     used = [r for r in rows if r[0] in have]
     for name, _section, _floats, int_name in used:
         out += [f"static int32_t rmxu_{name}(const double *v, const double *s, int32_t k,",

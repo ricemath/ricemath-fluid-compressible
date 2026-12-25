@@ -39,7 +39,8 @@ end
 %!test
 %! % The measured results agree with the shared reference table.
 %! here = fileparts(which('run_tests'));
-%! lines = strsplit(strtrim(fileread(fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv'))), "\n");
+%! table = fullfile(here, '..', '..', 'tests', 'data', 'uncertain_reference.tsv');
+%! lines = strsplit(strtrim(fileread(table)), "\n");
 %! codes = struct('sub', 0, 'super', 1, 'sup', 1, 'weak', 0, 'strong', 1);
 %! rows = 0;
 %! for i = 1:numel(lines)
@@ -67,7 +68,8 @@ end
 %!   r = f(rec(num(1), num(3)), rec(num(2), num(4)), tail{:});
 %!   assert(r.value, f(num(1), num(2), tail{:}));
 %!   assert(r.std_dev, num(8), 1e-8 * (1 + abs(num(8))) + 1e-8 * abs(num(8)));
-%!   assert(r.std_dev, sqrt((r.gradient(1) * num(3))^2 + (r.gradient(2) * num(4))^2), 1e-12 * (1 + r.std_dev));
+%!   var = (r.gradient(1) * num(3))^2 + (r.gradient(2) * num(4))^2;
+%!   assert(r.std_dev, sqrt(var), 1e-12 * (1 + r.std_dev));
 %!   z = f(num(1), rec(num(2), 0), tail{:});
 %!   assert(z.std_dev, 0);
 %!   rows = rows + 1;
