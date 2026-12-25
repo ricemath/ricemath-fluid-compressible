@@ -1,3 +1,4 @@
+Kind errorKind(int)
 String errorKindName(int)
 String statusName(int)
 String version()

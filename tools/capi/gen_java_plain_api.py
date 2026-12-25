@@ -13,8 +13,8 @@ REV = sys.argv[1] if len(sys.argv) > 1 else "b8ee4c98^"
 PATH = "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
 text = subprocess.run(["git", "show", f"{REV}:{PATH}"], check=True, capture_output=True, text=True).stdout
 rows = []
-for m in re.finditer(r"public static (double|float|int|long|boolean|String|void) (\w+)\(([^)]*)\)", text):
+for m in re.finditer(r"public static (double|float|int|long|boolean|String|void|FluidCompressibleException\.Kind) (\w+)\(([^)]*)\)", text):
     params = ",".join(p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip())
-    rows.append(f"{m.group(1)} {m.group(2)}({params})")
+    rows.append(f"{m.group(1).rsplit('.', 1)[-1]} {m.group(2)}({params})")
 with open("tests/data/java_plain_api.txt", "w") as out:
     out.write("".join(r + "\n" for r in sorted(rows)))
