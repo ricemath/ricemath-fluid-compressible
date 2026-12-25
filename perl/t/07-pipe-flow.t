@@ -41,31 +41,31 @@ sub near {
     my ( $got, $want, $tol, $what ) = @_;
     return ok( abs( $got - $want ) <= $tol * abs $want, "$what: got $got, want $want" );
 }
-sub call { my ( $name, @args ) = @_; return $package->can($name)->(@args) }
+sub call_fn { my ( $name, @args ) = @_; return $package->can($name)->(@args) }
 
 # Given the reference rows, when each function runs, then the result is inside the tolerance of
 # tests/pipe_flow.rs.
 for my $row ( @{ $rows{ISO} } ) {
     my ( $p1, $g, $t, $r, $f, $l, $d, $p2 ) = @{$row};
-    my ( $flux, $out, $choked ) = call( isothermal_mass_flux => $p1, $p2, $t, $r, $f, $l, $d );
+    my ( $flux, $out, $choked ) = call_fn( isothermal_mass_flux => $p1, $p2, $t, $r, $f, $l, $d );
     is( $choked, 0, 'isothermal flow is not choked' );
     near( $flux, $g, 1e-9, 'isothermal_mass_flux' );
-    near( call( isothermal_outlet_pressure => $p1, $g, $t, $r, $f, $l, $d ),
+    near( call_fn( isothermal_outlet_pressure => $p1, $g, $t, $r, $f, $l, $d ),
         $p2, 1e-9, 'isothermal_outlet_pressure' );
-    near( call( isothermal_inlet_pressure => $p2, $g, $t, $r, $f, $l, $d ),
+    near( call_fn( isothermal_inlet_pressure => $p2, $g, $t, $r, $f, $l, $d ),
         $p1, 1e-9, 'isothermal_inlet_pressure' );
 }
-my $ratio = call( isothermal_choke_pressure_ratio => 0.02 * 100 / 0.05 );
-is( call( isothermal_choke_pressure_ratio => 0 ), 1, 'no loss gives ratio 1' );
+my $ratio = call_fn( isothermal_choke_pressure_ratio => 0.02 * 100 / 0.05 );
+is( call_fn( isothermal_choke_pressure_ratio => 0 ), 1, 'no loss gives ratio 1' );
 near( $ratio**2 - 1 - 2 * log $ratio, 40, 1e-9, 'the choke ratio solves its equation' );
-my @choked = call( isothermal_mass_flux => 5e5, 1e3, 300, 287.05, 0.02, 100, 0.05 );
+my @choked = call_fn( isothermal_mass_flux => 5e5, 1e3, 300, 287.05, 0.02, 100, 0.05 );
 is( $choked[2], 1, 'a low outlet pressure chokes the flow' );
 near( $choked[1], 5e5 / $ratio, 1e-9, 'choked outlet pressure' );
 my ( $r, $t1, $p1 ) = ( 287.05, 300, 3e5 );
 
 for my $row ( @{ $rows{ADI} } ) {
     my ( $gamma, $m1, $n, $m2, $pr, $tr ) = @{$row};
-    my @flow = call( adiabatic_mass_flux => $gamma, $p1, $t1, $p1 * $pr, $r, $n );
+    my @flow = call_fn( adiabatic_mass_flux => $gamma, $p1, $t1, $p1 * $pr, $r, $n );
     is( scalar @flow, 6, 'adiabatic_mass_flux gives 6 numbers' );
     is( $flow[5],     0, 'adiabatic flow is not choked' );
     near( $flow[1], $m1,       1e-8, 'adiabatic Mach 1' );
@@ -73,18 +73,18 @@ for my $row ( @{ $rows{ADI} } ) {
     near( $flow[3], $t1 * $tr, 1e-9, 'adiabatic outlet temperature' );
     near( $flow[0], $p1 * $m1 * sqrt( $gamma / ( $r * $t1 ) ), 1e-8, 'adiabatic mass flux' );
 }
-my @adi_choked = call( adiabatic_mass_flux => 1.4, 3e5, 300, 1e3, 287.05, 32 );
+my @adi_choked = call_fn( adiabatic_mass_flux => 1.4, 3e5, 300, 1e3, 287.05, 32 );
 is( [ $adi_choked[2], $adi_choked[5] ], [ 1, 1 ], 'the adiabatic flow chokes at Mach 1' );
 near(
-    call( volumetric_flow_at_reference => 2, 287.05, 101_325, 273.15 ),
+    call_fn( volumetric_flow_at_reference => 2, 287.05, 101_325, 273.15 ),
     2 * 287.05 * 273.15 / 101_325,
     1e-14, 'volumetric_flow_at_reference'
 );
-is( call( volumetric_flow_at_reference => 0, 287.05, 1e5, 300 ), 0, 'zero mass flow' );
+is( call_fn( volumetric_flow_at_reference => 0, 287.05, 1e5, 300 ), 0, 'zero mass flow' );
 
 # The f32 forms agree with the f64 forms.
 my ( $a, $g32 ) = ( $rows{ISO}[0], undef );
-($g32) = call( isothermal_mass_flux_f32 => @{$a}[ 0, 7, 2 .. 6 ] );
+($g32) = call_fn( isothermal_mass_flux_f32 => @{$a}[ 0, 7, 2 .. 6 ] );
 near( $g32, $a->[1], 1e-3, 'isothermal_mass_flux_f32' );
 
 # Given an invalid input, when a function runs, then it throws an error of the main module.
@@ -94,17 +94,17 @@ for my $case (
     [ isothermal_choke_pressure_ratio => -1 ],
     [ isothermal_outlet_pressure      => 5e5, 100,    300, 287.05, 0.02,   100, 0 ],
     [ isothermal_inlet_pressure       => 4e5, 100,    300, 287.05, 0.02,   -1,  0.05 ],
-    [ adiabatic_mass_flux             => 0.5, 3e5,    300, 2e5,    287.05,  5 ],
+    [ adiabatic_mass_flux             => 0.5, 3e5,    300, 2e5,    287.05, 5 ],
     [ volumetric_flow_at_reference    => 1,   287.05, 0,   300 ],
     )
 {
     my ( $name, @args ) = @{$case};
     isa_ok(
-        dies { call( $name, @args ) },
+        dies { call_fn( $name, @args ) },
         ['Math::RiceMath::FluidCompressible::Error::InvalidInput'],
         "$name rejects an invalid input"
     );
-    ok( dies { call( $name, @args, 1 ) }, "$name rejects a wrong argument count" );
+    ok( dies { call_fn( $name, @args, 1 ) }, "$name rejects a wrong argument count" );
 }
 
 # Given the C header, when the module is read, then every pipe flow function is in it.
