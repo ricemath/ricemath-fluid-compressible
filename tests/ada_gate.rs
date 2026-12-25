@@ -1,8 +1,11 @@
 //! Ada uncertainty coverage in the gate, and the Ada user page.
 //! Given/When/Then tests. The gate itself is never run here.
+/// Helper that checks whether a program starts.
+pub mod tool_present;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
+use tool_present::tool_present;
 
 const CHECK: &str = "tools/check_ada_uncertain_coverage.py";
 
@@ -19,6 +22,9 @@ fn run_check(ada: &str) -> (bool, String) {
 
 #[test]
 fn gate_runs_coverage_check_on_real_tree() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given tools/gate.sh, When we look for the real-tree check, Then a step runs it
     // as its own line, and `set -e` stops the gate on a non-zero exit.
     let gate = fs::read_to_string("tools/gate.sh").unwrap();
@@ -31,6 +37,9 @@ fn gate_runs_coverage_check_on_real_tree() {
 
 #[test]
 fn removed_form_fails_the_gate_step() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given a temporary copy of ada/ with one form removed, When the gate command runs
     // on it, Then it exits non-zero and prints the name.
     let tmp = std::env::temp_dir().join(format!("ada_gate_copy_{}", std::process::id()));
@@ -59,6 +68,9 @@ fn removed_form_fails_the_gate_step() {
 
 #[test]
 fn real_tree_is_complete() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the real capi/include/ and ada/, When the command runs, Then exit 0 with no name.
     let (ok, out) = run_check("ada");
     assert!(ok, "{out}");
@@ -88,7 +100,7 @@ fn user_page_names_each_function() {
 fn page_example_runs_and_prints_the_page_result() {
     // Given the measured example on docs/ada.md, When built and run, Then it prints
     // the text that the page shows. Skipped when gprbuild is absent (as in the gate).
-    if Command::new("gprbuild").arg("--version").output().is_err() {
+    if !tool_present("gprbuild", "--version") {
         eprintln!("SKIPPED: gprbuild not installed");
         return;
     }
