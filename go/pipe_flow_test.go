@@ -3,7 +3,6 @@ package fluidcompressible
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,10 +11,7 @@ import (
 // pipeRefs reads the reference rows of tests/pipe_flow/refs.rs in place: the rows of ISO then ADI.
 func pipeRefs(t *testing.T) (iso, adi [][]float64) {
 	t.Helper()
-	text, err := os.ReadFile("../tests/pipe_flow/refs.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "tests/pipe_flow/refs.rs")
 	var into *[][]float64
 	for _, line := range strings.Split(string(text), "\n") {
 		line = strings.TrimSpace(line)
