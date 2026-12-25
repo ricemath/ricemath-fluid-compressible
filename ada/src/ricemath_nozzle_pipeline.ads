@@ -80,8 +80,7 @@ package Ricemath_Nozzle_Pipeline with SPARK_Mode => Off is
    --  Invalid_Input names the first bad input. No_Value: not finite.
    function Mass_Flow_Parameter (Mach, K : Real) return F.Result;
    function Choked_Flow_Parameter (K : Real) return F.Result;
-   function Mass_Flow
-     (Area, Mach, P0, T0, K, R : Real) return F.Result;
+   function Mass_Flow (Area, Mach, P0, T0, K, R : Real) return F.Result;
    function Choked_Mass_Flow
      (Throat_Area, P0, T0, K, R : Real) return F.Result;
    function Throat_Area_For_Mass_Flow
@@ -90,8 +89,7 @@ package Ricemath_Nozzle_Pipeline with SPARK_Mode => Off is
    function Discharge_Mass_Flow
      (Area, P0, T0, Back_Pressure, K, R, Discharge_Coefficient : Real)
       return Discharge_Result;
-   function Nozzle_Pressure_Ratios
-     (Area_Ratio, K : Real) return Ratios_Result;
+   function Nozzle_Pressure_Ratios (Area_Ratio, K : Real) return Ratios_Result;
    function Nozzle_Regime_Of
      (Area_Ratio, Back_Pressure_Ratio, K : Real) return Regime_Result;
    --  No_Value: the regime is not Shock_Inside.
@@ -156,15 +154,13 @@ package Ricemath_Nozzle_Pipeline with SPARK_Mode => Off is
       return F.Result;
 
    Gas_Constant : constant Long_Float := 8.31446261815324;
-   function Isothermal_Work_Compression
-     (P1, P2, T, Z : Real) return F.Result;
+   function Isothermal_Work_Compression (P1, P2, T, Z : Real) return F.Result;
    function Isentropic_Work_Compression
      (T1, K, P1, P2, Z, Eta : Real) return F.Result;
    function Isentropic_T_Rise_Compression
      (T1, P1, P2, K, Eta : Real) return F.Result;
    function Polytropic_Exponent (K, Eta_P : Real) return F.Result;
-   function Polytropic_Efficiency_From_Exponent
-     (K, N : Real) return F.Result;
+   function Polytropic_Efficiency_From_Exponent (K, N : Real) return F.Result;
    function Isentropic_Efficiency_From_Polytropic
      (Pressure_Ratio, K, Eta_P : Real) return F.Result;
    function Polytropic_Efficiency_From_Isentropic

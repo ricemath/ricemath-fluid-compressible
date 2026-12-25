@@ -26,7 +26,9 @@ package body Nozzle_Pipeline_Tests is
          declare
             Ch : constant Character := Line (I);
          begin
-            if Ch = Character'Val (9) or else Ch = ',' or else Ch = ']'
+            if Ch = Character'Val (9)
+              or else Ch = ','
+              or else Ch = ']'
               or else Ch = ';'
             then
                if Last > 0 then
@@ -89,7 +91,8 @@ package body Nozzle_Pipeline_Tests is
          begin
             if Ada.Strings.Fixed.Index (Line, "const " & Name & ":") > 0 then
                Mark := True;
-            elsif Mark and then Line'Length > 5
+            elsif Mark
+              and then Line'Length > 5
               and then Line (Line'First .. Line'First + 4) = "    ["
             then
                Parse (Line, Line'First, R);
@@ -182,8 +185,7 @@ package body Nozzle_Pipeline_Tests is
    end Check_Cf;
    procedure Check_Regime (R : Row);
    procedure Check_Regime (R : Row) is
-      G : constant N.Regime_Result :=
-        N.Nozzle_Regime_Of (R (2), R (3), R (1));
+      G : constant N.Regime_Result := N.Nozzle_Regime_Of (R (2), R (3), R (1));
    begin
       Assert
         (G.Ok and then N.Nozzle_Regime'Pos (G.Value) = Integer (R (4)),
@@ -230,8 +232,11 @@ package body Nozzle_Pipeline_Tests is
    procedure Check_Cstar (R : Row);
    procedure Check_Cstar (R : Row) is
    begin
-      Good (N.Characteristic_Velocity (R (1), R (2), R (3)), R (4), 1.0e-11,
-            "c*");
+      Good
+        (N.Characteristic_Velocity (R (1), R (2), R (3)),
+         R (4),
+         1.0e-11,
+         "c*");
    end Check_Cstar;
    procedure Check_Isp (R : Row);
    procedure Check_Isp (R : Row) is
@@ -326,8 +331,8 @@ package body Nozzle_Pipeline_Tests is
       declare
          Refs_C : constant String := "tests/pipeline/refs_compression.rs";
          pragma Unreferenced (Refs_C);
-         Poly : constant F.Result := N.Polytropic_Exponent (1.4, 0.78);
-         Eta  : constant F.Result :=
+         Poly   : constant F.Result := N.Polytropic_Exponent (1.4, 0.78);
+         Eta    : constant F.Result :=
            N.Isentropic_Efficiency_From_Polytropic (10.0, 1.4, 0.78);
       begin
          Good
@@ -381,8 +386,8 @@ package body Nozzle_Pipeline_Tests is
            N.Discharge_Mass_Flow (1.0, 1.0e6, 300.0, 2.0e6, 1.4, 287.0, 1.0);
          D : constant N.Shock_Result :=
            N.Nozzle_Shock_Location (2.0, 0.95, 1.4);
-         E : constant F.Result := N.Isentropic_Work_Compression
-           (300.0, 1.0, 1.0e5, 1.0e6, 1.0, 0.78);
+         E : constant F.Result :=
+           N.Isentropic_Work_Compression (300.0, 1.0, 1.0e5, 1.0e6, 1.0, 0.78);
          G : constant F.Result :=
            N.Pipeline_Outlet_Pressure (N.Weymouth, Page_Input, 1.0e9);
       begin

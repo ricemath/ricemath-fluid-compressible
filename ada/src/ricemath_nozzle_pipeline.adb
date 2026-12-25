@@ -37,8 +37,7 @@ package body Ricemath_Nozzle_Pipeline is
      (Prev : F.Result; Name : String; X : Real) return F.Result
    is (if Prev.Ok then Non_Negative (Name, X) else Prev);
    function Then_Check
-     (Prev : F.Result; Good : Boolean; Name, Reason : String)
-      return F.Result
+     (Prev : F.Result; Good : Boolean; Name, Reason : String) return F.Result
    is (if Prev.Ok and then not Good
        then Core.Invalid (Name, Reason)
        else Prev);
@@ -101,8 +100,7 @@ package body Ricemath_Nozzle_Pipeline is
       return Core.Value (Area * P0 * Flow_Param (K, Mach) / F.Sqrt (R * T0));
    end Mass_Flow;
 
-   function Choked_Mass_Flow
-     (Throat_Area, P0, T0, K, R : Real) return F.Result
+   function Choked_Mass_Flow (Throat_Area, P0, T0, K, R : Real) return F.Result
    is (Mass_Flow (Throat_Area, F.One, P0, T0, K, R));
 
    function Throat_Area_For_Mass_Flow
@@ -146,7 +144,7 @@ package body Ricemath_Nozzle_Pipeline is
      (Area, P0, T0, Back_Pressure, K, R, Discharge_Coefficient : Real)
       return Discharge_Result
    is
-      Checked : constant F.Result :=
+      Checked  : constant F.Result :=
         Then_Positive
           (Then_Gamma
              (Then_Check
@@ -172,16 +170,16 @@ package body Ricemath_Nozzle_Pipeline is
          return Failed_Discharge (Cd_Check);
       end if;
       declare
-         X       : constant Real := Back_Pressure / P0;
-         Crit    : constant F.Result := Critical_Pressure_Ratio (K);
-         Choked  : constant Boolean := Crit.Ok and then X <= Crit.Value;
-         E       : constant Real := -(K - F.One) / K;
-         Mach    : constant Real :=
+         X      : constant Real := Back_Pressure / P0;
+         Crit   : constant F.Result := Critical_Pressure_Ratio (K);
+         Choked : constant Boolean := Crit.Ok and then X <= Crit.Value;
+         E      : constant Real := -(K - F.One) / K;
+         Mach   : constant Real :=
            (if Choked
             then F.One
             else F.Sqrt (F.Two / (K - F.One) * F.Exp_M1 (E * F.Ln (X))));
-         Flow    : constant F.Result := Mass_Flow (Area, Mach, P0, T0, K, R);
-         Total   : constant F.Result :=
+         Flow   : constant F.Result := Mass_Flow (Area, Mach, P0, T0, K, R);
+         Total  : constant F.Result :=
            (if Flow.Ok
             then Core.Value (Flow.Value * Discharge_Coefficient)
             else Flow);
@@ -196,11 +194,9 @@ package body Ricemath_Nozzle_Pipeline is
    function Area_Ratio_Check (Area_Ratio : Real) return F.Result
    is (if F.Is_Finite (Area_Ratio) and then Area_Ratio >= F.One
        then Core.Value (F.Zero)
-       else
-         Core.Invalid ("area_ratio", "must be finite and at least 1"));
+       else Core.Invalid ("area_ratio", "must be finite and at least 1"));
 
-   function Nozzle_Pressure_Ratios
-     (Area_Ratio, K : Real) return Ratios_Result
+   function Nozzle_Pressure_Ratios (Area_Ratio, K : Real) return Ratios_Result
    is
       Checked : constant F.Result :=
         Then_Gamma (Area_Ratio_Check (Area_Ratio), K);
@@ -229,11 +225,10 @@ package body Ricemath_Nozzle_Pipeline is
                return Failed_Ratios (S3);
             end if;
             declare
-               R2 : constant Real :=
+               R2  : constant Real :=
                  S3.Value
                  * (F.One
-                    + F.Two * K / (K + F.One)
-                      * (M3.Value * M3.Value - F.One));
+                    + F.Two * K / (K + F.One) * (M3.Value * M3.Value - F.One));
                Fin : constant F.Result := Core.Value (R2);
             begin
                if not Fin.Ok then
@@ -336,8 +331,7 @@ package body Ricemath_Nozzle_Pipeline is
          declare
             Me : constant Real := Lo + (Hi - Lo) * F.Half;
             Pt : constant Real :=
-              F.Minimum
-                (Fstar / (Area_Ratio * Flow_Param (K, Me)), F.One);
+              F.Minimum (Fstar / (Area_Ratio * Flow_Param (K, Me)), F.One);
             Ms : constant F.Result :=
               Shk.Normal_Shock_Mach_From_Total_Pressure_Ratio (K, Pt);
          begin
@@ -380,15 +374,16 @@ package body Ricemath_Nozzle_Pipeline is
          end if;
          declare
             Pe : constant F.Result := Static_Ratio (K, Me.Value);
-            Q  : constant Real :=
-              (K - F.One) * F.Half * Me.Value * Me.Value;
+            Q  : constant Real := (K - F.One) * F.Half * Me.Value * Me.Value;
          begin
             if not Pe.Ok then
                return Pe;
             end if;
             return
               Core.Value
-                (Flow_Param (K, F.One) * Me.Value * F.Sqrt (K)
+                (Flow_Param (K, F.One)
+                 * Me.Value
+                 * F.Sqrt (K)
                  / F.Sqrt (F.One + Q)
                  + (Pe.Value - Ambient_Pressure_Ratio) * Area_Ratio);
          end;
@@ -450,22 +445,35 @@ package body Ricemath_Nozzle_Pipeline is
 
    function Par_Of (Formula : Pipeline_Formula) return Par
    is (case Formula is
-         when Weymouth => (137.32958, 1.0, 0.5, 0.5, 0.0, 2.667, True, Power),
-         when Panhandle_A =>
-           (158.02053, 1.0788, 0.5394, 0.5394 * 0.8539, 0.0, 2.6182, True,
+         when Weymouth        =>
+           (137.32958, 1.0, 0.5, 0.5, 0.0, 2.667, True, Power),
+         when Panhandle_A     =>
+           (158.02053,
+            1.0788,
+            0.5394,
+            0.5394 * 0.8539,
+            0.0,
+            2.6182,
+            True,
             Power),
-         when Panhandle_B =>
+         when Panhandle_B     =>
            (152.88116, 1.02, 0.51, 0.51 * 0.961, 0.0, 2.53, True, Power),
          when Spitzglass_High =>
            (125.1060, 1.0, 0.5, 0.5, 0.0, 2.5, True, Spitzglass_Kind),
-         when Oliphant =>
+         when Oliphant        =>
            (84.5872, 1.0, 0.5, 0.5, 0.0, 2.5, False, Oliphant_Kind),
-         when Fritzsche =>
+         when Fritzsche       =>
            (93.5, 1.0, 0.538, 0.538 * 0.8587, 0.0, 2.69, True, Power),
-         when Muller =>
+         when Muller          =>
            (15.7743, 1.0, 0.575, 0.425, 0.15, 2.725, True, Power),
-         when Igt =>
-           (24.6241, 1.0, 5.0 / 9.0, 4.0 / 9.0, 1.0 / 9.0, 8.0 / 3.0, True,
+         when Igt             =>
+           (24.6241,
+            1.0,
+            5.0 / 9.0,
+            4.0 / 9.0,
+            1.0 / 9.0,
+            8.0 / 3.0,
+            True,
             Power));
 
    function New_Pipeline_Input
@@ -489,13 +497,12 @@ package body Ricemath_Nozzle_Pipeline is
          when Spitzglass_Kind =>
             return
               Pw (D, 2.5)
-              / F.Sqrt
-                  (F.One + C (0.09144) / D + C (150.0 / 127.0) * D);
+              / F.Sqrt (F.One + C (0.09144) / D + C (150.0 / 127.0) * D);
 
-         when Oliphant_Kind =>
+         when Oliphant_Kind   =>
             return Pw (D, 2.5) + C (0.20915) * Pw (D, 3.0);
 
-         when Power =>
+         when Power           =>
             return Pw (D, P.D);
       end case;
    end G_Of_D;
@@ -517,8 +524,12 @@ package body Ricemath_Nozzle_Pipeline is
       Den : constant Real :=
         (if P.Uses_Z then L * I.T_Avg * I.Z_Avg else L * I.T_Avg);
       Q   : Real :=
-        C (P.C) * I.Efficiency * Pw (I.T_Std / I.P_Std, P.A)
-        * Pw (Dp2 / Den, P.N) / Pw (I.Sg, P.Sg) * G_Of_D (P, D);
+        C (P.C)
+        * I.Efficiency
+        * Pw (I.T_Std / I.P_Std, P.A)
+        * Pw (Dp2 / Den, P.N)
+        / Pw (I.Sg, P.Sg)
+        * G_Of_D (P, D);
    begin
       if P.Mu /= 0.0 then
          Q := Q / Pw (I.Viscosity, P.Mu);
@@ -558,11 +569,7 @@ package body Ricemath_Nozzle_Pipeline is
       Mid  : constant F.Result :=
         Then_Positive
           (Then_Positive
-             (Maybe
-                (Skip_P2,
-                 Maybe (Skip_P1, Head, "p1", I.P1),
-                 "p2",
-                 I.P2),
+             (Maybe (Skip_P2, Maybe (Skip_P1, Head, "p1", I.P1), "p2", I.P2),
               "z_avg",
               I.Z_Avg),
            "efficiency",
@@ -626,8 +633,7 @@ package body Ricemath_Nozzle_Pipeline is
      (Formula : Pipeline_Formula; I : Pipeline_Input; Q : Real)
       return F.Result;
    function Dp2_For_Flow
-     (Formula : Pipeline_Formula; I : Pipeline_Input; Q : Real)
-      return F.Result
+     (Formula : Pipeline_Formula; I : Pipeline_Input; Q : Real) return F.Result
    is
       Checked : constant F.Result := Positive ("q", Q);
    begin
@@ -706,8 +712,7 @@ package body Ricemath_Nozzle_Pipeline is
       end if;
       declare
          K : constant F.Result :=
-           Core_Flow
-             (Formula, Input, Dp2_Of (Input), F.One, Input.Diameter);
+           Core_Flow (Formula, Input, Dp2_Of (Input), F.One, Input.Diameter);
       begin
          return
            (if K.Ok
@@ -734,14 +739,12 @@ package body Ricemath_Nozzle_Pipeline is
               Core_Flow (Formula, Input, Dp2, Input.Length, F.One);
          begin
             return
-              (if K.Ok
-               then Core.Value (Pw (Q / K.Value, 1.0 / P.D))
-               else K);
+              (if K.Ok then Core.Value (Pw (Q / K.Value, 1.0 / P.D)) else K);
          end;
       end if;
       declare
-         Lo : Real := C (-9.210340371976182);
-         Hi : Real := C (6.907755278982137);
+         Lo  : Real := C (-9.210340371976182);
+         Hi  : Real := C (6.907755278982137);
          Mid : Real;
          function H (X : Real) return F.Result;
          function H (X : Real) return F.Result is
@@ -750,8 +753,8 @@ package body Ricemath_Nozzle_Pipeline is
          begin
             return (if V.Ok then Core.Value (V.Value - Q) else V);
          end H;
-         Hl : constant F.Result := H (Lo);
-         Hh : constant F.Result := H (Hi);
+         Hl  : constant F.Result := H (Lo);
+         Hh  : constant F.Result := H (Hi);
       begin
          if not Hl.Ok then
             return Hl;
@@ -791,19 +794,16 @@ package body Ricemath_Nozzle_Pipeline is
    is (if F.Is_Finite (E) and then E > F.Zero and then E <= F.One
        then Core.Value (F.Zero)
        else
-         Core.Invalid
-           (Name, "must be finite, greater than 0 and at most 1"));
+         Core.Invalid (Name, "must be finite, greater than 0 and at most 1"));
    function Ratio_Ok (Pr : Real) return F.Result
    is (if F.Is_Finite (Pr) and then Pr > F.One
        then Core.Value (F.Zero)
        else
-         Core.Invalid
-           ("pressure_ratio", "must be finite and greater than 1"));
+         Core.Invalid ("pressure_ratio", "must be finite and greater than 1"));
    function Then_Result (Prev, Next : F.Result) return F.Result
    is (if Prev.Ok then Next else Prev);
 
-   function Isothermal_Work_Compression
-     (P1, P2, T, Z : Real) return F.Result
+   function Isothermal_Work_Compression (P1, P2, T, Z : Real) return F.Result
    is
       Checked : constant F.Result :=
         Then_Positive
@@ -814,8 +814,7 @@ package body Ricemath_Nozzle_Pipeline is
    begin
       return
         (if Checked.Ok
-         then
-           Core.Value (Z * C (Gas_Constant) * T * F.Ln (P2 / P1))
+         then Core.Value (Z * C (Gas_Constant) * T * F.Ln (P2 / P1))
          else Checked);
    end Isothermal_Work_Compression;
 
@@ -840,7 +839,10 @@ package body Ricemath_Nozzle_Pipeline is
       end if;
       return
         Core.Value
-          (Z * C (Gas_Constant) * T1 * F.Exp_M1 (A * F.Ln (P2 / P1))
+          (Z
+           * C (Gas_Constant)
+           * T1
+           * F.Exp_M1 (A * F.Ln (P2 / P1))
            / (A * Eta));
    end Isentropic_Work_Compression;
 
@@ -859,8 +861,7 @@ package body Ricemath_Nozzle_Pipeline is
       if not Checked.Ok then
          return Checked;
       end if;
-      return
-        Core.Value (T1 + T1 * F.Exp_M1 (A * F.Ln (P2 / P1)) / Eta);
+      return Core.Value (T1 + T1 * F.Exp_M1 (A * F.Ln (P2 / P1)) / Eta);
    end Isentropic_T_Rise_Compression;
 
    function Polytropic_Exponent (K, Eta_P : Real) return F.Result is
@@ -882,8 +883,7 @@ package body Ricemath_Nozzle_Pipeline is
       end;
    end Polytropic_Exponent;
 
-   function Polytropic_Efficiency_From_Exponent
-     (K, N : Real) return F.Result
+   function Polytropic_Efficiency_From_Exponent (K, N : Real) return F.Result
    is
       Checked : constant F.Result :=
         Then_Check
@@ -959,12 +959,11 @@ package body Ricemath_Nozzle_Pipeline is
       return Core.Value (Lo + (Hi - Lo) * F.Half);
    end Polytropic_Efficiency_From_Isentropic;
 
-   function Compression_Power
-     (Work_Per_Mol, Molar_Flow : Real) return F.Result
+   function Compression_Power (Work_Per_Mol, Molar_Flow : Real) return F.Result
    is
       Checked : constant F.Result :=
-        Then_Positive (Positive ("work_per_mol", Work_Per_Mol),
-                       "molar_flow", Molar_Flow);
+        Then_Positive
+          (Positive ("work_per_mol", Work_Per_Mol), "molar_flow", Molar_Flow);
    begin
       return
         (if Checked.Ok
@@ -977,8 +976,10 @@ package body Ricemath_Nozzle_Pipeline is
    is
       Checked : constant F.Result :=
         Then_Positive
-          (Then_Positive (Positive ("work_per_mol", Work_Per_Mol),
-                          "molar_mass", Molar_Mass),
+          (Then_Positive
+             (Positive ("work_per_mol", Work_Per_Mol),
+              "molar_mass",
+              Molar_Mass),
            "mass_flow",
            Mass_Flow);
    begin
