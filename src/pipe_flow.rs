@@ -19,7 +19,7 @@
 //! Units (SI): pressure in Pa, temperature in K, gas constant `R` in J/(kg K), length and
 //! diameter in m, mass flux `G` in kg/(m^2 s), mass flow in kg/s. The friction factor `f` is
 //! the **Darcy** factor (4 times the Fanning factor). The friction parameter of
-//! [`fanno_friction_parameter`](crate::fanno_friction_parameter) is `4 f_Fanning L* / D`,
+//! [`fanno_friction_parameter`] is `4 f_Fanning L* / D`,
 //! which equals `f_Darcy L* / D`. The loss number is `N = f L / D`; a loss coefficient `K` of
 //! fittings can be added to it by the caller (pass an equivalent `f` or `L`).
 //!
@@ -357,8 +357,8 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// Adiabatic flow of an ideal gas (Fanno flow) with Darcy friction factor `f`. State 1 is the
 /// static state in the pipe at `p1`, `t1`. The Mach number `M1` is found so that the Fanno line
 /// with `f L / D` ends at `p2`: `f L / D = F(M1) - F(M2)`, `p2 / p1 = P(M2) / P(M1)` (the friction
-/// parameter and pressure ratio of [`fanno_friction_parameter`](crate::fanno_friction_parameter)
-/// and [`fanno_pressure_ratio`](crate::fanno_pressure_ratio)). `G = p1 M1 sqrt(k / (R T1))`.
+/// parameter and pressure ratio of [`fanno_friction_parameter`]
+/// and [`fanno_pressure_ratio`]). `G = p1 M1 sqrt(k / (R T1))`.
 /// When `p2` is at or below the pressure at which `M2 = 1`, the flow is choked: `mach2` is 1,
 /// `choked` is true and `M1` is the choked inlet Mach number. Only the subsonic branch is solved.
 ///
@@ -386,7 +386,7 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// # See also
 ///
 /// - [`isothermal_mass_flux`]: the same pipe at constant temperature.
-/// - [`fanno_friction_parameter`](crate::fanno_friction_parameter): the friction parameter that this solve uses.
+/// - [`fanno_friction_parameter`]: the friction parameter that this solve uses.
 pub fn adiabatic_mass_flux<T: Float>(
     gamma: T,
     p1: T,
