@@ -263,7 +263,11 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
         regime.rows += 1;
         let got = nozzle_regime(from::<T>(r[1]), from::<T>(r[2]), from::<T>(r[0]));
         if let Some(v) = regime.value(got) {
-            regime.exact(all.get(r[3] as usize) == Some(&v));
+            // At the design pressure ratio the row sits on the boundary; a `f32` input rounds it to
+            // either side, so `Overexpanded` and `Underexpanded` are accepted for a `Design` row.
+            let boundary = r[3] == 3.0 && size_of::<T>() == 4;
+            let near = matches!(v, NozzleRegime::Overexpanded | NozzleRegime::Underexpanded);
+            regime.exact(all.get(r[3] as usize) == Some(&v) || (boundary && near));
         }
     }
     let mut shock = Tally::default();
@@ -514,7 +518,7 @@ fn wave_group<T: Float>() -> Vec<(&'static str, Tally)> {
         }
         if let Some((u, v)) = polar_v.value(shock_polar_velocity(a(g), a(m), a(beta))) {
             let (s, c) = beta.sin_cos();
-            polar_v.rel(v.to_f64() / u.to_f64(), theta.tan(), 1e-12);
+            polar_v.abs(from::<T>(v.to_f64() / u.to_f64()), theta.tan(), 1e-12);
             polar_v.rel(u, c * c + s * s / density, 1e-12);
         }
     }
