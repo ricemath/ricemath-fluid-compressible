@@ -24,8 +24,8 @@ signatures: |
   pub fn thrust_u<T: Float>(throat_area: Measured<T>, p0: Measured<T>, coefficient: Measured<T>) -> Result<Uncertain<T>, UncertainError>
 summary: "perfect-gas nozzle flow: mass flow parameter and choked mass flow, throat area, discharge flow, pressure ratios and regime from the back pressure, shock position, thrust coefficient, thrust, characteristic velocity and specific impulse, with the first-order uncertainty forms"
 fixture: tests/data/nozzle_reference.tsv all
-formula: "mass flow = rho V A with the isentropic and normal-shock relations of the crate; choked mass flow = Cd A p0 Gamma(k) / sqrt(R T0); thrust = p0 A* Cf; c* = sqrt(R T0) / Gamma(k); Isp = c* Cf / g0 (exact forms in the module doc of src/nozzle.rs)"
-range_note: "gamma > 1, pressures, temperatures, areas and gas constant finite and greater than 0, discharge coefficient in (0, 1]; NoValue when the flow has no shock inside the nozzle"
+formula: "mass flow = density * speed * area with the isentropic and normal-shock relations of the crate; the exact forms are in the module doc and the function docs of src/nozzle.rs"
+range_note: "gamma > 1, pressures, temperatures, areas and gas constant finite and greater than 0, NoValue when the flow has no shock inside the nozzle"
 citations:
   - source: "The task text of the nozzle rows; the relations are the gas-dynamics relations as the textbooks give them"
     locator: "missing"
@@ -35,7 +35,7 @@ validation:
     what: "the values of tools/oracle/gen_nozzle.py (mpmath, 30 digits) in tests/data/nozzle_reference.tsv, replayed in tests/nozzle.rs and in examples/validation_report.rs"
     test: tests/nozzle.rs
   - route: X
-    what: "each inverse (throat area for a mass flow, regime from the pressure ratios) returns the input; tests/nozzle.rs"
+    what: "the throat area for a mass flow returns the area of the reference row of the mass flow; tests/nozzle.rs"
     test: tests/nozzle.rs
   - route: P
     what: "the uncertain forms agree with central finite differences of the plain functions; tests/nozzle.rs"

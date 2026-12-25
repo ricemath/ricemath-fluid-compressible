@@ -1975,7 +1975,7 @@ The file `wasm/js/measured-example.mjs` runs these examples.
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) covers 50 functions with 13,262 rows in `f64` and `f32`.
+The [validation report](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/validation-report.json) lists each function that has independent reference values, with its rows in `f64` and `f32`.
 It compares the results with mpmath at 70 digits, and also with numpy and scipy.
 The value `worst` is the largest of `|y - o| / (eps * scale)` for a function, where `y` is the result, `o` is the reference value and `eps` is the machine epsilon of the number type.
 The largest `worst` of all rows is 127.9 (`oblique_shock_wave_angle`, `f64`).
