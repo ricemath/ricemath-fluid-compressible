@@ -39,9 +39,9 @@ package body Ricemath_Nozzle_Pipeline is
    function Then_Check
      (Prev : F.Result; Good : Boolean; Name, Reason : String)
       return F.Result
-   is (if Prev.Ok and then not Good then Core.Invalid (Name, Reason) else Prev);
-   function Ok (Item : F.Result) return Boolean
-   is (Item.Ok);
+   is (if Prev.Ok and then not Good
+       then Core.Invalid (Name, Reason)
+       else Prev);
 
    function No_Value_Result (Reason : String) return F.Result
    is (False,
@@ -50,6 +50,7 @@ package body Ricemath_Nozzle_Pipeline is
        Reason'Length,
        (No_Value, 0, Reason'Length, Reason));
 
+   function Flow_Param (K, Mach : Real) return Real;
    function Flow_Param (K, Mach : Real) return Real is
       Q : constant Real := (K - F.One) * F.Half * Mach * Mach;
       E : constant Real := -(K + F.One) / (F.Two * (K - F.One));
@@ -57,6 +58,7 @@ package body Ricemath_Nozzle_Pipeline is
       return F.Sqrt (K) * Mach * F.Exp (E * F.Ln_1p (Q));
    end Flow_Param;
 
+   function Static_Ratio (K, Mach : Real) return F.Result;
    function Static_Ratio (K, Mach : Real) return F.Result is
       P : constant F.Result := Iso.Isentropic_Pressure_Ratio (K, Mach);
    begin
@@ -67,7 +69,8 @@ package body Ricemath_Nozzle_Pipeline is
       Checked : constant F.Result :=
         Then_Non_Negative (Gamma_Ok (K), "mach", Mach);
    begin
-      return (if Checked.Ok then Core.Value (Flow_Param (K, Mach)) else Checked);
+      return
+        (if Checked.Ok then Core.Value (Flow_Param (K, Mach)) else Checked);
    end Mass_Flow_Parameter;
 
    function Choked_Flow_Parameter (K : Real) return F.Result is
@@ -479,6 +482,7 @@ package body Ricemath_Nozzle_Pipeline is
        T_Std      => C (288.7),
        P_Std      => C (101_325.0));
 
+   function G_Of_D (P : Par; D : Real) return Real;
    function G_Of_D (P : Par; D : Real) return Real is
    begin
       case P.Kind is
@@ -501,6 +505,12 @@ package body Ricemath_Nozzle_Pipeline is
       I       : Pipeline_Input;
       Dp2     : Real;
       L       : Real;
+      D       : Real) return F.Result;
+   function Core_Flow
+     (Formula : Pipeline_Formula;
+      I       : Pipeline_Input;
+      Dp2     : Real;
+      L       : Real;
       D       : Real) return F.Result
    is
       P   : constant Par := Par_Of (Formula);
@@ -516,6 +526,13 @@ package body Ricemath_Nozzle_Pipeline is
       return Core.Value (Q);
    end Core_Flow;
 
+   function Check_Pipe
+     (Formula : Pipeline_Formula;
+      I       : Pipeline_Input;
+      Skip_P1 : Boolean := False;
+      Skip_P2 : Boolean := False;
+      Skip_L  : Boolean := False;
+      Skip_D  : Boolean := False) return F.Result;
    function Check_Pipe
      (Formula : Pipeline_Formula;
       I       : Pipeline_Input;
@@ -595,6 +612,9 @@ package body Ricemath_Nozzle_Pipeline is
       return (True, No_Value, 0, 0, Out_Flows);
    end Pipeline_Flow_All;
 
+   function Dp2_For_Flow
+     (Formula : Pipeline_Formula; I : Pipeline_Input; Q : Real)
+      return F.Result;
    function Dp2_For_Flow
      (Formula : Pipeline_Formula; I : Pipeline_Input; Q : Real)
       return F.Result
@@ -713,6 +733,7 @@ package body Ricemath_Nozzle_Pipeline is
          Lo : Real := C (-9.210340371976182);
          Hi : Real := C (6.907755278982137);
          Mid : Real;
+         function H (X : Real) return F.Result;
          function H (X : Real) return F.Result is
             V : constant F.Result :=
               Core_Flow (Formula, Input, Dp2, Input.Length, F.Exp (X));
@@ -876,6 +897,7 @@ package body Ricemath_Nozzle_Pipeline is
       end;
    end Polytropic_Efficiency_From_Exponent;
 
+   function Eta_S_Of (Pr, K, Eta_P : Real) return Real;
    function Eta_S_Of (Pr, K, Eta_P : Real) return Real is
       L : constant Real := F.Ln (Pr);
       A : constant Real := (K - F.One) / K;
@@ -935,7 +957,9 @@ package body Ricemath_Nozzle_Pipeline is
                        "molar_flow", Molar_Flow);
    begin
       return
-        (if Checked.Ok then Core.Value (Work_Per_Mol * Molar_Flow) else Checked);
+        (if Checked.Ok
+         then Core.Value (Work_Per_Mol * Molar_Flow)
+         else Checked);
    end Compression_Power;
 
    function Compression_Power_Mass
