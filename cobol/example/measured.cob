@@ -1,0 +1,117 @@
+*> MEASURED: measured calls with notes. Compile with cobc -x -free -I cobol/copy.
+*> Each call passes arrays BY REFERENCE to a C _propagate function (RMCOMPU.cpy).
+IDENTIFICATION DIVISION.
+PROGRAM-ID. MEASURED.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMCOMP.
+COPY RMCOMPU.
+01 WS-STATUS   PIC S9(9) COMP-5.
+01 WS-KIND     PIC S9(9) COMP-5.
+01 WS-VAR      COMP-2.
+01 WS-DIFF     COMP-2.
+01 WS-FAIL     PIC 9 VALUE 0.
+01 WS-SHOW     PIC -9.9999999.
+01 WS-NOTE-LEN PIC 9(4).
+LINKAGE SECTION.
+01 RM-NOTE-VIEW PIC X(512).
+PROCEDURE DIVISION.
+MAIN-PARA.
+    SET RM-CORR-PTR TO NULL
+    MOVE 1.4 TO RM-VALUES(1)
+    MOVE 0.01 TO RM-STD-DEVS(1)
+    MOVE 2.0 TO RM-VALUES(2)
+    MOVE 0.02 TO RM-STD-DEVS(2)
+    PERFORM CALL-PRESSURE
+    IF WS-STATUS NOT = RM-OK
+        DISPLAY "measured call failed"
+        STOP RUN RETURNING 1
+    END-IF
+    MOVE RM-OUT-VALUE TO WS-SHOW
+    DISPLAY "value:           " WS-SHOW
+    MOVE RM-OUT-STD-DEV TO WS-SHOW
+    DISPLAY "std dev:         " WS-SHOW
+    MOVE RM-GRAD(2) TO WS-SHOW
+    DISPLAY "d/d mach:        " WS-SHOW
+    IF RM-NOTE NOT = 0
+        DISPLAY "unexpected note"
+        MOVE 1 TO WS-FAIL
+    END-IF
+    *> Identity variance: the sum of (g u) squared.
+    COMPUTE WS-VAR = (RM-GRAD(1) * RM-STD-DEVS(1)) ** 2
+        + (RM-GRAD(2) * RM-STD-DEVS(2)) ** 2
+    COMPUTE WS-DIFF = FUNCTION ABS(WS-VAR - RM-OUT-STD-DEV ** 2)
+    IF WS-DIFF > 1.0E-12
+        DISPLAY "variance check failed"
+        MOVE 1 TO WS-FAIL
+    END-IF
+    *> Correlation 0.5: the variance gains 2 g1 g2 u1 u2 r.
+    MOVE 1.0 TO RM-CORR(1)
+    MOVE 0.5 TO RM-CORR(2)
+    MOVE 0.5 TO RM-CORR(3)
+    MOVE 1.0 TO RM-CORR(4)
+    SET RM-CORR-PTR TO ADDRESS OF RM-CORR(1)
+    PERFORM CALL-PRESSURE
+    COMPUTE WS-VAR = (RM-GRAD(1) * RM-STD-DEVS(1)) ** 2
+        + (RM-GRAD(2) * RM-STD-DEVS(2)) ** 2
+        + 2 * RM-GRAD(1) * RM-GRAD(2) * RM-STD-DEVS(1)
+          * RM-STD-DEVS(2) * 0.5
+    COMPUTE WS-DIFF = FUNCTION ABS(WS-VAR - RM-OUT-STD-DEV ** 2)
+    IF WS-DIFF > 1.0E-12
+        DISPLAY "correlated variance check failed"
+        MOVE 1 TO WS-FAIL
+    END-IF
+    SET RM-CORR-PTR TO NULL
+    *> A negative deviation is an error that names std_dev.
+    MOVE -0.01 TO RM-STD-DEVS(1)
+    PERFORM CALL-PRESSURE
+    IF WS-STATUS NOT = RM-BAD-STD-DEV
+        DISPLAY "status:          " WS-STATUS
+        MOVE 1 TO WS-FAIL
+    END-IF
+    IF FUNCTION TRIM(RM-FIELD) NOT = "std_dev"
+        DISPLAY "field:           " FUNCTION TRIM(RM-FIELD)
+        MOVE 1 TO WS-FAIL
+    END-IF
+    DISPLAY "bad deviation:   status " WS-STATUS " field " FUNCTION TRIM(RM-FIELD)
+    *> A Mach number within two deviations of its bound 1 gives the result and a note.
+    MOVE 0.01 TO RM-STD-DEVS(1)
+    MOVE 1.005 TO RM-VALUES(2)
+    MOVE 0.01 TO RM-STD-DEVS(2)
+    CALL STATIC RM-NORMAL-SHOCK-MACH-U USING
+        BY REFERENCE RM-VALUES BY REFERENCE RM-STD-DEVS
+        BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD
+        BY REFERENCE RM-DETAIL RETURNING WS-STATUS
+    IF WS-STATUS NOT = RM-OK
+        DISPLAY "near-limit call failed: " WS-STATUS
+        MOVE 1 TO WS-FAIL
+    END-IF
+    COMPUTE WS-KIND = FUNCTION MOD(RM-NOTE, 256)
+    COMPUTE RM-NOTE-INPUT = RM-NOTE / 256
+    IF WS-KIND NOT = RM-NOTE-NEAR-LIMIT
+        DISPLAY "note kind:       " WS-KIND
+        MOVE 1 TO WS-FAIL
+    END-IF
+    PERFORM SHOW-NOTE
+    IF WS-FAIL = 0
+        DISPLAY "measured: ok"
+        STOP RUN
+    END-IF
+    DISPLAY "measured: failed"
+    STOP RUN RETURNING 1.
+
+CALL-PRESSURE.
+    CALL STATIC RM-NORMAL-SHOCK-PRESSURE-RATIO-U USING
+        BY REFERENCE RM-VALUES BY REFERENCE RM-STD-DEVS
+        BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD
+        BY REFERENCE RM-DETAIL RETURNING WS-STATUS
+    COMPUTE WS-STATUS = FUNCTION MOD(WS-STATUS, 256).
+
+SHOW-NOTE.
+    CALL STATIC RM-NOTE-TEXT-FN USING BY VALUE RM-NOTE
+        RETURNING RM-NOTE-PTR
+    SET ADDRESS OF RM-NOTE-VIEW TO RM-NOTE-PTR
+    MOVE 0 TO WS-NOTE-LEN
+    INSPECT RM-NOTE-VIEW TALLYING WS-NOTE-LEN FOR CHARACTERS BEFORE INITIAL X"00"
+    DISPLAY "note:            " RM-NOTE-VIEW(1:WS-NOTE-LEN)
+    DISPLAY "note input:      " RM-NOTE-INPUT.
