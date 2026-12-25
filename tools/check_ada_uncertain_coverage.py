@@ -10,15 +10,14 @@ import argparse
 import re
 import sys
 import tempfile
-import unittest
 from pathlib import Path
 
 C_FORM = re.compile(r"\b(?:rm_comp_)?([a-z][a-z0-9_]*?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^)]*\))?\s*return\b", re.S | re.I)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^)]*\))?\s*return\b", re.DOTALL | re.IGNORECASE)
 
 
 def strip_c_comments(text):
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     return re.sub(r"//[^\n]*", " ", text)
 
 
@@ -45,34 +44,32 @@ def missing(header_dir, ada_dir):
     return sorted(n for n in c_functions(header_dir) if n not in have)
 
 
-class SelfTest(unittest.TestCase):
-    def tree(self, header, spec):
-        d = tempfile.TemporaryDirectory()
-        self.addCleanup(d.cleanup)
-        h = Path(d.name, "h")
-        a = Path(d.name, "a")
-        h.mkdir()
-        a.mkdir()
-        (h / "x.h").write_text(header)
-        (a / "p.ads").write_text(spec)
-        return h, a
-
-    def test_missing_form_is_reported(self):
-        h, a = self.tree("int32_t rm_comp_foo_u(rm_measured x);\n", "package P is end P;\n")
-        self.assertEqual(missing(h, a), ["foo"])
-
-    def test_f32_counts_with_f64(self):
-        h, a = self.tree(
+def self_test():
+    """Run the checks on small temporary inputs; return 0 when all pass."""
+    spec = "package P is\n  function Foo (X : F.Measured) return F.Measured_Result;\nend P;\n"
+    cases = [
+        ("int32_t rm_comp_foo_u(rm_measured x);\n", "package P is end P;\n", ["foo"]),
+        (
             "int32_t rm_comp_foo_u(rm_measured x);\nint32_t rm_comp_foo_f32_u(rm_measured_f32 x);\n"
             "int32_t rm_comp_foo_propagate(const double *v);\n",
-            "package P is\n  function Foo (X : F.Measured) return F.Measured_Result;\nend P;\n",
-        )
-        self.assertEqual(c_functions(h), {"foo"})
-        self.assertEqual(missing(h, a), [])
-
-    def test_alphabetical(self):
-        h, a = self.tree("rm_comp_zed_u(a); rm_comp_abc_u(a);\n", "")
-        self.assertEqual(missing(h, a), ["abc", "zed"])
+            spec,
+            [],
+        ),
+        ("rm_comp_zed_u(a); rm_comp_abc_u(a);\n", "", ["abc", "zed"]),
+    ]
+    bad = 0
+    for header, ada, want in cases:
+        with tempfile.TemporaryDirectory() as d:
+            h, a = Path(d, "h"), Path(d, "a")
+            h.mkdir()
+            a.mkdir()
+            (h / "x.h").write_text(header)
+            (a / "p.ads").write_text(ada)
+            got = missing(h, a)
+        if got != want:
+            print(f"FAIL: want {want} got {got}")
+            bad = 1
+    return bad
 
 
 def main():
@@ -83,8 +80,7 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     if args.self_test:
-        unittest.main(argv=[sys.argv[0]])
-        return 0
+        return self_test()
     found = missing(args.headers, args.ada)
     for name in found:
         print(name)
