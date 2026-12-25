@@ -13,17 +13,17 @@ our @EXPORT_OK;
 # argument names. A function with several results gives a list of numbers, in the order of the
 # C header (capi/include/ricemath_fluid_compressible_x28.h).
 my @TABLE = (
-    [ conical_shock_flow_taylor_maccoll         => 3, qw(gamma mach beta) ],
+    [ conical_shock_flow_taylor_maccoll           => 3, qw(gamma mach beta) ],
     [ conical_shock_max_cone_angle_taylor_maccoll => 1, qw(gamma mach) ],
-    [ conical_shock_wave_angle_taylor_maccoll   => 1, qw(gamma mach theta branch) ],
-    [ shock_polar_velocity                      => 2, qw(gamma mach beta) ],
-    [ shock_polar_pressure                      => 2, qw(gamma mach beta) ],
-    [ oblique_shock_regular_reflection          => 6, qw(gamma mach beta branch) ],
-    [ end_wall_reflected_shock_pressure_ratio   => 1, qw(gamma mach) ],
-    [ vibrational_gamma                         => 1, qw(gamma theta_v temperature) ],
-    [ vibrational_isentropic_mach               => 1, qw(gamma theta_v total_temperature temperature) ],
-    [ vibrational_isentropic_pressure_ratio     => 1, qw(gamma theta_v total_temperature temperature) ],
-    [ vibrational_normal_shock                  => 3, qw(gamma theta_v mach temperature) ],
+    [ conical_shock_wave_angle_taylor_maccoll     => 1, qw(gamma mach theta branch) ],
+    [ shock_polar_velocity                        => 2, qw(gamma mach beta) ],
+    [ shock_polar_pressure                        => 2, qw(gamma mach beta) ],
+    [ oblique_shock_regular_reflection            => 6, qw(gamma mach beta branch) ],
+    [ end_wall_reflected_shock_pressure_ratio     => 1, qw(gamma mach) ],
+    [ vibrational_gamma                           => 1, qw(gamma theta_v temperature) ],
+    [ vibrational_isentropic_mach           => 1, qw(gamma theta_v total_temperature temperature) ],
+    [ vibrational_isentropic_pressure_ratio => 1, qw(gamma theta_v total_temperature temperature) ],
+    [ vibrational_normal_shock              => 3, qw(gamma theta_v mach temperature) ],
 );
 my %BRANCH    = ( weak => 0, strong => 1 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
@@ -36,19 +36,19 @@ sub _raise {
 
 sub _make {
     my ( $name, $count, $args, $float ) = @_;
-    my @types = map { $_ eq 'branch' ? 'sint32' : $float } @{$args};
+    my @types    = map { $_ eq 'branch' ? 'sint32' : $float } @{$args};
     my $out_type = $count > 1 ? "$float\[$count]" : "$float*";
     my $c
         = $FFI_CLASS->can('ffi')->()
         ->function( "rm_comp_$name"
-            . ( $float eq 'float' ? '_f32' : q{} )                                          =>
+            . ( $float eq 'float' ? '_f32' : q{} )                                           =>
             [ @types, $out_type, 'record(Math::RiceMath::FluidCompressible::FFI::Detail)*' ] =>
             'sint32' );
     my $argc = scalar @{$args};
     return sub {
         croak "$name needs $argc arguments" if @_ != $argc;
-        my @in = map { exists $BRANCH{ lc( $_ // q{} ) } ? $BRANCH{ lc $_ } : $_ } @_;
-        my $d  = Math::RiceMath::FluidCompressible::FFI::Detail->new;
+        my @in  = map { exists $BRANCH{ lc( $_ // q{} ) } ? $BRANCH{ lc $_ } : $_ } @_;
+        my $d   = Math::RiceMath::FluidCompressible::FFI::Detail->new;
         my @out = (0) x $count;
         my $one = 0;
         my $rc  = $c->call( @in, ( $count > 1 ? \@out : \$one ), $d );
@@ -59,13 +59,15 @@ sub _make {
 for my $row (@TABLE) {
     my ( $name, $count, @args ) = @{$row};
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subs from one table
-    *{$name}            = _make( $name, $count, \@args, 'double' );
+    *{$name} = _make( $name, $count, \@args, 'double' );
     *{ $name . '_f32' } = _make( $name, $count, \@args, 'float' );
     push @EXPORT_OK, $name, $name . '_f32';
 }
 
 # The names of the table, for the tests.
-sub table_names { return map { $_->[0] } @TABLE }
+sub table_names {
+    return map { $_->[0] } @TABLE;
+}
 1;
 __END__
 
