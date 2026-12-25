@@ -5,20 +5,10 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-import pyrmathfluidcompressible as package
-
-from .test_replay import Line, bits, call_arguments, read_lines, results_path
+from .test_replay import read_lines, results_path
+from .test_threads import outcome
 
 THREADS = 4
-
-
-def outcome(line: Line) -> tuple[str, ...] | tuple[type[Exception], int, str]:
-    """Capture result bits or the error class, status and input name of one call."""
-    name = line.function + ("_f32" if line.kind == "f32" else "")
-    try:
-        return (bits(getattr(package, name)(*call_arguments(line))),)
-    except package.FluidCompressibleError as error:
-        return type(error), error.status, error.name
 
 
 def test_four_threads_equal_one_thread() -> None:
