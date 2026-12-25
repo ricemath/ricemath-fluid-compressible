@@ -2437,8 +2437,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::PipeFlow qw(isothermal_mass_flux isothermal_mass_flux_f32);
 
-printf "f64: %.6f\n", ((isothermal_mass_flux(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0]);
-printf "f32: %.6f\n", ((isothermal_mass_flux_f32(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0]);
+printf "f64: %.6f\n", (isothermal_mass_flux(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0];
+printf "f32: %.6f\n", (isothermal_mass_flux_f32(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0];
 ```
 
 ```text
@@ -2550,8 +2550,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::PipeFlow qw(adiabatic_mass_flux adiabatic_mass_flux_f32);
 
-printf "f64: %.6f\n", ((adiabatic_mass_flux(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0]);
-printf "f32: %.6f\n", ((adiabatic_mass_flux_f32(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0]);
+printf "f64: %.6f\n", (adiabatic_mass_flux(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0];
+printf "f32: %.6f\n", (adiabatic_mass_flux_f32(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0];
 ```
 
 ```text
