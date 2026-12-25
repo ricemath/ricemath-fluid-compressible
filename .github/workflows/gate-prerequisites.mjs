@@ -659,6 +659,8 @@ test("platform workflows retain the template matrices and library replay", () =>
       source.match(/^      matrix:\n[\s\S]*?(?=^    [a-z])/gm);
     // c-release.yml adds a level to each entry and 5 entries (D214); the rest must match the template.
     const own = (source) => {
+      // wheels.yml adds a free-threaded job with its own matrix; the first matrix is the template build matrix.
+      if (name === "wheels.yml") return matrix(source).slice(0, 1);
       if (name !== "c-release.yml") return matrix(source);
       const parts = matrix(source)[0]
         .replace(/^            level: .*\n/gm, "")
