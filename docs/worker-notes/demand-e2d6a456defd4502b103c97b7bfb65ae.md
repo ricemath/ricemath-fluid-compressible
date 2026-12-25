@@ -1,0 +1,4 @@
+- Plan: fix cargo fmt and clippy failures in tests/tool_present/mod.rs (missing # Panics docs, must_use), then gate the four capi tests with tool_present, then run the no-tools workspace test.
+- Keeping gate.sh and test files within scope; running only focused tests, not the full gate.
+- Added # Panics doc and must_use to tool_present; next: clippy on capi tests.
+- clippy and fmt clean on capi; running no-tool test on capi package.

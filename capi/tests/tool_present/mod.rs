@@ -1,4 +1,9 @@
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
+///
+/// # Panics
+///
+/// Panics when `program` does not start and `RICEMATH_REPO_TESTS=1` is set.
+#[must_use]
 pub fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
