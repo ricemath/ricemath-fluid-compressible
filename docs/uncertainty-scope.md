@@ -122,6 +122,14 @@ Each record component needs its own standard deviation.
 | `pipeline_length` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L522) |
 | `pipeline_diameter` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L551) |
 | `pipeline_flow_budget` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L693) |
+| `new` | Out of scope: constructor of the input record of the pipeline formulas | all inputs finite and > 0 | [pipeline.rs](../src/pipeline.rs) |
+| `exact` | Out of scope: constructor of a record of zero standard deviations | none | [pipeline.rs](../src/pipeline.rs) |
+| `pipeline_flow_propagate` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [pipeline.rs](../src/pipeline.rs) |
+| `pipeline_flow_u` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [pipeline.rs](../src/pipeline.rs) |
+| `isothermal_work_compression_propagate` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [compression.rs](../src/compression.rs) |
+| `isothermal_work_compression_u` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [compression.rs](../src/compression.rs) |
+| `isentropic_work_compression_propagate` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [compression.rs](../src/compression.rs) |
+| `isentropic_work_compression_u` | Out of scope: uncertainty form of a listed function, not an inventory row | as the plain function | [compression.rs](../src/compression.rs) |
 | `prandtl_meyer_angle` | In scope | M >= 1 | P24/P53; M=1 endpoint (zero angle, right slope 0); [prandtl_meyer.rs](../src/prandtl_meyer.rs#L97) |
 | `prandtl_meyer_max_angle` | In scope | g > 1 | Domain edges only; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L169) |
 | `prandtl_meyer_mach` | In scope | 0 <= nu < (pi/2)(sqrt((g+1)/(g-1))-1) | inherits P24/P53 through inversion; nu=0 endpoint, infinite right slope; [prandtl_meyer.rs](../src/prandtl_meyer.rs#L222) |
