@@ -6,8 +6,12 @@ It binds the ricemath C library with FFI::Platypus.
 
 ## Install
 
-`cpanm` installs the C library through Alien::RiceMath. Without it, get a prebuilt archive from
+When you install with `cpanm`, it installs the C library through Alien::RiceMath. Without it, get a prebuilt archive from
 <https://github.com/ricemath/ricemath-fluid-compressible/releases>.
+
+The package is not on CPAN yet. Build it from the source: see the
+[source steps](https://github.com/ricemath/ricemath-fluid-compressible/blob/HEAD/docs/perl.md#install).
+When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::FluidCompressible

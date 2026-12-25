@@ -15,21 +15,15 @@ The crate is `ricemath_fluid_compressible`. It is written in Ada 2022. It has no
 
 ## Install
 
-Use Alire (the Ada package manager). In your crate, run:
-
-```sh
-alr with ricemath_fluid_compressible
-```
-
-To build from a clone of the repository, run:
+The library is not in the Alire index yet. Use a copy of this repository. In your crate, run:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-compressible
-cd ricemath-fluid-compressible/ada
-alr with ricemath_fluid_compressible --use=.
+cd your_crate
+alr with ricemath_fluid_compressible --use=<path of the copy>/ada
 ```
 
-Without Alire, add `with "ricemath_fluid_compressible.gpr";` to your project file. Use a compiler that supports Ada 2022 (GNAT 13 or newer).
+`ricemath_fluid_compressible` is the crate name in `ada/alire.toml`. Without Alire, add `with "<path of the copy>/ada/ricemath_fluid_compressible.gpr";` to your project file and build with `gprbuild`. Use a compiler that supports Ada 2022 (GNAT 13 or newer).
 
 ## How to call a function
 
