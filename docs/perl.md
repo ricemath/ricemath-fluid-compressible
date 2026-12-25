@@ -2013,7 +2013,8 @@ printf "f32: %.6f\n", (conical_shock_flow_taylor_maccoll_f32(1.3, 2.0, 0.7))[0];
 ```
 
 ```text
-x
+f64: 0.401859
+f32: 0.401860
 ```
 
 - **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
@@ -2046,7 +2047,8 @@ printf "f32: %.6f\n", conical_shock_max_cone_angle_taylor_maccoll_f32(1.3, 2.0);
 ```
 
 ```text
-x
+f64: 0.738838
+f32: 0.738843
 ```
 
 - **Method:** Golden-section search over Taylor-Maccoll cone solutions.
@@ -2081,7 +2083,8 @@ printf "f32: %.6f\n", conical_shock_wave_angle_taylor_maccoll_f32(1.3, 2.0, 0.15
 ```
 
 ```text
-x
+f64: 0.535458
+f32: 0.535458
 ```
 
 - **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
@@ -2115,7 +2118,8 @@ printf "f32: %.6f\n", (shock_polar_velocity_f32(1.3, 2.0, 0.7))[0];
 ```
 
 ```text
-x
+f64: 0.856507
+f32: 0.856507
 ```
 
 - **Method:** Oblique-shock relations and the density jump.
@@ -2149,7 +2153,8 @@ printf "f32: %.6f\n", (shock_polar_pressure_f32(1.3, 2.0, 0.7))[0];
 ```
 
 ```text
-x
+f64: 0.196339
+f32: 0.196339
 ```
 
 - **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
@@ -2184,7 +2189,8 @@ printf "f32: %.6f\n", (oblique_shock_regular_reflection_f32(1.3, 2.0, 0.6, 'weak
 ```
 
 ```text
-x
+f64: 0.092775
+f32: 0.092775
 ```
 
 - **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
@@ -2217,7 +2223,8 @@ printf "f32: %.6f\n", end_wall_reflected_shock_pressure_ratio_f32(1.3, 2.0);
 ```
 
 ```text
-x
+f64: 3.437500
+f32: 3.437500
 ```
 
 - **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
@@ -2251,7 +2258,8 @@ printf "f32: %.6f\n", vibrational_gamma_f32(1.3, 3055, 500);
 ```
 
 ```text
-x
+f64: 1.292689
+f32: 1.292688
 ```
 
 - **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
@@ -2286,7 +2294,8 @@ printf "f32: %.6f\n", vibrational_isentropic_mach_f32(1.3, 3055, 2000, 500);
 ```
 
 ```text
-x
+f64: 4.765829
+f32: 4.765829
 ```
 
 - **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
@@ -2321,7 +2330,8 @@ printf "f32: %.6f\n", vibrational_isentropic_pressure_ratio_f32(1.3, 3055, 2000,
 ```
 
 ```text
-x
+f64: 780.317036
+f32: 780.314148
 ```
 
 - **Method:** Exponential of the temperature-dependent entropy difference.
@@ -2356,7 +2366,8 @@ printf "f32: %.6f\n", (vibrational_normal_shock_f32(1.3, 3055, 2.0, 500))[0];
 ```
 
 ```text
-x
+f64: 4.403031
+f32: 4.403030
 ```
 
 - **Method:** Bisection of the energy balance with mass and momentum conservation.
