@@ -776,8 +776,8 @@ pub fn discharge_mass_flow_u<T: Float>(
         md / a64,
         df_dp0,
         -md / (2.0 * t64),
-        md / c64,
         -md / (2.0 * r64),
+        md / c64,
     ];
     finish_u(
         m,
