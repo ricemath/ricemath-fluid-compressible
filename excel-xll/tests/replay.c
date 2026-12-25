@@ -190,7 +190,7 @@ static int cell_is(const XLOPER12 *value, size_t index, double expected) {
 typedef struct {
     unsigned n; int branched; double x[4]; double u[4]; double branch; double expected; double deviation; size_t index;
 } RefRow;
-static int invalid_call(HMODULE module, const char *name, double *a, int count) {
+static int invalid_call(HMODULE module, const char *name, const double *a, int count) {
     return is_error(call_numbers(module, name, a, count));
 }
 /* One invalid input of each kind for a function: a NaN number, a bad branch code, a bad deviation. */
