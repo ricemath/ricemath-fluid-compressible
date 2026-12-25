@@ -2,7 +2,11 @@
 //! the binding inventories, and the C99 program of `tests/uncertain_calls/main.c` (reference replay,
 //! linked inputs, limits, errors, four threads).
 #[cfg(test)]
+/// Helper that checks whether a program starts.
+pub mod tool_present;
+#[cfg(test)]
 mod tests {
+    use crate::tool_present::tool_present;
     use std::path::PathBuf;
     use std::process::Command;
 
@@ -86,8 +90,12 @@ mod tests {
     }
 
     // Given the compiled library, when its symbols are listed, then each declared call is exported.
+    #[cfg(unix)]
     #[test]
     fn compiled_exports_match_the_header() {
+        if !tool_present("nm", "--version") {
+            return;
+        }
         let lib = static_library();
         let out = Command::new("nm")
             .arg("-g")
@@ -128,8 +136,12 @@ mod tests {
 
     // Given the reference table, when the C99 program replays it and runs the edge cases on four
     // threads, then it exits 0.
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn c99_reference_edges_and_threads() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let lib = static_library();
         let exe = lib.parent().unwrap().join("uncertain_calls_c99");
         let b = Command::new("cc")

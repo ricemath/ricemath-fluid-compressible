@@ -1,7 +1,10 @@
 //! Scenarios of the scope-page versus C-header gate check (`tools/check_scope_c_forms.py`).
+/// Helper that checks whether a program starts.
+pub mod tool_present;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use tool_present::tool_present;
 
 const CHECK: &str = "tools/check_scope_c_forms.py";
 
@@ -30,12 +33,18 @@ fn temp_dir(tag: &str) -> PathBuf {
 
 #[test]
 fn real_header_passes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let (ok, out) = run("docs/uncertainty-scope.md", "capi/include");
     assert!(ok, "{out}");
 }
 
 #[test]
 fn removed_form_fails() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let d = temp_dir("removed");
     for e in fs::read_dir(root().join("capi/include")).unwrap() {
         let p = e.unwrap().path();
@@ -53,6 +62,9 @@ fn removed_form_fails() {
 
 #[test]
 fn out_is_skipped() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let d = temp_dir("out");
     let scope = d.join("scope.md");
     fs::write(
@@ -69,6 +81,9 @@ fn out_is_skipped() {
 
 #[test]
 fn gate_runs_the_check() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
     assert!(
         gate.lines()

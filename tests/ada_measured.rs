@@ -1,8 +1,11 @@
 //! Runs the Ada measured-overload check against `tests/data/uncertain_reference.tsv`.
 //! The check program is built from `ada/examples/examples.gpr`; the test is
 //! skipped when the binary is absent (Ada tools are optional, as in the gate).
+/// Helper that checks whether a program starts.
+pub mod tool_present;
 use std::path::Path;
 use std::process::Command;
+use tool_present::tool_present;
 
 #[test]
 fn ada_measured_matches_reference_table() {
@@ -38,6 +41,9 @@ fn ada_measured_more_matches_reference_table() {
 
 #[test]
 fn ada_coverage_check_self_test_passes() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/check_ada_uncertain_coverage.py", "--self-test"])
         .output()
@@ -51,6 +57,9 @@ fn ada_coverage_check_self_test_passes() {
 
 #[test]
 fn ada_no_form_is_missing() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the real capi/include/ and ada/, When the coverage check runs,
     // Then it exits 0 and prints no name.
     let out = Command::new("python3")
@@ -65,6 +74,9 @@ fn ada_no_form_is_missing() {
 
 #[test]
 fn ada_coverage_check_reports_only_missing_names() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given the real tree, When the check runs, Then stdout holds names only and the exit code
     // is zero exactly when no name is listed.
     let out = Command::new("python3")
@@ -77,6 +89,9 @@ fn ada_coverage_check_reports_only_missing_names() {
 
 #[test]
 fn ada_exception_without_valid_reason_is_refused() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given an exception with an empty reason or "Not written yet",
     // When the coverage check runs, Then it exits non-zero and prints the name.
     for entry in ["zed=", "zed=Not written yet"] {
@@ -97,6 +112,9 @@ fn ada_exception_without_valid_reason_is_refused() {
 
 #[test]
 fn ada_exception_with_reason_is_not_reported() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let out = Command::new("python3")
         .args([
             "-I",

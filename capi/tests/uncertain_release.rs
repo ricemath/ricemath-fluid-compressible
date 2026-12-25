@@ -1,7 +1,11 @@
 //! Given / When / Then tests of the optional uncertainty headers in the C release archive and in
 //! `docs/c-api.md`. Scenarios: `tests/features/compressible_uncertain_release.feature`.
 #[cfg(test)]
+/// Helper that checks whether a program starts.
+pub mod tool_present;
+#[cfg(test)]
 mod tests {
+    use crate::tool_present::tool_present;
     use std::path::{Path, PathBuf};
     use std::process::Command;
 
@@ -92,6 +96,9 @@ mod tests {
             !plain.contains("rm_measured"),
             "plain header must not need uncertainty types"
         );
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let lib = static_library();
         let plain_src = work.join("plain.c");
         std::fs::write(
