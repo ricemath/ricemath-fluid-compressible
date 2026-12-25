@@ -122,6 +122,62 @@ static void compute(const rmx_entry *entry, int nlhs, int nrhs, const mxArray *p
     plhs[0] = res;
     if (nlhs == 2) { plhs[1] = err; } else { mxDestroyArray(err); }
 }
+static const rmx_uentry *find_measured(const mxArray *p)
+{
+    char name[NAME_LEN];
+    if (!mxIsChar(p) || mxGetString(p, name, (mwSize)sizeof name) != 0) {
+        BAD_ARG("the function name must be text");
+    }
+    for (size_t i = 0; i < RMX_UCOUNT; i++) {
+        if (strcmp(rmx_utable[i].name, name) == 0) { return &rmx_utable[i]; }
+    }
+    mexErrMsgIdAndTxt("ricemath:fluidcompressible:invalid_argument",
+                      "%s does not accept measured inputs", name);
+    return NULL;
+}
+static void measured_error(int32_t code, const rm_comp_error_detail *detail)
+{
+    const char *kind = rm_fluid_compressible_u_status_name(code);
+    char id[NAME_LEN];
+    const int32_t pos = (code >> 8) - 1;
+    (void)snprintf(id, sizeof id, "ricemath:fluidcompressible:%.60s", kind);
+    if ((code & 255) == RM_COMP_BAD_STD_DEV) {
+        mexErrMsgIdAndTxt(id, "bad std_dev at input %d: %s", (int)pos + 1, detail->reason);
+    } else if ((code & 255) == RM_COMP_INVALID_INPUT) {
+        mexErrMsgIdAndTxt(id, "invalid input %s: %s", detail->field, detail->reason);
+    }
+    mexErrMsgIdAndTxt(id, "%s: %s", kind, detail->reason);
+}
+/* mex('measured', name, values, std_devs[, k]) -> [value std_dev note gradient...] */
+static void measured(int nlhs, int nrhs, const mxArray *prhs[], mxArray *plhs[])
+{
+    const rmx_uentry *entry = find_measured(prhs[1]);
+    const int n = entry->nfloat;
+    if (nlhs > 1 || nrhs != 4 + entry->has_int) { BAD_ARG("wrong number of arguments"); }
+    for (int j = 2; j < 4; j++) {
+        if (!mxIsDouble(prhs[j]) || mxIsComplex(prhs[j]) || mxGetNumberOfElements(prhs[j]) != (size_t)n) {
+            BAD_ARG("measured values must be real double vectors, one element per input");
+        }
+    }
+    const int32_t k = entry->has_int != 0 ? read_code(prhs[4]) : 0;
+    rm_measured_out res = {0.0, 0.0, 0};
+    double grad[RMX_MAX_ARGS] = {0};
+    rm_comp_error_detail detail = {0};
+    const int32_t code = entry->call(mxGetPr(prhs[2]), mxGetPr(prhs[3]), k, &res, grad, &detail);
+    if (code != 0) { measured_error(code, &detail); }
+    plhs[0] = mxCreateDoubleMatrix(1, (mwSize)n + 3U, mxREAL);
+    double *row = mxGetPr(plhs[0]);
+    row[0] = res.value;
+    row[1] = res.std_dev;
+    row[2] = (double)res.note;
+    for (int j = 0; j < n; j++) { row[3 + j] = grad[j]; }
+}
+/* mex('measured_args', name) -> comma-separated names of the real inputs */
+static void measured_args(int nrhs, const mxArray *prhs[], mxArray *plhs[])
+{
+    if (nrhs != 2) { BAD_ARG("wrong number of arguments"); }
+    plhs[0] = mxCreateString(find_measured(prhs[1])->args);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[NAME_LEN];
@@ -132,6 +188,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (nlhs == 2) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_comp_version());
+        return;
+    }
+    if (strcmp(name, "measured") == 0) {
+        measured(nlhs, nrhs, prhs, plhs);
+        return;
+    }
+    if (strcmp(name, "measured_args") == 0) {
+        measured_args(nrhs, prhs, plhs);
         return;
     }
     if (strcmp(name, "functions") == 0) {
