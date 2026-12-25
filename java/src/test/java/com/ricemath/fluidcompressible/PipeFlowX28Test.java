@@ -213,7 +213,7 @@ public final class PipeFlowX28Test {
             {"volumetric_flow_at_reference", "reference_pressure", 1.0, 287.05, 0.0, 300.0},
             {"shock_polar_pressure", "gamma", 0.5, 2.0, 0.7},
             {"end_wall_reflected_shock_pressure_ratio", "mach", 1.4, 0.5},
-            {"vibrational_normal_shock", "theta_v", 1.4, -1.0, 2.0, 500.0},
+            {"vibrational_normal_shock", "value", 1.4, -1.0, 2.0, 500.0},
         };
         for (Object[] c : cases) {
             try {
