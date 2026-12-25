@@ -70,7 +70,8 @@ fn out_is_skipped() {
 #[test]
 fn gate_runs_the_check() {
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
-    assert!(gate
-        .lines()
-        .any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py"));
+    assert!(
+        gate.lines()
+            .any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py")
+    );
 }
