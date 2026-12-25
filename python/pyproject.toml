@@ -65,6 +65,6 @@ bindings = "pyo3"
 module-name = "pyrmathfluidcompressible._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# The features abi3 (default) and free-threaded are in python/pyo3/Cargo.toml.
 locked = true
 include = [{ path = "pyrmathfluidcompressible/_lib/*", format = "wheel" }]

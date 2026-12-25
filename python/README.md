@@ -19,6 +19,12 @@ There are wheels for these platforms:
 - macOS x86_64 and arm64.
 - Windows x86_64.
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (see above) | wheel | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for free-threaded Python | built by the wheels workflow, not on PyPI yet |
+
 A wheel has no runtime dependency.
 Import the package like this:
 

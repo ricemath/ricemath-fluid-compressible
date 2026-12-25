@@ -185,6 +185,9 @@ step "npm workflow: publish only on npm-v tags from environment npm, manual run 
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "Ada uncertainty coverage check: self-test on temporary inputs"
+python3 -I tools/check_ada_uncertain_coverage.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -631,6 +634,44 @@ env PYTHONPATH="$PWD/target/pyo3-site" \
   RICEMATH_FLUID_COMPRESSIBLE_X28_RESULTS="$PWD/target/wasm/x28_results.tsv" \
   RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   timeout 60 python3 -m pytest -q -p no:cacheprovider --import-mode=importlib --durations=5 --rootdir=python python/tests/test_bdd_pyo3_errors.py python/tests/test_bdd_pyo3_parity.py python/tests/test_x28.py
+
+step "Python: keep list of the C exports, free-threaded check, source package"
+python3 -I tools/gen_keep.py --check
+mkdir -p target/keep-check
+grep -v 'rm_comp_mach_angle_f32 as' python/pyo3/src/keep.rs > target/keep-check/keep.rs
+if python3 -I tools/gen_keep.py --check --file target/keep-check/keep.rs >/dev/null; then
+  fail "gen_keep.py --check accepted a keep.rs that lacks an exported C function"
+fi
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --no-default-features --features free-threaded
+if command -v maturin >/dev/null 2>&1; then
+  sdist_started=$SECONDS
+  python3 -c "import shutil; shutil.rmtree('target/sdist-out', ignore_errors=True)"
+  bash tools/python/build_sdist.sh target/sdist-out
+  python3 -I - target/sdist-out <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"source package: expected one archive, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+for forbidden in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    bad = [n for n in names if n.endswith(forbidden)]
+    if bad:
+        sys.exit(f"source package holds a built file: {bad[0]}")
+for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
+               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        sys.exit(f"source package lacks {needed}")
+print("source package:", len(names), "files, Rust sources, lock files and licences, no built library")
+PY_SDIST
+  bash tools/python/sdist_install_check.sh target/sdist-out target/wasm/fixture_results.tsv
+  [ $((SECONDS - sdist_started)) -lt 120 ] || fail "the source package check took more than 2 minutes"
+else
+  echo "maturin is not installed: the source package check is skipped"
+fi
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
