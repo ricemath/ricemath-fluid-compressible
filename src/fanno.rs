@@ -1,7 +1,7 @@
 //! Fanno flow (adiabatic flow with friction in a duct of constant area): the ratios to the
 //! sonic state and the friction parameter `4 f L* / D`.
 //!
-//! Row `FANNO-FLOW-RATIOS`. Spec: `spec/fanno.yaml`; replay and property tests:
+//! The specification is in `spec/fanno.yaml`. and property tests:
 //! `tests/fanno.rs`.
 //!
 //! Public functions (the spec file holds the formula, the

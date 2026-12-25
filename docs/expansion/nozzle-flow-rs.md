@@ -77,3 +77,7 @@ and `ShockInside` at back pressure ratio 0.7 (shock Mach 1.8627125267658449).
 - Root re-exports and `spec/nozzle.yaml`: re-exporting requires every language page to list the names, and those
   folders belong to later tasks. Use the path `ricemath_fluid_compressible::nozzle::`.
 - Flow separation in the overexpanded regime, real gas and variable `k`: out of scope.
+
+## Languages that have the functions now
+
+C (`capi/`, header `ricemath_fluid_compressible_nozzle_pipeline.h`) and Python (ctypes, `nozzle_pipeline.py`) have the plain functions. The `_u` forms and the other languages do not have them yet.

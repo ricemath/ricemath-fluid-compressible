@@ -17,7 +17,7 @@ citations:
   - source: "The relations of one-dimensional flow of a perfect gas (energy, mass and momentum equations, the isentropic relations), as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "NACA Report 1135 (public domain; the source that the plan row FLUID-3 names; not on this machine)"
+  - source: "NACA Report 1135 (public domain; not on this machine)"
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.3.5"

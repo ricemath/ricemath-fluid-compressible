@@ -7,6 +7,7 @@
 
 #include "ricemath_fluid_compressible.h"
 #include "ricemath_fluid_compressible_x28.h"
+#include "ricemath_fluid_compressible_uncertain_calls.h"
 
 #define RMX_MAX_ARGS 4
 #define RMX_MAX_OUT 6
@@ -806,5 +807,365 @@ static const rmx_entry rmx_table[] = {
 };
 
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
+
+typedef int32_t (*rmx_ucall)(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail);
+typedef struct rmx_uentry {
+    const char *name;
+    const char *args;
+    int nfloat;
+    int has_int;
+    rmx_ucall call;
+} rmx_uentry;
+
+static int32_t rmxu_isentropic_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_area_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_area_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_mach_from_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_mach_from_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_mach_from_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_mach_from_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_mach_from_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_mach_from_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_isentropic_mach_from_area_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_isentropic_mach_from_area_ratio_propagate(v, s, NULL, k, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_total_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_pitot_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_pitot_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_deflection(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_deflection_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_downstream_mach(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_downstream_mach_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_max_deflection(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_max_deflection_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_max_deflection_wave_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_max_deflection_wave_angle_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_sonic_wave_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_sonic_wave_angle_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_sonic_deflection(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_oblique_shock_sonic_deflection_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_prandtl_meyer_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_prandtl_meyer_angle_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_prandtl_meyer_max_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_prandtl_meyer_max_angle_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_prandtl_meyer_mach(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_prandtl_meyer_mach_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_expansion_fan_mach(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_expansion_fan_mach_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_mach_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_mach_angle_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_velocity_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_velocity_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_total_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_friction_parameter(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_friction_parameter_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_velocity_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_velocity_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_total_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_total_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_total_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach_from_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_from_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach_from_density_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_from_density_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach_from_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_from_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach_from_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_normal_shock_mach_from_downstream_mach(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_normal_shock_mach_from_downstream_mach_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_mach_from_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_mach_from_temperature_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_mach_from_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_fanno_mach_from_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_mach_from_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_rayleigh_mach_from_pressure_ratio_propagate(v, s, NULL, out, grad, detail);
+}
+static int32_t rmxu_fanno_mach_from_friction_parameter(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_fanno_mach_from_friction_parameter_propagate(v, s, NULL, k, out, grad, detail);
+}
+static int32_t rmxu_fanno_mach_from_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_fanno_mach_from_total_pressure_ratio_propagate(v, s, NULL, k, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_mach_from_total_temperature_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate(v, s, NULL, k, out, grad, detail);
+}
+static int32_t rmxu_rayleigh_mach_from_total_pressure_ratio(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate(v, s, NULL, k, out, grad, detail);
+}
+static int32_t rmxu_oblique_shock_wave_angle(const double *v, const double *s, int32_t k,
+    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)
+{
+    return rm_comp_oblique_shock_wave_angle_propagate(v, s, NULL, k, out, grad, detail);
+}
+
+static const rmx_uentry rmx_utable[] = {
+    {"isentropic_temperature_ratio", "gamma,mach", 2, 0, rmxu_isentropic_temperature_ratio},
+    {"isentropic_pressure_ratio", "gamma,mach", 2, 0, rmxu_isentropic_pressure_ratio},
+    {"isentropic_density_ratio", "gamma,mach", 2, 0, rmxu_isentropic_density_ratio},
+    {"isentropic_area_ratio", "gamma,mach", 2, 0, rmxu_isentropic_area_ratio},
+    {"isentropic_mach_from_temperature_ratio", "gamma,ratio", 2, 0, rmxu_isentropic_mach_from_temperature_ratio},
+    {"isentropic_mach_from_pressure_ratio", "gamma,ratio", 2, 0, rmxu_isentropic_mach_from_pressure_ratio},
+    {"isentropic_mach_from_density_ratio", "gamma,ratio", 2, 0, rmxu_isentropic_mach_from_density_ratio},
+    {"isentropic_mach_from_area_ratio", "gamma,ratio", 2, 1, rmxu_isentropic_mach_from_area_ratio},
+    {"normal_shock_mach", "gamma,mach", 2, 0, rmxu_normal_shock_mach},
+    {"normal_shock_pressure_ratio", "gamma,mach", 2, 0, rmxu_normal_shock_pressure_ratio},
+    {"normal_shock_density_ratio", "gamma,mach", 2, 0, rmxu_normal_shock_density_ratio},
+    {"normal_shock_temperature_ratio", "gamma,mach", 2, 0, rmxu_normal_shock_temperature_ratio},
+    {"normal_shock_total_pressure_ratio", "gamma,mach", 2, 0, rmxu_normal_shock_total_pressure_ratio},
+    {"normal_shock_pitot_ratio", "gamma,mach", 2, 0, rmxu_normal_shock_pitot_ratio},
+    {"oblique_shock_deflection", "gamma,mach,beta", 3, 0, rmxu_oblique_shock_deflection},
+    {"oblique_shock_downstream_mach", "gamma,mach,beta", 3, 0, rmxu_oblique_shock_downstream_mach},
+    {"oblique_shock_max_deflection", "gamma,mach", 2, 0, rmxu_oblique_shock_max_deflection},
+    {"oblique_shock_max_deflection_wave_angle", "gamma,mach", 2, 0, rmxu_oblique_shock_max_deflection_wave_angle},
+    {"oblique_shock_sonic_wave_angle", "gamma,mach", 2, 0, rmxu_oblique_shock_sonic_wave_angle},
+    {"oblique_shock_sonic_deflection", "gamma,mach", 2, 0, rmxu_oblique_shock_sonic_deflection},
+    {"prandtl_meyer_angle", "gamma,mach", 2, 0, rmxu_prandtl_meyer_angle},
+    {"prandtl_meyer_max_angle", "gamma", 1, 0, rmxu_prandtl_meyer_max_angle},
+    {"prandtl_meyer_mach", "gamma,nu", 2, 0, rmxu_prandtl_meyer_mach},
+    {"expansion_fan_mach", "gamma,mach,turn", 3, 0, rmxu_expansion_fan_mach},
+    {"mach_angle", "mach", 1, 0, rmxu_mach_angle},
+    {"fanno_temperature_ratio", "gamma,mach", 2, 0, rmxu_fanno_temperature_ratio},
+    {"fanno_pressure_ratio", "gamma,mach", 2, 0, rmxu_fanno_pressure_ratio},
+    {"fanno_density_ratio", "gamma,mach", 2, 0, rmxu_fanno_density_ratio},
+    {"fanno_velocity_ratio", "gamma,mach", 2, 0, rmxu_fanno_velocity_ratio},
+    {"fanno_total_pressure_ratio", "gamma,mach", 2, 0, rmxu_fanno_total_pressure_ratio},
+    {"fanno_friction_parameter", "gamma,mach", 2, 0, rmxu_fanno_friction_parameter},
+    {"rayleigh_pressure_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_pressure_ratio},
+    {"rayleigh_temperature_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_temperature_ratio},
+    {"rayleigh_density_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_density_ratio},
+    {"rayleigh_velocity_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_velocity_ratio},
+    {"rayleigh_total_temperature_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_total_temperature_ratio},
+    {"rayleigh_total_pressure_ratio", "gamma,mach", 2, 0, rmxu_rayleigh_total_pressure_ratio},
+    {"normal_shock_mach_from_pressure_ratio", "gamma,ratio", 2, 0, rmxu_normal_shock_mach_from_pressure_ratio},
+    {"normal_shock_mach_from_density_ratio", "gamma,ratio", 2, 0, rmxu_normal_shock_mach_from_density_ratio},
+    {"normal_shock_mach_from_temperature_ratio", "gamma,ratio", 2, 0, rmxu_normal_shock_mach_from_temperature_ratio},
+    {"normal_shock_mach_from_total_pressure_ratio", "gamma,ratio", 2, 0, rmxu_normal_shock_mach_from_total_pressure_ratio},
+    {"normal_shock_mach_from_downstream_mach", "gamma,mach2", 2, 0, rmxu_normal_shock_mach_from_downstream_mach},
+    {"fanno_mach_from_temperature_ratio", "gamma,ratio", 2, 0, rmxu_fanno_mach_from_temperature_ratio},
+    {"fanno_mach_from_pressure_ratio", "gamma,ratio", 2, 0, rmxu_fanno_mach_from_pressure_ratio},
+    {"rayleigh_mach_from_pressure_ratio", "gamma,ratio", 2, 0, rmxu_rayleigh_mach_from_pressure_ratio},
+    {"fanno_mach_from_friction_parameter", "gamma,value", 2, 1, rmxu_fanno_mach_from_friction_parameter},
+    {"fanno_mach_from_total_pressure_ratio", "gamma,ratio", 2, 1, rmxu_fanno_mach_from_total_pressure_ratio},
+    {"rayleigh_mach_from_total_temperature_ratio", "gamma,ratio", 2, 1, rmxu_rayleigh_mach_from_total_temperature_ratio},
+    {"rayleigh_mach_from_total_pressure_ratio", "gamma,ratio", 2, 1, rmxu_rayleigh_mach_from_total_pressure_ratio},
+    {"oblique_shock_wave_angle", "gamma,mach,theta", 3, 1, rmxu_oblique_shock_wave_angle},
+};
+
+#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])
 
 #endif

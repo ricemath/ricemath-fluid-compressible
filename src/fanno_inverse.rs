@@ -1,7 +1,7 @@
 //! The Mach number of Fanno flow from the friction parameter or from a ratio to the sonic
 //! state.
 //!
-//! Row `FANNO-FLOW-INVERSE`; spec: `spec/fanno_inverse.yaml`.
+//! The specification is in `spec/fanno_inverse.yaml`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

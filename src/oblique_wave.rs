@@ -1,7 +1,7 @@
 //! The wave angle of an attached oblique shock from the deflection, on the weak or the strong
 //! branch.
 //!
-//! Row `OBLIQUE-SHOCK-WAVE-ANGLE`. Spec: `spec/oblique_wave_angle.yaml`.
+//! The specification is in `spec/oblique_wave_angle.yaml`.
 //! Replay and property tests: `tests/oblique_wave.rs`.
 //!
 //! The wave angle is the root in `beta` of the theta-beta-M relation. The weak branch lies

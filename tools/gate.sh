@@ -191,6 +191,9 @@ python3 -I tools/check_ada_uncertain_coverage.py --self-test
 step "Ada uncertainty coverage check: every C function with a _u or _propagate form has an Ada form"
 python3 -I tools/check_ada_uncertain_coverage.py
 
+step "scope page: each In scope function has a C _u or _propagate form"
+python3 -I tools/check_scope_c_forms.py
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
@@ -307,6 +310,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text: no plan row, no task name in user pages, citations or doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "each public function has Usage, Examples, See also (and Errors) rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py --self-test
 python3 -I tools/lint/check_fn_docs.py
@@ -396,7 +403,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
 step "C library: header equals exports"
-python3 -I tools/check_c_exports.py target/release/libricemath_fluid_compressible_capi.a capi/include/ricemath_fluid_compressible.h capi/include/ricemath_fluid_compressible_uncertain.h capi/include/ricemath_fluid_compressible_uncertain_calls.h capi/include/ricemath_fluid_compressible_x28.h capi/include/ricemath_fluid_compressible_pipe_flow.h capi/include/ricemath_fluid_compressible_uncertain_x28.h
+python3 -I tools/check_c_exports.py target/release/libricemath_fluid_compressible_capi.a capi/include/ricemath_fluid_compressible.h capi/include/ricemath_fluid_compressible_uncertain.h capi/include/ricemath_fluid_compressible_uncertain_calls.h capi/include/ricemath_fluid_compressible_x28.h capi/include/ricemath_fluid_compressible_pipe_flow.h capi/include/ricemath_fluid_compressible_uncertain_x28.h capi/include/ricemath_fluid_compressible_nozzle_pipeline.h
 python3 -I tools/test_check_c_exports.py
 
 step "Java: release 22, lint, header coverage, fixture replay, threads and user example"

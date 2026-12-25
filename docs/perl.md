@@ -10,13 +10,17 @@ same as the answers of the Rust library.
 
 ## Install
 
-There are two ways to install the Perl module. Use the CPAN install first. Build from a checkout only when you
-change the code.
+The Perl module is not on CPAN yet. Until then, build it from the source (see "Build from a checkout" below). Run these commands from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-compressible-capi
+export PERL5LIB="$PWD/perl/lib"
+export RICEMATH_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
+```
 
 ### Install from CPAN
 
-The Perl module is on CPAN: [Math::RiceMath::FluidCompressible](https://metacpan.org/pod/Math::RiceMath::FluidCompressible).
-Install it with `cpanm`:
+When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::FluidCompressible

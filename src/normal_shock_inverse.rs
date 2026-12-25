@@ -1,7 +1,7 @@
 //! The upstream Mach number of a normal shock from a ratio across it or from the
 //! downstream Mach number.
 //!
-//! Row `NORMAL-SHOCK-INVERSE`. Spec: `spec/normal_shock_inverse.yaml`.
+//! The specification is in `spec/normal_shock_inverse.yaml`.
 //! Tests: `tests/normal_shock_inverse.rs`.
 //!
 //! ```text
