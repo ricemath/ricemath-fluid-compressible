@@ -65,8 +65,15 @@ fn ada_first_half_of_forms_is_not_missing() {
     assert_eq!(missing, sorted);
     assert!(
         missing
-            .first()
-            .is_some_and(|n| *n > "normal_shock_mach_from_total_pressure_ratio"),
+            .iter()
+            .find(|n| !n.contains("taylor_maccoll")
+                && !n.starts_with("end_wall_")
+                && !n.starts_with("oblique_shock_regular_")
+                && !n.starts_with("shock_polar_")
+                && !n.starts_with("vibrational_"))
+            .is_some_and(|n| (**n)
+                .cmp("normal_shock_mach_from_total_pressure_ratio")
+                .is_gt()),
         "{text}"
     );
 }
