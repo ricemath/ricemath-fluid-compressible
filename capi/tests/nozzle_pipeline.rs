@@ -1,23 +1,10 @@
 //! The nozzle, compression and pipeline C exports replay the reference files of `tests/`
 //! with the tolerance of the Rust tests, and report invalid input.
-#![expect(
-    clippy::cognitive_complexity,
-    clippy::too_many_lines,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::borrow_as_ptr,
-    clippy::undocumented_unsafe_blocks,
-    reason = "a replay test: one loop per reference row type, a safe-by-construction call macro"
-)]
 use core::ptr::null_mut;
 use ricemath_fluid_compressible_capi::nozzle_pipeline::*;
 use ricemath_fluid_compressible_capi::{
     RM_COMP_INVALID_INPUT, RM_COMP_NULL_POINTER, RmCompErrorDetail,
 };
-#[expect(
-    dead_code,
-    reason = "the page rows of the shared file are not replayed here"
-)]
 mod refs {
     include!("../../tests/pipeline/refs.rs");
 }
