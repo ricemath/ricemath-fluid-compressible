@@ -389,6 +389,10 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
+step "C library: header equals exports"
+python3 -I tools/check_c_exports.py target/release/libricemath_fluid_compressible_capi.a capi/include/ricemath_fluid_compressible.h capi/include/ricemath_fluid_compressible_uncertain.h capi/include/ricemath_fluid_compressible_uncertain_calls.h capi/include/ricemath_fluid_compressible_x28.h
+python3 -I tools/test_check_c_exports.py
+
 step "Java: release 22, lint, header coverage, fixture replay, threads and user example"
 for tool in java javac javadoc jar; do require_tool "$tool"; done
 mkdir -p target/java/classes target/java/javadoc
