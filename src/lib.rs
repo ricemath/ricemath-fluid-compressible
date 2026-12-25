@@ -89,6 +89,7 @@ pub mod normal_shock_inverse;
 pub mod nozzle;
 pub mod oblique;
 pub mod oblique_wave;
+pub mod pipe_flow;
 pub mod prandtl_meyer;
 pub mod rayleigh;
 pub mod rayleigh_inverse;

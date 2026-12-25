@@ -140,7 +140,7 @@ fn readme_function_sections_have_every_part() {
             !(name.ends_with("_u") || name.ends_with("_propagate"))
         })
         .collect();
-    assert_eq!(sections.len(), 53);
+    assert_eq!(sections.len(), 59);
     for section in sections {
         let name = section.split('`').next().unwrap_or_default();
         let mut at = 0;

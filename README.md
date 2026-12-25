@@ -194,6 +194,12 @@ Click a name to go to its section.
 - [`rayleigh_total_temperature_ratio`](#rayleigh_total_temperature_ratio): returns T0/T0* (1); inputs g (1), M (1). M >= 0.
 - [`rayleigh_velocity_ratio`](#rayleigh_velocity_ratio): returns V/V* (1); inputs g (1), M (1). M >= 0.
 - [`rayleigh_mach_from_pressure_ratio`](#rayleigh_mach_from_pressure_ratio): returns Mach from p/p* (1); inputs g (1), p/p* (1). Ratio >= 0; within forward range.
+- [`isothermal_choke_pressure_ratio`](#isothermal_choke_pressure_ratio): returns p1 / p2* at the choke (1); inputs f L / D (1). f L / D >= 0.
+- [`isothermal_mass_flux`](#isothermal_mass_flux): returns IsothermalFlow with mass flux (kg/(m^2 s)), outlet pressure (Pa), choked flag; inputs p1 (Pa), p2 (Pa), T (K), R (J/(kg K)), f (Darcy, 1), L (m), D (m). 0 < p2 <= p1.
+- [`isothermal_outlet_pressure`](#isothermal_outlet_pressure): returns p2 (Pa); inputs p1 (Pa), G (kg/(m^2 s)), T (K), R (J/(kg K)), f (Darcy, 1), L (m), D (m). G >= 0.
+- [`isothermal_inlet_pressure`](#isothermal_inlet_pressure): returns p1 (Pa); inputs p2 (Pa), G (kg/(m^2 s)), T (K), R (J/(kg K)), f (Darcy, 1), L (m), D (m). G >= 0.
+- [`adiabatic_mass_flux`](#adiabatic_mass_flux): returns AdiabaticFlow with mass flux (kg/(m^2 s)), Mach numbers, outlet temperature (K), outlet pressure (Pa), choked flag; inputs k (1), p1 (Pa), T1 (K), p2 (Pa), R (J/(kg K)), f L / D (1).
+- [`volumetric_flow_at_reference`](#volumetric_flow_at_reference): returns volume flow (m^3/s); inputs mass flow (kg/s), R (J/(kg K)), reference pressure (Pa), reference temperature (K).
 - [`rayleigh_mach_from_total_pressure_ratio`](#rayleigh_mach_from_total_pressure_ratio): returns Mach from p0/p0* (1); inputs g (1), p0/p0* (1), regime. Ratio >= 0; within chosen branch range.
 - [`rayleigh_mach_from_total_temperature_ratio`](#rayleigh_mach_from_total_temperature_ratio): returns Mach from T0/T0* (1); inputs g (1), T0/T0* (1), regime. Ratio >= 0; within chosen branch range.
 
@@ -4351,6 +4357,307 @@ println!("{result:?}");
 ```
 **Method:** Reports the kernel selected by the features and processor support. The example shows the default build.
 
+### `isothermal_choke_pressure_ratio`
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+**Call:**
+
+```rust
+pub fn isothermal_choke_pressure_ratio<T: Float>(
+    loss: T,
+) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `loss` (`f32` or `f64`): f L / D (no unit): the Darcy friction factor times the pipe length over its inner diameter. It is finite and at least 0. Add the loss coefficient of fittings to it.
+
+**Result:** `Ok(T)`: The pressure ratio p1 / p2* (no unit). On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- `loss` is negative or not finite (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{
+    isothermal_choke_pressure_ratio,
+};
+
+let result = isothermal_choke_pressure_ratio(40.0_f64);
+println!("{result:?}");
+```
+
+```text
+Ok(6.693448928038759)
+```
+
+**Method:** Solves N + 2 ln r = r^2 - 1 for r by bisection.
+
+### `isothermal_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+**Call:**
+
+```rust
+pub fn isothermal_mass_flux<T: Float>(
+    p1: T,
+    p2: T,
+    temperature: T,
+    gas_constant: T,
+    friction_factor: T,
+    length: T,
+    diameter: T,
+) -> Result<IsothermalFlow<T>, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `p1` (`f32` or `f64`): the inlet pressure in Pa. It is finite and greater than 0.
+- `p2` (`f32` or `f64`): the outlet pressure in Pa. It is finite, greater than 0 and not above `p1`.
+- `temperature` (`f32` or `f64`): the gas temperature in K. It is finite and greater than 0.
+- `gas_constant` (`f32` or `f64`): the gas constant of the gas in J/(kg K). It is finite and greater than 0.
+- `friction_factor` (`f32` or `f64`): the Darcy friction factor (4 times the Fanning factor), no unit. It is finite and greater than 0.
+- `length` (`f32` or `f64`): the pipe length in m. It is finite and greater than 0.
+- `diameter` (`f32` or `f64`): the inner diameter in m. It is finite and greater than 0.
+
+**Result:** `Ok(IsothermalFlow)`: `mass_flux` in kg/(m^2 s), `outlet_pressure` in Pa (`p2`, or the choke pressure when choked) and `choked`. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range, or `p2` is above `p1` (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{isothermal_mass_flux};
+
+let result = isothermal_mass_flux(
+    5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
+println!("{result:?}");
+```
+
+```text
+Ok(IsothermalFlow { mass_flux: 117.12145838152077, outlet_pressure: 450000.0, choked: false })
+```
+
+**Method:** Closed formula G^2 = (p1^2 - p2^2) / (R T (f L / D + 2 ln(p1 / p2))); the choke ratio by bisection.
+
+### `isothermal_outlet_pressure`
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+**Call:**
+
+```rust
+pub fn isothermal_outlet_pressure<T: Float>(
+    p1: T,
+    mass_flux: T,
+    temperature: T,
+    gas_constant: T,
+    friction_factor: T,
+    length: T,
+    diameter: T,
+) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `p1` (`f32` or `f64`): the inlet pressure in Pa. It is finite and greater than 0.
+- `mass_flux` (`f32` or `f64`): the mass flow per area in kg/(m^2 s). It is finite and at least 0.
+- `temperature` (`f32` or `f64`): the gas temperature in K. It is finite and greater than 0.
+- `gas_constant` (`f32` or `f64`): the gas constant in J/(kg K). It is finite and greater than 0.
+- `friction_factor` (`f32` or `f64`): the Darcy friction factor, no unit. It is finite and greater than 0.
+- `length` (`f32` or `f64`): the pipe length in m. It is finite and greater than 0.
+- `diameter` (`f32` or `f64`): the inner diameter in m. It is finite and greater than 0.
+
+**Result:** `Ok(T)`: The outlet pressure in Pa. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). The mass flux is above the maximum for this inlet pressure (`Error::NoValue`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{
+    isothermal_outlet_pressure,
+};
+
+let result = isothermal_outlet_pressure(
+    5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
+println!("{result:?}");
+```
+
+```text
+Ok(450001.32206626906)
+```
+
+**Method:** Bisection on the isothermal flux equation between the choke pressure and `p1`.
+
+### `isothermal_inlet_pressure`
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+**Call:**
+
+```rust
+pub fn isothermal_inlet_pressure<T: Float>(
+    p2: T,
+    mass_flux: T,
+    temperature: T,
+    gas_constant: T,
+    friction_factor: T,
+    length: T,
+    diameter: T,
+) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `p2` (`f32` or `f64`): the outlet pressure in Pa. It is finite and greater than 0.
+- `mass_flux` (`f32` or `f64`): the mass flow per area in kg/(m^2 s). It is finite and at least 0. The outlet velocity must not exceed the speed sqrt(R T).
+- `temperature` (`f32` or `f64`): the gas temperature in K. It is finite and greater than 0.
+- `gas_constant` (`f32` or `f64`): the gas constant in J/(kg K). It is finite and greater than 0.
+- `friction_factor` (`f32` or `f64`): the Darcy friction factor, no unit. It is finite and greater than 0.
+- `length` (`f32` or `f64`): the pipe length in m. It is finite and greater than 0.
+- `diameter` (`f32` or `f64`): the inner diameter in m. It is finite and greater than 0.
+
+**Result:** `Ok(T)`: The inlet pressure in Pa. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). The outlet velocity would be above sqrt(R T) (`Error::NoValue`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{isothermal_inlet_pressure};
+
+let result = isothermal_inlet_pressure(
+    4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
+println!("{result:?}");
+```
+
+```text
+Ok(499998.81146218453)
+```
+
+**Method:** Bisection on the isothermal flux equation for `p1`.
+
+### `adiabatic_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
+
+**Call:**
+
+```rust
+pub fn adiabatic_mass_flux<T: Float>(
+    gamma: T,
+    p1: T,
+    t1: T,
+    p2: T,
+    gas_constant: T,
+    loss: T,
+) -> Result<AdiabaticFlow<T>, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `gamma` (`f32` or `f64`): the heat capacity ratio k, no unit. It is finite and greater than 1.
+- `p1` (`f32` or `f64`): the inlet static pressure in Pa. It is finite and greater than 0.
+- `t1` (`f32` or `f64`): the inlet static temperature in K. It is finite and greater than 0.
+- `p2` (`f32` or `f64`): the outlet pressure in Pa. It is finite, greater than 0 and not above `p1`.
+- `gas_constant` (`f32` or `f64`): the gas constant in J/(kg K). It is finite and greater than 0.
+- `loss` (`f32` or `f64`): f L / D with the Darcy friction factor, no unit. It is finite and greater than 0. Add the loss coefficient of fittings to it.
+
+**Result:** `Ok(AdiabaticFlow)`: `mass_flux` in kg/(m^2 s), `mach1`, `mach2`, `temperature2` in K, `outlet_pressure` in Pa and `choked`. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range, or `p2` is above `p1` (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{adiabatic_mass_flux};
+
+let result = adiabatic_mass_flux(
+    1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 16.0,
+);
+println!("{result:?}");
+```
+
+```text
+Ok(AdiabaticFlow { mass_flux: 139.7384753545335, mach1: 0.11552344485789007, mach2: 0.13854732717264054, temperature2: 299.6503605578321, outlet_pressure: 250000.0, choked: false })
+```
+
+**Method:** Bisection on the inlet Mach number with the Fanno friction parameter and pressure ratio.
+
+### `volumetric_flow_at_reference`
+
+**In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
+
+**Call:**
+
+```rust
+pub fn volumetric_flow_at_reference<T: Float>(
+    mass_flow: T,
+    gas_constant: T,
+    reference_pressure: T,
+    reference_temperature: T,
+) -> Result<T, Error>
+```
+
+`T` is `f32` or `f64`. All `T` arguments of one call have the same type.
+
+**Inputs:**
+
+- `mass_flow` (`f32` or `f64`): the mass flow in kg/s. It is finite and at least 0.
+- `gas_constant` (`f32` or `f64`): the gas constant in J/(kg K). It is finite and greater than 0.
+- `reference_pressure` (`f32` or `f64`): the reference pressure in Pa. It is finite and greater than 0.
+- `reference_temperature` (`f32` or `f64`): the reference temperature in K. It is finite and greater than 0.
+
+**Result:** `Ok(T)`: The volume flow in m^3/s. On failure the result is `Err(Error)`.
+
+**Errors:**
+
+- An input is outside its allowed range (`Error::InvalidInput`). What to correct: give each input a value inside its limits in the Inputs table.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::{
+    volumetric_flow_at_reference,
+};
+
+let result = volumetric_flow_at_reference(
+    1.0_f64, 287.05, 101325.0, 273.15,
+);
+println!("{result:?}");
+```
+
+```text
+Ok(0.7738239082161361)
+```
+
+**Method:** Closed formula Q = m R T / p.
 
 ## Errors
 
