@@ -8,7 +8,20 @@ The package is `com.ricemath.fluidcompressible`. It needs Java 22 or newer. The 
 
 ## Install
 
-Add this dependency (version 0.1.2):
+Until then, build it from the source. You need JDK 22 or newer and Rust. Run these commands from the repository root:
+
+```sh
+cargo build --release -p ricemath-fluid-compressible-capi
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+jar --create --file build/ricemath-fluid-compressible.jar -C build/classes .
+java -cp build/ricemath-fluid-compressible.jar:. --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" YourMain
+```
+
+The system property `ricemath.fluid-compressible.lib` names the C library. On macOS the file is a `.dylib`. On Windows the file is `ricemath_fluid_compressible_capi.dll`.
+
+When the package is on Maven Central, this command installs it. Add this dependency (version 0.1.2):
 
 ```xml
 <dependency>

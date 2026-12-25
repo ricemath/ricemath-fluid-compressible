@@ -2,7 +2,7 @@
 //! isothermal flow and the adiabatic flow (Fanno flow), with the pressures given and the mass
 //! flux asked, or the reverse.
 //!
-//! Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`. Spec: `spec/pipe_flow.yaml`; tests:
+//! The specification is in `spec/pipe_flow.yaml`; the tests are in
 //! `tests/pipe_flow.rs`, reference values from `tools/oracle/gen_pipe_flow.py`.
 //!
 //! Public functions:

@@ -2680,7 +2680,7 @@ For maintainers.
 
 - `capi/` is a thin C layer over the Rust crate. It has no formula of its own. All 50 functions have f64 and f32 entry points, 100 in all.
 - Core panics that unwind are caught at the C boundary and return `RM_COMP_PANIC` without writing the output. A panic set to abort cannot be caught.
-- `unsafe` is used only at the C boundary, each time with a `// SAFETY:` comment. The core Rust crate forbids unsafe code.
+- `unsafe` is used only at the C boundary, each time with a `// SAFETY:` comment. The core Rust crate has no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - The core error name is matched exactly against the C argument names, with no aliases. An unmatched name gives no position. No-value and no-convergence errors have no argument name.
 - The gate builds the library, compiles `capi/tests/smoke.c` as C99 with `-Wall -Wextra -Werror -pedantic`, compiles the header as C++11, and compiles `capi/examples/example.c` against the static and the shared library. It compares each output with the block of the larger example above.
 - `capi/tests/c_page_examples.rs` compiles every block that follows a `<!-- c-example -->` line, runs it and compares its output with the block after it.

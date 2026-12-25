@@ -23,10 +23,10 @@ fixture: tests/pipeline/refs_compression.rs all
 formula: "isothermal w = Z R T ln(P2/P1); isentropic w = (k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1]/eta; T2 = T1 + T1 [(P2/P1)^((k-1)/k) - 1]/eta; n = k eta_p/(1 - k (1 - eta_p)); eta_s = [PR^((k-1)/k) - 1]/[PR^((k-1)/(k eta_p)) - 1] (derived for the task)"
 range_note: "pressures, temperatures, z and flows finite and greater than 0; k greater than 1; eta and eta_p in (0, 1]; pressure ratio greater than 1 for the efficiency conversions; R = 8.31446261815324 J/(mol K)"
 citations:
-  - source: "The task text COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the task text; no fluids code was read. The efficiency relation was derived for the task text and the page example of the outlet temperature was not used for eta"
+  - source: "The text that asked for this function, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the request; no fluids code was read. The efficiency relation was derived for the request and the page example of the outlet temperature was not used for eta"
     locator: "missing"
     read: via
-    via: "the work packet of the task COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS"
+    via: "the work packet"
 validation:
   - route: O
     what: "mpmath at 50 digits for the check cases of the task text (tools/oracle/gen_pipeline.py)"

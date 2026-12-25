@@ -52,7 +52,7 @@ impl Arg {
 }
 
 macro_rules! one {
-    ($f:ident, $a:expr, $s:expr) => {
+    ($f:path, $a:expr, $s:expr) => {
         if $s {
             Some($f($a[0].f()).map(f64::from))
         } else {
@@ -61,7 +61,7 @@ macro_rules! one {
     };
 }
 macro_rules! two {
-    ($f:ident, $a:expr, $s:expr) => {
+    ($f:path, $a:expr, $s:expr) => {
         if $s {
             Some($f($a[0].f(), $a[1].f()).map(f64::from))
         } else {
@@ -70,7 +70,7 @@ macro_rules! two {
     };
 }
 macro_rules! three {
-    ($f:ident, $a:expr, $s:expr) => {
+    ($f:path, $a:expr, $s:expr) => {
         if $s {
             Some($f($a[0].f(), $a[1].f(), $a[2].f()).map(f64::from))
         } else {
@@ -78,8 +78,17 @@ macro_rules! three {
         }
     };
 }
+macro_rules! four {
+    ($f:path, $a:expr, $s:expr) => {
+        if $s {
+            Some($f($a[0].f(), $a[1].f(), $a[2].f(), $a[3].f()).map(f64::from))
+        } else {
+            Some($f($a[0].n(), $a[1].n(), $a[2].n(), $a[3].n()))
+        }
+    };
+}
 macro_rules! regime {
-    ($f:ident, $a:expr, $s:expr) => {
+    ($f:path, $a:expr, $s:expr) => {
         if $s {
             Some($f($a[0].f(), $a[1].f(), $a[2].regime()).map(f64::from))
         } else {
@@ -88,7 +97,7 @@ macro_rules! regime {
     };
 }
 macro_rules! branch {
-    ($f:ident, $a:expr, $s:expr) => {
+    ($f:path, $a:expr, $s:expr) => {
         if $s {
             Some($f($a[0].f(), $a[1].f(), $a[2].f(), $a[3].branch()).map(f64::from))
         } else {
@@ -98,12 +107,70 @@ macro_rules! branch {
 }
 
 fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
-    call_isentropic(name, a, single)
+    call_x28(name, a, single)
+        .or_else(|| call_isentropic(name, a, single))
         .or_else(|| call_fanno(name, a, single))
         .or_else(|| call_normal(name, a, single))
         .or_else(|| call_oblique(name, a, single))
         .or_else(|| call_rayleigh(name, a, single))
         .unwrap_or_else(|| panic!("unknown function {name}"))
+}
+
+/// Functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
+fn call_x28(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    use ricemath_fluid_compressible::{
+        conical as c, reflection as r, shock_polar as p, vibrational as v,
+    };
+    match name {
+        "conical_shock_flow_taylor_maccoll" => Some(if single {
+            c::conical_shock_flow_taylor_maccoll(a[0].f(), a[1].f(), a[2].f())
+                .map(|x| f64::from(x.cone_angle))
+        } else {
+            c::conical_shock_flow_taylor_maccoll(a[0].n(), a[1].n(), a[2].n()).map(|x| x.cone_angle)
+        }),
+        "conical_shock_max_cone_angle_taylor_maccoll" => {
+            two!(c::conical_shock_max_cone_angle_taylor_maccoll, a, single)
+        }
+        "conical_shock_wave_angle_taylor_maccoll" => Some(if single {
+            c::conical_shock_wave_angle_taylor_maccoll(a[0].f(), a[1].f(), a[2].f(), a[3].branch())
+                .map(f64::from)
+        } else {
+            c::conical_shock_wave_angle_taylor_maccoll(a[0].n(), a[1].n(), a[2].n(), a[3].branch())
+        }),
+        "shock_polar_velocity" => Some(if single {
+            p::shock_polar_velocity(a[0].f(), a[1].f(), a[2].f()).map(|x| f64::from(x.0))
+        } else {
+            p::shock_polar_velocity(a[0].n(), a[1].n(), a[2].n()).map(|x| x.0)
+        }),
+        "shock_polar_pressure" => Some(if single {
+            p::shock_polar_pressure(a[0].f(), a[1].f(), a[2].f()).map(|x| f64::from(x.0))
+        } else {
+            p::shock_polar_pressure(a[0].n(), a[1].n(), a[2].n()).map(|x| x.0)
+        }),
+        "oblique_shock_regular_reflection" => Some(if single {
+            r::oblique_shock_regular_reflection(a[0].f(), a[1].f(), a[2].f(), a[3].branch())
+                .map(|x| f64::from(x.deflection))
+        } else {
+            r::oblique_shock_regular_reflection(a[0].n(), a[1].n(), a[2].n(), a[3].branch())
+                .map(|x| x.deflection)
+        }),
+        "end_wall_reflected_shock_pressure_ratio" => {
+            two!(r::end_wall_reflected_shock_pressure_ratio, a, single)
+        }
+        "vibrational_gamma" => three!(v::vibrational_gamma, a, single),
+        "vibrational_isentropic_mach" => four!(v::vibrational_isentropic_mach, a, single),
+        "vibrational_isentropic_pressure_ratio" => {
+            four!(v::vibrational_isentropic_pressure_ratio, a, single)
+        }
+        "vibrational_normal_shock" => Some(if single {
+            v::vibrational_normal_shock(a[0].f(), a[1].f(), a[2].f(), a[3].f())
+                .map(|x| f64::from(x.pressure_ratio))
+        } else {
+            v::vibrational_normal_shock(a[0].n(), a[1].n(), a[2].n(), a[3].n())
+                .map(|x| x.pressure_ratio)
+        }),
+        _ => None,
+    }
 }
 
 fn call_isentropic(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
@@ -234,6 +301,11 @@ fn split_top(s: &str) -> Vec<String> {
 
 /// Parses `name( a, b )` and runs it. The suffix `_f32` selects single precision.
 fn run_call(text: &str) -> Result<f64, Error> {
+    let text = text.trim();
+    let text = text
+        .strip_prefix('(')
+        .and_then(|t| t.strip_suffix(")[0]"))
+        .unwrap_or(text);
     let open = text.find('(').expect("call");
     let close = text.rfind(')').expect("call");
     let full = text[..open].trim();
@@ -378,19 +450,17 @@ fn every_perl_example_prints_what_the_page_shows() {
 
 #[test]
 fn every_function_has_a_section_with_an_example() {
-    // Given the 50 functions, when the page is read, then each has a section and an f64 and f32 example call.
+    // Given the 61 functions, when the page is read, then each has a section and an f64 and f32 example call.
     let page = std::fs::read_to_string(PAGE).expect("page");
-    assert_eq!(page.matches("\n### `").count(), 50);
+    assert_eq!(page.matches("\n### `").count(), 61);
     for block in page.split("\n### `").skip(1) {
         let name = block.split('`').next().expect("name");
-        assert!(
-            block.contains(&format!("printf \"f64: %.6f\\n\", {name}(")),
-            "{name}"
-        );
-        assert!(
-            block.contains(&format!("printf \"f32: %.6f\\n\", {name}_f32(")),
-            "{name}"
-        );
+        let listed = |f: &str, p: &str| {
+            block.contains(&format!("printf \"{p}: %.6f\\n\", {f}("))
+                || block.contains(&format!("printf \"{p}: %.6f\\n\", ({f}("))
+        };
+        assert!(listed(name, "f64"), "{name}");
+        assert!(listed(&format!("{name}_f32"), "f32"), "{name}");
         for part in [
             "**In plain words:**",
             "**Call:**",
