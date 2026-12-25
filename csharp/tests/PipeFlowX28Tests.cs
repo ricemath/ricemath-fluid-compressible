@@ -1,14 +1,11 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
-
 namespace RiceMath.FluidCompressible.Tests;
-
 /// <summary>The pipe flow and X28 functions: header coverage, replay of the reference data, invalid input.</summary>
 internal static class PipeFlowX28Tests
 {
     private static readonly Type Api = typeof(Compressible);
-
     internal static void Run(string root)
     {
         Coverage(root);
@@ -16,13 +13,10 @@ internal static class PipeFlowX28Tests
         X28(root);
         Errors();
     }
-
     private static void Check(bool condition, string message) =>
         _ = condition ? 0 : throw new InvalidOperationException(message);
-
     private static string Pascal(string name) =>
         string.Concat(name.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
-
     private static double[] Call(string name, params object[] args)
     {
         Type[] types = args.Select(a => a.GetType()).ToArray();
@@ -43,10 +37,8 @@ internal static class PipeFlowX28Tests
             throw wrapped.InnerException;
         }
     }
-
     private static void Near(double got, double want, double tolerance, string what) =>
         Check(Math.Abs(got - want) <= tolerance * Math.Abs(want), $"{what}: got {got}, want {want}");
-
     // Given the C headers, when the class is read, then each function has a method for double and float.
     private static void Coverage(string root)
     {
@@ -70,7 +62,6 @@ internal static class PipeFlowX28Tests
         }
         Check(count == 34, "unexpected header coverage: " + count);
     }
-
     private static List<double[]> Block(string[] lines, string tag)
     {
         var rows = new List<double[]>();
@@ -85,7 +76,6 @@ internal static class PipeFlowX28Tests
         }
         return rows;
     }
-
     // Given the reference rows of tests/pipe_flow/refs.rs, when each function runs, then it is inside the Rust test tolerance.
     private static void PipeFlow(string root)
     {
@@ -125,7 +115,6 @@ internal static class PipeFlowX28Tests
         Check(stop[2] == 1.0 && stop[5] == 1.0, "the adiabatic flow chokes at Mach 1");
         Near(Call("volumetric_flow_at_reference", 2.0, 287.05, 101325.0, 273.15)[0], 2 * 287.05 * 273.15 / 101325.0, 1e-14, "volumetric flow");
     }
-
     // Given tests/data/plain_api.txt, when each X28 function runs at the pinned points, then the result bits are equal.
     private static void X28(string root)
     {
@@ -175,7 +164,6 @@ internal static class PipeFlowX28Tests
             }
         }
     }
-
     // Given an invalid input, when a new function runs, then it throws FluidCompressibleException with the input name.
     private static void Errors()
     {
