@@ -24,6 +24,18 @@ use Math::RiceMath::FluidCompressible::Error;
         'string(128)' => 'reason',
     );
 }
+
+# Layouts of rm_measured_out and rm_measured_out_f32 (the f64 record has 4 bytes of tail padding).
+{
+
+    package Math::RiceMath::FluidCompressible::FFI::MeasuredOut;    ## no critic (Modules::ProhibitMultiplePackages) -- internal ABI record stays with its loader
+    use FFI::Platypus::Record;
+    record_layout_1( double => 'value', double => 'std_dev', sint32 => 'note', sint32 => 'pad' );
+
+    package Math::RiceMath::FluidCompressible::FFI::MeasuredOutF32;    ## no critic (Modules::ProhibitMultiplePackages) -- internal ABI record stays with its loader
+    use FFI::Platypus::Record;
+    record_layout_1( float => 'value', float => 'std_dev', sint32 => 'note' );
+}
 my $LIB_VAR     = 'RICEMATH_COMPRESSIBLE_LIB';
 my $OLD_LIB_VAR = 'RICEMATH_FLUID_COMPRESSIBLE_LIB';
 my $RELEASES    = 'https://github.com/ricemath/ricemath-fluid-compressible/releases';
