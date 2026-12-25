@@ -1,6 +1,10 @@
 //! Executable README examples and checks that the landing page matches the public API.
 
 use core::cell::RefCell;
+use ricemath_fluid_compressible::pipe_flow::{
+    adiabatic_mass_flux, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
+    isothermal_mass_flux, isothermal_outlet_pressure, volumetric_flow_at_reference,
+};
 use ricemath_fluid_compressible::{
     Regime, ShockBranch, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
@@ -273,6 +277,22 @@ fn call_second_half(name: &str, args: &[&str]) -> Option<String> {
         "rayleigh_mach_from_pressure_ratio" => {
             run!(rayleigh_mach_from_pressure_ratio, num 0, num 1)
         }
+        "isothermal_choke_pressure_ratio" => run!(isothermal_choke_pressure_ratio, num 0),
+        "isothermal_mass_flux" => {
+            run!(isothermal_mass_flux, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "isothermal_outlet_pressure" => {
+            run!(isothermal_outlet_pressure, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "isothermal_inlet_pressure" => {
+            run!(isothermal_inlet_pressure, num 0, num 1, num 2, num 3, num 4, num 5, num 6)
+        }
+        "adiabatic_mass_flux" => {
+            run!(adiabatic_mass_flux, num 0, num 1, num 2, num 3, num 4, num 5)
+        }
+        "volumetric_flow_at_reference" => {
+            run!(volumetric_flow_at_reference, num 0, num 1, num 2, num 3)
+        }
         _ => None,
     }
 }
@@ -377,7 +397,20 @@ fn readme_function_examples_run_and_print_their_result() {
             }
         }
     }
-    assert_eq!(exported, seen.len());
+    // The `pipe_flow` functions are used by their module path (not re-exported at the root, so the
+    // Go port list stays the same); each has one README example too.
+    let module_only = [
+        "isothermal_choke_pressure_ratio",
+        "isothermal_mass_flux",
+        "isothermal_outlet_pressure",
+        "isothermal_inlet_pressure",
+        "adiabatic_mass_flux",
+        "volumetric_flow_at_reference",
+    ];
+    for name in module_only {
+        assert_eq!(seen.iter().filter(|s| *s == name).count(), 1, "{name}");
+    }
+    assert_eq!(exported + module_only.len(), seen.len());
 }
 
 #[test]

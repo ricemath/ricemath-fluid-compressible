@@ -54,6 +54,18 @@ PAGES = [
 PAGES += ["docs/pages/*.md"]
 
 
+# Functions that only the Rust crate has so far; the language tasks that follow port them and
+# remove them from this list (task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS).
+RUST_ONLY = {
+    "isothermalchokepressureratio",
+    "isothermalmassflux",
+    "isothermaloutletpressure",
+    "isothermalinletpressure",
+    "adiabaticmassflux",
+    "volumetricflowatreference",
+}
+
+
 def norm(name: str) -> str:
     """Compare names without case and without underscores."""
     return name.lower().replace("_", "")
@@ -113,7 +125,7 @@ def check_function_words(text: str, funcs: list[str], ref: dict[str, str]) -> li
     for fn in funcs:
         key = lookup(words, fn)
         if key is None:
-            if norm(fn) not in skip:
+            if norm(fn) not in skip and norm(fn) not in RUST_ONLY:
                 faults.append(
                     f"function {fn} is neither documented nor in a 'Not in this language' line"
                 )

@@ -26,6 +26,7 @@ MODULES = [
     "fanno_inverse",
     "rayleigh",
     "rayleigh_inverse",
+    "pipe_flow",
 ]
 KEYS = [
     "name",
@@ -68,6 +69,10 @@ def _check_fixture(
     parts = top["fixture"].split()
     if len(parts) != 2:
         errors.append(f"{where}: fixture must be '<file> <key>'")
+    elif parts[0].endswith(".rs"):
+        # A generated Rust reference file (tools/oracle/gen_*.py) instead of a values.tsv key.
+        if not (ROOT / parts[0]).is_file():
+            errors.append(f"{where}: fixture file {parts[0]} missing")
     else:
         ks = keys_of(parts[0])
         if ks is None:

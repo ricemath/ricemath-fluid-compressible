@@ -47,7 +47,7 @@ Adjustments to the recommended scope and to the plan row (2026-11-30):
    the generator (an independent mpmath calculation of each relation) takes that place. A later row may add
    a comparison with the printed tables of NACA Report 1135 when a session reads them.
 
-Later, not in 0.1: compressible pipe flow (isothermal, adiabatic) with a friction factor input; conical
+Later, not in 0.1: conical
 shocks (the Taylor-Maccoll equation); real gas and variable `gamma`; shock polars and reflected shocks;
 unit types; the Python package (its own repository); calculator pages; other languages; a
 comparison with NACA Report 1135 tables; the platform matrix of the owner decision of 2026-11-28 (a row of

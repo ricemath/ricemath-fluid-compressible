@@ -1865,6 +1865,171 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
+## Pipe flow with friction (Rust only)
+
+These functions give the flow of an ideal gas through a long pipe of constant inner diameter. The friction factor `f` is the Darcy factor (4 times the Fanning factor). The loss number is `f L / D`. Units are SI: pressure in Pa, temperature in K, gas constant in J/(kg K), length and diameter in m, mass flux in kg/(m^2 s). The functions leave out height change, real gas behaviour, and entrance and fitting losses; add a loss coefficient `K` to `f L / D` by raising `friction_factor` or `length`.
+
+### isothermal_mass_flux
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+**More detail:** The result follows from the momentum balance with Darcy friction: `G^2 = (p1^2 - p2^2) / (R T (f L / D + 2 ln(p1 / p2)))`. When the outlet pressure is below the choke pressure `p2*`, the flow stays at its maximum, `choked` is true and `outlet_pressure` is `p2*`.
+
+**How it fits:** Use [isothermal_outlet_pressure](#isothermal_outlet_pressure) or [isothermal_inlet_pressure](#isothermal_inlet_pressure) for the reverse question, and [isothermal_choke_pressure_ratio](#isothermal_choke_pressure_ratio) for the choke limit.
+
+**Inputs:**
+- `p1`, `p2` (Pa): inlet and outlet pressure, `0 < p2 <= p1`.
+- `temperature` (K): the gas temperature. `gas_constant` (J/(kg K)): the gas constant of the gas.
+- `friction_factor` (no unit): the Darcy factor. `length`, `diameter` (m): the pipe length and inner diameter.
+
+**Result:** `IsothermalFlow` with `mass_flux` (kg/(m^2 s)), `outlet_pressure` (Pa) and `choked`.
+
+**It fails when:**
+- An input is not finite and greater than 0, or `p2 > p1` (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux;
+let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
+```
+
+**Method:** Closed formula; the choke ratio by bisection.
+
+### isothermal_outlet_pressure
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+**More detail:** This is the inverse of [isothermal_mass_flux](#isothermal_mass_flux) on the branch that is not choked, found by bisection.
+
+**How it fits:** Use it with a known flow to size a pressure drop.
+
+**Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p1` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
+
+**Result:** The outlet pressure `p2` (Pa).
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+- The mass flux is above the maximum for this inlet pressure (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_outlet_pressure;
+let p2 = isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!((p2 - 4.5e5).abs() < 500.0);
+```
+
+**Method:** Bisection.
+
+### isothermal_inlet_pressure
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+**More detail:** This is the inverse of [isothermal_mass_flux](#isothermal_mass_flux) for `p1`. The outlet velocity must not exceed `sqrt(R T)`.
+
+**How it fits:** Use it to find the supply pressure that a given flow needs.
+
+**Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p2` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
+
+**Result:** The inlet pressure `p1` (Pa).
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+- The outlet velocity would be above `sqrt(R T)` (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure;
+let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!((p1 - 5.0e5).abs() < 500.0);
+```
+
+**Method:** Bisection.
+
+### isothermal_choke_pressure_ratio
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+**More detail:** It solves `N + 2 ln r = r^2 - 1` for `r = p1 / p2*`, with the loss number `N = f L / D` (Darcy `f`). The Mach number at the choke is `1 / sqrt(k)`. `N = 0` gives 1.
+
+**How it fits:** [isothermal_mass_flux](#isothermal_mass_flux) uses it for the `choked` flag.
+
+**Inputs:**
+- `loss` (no unit): `f L / D`, finite and at least 0.
+
+**Result:** The ratio `p1 / p2*` (no unit).
+
+**It fails when:**
+- `loss` is not finite or is negative (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio;
+assert_eq!(isothermal_choke_pressure_ratio(0.0_f64), Ok(1.0));
+let r = isothermal_choke_pressure_ratio(40.0_f64).unwrap();
+assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
+```
+
+**Method:** Bisection.
+
+### adiabatic_mass_flux
+
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
+
+**More detail:** It finds the inlet Mach number `M1` so that the Fanno line with `f L / D` (Darcy `f`) ends at `p2`, then `G = p1 M1 sqrt(k / (R T1))`. When `p2` is at or below the pressure where `M2 = 1`, the flow is choked. Only the subsonic branch is solved.
+
+**How it fits:** It uses the Fanno functions [fanno_friction_parameter](#fanno_friction_parameter) and [fanno_pressure_ratio](#fanno_pressure_ratio).
+
+**Inputs:**
+- `gamma` (no unit): the heat capacity ratio `k`, greater than 1.
+- `p1`, `p2` (Pa), `t1` (K): the inlet static pressure, the outlet pressure and the inlet static temperature.
+- `gas_constant` (J/(kg K)), `loss` (no unit): `f L / D` with the Darcy factor `f`; add the loss coefficient `K` of fittings to it.
+
+**Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`.
+
+**It fails when:**
+- An input is not valid, or `p2 > p1` (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux;
+let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
+assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
+```
+
+**Method:** Bisection on `M1` with the Fanno functions of the crate.
+
+### volumetric_flow_at_reference
+
+**In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
+
+**More detail:** Ideal gas: `Q = m R T_ref / p_ref`. Use it to give a pipe flow as a standard or normal volume flow.
+
+**How it fits:** Multiply a mass flux by the pipe area to get the mass flow, then use this function.
+
+**Inputs:**
+- `mass_flow` (kg/s, at least 0), `gas_constant` (J/(kg K)), `reference_pressure` (Pa), `reference_temperature` (K).
+
+**Result:** The volume flow in m^3/s.
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference;
+let q = volumetric_flow_at_reference(1.0_f64, 287.05, 101_325.0, 273.15).unwrap();
+assert!((q - 0.7738).abs() < 1e-3);
+```
+
+**Method:** Closed formula.
+
 ## Further flow models (Rust module APIs)
 
 These functions are public through their named Rust modules.
