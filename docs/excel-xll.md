@@ -7,8 +7,9 @@ This page keeps the install and technical text of the XLL add-in.
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
-published. It exposes all 50 compressible-flow functions as scalar, double-precision
-worksheet functions over the Rust C library. No separate C-library DLL is needed.
+published. It exposes all 50 compressible-flow functions as double-precision
+worksheet functions over the Rust C library. It also has the 11 X28 functions and the
+`_U` form (value, std_dev and note) of every function that has an uncertain form in the C library. No separate C-library DLL is needed.
 
 ## Which route
 
@@ -92,6 +93,99 @@ error-detail arguments internally. It does not expose the f32 entry points.
 | `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_rayleigh_mach_from_total_temperature_ratio` |
 | `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO` | gamma (1), ratio (1), regime (1) | `rm_comp_rayleigh_mach_from_total_pressure_ratio` |
 | `COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE` | gamma (1), mach (1), theta (rad), branch (1) | `rm_comp_oblique_shock_wave_angle` |
+| `COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL` | gamma (1), mach (1), beta (rad) | `rm_comp_conical_shock_flow_taylor_maccoll` |
+| `COMPRESSIBLE.CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL` | gamma (1), mach (1) | `rm_comp_conical_shock_max_cone_angle_taylor_maccoll` |
+| `COMPRESSIBLE.CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL` | gamma (1), mach (1), theta (rad), branch (1) | `rm_comp_conical_shock_wave_angle_taylor_maccoll` |
+| `COMPRESSIBLE.SHOCK_POLAR_VELOCITY` | gamma (1), mach (1), beta (rad) | `rm_comp_shock_polar_velocity` |
+| `COMPRESSIBLE.SHOCK_POLAR_PRESSURE` | gamma (1), mach (1), beta (rad) | `rm_comp_shock_polar_pressure` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION` | gamma (1), mach (1), beta (rad), branch (1) | `rm_comp_oblique_shock_regular_reflection` |
+| `COMPRESSIBLE.END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO` | gamma (1), mach (1) | `rm_comp_end_wall_reflected_shock_pressure_ratio` |
+| `COMPRESSIBLE.VIBRATIONAL_GAMMA` | gamma (1), theta_v (K), temperature (K) | `rm_comp_vibrational_gamma` |
+| `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH` | gamma (1), theta_v (K), total_temperature (K), temperature (K) | `rm_comp_vibrational_isentropic_mach` |
+| `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO` | gamma (1), theta_v (K), total_temperature (K), temperature (K) | `rm_comp_vibrational_isentropic_pressure_ratio` |
+| `COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK` | gamma (1), theta_v (K), mach (1), temperature (K) | `rm_comp_vibrational_normal_shock` |
+| `COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_temperature_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_pressure_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_density_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_AREA_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_area_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_isentropic_mach_from_temperature_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_isentropic_mach_from_pressure_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_isentropic_mach_from_density_ratio_u` |
+| `COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev, regime (1) | `rm_comp_isentropic_mach_from_area_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_mach_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_pressure_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_density_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_temperature_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_total_pressure_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_normal_shock_pitot_ratio_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev | `rm_comp_oblique_shock_deflection_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev | `rm_comp_oblique_shock_downstream_mach_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_oblique_shock_max_deflection_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_oblique_shock_max_deflection_wave_angle_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_oblique_shock_sonic_wave_angle_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_oblique_shock_sonic_deflection_u` |
+| `COMPRESSIBLE.PRANDTL_MEYER_ANGLE_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_prandtl_meyer_angle_u` |
+| `COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE_U` | gamma (1), gamma std_dev | `rm_comp_prandtl_meyer_max_angle_u` |
+| `COMPRESSIBLE.PRANDTL_MEYER_MACH_U` | gamma (1), gamma std_dev, nu (rad), nu std_dev | `rm_comp_prandtl_meyer_mach_u` |
+| `COMPRESSIBLE.EXPANSION_FAN_MACH_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, turn (rad), turn std_dev | `rm_comp_expansion_fan_mach_u` |
+| `COMPRESSIBLE.MACH_ANGLE_U` | mach (1), mach std_dev | `rm_comp_mach_angle_u` |
+| `COMPRESSIBLE.FANNO_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_temperature_ratio_u` |
+| `COMPRESSIBLE.FANNO_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_pressure_ratio_u` |
+| `COMPRESSIBLE.FANNO_DENSITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_density_ratio_u` |
+| `COMPRESSIBLE.FANNO_VELOCITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_velocity_ratio_u` |
+| `COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_total_pressure_ratio_u` |
+| `COMPRESSIBLE.FANNO_FRICTION_PARAMETER_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_fanno_friction_parameter_u` |
+| `COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_pressure_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_temperature_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_density_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_velocity_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_total_temperature_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_rayleigh_total_pressure_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_normal_shock_mach_from_pressure_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_normal_shock_mach_from_density_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_normal_shock_mach_from_temperature_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_normal_shock_mach_from_total_pressure_ratio_u` |
+| `COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U` | gamma (1), gamma std_dev, mach2 (1), mach2 std_dev | `rm_comp_normal_shock_mach_from_downstream_mach_u` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_fanno_mach_from_temperature_ratio_u` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_fanno_mach_from_pressure_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev | `rm_comp_rayleigh_mach_from_pressure_ratio_u` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER_U` | gamma (1), gamma std_dev, value (1), value std_dev, regime (1) | `rm_comp_fanno_mach_from_friction_parameter_u` |
+| `COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev, regime (1) | `rm_comp_fanno_mach_from_total_pressure_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev, regime (1) | `rm_comp_rayleigh_mach_from_total_temperature_ratio_u` |
+| `COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, ratio (1), ratio std_dev, regime (1) | `rm_comp_rayleigh_mach_from_total_pressure_ratio_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, theta (rad), theta std_dev, branch (1) | `rm_comp_oblique_shock_wave_angle_u` |
+| `COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev | `rm_comp_conical_shock_flow_taylor_maccoll_u` |
+| `COMPRESSIBLE.CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_conical_shock_max_cone_angle_taylor_maccoll_u` |
+| `COMPRESSIBLE.CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, theta (rad), theta std_dev, branch (1) | `rm_comp_conical_shock_wave_angle_taylor_maccoll_u` |
+| `COMPRESSIBLE.SHOCK_POLAR_VELOCITY_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev | `rm_comp_shock_polar_velocity_u` |
+| `COMPRESSIBLE.SHOCK_POLAR_PRESSURE_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev | `rm_comp_shock_polar_pressure_u` |
+| `COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION_U` | gamma (1), gamma std_dev, mach (1), mach std_dev, beta (rad), beta std_dev, branch (1) | `rm_comp_oblique_shock_regular_reflection_u` |
+| `COMPRESSIBLE.END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_end_wall_reflected_shock_pressure_ratio_u` |
+| `COMPRESSIBLE.VIBRATIONAL_GAMMA_U` | gamma (1), gamma std_dev, theta_v (K), theta_v std_dev, temperature (K), temperature std_dev | `rm_comp_vibrational_gamma_u` |
+| `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH_U` | gamma (1), gamma std_dev, theta_v (K), theta_v std_dev, total_temperature (K), total_temperature std_dev, temperature (K), temperature std_dev | `rm_comp_vibrational_isentropic_mach_u` |
+| `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, theta_v (K), theta_v std_dev, total_temperature (K), total_temperature std_dev, temperature (K), temperature std_dev | `rm_comp_vibrational_isentropic_pressure_ratio_u` |
+| `COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK_U` | gamma (1), gamma std_dev, theta_v (K), theta_v std_dev, mach (1), mach std_dev, temperature (K), temperature std_dev | `rm_comp_vibrational_normal_shock_u` |
+
+## Record results and the uncertain form
+
+A function with a name that ends in `_U` is the form for numbers with an uncertainty.
+Give each number input, then its standard deviation (same unit, zero or more). A regime or
+branch code has no standard deviation. The result is one row of cells: value, std_dev and note
+for each result. The note is empty, or it has the text of the C library note
+(for example that an input is near a limit). A negative, infinite or NaN standard deviation gives `#NUM!`.
+The XLL does not give the C `_propagate` forms, because they need a correlation matrix and a gradient
+output. It does not give the `_f32` forms.
+
+A function with more than one result gives one row of numbers, in the order of the C library:
+
+- `COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL` gives a row of 3 numbers: cone angle (rad), surface Mach (1), p_cone/p1 (1).
+- `COMPRESSIBLE.SHOCK_POLAR_VELOCITY` gives a row of 2 numbers: u/V1 (1), v/V1 (1).
+- `COMPRESSIBLE.SHOCK_POLAR_PRESSURE` gives a row of 2 numbers: deflection (rad), p2/p1 (1).
+- `COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION` gives a row of 6 numbers: deflection (rad), intermediate Mach (1), reflected wave angle (rad), wall angle (rad), downstream Mach (1), p3/p1 (1).
+- `COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK` gives a row of 3 numbers: p2/p1 (1), rho2/rho1 (1), T2/T1 (1).
+
+Each of these functions has no callback argument, so each one is in the XLL.
+The page [Excel](excel.md) names the same functions for Office.js.
 
 ## Errors
 

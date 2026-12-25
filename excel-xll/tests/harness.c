@@ -6,10 +6,12 @@
 #include <stringapiset.h>
 #include <winnls.h>
 #include "ricemath_fluid_compressible.h"
+#include "ricemath_fluid_compressible_x28.h" // IWYU pragma: keep
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <math.h>
+#include "udf_shape.h"
 
 _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "Excel special function numbers");
 typedef int (WINAPI *AutoOpen)(void);
@@ -46,16 +48,16 @@ __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 
     }
     if (function == xlFree) { check(count == 1, "xlFree argument count"); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *result = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count < 11 || count > 14) { check(0, "unexpected callback"); return 1; }
+    if (function != xlfRegister || count < 11 || count > 19) { check(0, "unexpected callback"); return 1; }
     check(equals(args[0], "test.xll"), "module name");
     check(args[5]->xltype == xltypeNum && args[5]->val.num == 1, "worksheet function");
     check(equals(args[6], "ricemath compressible"), "category");
     size_t i = 0;
     while (i < sizeof rows / sizeof rows[0] && !equals(args[1], rows[i].symbol)) { ++i; }
     if (i < sizeof rows / sizeof rows[0]) {
-        size_t arity = strlen(rows[i].shape);
-        char types[] = "QBBBB$"; types[arity + 1] = '$'; types[arity + 2] = '\0';
-        check(count == 10 + (int)arity, "registration arity");
+        int arity = udf_arity(rows[i].shape);
+        char types[16]; udf_types(types, sizeof types, arity);
+        check(count == 10 + arity, "registration arity");
         check(equals(args[2], types), "thread safe type text");
         check(args[4]->xltype == xltypeStr && args[4]->val.str[0] != 0, "argument names");
         check(equals(args[3], rows[i].id), "Excel function name");
@@ -103,6 +105,21 @@ static void test_udfs(HMODULE module) {
 #define TEST_BBB(name)
 #define TEST_BBI(name)
 #define TEST_BBBI(name)
+#define TEST_BBBB(name)
+#define TEST_BBBM2(name)
+#define TEST_BBBM3(name)
+#define TEST_BBBBM3(name)
+#define TEST_BBBIM6(name)
+#define TEST_UB(name)
+#define TEST_UBB(name)
+#define TEST_UBBB(name)
+#define TEST_UBBBB(name)
+#define TEST_UBBI(name)
+#define TEST_UBBBI(name)
+#define TEST_UBBBM2(name)
+#define TEST_UBBBM3(name)
+#define TEST_UBBBBM3(name)
+#define TEST_UBBBIM6(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
