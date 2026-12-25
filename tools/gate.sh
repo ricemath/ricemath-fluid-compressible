@@ -185,6 +185,9 @@ step "npm workflow: publish only on npm-v tags from environment npm, manual run 
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "Ada uncertainty coverage check: self-test on temporary inputs"
+python3 -I tools/check_ada_uncertain_coverage.py --self-test
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
