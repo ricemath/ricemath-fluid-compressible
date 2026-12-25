@@ -15,12 +15,6 @@
 //! derivative has a jump. A `_u` form with a back-pressure input is not given: the back
 //! pressure is exact in [`discharge_mass_flow_u`].
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::many_single_char_names,
-    reason = "fixed-size gradient arrays; the symbols k, r, p0, t0 of the gas-dynamics notation"
-)]
-
 use crate::error::{Error, check_gamma, check_positive, value};
 use crate::float::Float;
 use crate::isentropic::{isentropic_area_ratio, isentropic_pressure_ratio};
@@ -644,12 +638,8 @@ fn finish_u<T: Float, const N: usize>(
     inputs: [Measured<T>; N],
     names: [&'static str; N],
 ) -> Result<Uncertain<T>, UncertainError> {
-    let mut v = [T::ZERO; N];
-    let mut s = [T::ZERO; N];
-    for i in 0..N {
-        v[i] = inputs[i].value();
-        s[i] = inputs[i].std_dev();
-    }
+    let v = inputs.map(|m| m.value());
+    let s = inputs.map(|m| m.std_dev());
     Ok(finish(value, grad, v, s, None, names, [Some((0.0, true)); N])?.output)
 }
 
