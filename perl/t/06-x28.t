@@ -33,27 +33,23 @@ for my $line ( read_lines( File::Spec->catfile( $root, 'tests', 'data', 'plain_a
     $bits{$key} = [ split /,/msx, $value ];
 }
 my %points = (
-    conical_shock_flow_taylor_maccoll => [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
-    shock_polar_velocity              => [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
-    shock_polar_pressure              => [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
-    end_wall_reflected_shock_pressure_ratio  => [ [ 1.3, 2.0 ], [ 1.4, 2.5 ], [ 1.6, 3.0 ] ],
+    conical_shock_flow_taylor_maccoll =>
+        [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
+    shock_polar_velocity => [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
+    shock_polar_pressure => [ [ 1.3, 2.0, 0.7 ], [ 1.4, 2.5, 0.8 ], [ 1.6, 3.0, 0.9 ] ],
+    end_wall_reflected_shock_pressure_ratio     => [ [ 1.3, 2.0 ], [ 1.4, 2.5 ], [ 1.6, 3.0 ] ],
     conical_shock_max_cone_angle_taylor_maccoll => [ [ 1.3, 2.0 ], [ 1.4, 2.5 ], [ 1.6, 3.0 ] ],
-    conical_shock_wave_angle_taylor_maccoll => [
-        [ 1.3, 2.0, 0.15, 'weak' ], [ 1.4, 2.5, 0.2, 'strong' ], [ 1.6, 3.0, 0.25, 'weak' ]
-    ],
-    oblique_shock_regular_reflection => [
-        [ 1.3, 2.0, 0.6, 'weak' ], [ 1.4, 2.5, 0.55, 'strong' ], [ 1.6, 3.0, 0.5, 'weak' ]
-    ],
-    vibrational_gamma => [ [ 1.3, 3055, 500 ], [ 1.4, 3055, 800 ], [ 1.6, 3055, 1000 ] ],
-    vibrational_isentropic_mach => [
-        [ 1.3, 3055, 2000, 500 ], [ 1.4, 3055, 2000, 800 ], [ 1.6, 3055, 2000, 1000 ]
-    ],
-    vibrational_isentropic_pressure_ratio => [
-        [ 1.3, 3055, 2000, 500 ], [ 1.4, 3055, 2000, 800 ], [ 1.6, 3055, 2000, 1000 ]
-    ],
-    vibrational_normal_shock => [
-        [ 1.3, 3055, 2.0, 500 ], [ 1.4, 3055, 2.5, 800 ], [ 1.6, 3055, 3.0, 1000 ]
-    ],
+    conical_shock_wave_angle_taylor_maccoll     =>
+        [ [ 1.3, 2.0, 0.15, 'weak' ], [ 1.4, 2.5, 0.2, 'strong' ], [ 1.6, 3.0, 0.25, 'weak' ] ],
+    oblique_shock_regular_reflection =>
+        [ [ 1.3, 2.0, 0.6, 'weak' ], [ 1.4, 2.5, 0.55, 'strong' ], [ 1.6, 3.0, 0.5, 'weak' ] ],
+    vibrational_gamma           => [ [ 1.3, 3055, 500 ], [ 1.4, 3055, 800 ], [ 1.6, 3055, 1000 ] ],
+    vibrational_isentropic_mach =>
+        [ [ 1.3, 3055, 2000, 500 ], [ 1.4, 3055, 2000, 800 ], [ 1.6, 3055, 2000, 1000 ] ],
+    vibrational_isentropic_pressure_ratio =>
+        [ [ 1.3, 3055, 2000, 500 ], [ 1.4, 3055, 2000, 800 ], [ 1.6, 3055, 2000, 1000 ] ],
+    vibrational_normal_shock =>
+        [ [ 1.3, 3055, 2.0, 500 ], [ 1.4, 3055, 2.5, 800 ], [ 1.6, 3055, 3.0, 1000 ] ],
 );
 for my $name ( sort keys %points ) {
     for my $single ( 0, 1 ) {
@@ -67,7 +63,8 @@ for my $name ( sort keys %points ) {
                     : pack( 'd<', $got[$_] ) eq pack( 'Q<', $want->[$_] )
             } 0 .. $#{$want};
             is( scalar @got, scalar @{$want}, "$name point $i has the number of results" );
-            ok( ( !grep { !$_ } @same ), "$name point $i" . ( $single ? ' f32' : ' f64' ) . ' bits' );
+            ok( ( !grep { !$_ } @same ),
+                "$name point $i" . ( $single ? ' f32' : ' f64' ) . ' bits' );
         }
     }
 }
@@ -80,7 +77,7 @@ for my $case (
     )
 {
     my ( $name, @args ) = @{$case};
-    ok( dies { $package->can($name)->(@args) }, "$name rejects an invalid input" );
+    ok( dies { $package->can($name)->(@args) },      "$name rejects an invalid input" );
     ok( dies { $package->can($name)->( @args, 1 ) }, "$name rejects a wrong argument count" );
 }
 isa_ok(
@@ -95,7 +92,8 @@ my @listed = read_lines(
 my %in_header = map { $_ => 1 }
     map { m/\Aint32_t rm_comp_(\w+?)(?:_f32)?\(/msx ? $1 : () } @listed;
 my %in_module = map { $_ => 1 } $package->table_names;
-is( [ sort grep { !$in_module{$_} } keys %in_header ], [], 'every X28 function of the header is in the module' );
+is( [ sort grep { !$in_module{$_} } keys %in_header ],
+    [], 'every X28 function of the header is in the module' );
 
 sub shock_polar_pressure_call { return $package->can('shock_polar_pressure')->( 0.5, 2.0, 0.7 ) }
 done_testing;
