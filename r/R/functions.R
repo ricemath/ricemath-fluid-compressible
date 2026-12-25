@@ -699,3 +699,91 @@ oblique_shock_wave_angle_f32 <- function(gamma, mach, theta, branch) {
   }
   rm_result(.Call(r_oblique_shock_wave_angle_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(theta, "theta"), rm_choice(branch, "branch", c("weak", "strong"))), c("gamma", "mach", "theta", "branch"))
 }
+
+conical_shock_flow_taylor_maccoll <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_conical_shock_flow_taylor_maccoll, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("cone_angle", "surface_mach", "surface_pressure_ratio"))
+}
+
+conical_shock_flow_taylor_maccoll_f32 <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_conical_shock_flow_taylor_maccoll_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("cone_angle", "surface_mach", "surface_pressure_ratio"))
+}
+
+conical_shock_max_cone_angle_taylor_maccoll <- function(gamma, mach) {
+  rm_result(.Call(r_conical_shock_max_cone_angle_taylor_maccoll, rm_number(gamma, "gamma"), rm_number(mach, "mach")), c("gamma", "mach"))
+}
+
+conical_shock_max_cone_angle_taylor_maccoll_f32 <- function(gamma, mach) {
+  rm_result(.Call(r_conical_shock_max_cone_angle_taylor_maccoll_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach")), c("gamma", "mach"))
+}
+
+conical_shock_wave_angle_taylor_maccoll <- function(gamma, mach, theta, branch) {
+  rm_result(.Call(r_conical_shock_wave_angle_taylor_maccoll, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(theta, "theta"), rm_choice(branch, "branch", c("weak", "strong"))), c("gamma", "mach", "theta", "branch"))
+}
+
+conical_shock_wave_angle_taylor_maccoll_f32 <- function(gamma, mach, theta, branch) {
+  rm_result(.Call(r_conical_shock_wave_angle_taylor_maccoll_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(theta, "theta"), rm_choice(branch, "branch", c("weak", "strong"))), c("gamma", "mach", "theta", "branch"))
+}
+
+shock_polar_velocity <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_shock_polar_velocity, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("u", "v"))
+}
+
+shock_polar_velocity_f32 <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_shock_polar_velocity_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("u", "v"))
+}
+
+shock_polar_pressure <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_shock_polar_pressure, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("deflection", "pressure_ratio"))
+}
+
+shock_polar_pressure_f32 <- function(gamma, mach, beta) {
+  stats::setNames(rm_result(.Call(r_shock_polar_pressure_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta")), c("gamma", "mach", "beta")), c("deflection", "pressure_ratio"))
+}
+
+oblique_shock_regular_reflection <- function(gamma, mach, beta, branch) {
+  stats::setNames(rm_result(.Call(r_oblique_shock_regular_reflection, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta"), rm_choice(branch, "branch", c("weak", "strong"))), c("gamma", "mach", "beta", "branch")), c("deflection", "intermediate_mach", "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"))
+}
+
+oblique_shock_regular_reflection_f32 <- function(gamma, mach, beta, branch) {
+  stats::setNames(rm_result(.Call(r_oblique_shock_regular_reflection_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach"), rm_number(beta, "beta"), rm_choice(branch, "branch", c("weak", "strong"))), c("gamma", "mach", "beta", "branch")), c("deflection", "intermediate_mach", "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"))
+}
+
+end_wall_reflected_shock_pressure_ratio <- function(gamma, mach) {
+  rm_result(.Call(r_end_wall_reflected_shock_pressure_ratio, rm_number(gamma, "gamma"), rm_number(mach, "mach")), c("gamma", "mach"))
+}
+
+end_wall_reflected_shock_pressure_ratio_f32 <- function(gamma, mach) {
+  rm_result(.Call(r_end_wall_reflected_shock_pressure_ratio_f32, rm_number(gamma, "gamma"), rm_number(mach, "mach")), c("gamma", "mach"))
+}
+
+vibrational_gamma <- function(gamma, theta_v, temperature) {
+  rm_result(.Call(r_vibrational_gamma, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "temperature"))
+}
+
+vibrational_gamma_f32 <- function(gamma, theta_v, temperature) {
+  rm_result(.Call(r_vibrational_gamma_f32, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "temperature"))
+}
+
+vibrational_isentropic_mach <- function(gamma, theta_v, total_temperature, temperature) {
+  rm_result(.Call(r_vibrational_isentropic_mach, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(total_temperature, "total_temperature"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "total_temperature", "temperature"))
+}
+
+vibrational_isentropic_mach_f32 <- function(gamma, theta_v, total_temperature, temperature) {
+  rm_result(.Call(r_vibrational_isentropic_mach_f32, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(total_temperature, "total_temperature"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "total_temperature", "temperature"))
+}
+
+vibrational_isentropic_pressure_ratio <- function(gamma, theta_v, total_temperature, temperature) {
+  rm_result(.Call(r_vibrational_isentropic_pressure_ratio, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(total_temperature, "total_temperature"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "total_temperature", "temperature"))
+}
+
+vibrational_isentropic_pressure_ratio_f32 <- function(gamma, theta_v, total_temperature, temperature) {
+  rm_result(.Call(r_vibrational_isentropic_pressure_ratio_f32, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(total_temperature, "total_temperature"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "total_temperature", "temperature"))
+}
+
+vibrational_normal_shock <- function(gamma, theta_v, mach, temperature) {
+  stats::setNames(rm_result(.Call(r_vibrational_normal_shock, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(mach, "mach"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "mach", "temperature")), c("pressure_ratio", "density_ratio", "temperature_ratio"))
+}
+
+vibrational_normal_shock_f32 <- function(gamma, theta_v, mach, temperature) {
+  stats::setNames(rm_result(.Call(r_vibrational_normal_shock_f32, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(mach, "mach"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "mach", "temperature")), c("pressure_ratio", "density_ratio", "temperature_ratio"))
+}

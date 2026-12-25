@@ -13,7 +13,7 @@ Ratios have no unit, and angles are in radians.
 
 - `no_std`: set `default-features = false`.
 - No allocation.
-- No unsafe code: the crate forbids it.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64` for every function.
 - The same result bits on every platform: all transcendental math goes through `libm`.
 
@@ -54,7 +54,7 @@ The repository of this crate also has ports and bindings for other languages. Ea
 - JavaScript and TypeScript: `npm install @ricemath/fluid-compressible`. Use Node 22 or later. This is a WebAssembly module with types, in `f64` and `f32`. See [WebAssembly guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/wasm.md).
 - Go: package `fluidcompressible`, standard library only. Install it with `go get ricemath.com/fluid-compressible@v0.1.2`. You can also build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
 - C: a static and a shared library with `f64` and `f32` entry points. In a checkout, run `cargo build --release -p ricemath-fluid-compressible-capi`. See the [C guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md).
-- Perl (FFI::Platypus, `f64` and `f32`): `cpanm Math::RiceMath::FluidCompressible`, or build from a checkout. See the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
+- Perl (FFI::Platypus, `f64` and `f32`): build it from the source. The package is not on CPAN yet. See the source steps in the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
 - MATLAB and Octave (double and single): build from a checkout. See the [MATLAB guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md).
 - Excel: an Office.js add-in over the WebAssembly module, and an XLL add-in for 64-bit Excel for Windows. Build from a checkout. See the [Excel add-in guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) and the [XLL guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md).
 
@@ -4682,7 +4682,7 @@ The subsonic and supersonic branches meet at M = 1. The weak and strong shocks m
 The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix, for example `1.4_f32`
 or `1.4_f64`. All scalar arguments of one call use the same type.
 For `no_std`, set `default-features = false` on the dependency. The core crate allocates nothing.
-It forbids unsafe code. It uses `libm` for transcendental math.
+No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. It uses `libm` for transcendental math.
 
 ## Accuracy
 
@@ -4725,7 +4725,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - First release on crates.io, as `ricemath-fluid-compressible`.
 - All 50 functions work for `f32` and `f64`, and each is available at the crate root.
-- The library has no `unsafe` code and no allocation. It works without the standard library (`no_std`). Its only dependency is `libm`, so results are the same on every platform.
+- The library has no allocation. It has no `unsafe` code in the default build. The optional feature `simd` uses `unsafe` code for the processor instructions, in `src/simd/` only. It works without the standard library (`no_std`). Its only dependency is `libm`, so results are the same on every platform.
 - Where an inverse function has two answers, you choose one with `Regime` (subsonic or supersonic) or `ShockBranch` (weak or strong).
 - The validation report checks each function that has reference values, for both number types, against an independent high-precision calculation. Functions with no reference rows are not in it.
 
