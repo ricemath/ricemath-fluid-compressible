@@ -41,6 +41,7 @@ export class CompressibleError extends Error {
  * @property {() => number} rm_comp_wasm_version
  * @property {(single: number, functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
  * @property {(index: number) => number} rm_comp_wasm_x28_result
+ * @property {(single: number, functionNumber: number, count: number, a0: number, a1: number, a2: number, a3: number, a4: number, a5: number, a6: number) => number} rm_comp_wasm_pipe_call
  * @property {() => number} rm_comp_wasm_u_input_ptr
  * @property {() => number} rm_comp_wasm_u_output_ptr
  * @property {() => number} rm_comp_wasm_u_error_ptr
@@ -225,9 +226,32 @@ export async function load(source) {
       },
     ])));
   }
+  // Name, argument count, result keys; the place is the function number of rm_comp_wasm_pipe_call.
+  /** @type {[string, number, string?][]} */
+  const pipeFlowShapes = [
+    ["isothermalChokePressureRatio", 1], ["isothermalMassFlux", 7, "massFlux outletPressure choked"],
+    ["isothermalOutletPressure", 7], ["isothermalInletPressure", 7],
+    ["adiabaticMassFlux", 6, "massFlux mach1 mach2 temperature2 outletPressure choked"],
+    ["volumetricFlowAtReference", 4],
+  ];
+  /** @param {number} single @returns {any} */
+  function pipeFlow(single) {
+    return Object.freeze(Object.fromEntries(pipeFlowShapes.map(([name, arity, keys], number) => [
+      name, (/** @type {any[]} */ ...values) => {
+        if (values.length !== arity) badCall("wrong argument count");
+        if (values.some((value) => typeof value !== "number")) badCall("arguments must be numbers");
+        const a = Array.from({ length: 7 }, (_, i) => values[i] ?? 0);
+        if (abi.rm_comp_wasm_pipe_call(single, number, arity, a[0], a[1], a[2], a[3], a[4], a[5], a[6]) !== STATUS.OK) fail();
+        if (!keys) return abi.rm_comp_wasm_x28_result(0);
+        return Object.fromEntries(keys.split(" ").map((key, i) => [
+          key, key === "choked" ? abi.rm_comp_wasm_x28_result(i) !== 0 : abi.rm_comp_wasm_x28_result(i)]));
+      },
+    ])));
+  }
   return {
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32, true),
     highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
+    pipeFlow: Object.freeze({ f64: pipeFlow(0), f32: pipeFlow(1) }),
   };
 }
