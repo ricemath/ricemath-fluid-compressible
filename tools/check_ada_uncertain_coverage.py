@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 
 C_FORM = re.compile(r"\b(?:rm_comp_)?([a-z][a-z0-9_]*?)(?:_f32)?_(?:u|propagate)\s*\(")
-ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^;]*?\))?\s*return\b", re.S | re.I)
+ADA_FUNC = re.compile(r"\bfunction\s+([A-Za-z][A-Za-z0-9_]*)\s*(\([^)]*\))?\s*return\b", re.S | re.I)
 
 
 def strip_c_comments(text):
