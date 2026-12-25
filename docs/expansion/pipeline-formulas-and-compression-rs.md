@@ -65,3 +65,7 @@ closed form except for Spitzglass and Oliphant (bisection of `ln D` on 1e-4 m to
 - The batch, C, and language-folder versions (`capi/` and others): the next tasks do that.
 - Rows for these functions in `docs/uncertainty-scope.md` were written by hand, because the generator
   `tools/oracle/gen_uncertainty_scope.py` marks every function "In scope".
+
+## Languages that have the functions now
+
+C and Python (ctypes) have the plain functions, in the same header and module as the nozzle functions. The `_u`, `_propagate` and `_budget` forms and the other languages do not have them yet.

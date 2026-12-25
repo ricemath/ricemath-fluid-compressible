@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- C and Python: the nozzle-flow, compressor-work and pipeline-formula functions (plain forms, `f64` and `f32`). The pipeline input is a C struct; the formula is an integer code in C and a name in Python. The forms with uncertainty and the other languages are not done yet.
 - Rust: new modules `pipeline` (eight named gas-pipeline flow formulas, their inverses for pressure, length and diameter, the flow with uncertainty and budget) and `compression` (isothermal and isentropic work, outlet temperature, polytropic exponent and efficiency, power). No present function changes.
 - Ada: the gate now runs `tools/check_ada_uncertain_coverage.py` on the real tree, so a C function with a `_u` or `_propagate` form and no Ada measured form fails the gate. The page `docs/ada.md` names all 50 measured forms and has a checked plain and measured example (`ada/examples/example_measured.adb`). The plain calls do not change.
 - Ada: measured forms for the last 23 functions that had none: four normal-shock ratios, the six oblique-shock functions and the wave angle, three Prandtl-Meyer functions, six Rayleigh ratios and three Rayleigh inverses. Every C function with a `_u` form now has an Ada form. The plain calls do not change.

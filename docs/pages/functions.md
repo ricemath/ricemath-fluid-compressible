@@ -2999,6 +2999,32 @@ With default features this returns `"scalar"`. With `simd`, it can return `"avx2
 
 
 ---
+## Nozzle flow, compressor work and pipeline formulas
+
+These functions are in the C library and in Python (ctypes). Units are SI: Pa, K, m, kg, s. A bad input gives the invalid-input status (C) or the package error (Python). The Rust names are in `docs/expansion/nozzle-flow-rs.md` and `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+
+### Nozzle flow
+
+**In plain words:** Gives the mass flow through a nozzle, the pressure ratios at which it chokes, the operating regime for a back pressure, the place of a shock in the divergent part, and the thrust numbers.
+
+**C names:** `rm_comp_nozzle_mass_flow_parameter`, `rm_comp_nozzle_choked_flow_parameter`, `rm_comp_nozzle_mass_flow`, `rm_comp_nozzle_choked_mass_flow`, `rm_comp_nozzle_throat_area_for_mass_flow`, `rm_comp_nozzle_critical_pressure_ratio`, `rm_comp_nozzle_discharge_mass_flow` (writes mass flow, then 1 if choked else 0), `rm_comp_nozzle_pressure_ratios` (writes three ratios), `rm_comp_nozzle_regime` (writes an integer: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded), `rm_comp_nozzle_shock_location` (writes shock Mach, shock area ratio, exit Mach, total pressure ratio), `rm_comp_nozzle_thrust_coefficient`, `rm_comp_nozzle_thrust`, `rm_comp_nozzle_characteristic_velocity`, `rm_comp_nozzle_specific_impulse`. Each has an `_f32` twin. Python has the same names without `rm_comp_`, from `pyrmathfluidcompressible.nozzle_pipeline`; the regime is a name (text).
+
+**It fails when:** an input is outside its range, or the shock location is asked for a regime with no shock inside.
+
+### Compressor work
+
+**In plain words:** Gives the work to compress a gas (isothermal and isentropic), the temperature rise, the polytropic exponent and efficiency, and the power.
+
+**C names:** `rm_comp_isothermal_work_compression`, `rm_comp_isentropic_work_compression`, `rm_comp_isentropic_t_rise_compression`, `rm_comp_polytropic_exponent`, `rm_comp_polytropic_efficiency_from_exponent`, `rm_comp_isentropic_efficiency_from_polytropic`, `rm_comp_polytropic_efficiency_from_isentropic`, `rm_comp_compression_power`, `rm_comp_compression_power_mass`, each with an `_f32` twin.
+
+### Pipeline formulas
+
+**In plain words:** Gives the flow in a gas pipeline from eight named formulas, and the inlet pressure, outlet pressure, length or diameter for a given flow.
+
+**C names:** `rm_comp_pipeline_flow`, `rm_comp_pipeline_flow_all` (eight flows), `rm_comp_pipeline_inlet_pressure`, `rm_comp_pipeline_outlet_pressure`, `rm_comp_pipeline_length`, `rm_comp_pipeline_diameter`, each with an `_f32` twin. The input is the struct `rm_comp_pipeline_input` (fields as in Rust). The formula is an integer code in C (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT) and a name in Python (`weymouth`, `panhandle_a` and so on), with the input as keywords.
+
+**Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, and C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel and the pyo3 layer do not have these functions yet.
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
