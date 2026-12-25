@@ -4,3 +4,4 @@ C exports done and tested; committed. Next: docs page, changelog, then other lan
 Python ctypes done+tested+committed (pyo3 not done). Next docs/CHANGELOG.
 Docs added; gate failed at pages footer, fixed; rerunning gate
 Fixing clippy in capi test (strict lints); ~35 min used
+clippy fixed; rerunning gate
