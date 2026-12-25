@@ -397,7 +397,20 @@ fn readme_function_examples_run_and_print_their_result() {
             }
         }
     }
-    assert_eq!(exported, seen.len());
+    // The `pipe_flow` functions are used by their module path (not re-exported at the root, so the
+    // Go port list stays the same); each has one README example too.
+    let module_only = [
+        "isothermal_choke_pressure_ratio",
+        "isothermal_mass_flux",
+        "isothermal_outlet_pressure",
+        "isothermal_inlet_pressure",
+        "adiabatic_mass_flux",
+        "volumetric_flow_at_reference",
+    ];
+    for name in module_only {
+        assert_eq!(seen.iter().filter(|s| *s == name).count(), 1, "{name}");
+    }
+    assert_eq!(exported + module_only.len(), seen.len());
 }
 
 #[test]
