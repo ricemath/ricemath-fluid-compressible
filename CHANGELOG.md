@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- C archives: a new archive for Windows on ARM64 and level builds (x86-64-v3 and x86-64-v4) for Linux and Windows. The normal archives do not change.
 - Ada: the four isentropic ratio functions have measured forms with a gradient and a note. The plain calls do not change. The other Ada functions have no measured form yet.
 - Python (ctypes layer): the scalar functions accept arguments that have `nominal` and `std_dev`, mixed with plain numbers. They use the C `_propagate` functions, warn with `NearLimitWarning`, and raise `BadStdDevError` or `UnavailableError`. Plain calls do not change. The compiled pyo3 layer is not changed yet.
 
