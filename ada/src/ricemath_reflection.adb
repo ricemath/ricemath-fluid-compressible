@@ -4,7 +4,10 @@ with Ricemath_Normal_Shock;
 with Ricemath_Oblique;
 with Ricemath_Oblique_Wave;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Reflection is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shared is new Ricemath_Fanno (Real, F);
    package Shock is new Ricemath_Normal_Shock (Real, F);
    package Oblique is new Ricemath_Oblique (Real, F);
@@ -130,4 +133,113 @@ package body Ricemath_Reflection is
          end;
       end;
    end End_Wall_Reflected_Shock_Pressure_Ratio;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Oblique_Shock_Regular_Reflection
+     (Gamma, Mach, Incident_Beta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Reflection_Result :=
+           Oblique_Shock_Regular_Reflection (V (1), V (2), V (3), Branch);
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Deflection,
+               when 2      => P.Value.Intermediate_Mach,
+               when 3      => P.Value.Reflected_Wave_Angle,
+               when 4      => P.Value.Wall_Angle,
+               when 5      => P.Value.Downstream_Mach,
+               when others => P.Value.Pressure_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (6, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Incident_Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Incident_Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,incident_beta",
+           No_R);
+   end Oblique_Shock_Regular_Reflection;
+
+   function Oblique_Shock_Regular_Reflection
+     (Gamma, Mach, Incident_Beta : F.Measured;
+      Branch                     : Shock_Branch;
+      R                          : F.Correlation) return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Reflection_Result :=
+           Oblique_Shock_Regular_Reflection (V (1), V (2), V (3), Branch);
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Deflection,
+               when 2      => P.Value.Intermediate_Mach,
+               when 3      => P.Value.Reflected_Wave_Angle,
+               when 4      => P.Value.Wall_Angle,
+               when 5      => P.Value.Downstream_Mach,
+               when others => P.Value.Pressure_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (6, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Incident_Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Incident_Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,incident_beta",
+           R);
+   end Oblique_Shock_Regular_Reflection;
+
+   function End_Wall_Reflected_Shock_Pressure_Ratio
+     (Gamma, Incident_Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (End_Wall_Reflected_Shock_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Incident_Mach.Value],
+           [Gamma.Std_Dev, Incident_Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,incident_mach",
+           No_R);
+   end End_Wall_Reflected_Shock_Pressure_Ratio;
+
+   function End_Wall_Reflected_Shock_Pressure_Ratio
+     (Gamma, Incident_Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (End_Wall_Reflected_Shock_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Incident_Mach.Value],
+           [Gamma.Std_Dev, Incident_Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,incident_mach",
+           R);
+   end End_Wall_Reflected_Shock_Pressure_Ratio;
+
 end Ricemath_Reflection;

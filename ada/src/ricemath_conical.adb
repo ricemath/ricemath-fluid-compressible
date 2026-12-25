@@ -4,7 +4,10 @@ with Ricemath_Isentropic;
 with Ricemath_Normal_Shock;
 with Ricemath_Oblique;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Conical is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shared is new Ricemath_Fanno (Real, F);
    package Flow is new Ricemath_Isentropic (Real, F);
    package Shock is new Ricemath_Normal_Shock (Real, F);
@@ -353,4 +356,141 @@ package body Ricemath_Conical is
       end loop;
       return Shared.Value (Above);
    end Conical_Shock_Wave_Angle_Taylor_Maccoll;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Conical_Shock_Flow_Taylor_Maccoll
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Cone_Result :=
+           Conical_Shock_Flow_Taylor_Maccoll (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Cone_Angle,
+               when 2      => P.Value.Surface_Mach,
+               when others => P.Value.Surface_Pressure_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (3, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           No_R);
+   end Conical_Shock_Flow_Taylor_Maccoll;
+
+   function Conical_Shock_Flow_Taylor_Maccoll
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Cone_Result :=
+           Conical_Shock_Flow_Taylor_Maccoll (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Cone_Angle,
+               when 2      => P.Value.Surface_Mach,
+               when others => P.Value.Surface_Pressure_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (3, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           R);
+   end Conical_Shock_Flow_Taylor_Maccoll;
+
+   function Conical_Shock_Max_Cone_Angle_Taylor_Maccoll
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Conical_Shock_Max_Cone_Angle_Taylor_Maccoll (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Conical_Shock_Max_Cone_Angle_Taylor_Maccoll;
+
+   function Conical_Shock_Max_Cone_Angle_Taylor_Maccoll
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Conical_Shock_Max_Cone_Angle_Taylor_Maccoll (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Conical_Shock_Max_Cone_Angle_Taylor_Maccoll;
+
+   function Conical_Shock_Wave_Angle_Taylor_Maccoll
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Conical_Shock_Wave_Angle_Taylor_Maccoll
+            (V (1), V (2), V (3), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Theta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Theta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,theta",
+           No_R);
+   end Conical_Shock_Wave_Angle_Taylor_Maccoll;
+
+   function Conical_Shock_Wave_Angle_Taylor_Maccoll
+     (Gamma, Mach, Theta : F.Measured;
+      Branch             : Shock_Branch;
+      R                  : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Conical_Shock_Wave_Angle_Taylor_Maccoll
+            (V (1), V (2), V (3), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Theta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Theta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,theta",
+           R);
+   end Conical_Shock_Wave_Angle_Taylor_Maccoll;
+
 end Ricemath_Conical;

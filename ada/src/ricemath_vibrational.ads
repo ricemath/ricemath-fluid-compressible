@@ -36,4 +36,57 @@ package Ricemath_Vibrational with SPARK_Mode => Off is
      (Gamma, Theta_V, Total_Temperature, Temperature : Real) return F.Result;
    function Vibrational_Normal_Shock
      (Gamma, Theta_V, Mach, Temperature : Real) return Shock_Result;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Gradients come from extrapolated central differences.
+   function Vibrational_Gamma
+     (Gamma, Theta_V, Temperature : F.Measured) return F.Measured_Result;
+   function Vibrational_Gamma
+     (Gamma, Theta_V, Temperature : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Vibrational_Isentropic_Mach
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured)
+      return F.Measured_Result;
+   function Vibrational_Isentropic_Mach
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured;
+      R                                              : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 4
+       and then R'Length (2) = 4
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Vibrational_Isentropic_Pressure_Ratio
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured)
+      return F.Measured_Result;
+   function Vibrational_Isentropic_Pressure_Ratio
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured;
+      R                                              : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 4
+       and then R'Length (2) = 4
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Vibrational_Normal_Shock
+     (Gamma, Theta_V, Mach, Temperature : F.Measured)
+      return F.Measured_Set_Result;
+   function Vibrational_Normal_Shock
+     (Gamma, Theta_V, Mach, Temperature : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   with
+     Pre =>
+       R'Length (1) = 4
+       and then R'Length (2) = 4
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+
 end Ricemath_Vibrational;

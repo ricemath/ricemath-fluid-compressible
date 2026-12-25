@@ -1,7 +1,10 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ricemath_Fanno;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Vibrational is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shared is new Ricemath_Fanno (Real, F);
    function Cp (Gamma, Theta_V, Temperature : Real) return Real;
    function Cp (Gamma, Theta_V, Temperature : Real) return Real is
@@ -179,4 +182,206 @@ package body Ricemath_Vibrational is
       end if;
       return (True, No_Value, 0, 0, (Pressure, 1.0 / E, Pressure * E));
    end Vibrational_Normal_Shock;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Vibrational_Gamma
+     (Gamma, Theta_V, Temperature : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Gamma (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Theta_V.Value, Temperature.Value],
+           [Gamma.Std_Dev, Theta_V.Std_Dev, Temperature.Std_Dev],
+           [1.0, 0.0, 0.0],
+           "gamma,theta_v,temperature",
+           No_R);
+   end Vibrational_Gamma;
+
+   function Vibrational_Gamma
+     (Gamma, Theta_V, Temperature : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Gamma (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Theta_V.Value, Temperature.Value],
+           [Gamma.Std_Dev, Theta_V.Std_Dev, Temperature.Std_Dev],
+           [1.0, 0.0, 0.0],
+           "gamma,theta_v,temperature",
+           R);
+   end Vibrational_Gamma;
+
+   function Vibrational_Isentropic_Mach
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Isentropic_Mach (V (1), V (2), V (3), V (4)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value,
+            Theta_V.Value,
+            Total_Temperature.Value,
+            Temperature.Value],
+           [Gamma.Std_Dev,
+            Theta_V.Std_Dev,
+            Total_Temperature.Std_Dev,
+            Temperature.Std_Dev],
+           [1.0, 0.0, 0.0, 0.0],
+           "gamma,theta_v,total_temp,temperature",
+           No_R);
+   end Vibrational_Isentropic_Mach;
+
+   function Vibrational_Isentropic_Mach
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured;
+      R                                              : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Isentropic_Mach (V (1), V (2), V (3), V (4)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value,
+            Theta_V.Value,
+            Total_Temperature.Value,
+            Temperature.Value],
+           [Gamma.Std_Dev,
+            Theta_V.Std_Dev,
+            Total_Temperature.Std_Dev,
+            Temperature.Std_Dev],
+           [1.0, 0.0, 0.0, 0.0],
+           "gamma,theta_v,total_temp,temperature",
+           R);
+   end Vibrational_Isentropic_Mach;
+
+   function Vibrational_Isentropic_Pressure_Ratio
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Isentropic_Pressure_Ratio (V (1), V (2), V (3), V (4)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value,
+            Theta_V.Value,
+            Total_Temperature.Value,
+            Temperature.Value],
+           [Gamma.Std_Dev,
+            Theta_V.Std_Dev,
+            Total_Temperature.Std_Dev,
+            Temperature.Std_Dev],
+           [1.0, 0.0, 0.0, 0.0],
+           "gamma,theta_v,total_temp,temperature",
+           No_R);
+   end Vibrational_Isentropic_Pressure_Ratio;
+
+   function Vibrational_Isentropic_Pressure_Ratio
+     (Gamma, Theta_V, Total_Temperature, Temperature : F.Measured;
+      R                                              : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Vibrational_Isentropic_Pressure_Ratio (V (1), V (2), V (3), V (4)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value,
+            Theta_V.Value,
+            Total_Temperature.Value,
+            Temperature.Value],
+           [Gamma.Std_Dev,
+            Theta_V.Std_Dev,
+            Total_Temperature.Std_Dev,
+            Temperature.Std_Dev],
+           [1.0, 0.0, 0.0, 0.0],
+           "gamma,theta_v,total_temp,temperature",
+           R);
+   end Vibrational_Isentropic_Pressure_Ratio;
+
+   function Vibrational_Normal_Shock
+     (Gamma, Theta_V, Mach, Temperature : F.Measured)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call
+        (V : F.Gradient; K : Standard.Positive) return F.Result;
+      function Plain_Call
+        (V : F.Gradient; K : Standard.Positive) return F.Result
+      is
+         P : constant Shock_Result :=
+           Vibrational_Normal_Shock (V (1), V (2), V (3), V (4));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Pressure_Ratio,
+               when 2      => P.Value.Density_Ratio,
+               when others => P.Value.Temperature_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (3, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Theta_V.Value, Mach.Value, Temperature.Value],
+           [Gamma.Std_Dev, Theta_V.Std_Dev, Mach.Std_Dev, Temperature.Std_Dev],
+           [1.0, 0.0, 1.0, 0.0],
+           "gamma,theta_v,mach,temperature",
+           No_R);
+   end Vibrational_Normal_Shock;
+
+   function Vibrational_Normal_Shock
+     (Gamma, Theta_V, Mach, Temperature : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call
+        (V : F.Gradient; K : Standard.Positive) return F.Result;
+      function Plain_Call
+        (V : F.Gradient; K : Standard.Positive) return F.Result
+      is
+         P : constant Shock_Result :=
+           Vibrational_Normal_Shock (V (1), V (2), V (3), V (4));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.Pressure_Ratio,
+               when 2      => P.Value.Density_Ratio,
+               when others => P.Value.Temperature_Ratio));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (3, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Theta_V.Value, Mach.Value, Temperature.Value],
+           [Gamma.Std_Dev, Theta_V.Std_Dev, Mach.Std_Dev, Temperature.Std_Dev],
+           [1.0, 0.0, 1.0, 0.0],
+           "gamma,theta_v,mach,temperature",
+           R);
+   end Vibrational_Normal_Shock;
+
 end Ricemath_Vibrational;

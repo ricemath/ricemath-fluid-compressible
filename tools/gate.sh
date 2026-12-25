@@ -396,7 +396,7 @@ cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 mkdir -p target/capi
 
 step "C library: header equals exports"
-python3 -I tools/check_c_exports.py target/release/libricemath_fluid_compressible_capi.a capi/include/ricemath_fluid_compressible.h capi/include/ricemath_fluid_compressible_uncertain.h capi/include/ricemath_fluid_compressible_uncertain_calls.h capi/include/ricemath_fluid_compressible_x28.h capi/include/ricemath_fluid_compressible_nozzle_pipeline.h
+python3 -I tools/check_c_exports.py target/release/libricemath_fluid_compressible_capi.a capi/include/ricemath_fluid_compressible.h capi/include/ricemath_fluid_compressible_uncertain.h capi/include/ricemath_fluid_compressible_uncertain_calls.h capi/include/ricemath_fluid_compressible_x28.h capi/include/ricemath_fluid_compressible_uncertain_x28.h capi/include/ricemath_fluid_compressible_nozzle_pipeline.h
 python3 -I tools/test_check_c_exports.py
 
 step "Java: release 22, lint, header coverage, fixture replay, threads and user example"
@@ -420,6 +420,9 @@ java -cp target/java/classes com.ricemath.fluidcompressible.MeasuredTest
 timeout 60 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.UncertainTest 2>/dev/null
+timeout 60 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.CompatibilityTest
 node --test java/ci.test.mjs
 
 step "Java: jar with host native library, replay with no loader override"

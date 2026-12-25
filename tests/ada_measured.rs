@@ -58,8 +58,20 @@ fn ada_no_form_is_missing() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{text}");
+    // Every C function has an Ada measured form: no name may be listed.
     assert!(text.trim().is_empty(), "{text}");
+}
+
+#[test]
+fn ada_coverage_check_reports_only_missing_names() {
+    // Given the real tree, When the check runs, Then stdout holds names only and the exit code
+    // is zero exactly when no name is listed.
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_ada_uncertain_coverage.py"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.success(), text.trim().is_empty(), "{text}");
 }
 
 #[test]

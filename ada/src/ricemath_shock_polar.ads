@@ -28,4 +28,30 @@ package Ricemath_Shock_Polar with SPARK_Mode => Off is
    function Shock_Polar_Velocity (Gamma, Mach, Beta : Real) return Pair_Result;
    --  (deflection, p2/p1).
    function Shock_Polar_Pressure (Gamma, Mach, Beta : Real) return Pair_Result;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Gradients come from extrapolated central differences.
+   function Shock_Polar_Velocity
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result;
+   function Shock_Polar_Velocity
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Shock_Polar_Pressure
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result;
+   function Shock_Polar_Pressure
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+
 end Ricemath_Shock_Polar;

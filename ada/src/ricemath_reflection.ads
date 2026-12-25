@@ -37,4 +37,32 @@ package Ricemath_Reflection with SPARK_Mode => Off is
    --  p5/p2 of a normal shock that reflects from a closed end.
    function End_Wall_Reflected_Shock_Pressure_Ratio
      (Gamma, Incident_Mach : Real) return F.Result;
+   --  Measured overloads: one measured number per input, in plain-call
+   --  order. Without R the inputs are independent. The nominal value is the
+   --  plain result. Gradients come from extrapolated central differences.
+   function Oblique_Shock_Regular_Reflection
+     (Gamma, Mach, Incident_Beta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Set_Result;
+   function Oblique_Shock_Regular_Reflection
+     (Gamma, Mach, Incident_Beta : F.Measured;
+      Branch                     : Shock_Branch;
+      R                          : F.Correlation) return F.Measured_Set_Result
+   with
+     Pre =>
+       R'Length (1) = 3
+       and then R'Length (2) = 3
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function End_Wall_Reflected_Shock_Pressure_Ratio
+     (Gamma, Incident_Mach : F.Measured) return F.Measured_Result;
+   function End_Wall_Reflected_Shock_Pressure_Ratio
+     (Gamma, Incident_Mach : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+
 end Ricemath_Reflection;
