@@ -132,6 +132,11 @@ fn choke_s<T: Float>(n: T) -> T {
 /// (the Darcy friction factor `f` times the length over the diameter, no unit). `N = 0` gives
 /// 1. Input: `loss` finite and at least 0.
 ///
+/// # Usage
+///
+/// Use it to see how far the pressure can fall along the pipe before the flow stops rising.
+/// `loss` has no unit; add the loss coefficient `K` of fittings to `f L / D`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] `"loss"`: `loss` is not finite or is negative.
@@ -145,6 +150,11 @@ fn choke_s<T: Float>(n: T) -> T {
 /// let r = isothermal_choke_pressure_ratio(40.0_f64).unwrap();
 /// assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_mass_flux`]: the flux and the `choked` flag that use this ratio.
+/// - [`isothermal_outlet_pressure`]: the outlet pressure for a given flux.
 pub fn isothermal_choke_pressure_ratio<T: Float>(loss: T) -> Result<T, Error> {
     check_non_negative("loss", loss)?;
     value(T::ONE + choke_s(loss))
@@ -185,6 +195,11 @@ fn check_iso<T: Float>(temperature: T, gas_constant: T) -> Result<(), Error> {
 /// assert!(!r.choked);
 /// assert!((r.mass_flux - 117.12).abs() < 0.05);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_outlet_pressure`] and [`isothermal_inlet_pressure`]: the inverse questions.
+/// - [`adiabatic_mass_flux`]: the same pipe without heat exchange.
 pub fn isothermal_mass_flux<T: Float>(
     p1: T,
     p2: T,
@@ -249,6 +264,11 @@ pub fn isothermal_mass_flux<T: Float>(
 /// let p2 = isothermal_outlet_pressure(5.0e5_f64, r.mass_flux, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!((p2 - 4.5e5).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_mass_flux`]: the forward function.
+/// - [`isothermal_inlet_pressure`]: the inlet pressure from the outlet pressure.
 pub fn isothermal_outlet_pressure<T: Float>(
     p1: T,
     mass_flux: T,
@@ -300,6 +320,11 @@ pub fn isothermal_outlet_pressure<T: Float>(
 /// let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!((p1 - 5.0e5).abs() < 500.0);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_mass_flux`]: the forward function.
+/// - [`isothermal_outlet_pressure`]: the outlet pressure from the inlet pressure.
 pub fn isothermal_inlet_pressure<T: Float>(
     p2: T,
     mass_flux: T,
@@ -357,6 +382,11 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
 /// assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_mass_flux`]: the same pipe at constant temperature.
+/// - [`fanno_friction_parameter`](crate::fanno_friction_parameter): the friction parameter that this solve uses.
 pub fn adiabatic_mass_flux<T: Float>(
     gamma: T,
     p1: T,
@@ -448,6 +478,10 @@ pub fn adiabatic_mass_flux<T: Float>(
 /// let q = volumetric_flow_at_reference(1.0_f64, 287.05, 101_325.0, 273.15).unwrap();
 /// assert!((q - 0.7738).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - [`isothermal_mass_flux`] and [`adiabatic_mass_flux`]: give the mass flux; multiply by the pipe area first.
 pub fn volumetric_flow_at_reference<T: Float>(
     mass_flow: T,
     gas_constant: T,
