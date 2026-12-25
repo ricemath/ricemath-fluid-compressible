@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/compressible.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as highSpeed from "./high_speed.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -10,7 +11,7 @@ declare const CustomFunctions: {
 };
 
 export const registrations = Object.fromEntries(
-  Object.entries(functions).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...highSpeed }).map(([name, fn]) => [name.toUpperCase(), fn]),
 );
 
 export async function register(): Promise<void> {

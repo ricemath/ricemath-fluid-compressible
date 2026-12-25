@@ -1,5 +1,6 @@
 lib/Math/RiceMath/FluidCompressible/Error.pm
 lib/Math/RiceMath/FluidCompressible/FFI.pm
+lib/Math/RiceMath/FluidCompressible/X28.pm
 lib/Math/RiceMath/FluidCompressible.pm
 Makefile.PL
 MANIFEST
@@ -9,6 +10,7 @@ t/00-dist.t
 t/02-part2.t
 t/03-part3.t
 t/05-measured.t
+t/06-x28.t
 t/10-replay.t
 t/lib/NativeLib.pm
 t/lib/Replay.pm

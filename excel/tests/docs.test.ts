@@ -112,10 +112,16 @@ await test("Given the guide, when each example is replayed, then the shown resul
   assert.ok(module, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
   const { load } = await import("../../wasm/js/compressible.js");
   const { setEngine } = await import("../src/engine.ts");
-  const flow = (await import("../src/functions.ts")) as unknown as Record<
-    string,
-    (...args: number[]) => number | number[][]
-  >;
+  const flow = {
+    ...((await import("../src/functions.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => number | number[][]
+    >),
+    ...((await import("../src/high_speed.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => number | number[][]
+    >),
+  };
   setEngine(await load(readFileSync(module)));
   const document = guide().split("\n## Technical notes\n")[0] ?? "";
   const shown = new Set<string>();
