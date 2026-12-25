@@ -1,7 +1,6 @@
 #include "harness.h"
 #include "ricemath_fluid_compressible.h"
 #include "xll_abi.h"
-#include "udf_shape.h"
 #include <errno.h>
 #include <libloaderapi.h>
 #include <limits.h>
@@ -188,29 +187,32 @@ static int cell_is(const XLOPER12 *value, size_t index, double expected) {
     const XLOPER12 *cell = &value->val.array.lparray[index];
     return cell->xltype == xltypeNum && near_value(cell->val.num, expected);
 }
-static void invalid_inputs(HMODULE module, ReplayRow *plain, ReplayRow *uncertain, const double *x, const double *u, double branch) {
-    unsigned n = real_count(plain != NULL ? plain->shape : uncertain->shape + 1);
-    int has_branch = strchr(plain != NULL ? plain->shape : uncertain->shape, 'I') != NULL;
-    double a[9] = {0};
-    if (plain != NULL) {
-        for (unsigned i = 0; i < n; ++i) { a[i] = x[i]; }
-        if (has_branch) { a[n] = branch; }
-        a[0] = NAN; harness_check(is_error(call_numbers(module, plain->name, a, (int)n + has_branch)), "plain NaN input is #NUM!");
-        if (has_branch) {
-            a[0] = x[0]; a[n] = 2;
-            harness_check(is_error(call_numbers(module, plain->name, a, (int)n + 1)), "plain branch 2 is #NUM!");
-        }
+typedef struct {
+    unsigned n; int branched; double x[4]; double u[4]; double branch; double expected; double deviation; size_t index;
+} RefRow;
+static int invalid_call(HMODULE module, const char *name, double *a, int count) {
+    return is_error(call_numbers(module, name, a, count));
+}
+/* One invalid input of each kind for a function: a NaN number, a bad branch code, a bad deviation. */
+static void invalid_plain(HMODULE module, const ReplayRow *row, const RefRow *ref) {
+    double a[9] = {0}; int count = (int)ref->n + (ref->branched ? 1 : 0);
+    for (unsigned i = 0; i < ref->n; ++i) { a[i] = ref->x[i]; }
+    if (ref->branched) { a[ref->n] = ref->branch; }
+    a[0] = NAN; harness_check(invalid_call(module, row->name, a, count), "plain NaN input is #NUM!");
+    if (ref->branched) {
+        a[0] = ref->x[0]; a[ref->n] = 2;
+        harness_check(invalid_call(module, row->name, a, count), "plain branch 2 is #NUM!");
     }
-    if (uncertain != NULL) {
-        for (unsigned i = 0; i < n; ++i) { a[2 * i] = x[i]; a[2 * i + 1] = u[i]; }
-        if (has_branch) { a[2 * n] = branch; }
-        int count = (int)(2 * n) + has_branch;
-        a[1] = -1; harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "negative deviation is #NUM!");
-        a[1] = u[0]; a[0] = NAN; harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "uncertain NaN input is #NUM!");
-        if (has_branch) {
-            a[0] = x[0]; a[2 * n] = 2;
-            harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "uncertain branch 2 is #NUM!");
-        }
+}
+static void invalid_uncertain(HMODULE module, const ReplayRow *row, const RefRow *ref) {
+    double a[9] = {0}; size_t numbers = ref->n; int count = (int)(2 * numbers) + (ref->branched ? 1 : 0);
+    for (unsigned i = 0; i < ref->n; ++i) { a[2 * (size_t)i] = ref->x[i]; a[2 * (size_t)i + 1] = ref->u[i]; }
+    if (ref->branched) { a[2 * numbers] = ref->branch; }
+    a[1] = -1; harness_check(invalid_call(module, row->name, a, count), "negative deviation is #NUM!");
+    a[1] = ref->u[0]; a[0] = NAN; harness_check(invalid_call(module, row->name, a, count), "uncertain NaN input is #NUM!");
+    if (ref->branched) {
+        a[0] = ref->x[0]; a[2 * numbers] = 2;
+        harness_check(invalid_call(module, row->name, a, count), "uncertain branch 2 is #NUM!");
     }
 }
 /* The reference file has no rows for the inverse of the pressure ratio: invert each pressure ratio row. */
@@ -223,6 +225,38 @@ static int pressure_ratio_round_trip(HMODULE module, double gamma, double ratio,
     if (same) { ++inverse->valid; }
     return same;
 }
+static size_t output_index(const char *function, const char *label, const char *output) {
+    for (size_t i = 0; i < sizeof output_names / sizeof output_names[0]; ++i) {
+        if (strcmp(output_names[i].function, function) == 0 &&
+            (strcmp(output_names[i].output, output) == 0 || strcmp(output_names[i].output, label) == 0)) { return output_names[i].index; }
+    }
+    return 0;
+}
+/* Fill a row from the numbers of one line: with deviations there are 3n + 2 numbers, without 2n + 1. */
+static int parse_row(char **fields, size_t count, const char *shape, RefRow *ref) {
+    double numbers[REF_FIELDS] = {0}; size_t m = 0; double squares = 0;
+    for (size_t i = 2; i < count; ++i) { if (fields[i][0] != '\0') { numbers[m++] = strtod(fields[i], NULL); } }
+    size_t n = real_count(shape); int with_u = m == 3 * n + 2;
+    if (!with_u && m != 2 * n + 1) { return 0; }
+    ref->n = (unsigned)n; ref->branched = strchr(shape, 'I') != NULL;
+    size_t value_at = with_u ? 2 * n : n; ref->expected = numbers[value_at];
+    for (size_t i = 0; i < n; ++i) {
+        ref->x[i] = numbers[i]; ref->u[i] = with_u ? numbers[n + i] : 1e-3 * fabs(ref->x[i]);
+        squares += numbers[value_at + 1 + i] * numbers[value_at + 1 + i] * ref->u[i] * ref->u[i];
+    }
+    ref->deviation = with_u ? numbers[m - 1] : sqrt(squares);
+    ref->branch = strcmp(fields[1], "strong") == 0 || strcmp(fields[1], "sup") == 0 || strcmp(fields[1], "super") == 0 ? 1 : 0;
+    return 1;
+}
+static int check_plain(HMODULE module, ReplayRow *plain, const RefRow *ref) {
+    double p[5] = {0}; for (unsigned i = 0; i < ref->n; ++i) { p[i] = ref->x[i]; }
+    if (ref->branched) { p[ref->n] = ref->branch; }
+    const XLOPER12 *value = call_numbers(module, plain->name, p, (int)ref->n + (ref->branched ? 1 : 0));
+    int same = value != NULL && value->xltype == xltypeNum ? near_value(value->val.num, ref->expected)
+                                                                       : cell_is(value, ref->index, ref->expected);
+    if (same) { invalid_plain(module, plain, ref); ++plain->valid; }
+    return same;
+}
 static int reference_line(HMODULE module, char *line, unsigned *checked) {
     char *fields[REF_FIELDS]; size_t count = split_tabs(line, fields, REF_FIELDS);
     if (count < 5) { return 0; }
@@ -231,43 +265,22 @@ static int reference_line(HMODULE module, char *line, unsigned *checked) {
     char uncertain_name[160]; (void)snprintf(uncertain_name, sizeof uncertain_name, "%s_u", fields[0]);
     ReplayRow *plain = find_row(fields[0]); ReplayRow *uncertain = find_row(uncertain_name);
     if (uncertain == NULL) { return 1; }
-    unsigned n = real_count(uncertain->shape);
+    RefRow ref = {0};
+    if (!parse_row(fields, count, uncertain->shape, &ref)) { return 0; }
     tolerance = strstr(fields[0], "max_cone_angle") != NULL ? 1e-4 : 1e-7;
-    double numbers[REF_FIELDS] = {0}; size_t m = 0;
-    for (size_t i = 2; i < count; ++i) { if (fields[i][0] != '\0') { numbers[m++] = strtod(fields[i], NULL); } }
-    int with_u = m == 3 * (size_t)n + 2;
-    if (!with_u && m != 2 * (size_t)n + 1) { return 0; }
-    double x[4] = {0}; double u[4] = {0}; double branch = 0; unsigned index = 0; double gradient_squares = 0;
-    size_t value_at = with_u ? 2 * (size_t)n : n; double expected = numbers[value_at];
-    for (unsigned i = 0; i < n; ++i) {
-        x[i] = numbers[i];
-        u[i] = with_u ? numbers[n + i] : 1e-3 * fabs(x[i]);
-        double gradient = numbers[value_at + 1 + i];
-        gradient_squares += gradient * gradient * u[i] * u[i];
-    }
-    double deviation = with_u ? numbers[m - 1] : sqrt(gradient_squares);
-    if (strcmp(fields[1], "strong") == 0 || strcmp(fields[1], "sup") == 0 || strcmp(fields[1], "super") == 0) { branch = 1; }
-    for (size_t i = 0; i < sizeof output_names / sizeof output_names[0]; ++i) {
-        if (strcmp(output_names[i].function, fields[0]) == 0 && (strcmp(output_names[i].output, output) == 0 || strcmp(output_names[i].output, fields[1]) == 0)) { index = output_names[i].index; }
-    }
-    double a[9] = {0}; int has_branch = strchr(uncertain->shape, 'I') != NULL;
-    for (unsigned i = 0; i < n; ++i) { a[2 * i] = x[i]; a[2 * i + 1] = u[i]; }
-    if (has_branch) { a[2 * n] = branch; }
-    const XLOPER12 *actual = call_numbers(module, uncertain_name, a, (int)(2 * n) + has_branch);
-    int same = cell_is(actual, 3 * (size_t)index, expected) && cell_is(actual, 3 * (size_t)index + 1, deviation);
-    if (plain != NULL && plain->valid == 0) {
-        double p[4] = {0}; for (unsigned i = 0; i < n; ++i) { p[i] = x[i]; }
-        if (has_branch) { p[n] = branch; }
-        const XLOPER12 *value = call_numbers(module, plain->name, p, (int)n + has_branch);
-        same = same && (strcmp(output, "") == 0 && n >= 1 && value != NULL && value->xltype == xltypeNum
-                        ? near_value(value->val.num, expected) : cell_is(value, index, expected));
-        if (same) { invalid_inputs(module, plain, uncertain, x, u, branch); ++plain->valid; }
-    } else if (same && uncertain->valid == 0) { invalid_inputs(module, NULL, uncertain, x, u, branch); }
+    ref.index = output_index(fields[0], fields[1], output);
+    double a[9] = {0};
+    for (unsigned i = 0; i < ref.n; ++i) { a[2 * (size_t)i] = ref.x[i]; a[2 * (size_t)i + 1] = ref.u[i]; }
+    if (ref.branched) { a[2 * (size_t)ref.n] = ref.branch; }
+    const XLOPER12 *actual = call_numbers(module, uncertain_name, a, (int)(2 * ref.n) + (ref.branched ? 1 : 0));
+    int same = cell_is(actual, 3 * ref.index, ref.expected) && cell_is(actual, 3 * ref.index + 1, ref.deviation);
     if (!same && actual != NULL && actual->xltype == xltypeMulti) {
-        (void)fprintf(stderr, "  expected %.12g and %.12g, got %.12g and %.12g\n", expected, deviation,
-                      actual->val.array.lparray[3 * (size_t)index].val.num, actual->val.array.lparray[3 * (size_t)index + 1].val.num);
+        (void)fprintf(stderr, "  expected %.12g and %.12g, got %.12g and %.12g\n", ref.expected, ref.deviation,
+                      actual->val.array.lparray[3 * ref.index].val.num, actual->val.array.lparray[3 * ref.index + 1].val.num);
     }
-    if (same && strcmp(fields[0], "isentropic_pressure_ratio") == 0) { same = pressure_ratio_round_trip(module, x[0], expected, x[1]); }
+    if (same && plain != NULL && plain->valid == 0) { same = check_plain(module, plain, &ref); }
+    if (same && uncertain->valid == 0) { invalid_uncertain(module, uncertain, &ref); }
+    if (same && strcmp(fields[0], "isentropic_pressure_ratio") == 0) { same = pressure_ratio_round_trip(module, ref.x[0], ref.expected, ref.x[1]); }
     if (same) { ++uncertain->valid; ++*checked; }
     return same;
 }

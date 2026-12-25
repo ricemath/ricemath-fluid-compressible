@@ -6,8 +6,9 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "udf_shape.h"
-#include "ricemath_fluid_compressible_x28.h"
-#include "ricemath_fluid_compressible_uncertain_x28.h"
+#include "ricemath_fluid_compressible_uncertain.h"
+#include "ricemath_fluid_compressible_x28.h" // IWYU pragma: keep
+#include "ricemath_fluid_compressible_uncertain_x28.h" // IWYU pragma: keep
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
