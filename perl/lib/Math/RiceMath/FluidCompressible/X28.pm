@@ -28,6 +28,12 @@ my @TABLE = (
 my %BRANCH    = ( weak => 0, strong => 1 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
 
+sub _raise {
+    my ( $rc, $d ) = @_;
+    my $thrower = Math::RiceMath::FluidCompressible->can('_throw');
+    return $thrower->( $rc, $d );
+}
+
 sub _make {
     my ( $name, $count, $args, $float ) = @_;
     my @types = map { $_ eq 'branch' ? 'sint32' : $float } @{$args};
@@ -46,7 +52,7 @@ sub _make {
         my @out = (0) x $count;
         my $one = 0;
         my $rc  = $c->call( @in, ( $count > 1 ? \@out : \$one ), $d );
-        Math::RiceMath::FluidCompressible::_throw( $rc, $d ) if $rc;
+        _raise( $rc, $d ) if $rc;
         return $count > 1 ? @out : $one;
     };
 }

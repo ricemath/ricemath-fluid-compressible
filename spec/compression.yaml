@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: compression
+module: compression
+status: implemented
+row: COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS
+functions: [isothermal_work_compression, isentropic_work_compression, isentropic_t_rise_compression, polytropic_exponent, polytropic_efficiency_from_exponent, isentropic_efficiency_from_polytropic, polytropic_efficiency_from_isentropic, compression_power, compression_power_mass, isothermal_work_compression_propagate, isothermal_work_compression_u, isentropic_work_compression_propagate, isentropic_work_compression_u]
+signatures: |
+  pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result<T, Error>
+  pub fn isentropic_work_compression<T: Float>(t1: T, k: T, p1: T, p2: T, z: T, eta: T) -> Result<T, Error>
+  pub fn isentropic_t_rise_compression<T: Float>(t1: T, p1: T, p2: T, k: T, eta: T) -> Result<T, Error>
+  pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error>
+  pub fn polytropic_efficiency_from_exponent<T: Float>(k: T, n: T) -> Result<T, Error>
+  pub fn isentropic_efficiency_from_polytropic<T: Float>(pressure_ratio: T, k: T, eta_p: T) -> Result<T, Error>
+  pub fn polytropic_efficiency_from_isentropic<T: Float>(pressure_ratio: T, k: T, eta_s: T) -> Result<T, Error>
+  pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, Error>
+  pub fn compression_power_mass<T: Float>(work_per_mol: T, molar_mass: T, mass_flow: T) -> Result<T, Error>
+  pub fn isothermal_work_compression_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<&[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError>
+  pub fn isothermal_work_compression_u<T: Float>(values: [T; 4], std_devs: [T; 4]) -> Result<Uncertain<T>, UncertainError>
+  pub fn isentropic_work_compression_propagate<T: Float>(values: [T; 6], std_devs: [T; 6], correlation: Option<&[[T; 6]; 6]>) -> Result<Propagated<T, 6>, UncertainError>
+  pub fn isentropic_work_compression_u<T: Float>(values: [T; 6], std_devs: [T; 6]) -> Result<Uncertain<T>, UncertainError>
+summary: "compression work (isothermal, isentropic), outlet temperature, polytropic exponent and efficiency conversions, and power"
+fixture: tests/pipeline/refs_compression.rs all
+formula: "isothermal w = Z R T ln(P2/P1); isentropic w = (k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1]/eta; T2 = T1 + T1 [(P2/P1)^((k-1)/k) - 1]/eta; n = k eta_p/(1 - k (1 - eta_p)); eta_s = [PR^((k-1)/k) - 1]/[PR^((k-1)/(k eta_p)) - 1] (derived for the task)"
+range_note: "pressures, temperatures, z and flows finite and greater than 0; k greater than 1; eta and eta_p in (0, 1]; pressure ratio greater than 1 for the efficiency conversions; R = 8.31446261815324 J/(mol K)"
+citations:
+  - source: "The task text COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the task text; no fluids code was read. The efficiency relation was derived for the task text and the page example of the outlet temperature was not used for eta"
+    locator: "missing"
+    read: via
+    via: "the work packet of the task COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS"
+validation:
+  - route: O
+    what: "mpmath at 50 digits for the check cases of the task text (tools/oracle/gen_pipeline.py)"
+    test: tests/compression.rs
+  - route: X
+    what: "the inverses of the polytropic relations return the input (1e-10 relative)"
+    test: tests/compression.rs
+  - route: P
+    what: "the gradients of the uncertain forms agree with central finite differences"
+    test: tests/compression.rs
+types: [f32, f64]

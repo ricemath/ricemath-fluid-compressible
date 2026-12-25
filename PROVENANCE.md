@@ -35,6 +35,12 @@ gas-dynamics package among the validation routes of the seed. A later row may ad
 tables of NACA Report 1135 when a session reads them; that row adds the report as read in the table above
 first.
 
+Pipeline formulas and compression (task COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS): the equations and
+check values came through the work packet of the task, which quotes the documentation page of `fluids`
+(<https://fluids.readthedocs.io/fluids.compressible.html>, MIT, read on 2026-12-24 by the author of the task
+text). This repository read no `fluids` code. The primary sources of that page (Menon; Crane TP 410; GPSA;
+Coelho and Pinho 2007) were not read. The efficiency relation `eta_s(eta_p)` was derived for the task text.
+
 Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
 GPL or LGPL code (among them the GPL package `pygasflow`). Their existence may be named; their text and code
 may not be read or copied.
