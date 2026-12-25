@@ -92,7 +92,9 @@ export function oblique_shock_regular_reflection(
   branch: number,
 ): number[][] {
   return call((): number[][] => [
-    Object.values(engine().highSpeed.f64.obliqueShockRegularReflection(gamma, mach, beta, branch as 0 | 1)),
+    Object.values(
+      engine().highSpeed.f64.obliqueShockRegularReflection(gamma, mach, beta, branch as 0 | 1),
+    ),
   ]);
 }
 
@@ -132,7 +134,12 @@ export function vibrational_isentropic_mach(
   temperature: number,
 ): number {
   return call((): number =>
-    engine().highSpeed.f64.vibrationalIsentropicMach(gamma, theta_v, total_temperature, temperature),
+    engine().highSpeed.f64.vibrationalIsentropicMach(
+      gamma,
+      theta_v,
+      total_temperature,
+      temperature,
+    ),
   );
 }
 
@@ -151,7 +158,12 @@ export function vibrational_isentropic_pressure_ratio(
   temperature: number,
 ): number {
   return call((): number =>
-    engine().highSpeed.f64.vibrationalIsentropicPressureRatio(gamma, theta_v, total_temperature, temperature),
+    engine().highSpeed.f64.vibrationalIsentropicPressureRatio(
+      gamma,
+      theta_v,
+      total_temperature,
+      temperature,
+    ),
   );
 }
 
