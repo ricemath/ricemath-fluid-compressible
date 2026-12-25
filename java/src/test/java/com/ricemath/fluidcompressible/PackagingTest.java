@@ -60,7 +60,10 @@ public final class PackagingTest {
         String cRelease = Files.readString(Path.of(".github/workflows/c-release.yml"));
         var targets = Pattern.compile("- target: ([^\\s]+)\\s+os: ([^\\s]+)").matcher(cRelease);
         int count = 0;
+        var seen = new java.util.HashSet<String>();
         while (targets.find()) {
+            // The C release also has Windows ARM64 and x86-64 level archives; Java ships five baseline natives only.
+            if (targets.group(1).equals("aarch64-pc-windows-msvc") || !seen.add(targets.group(1))) continue;
             check(workflow.contains("target: " + targets.group(1) + "\n            os: " + targets.group(2)), "native runner " + targets.group(1));
             count++;
         }
