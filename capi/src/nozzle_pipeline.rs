@@ -2,7 +2,7 @@
 //! `ricemath_fluid_compressible_nozzle_pipeline.h` gives the order of the results.
 use super::{RmCompErrorDetail, finish, invoke};
 use ricemath_fluid_compressible::{
-    Error, Float, compression as c,
+    Error, compression as c,
     nozzle::{self as n, NozzleRegime},
     pipeline::{self as p, PIPELINE_FORMULAS, PipelineInput},
 };
@@ -258,12 +258,9 @@ macro_rules! pipeline {
             detail: *mut RmCompErrorDetail,
         ) -> i32 {
             let body = || {
-                // SAFETY: the caller guarantees a non-null input is valid for one read.
-                let i: PipelineInput<$t> =
-                    to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput {
-                        name: "input",
-                        reason: "the pointer is null"
-                    })?);
+                // SAFETY: the caller keeps the contract of this function.
+                let s = unsafe { read_input(input) }?;
+                let i: PipelineInput<$t> = to_input!(s);
                 Ok([p::pipeline_flow(formula(formula_code)?, &i)?])
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
@@ -279,12 +276,9 @@ macro_rules! pipeline {
             detail: *mut RmCompErrorDetail,
         ) -> i32 {
             let body = || {
-                // SAFETY: the caller guarantees a non-null input is valid for one read.
-                let i: PipelineInput<$t> =
-                    to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput {
-                        name: "input",
-                        reason: "the pointer is null"
-                    })?);
+                // SAFETY: the caller keeps the contract of this function.
+                let s = unsafe { read_input(input) }?;
+                let i: PipelineInput<$t> = to_input!(s);
                 let mut all = [0.0; 8];
                 p::pipeline_flow_all(&i, &mut all)?;
                 Ok(all)
