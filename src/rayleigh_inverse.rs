@@ -1,7 +1,7 @@
 //! The Mach number of Rayleigh flow from a ratio to the sonic state.
 //!
-//! Status: implemented. Row `RAYLEIGH-FLOW-INVERSE`, spec
-//! `spec/rayleigh_inverse.yaml`, tests `tests/rayleigh_inverse.rs`.
+//! The specification is in `spec/rayleigh_inverse.yaml`; the tests are in
+//! `tests/rayleigh_inverse.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

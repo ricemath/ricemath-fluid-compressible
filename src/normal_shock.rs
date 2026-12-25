@@ -1,6 +1,6 @@
 //! The normal shock: the downstream Mach number and the ratios across the shock.
 //!
-//! Row `NORMAL-SHOCK-RELATIONS`. Spec: `spec/normal_shock.yaml`.
+//! The specification is in `spec/normal_shock.yaml`.
 //! Tests: `tests/normal_shock.rs`.
 //!
 //! Public functions (the spec file holds the formula, the

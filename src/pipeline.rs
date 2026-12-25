@@ -2,7 +2,7 @@
 //! pressure, Oliphant, Fritzsche, Muller and IGT), their inverses, and the flow with its
 //! uncertainty from the uncertain inputs.
 //!
-//! Task `COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS`. Spec: `spec/pipeline.yaml`; tests:
+//! The specification is in `spec/pipeline.yaml`; the tests are in
 //! `tests/pipeline.rs`, reference values from `tools/oracle/gen_pipeline.py`.
 //!
 //! Public functions:

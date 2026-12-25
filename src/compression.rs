@@ -1,7 +1,7 @@
 //! Gas compression work and outlet temperature: isothermal and isentropic work, the outlet
 //! temperature, the polytropic exponent and efficiency, and the power.
 //!
-//! Task `COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS`. Spec: `spec/compression.yaml`;
+//! The specification is in `spec/compression.yaml`; the tests are in
 //! tests: `tests/compression.rs`, reference values from `tools/oracle/gen_pipeline.py`.
 //!
 //! Public functions:
