@@ -20,6 +20,19 @@ static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detai
   return list;
 }
 
+/* list(values, kind, position, kind name, reason) for a result of n numbers */
+static SEXP answer_x(const void *values, int n, int32_t code, const rm_comp_error_detail *detail,
+                     int single) {
+  SEXP list = PROTECT(answer(0.0, code, detail));
+  SEXP vector = PROTECT(Rf_allocVector(REALSXP, n));
+  for (int i = 0; i < n; i++)
+    REAL(vector)[i] = code != RM_COMP_OK ? NA_REAL
+                      : single ? (double)((const float *)values)[i] : ((const double *)values)[i];
+  SET_VECTOR_ELT(list, 0, vector);
+  UNPROTECT(2);
+  return list;
+}
+
 /* list(value, kind, position, kind name, reason, note, note text, gradient, std_dev, field) */
 static SEXP answer_u(double value, double std_dev, int32_t note, int32_t code,
                      const rm_comp_error_detail *detail, const double *grad, int n) {
@@ -2748,6 +2761,182 @@ static SEXP r_oblique_shock_wave_angle_f32_propagate(SEXP values, SEXP std_devs,
   return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
 }
 
+static SEXP r_conical_shock_flow_taylor_maccoll(SEXP gamma, SEXP mach, SEXP beta) {
+  double out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_flow_taylor_maccoll((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 3, code, &detail, 0);
+}
+
+static SEXP r_conical_shock_flow_taylor_maccoll_f32(SEXP gamma, SEXP mach, SEXP beta) {
+  float out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_flow_taylor_maccoll_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 3, code, &detail, 1);
+}
+
+static SEXP r_conical_shock_max_cone_angle_taylor_maccoll(SEXP gamma, SEXP mach) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_max_cone_angle_taylor_maccoll((double)Rf_asReal(gamma), (double)Rf_asReal(mach), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_conical_shock_max_cone_angle_taylor_maccoll_f32(SEXP gamma, SEXP mach) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_conical_shock_wave_angle_taylor_maccoll(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_wave_angle_taylor_maccoll((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(theta), (int32_t)Rf_asInteger(branch), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_conical_shock_wave_angle_taylor_maccoll_f32(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_conical_shock_wave_angle_taylor_maccoll_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(theta), (int32_t)Rf_asInteger(branch), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_shock_polar_velocity(SEXP gamma, SEXP mach, SEXP beta) {
+  double out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_shock_polar_velocity((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 2, code, &detail, 0);
+}
+
+static SEXP r_shock_polar_velocity_f32(SEXP gamma, SEXP mach, SEXP beta) {
+  float out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_shock_polar_velocity_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 2, code, &detail, 1);
+}
+
+static SEXP r_shock_polar_pressure(SEXP gamma, SEXP mach, SEXP beta) {
+  double out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_shock_polar_pressure((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 2, code, &detail, 0);
+}
+
+static SEXP r_shock_polar_pressure_f32(SEXP gamma, SEXP mach, SEXP beta) {
+  float out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_shock_polar_pressure_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), out, &detail);
+  return answer_x(out, 2, code, &detail, 1);
+}
+
+static SEXP r_oblique_shock_regular_reflection(SEXP gamma, SEXP mach, SEXP beta, SEXP branch) {
+  double out[6] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_regular_reflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), (int32_t)Rf_asInteger(branch), out, &detail);
+  return answer_x(out, 6, code, &detail, 0);
+}
+
+static SEXP r_oblique_shock_regular_reflection_f32(SEXP gamma, SEXP mach, SEXP beta, SEXP branch) {
+  float out[6] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_oblique_shock_regular_reflection_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), (float)Rf_asReal(beta), (int32_t)Rf_asInteger(branch), out, &detail);
+  return answer_x(out, 6, code, &detail, 1);
+}
+
+static SEXP r_end_wall_reflected_shock_pressure_ratio(SEXP gamma, SEXP mach) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_end_wall_reflected_shock_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_end_wall_reflected_shock_pressure_ratio_f32(SEXP gamma, SEXP mach) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_end_wall_reflected_shock_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(mach), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_vibrational_gamma(SEXP gamma, SEXP theta_v, SEXP temperature) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_gamma((double)Rf_asReal(gamma), (double)Rf_asReal(theta_v), (double)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_vibrational_gamma_f32(SEXP gamma, SEXP theta_v, SEXP temperature) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_gamma_f32((float)Rf_asReal(gamma), (float)Rf_asReal(theta_v), (float)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_vibrational_isentropic_mach(SEXP gamma, SEXP theta_v, SEXP total_temperature, SEXP temperature) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_isentropic_mach((double)Rf_asReal(gamma), (double)Rf_asReal(theta_v), (double)Rf_asReal(total_temperature), (double)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_vibrational_isentropic_mach_f32(SEXP gamma, SEXP theta_v, SEXP total_temperature, SEXP temperature) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_isentropic_mach_f32((float)Rf_asReal(gamma), (float)Rf_asReal(theta_v), (float)Rf_asReal(total_temperature), (float)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_vibrational_isentropic_pressure_ratio(SEXP gamma, SEXP theta_v, SEXP total_temperature, SEXP temperature) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_isentropic_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(theta_v), (double)Rf_asReal(total_temperature), (double)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_vibrational_isentropic_pressure_ratio_f32(SEXP gamma, SEXP theta_v, SEXP total_temperature, SEXP temperature) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_isentropic_pressure_ratio_f32((float)Rf_asReal(gamma), (float)Rf_asReal(theta_v), (float)Rf_asReal(total_temperature), (float)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_vibrational_normal_shock(SEXP gamma, SEXP theta_v, SEXP mach, SEXP temperature) {
+  double out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_normal_shock((double)Rf_asReal(gamma), (double)Rf_asReal(theta_v), (double)Rf_asReal(mach), (double)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 3, code, &detail, 0);
+}
+
+static SEXP r_vibrational_normal_shock_f32(SEXP gamma, SEXP theta_v, SEXP mach, SEXP temperature) {
+  float out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_vibrational_normal_shock_f32((float)Rf_asReal(gamma), (float)Rf_asReal(theta_v), (float)Rf_asReal(mach), (float)Rf_asReal(temperature), out, &detail);
+  return answer_x(out, 3, code, &detail, 1);
+}
+
 static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }
 static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }
 static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }
@@ -2954,6 +3143,28 @@ static const R_CallMethodDef calls[] = {
   {"r_oblique_shock_wave_angle_propagate", (DL_FUNC)&r_oblique_shock_wave_angle_propagate, 4},
   {"r_oblique_shock_wave_angle_f32", (DL_FUNC)&r_oblique_shock_wave_angle_f32, 4},
   {"r_oblique_shock_wave_angle_f32_propagate", (DL_FUNC)&r_oblique_shock_wave_angle_f32_propagate, 4},
+  {"r_conical_shock_flow_taylor_maccoll", (DL_FUNC)&r_conical_shock_flow_taylor_maccoll, 3},
+  {"r_conical_shock_flow_taylor_maccoll_f32", (DL_FUNC)&r_conical_shock_flow_taylor_maccoll_f32, 3},
+  {"r_conical_shock_max_cone_angle_taylor_maccoll", (DL_FUNC)&r_conical_shock_max_cone_angle_taylor_maccoll, 2},
+  {"r_conical_shock_max_cone_angle_taylor_maccoll_f32", (DL_FUNC)&r_conical_shock_max_cone_angle_taylor_maccoll_f32, 2},
+  {"r_conical_shock_wave_angle_taylor_maccoll", (DL_FUNC)&r_conical_shock_wave_angle_taylor_maccoll, 4},
+  {"r_conical_shock_wave_angle_taylor_maccoll_f32", (DL_FUNC)&r_conical_shock_wave_angle_taylor_maccoll_f32, 4},
+  {"r_shock_polar_velocity", (DL_FUNC)&r_shock_polar_velocity, 3},
+  {"r_shock_polar_velocity_f32", (DL_FUNC)&r_shock_polar_velocity_f32, 3},
+  {"r_shock_polar_pressure", (DL_FUNC)&r_shock_polar_pressure, 3},
+  {"r_shock_polar_pressure_f32", (DL_FUNC)&r_shock_polar_pressure_f32, 3},
+  {"r_oblique_shock_regular_reflection", (DL_FUNC)&r_oblique_shock_regular_reflection, 4},
+  {"r_oblique_shock_regular_reflection_f32", (DL_FUNC)&r_oblique_shock_regular_reflection_f32, 4},
+  {"r_end_wall_reflected_shock_pressure_ratio", (DL_FUNC)&r_end_wall_reflected_shock_pressure_ratio, 2},
+  {"r_end_wall_reflected_shock_pressure_ratio_f32", (DL_FUNC)&r_end_wall_reflected_shock_pressure_ratio_f32, 2},
+  {"r_vibrational_gamma", (DL_FUNC)&r_vibrational_gamma, 3},
+  {"r_vibrational_gamma_f32", (DL_FUNC)&r_vibrational_gamma_f32, 3},
+  {"r_vibrational_isentropic_mach", (DL_FUNC)&r_vibrational_isentropic_mach, 4},
+  {"r_vibrational_isentropic_mach_f32", (DL_FUNC)&r_vibrational_isentropic_mach_f32, 4},
+  {"r_vibrational_isentropic_pressure_ratio", (DL_FUNC)&r_vibrational_isentropic_pressure_ratio, 4},
+  {"r_vibrational_isentropic_pressure_ratio_f32", (DL_FUNC)&r_vibrational_isentropic_pressure_ratio_f32, 4},
+  {"r_vibrational_normal_shock", (DL_FUNC)&r_vibrational_normal_shock, 4},
+  {"r_vibrational_normal_shock_f32", (DL_FUNC)&r_vibrational_normal_shock_f32, 4},
   {"r_version", (DL_FUNC)&r_version, 0},
   {"r_error_kind", (DL_FUNC)&r_error_kind, 1},
   {"r_error_kind_name", (DL_FUNC)&r_error_kind_name, 1},

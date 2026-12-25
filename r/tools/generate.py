@@ -10,12 +10,38 @@ ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "r"
 REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
 MADE = "Made by r/tools/generate.py. Do not edit."
+# Results of the X28 functions: the names of the numbers in the returned vector (one name: a plain number).
+X28 = {
+    "conical_shock_flow_taylor_maccoll": ["cone_angle", "surface_mach", "surface_pressure_ratio"],
+    "conical_shock_max_cone_angle_taylor_maccoll": ["max_cone_angle"],
+    "conical_shock_wave_angle_taylor_maccoll": ["wave_angle"],
+    "shock_polar_velocity": ["u", "v"],
+    "shock_polar_pressure": ["deflection", "pressure_ratio"],
+    "oblique_shock_regular_reflection": ["deflection", "intermediate_mach", "reflected_wave_angle",
+                                         "wall_angle", "downstream_mach", "pressure_ratio"],
+    "end_wall_reflected_shock_pressure_ratio": ["pressure_ratio"],
+    "vibrational_gamma": ["gamma"],
+    "vibrational_isentropic_mach": ["mach"],
+    "vibrational_isentropic_pressure_ratio": ["pressure_ratio"],
+    "vibrational_normal_shock": ["pressure_ratio", "density_ratio", "temperature_ratio"],
+}
+X28_ARGS = {
+    "gamma": "the ratio of specific heats, finite and above 1",
+    "mach": "the Mach number",
+    "beta": "the wave angle in radians",
+    "theta": "the cone angle in radians",
+    "theta_v": "the vibrational temperature in kelvin",
+    "temperature": "the static temperature in kelvin",
+    "total_temperature": "the total temperature in kelvin",
+    "branch": 'the shock branch: "weak" or "strong"',
+}
 CHOICES = {"regime": ("subsonic", "supersonic"), "branch": ("weak", "strong")}
 
 
 def header_functions() -> list[tuple[str, list[tuple[str, ...]]]]:
     """Return (name, [(c_type, argument)]) for each compute function, without out and detail."""
     text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
+    text += (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
     found = []
     pattern = r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);"
     for match in re.finditer(pattern, text, re.MULTILINE):
@@ -33,7 +59,9 @@ def doc_sections() -> dict[str, tuple[str, str, str]]:
         plain = re.search(r"^\*\*In plain words:\*\*.*$", block, re.MULTILINE)
         inputs = re.search(r"^\*\*Inputs:\*\*\n((?:- .*\n)+)", block, re.MULTILINE)
         result = re.search(r"^\*\*Result:\*\* (.*)$", block, re.MULTILINE)
-        if plain and inputs and result:
+        if name in X28 and plain and result:
+            docs[name] = (plain[0], "", result[1])
+        elif plain and inputs and result:
             lines = inputs[1]
             for old in (
                 "Regime::Subsonic",
@@ -71,6 +99,19 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "  return list;",
         "}",
         "",
+        "/* list(values, kind, position, kind name, reason) for a result of n numbers */",
+        "static SEXP answer_x(const void *values, int n, int32_t code, const rm_comp_error_detail *detail,",
+        "                     int single) {",
+        "  SEXP list = PROTECT(answer(0.0, code, detail));",
+        "  SEXP vector = PROTECT(Rf_allocVector(REALSXP, n));",
+        "  for (int i = 0; i < n; i++)",
+        "    REAL(vector)[i] = code != RM_COMP_OK ? NA_REAL",
+        "                      : single ? (double)((const float *)values)[i] : ((const double *)values)[i];",
+        "  SET_VECTOR_ELT(list, 0, vector);",
+        "  UNPROTECT(2);",
+        "  return list;",
+        "}",
+        "",
         "/* list(value, kind, position, kind name, reason, note, note text, gradient, std_dev, field) */",
         "static SEXP answer_u(double value, double std_dev, int32_t note, int32_t code,",
         "                     const rm_comp_error_detail *detail, const double *grad, int n) {",
@@ -105,6 +146,24 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         single = name.endswith("_f32")
         kind = "float" if single else "double"
         params = ", ".join(f"SEXP {a}" for _, a in args)
+        if name.removesuffix("_f32") in X28:
+            count = len(X28[name.removesuffix("_f32")])
+            passed = ", ".join(
+                f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
+                for t, a in args
+            )
+            out += [
+                f"static SEXP r_{name}({params}) {{",
+                f"  {kind} out[{count}] = {{0}};",
+                "  rm_comp_error_detail detail;",
+                "  memset(&detail, 0, sizeof detail);",
+                f"  int32_t code = rm_comp_{name}({passed}, out, &detail);",
+                f"  return answer_x(out, {count}, code, &detail, {1 if single else 0});",
+                "}",
+                "",
+            ]
+            entries.append((name, len(args)))
+            continue
         passed = ", ".join(
             f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
             for t, a in args
@@ -194,6 +253,13 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         quoted = ", ".join(f'"{a}"' for a in names)
         reals = [a for t, a in args if t != "int32_t"]
         codes = [a for t, a in args if t == "int32_t"]
+        if name.removesuffix("_f32") in X28:
+            labels = X28[name.removesuffix("_f32")]
+            call = f"rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))"
+            if len(labels) > 1:
+                call = f"stats::setNames({call}, c({', '.join(chr(34) + n + chr(34) for n in labels)}))"
+            out += [f"{name} <- function({', '.join(names)}) {{", f"  {call}", "}", ""]
+            continue
         test = " || ".join(f"is.object({a}) || is.list({a})" for a in reals)
         code_list = ", ".join(
             f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))' for a in codes
@@ -297,6 +363,12 @@ def main() -> None:
     (R / "src/wrappers.c").write_text(c_source(functions))
     (R / "R/functions.R").write_text(r_source(functions))
     for name, args in functions:
+        if name in X28:
+            plain, _, result = docs[name]
+            lines = "\n".join(f"- `{a}` : {X28_ARGS[a]}" for _, a in args)
+            labels = ", ".join(X28[name])
+            what = f"A named vector of numbers: {labels}." if len(X28[name]) > 1 else "A number."
+            docs[name] = (plain, lines, what)
         if not name.endswith("_f32"):
             (R / f"man/{name}.Rd").write_text(help_page(name, args, docs[name]))
     extra = ["rm_version", "rm_error_kind", "rm_error_kind_name", "rm_status_name"]
