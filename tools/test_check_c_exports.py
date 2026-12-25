@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import check_c_exports  # noqa: E402
+import check_c_exports
 
 
 class HeaderReaderTest(unittest.TestCase):

@@ -5,3 +5,5 @@ extend = "ruff.toml"
 "tools/wasm/gen_dts_overloads.py" = ["E501"]
 "tools/gen_fortran_measured.py" = ["ANN001","ANN201","B007","D103","E501","E741","Q003"]
 "tools/gen_cobol_measured.py" = ["ANN201","D103"]
+"tools/check_c_exports.py" = ["ANN001","ANN201","ANN202","C901","D103","E501","EM101","EXE001","FURB167","PLR1730","PTH123","S603","S607","TRY003","UP031"]
+"tools/test_check_c_exports.py" = ["ANN001","ANN201","D101","D102","E501","EXE001","PLC0415","PT009","PTH100","PTH110","PTH118","PTH120","PTH123","Q003","RUF005","RUF012","S603"]
