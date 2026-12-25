@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -48,20 +49,29 @@ def test_plain_examples_precede_uncertainty_examples() -> None:
 def test_examples_and_binding_coverage_agree() -> None:
     """Scenario: Examples and binding coverage agree."""
     section = text("python/README.md").split(HEADING, 1)[1]
-    code = re.search(r"```python\n(.*?)```", section, re.S)[1]
-    expected = re.search(r"```text\n(.*?)```", section, re.S)[1]
+    code = re.search(r"```python\n(.*?)```", section, re.DOTALL)[1]
+    expected = re.search(r"```text\n(.*?)```", section, re.DOTALL)[1]
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
     done = subprocess.run(
-        [sys.executable, "-c", code], cwd="/tmp", env=env, capture_output=True, text=True, timeout=50, check=False
+        [sys.executable, "-c", code],
+        cwd=tempfile.gettempdir(),
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=50,
+        check=False,
     )
     assert done.returncode == 0, done.stderr
     assert done.stdout == expected
-    names = set(re.findall(r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.M))
+    names = set(
+        re.findall(r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.MULTILINE)
+    )
     sys.path.insert(0, str(ROOT / "python"))
     functions = importlib.import_module("pyrmathfluidcompressible._functions").FUNCTIONS
     native = importlib.import_module("pyrmathfluidcompressible._native").load()
     bound = {n for n in functions if not n.endswith("_f32")}
-    assert len(bound) == 50 and bound <= names
+    assert len(bound) == 50
+    assert bound <= names
     for name in bound:
         for suffix in ("", "_f32"):
             assert hasattr(native, f"rm_comp_{name}{suffix}"), name
@@ -97,7 +107,12 @@ def test_generated_pages_meet_repository_standards() -> None:
     before = text("r/README.md")
     for command in (["r/tools/generate.py"], ["tools/check_pages.py"]):
         done = subprocess.run(
-            [sys.executable, "-I", *command], cwd=ROOT, capture_output=True, text=True, timeout=50, check=False
+            [sys.executable, "-I", *command],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=50,
+            check=False,
         )
         assert done.returncode == 0, done.stdout + done.stderr
     assert text("r/README.md") == before
@@ -114,11 +129,18 @@ def test_combined_changes_respect_owner_guardrails() -> None:
     ).stdout.splitlines()
     added = sum(int(row.split("\t")[0]) for row in stat if not row.startswith("-"))
     new_files = subprocess.run(
-        [*git, "diff", "--diff-filter=A", "--name-only", BASE], capture_output=True, text=True, check=True
+        [*git, "diff", "--diff-filter=A", "--name-only", BASE],
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.split()
-    patch = subprocess.run([*git, "diff", "-U0", BASE], capture_output=True, text=True, check=True).stdout
-    functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.M))
-    assert added <= 3000 and len(new_files) <= 30 and functions <= 50
+    patch = subprocess.run(
+        [*git, "diff", "-U0", BASE], capture_output=True, text=True, check=True
+    ).stdout
+    functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.MULTILINE))
+    assert added <= 3000
+    assert len(new_files) <= 30
+    assert functions <= 50
     changed = subprocess.run(
         [*git, "diff", "--name-only", BASE], capture_output=True, text=True, check=True
     ).stdout.split()
@@ -128,5 +150,5 @@ def test_combined_changes_respect_owner_guardrails() -> None:
 def test_complete_repository_gate_passes() -> None:
     """Scenario: Complete repository gate passes (an external run does the real check)."""
     lines = text("tools/gate.sh").rstrip("\n").splitlines()
-    assert 'GATE GREEN' in lines[-1]
+    assert "GATE GREEN" in lines[-1]
     assert "test_bdd_compressible_uncertain_docs" not in text("tools/gate.sh")
