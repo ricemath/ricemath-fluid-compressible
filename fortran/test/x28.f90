@@ -8,7 +8,7 @@ program x28
   use ricemath_fluid_compressible_x28
   implicit none
   integer :: failures, i
-  real(c_double) :: g(3), m(3), b(3), t(3)
+  real(c_double) :: g(3), m(3), b(3)
   real(c_double) :: o1, o2(2), o3(3), o6(6)
   real(c_float) :: s1, s2(2), s3(3), s6(6)
   integer(c_int32_t) :: status
@@ -192,7 +192,7 @@ contains
     character(len=*), intent(in) :: header, module_file
     character(len=512) :: line
     character(len=64) :: name
-    character(len=200000) :: text
+    character(len=8192) :: text
     integer :: unit, io, p, q, n, listed
     ! the module source in one string
     text = ""
