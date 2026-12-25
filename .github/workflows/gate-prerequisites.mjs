@@ -20,7 +20,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -149,6 +149,7 @@ const imageTools = new Set(
 // Tool name: text that the setup must hold to install it.
 const installedBy = {
   "clang-tidy": "clang-tidy",
+  cobc: "gnucobol",
   cppcheck: "cppcheck",
   fpm: "fpm==",
   gfortran: "gfortran",
@@ -656,7 +657,19 @@ test("platform workflows retain the template matrices and library replay", () =>
     );
     const matrix = (source) =>
       source.match(/^      matrix:\n[\s\S]*?(?=^    [a-z])/gm);
-    assert.deepEqual(matrix(text), matrix(template), name);
+    // c-release.yml adds a level to each entry and 5 entries (D214); the rest must match the template.
+    const own = (source) => {
+      if (name !== "c-release.yml") return matrix(source);
+      const parts = matrix(source)[0]
+        .replace(/^            level: .*\n/gm, "")
+        .split(/(?=^          - target:)/m);
+      const kept = parts.filter(
+        (part, i) => template.includes(part) && parts.indexOf(part) === i,
+      );
+      assert.equal(parts.length - kept.length, 5, "added matrix entries");
+      return [kept.join("")];
+    };
+    assert.deepEqual(own(text), matrix(template), name);
     assert.doesNotMatch(text, /ricemath-roots|pyrmathroots|catalog/);
     assert.match(text, /GIT_CONFIG_VALUE_0: ['"]false['"]/);
     assert.match(text, /GIT_CONFIG_VALUE_1: lf/);
