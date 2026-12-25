@@ -47,28 +47,4 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
        and then R'Length (2) = 1
        and then R'First (1) = 1
        and then R'First (2) = 1;
-   --  Measured overloads: one measured number per input, in plain-call
-   --  order. Without R the inputs are independent. The nominal value is the
-   --  plain result. Std_dev errors name std_dev. Gradients come from
-   --  extrapolated central differences of the plain call.
-   function Expansion_Fan_Mach
-     (Gamma, Mach, Turn : F.Measured) return F.Measured_Result;
-   function Expansion_Fan_Mach
-     (Gamma, Mach, Turn : F.Measured; R : F.Correlation) return F.Measured_Result
-   with
-     Pre =>
-       R'Length (1) = 3
-       and then R'Length (2) = 3
-       and then R'First (1) = 1
-       and then R'First (2) = 1;
-   function Mach_Angle
-     (Mach : F.Measured) return F.Measured_Result;
-   function Mach_Angle
-     (Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   with
-     Pre =>
-       R'Length (1) = 1
-       and then R'Length (2) = 1
-       and then R'First (1) = 1
-       and then R'First (2) = 1;
 end Ricemath_Prandtl_Meyer;

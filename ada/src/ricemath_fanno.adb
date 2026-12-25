@@ -5,7 +5,6 @@ with Ricemath_Uncertainty;
 
 package body Ricemath_Fanno is
    package U is new Ricemath_Uncertainty (Real, F);
-   package U is new Ricemath_Uncertainty (Real, F);
    package I is new Ricemath_Isentropic (Real, F);
    function Invalid (Name, Reason : String) return F.Result
    is (False,
@@ -307,129 +306,6 @@ package body Ricemath_Fanno is
       end if;
       return Value (F.Sqrt (Q));
    end Compute;
-
-   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
-     [others => [others => F.Zero]];
-
-   function Fanno_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Temperature_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Temperature_Ratio;
-
-   function Fanno_Temperature_Ratio
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Temperature_Ratio (Gamma, Mach, No_R));
-
-   function Fanno_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Pressure_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Pressure_Ratio;
-
-   function Fanno_Pressure_Ratio
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Pressure_Ratio (Gamma, Mach, No_R));
-
-   function Fanno_Density_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Density_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Density_Ratio;
-
-   function Fanno_Density_Ratio
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Density_Ratio (Gamma, Mach, No_R));
-
-   function Fanno_Velocity_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Velocity_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Velocity_Ratio;
-
-   function Fanno_Velocity_Ratio
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Velocity_Ratio (Gamma, Mach, No_R));
-
-   function Fanno_Total_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Total_Pressure_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Total_Pressure_Ratio;
-
-   function Fanno_Total_Pressure_Ratio
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Total_Pressure_Ratio (Gamma, Mach, No_R));
-
-   function Fanno_Friction_Parameter
-     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
-   is
-      function Plain_Call (V : F.Gradient) return F.Result
-      is (Fanno_Friction_Parameter (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
-   begin
-      return
-        Run
-          ([Gamma.Value, Mach.Value],
-           [Gamma.Std_Dev, Mach.Std_Dev],
-           [1.0, 0.0],
-           "gamma,mach",
-           R);
-   end Fanno_Friction_Parameter;
-
-   function Fanno_Friction_Parameter
-     (Gamma, Mach : F.Measured) return F.Measured_Result
-   is (Fanno_Friction_Parameter (Gamma, Mach, No_R));
 
    No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
      [others => [others => F.Zero]];
