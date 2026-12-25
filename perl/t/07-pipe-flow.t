@@ -28,9 +28,11 @@ my $tag;
 for my $line ( read_lines( File::Spec->catfile( $root, 'tests', 'pipe_flow', 'refs.rs' ) ) ) {
     if    ( $line =~ /const\s+(ISO|ADI):/msx ) { $tag = $1; next }
     elsif ( $line =~ /\A\];/msx )              { undef $tag; next }
-    next if !defined $tag || $line !~ /\A\s*\[(.*)\],\s*\z/msx;
-    ( my $list = $1 ) =~ s/_//gmsx;
-    push @{ $rows{$tag} }, [ split /\s*,\s*/msx, $list ];
+    next if !defined $tag;
+    if ( $line =~ /\A\s*\[(.*)\],\s*\z/msx ) {
+        ( my $list = $1 ) =~ s/_//gmsx;
+        push @{ $rows{$tag} }, [ split /\s*,\s*/msx, $list ];
+    }
 }
 is( scalar @{ $rows{ISO} }, 5, 'five isothermal rows' );
 is( scalar @{ $rows{ADI} }, 6, 'six adiabatic rows' );
