@@ -14,17 +14,22 @@ our @EXPORT_OK;
 # C header (capi/include/ricemath_fluid_compressible_pipe_flow.h).
 my @TABLE = (
     [ isothermal_choke_pressure_ratio => 1, qw(loss) ],
-    [ isothermal_mass_flux            => 3,
-        qw(p1 p2 temperature gas_constant friction_factor length diameter) ],
-    [ isothermal_outlet_pressure => 1,
-        qw(p1 mass_flux temperature gas_constant friction_factor length diameter) ],
-    [ isothermal_inlet_pressure => 1,
-        qw(p2 mass_flux temperature gas_constant friction_factor length diameter) ],
-    [ adiabatic_mass_flux            => 6, qw(gamma p1 t1 p2 gas_constant loss) ],
-    [ volumetric_flow_at_reference   => 1,
-        qw(mass_flow gas_constant reference_pressure reference_temperature) ],
+    [   isothermal_mass_flux => 3,
+        qw(p1 p2 temperature gas_constant friction_factor length diameter)
+    ],
+    [   isothermal_outlet_pressure => 1,
+        qw(p1 mass_flux temperature gas_constant friction_factor length diameter)
+    ],
+    [   isothermal_inlet_pressure => 1,
+        qw(p2 mass_flux temperature gas_constant friction_factor length diameter)
+    ],
+    [ adiabatic_mass_flux => 6, qw(gamma p1 t1 p2 gas_constant loss) ],
+    [   volumetric_flow_at_reference => 1,
+        qw(mass_flow gas_constant reference_pressure reference_temperature)
+    ],
 );
 my $FFI_CLASS = 'Math::RiceMath::FluidCompressible::FFI';
+
 sub _raise {
     my ( $rc, $d ) = @_;
     my $thrower = Math::RiceMath::FluidCompressible->can('_throw');
@@ -33,7 +38,7 @@ sub _raise {
 
 sub _make {
     my ( $name, $count, $args, $float ) = @_;
-    my @types    = map { $float } @{$args};
+    my @types    = map {$float} @{$args};
     my $out_type = $count > 1 ? "$float\[$count]" : "$float*";
     my $c
         = $FFI_CLASS->can('ffi')->()
