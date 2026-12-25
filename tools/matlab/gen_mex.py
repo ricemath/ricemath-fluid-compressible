@@ -16,24 +16,37 @@ CR = "%   Copyright (c) 2026 Kevin J. Rice"
 PROTO = re.compile(r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);$")
 SECTION = re.compile(r"^/\* (.*)\. \*/$")
 ARG = re.compile(r"^(double|float|int32_t) \*?(\w+)$")
-PROTO_X28 = re.compile(r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);")
+PROTO_X28 = re.compile(
+    r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);"
+)
 SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
-NOUT = {"conical_shock_flow_taylor_maccoll": 3, "shock_polar_velocity": 2,
-        "shock_polar_pressure": 2, "oblique_shock_regular_reflection": 6,
-        "vibrational_normal_shock": 3}
+NOUT = {
+    "conical_shock_flow_taylor_maccoll": 3,
+    "shock_polar_velocity": 2,
+    "shock_polar_pressure": 2,
+    "oblique_shock_regular_reflection": 6,
+    "vibrational_normal_shock": 3,
+}
 DOC = {
-    "gamma": "ratio of specific heats (no unit)", "mach": "Mach number (no unit)",
-    "ratio": "ratio (no unit)", "value": "function value (no unit)",
-    "nu": "Prandtl-Meyer angle (rad)", "mach2": "downstream Mach number (no unit)",
-    "beta": "wave angle (rad)", "theta": "flow deflection angle (rad)",
-    "turn": "turn angle (rad)", "regime": "regime code, scalar: 0 subsonic, 1 supersonic",
+    "gamma": "ratio of specific heats (no unit)",
+    "mach": "Mach number (no unit)",
+    "ratio": "ratio (no unit)",
+    "value": "function value (no unit)",
+    "nu": "Prandtl-Meyer angle (rad)",
+    "mach2": "downstream Mach number (no unit)",
+    "beta": "wave angle (rad)",
+    "theta": "flow deflection angle (rad)",
+    "turn": "turn angle (rad)",
+    "regime": "regime code, scalar: 0 subsonic, 1 supersonic",
     "branch": "shock branch code, scalar: 0 weak, 1 strong",
     "theta_v": "vibration temperature (same unit as the temperatures)",
     "temperature": "static temperature (same unit as theta_v)",
     "total_temperature": "total temperature (same unit as theta_v)",
 }
 ERRORS = "invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error"
+
+
 def parse() -> list[tuple]:
     """Return (name, section, float names, int name or None) in header order."""
     rows, section = [], ""
@@ -54,18 +67,28 @@ def parse() -> list[tuple]:
             args = [a.split() for a in proto.group(2).split(", ")]
             ints = [n for t, n in args if t == "int32_t"]
             floats = [n for t, n in args if t == "T"]
-            rows.append((proto.group(1), SECTION_X28, floats, ints[0] if ints else None))
+            rows.append(
+                (proto.group(1), SECTION_X28, floats, ints[0] if ints else None)
+            )
     return rows
 
 
-def adapter(name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str) -> list[str]:
+def adapter(
+    name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str
+) -> list[str]:
     """Return the C adapter that gives every export the same call shape."""
     args = [f"a[{i}]" for i in range(len(floats))] + (["k"] if int_name else [])
     head = f"static int32_t rmx_{name}{sfx}(const {ctype} *a, int32_t k, {ctype} *out,"
     body = ["    (void)k;"] * (not int_name) + ["    (void)a;"] * (not floats)
     call = ", ".join([*args, "out", "detail"])
-    return [head, "    rm_comp_error_detail *detail)", "{", *body,
-            f"    return rm_comp_{name}{sfx}({call});", "}"]
+    return [
+        head,
+        "    rm_comp_error_detail *detail)",
+        "{",
+        *body,
+        f"    return rm_comp_{name}{sfx}({call});",
+        "}",
+    ]
 
 
 def measured_names() -> set[str]:
@@ -77,21 +100,32 @@ def measured_names() -> set[str]:
 def measured_table(rows: list[tuple]) -> list[str]:
     """Return the C text of the measured (propagate) adapters and table."""
     have = measured_names()
-    out = ["typedef int32_t (*rmx_ucall)(const double *v, const double *s, int32_t k,",
-           "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail);",
-           ("typedef struct rmx_uentry {\n    const char *name;\n    const char *args;\n"
-            "    int nfloat;\n    int has_int;\n    rmx_ucall call;\n} rmx_uentry;\n")]
+    out = [
+        "typedef int32_t (*rmx_ucall)(const double *v, const double *s, int32_t k,",
+        "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail);",
+        (
+            "typedef struct rmx_uentry {\n    const char *name;\n    const char *args;\n"
+            "    int nfloat;\n    int has_int;\n    rmx_ucall call;\n} rmx_uentry;\n"
+        ),
+    ]
     used = [r for r in rows if r[0] in have]
     for name, _section, _floats, int_name in used:
-        out += [f"static int32_t rmxu_{name}(const double *v, const double *s, int32_t k,",
-                "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)", "{",
-                *(["    (void)k;"] * (not int_name)),
-                f"    return rm_comp_{name}_propagate(v, s, NULL, "
-                + ("k, " if int_name else "") + "out, grad, detail);", "}"]
+        out += [
+            f"static int32_t rmxu_{name}(const double *v, const double *s, int32_t k,",
+            "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)",
+            "{",
+            *(["    (void)k;"] * (not int_name)),
+            f"    return rm_comp_{name}_propagate(v, s, NULL, "
+            + ("k, " if int_name else "")
+            + "out, grad, detail);",
+            "}",
+        ]
     out += ["", "static const rmx_uentry rmx_utable[] = {"]
     for name, _section, floats, int_name in used:
-        out.append(f'    {{"{name}", "{",".join(floats)}", {len(floats)}, '
-                   f"{int(bool(int_name))}, rmxu_{name}}},")
+        out.append(
+            f'    {{"{name}", "{",".join(floats)}", {len(floats)}, '
+            f"{int(bool(int_name))}, rmxu_{name}}},"
+        )
     out += ["};", "", "#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])"]
     return out
 
@@ -110,11 +144,15 @@ def table(rows: list[tuple]) -> str:
     )
     out = [top]
     for bits, ctype in (("64", "double"), ("32", "float")):
-        out.append(f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
-                   "    rm_comp_error_detail *detail);")
-    out.append("typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
-               "    int has_int;\n    int nout;\n    rmx_call64 call64;\n"
-               "    rmx_call32 call32;\n} rmx_entry;\n")
+        out.append(
+            f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
+            "    rm_comp_error_detail *detail);"
+        )
+    out.append(
+        "typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
+        "    int has_int;\n    int nout;\n    rmx_call64 call64;\n"
+        "    rmx_call32 call32;\n} rmx_entry;\n"
+    )
     for name, _section, floats, int_name in rows:
         out += adapter(name, floats, int_name, "double", "")
         out += adapter(name, floats, int_name, "float", "_f32")
@@ -131,11 +169,15 @@ def table(rows: list[tuple]) -> str:
 def outdoc(name: str) -> str:
     """Return the output line of the help text."""
     if NOUT.get(name, 1) > 1:
-        return (f"%   Output: OUT, a numeric array with one row per input element and {NOUT[name]} "
-                "columns (single in, single out); "
-                "the columns are the results of the C header order.")
-    return ("%   Output: OUT, the result, with the broadcast shape of the inputs "
-            "(single in, single out).")
+        return (
+            f"%   Output: OUT, a numeric array with one row per input element and {NOUT[name]} "
+            "columns (single in, single out); "
+            "the columns are the results of the C header order."
+        )
+    return (
+        "%   Output: OUT, the result, with the broadcast shape of the inputs "
+        "(single in, single out)."
+    )
 
 
 def wrapper(name: str, section: str, floats: list[str], int_name: str | None) -> str:
@@ -151,10 +193,14 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
         *[f"%     {p.upper()}: {DOC[p]}" for p in params],
         outdoc(name),
         "%   Errors: ricemath:fluidcompressible:<kind>, one of",
-        f"%     {ERRORS}.", "%", CR,
+        f"%     {ERRORS}.",
+        "%",
+        CR,
         "    [out, err] = ricemath_fluidcompressible_call(nargout, "
-        + ", ".join([f"'{name}'", str(int(bool(int_name))), *params]) + ");",
-        "end", "",
+        + ", ".join([f"'{name}'", str(int(bool(int_name))), *params])
+        + ");",
+        "end",
+        "",
     ]
     return "\n".join(lines)
 
@@ -172,9 +218,12 @@ end
 def files() -> dict[Path, str]:
     """Return every generated file as a dict path -> text."""
     rows = parse()
-    return {OUT / "ricemath_fluidcompressible_mex_table.h": table(rows),
-            OUT / "miss_hit.cfg": "enable: false\n", PKG / "version.m": VERSION,
-            **{PKG / f"{r[0]}.m": wrapper(*r) for r in rows}}
+    return {
+        OUT / "ricemath_fluidcompressible_mex_table.h": table(rows),
+        OUT / "miss_hit.cfg": "enable: false\n",
+        PKG / "version.m": VERSION,
+        **{PKG / f"{r[0]}.m": wrapper(*r) for r in rows},
+    }
 
 
 def check() -> int:
@@ -183,9 +232,18 @@ def check() -> int:
     for path, text in sorted(want.items()):
         have = path.read_text() if path.is_file() else ""
         if have != text:
-            bad += difflib.unified_diff(have.splitlines(), text.splitlines(),
-                                        f"{path} (disk)", f"{path} (generated)", lineterm="")
-    bad += [f"stale file: {p}" for p in sorted(OUT.rglob("*")) if p.is_file() and p not in want]
+            bad += difflib.unified_diff(
+                have.splitlines(),
+                text.splitlines(),
+                f"{path} (disk)",
+                f"{path} (generated)",
+                lineterm="",
+            )
+    bad += [
+        f"stale file: {p}"
+        for p in sorted(OUT.rglob("*"))
+        if p.is_file() and p not in want
+    ]
     print("\n".join(bad))
     return int(bool(bad))
 
