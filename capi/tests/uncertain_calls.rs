@@ -135,8 +135,12 @@ mod tests {
 
     // Given the reference table, when the C99 program replays it and runs the edge cases on four
     // threads, then it exits 0.
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn c99_reference_edges_and_threads() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         let lib = static_library();
         let exe = lib.parent().unwrap().join("uncertain_calls_c99");
         let b = Command::new("cc")
