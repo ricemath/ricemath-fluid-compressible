@@ -238,18 +238,24 @@ func AdiabaticMassFlux[T Float](gamma, p1, t1, p2, gasConstant, loss T) (Adiabat
 	}
 	rc := 1 / pc
 	if p2/p1 <= rc {
-		g, err := value(flux(mChoke))
-		if err != nil {
-			return zero, err
-		}
-		tc, err := FannoTemperatureRatio(gamma, mChoke)
-		if err != nil {
-			return zero, err
-		}
-		t2, err := value(t1 / tc)
-		return AdiabaticFlow[T]{MassFlux: g, Mach1: mChoke, Mach2: 1, Temperature2: t2, OutletPressure: p1 * rc, Choked: true}, err
+		return adiabaticChoked(gamma, t1, p1*rc, mChoke, flux(mChoke))
 	}
 	return adiabaticSubsonic(gamma, p1, t1, p2, gasConstant, n, mChoke)
+}
+
+// adiabaticChoked builds the choked result from the choke Mach number and its mass flux.
+func adiabaticChoked[T Float](gamma, t1, pOut, mChoke, rawFlux T) (AdiabaticFlow[T], error) {
+	var zero AdiabaticFlow[T]
+	g, err := value(rawFlux)
+	if err != nil {
+		return zero, err
+	}
+	tc, err := FannoTemperatureRatio(gamma, mChoke)
+	if err != nil {
+		return zero, err
+	}
+	t2, err := value(t1 / tc)
+	return AdiabaticFlow[T]{MassFlux: g, Mach1: mChoke, Mach2: 1, Temperature2: t2, OutletPressure: pOut, Choked: true}, err
 }
 
 // adiabaticSubsonic solves the unchoked adiabatic case for the inlet Mach number.
