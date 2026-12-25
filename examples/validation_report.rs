@@ -10,6 +10,15 @@ mod common;
 use core::fmt::Write as _;
 use std::io::Write as _;
 
+#[rustfmt::skip] // generated file
+#[path = "../tests/expansion_x28/refs.rs"]
+mod x28_refs;
+#[rustfmt::skip] // generated file
+#[path = "../tests/pipe_flow/refs.rs"]
+mod pipe_refs;
+
+mod reference;
+
 use ricemath_fluid_compressible::{
     Error, Float, expansion_fan_mach, fanno_density_ratio, fanno_friction_parameter,
     fanno_mach_from_friction_parameter, fanno_mach_from_pressure_ratio,
