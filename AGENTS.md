@@ -7,9 +7,9 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, sympy, numpy and scipy for the oracle; no text
    source was read for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md`
    first.
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code (for example the GPL package `pygasflow`). Papers, reports and
-   books may be read.
+   text), GSL and any other GPL or LGPL code (for example the GPL package `pygasflow`). Public papers and government reports may be read under the owner decision of 2026-12-25 above.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    The plan names the Python package `fluids` (MIT) as a source: no `fluids` code was read or copied for the
    seed, and a row does not write `fluids` code from memory. mpmath, sympy, numpy and scipy are reference
@@ -55,6 +55,13 @@
 7. Start with the failing test. A new test must fail without the code of its row.
 8. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std` (`powi`, `sqrt`, `abs` of a concrete float). Test files in `tests/` may use `std`.
+
+## 3a. Source register
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+`docs/methods/<module>.md` (or a same-as entry). An incomplete function is also a line in
+`docs/missing-citations.txt`; `docs/bibliography/first-gaps.txt` only gets shorter. Form:
+`docs/bibliography/README.md`. `tools/bibliography.py --write` makes the generated files; `--check` is in the gate.
 
 ## 4. Citation rule
 

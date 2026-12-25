@@ -114,7 +114,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_pressure_ratio
 
@@ -136,7 +136,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_density_ratio
 
@@ -158,7 +158,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_density_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_area_ratio
 
@@ -180,7 +180,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_area_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_area_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_temperature_ratio_u
 
@@ -373,7 +373,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_temperature_ratio_u
 
@@ -958,7 +958,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_density_ratio
 
@@ -979,7 +979,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_area_ratio
 
@@ -1002,7 +1002,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
 
-**Sources:** Kind: algorithm. Method: docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio. formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Normal shock
 
@@ -1028,7 +1028,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_mach. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_mach. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pressure_ratio
 
@@ -1050,7 +1050,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_density_ratio
 
@@ -1072,7 +1072,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_density_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_temperature_ratio
 
@@ -1094,7 +1094,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula, the pressure ratio divided by the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_total_pressure_ratio
 
@@ -1116,7 +1116,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_total_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_total_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pitot_ratio
 
@@ -1138,7 +1138,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pitot_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pitot_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ## Normal shock inverses
 
@@ -1163,7 +1163,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_density_ratio
 
@@ -1184,7 +1184,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_temperature_ratio
 
@@ -1205,7 +1205,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_downstream_mach
 
@@ -1226,7 +1226,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the downstream Mach number.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_total_pressure_ratio
 
@@ -1248,7 +1248,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Oblique shock
 
@@ -1532,7 +1532,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_pressure_ratio
 
@@ -1554,7 +1554,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_density_ratio
 
@@ -1576,7 +1576,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_density_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_velocity_ratio
 
@@ -1598,7 +1598,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_velocity_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_velocity_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_total_pressure_ratio
 
@@ -1620,7 +1620,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_total_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_total_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_friction_parameter
 
@@ -1642,7 +1642,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: textbook. Method: docs/methods/fanno.md#fanno_friction_parameter. formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: textbook. Method: docs/methods/fanno.md#fanno_friction_parameter. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Fanno inverses
 
@@ -1669,7 +1669,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the friction parameter formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter. formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_total_pressure_ratio
 
@@ -1692,7 +1692,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_temperature_ratio
 
@@ -1713,7 +1713,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_mach_from_pressure_ratio
 
@@ -1734,7 +1734,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ## Rayleigh flow
 

@@ -4,3 +4,4 @@ t+8min: read specs; no paid standards found; plan: tool, registers, methods (der
 t+15min: wrote tools/bibliography.py; next: scan names, registers, methods
 t+22min: verified code forms for derivations; writing method files next
 t+30min: methods all written; registers + tests + gate line next (one rm attempt was denied, no harm)
+t+36min: register, specs, --write done and --check ok; now tests/bibliography, gate.sh step, README, AGENTS

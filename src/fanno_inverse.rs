@@ -102,7 +102,7 @@ use crate::uncertain::{
 /// # References
 ///
 /// - Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter.
-/// - formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_mach_from_friction_parameter<T: Float>(
     gamma: T,
@@ -183,7 +183,7 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// # References
 ///
 /// - Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio.
-/// - formula: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
@@ -261,7 +261,7 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio.
-/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
@@ -324,7 +324,7 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio.
-/// - see-also: NACA, NACA Report 1135 (1953); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

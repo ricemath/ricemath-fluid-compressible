@@ -4,7 +4,7 @@ Written by `tools/bibliography.py --write`. Do not edit by hand.
 
 ## nacareport1135
 
-NACA. NACA Report 1135 (1953). publisher National Advisory Committee for Aeronautics. Checked: no.
+NACA. NACA Report 1135 (n.d.). publisher National Advisory Committee for Aeronautics. Checked: no.
 
 - `fanno_density_ratio`: nobody read it; the work is named only
 - `fanno_friction_parameter`: nobody read it; the work is named only
