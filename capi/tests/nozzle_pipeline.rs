@@ -36,7 +36,7 @@ macro_rules! call {
 }
 
 #[test]
-fn nozzle_rows_replay() {
+fn nozzle_basic_rows_replay() {
     for r in rows("critical") {
         close(
             call!(rm_comp_nozzle_critical_pressure_ratio(r[0]) -> 1)[0],
@@ -77,10 +77,16 @@ fn nozzle_rows_replay() {
             "cf",
         );
     }
+}
+
+#[test]
+fn nozzle_regime_shock_rows_replay() {
     for r in rows("regime") {
         let mut code = -1_i32;
         // SAFETY: `code` is one value; a null detail is allowed.
-        let status = unsafe { rm_comp_nozzle_regime(r[1], r[2], r[0], &mut code, null_mut()) };
+        let status = unsafe {
+            rm_comp_nozzle_regime(r[1], r[2], r[0], core::ptr::from_mut(&mut code), null_mut())
+        };
         assert_eq!((status, f64::from(code)), (0, r[3]));
     }
     for r in rows("shock") {
@@ -90,6 +96,10 @@ fn nozzle_rows_replay() {
             close(o[i], r[3 + i], tol, "shock");
         }
     }
+}
+
+#[test]
+fn nozzle_flow_rows_replay() {
     for r in rows("choked_mdot") {
         close(
             call!(rm_comp_nozzle_choked_mass_flow(r[0], r[1], r[2], r[3], r[4]) -> 1)[0],
@@ -117,6 +127,10 @@ fn nozzle_rows_replay() {
             "c*",
         );
     }
+}
+
+#[test]
+fn nozzle_performance_rows_replay() {
     for r in rows("isp") {
         close(
             call!(rm_comp_nozzle_specific_impulse(r[0], r[1]) -> 1)[0],
@@ -157,40 +171,44 @@ fn input(row: &[f64; 11]) -> RmCompPipelineInput {
 #[test]
 fn pipeline_cases_replay() {
     assert_eq!(refs::CASES.len(), 60);
+    assert_eq!(refs::PAGE.first().map(|r| r.len()), Some(4));
     for row in refs::CASES {
-        let (f, i, q) = (row[0] as i32, input(row), row[10]);
+        let f = (0..8_i32)
+            .find(|&k| (f64::from(k) - row[0]).abs() < 0.5)
+            .unwrap();
+        let (i, q) = (input(row), row[10]);
         close(
-            call!(rm_comp_pipeline_flow(f, &i) -> 1)[0],
+            call!(rm_comp_pipeline_flow(f, core::ptr::from_ref(&i)) -> 1)[0],
             q,
             1e-12,
             "flow",
         );
         close(
-            call!(rm_comp_pipeline_inlet_pressure(f, &i, q) -> 1)[0],
+            call!(rm_comp_pipeline_inlet_pressure(f, core::ptr::from_ref(&i), q) -> 1)[0],
             i.p1,
             1e-10,
             "p1",
         );
         close(
-            call!(rm_comp_pipeline_outlet_pressure(f, &i, q) -> 1)[0],
+            call!(rm_comp_pipeline_outlet_pressure(f, core::ptr::from_ref(&i), q) -> 1)[0],
             i.p2,
             1e-10,
             "p2",
         );
         close(
-            call!(rm_comp_pipeline_length(f, &i, q) -> 1)[0],
+            call!(rm_comp_pipeline_length(f, core::ptr::from_ref(&i), q) -> 1)[0],
             i.length,
             1e-10,
             "length",
         );
         close(
-            call!(rm_comp_pipeline_diameter(f, &i, q) -> 1)[0],
+            call!(rm_comp_pipeline_diameter(f, core::ptr::from_ref(&i), q) -> 1)[0],
             i.diameter,
             1e-10,
             "diameter",
         );
-        let all = call!(rm_comp_pipeline_flow_all(&i) -> 8);
-        close(all[f as usize], q, 1e-12, "flow_all");
+        let all = call!(rm_comp_pipeline_flow_all(core::ptr::from_ref(&i)) -> 8);
+        close(all[usize::try_from(f).unwrap()], q, 1e-12, "flow_all");
     }
 }
 
@@ -234,32 +252,46 @@ fn invalid_input_reports_detail_and_f32_agrees() {
     let mut detail = core::mem::MaybeUninit::<RmCompErrorDetail>::zeroed();
     let mut out = 0.0_f64;
     // SAFETY: valid out and detail pointers.
-    let code = unsafe { rm_comp_nozzle_choked_flow_parameter(-1.0, &mut out, detail.as_mut_ptr()) };
+    let code = unsafe {
+        rm_comp_nozzle_choked_flow_parameter(
+            -1.0,
+            core::ptr::from_mut(&mut out),
+            detail.as_mut_ptr(),
+        )
+    };
     assert_eq!(code & 0xff, RM_COMP_INVALID_INPUT);
     // SAFETY: the call wrote the detail.
     assert_eq!(unsafe { detail.assume_init() }.code, code);
     let i = input(&refs::CASES[0]);
-    // SAFETY: valid input; null out is the tested case.
-    assert_eq!(
-        unsafe { rm_comp_pipeline_flow(99, &i, &mut out, null_mut()) } & 0xff,
-        RM_COMP_INVALID_INPUT
-    );
+    // SAFETY: valid input and out; formula code 99 is the tested case.
+    let c1 = unsafe {
+        rm_comp_pipeline_flow(
+            99,
+            core::ptr::from_ref(&i),
+            core::ptr::from_mut(&mut out),
+            null_mut(),
+        )
+    };
+    assert_eq!(c1 & 0xff, RM_COMP_INVALID_INPUT);
     // SAFETY: null input and null out are the tested cases.
-    assert_eq!(
-        unsafe { rm_comp_pipeline_flow(0, core::ptr::null(), &mut out, null_mut()) } & 0xff,
-        RM_COMP_INVALID_INPUT
-    );
+    let c2 = unsafe {
+        rm_comp_pipeline_flow(
+            0,
+            core::ptr::null(),
+            core::ptr::from_mut(&mut out),
+            null_mut(),
+        )
+    };
+    assert_eq!(c2 & 0xff, RM_COMP_INVALID_INPUT);
     // SAFETY: null out is the tested case.
-    assert_eq!(
-        unsafe { rm_comp_nozzle_thrust(1.0, 1.0, 1.0, null_mut(), null_mut()) } & 0xff,
-        RM_COMP_NULL_POINTER
-    );
+    let c3 = unsafe { rm_comp_nozzle_thrust(1.0, 1.0, 1.0, null_mut(), null_mut()) };
+    assert_eq!(c3 & 0xff, RM_COMP_NULL_POINTER);
     let mut o32 = 0.0_f32;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_comp_nozzle_critical_pressure_ratio_f32(1.4, &mut o32, null_mut()) },
-        0
-    );
+    let c4 = unsafe {
+        rm_comp_nozzle_critical_pressure_ratio_f32(1.4, core::ptr::from_mut(&mut o32), null_mut())
+    };
+    assert_eq!(c4, 0);
     close(
         f64::from(o32),
         call!(rm_comp_nozzle_critical_pressure_ratio(1.4) -> 1)[0],
