@@ -6,6 +6,8 @@
 
 This library does the arithmetic of gas flow at high speed. It gives you ready formulas for air that rushes through nozzles, ducts and shock fronts.
 
+New: the [COBOL page](../../cobol/README.md) lists each function with its inputs, units, result and a call. Its example has real output: pressure ratio 4.5000 and downstream Mach 0.5773 for gamma 1.4 and Mach 2. A function that COBOL cannot offer (the batch functions and the `_propagate` forms) is named on that page with the reason.
+
 **What you can do with it:**
 - Find the pressure, temperature and density of moving gas from the values in the tank, for example with [isentropic_pressure_ratio](#isentropic_pressure_ratio).
 - Find the <abbr title="The flow speed divided by the speed of sound in the same gas.">Mach number</abbr> from a measured pressure ratio, for example with [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio).
