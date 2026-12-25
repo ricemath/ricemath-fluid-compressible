@@ -2376,6 +2376,225 @@ f32: 4.403030
 
 - **Method:** Bisection of the energy balance with mass and momentum conservation.
 
+The functions from `isothermal_choke_pressure_ratio` to `volumetric_flow_at_reference` below are in the module `Math::RiceMath::FluidCompressible::PipeFlow`. Import them from that module. They use the `_f32` suffix in the same way. The C library has no uncertain form of these functions.
+
+### `isothermal_choke_pressure_ratio`
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+- **Call:** `isothermal_choke_pressure_ratio($loss)`. Single precision: `isothermal_choke_pressure_ratio_f32($loss)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `loss` | number | no unit | The friction loss f L / D. | It is finite and at least 0. |
+
+- **Result:** A number: the ratio p1 / p2* (no unit).
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(isothermal_choke_pressure_ratio isothermal_choke_pressure_ratio_f32);
+
+printf "f64: %.6f\n", isothermal_choke_pressure_ratio(40);
+printf "f32: %.6f\n", isothermal_choke_pressure_ratio_f32(40);
+```
+
+```text
+f64: 6.693449
+f32: 6.693449
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
+
+### `isothermal_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+- **Call:** `isothermal_mass_flux($p1, $p2, $temperature, $gas_constant, $friction_factor, $length, $diameter)`. Single precision: `isothermal_mass_flux_f32($p1, $p2, $temperature, $gas_constant, $friction_factor, $length, $diameter)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p1` | number | pascal | The inlet pressure. | It is finite and greater than 0. |
+  | `p2` | number | pascal | The outlet pressure. | It is finite and greater than 0, and not above the inlet pressure. |
+  | `temperature` | number | kelvin | The gas temperature. | It is finite and greater than 0. |
+  | `gas_constant` | number | J/(kg K) | The gas constant of the gas. | It is finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor. | It is finite and greater than 0. |
+  | `length` | number | metre | The pipe length. | It is finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | It is finite and greater than 0. |
+
+- **Result:** A list of 3 numbers: mass_flux, outlet_pressure, choked (1 when the flow is at its maximum, else 0).
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(isothermal_mass_flux isothermal_mass_flux_f32);
+
+printf "f64: %.6f\n", ((isothermal_mass_flux(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0]);
+printf "f32: %.6f\n", ((isothermal_mass_flux_f32(5e5, 4.5e5, 300, 287.05, 0.02, 100, 0.05))[0]);
+```
+
+```text
+f64: 117.121458
+f32: 117.121460
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
+
+### `isothermal_outlet_pressure`
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+- **Call:** `isothermal_outlet_pressure($p1, $mass_flux, $temperature, $gas_constant, $friction_factor, $length, $diameter)`. Single precision: `isothermal_outlet_pressure_f32($p1, $mass_flux, $temperature, $gas_constant, $friction_factor, $length, $diameter)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p1` | number | pascal | The inlet pressure. | It is finite and greater than 0. |
+  | `mass_flux` | number | kg/(m^2 s) | The mass flow for each unit of pipe area. | It is finite and greater than 0. |
+  | `temperature` | number | kelvin | The gas temperature. | It is finite and greater than 0. |
+  | `gas_constant` | number | J/(kg K) | The gas constant of the gas. | It is finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor. | It is finite and greater than 0. |
+  | `length` | number | metre | The pipe length. | It is finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | It is finite and greater than 0. |
+
+- **Result:** A number: the outlet pressure in pascal.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(isothermal_outlet_pressure isothermal_outlet_pressure_f32);
+
+printf "f64: %.6f\n", isothermal_outlet_pressure(5e5, 116.1, 300, 287.05, 0.02, 100, 0.05);
+printf "f32: %.6f\n", isothermal_outlet_pressure_f32(5e5, 116.1, 300, 287.05, 0.02, 100, 0.05);
+```
+
+```text
+f64: 450920.904675
+f32: 450920.937500
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
+
+### `isothermal_inlet_pressure`
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+- **Call:** `isothermal_inlet_pressure($p2, $mass_flux, $temperature, $gas_constant, $friction_factor, $length, $diameter)`. Single precision: `isothermal_inlet_pressure_f32($p2, $mass_flux, $temperature, $gas_constant, $friction_factor, $length, $diameter)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p2` | number | pascal | The outlet pressure. | It is finite and greater than 0, and not above the inlet pressure. |
+  | `mass_flux` | number | kg/(m^2 s) | The mass flow for each unit of pipe area. | It is finite and greater than 0. |
+  | `temperature` | number | kelvin | The gas temperature. | It is finite and greater than 0. |
+  | `gas_constant` | number | J/(kg K) | The gas constant of the gas. | It is finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor. | It is finite and greater than 0. |
+  | `length` | number | metre | The pipe length. | It is finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | It is finite and greater than 0. |
+
+- **Result:** A number: the inlet pressure in pascal.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(isothermal_inlet_pressure isothermal_inlet_pressure_f32);
+
+printf "f64: %.6f\n", isothermal_inlet_pressure(4.5e5, 116.1, 300, 287.05, 0.02, 100, 0.05);
+printf "f32: %.6f\n", isothermal_inlet_pressure_f32(4.5e5, 116.1, 300, 287.05, 0.02, 100, 0.05);
+```
+
+```text
+f64: 499170.541351
+f32: 499170.531250
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
+
+### `adiabatic_mass_flux`
+
+**In plain words:** Tells you how much gas per area flows through a pipe with friction and no heat exchange when you know the pressure at both ends.
+
+- **Call:** `adiabatic_mass_flux($gamma, $p1, $t1, $p2, $gas_constant, $loss)`. Single precision: `adiabatic_mass_flux_f32($gamma, $p1, $t1, $p2, $gas_constant, $loss)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `p1` | number | pascal | The inlet pressure. | It is finite and greater than 0. |
+  | `t1` | number | kelvin | The inlet temperature. | It is finite and greater than 0. |
+  | `p2` | number | pascal | The outlet pressure. | It is finite and greater than 0, and not above the inlet pressure. |
+  | `gas_constant` | number | J/(kg K) | The gas constant of the gas. | It is finite and greater than 0. |
+  | `loss` | number | no unit | The friction loss f L / D. | It is finite and at least 0. |
+
+- **Result:** A list of 6 numbers: mass_flux, mach_1, mach_2, temperature_2, outlet_pressure, choked (1 when the flow is at its maximum, else 0).
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:** The call is in list context, so the example prints the first number of the list.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(adiabatic_mass_flux adiabatic_mass_flux_f32);
+
+printf "f64: %.6f\n", ((adiabatic_mass_flux(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0]);
+printf "f32: %.6f\n", ((adiabatic_mass_flux_f32(1.4, 3e5, 300, 2.5e5, 287.05, 5))[0]);
+```
+
+```text
+f64: 244.330321
+f32: 244.330322
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
+
+### `volumetric_flow_at_reference`
+
+**In plain words:** Tells you the volume of a gas flow at a chosen reference pressure and temperature when you know its mass flow.
+
+- **Call:** `volumetric_flow_at_reference($mass_flow, $gas_constant, $reference_pressure, $reference_temperature)`. Single precision: `volumetric_flow_at_reference_f32($mass_flow, $gas_constant, $reference_pressure, $reference_temperature)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mass_flow` | number | kg/s | The mass flow. | It is finite and at least 0. |
+  | `gas_constant` | number | J/(kg K) | The gas constant of the gas. | It is finite and greater than 0. |
+  | `reference_pressure` | number | pascal | The pressure of the reference state. | It is finite and greater than 0. |
+  | `reference_temperature` | number | kelvin | The temperature of the reference state. | It is finite and greater than 0. |
+
+- **Result:** A number: the volume flow in m^3/s at the reference state.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::PipeFlow qw(volumetric_flow_at_reference volumetric_flow_at_reference_f32);
+
+printf "f64: %.6f\n", volumetric_flow_at_reference(2, 287.05, 101325, 273.15);
+printf "f32: %.6f\n", volumetric_flow_at_reference_f32(2, 287.05, 101325, 273.15);
+```
+
+```text
+f64: 1.547648
+f32: 1.547648
+```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ## Measured inputs
 
@@ -2465,8 +2684,6 @@ The results were not compared with the printed tables of NACA Report 1135 or wit
 The batch functions and `batch_kernel` are in the Rust library only.
 
 Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
-
-The pipe-flow functions (isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference) are in the Rust library and the C library. This language has no wrapper for them yet, because the work of this release stopped at the C library and Python.
 
 ## Release notes
 
