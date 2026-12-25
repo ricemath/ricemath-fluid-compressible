@@ -4,7 +4,7 @@
 use ricemath_fluid_compressible as math;
 use ricemath_fluid_compressible::ShockBranch;
 use ricemath_fluid_compressible_capi as c;
-use std::ptr::{null, null_mut};
+use core::ptr::{null, null_mut};
 
 type Out = c::uncertain::RmMeasuredOut;
 fn z() -> Out {
@@ -90,6 +90,7 @@ fn call64(
             let mut o = vec![z(); $k];
             let mut g = vec![0.0; $k * $n];
             let mut cv = vec![0.0; $k * $k];
+            // SAFETY: every pointer is null or valid for the sizes of the call.
             let st = unsafe {
                 c::uncertain_calls::$f(
                     vp,
@@ -108,6 +109,7 @@ fn call64(
         ($f:ident, $n:literal $(, $cd:expr)?) => {{
             let mut o = [z()];
             let mut g = [0.0; $n];
+            // SAFETY: every pointer is null or valid for the sizes of the call.
             let st = unsafe { c::uncertain_calls::$f(vp, sp, rp, $($cd,)? o.as_mut_ptr(), g.as_mut_ptr(), null_mut()) };
             (st, o.to_vec(), vec![g.to_vec()], vec![o[0].std_dev * o[0].std_dev])
         }};
@@ -124,6 +126,7 @@ fn call64(
             let mut o = vec![z(); 6];
             let mut g = vec![0.0; 18];
             let mut cv = vec![0.0; 36];
+            // SAFETY: every pointer is null or valid for the sizes of the call.
             let st = unsafe {
                 c::uncertain_calls::rm_comp_oblique_shock_regular_reflection_propagate(
                     vp,
@@ -155,7 +158,7 @@ fn call64(
         "vibrational_isentropic_pressure_ratio" => {
             sc!(rm_comp_vibrational_isentropic_pressure_ratio_propagate, 4)
         }
-        _ => panic!("unknown {name}"),
+        _ => unreachable_name(name),
     }
 }
 
@@ -237,6 +240,7 @@ fn f64_agrees_with_reference() {
 fn f32_agrees_with_reference() {
     let (g, m, b) = (1.4_f32, 2.0_f32, 0.7_f32);
     let mut o = z32();
+    // SAFETY: every pointer is null or valid for the sizes of the call.
     let st = unsafe {
         c::uncertain_calls::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32_u(
             math::uncertain::Measured::new(g, 0.01)
@@ -266,6 +270,7 @@ fn f32_agrees_with_reference() {
     assert!((f64::from(o.std_dev) - o64[0].std_dev).abs() < 1e-3 * o64[0].std_dev.max(1e-3));
     let mut p = z32();
     let mut gr = [0.0_f32; 3];
+    // SAFETY: every pointer is null or valid for the sizes of the call.
     let st = unsafe {
         c::uncertain_calls::rm_comp_vibrational_gamma_f32_propagate(
             [g, 3000.0, 300.0].as_ptr(),
@@ -329,6 +334,7 @@ fn seam_case() {
         std_dev: 0.0,
     };
     let mut o = z();
+    // SAFETY: every pointer is null or valid for the sizes of the call.
     let st = unsafe {
         c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
             g,
@@ -365,6 +371,7 @@ fn unavailable_output() {
         value: 0.5,
         std_dev: 0.0,
     };
+    // SAFETY: every pointer is null or valid for the sizes of the call.
     let st = unsafe {
         c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
             g,
@@ -375,6 +382,7 @@ fn unavailable_output() {
     };
     assert_ne!(st, 0);
     assert_eq!((o.value, o.std_dev, o.note), (7.0, 7.0, 7));
+    // SAFETY: every pointer is null or valid for the sizes of the call.
     let st = unsafe {
         c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
             g,
@@ -387,7 +395,7 @@ fn unavailable_output() {
     let (st, o, _, _) = call64("shock_polar_pressure", &[1.4, 2.0, 0.1], &[0.0; 3], None, 0);
     if st == 0 {
         for f in o {
-            assert!(f.value.is_nan() == (f.note & 255 == 2));
+            assert_eq!(f.value.is_nan(), f.note & 255 == 2);
         }
     }
     let (st, _, _, _) = call64(
