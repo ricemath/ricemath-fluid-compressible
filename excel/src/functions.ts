@@ -540,7 +540,7 @@ export function isothermal_choke_pressure_ratio(loss: number): number {
  * @param p1 Inlet pressure (Pa), finite and greater than 0.
  * @param p2 Outlet pressure (Pa), finite, greater than 0 and at most p1.
  * @param temperature Gas temperature (K), finite and greater than 0.
- * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J kg^-1 K^-1), finite and greater than 0.
  * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
  * @param length Pipe length (m), finite and greater than 0.
  * @param diameter Inner diameter (m), finite and greater than 0.
@@ -571,9 +571,9 @@ export function isothermal_mass_flux(
 /** Outlet pressure of isothermal pipe flow for a given inlet pressure and mass flux.
  * @customfunction ISOTHERMAL_OUTLET_PRESSURE
  * @param p1 Inlet pressure (Pa), finite and greater than 0.
- * @param mass_flux Mass flux G (kg/(m^2 s)), finite, at least 0 and at most the choked maximum.
+ * @param mass_flux Mass flux G (kg m^-2 s^-1), finite, at least 0 and at most the choked maximum.
  * @param temperature Gas temperature (K), finite and greater than 0.
- * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J kg^-1 K^-1), finite and greater than 0.
  * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
  * @param length Pipe length (m), finite and greater than 0.
  * @param diameter Inner diameter (m), finite and greater than 0.
@@ -603,9 +603,9 @@ export function isothermal_outlet_pressure(
 /** Inlet pressure of isothermal pipe flow for a given outlet pressure and mass flux.
  * @customfunction ISOTHERMAL_INLET_PRESSURE
  * @param p2 Outlet pressure (Pa), finite and greater than 0.
- * @param mass_flux Mass flux G (kg/(m^2 s)), finite and at least 0; the outlet speed stays below sqrt(R T).
+ * @param mass_flux Mass flux G (kg m^-2 s^-1), finite and at least 0; the outlet speed stays below sqrt(R T).
  * @param temperature Gas temperature (K), finite and greater than 0.
- * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J kg^-1 K^-1), finite and greater than 0.
  * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
  * @param length Pipe length (m), finite and greater than 0.
  * @param diameter Inner diameter (m), finite and greater than 0.
@@ -638,7 +638,7 @@ export function isothermal_inlet_pressure(
  * @param p1 Inlet pressure (Pa), finite and greater than 0.
  * @param t1 Inlet temperature (K), finite and greater than 0.
  * @param p2 Outlet pressure (Pa), finite, greater than 0 and at most p1.
- * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J kg^-1 K^-1), finite and greater than 0.
  * @param loss Loss number f L / D with the Darcy friction factor (no unit), finite and greater than 0.
  * @returns One row: mass flux G (kg/(m^2 s)), Mach 1, Mach 2, outlet temperature (K), outlet pressure (Pa), choked (1 or 0).
  */
@@ -667,7 +667,7 @@ export function adiabatic_mass_flux(
 /** Volume flow of an ideal gas at a reference state from a mass flow.
  * @customfunction VOLUMETRIC_FLOW_AT_REFERENCE
  * @param mass_flow Mass flow (kg/s), finite and at least 0.
- * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J kg^-1 K^-1), finite and greater than 0.
  * @param reference_pressure Reference pressure (Pa), finite and greater than 0.
  * @param reference_temperature Reference temperature (K), finite and greater than 0.
  * @returns Volume flow (m^3/s).

@@ -59,6 +59,7 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 
 | Name | What it does |
 | --- | --- |
+| [`ADIABATIC_MASS_FLUX`](#adiabatic_mass_flux) | Tells you how much gas flows through a long pipe with friction when the pipe is insulated, from the pressure at both ends. |
 | [`EXPANSION_FAN_MACH`](#expansion_fan_mach) | Tells you the Mach number after a flow turns around a convex corner. |
 | [`FANNO_DENSITY_RATIO`](#fanno_density_ratio) | Tells you how the density compares with its value at Mach 1 in a duct with friction. |
 | [`FANNO_FRICTION_PARAMETER`](#fanno_friction_parameter) | Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. |
@@ -78,6 +79,10 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 | [`ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO`](#isentropic_mach_from_temperature_ratio) | Tells you the Mach number when you know the ratio of tank temperature to local temperature. |
 | [`ISENTROPIC_PRESSURE_RATIO`](#isentropic_pressure_ratio) | Tells you how much lower the pressure is in the moving gas than in the same gas at rest. |
 | [`ISENTROPIC_TEMPERATURE_RATIO`](#isentropic_temperature_ratio) | Tells you how much colder the moving gas is than the same gas at rest. |
+| [`ISOTHERMAL_CHOKE_PRESSURE_RATIO`](#isothermal_choke_pressure_ratio) | Tells you how far the pressure can fall along a long pipe with friction before the flow chokes (cannot flow faster), when the gas stays at one temperature. |
+| [`ISOTHERMAL_INLET_PRESSURE`](#isothermal_inlet_pressure) | Tells you the pressure at the start of a long pipe with friction, when you know the outlet pressure and the mass flux, for gas at one temperature. |
+| [`ISOTHERMAL_MASS_FLUX`](#isothermal_mass_flux) | Tells you how much gas flows through a long pipe with friction when you know the pressure at both ends and the gas stays at one temperature. |
+| [`ISOTHERMAL_OUTLET_PRESSURE`](#isothermal_outlet_pressure) | Tells you the pressure at the end of a long pipe with friction, when you know the inlet pressure and the mass flux, for gas at one temperature. |
 | [`MACH_ANGLE`](#mach_angle) | Tells you the angle of the faint wave that a supersonic flow makes. |
 | [`NORMAL_SHOCK_DENSITY_RATIO`](#normal_shock_density_ratio) | Tells you how much denser the gas gets across a straight shock. |
 | [`NORMAL_SHOCK_MACH`](#normal_shock_mach) | Tells you how fast the gas moves after a straight shock, as a Mach number. |
@@ -109,6 +114,7 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 | [`RAYLEIGH_TOTAL_PRESSURE_RATIO`](#rayleigh_total_pressure_ratio) | Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating. |
 | [`RAYLEIGH_TOTAL_TEMPERATURE_RATIO`](#rayleigh_total_temperature_ratio) | Tells you how much heat the flow can still take before it reaches Mach 1. |
 | [`RAYLEIGH_VELOCITY_RATIO`](#rayleigh_velocity_ratio) | Tells you how the gas speed compares with its value at Mach 1 in a duct with heating. |
+| [`VOLUMETRIC_FLOW_AT_REFERENCE`](#volumetric_flow_at_reference) | Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas. |
 
 Arguments:
 
@@ -118,6 +124,33 @@ Arguments:
 - A star (`*`) is the sonic state of the same Fanno or Rayleigh flow. A zero (`p0`) is the stagnation state.
 - In `4 f L* / D`, `f` is the Fanning friction factor. The Darcy factor is `4 f`.
 - `regime` must be the whole number `0` (subsonic) or `1` (supersonic). `branch` must be `0` (weak) or `1` (strong). There is no default.
+
+### `ADIABATIC_MASS_FLUX`
+
+**In plain words:** Tells you how much gas flows through a long pipe with friction when the pipe is insulated, from the pressure at both ends. It gives one row of six numbers.
+
+- **Call:** `=COMPRESSIBLE.ADIABATIC_MASS_FLUX(gamma, p1, t1, p2, gas_constant, loss)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `p1` | number | pascal | The pressure at the inlet of the pipe. | finite and greater than 0. |
+  | `t1` | number | kelvin | The gas temperature at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The pressure at the outlet of the pipe. | finite, greater than 0 and at most p1. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `loss` | number | no unit | The loss number f L / D with the Darcy friction factor. Add the loss coefficient K of fittings to it. | finite and greater than 0. |
+
+- **Result:** One row of six numbers. The mass flux G (kg/(m^2 s)), the Mach number at the inlet, the Mach number at the outlet, the temperature at the outlet (K), the outlet pressure (Pa), then 1 if the flow is choked and 0 if not. A choked flow has Mach 1 at the outlet.
+- **Errors:**
+  - An input is outside its allowed range, or `p2` is above `p1` (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ADIABATIC_MASS_FLUX(1.4,300000,300,250000,287.05,5) = 244.330321073, 0.201990756676, 0.241963369331, 298.947562875, 250000.000000, 0.00000000000
+  ```
+
+- **Method:** Fanno flow: a bisection on the inlet Mach number with the Fanno friction parameter and pressure ratio. The flow is subsonic.
 
 ### `EXPANSION_FAN_MACH`
 
@@ -577,6 +610,114 @@ Arguments:
   ```
 
 - **Method:** Closed formula of the Mach number and gamma.
+
+### `ISOTHERMAL_CHOKE_PRESSURE_RATIO`
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe with friction before the flow chokes (cannot flow faster), when the gas stays at one temperature.
+
+- **Call:** `=COMPRESSIBLE.ISOTHERMAL_CHOKE_PRESSURE_RATIO(loss)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `loss` | number | no unit | The loss number f L / D with the Darcy friction factor. Add the loss coefficient K of fittings to it. | finite and at least 0. |
+
+- **Result:** A number. The ratio p1/p2*, the inlet pressure over the outlet pressure at the choke (no unit). It is at least 1.
+- **Errors:**
+  - `loss` is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISOTHERMAL_CHOKE_PRESSURE_RATIO(4) = 2.63378955257
+  ```
+
+- **Method:** Solves N + 2 ln r = r^2 - 1 for r with a bisection.
+
+### `ISOTHERMAL_INLET_PRESSURE`
+
+**In plain words:** Tells you the pressure at the start of a long pipe with friction, when you know the outlet pressure and the mass flux, for gas at one temperature.
+
+- **Call:** `=COMPRESSIBLE.ISOTHERMAL_INLET_PRESSURE(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p2` | number | pascal | The pressure at the outlet of the pipe. | finite and greater than 0. |
+  | `mass_flux` | number | kg m^-2 s^-1 | The mass flow per area of the pipe cross section. | finite and at least 0; the outlet speed stays below sqrt(R T). |
+  | `temperature` | number | kelvin | The gas temperature, the same along the pipe. | finite and greater than 0. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor, four times the Fanning factor. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+
+- **Result:** A number. The pressure at the inlet (pascal).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The gas would move faster than sqrt(R T) at the outlet (cell `#NUM!`). Use a smaller mass flux or a higher outlet pressure.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISOTHERMAL_INLET_PRESSURE(450000,116,300,287.05,0.02,100,0.05) = 499089.661397
+  ```
+
+- **Method:** Solves the same formula for the inlet pressure with a bisection.
+
+### `ISOTHERMAL_MASS_FLUX`
+
+**In plain words:** Tells you how much gas flows through a long pipe with friction when you know the pressure at both ends and the gas stays at one temperature. It gives one row of three numbers.
+
+- **Call:** `=COMPRESSIBLE.ISOTHERMAL_MASS_FLUX(p1, p2, temperature, gas_constant, friction_factor, length, diameter)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p1` | number | pascal | The pressure at the inlet of the pipe. | finite and greater than 0. |
+  | `p2` | number | pascal | The pressure at the outlet of the pipe. | finite, greater than 0 and at most p1. |
+  | `temperature` | number | kelvin | The gas temperature, the same along the pipe. | finite and greater than 0. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor, four times the Fanning factor. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+
+- **Result:** One row of three numbers. First the mass flux G (kg/(m^2 s)), then the outlet pressure (Pa), then 1 if the flow is choked and 0 if not. A choked flow gives the choke pressure p2* as outlet pressure.
+- **Errors:**
+  - An input is outside its allowed range, or `p2` is above `p1` (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISOTHERMAL_MASS_FLUX(500000,450000,300,287.05,0.02,100,0.05) = 117.121458382, 450000.000000, 0.00000000000
+  ```
+
+- **Method:** Closed formula G^2 = (p1^2 - p2^2) / (R T (N + 2 ln(p1 / p2))) with N = f L / D. Below the choke pressure the flux is the choked maximum.
+
+### `ISOTHERMAL_OUTLET_PRESSURE`
+
+**In plain words:** Tells you the pressure at the end of a long pipe with friction, when you know the inlet pressure and the mass flux, for gas at one temperature.
+
+- **Call:** `=COMPRESSIBLE.ISOTHERMAL_OUTLET_PRESSURE(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p1` | number | pascal | The pressure at the inlet of the pipe. | finite and greater than 0. |
+  | `mass_flux` | number | kg m^-2 s^-1 | The mass flow per area of the pipe cross section. | finite, at least 0 and at most the choked maximum. |
+  | `temperature` | number | kelvin | The gas temperature, the same along the pipe. | finite and greater than 0. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `friction_factor` | number | no unit | The Darcy friction factor, four times the Fanning factor. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+
+- **Result:** A number. The pressure at the outlet (pascal).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - The mass flux is above the choked maximum for this inlet pressure (cell `#NUM!`). Use a smaller mass flux or a higher inlet pressure.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISOTHERMAL_OUTLET_PRESSURE(500000,116,300,287.05,0.02,100,0.05) = 451010.515346
+  ```
+
+- **Method:** Solves the same formula for the outlet pressure with a bisection.
 
 ### `MACH_ANGLE`
 
@@ -1325,6 +1466,31 @@ Arguments:
   ```
 
 - **Method:** Closed formula of the Mach number and gamma.
+
+### `VOLUMETRIC_FLOW_AT_REFERENCE`
+
+**In plain words:** Tells you the volume flow that a mass flow has at a reference pressure and temperature, for an ideal gas.
+
+- **Call:** `=COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(mass_flow, gas_constant, reference_pressure, reference_temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mass_flow` | number | kg/s | The mass flow of the gas. | finite and at least 0. |
+  | `gas_constant` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `reference_pressure` | number | pascal | The pressure of the reference state. | finite and greater than 0. |
+  | `reference_temperature` | number | kelvin | The temperature of the reference state. | finite and greater than 0. |
+
+- **Result:** A number. The volume flow (m^3/s) at the reference state.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE(2,287.05,101325,273.15) = 1.54764781643
+  ```
+
+- **Method:** Q = m R T / p of an ideal gas.
 
 ## Errors
 

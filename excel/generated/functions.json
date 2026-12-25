@@ -31,7 +31,7 @@
         },
         {
           "name": "gas_constant",
-          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "description": "Specific gas constant (J kg^-1 K^-1), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -538,7 +538,7 @@
         },
         {
           "name": "mass_flux",
-          "description": "Mass flux G (kg/(m^2 s)), finite and at least 0; the outlet speed stays below sqrt(R T).",
+          "description": "Mass flux G (kg m^-2 s^-1), finite and at least 0; the outlet speed stays below sqrt(R T).",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -550,7 +550,7 @@
         },
         {
           "name": "gas_constant",
-          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "description": "Specific gas constant (J kg^-1 K^-1), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -603,7 +603,7 @@
         },
         {
           "name": "gas_constant",
-          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "description": "Specific gas constant (J kg^-1 K^-1), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -644,7 +644,7 @@
         },
         {
           "name": "mass_flux",
-          "description": "Mass flux G (kg/(m^2 s)), finite, at least 0 and at most the choked maximum.",
+          "description": "Mass flux G (kg m^-2 s^-1), finite, at least 0 and at most the choked maximum.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -656,7 +656,7 @@
         },
         {
           "name": "gas_constant",
-          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "description": "Specific gas constant (J kg^-1 K^-1), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1434,7 +1434,7 @@
         },
         {
           "name": "gas_constant",
-          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "description": "Specific gas constant (J kg^-1 K^-1), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
