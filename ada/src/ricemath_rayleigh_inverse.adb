@@ -271,7 +271,8 @@ package body Ricemath_Rayleigh_Inverse is
      [others => [others => F.Zero]];
 
    function Rayleigh_Mach_From_Total_Temperature_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Rayleigh_Mach_From_Total_Temperature_Ratio (V (1), V (2), Branch));
@@ -303,7 +304,8 @@ package body Ricemath_Rayleigh_Inverse is
    end Rayleigh_Mach_From_Total_Temperature_Ratio;
 
    function Rayleigh_Mach_From_Total_Pressure_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Rayleigh_Mach_From_Total_Pressure_Ratio (V (1), V (2), Branch));

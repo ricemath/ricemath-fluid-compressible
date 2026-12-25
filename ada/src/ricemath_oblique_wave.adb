@@ -65,7 +65,9 @@ package body Ricemath_Oblique_Wave is
      [others => [others => F.Zero]];
 
    function Oblique_Shock_Wave_Angle
-     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch;
+       R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Oblique_Shock_Wave_Angle (V (1), V (2), V (3), Branch));
@@ -81,7 +83,8 @@ package body Ricemath_Oblique_Wave is
    end Oblique_Shock_Wave_Angle;
 
    function Oblique_Shock_Wave_Angle
-     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch) return F.Measured_Result
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Oblique_Shock_Wave_Angle (V (1), V (2), V (3), Branch));

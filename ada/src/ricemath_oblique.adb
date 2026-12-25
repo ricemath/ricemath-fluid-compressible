@@ -123,7 +123,8 @@ package body Ricemath_Oblique is
      [others => [others => F.Zero]];
 
    function Oblique_Shock_Deflection
-     (Gamma, Mach, Beta : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Oblique_Shock_Deflection (V (1), V (2), V (3)));
@@ -155,7 +156,8 @@ package body Ricemath_Oblique is
    end Oblique_Shock_Deflection;
 
    function Oblique_Shock_Downstream_Mach
-     (Gamma, Mach, Beta : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Oblique_Shock_Downstream_Mach (V (1), V (2), V (3)));
