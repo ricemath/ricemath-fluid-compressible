@@ -12,7 +12,18 @@ assert.ok(path, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
 const wasm = await load(await readFile(path));
 setEngine(wasm);
 setErrorFactory((code, message): Error => new Error(`${code}: ${message}`));
-const bindings: Record<string, ((...args: number[]) => number) | undefined> = functions;
+// The pipe-flow functions take 4 to 7 arguments and two of them return a row, so they are tested in pipe_flow.test.ts.
+const pipeFlow = new Set([
+  "isothermal_choke_pressure_ratio",
+  "isothermal_mass_flux",
+  "isothermal_outlet_pressure",
+  "isothermal_inlet_pressure",
+  "adiabatic_mass_flux",
+  "volumetric_flow_at_reference",
+]);
+const bindings = Object.fromEntries(
+  Object.entries(functions).filter(([name]): boolean => !pipeFlow.has(name)),
+) as Record<string, ((...args: number[]) => number) | undefined>;
 const cases: [string, number[], number[]][] = [
   ["normal_shock_mach_from_downstream_mach", [1.4, 1], [1.3, 0.7]],
   ["normal_shock_mach_from_total_pressure_ratio", [1.4, 1], [1.3, 0.8]],
