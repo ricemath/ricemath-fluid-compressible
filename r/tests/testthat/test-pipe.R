@@ -2,7 +2,6 @@
 # (made by tools/oracle/gen_pipe_flow.py; read in place) at the tolerance of tests/pipe_flow.rs,
 # and checks that every pipe flow function of the C header is in the package.
 root <- "../../.."
-
 refs <- readLines(file.path(root, "tests/pipe_flow/refs.rs"))
 block <- function(tag) {
   start <- grep(paste0("const ", tag, ":"), refs)
@@ -15,7 +14,6 @@ block <- function(tag) {
 }
 iso <- block("ISO")
 adi <- block("ADI")
-
 near <- function(got, want, tol) expect_lte(abs(got - want), tol * abs(want))
 caught <- function(expr) tryCatch(expr, ricemath_error = function(e) e)
 

@@ -124,6 +124,5 @@ public final class UncertainX28Test {
         coverage();
         replay();
         invalid();
-        System.out.println("UncertainX28Test passed");
     }
 }

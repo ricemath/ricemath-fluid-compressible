@@ -59,7 +59,6 @@ internal static class PipeFlowX28Tests
             {
                 string symbol = m.Groups[1].Value;
                 if (symbol.EndsWith("_propagate", StringComparison.Ordinal) || symbol.EndsWith("_u", StringComparison.Ordinal) || symbol.Contains("_u_", StringComparison.Ordinal)) { continue; }
-
                 bool single = symbol.EndsWith("_f32", StringComparison.Ordinal);
                 string name = Pascal(Regex.Replace(symbol[8..], "_f32$", string.Empty));
                 Type[] types = m.Groups[2].Value.Split(',').Select(a => a.Trim().StartsWith("int32_t", StringComparison.Ordinal) ? typeof(int) : single ? typeof(float) : typeof(double)).ToArray();
@@ -69,9 +68,7 @@ internal static class PipeFlowX28Tests
                 count++;
             }
         }
-
         Check(count == 34, "unexpected header coverage: " + count);
-        Console.WriteLine($"coverage: {count} pipe flow and X28 C functions");
     }
 
     private static List<double[]> Block(string[] lines, string tag)
@@ -83,11 +80,9 @@ internal static class PipeFlowX28Tests
             if (line.Contains("const " + tag + ":", StringComparison.Ordinal)) { inside = true; continue; }
             if (!inside) { continue; }
             if (line.StartsWith("];", StringComparison.Ordinal)) { break; }
-
             string list = Regex.Replace(line.Trim(), @"[\[\]_ ]", string.Empty).TrimEnd(',');
             rows.Add(list.Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray());
         }
-
         return rows;
     }
 
@@ -108,7 +103,6 @@ internal static class PipeFlowX28Tests
             double[] single = Call("isothermal_mass_flux", (float)r[0], (float)r[7], (float)r[2], (float)r[3], (float)r[4], (float)r[5], (float)r[6]);
             Near(single[0], r[1], 1e-3, "isothermal_mass_flux f32");
         }
-
         double ratio = Call("isothermal_choke_pressure_ratio", 40.0)[0];
         Check(Call("isothermal_choke_pressure_ratio", 0.0)[0] == 1.0, "no loss gives 1");
         Near((ratio * ratio) - 1 - (2 * Math.Log(ratio)), 40.0, 1e-9, "choke ratio equation");
@@ -127,11 +121,9 @@ internal static class PipeFlowX28Tests
             Near(flow[3], T1 * r[5], 1e-9, "outlet temperature");
             Near(flow[0], P1 * r[1] * Math.Sqrt(r[0] / (GasConstant * T1)), 1e-8, "adiabatic mass flux");
         }
-
         double[] stop = Call("adiabatic_mass_flux", 1.4, 3e5, 300.0, 1e3, 287.05, 32.0);
         Check(stop[2] == 1.0 && stop[5] == 1.0, "the adiabatic flow chokes at Mach 1");
         Near(Call("volumetric_flow_at_reference", 2.0, 287.05, 101325.0, 273.15)[0], 2 * 287.05 * 273.15 / 101325.0, 1e-14, "volumetric flow");
-        Console.WriteLine("pipe flow: reference rows passed");
     }
 
     // Given tests/data/plain_api.txt, when each X28 function runs at the pinned points, then the result bits are equal.
@@ -142,7 +134,6 @@ internal static class PipeFlowX28Tests
         {
             if (line.StartsWith("bits:", StringComparison.Ordinal)) { string[] f = line.Split('\t'); bits[f[0]] = f[1].Split(','); }
         }
-
         double[][] three = [[1.3, 2.0, 0.7], [1.4, 2.5, 0.8], [1.6, 3.0, 0.9]];
         double[][] two = [[1.3, 2.0], [1.4, 2.5], [1.6, 3.0]];
         double[][] four = [[1.3, 3055, 2000, 500], [1.4, 3055, 2000, 800], [1.6, 3055, 2000, 1000]];
@@ -171,7 +162,6 @@ internal static class PipeFlowX28Tests
                     string[] want = bits[$"bits:{name}:{(single ? "f32" : "f64")}:{i}"];
                     var args = values[i].Select(v => single ? (object)(float)v : v).ToList();
                     if (branch != null) { args.Add(branch[i] == "strong" ? 1 : 0); }
-
                     double[] got = Call(name, args.ToArray());
                     Check(got.Length == want.Length, name + " result count");
                     for (int k = 0; k < want.Length; k++)
@@ -184,8 +174,6 @@ internal static class PipeFlowX28Tests
                 }
             }
         }
-
-        Console.WriteLine("x28: bit replay of 11 functions passed");
     }
 
     // Given an invalid input, when a new function runs, then it throws FluidCompressibleException with the input name.
@@ -216,10 +204,7 @@ internal static class PipeFlowX28Tests
                 Check(error.Field == field, $"{name} field {error.Field}");
                 continue;
             }
-
             throw new InvalidOperationException(name + " accepted an invalid input");
         }
-
-        Console.WriteLine("errors: invalid input of the new functions passed");
     }
 }

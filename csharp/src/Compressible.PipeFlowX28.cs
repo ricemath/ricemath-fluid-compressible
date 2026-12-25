@@ -11,7 +11,6 @@ public static partial class Compressible
         var result = new double[3];
         int status = Native.rm_comp_conical_shock_flow_taylor_maccoll(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -22,7 +21,6 @@ public static partial class Compressible
         var result = new float[3];
         int status = Native.rm_comp_conical_shock_flow_taylor_maccoll_f32(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -33,7 +31,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_conical_shock_max_cone_angle_taylor_maccoll(gamma, mach, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -44,7 +41,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32(gamma, mach, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -55,7 +51,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_conical_shock_wave_angle_taylor_maccoll(gamma, mach, theta, branch, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -66,7 +61,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_conical_shock_wave_angle_taylor_maccoll_f32(gamma, mach, theta, branch, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -77,7 +71,6 @@ public static partial class Compressible
         var result = new double[2];
         int status = Native.rm_comp_shock_polar_velocity(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -88,7 +81,6 @@ public static partial class Compressible
         var result = new float[2];
         int status = Native.rm_comp_shock_polar_velocity_f32(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -99,7 +91,6 @@ public static partial class Compressible
         var result = new double[2];
         int status = Native.rm_comp_shock_polar_pressure(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -110,7 +101,6 @@ public static partial class Compressible
         var result = new float[2];
         int status = Native.rm_comp_shock_polar_pressure_f32(gamma, mach, beta, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -121,7 +111,6 @@ public static partial class Compressible
         var result = new double[6];
         int status = Native.rm_comp_oblique_shock_regular_reflection(gamma, mach, beta, branch, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -132,7 +121,6 @@ public static partial class Compressible
         var result = new float[6];
         int status = Native.rm_comp_oblique_shock_regular_reflection_f32(gamma, mach, beta, branch, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -143,7 +131,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_end_wall_reflected_shock_pressure_ratio(gamma, mach, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -154,7 +141,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_end_wall_reflected_shock_pressure_ratio_f32(gamma, mach, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -165,7 +151,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_vibrational_gamma(gamma, thetaV, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -176,7 +161,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_vibrational_gamma_f32(gamma, thetaV, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -187,7 +171,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_vibrational_isentropic_mach(gamma, thetaV, totalTemperature, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -198,7 +181,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_vibrational_isentropic_mach_f32(gamma, thetaV, totalTemperature, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -209,7 +191,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_vibrational_isentropic_pressure_ratio(gamma, thetaV, totalTemperature, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -220,7 +201,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_vibrational_isentropic_pressure_ratio_f32(gamma, thetaV, totalTemperature, temperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -231,7 +211,6 @@ public static partial class Compressible
         var result = new double[3];
         int status = Native.rm_comp_vibrational_normal_shock(gamma, thetaV, mach, temperature, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -242,7 +221,6 @@ public static partial class Compressible
         var result = new float[3];
         int status = Native.rm_comp_vibrational_normal_shock_f32(gamma, thetaV, mach, temperature, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -253,7 +231,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_isothermal_choke_pressure_ratio(loss, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -264,7 +241,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_isothermal_choke_pressure_ratio_f32(loss, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -275,7 +251,6 @@ public static partial class Compressible
         var result = new double[3];
         int status = Native.rm_comp_isothermal_mass_flux(p1, p2, temperature, gasConstant, frictionFactor, length, diameter, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -286,7 +261,6 @@ public static partial class Compressible
         var result = new float[3];
         int status = Native.rm_comp_isothermal_mass_flux_f32(p1, p2, temperature, gasConstant, frictionFactor, length, diameter, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -297,7 +271,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_isothermal_outlet_pressure(p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -308,7 +281,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_isothermal_outlet_pressure_f32(p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -319,7 +291,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_isothermal_inlet_pressure(p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -330,7 +301,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_isothermal_inlet_pressure_f32(p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -341,7 +311,6 @@ public static partial class Compressible
         var result = new double[6];
         int status = Native.rm_comp_adiabatic_mass_flux(gamma, p1, t1, p2, gasConstant, loss, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -352,7 +321,6 @@ public static partial class Compressible
         var result = new float[6];
         int status = Native.rm_comp_adiabatic_mass_flux_f32(gamma, p1, t1, p2, gasConstant, loss, ref result[0], ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -363,7 +331,6 @@ public static partial class Compressible
         double result = 0;
         int status = Native.rm_comp_volumetric_flow_at_reference(massFlow, gasConstant, referencePressure, referenceTemperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 
@@ -374,7 +341,6 @@ public static partial class Compressible
         float result = 0;
         int status = Native.rm_comp_volumetric_flow_at_reference_f32(massFlow, gasConstant, referencePressure, referenceTemperature, ref result, ref detail);
         Check(status, in detail);
-
         return result;
     }
 

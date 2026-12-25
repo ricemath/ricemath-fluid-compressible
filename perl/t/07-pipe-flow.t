@@ -1,12 +1,10 @@
 package main;
-
 use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use File::Spec ();
 use FindBin    ();
-
 use lib "$FindBin::Bin/lib";
 use NativeLib ();
 if ( defined( my $why = NativeLib::skip_reason() ) ) { plan skip_all => $why }
@@ -61,7 +59,6 @@ near( $ratio**2 - 1 - 2 * log $ratio, 40, 1e-9, 'the choke ratio solves its equa
 my @choked = call( isothermal_mass_flux => 5e5, 1e3, 300, 287.05, 0.02, 100, 0.05 );
 is( $choked[2], 1, 'a low outlet pressure chokes the flow' );
 near( $choked[1], 5e5 / $ratio, 1e-9, 'choked outlet pressure' );
-
 my ( $r, $t1, $p1 ) = ( 287.05, 300, 3e5 );
 for my $row ( @{ $rows{ADI} } ) {
     my ( $gamma, $m1, $n, $m2, $pr, $tr ) = @{$row};
@@ -75,7 +72,6 @@ for my $row ( @{ $rows{ADI} } ) {
 }
 my @adi_choked = call( adiabatic_mass_flux => 1.4, 3e5, 300, 1e3, 287.05, 32 );
 is( [ $adi_choked[2], $adi_choked[5] ], [ 1, 1 ], 'the adiabatic flow chokes at Mach 1' );
-
 near( call( volumetric_flow_at_reference => 2, 287.05, 101_325, 273.15 ),
     2 * 287.05 * 273.15 / 101_325, 1e-14, 'volumetric_flow_at_reference' );
 is( call( volumetric_flow_at_reference => 0, 287.05, 1e5, 300 ), 0, 'zero mass flow' );
@@ -113,6 +109,5 @@ is( scalar keys %in_header, 6, 'the header has six pipe flow functions' );
 my %in_module = map { $_ => 1 } $package->table_names;
 is( [ sort grep { !$in_module{$_} } keys %in_header ],
     [], 'every pipe flow function of the header is in the module' );
-
 done_testing;
 1;

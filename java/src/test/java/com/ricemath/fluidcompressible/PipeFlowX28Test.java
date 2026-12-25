@@ -80,7 +80,6 @@ public final class PipeFlowX28Test {
             }
         }
         check(count == 34, "unexpected header coverage: " + count);
-        System.out.println("coverage: " + count + " pipe flow and X28 C functions");
     }
 
     private static List<double[]> block(List<String> lines, String tag) {
@@ -131,7 +130,6 @@ public final class PipeFlowX28Test {
         check(stop[2] == 1.0 && stop[5] == 1.0, "the adiabatic flow chokes at Mach 1");
         near(numbers(call("volumetric_flow_at_reference", 2.0, 287.05, 101325.0, 273.15))[0],
                 2 * 287.05 * 273.15 / 101325.0, 1e-14, "volumetric flow");
-        System.out.println("pipe flow: reference rows passed");
     }
 
     private static Object[] point(double[] values, String branch, boolean single) {
@@ -182,7 +180,6 @@ public final class PipeFlowX28Test {
                 }
             }
         }
-        System.out.println("x28: bit replay of 11 functions passed");
     }
 
     private static float single(Object result, int k) {
@@ -212,7 +209,6 @@ public final class PipeFlowX28Test {
                 check(error.field().equals(c[1]), c[0] + " field " + error.field());
             }
         }
-        System.out.println("errors: invalid input of the new functions passed");
     }
 
     /** Run all scenarios.

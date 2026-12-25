@@ -57,11 +57,9 @@ internal static class UncertainX28Tests
         {
             string name = m.Groups[1].Value;
             if (name.EndsWith("_f32", StringComparison.Ordinal)) { continue; }
-
             Check(Propagate(name) != null, "no C# method for " + name);
             count++;
         }
-
         Check(count == 11, "unexpected header coverage: " + count);
     }
 
@@ -72,7 +70,6 @@ internal static class UncertainX28Tests
         foreach (string line in File.ReadAllLines(Path.Combine(root, "tests/data/uncertain_reference.tsv")))
         {
             if (line.StartsWith('#') || line.Length == 0) { continue; }
-
             string[] c = line.Split('\t');
             string baseName = c[0].Contains(':', StringComparison.Ordinal) ? c[0][..c[0].IndexOf(':', StringComparison.Ordinal)] : c[0];
             MethodInfo? method = Propagate(baseName);
@@ -80,7 +77,6 @@ internal static class UncertainX28Tests
             {
                 continue;
             }
-
             int index = 0;
             if (Records.TryGetValue(baseName, out string[]? outs))
             {
@@ -88,7 +84,6 @@ internal static class UncertainX28Tests
                 index = Array.IndexOf(outs, want);
                 Check(index >= 0, "unknown output " + c[0] + " " + c[1]);
             }
-
             int valueAt = c.Length == 7 ? 4 : c.Length == 9 ? 5 : 6;
             double[] input = c.Skip(2).Take(valueAt - 2).Where(s => s.Length > 0).Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
             double value = double.Parse(c[valueAt], CultureInfo.InvariantCulture);
@@ -98,10 +93,8 @@ internal static class UncertainX28Tests
             Check(Close(r.Value, value), line);
             Check(r.Gradient.Count == input.Length, line);
             for (int i = 0; i < input.Length; i++) { Check(Close(r.Gradient[i], double.Parse(c[valueAt + 1 + i], CultureInfo.InvariantCulture)), line); }
-
             rows++;
         }
-
         Check(rows >= 20, "too few reference rows: " + rows);
     }
 
