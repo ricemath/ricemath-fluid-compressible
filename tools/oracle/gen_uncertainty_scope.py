@@ -354,7 +354,7 @@ for path in sorted((ROOT / "src").glob("*.rs")):
     source = path.read_text()
     for match in re.finditer(r"^pub fn (\w+)([^\{]*)\{", source, re.MULTILINE):
         name, signature = match.groups()
-        if name.endswith(("_u", "_propagate")):
+        if path.name != "nozzle.rs" and name.endswith(("_u", "_propagate")):
             continue  # uncertainty forms of a listed function, not inventory rows
         line = source[: match.start()].count("\n") + 1
         if name == "batch_kernel":
