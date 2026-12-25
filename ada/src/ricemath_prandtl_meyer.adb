@@ -119,7 +119,8 @@ package body Ricemath_Prandtl_Meyer is
      [others => [others => F.Zero]];
 
    function Expansion_Fan_Mach
-     (Gamma, Mach, Turn : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Turn : F.Measured;
+      R : F.Correlation) return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Expansion_Fan_Mach (V (1), V (2), V (3)));

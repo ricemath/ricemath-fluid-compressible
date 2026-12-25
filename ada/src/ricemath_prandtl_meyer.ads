@@ -29,7 +29,8 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
    function Expansion_Fan_Mach
      (Gamma, Mach, Turn : F.Measured) return F.Measured_Result;
    function Expansion_Fan_Mach
-     (Gamma, Mach, Turn : F.Measured; R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Turn : F.Measured;
+      R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 3
