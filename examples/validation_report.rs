@@ -196,35 +196,66 @@ fn from<T: Float>(x: f64) -> T {
     T::from_f64(x)
 }
 
-fn nozzle_rows(name: &str) -> Vec<Vec<f64>> {
+fn nozzle_rows<const N: usize>(name: &str) -> Vec<[f64; N]> {
     NOZZLE
         .lines()
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| {
             let mut f = l.split('\t');
-            (f.next() == Some(name)).then(|| f.map(|x| x.parse().unwrap_or(f64::NAN)).collect())
+            (f.next() == Some(name)).then(|| {
+                let mut row = [f64::NAN; N];
+                for (slot, x) in row.iter_mut().zip(f) {
+                    *slot = x.parse().unwrap_or(f64::NAN);
+                }
+                row
+            })
         })
         .collect()
 }
 
+fn regime_code(v: ricemath_fluid_compressible::nozzle::NozzleRegime) -> f64 {
+    use ricemath_fluid_compressible::nozzle::NozzleRegime as R;
+    match v {
+        R::Subsonic => 0.0,
+        R::ShockInside => 1.0,
+        R::Overexpanded => 2.0,
+        R::Design => 3.0,
+        _ => 4.0,
+    }
+}
+
+fn is_code(x: f64, code: f64) -> bool {
+    (x - code).abs() < 0.5
+}
+
 fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
-    use ricemath_fluid_compressible::nozzle::*;
+    let mut all = nozzle_parameters::<T>();
+    all.extend(nozzle_regimes::<T>());
+    all.extend(nozzle_flows::<T>());
+    all
+}
+
+fn nozzle_parameters<T: Float>() -> Vec<(&'static str, Tally)> {
+    use ricemath_fluid_compressible::nozzle::{
+        choked_flow_parameter, critical_pressure_ratio, mass_flow_parameter,
+        nozzle_pressure_ratios, thrust_coefficient,
+    };
     let mut critical = Tally::default();
-    for r in nozzle_rows("critical") {
+    for r in nozzle_rows::<2>("critical") {
         critical.rows += 1;
         if let Some(v) = critical.value(critical_pressure_ratio(from::<T>(r[0]))) {
             critical.rel(v, r[1], 1e-11);
         }
     }
     let mut choked = Tally::default();
-    for r in nozzle_rows("choked_param") {
+    for r in nozzle_rows::<2>("choked_param") {
         choked.rows += 1;
         if let Some(v) = choked.value(choked_flow_parameter(from::<T>(r[0]))) {
             choked.rel(v, r[1], 1e-11);
         }
     }
     let mut param = Tally::default();
-    for r in nozzle_rows("param") {
+    for r in nozzle_rows::<3>("param") {
         param.rows += 1;
         if let Some(v) = param.value(mass_flow_parameter(from::<T>(r[1]), from::<T>(r[0]))) {
             param.rel(v, r[2], 1e-11);
@@ -232,7 +263,7 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
     }
     let mut ratios = Tally::default();
     let mut cf = Tally::default();
-    for r in nozzle_rows("ratios") {
+    for r in nozzle_rows::<5>("ratios") {
         ratios.rows += 1;
         let tol = if r[1] < 1.01 { 1e-8 } else { 1e-11 };
         if let Some((a, b, c)) =
@@ -243,7 +274,7 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
             ratios.rel(c, r[4], tol);
         }
     }
-    for r in nozzle_rows("cf") {
+    for r in nozzle_rows::<4>("cf") {
         cf.rows += 1;
         let tol = if r[1] < 1.01 { 1e-8 } else { 1e-11 };
         let got = thrust_coefficient(from::<T>(r[1]), from::<T>(r[2]), from::<T>(r[0]));
@@ -251,27 +282,31 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
             cf.rel(v, r[3], tol);
         }
     }
-    let all = [
-        NozzleRegime::Subsonic,
-        NozzleRegime::ShockInside,
-        NozzleRegime::Overexpanded,
-        NozzleRegime::Design,
-        NozzleRegime::Underexpanded,
-    ];
+    vec![
+        ("critical_pressure_ratio", critical),
+        ("choked_flow_parameter", choked),
+        ("mass_flow_parameter", param),
+        ("nozzle_pressure_ratios", ratios),
+        ("thrust_coefficient", cf),
+    ]
+}
+
+fn nozzle_regimes<T: Float>() -> Vec<(&'static str, Tally)> {
+    use ricemath_fluid_compressible::nozzle::{NozzleRegime, nozzle_regime, nozzle_shock_location};
     let mut regime = Tally::default();
-    for r in nozzle_rows("regime") {
+    for r in nozzle_rows::<4>("regime") {
         regime.rows += 1;
         let got = nozzle_regime(from::<T>(r[1]), from::<T>(r[2]), from::<T>(r[0]));
         if let Some(v) = regime.value(got) {
             // At the design pressure ratio the row sits on the boundary; a `f32` input rounds it to
             // either side, so `Overexpanded` and `Underexpanded` are accepted for a `Design` row.
-            let boundary = r[3] == 3.0 && size_of::<T>() == 4;
+            let boundary = is_code(r[3], 3.0) && size_of::<T>() == 4;
             let near = matches!(v, NozzleRegime::Overexpanded | NozzleRegime::Underexpanded);
-            regime.exact(all.get(r[3] as usize) == Some(&v) || (boundary && near));
+            regime.exact(is_code(regime_code(v), r[3]) || (boundary && near));
         }
     }
     let mut shock = Tally::default();
-    for r in nozzle_rows("shock") {
+    for r in nozzle_rows::<7>("shock") {
         shock.rows += 1;
         let tol = if r[1] < 1.01 { 1e-7 } else { 1e-10 };
         let got = nozzle_shock_location(from::<T>(r[1]), from::<T>(r[2]), from::<T>(r[0]));
@@ -282,9 +317,17 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
             shock.rel(pt, r[6], tol);
         }
     }
+    vec![("nozzle_regime", regime), ("nozzle_shock_location", shock)]
+}
+
+fn nozzle_flows<T: Float>() -> Vec<(&'static str, Tally)> {
+    use ricemath_fluid_compressible::nozzle::{
+        characteristic_velocity, choked_mass_flow, discharge_mass_flow, specific_impulse,
+        throat_area_for_mass_flow,
+    };
     let mut mdot = Tally::default();
     let mut area = Tally::default();
-    for r in nozzle_rows("choked_mdot") {
+    for r in nozzle_rows::<6>("choked_mdot") {
         mdot.rows += 1;
         area.rows += 1;
         let f = |i: usize| from::<T>(r[i]);
@@ -296,7 +339,7 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
         }
     }
     let mut discharge = Tally::default();
-    for r in nozzle_rows("discharge") {
+    for r in nozzle_rows::<9>("discharge") {
         discharge.rows += 1;
         let f = |i: usize| from::<T>(r[i]);
         if let Some((m, c)) = discharge.value(discharge_mass_flow(
@@ -309,11 +352,11 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
             f(6),
         )) {
             discharge.rel(m, r[7], 1e-11);
-            discharge.exact(c == (r[8] == 1.0));
+            discharge.exact(c == is_code(r[8], 1.0));
         }
     }
     let mut cstar = Tally::default();
-    for r in nozzle_rows("cstar") {
+    for r in nozzle_rows::<4>("cstar") {
         cstar.rows += 1;
         let got = characteristic_velocity(from::<T>(r[0]), from::<T>(r[1]), from::<T>(r[2]));
         if let Some(v) = cstar.value(got) {
@@ -321,20 +364,13 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
         }
     }
     let mut isp = Tally::default();
-    for r in nozzle_rows("isp") {
+    for r in nozzle_rows::<3>("isp") {
         isp.rows += 1;
         if let Some(v) = isp.value(specific_impulse(from::<T>(r[0]), from::<T>(r[1]))) {
             isp.rel(v, r[2], 1e-11);
         }
     }
     vec![
-        ("critical_pressure_ratio", critical),
-        ("choked_flow_parameter", choked),
-        ("mass_flow_parameter", param),
-        ("nozzle_pressure_ratios", ratios),
-        ("thrust_coefficient", cf),
-        ("nozzle_regime", regime),
-        ("nozzle_shock_location", shock),
         ("choked_mass_flow", mdot),
         ("throat_area_for_mass_flow", area),
         ("discharge_mass_flow", discharge),
@@ -345,7 +381,10 @@ fn nozzle_group<T: Float>() -> Vec<(&'static str, Tally)> {
 
 fn conical_group<T: Float>() -> Vec<(&'static str, Tally)> {
     use ricemath_fluid_compressible::ShockBranch;
-    use ricemath_fluid_compressible::conical::*;
+    use ricemath_fluid_compressible::conical::{
+        conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll,
+        conical_shock_wave_angle_taylor_maccoll,
+    };
     let mut flow = Tally::default();
     let mut wave = Tally::default();
     for &[g, m, beta, angle, mc, pc] in x28_refs::CONE {
@@ -403,7 +442,10 @@ fn max_cone_angle_reference() -> f64 {
 }
 
 fn pipe_group<T: Float>() -> Vec<(&'static str, Tally)> {
-    use ricemath_fluid_compressible::pipe_flow::*;
+    use ricemath_fluid_compressible::pipe_flow::{
+        adiabatic_mass_flux, isothermal_inlet_pressure, isothermal_mass_flux,
+        isothermal_outlet_pressure,
+    };
     let mut mass = Tally::default();
     let mut outlet = Tally::default();
     let mut inlet = Tally::default();
