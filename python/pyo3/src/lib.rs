@@ -6,11 +6,11 @@
 //! layer raises for the same C status.
 #![forbid(unsafe_code)]
 
+mod keep;
+
 use pyo3::exceptions::{PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
-mod keep;
-
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 
 /// The full name of the module, also the `__module__` of its classes.
