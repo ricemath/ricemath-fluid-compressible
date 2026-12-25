@@ -1,4 +1,4 @@
-"""Gate check: each function that docs/uncertainty-scope.md marks "In scope" has a C _u or _propagate form.
+"""Gate check: each In scope function of the scope page has a C _u or _propagate form.
 
 Usage: python3 -I tools/check_scope_c_forms.py [--scope FILE] [--headers DIR]
 Reads the scope page and the C headers only. A row marked "Out of scope" is skipped.
@@ -20,6 +20,7 @@ def in_scope(scope_text: str) -> list[str]:
 
 
 def strip_comments(text: str) -> str:
+    """Remove C block and line comments."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     return re.sub(r"//[^\n]*", " ", text)
 
@@ -35,6 +36,7 @@ def missing(scope: str | Path, headers: str | Path) -> list[str]:
 
 
 def main() -> int:
+    """Run the check; return the exit code."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--scope", default="docs/uncertainty-scope.md")
     ap.add_argument("--headers", default="capi/include")
