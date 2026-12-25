@@ -68,7 +68,12 @@ fn ada_exception_without_valid_reason_is_refused() {
     // When the coverage check runs, Then it exits non-zero and prints the name.
     for entry in ["zed=", "zed=Not written yet"] {
         let out = Command::new("python3")
-            .args(["-I", "tools/check_ada_uncertain_coverage.py", "--except", entry])
+            .args([
+                "-I",
+                "tools/check_ada_uncertain_coverage.py",
+                "--except",
+                entry,
+            ])
             .output()
             .unwrap();
         let text = String::from_utf8_lossy(&out.stdout);
