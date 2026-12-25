@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 namespace RiceMath.FluidCompressible;
+
 public static partial class Compressible
 {
     /// <summary>Calls <c>rm_comp_conical_shock_flow_taylor_maccoll</c>; throws <see cref="FluidCompressibleException"/> on an error. The 3 numbers are, in order: cone angle (radian), surface Mach number, pressure ratio p_cone/p1.</summary>
