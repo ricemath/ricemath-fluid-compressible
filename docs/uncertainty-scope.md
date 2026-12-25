@@ -26,8 +26,8 @@ Each record component needs its own standard deviation.
 | `batch_kernel` | Out of scope: helper returning a kernel name | build and CPU selection | [batch.rs](../src/batch.rs#L65) |
 | `isentropic_temperature_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
 | `normal_shock_pressure_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
-| `isothermal_work_compression` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L88) |
-| `isentropic_work_compression` | In scope | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L111) |
+| `isothermal_work_compression` | Out of scope: the Rust _u and _propagate forms exist; the language bindings are a later task | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L88) |
+| `isentropic_work_compression` | Out of scope: the Rust _u and _propagate forms exist; the language bindings are a later task | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L111) |
 | `isentropic_t_rise_compression` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L144) |
 | `polytropic_exponent` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L175) |
 | `polytropic_efficiency_from_exponent` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [compression.rs](../src/compression.rs#L201) |
@@ -115,7 +115,7 @@ Each record component needs its own standard deviation.
 | `isothermal_inlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
 | `adiabatic_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
 | `volumetric_flow_at_reference` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
-| `pipeline_flow` | In scope | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L403) |
+| `pipeline_flow` | Out of scope: the Rust _u and _propagate forms exist; the language bindings are a later task | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L403) |
 | `pipeline_flow_all` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L426) |
 | `pipeline_inlet_pressure` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L463) |
 | `pipeline_outlet_pressure` | Out of scope: no first-order _u form in this task, a later task (the budget of pipeline_flow_u is in the module) | M >= 0 | Domain edges only; [pipeline.rs](../src/pipeline.rs#L490) |
