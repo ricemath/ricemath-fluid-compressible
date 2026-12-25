@@ -60,7 +60,7 @@ def adiabatic(gamma: float, m1: float, n: float) -> tuple[float, float, float]:
 
 def lit(v: float) -> str:
     """Format a float as a Rust literal with digit groups of three."""
-    text = repr(float(v))
+    text = str(v)
     mant, _, exp = text.partition("e")
     whole, _, frac = mant.partition(".")
     sign = "-" if whole.startswith("-") else ""
