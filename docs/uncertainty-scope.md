@@ -65,12 +65,12 @@ Each record component needs its own standard deviation.
 | `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L147) |
 | `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L202) |
 | `isentropic_mach_from_area_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L263) |
-| `isothermal_choke_pressure_ratio` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L158) |
-| `isothermal_mass_flux` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L203) |
-| `isothermal_outlet_pressure` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L272) |
-| `isothermal_inlet_pressure` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
-| `adiabatic_mass_flux` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
-| `volumetric_flow_at_reference` | In scope | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
+| `isothermal_choke_pressure_ratio` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L158) |
+| `isothermal_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L203) |
+| `isothermal_outlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L272) |
+| `isothermal_inlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
+| `adiabatic_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
+| `volumetric_flow_at_reference` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
 | `normal_shock_mach` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L88) |
 | `normal_shock_pressure_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L138) |
 | `normal_shock_density_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L187) |
