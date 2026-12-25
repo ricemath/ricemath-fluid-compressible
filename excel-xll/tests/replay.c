@@ -1,6 +1,7 @@
 #include "harness.h"
 #include "ricemath_fluid_compressible.h"
 #include "xll_abi.h"
+#include "udf_shape.h"
 #include <errno.h>
 #include <libloaderapi.h>
 #include <limits.h>
@@ -23,19 +24,28 @@ static ReplayRow *find_row(const char *name) {
     }
     return NULL;
 }
-void check_coverage(void) {
-    FILE *header = fopen("capi/include/ricemath_fluid_compressible.h", "r");
+/* A header line has a plain double call, or an uncertain call with measured inputs, not f32. */
+static void check_header(const char *path, const char *marker, const char *suffix) {
+    FILE *header = fopen(path, "r");
     harness_check(header != NULL, "C export header for coverage");
     if (header == NULL) { return; }
     char line[1024]; char name[128];
     while (fgets(line, sizeof line, header) != NULL) {
-        if (sscanf(line, "int32_t rm_comp_%127[^ (](double", name) == 1 &&
-            strstr(line, "(double") != NULL && strstr(name, "_f32") == NULL) {
+        if (sscanf(line, "int32_t rm_comp_%127[^ (](", name) == 1 &&
+            strstr(line, marker) != NULL && strstr(name, "_f32") == NULL) {
+            size_t length = strlen(name);
+            if (suffix[0] != '\0' && (length < 2 || strcmp(name + length - 2, suffix) != 0)) { continue; }
             if (find_row(name) == NULL) { (void)fprintf(stderr, "Missing UDF: rm_comp_%s\n", name); harness_check(0, name); }
         }
     }
     harness_check(ferror(header) == 0, "read C export header");
     harness_check(fclose(header) == 0, "close C export header");
+}
+void check_coverage(void) {
+    check_header("capi/include/ricemath_fluid_compressible.h", "(double", "");
+    check_header("capi/include/ricemath_fluid_compressible_x28.h", "(double", "");
+    check_header("capi/include/ricemath_fluid_compressible_uncertain_calls.h", "(rm_measured ", "_u");
+    check_header("capi/include/ricemath_fluid_compressible_uncertain_x28.h", "(rm_measured ", "_u");
 }
 static int parse_bits(const char *field, double *value) {
     if (strlen(field) != 16) { return 0; }
@@ -116,6 +126,149 @@ static int replay_line(HMODULE module, const char *line, unsigned *skipped) {
     }
     return same;
 }
+/* Reference rows: tests/data/uncertain_reference.tsv. Rows with standard deviations of the inputs have
+ * function, label, inputs, deviations, value, gradient, std_dev. Rows of the X28 functions have
+ * function, label, inputs, value, gradient: the test sets each deviation to 1e-3 of the input. */
+#define REF_FIELDS 24
+typedef struct { const char *function; const char *output; unsigned index; } OutputName;
+static const OutputName output_names[] = {
+    {"conical_shock_flow_taylor_maccoll", "cone_angle", 0}, {"conical_shock_flow_taylor_maccoll", "surface_mach", 1},
+    {"conical_shock_flow_taylor_maccoll", "surface_pressure_ratio", 2}, {"shock_polar_velocity", "u", 0},
+    {"shock_polar_velocity", "v", 1}, {"shock_polar_pressure", "deflection", 0}, {"shock_polar_pressure", "pressure_ratio", 1},
+    {"oblique_shock_regular_reflection", "deflection", 0}, {"oblique_shock_regular_reflection", "intermediate_mach", 1},
+    {"oblique_shock_regular_reflection", "reflected_wave_angle", 2}, {"oblique_shock_regular_reflection", "wall_angle", 3},
+    {"oblique_shock_regular_reflection", "downstream_mach", 4}, {"oblique_shock_regular_reflection", "pressure_ratio", 5},
+    {"vibrational_normal_shock", "pressure_ratio", 0}, {"vibrational_normal_shock", "density_ratio", 1},
+    {"vibrational_normal_shock", "temperature_ratio", 2},
+};
+static int near_value(double actual, double expected) {
+    return fabs(actual - expected) <= 1e-7 * fabs(expected) + 1e-12;
+}
+static size_t split_tabs(char *line, char **fields, size_t capacity) {
+    size_t count = 0; char *cursor = line;
+    while (count < capacity) {
+        fields[count++] = cursor;
+        char *tab = strchr(cursor, '\t');
+        if (tab == NULL) { break; }
+        *tab = '\0'; cursor = tab + 1;
+    }
+    return count;
+}
+static unsigned real_count(const char *shape) {
+    unsigned numbers = 0;
+    for (const char *p = shape; *p != '\0'; ++p) { numbers += *p == 'B' ? 1U : 0U; }
+    return numbers;
+}
+static XLOPER12 *call_numbers(HMODULE module, const char *name, const double *a, int count) {
+    char symbol[160]; (void)snprintf(symbol, sizeof symbol, "xll_%s", name);
+    FARPROC address = GetProcAddress(module, symbol);
+    harness_check(address != NULL, symbol);
+    if (address == NULL) { return NULL; }
+#define CASE(n, signature, ...) \
+    if (count == (n)) { typedef XLOPER12 *(WINAPI *Call) signature; Call call; \
+        _Static_assert(sizeof call == sizeof address, "UDF pointer size"); \
+        memcpy((void *)&call, (const void *)&address, sizeof call); return call(__VA_ARGS__); }
+    CASE(1, (double), a[0])
+    CASE(2, (double, double), a[0], a[1])
+    CASE(3, (double, double, double), a[0], a[1], a[2])
+    CASE(4, (double, double, double, double), a[0], a[1], a[2], a[3])
+    CASE(5, (double, double, double, double, double), a[0], a[1], a[2], a[3], a[4])
+    CASE(6, (double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5])
+    CASE(7, (double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+    CASE(8, (double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
+    CASE(9, (double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
+#undef CASE
+    harness_check(0, "UDF argument count"); return NULL;
+}
+static int is_error(const XLOPER12 *value) { return value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum; }
+static int cell_is(const XLOPER12 *value, size_t index, double expected) {
+    if (value == NULL || value->xltype != xltypeMulti || index >= (size_t)value->val.array.columns) { return 0; }
+    const XLOPER12 *cell = &value->val.array.lparray[index];
+    return cell->xltype == xltypeNum && near_value(cell->val.num, expected);
+}
+static void invalid_inputs(HMODULE module, ReplayRow *plain, ReplayRow *uncertain, const double *x, const double *u, double branch) {
+    unsigned n = real_count(plain != NULL ? plain->shape : uncertain->shape + 1);
+    int has_branch = strchr(plain != NULL ? plain->shape : uncertain->shape, 'I') != NULL;
+    double a[9] = {0};
+    if (plain != NULL) {
+        for (unsigned i = 0; i < n; ++i) { a[i] = x[i]; }
+        if (has_branch) { a[n] = branch; }
+        a[0] = NAN; harness_check(is_error(call_numbers(module, plain->name, a, (int)n + has_branch)), "plain NaN input is #NUM!");
+        if (has_branch) {
+            a[0] = x[0]; a[n] = 2;
+            harness_check(is_error(call_numbers(module, plain->name, a, (int)n + 1)), "plain branch 2 is #NUM!");
+        }
+    }
+    if (uncertain != NULL) {
+        for (unsigned i = 0; i < n; ++i) { a[2 * i] = x[i]; a[2 * i + 1] = u[i]; }
+        if (has_branch) { a[2 * n] = branch; }
+        int count = (int)(2 * n) + has_branch;
+        a[1] = -1; harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "negative deviation is #NUM!");
+        a[1] = u[0]; a[0] = NAN; harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "uncertain NaN input is #NUM!");
+        if (has_branch) {
+            a[0] = x[0]; a[2 * n] = 2;
+            harness_check(is_error(call_numbers(module, uncertain->name, a, count)), "uncertain branch 2 is #NUM!");
+        }
+    }
+}
+static int reference_line(HMODULE module, char *line, unsigned *checked) {
+    char *fields[REF_FIELDS]; size_t count = split_tabs(line, fields, REF_FIELDS);
+    if (count < 5) { return 0; }
+    char *colon = strchr(fields[0], ':'); const char *output = "";
+    if (colon != NULL) { *colon = '\0'; output = colon + 1; }
+    char uncertain_name[160]; (void)snprintf(uncertain_name, sizeof uncertain_name, "%s_u", fields[0]);
+    ReplayRow *plain = find_row(fields[0]); ReplayRow *uncertain = find_row(uncertain_name);
+    if (uncertain == NULL) { return 1; }
+    unsigned n = real_count(uncertain->shape);
+    int with_u = count == 4 + 3 * (size_t)n;
+    if (!with_u && count != 3 + 2 * (size_t)n) { return 0; }
+    double x[4] = {0}; double u[4] = {0}; double branch = 0; unsigned index = 0; double gradient_squares = 0;
+    for (unsigned i = 0; i < n; ++i) { x[i] = strtod(fields[2 + i], NULL); }
+    double expected = strtod(fields[2 + n + (with_u ? n : 0)], NULL);
+    for (unsigned i = 0; i < n; ++i) {
+        u[i] = with_u ? strtod(fields[2 + n + i], NULL) : 1e-3 * fabs(x[i]);
+        double gradient = strtod(fields[3 + (with_u ? 2U : 1U) * n + i], NULL);
+        gradient_squares += gradient * gradient * u[i] * u[i];
+    }
+    double deviation = with_u ? strtod(fields[3 + 3 * n], NULL) : sqrt(gradient_squares);
+    if (strcmp(fields[1], "strong") == 0 || strcmp(fields[1], "sup") == 0 || strcmp(fields[1], "super") == 0) { branch = 1; }
+    for (size_t i = 0; i < sizeof output_names / sizeof output_names[0]; ++i) {
+        if (strcmp(output_names[i].function, fields[0]) == 0 && strcmp(output_names[i].output, output) == 0) { index = output_names[i].index; }
+    }
+    double a[9] = {0}; int has_branch = strchr(uncertain->shape, 'I') != NULL;
+    for (unsigned i = 0; i < n; ++i) { a[2 * i] = x[i]; a[2 * i + 1] = u[i]; }
+    if (has_branch) { a[2 * n] = branch; }
+    const XLOPER12 *actual = call_numbers(module, uncertain_name, a, (int)(2 * n) + has_branch);
+    int same = cell_is(actual, 3 * (size_t)index, expected) && cell_is(actual, 3 * (size_t)index + 1, deviation);
+    if (plain != NULL && plain->valid == 0) {
+        double p[4] = {0}; for (unsigned i = 0; i < n; ++i) { p[i] = x[i]; }
+        if (has_branch) { p[n] = branch; }
+        const XLOPER12 *value = call_numbers(module, plain->name, p, (int)n + has_branch);
+        same = same && (strcmp(output, "") == 0 && n >= 1 && value != NULL && value->xltype == xltypeNum
+                        ? near_value(value->val.num, expected) : cell_is(value, index, expected));
+        if (same) { invalid_inputs(module, plain, uncertain, x, u, branch); ++plain->valid; }
+    } else if (same && uncertain->valid == 0) { invalid_inputs(module, NULL, uncertain, x, u, branch); }
+    if (same) { ++uncertain->valid; ++*checked; }
+    return same;
+}
+static void replay_reference(HMODULE module, const char *path) {
+    FILE *file = fopen(path, "r");
+    harness_check(file != NULL, "open tests/data/uncertain_reference.tsv (run from repository root)");
+    if (file == NULL) { return; }
+    char line[2048]; unsigned checked = 0; unsigned differences = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#') { continue; }
+        char original[2048]; memcpy(original, line, sizeof original);
+        size_t length = strlen(line); while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r')) { line[--length] = '\0'; }
+        if (!reference_line(module, line, &checked)) {
+            if (differences < 10) { (void)fprintf(stderr, "Reference difference: %s", original); }
+            ++differences;
+        }
+    }
+    harness_check(ferror(file) == 0, "read reference file"); harness_check(fclose(file) == 0, "close reference file");
+    harness_check(differences == 0, "reference differences");
+    (void)printf("XLL reference replay: %u rows checked, %u differences\n", checked, differences);
+}
 void replay(HMODULE module, const char *path) {
     FILE *file = path == NULL ? NULL : fopen(path, "r");
     harness_check(file != NULL, "open results file");
@@ -133,6 +286,7 @@ void replay(HMODULE module, const char *path) {
         }
     }
     harness_check(ferror(file) == 0, "read results file"); harness_check(fclose(file) == 0, "close results file");
+    replay_reference(module, "tests/data/uncertain_reference.tsv");
     harness_check(lines != 0 && end > 0 && lines == (unsigned)end, "results END matches R count"); harness_check(differences == 0, "fixture replay differences");
     for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { harness_check(replay_rows[i].valid != 0, replay_rows[i].name); }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total R lines)\n", doubles, skipped, differences, lines);
