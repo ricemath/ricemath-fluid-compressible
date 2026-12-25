@@ -32,13 +32,13 @@ test_that("the isothermal functions match the reference rows", {
   }
 })
 
-test_that("the isothermal flow chokes and the choke ratio is below 1", {
+test_that("the isothermal flow chokes and the choke ratio solves its equation", {
   ratio <- isothermal_choke_pressure_ratio(0.02 * 100 / 0.05)
-  expect_gt(ratio, 0)
-  expect_lt(ratio, 1)
+  expect_identical(isothermal_choke_pressure_ratio(0), 1)
+  near(ratio^2 - 1 - 2 * log(ratio), 40, 1e-9)
   flow <- isothermal_mass_flux(5e5, 1e3, 300, 287.05, 0.02, 100, 0.05)
   expect_identical(unname(flow["choked"]), 1)
-  near(flow[["outlet_pressure"]], 5e5 * ratio, 1e-9)
+  near(flow[["outlet_pressure"]], 5e5 / ratio, 1e-9)
 })
 
 test_that("the adiabatic function matches the reference rows", {

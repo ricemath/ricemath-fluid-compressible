@@ -56,10 +56,11 @@ for my $row ( @{ $rows{ISO} } ) {
         $p1, 1e-9, 'isothermal_inlet_pressure' );
 }
 my $ratio = call( isothermal_choke_pressure_ratio => 0.02 * 100 / 0.05 );
-ok( $ratio > 0 && $ratio < 1, 'the choke pressure ratio is between 0 and 1' );
+is( call( isothermal_choke_pressure_ratio => 0 ), 1, 'no loss gives ratio 1' );
+near( $ratio**2 - 1 - 2 * log $ratio, 40, 1e-9, 'the choke ratio solves its equation' );
 my @choked = call( isothermal_mass_flux => 5e5, 1e3, 300, 287.05, 0.02, 100, 0.05 );
 is( $choked[2], 1, 'a low outlet pressure chokes the flow' );
-near( $choked[1], 5e5 * $ratio, 1e-9, 'choked outlet pressure' );
+near( $choked[1], 5e5 / $ratio, 1e-9, 'choked outlet pressure' );
 
 my ( $r, $t1, $p1 ) = ( 287.05, 300, 3e5 );
 for my $row ( @{ $rows{ADI} } ) {

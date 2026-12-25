@@ -91,7 +91,7 @@ has no uncertain form of these functions.
 
 =head2 isothermal_choke_pressure_ratio / isothermal_choke_pressure_ratio_f32
 
-Call: C<isothermal_choke_pressure_ratio($loss)>. Returns one number: the outlet to inlet pressure ratio at which the isothermal flow chokes.
+Call: C<isothermal_choke_pressure_ratio($loss)>. Returns one number: the ratio p1 / p2* of the inlet pressure to the choke pressure of the isothermal flow.
 
     my $ratio = isothermal_choke_pressure_ratio(40);
 
