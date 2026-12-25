@@ -20,7 +20,7 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
     timeout: 10000,
   });
 }
-await test("Given metadata, when checked, then all 50 functions match", (): void => {
+await test("Given metadata, when checked, then all 61 functions match", (): void => {
   sandbox((root): void => {
     assert.equal(run(root, "functions-json", "--check").status, 0);
     const metadata = JSON.parse(
@@ -28,7 +28,7 @@ await test("Given metadata, when checked, then all 50 functions match", (): void
     ) as {
       functions: { id: string }[];
     };
-    assert.equal(metadata.functions.length, 50);
+    assert.equal(metadata.functions.length, 61);
   });
 });
 await test("Given changed param text, when checked, then the function and line are named", (): void => {

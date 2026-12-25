@@ -65,12 +65,12 @@ await test("Given the Rust bits, when each X28 function runs, then the bits are 
     const fn = bindings[name];
     assert.ok(fn, `Missing custom function for ${name}`);
     for (const [i, args] of rows.entries()) {
-      const got = fn(...args);
-      const flat = typeof got === "number" ? [got] : (got[0] ?? []);
+      const got: number | number[][] = fn(...args);
+      const flat: number[] = typeof got === "number" ? [got] : (got[0] ?? []);
       const want = reference.get(`bits:${name}:f64:${String(i)}`);
       assert.ok(want, `no reference for ${name} point ${String(i)}`);
       assert.deepEqual(
-        flat.map((value): string => BigInt(`0x${toBits(value)}`).toString()),
+        flat.map((value: number): string => BigInt(`0x${toBits(value)}`).toString()),
         want,
         `${name} point ${String(i)}`,
       );
