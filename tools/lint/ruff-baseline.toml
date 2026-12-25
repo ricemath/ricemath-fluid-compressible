@@ -1,6 +1,7 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tests/test_bdd_compressible_uncertain_docs.py" = ["S603","S607"]
 "tools/oracle/gen_nozzle.py" = ["ANN001","ANN002","ANN201","D103","FBT003","PERF401","PTH123"]
 "tools/oracle/gen_pipeline.py" = ["ANN001","ANN201","E501","S311"]
 "tools/capi/gen_java_uncertain.py" = ["ANN001", "ANN201", "D103", "E501", "Q000", "Q001"]

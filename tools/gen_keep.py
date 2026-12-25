@@ -23,6 +23,7 @@ MODULES = {
     "uncertain.rs": "uncertain::",
     "uncertain_calls.rs": "uncertain_calls::",
     "uncertain_calls_list.rs": "uncertain_calls::",
+    "uncertain_x28_forms.rs": "uncertain_calls::",
 }
 
 
