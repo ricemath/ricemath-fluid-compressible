@@ -9,6 +9,8 @@
 use pyo3::exceptions::{PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
+mod keep;
+
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 
 /// The full name of the module, also the `__module__` of its classes.
@@ -422,8 +424,8 @@ fn add_class<'py>(
 
 /// The module `pyrmathfluidcompressible._native_pyo3`: the error classes, the map `_KINDS` from
 /// status kind to class, and the test hooks.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     module.setattr("__name__", MODULE)?;
