@@ -2376,7 +2376,7 @@ f32: 4.403030
 
 - **Method:** Bisection of the energy balance with mass and momentum conservation.
 
-The functions from `isothermal_choke_pressure_ratio` to `volumetric_flow_at_reference` below are in the module `Math::RiceMath::FluidCompressible::PipeFlow`. Import them from that module. They use the `_f32` suffix in the same way. The C library has no uncertain form of these functions.
+The functions from `isothermal_choke_pressure_ratio` to `volumetric_flow_at_reference` below are in the module `Math::RiceMath::FluidCompressible::PipeFlow`. Import them from that module. They use the `_f32` suffix in the same way. The C library has only the plain form of these functions.
 
 ### `isothermal_choke_pressure_ratio`
 

@@ -108,12 +108,101 @@ macro_rules! branch {
 
 fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
     call_x28(name, a, single)
+        .or_else(|| call_pipe(name, a, single))
         .or_else(|| call_isentropic(name, a, single))
         .or_else(|| call_fanno(name, a, single))
         .or_else(|| call_normal(name, a, single))
         .or_else(|| call_oblique(name, a, single))
         .or_else(|| call_rayleigh(name, a, single))
         .unwrap_or_else(|| panic!("unknown function {name}"))
+}
+
+/// Pipe-flow functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
+fn call_pipe(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    use ricemath_fluid_compressible::pipe_flow as p;
+    match name {
+        "isothermal_choke_pressure_ratio" => Some(if single {
+            p::isothermal_choke_pressure_ratio(a[0].f()).map(f64::from)
+        } else {
+            p::isothermal_choke_pressure_ratio(a[0].n())
+        }),
+        "isothermal_mass_flux" => Some(if single {
+            p::isothermal_mass_flux(
+                a[0].f(),
+                a[1].f(),
+                a[2].f(),
+                a[3].f(),
+                a[4].f(),
+                a[5].f(),
+                a[6].f(),
+            )
+            .map(|x| f64::from(x.mass_flux))
+        } else {
+            p::isothermal_mass_flux(
+                a[0].n(),
+                a[1].n(),
+                a[2].n(),
+                a[3].n(),
+                a[4].n(),
+                a[5].n(),
+                a[6].n(),
+            )
+            .map(|x| x.mass_flux)
+        }),
+        "isothermal_outlet_pressure" => Some(if single {
+            p::isothermal_outlet_pressure(
+                a[0].f(),
+                a[1].f(),
+                a[2].f(),
+                a[3].f(),
+                a[4].f(),
+                a[5].f(),
+                a[6].f(),
+            )
+            .map(f64::from)
+        } else {
+            p::isothermal_outlet_pressure(
+                a[0].n(),
+                a[1].n(),
+                a[2].n(),
+                a[3].n(),
+                a[4].n(),
+                a[5].n(),
+                a[6].n(),
+            )
+        }),
+        "isothermal_inlet_pressure" => Some(if single {
+            p::isothermal_inlet_pressure(
+                a[0].f(),
+                a[1].f(),
+                a[2].f(),
+                a[3].f(),
+                a[4].f(),
+                a[5].f(),
+                a[6].f(),
+            )
+            .map(f64::from)
+        } else {
+            p::isothermal_inlet_pressure(
+                a[0].n(),
+                a[1].n(),
+                a[2].n(),
+                a[3].n(),
+                a[4].n(),
+                a[5].n(),
+                a[6].n(),
+            )
+        }),
+        "adiabatic_mass_flux" => Some(if single {
+            p::adiabatic_mass_flux(a[0].f(), a[1].f(), a[2].f(), a[3].f(), a[4].f(), a[5].f())
+                .map(|x| f64::from(x.mass_flux))
+        } else {
+            p::adiabatic_mass_flux(a[0].n(), a[1].n(), a[2].n(), a[3].n(), a[4].n(), a[5].n())
+                .map(|x| x.mass_flux)
+        }),
+        "volumetric_flow_at_reference" => four!(p::volumetric_flow_at_reference, a, single),
+        _ => None,
+    }
 }
 
 /// Functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
@@ -450,9 +539,9 @@ fn every_perl_example_prints_what_the_page_shows() {
 
 #[test]
 fn every_function_has_a_section_with_an_example() {
-    // Given the 61 functions, when the page is read, then each has a section and an f64 and f32 example call.
+    // Given the 67 functions, when the page is read, then each has a section and an f64 and f32 example call.
     let page = std::fs::read_to_string(PAGE).expect("page");
-    assert_eq!(page.matches("\n### `").count(), 61);
+    assert_eq!(page.matches("\n### `").count(), 67);
     for block in page.split("\n### `").skip(1) {
         let name = block.split('`').next().expect("name");
         let listed = |f: &str, p: &str| {
