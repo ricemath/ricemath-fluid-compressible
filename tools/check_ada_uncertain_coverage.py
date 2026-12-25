@@ -103,7 +103,7 @@ def self_test() -> int:
         h.mkdir()
         a.mkdir()
         (h / "x.h").write_text("rm_comp_foo_u(a);\n")
-        if missing(h, a, {"foo": "has no scalar form"}) != []:
+        if missing(h, a, {"foo": "has no scalar form"}):
             print("FAIL: exception not honoured")
             bad = 1
     return bad
@@ -127,7 +127,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.self_test:
         return self_test()
-    exceptions = dict(EXCEPTIONS)
+    exceptions = EXCEPTIONS.copy()
     for item in args.excepts:
         name, _, reason = item.partition("=")
         exceptions[name] = reason
