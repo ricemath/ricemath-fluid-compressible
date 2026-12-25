@@ -2,7 +2,10 @@
 with Ricemath_Fanno;
 with Ricemath_Rayleigh;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Rayleigh_Inverse is
+   package U is new Ricemath_Uncertainty (Real, F);
    package S is new Ricemath_Fanno (Real, F);
    package R is new Ricemath_Rayleigh (Real, F);
    function Inputs (Gamma, Ratio : Real) return F.Result;
@@ -264,4 +267,103 @@ package body Ricemath_Rayleigh_Inverse is
       end if;
       return S.Value (F.Sqrt (((Gamma + F.One) / Ratio - F.One) / Gamma));
    end Rayleigh_Mach_From_Pressure_Ratio;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Rayleigh_Mach_From_Total_Temperature_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Total_Temperature_Ratio (V (1), V (2), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           R);
+   end Rayleigh_Mach_From_Total_Temperature_Ratio;
+
+   function Rayleigh_Mach_From_Total_Temperature_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Total_Temperature_Ratio (V (1), V (2), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           No_R);
+   end Rayleigh_Mach_From_Total_Temperature_Ratio;
+
+   function Rayleigh_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Total_Pressure_Ratio (V (1), V (2), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           R);
+   end Rayleigh_Mach_From_Total_Pressure_Ratio;
+
+   function Rayleigh_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Total_Pressure_Ratio (V (1), V (2), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           No_R);
+   end Rayleigh_Mach_From_Total_Pressure_Ratio;
+
+   function Rayleigh_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           R);
+   end Rayleigh_Mach_From_Pressure_Ratio;
+
+   function Rayleigh_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Rayleigh_Mach_From_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Ratio.Value],
+           [Gamma.Std_Dev, Ratio.Std_Dev],
+           [1.0, 0.0],
+           "gamma,ratio",
+           No_R);
+   end Rayleigh_Mach_From_Pressure_Ratio;
+
 end Ricemath_Rayleigh_Inverse;
