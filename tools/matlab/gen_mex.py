@@ -103,7 +103,8 @@ def table(rows: list[tuple]) -> str:
         "#ifndef RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n"
         "#define RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n\n"
         "#include <stddef.h>\n#include <stdint.h>\n\n"
-        '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n#include "ricemath_fluid_compressible_uncertain_calls.h"\n\n'
+        '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n'
+        '#include "ricemath_fluid_compressible_uncertain_calls.h"\n\n'
         f"#define RMX_MAX_ARGS {max(len(r[2]) for r in rows)}\n"
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
     )
