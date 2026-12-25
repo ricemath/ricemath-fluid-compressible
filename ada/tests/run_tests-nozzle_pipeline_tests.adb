@@ -260,11 +260,11 @@ package body Nozzle_Pipeline_Tests is
          Q : constant F.Result :=
            N.Pipeline_Flow (N.Pipeline_Formula'Val (Integer (R (1))), I);
       begin
-      Assert
-        (Q.Ok
-         and then Near (Q.Value, R (4), 1.0e-12)
-         and then Near (Q.Value, R (3), 1.0e-5),
-         "page flow");
+         Assert
+           (Q.Ok
+            and then Near (Q.Value, R (4), 1.0e-12)
+            and then Near (Q.Value, R (3), 1.0e-5),
+            "page flow");
       end;
    end Check_Page;
    procedure Check_Case (R : Row);
