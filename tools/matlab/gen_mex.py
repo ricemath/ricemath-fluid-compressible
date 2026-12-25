@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
 HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
+HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
+PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"
 PKG = OUT / "+ricemath" / "+fluidcompressible"
 CR = "%   Copyright (c) 2026 Kevin J. Rice"
@@ -66,6 +68,34 @@ def adapter(name: str, floats: list[str], int_name: str | None, ctype: str, sfx:
             f"    return rm_comp_{name}{sfx}({call});", "}"]
 
 
+def measured_names() -> set[str]:
+    """Return the functions that have a double propagate export in the uncertain header."""
+    found = (PROPAGATE.match(line) for line in HEADER_U.read_text().splitlines())
+    return {m.group(1) for m in found if m}
+
+
+def measured_table(rows: list[tuple]) -> list[str]:
+    """Return the C text of the measured (propagate) adapters and table."""
+    have = measured_names()
+    out = ["typedef int32_t (*rmx_ucall)(const double *v, const double *s, int32_t k,",
+           "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail);",
+           "typedef struct rmx_uentry {\n    const char *name;\n    const char *args;\n"
+           "    int nfloat;\n    int has_int;\n    rmx_ucall call;\n} rmx_uentry;\n"]
+    used = [r for r in rows if r[0] in have]
+    for name, _section, _floats, int_name in used:
+        out += [f"static int32_t rmxu_{name}(const double *v, const double *s, int32_t k,",
+                "    rm_measured_out *out, double *grad, rm_comp_error_detail *detail)", "{",
+                *(["    (void)k;"] * (not int_name)),
+                f"    return rm_comp_{name}_propagate(v, s, NULL, "
+                + ("k, " if int_name else "") + "out, grad, detail);", "}"]
+    out += ["", "static const rmx_uentry rmx_utable[] = {"]
+    for name, _section, floats, int_name in used:
+        out.append(f'    {{"{name}", "{",".join(floats)}", {len(floats)}, '
+                   f"{int(bool(int_name))}, rmxu_{name}}},")
+    out += ["};", "", "#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])"]
+    return out
+
+
 def table(rows: list[tuple]) -> str:
     """Return the text of the gateway table header."""
     top = (
@@ -73,7 +103,7 @@ def table(rows: list[tuple]) -> str:
         "#ifndef RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n"
         "#define RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n\n"
         "#include <stddef.h>\n#include <stdint.h>\n\n"
-        '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n\n'
+        '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n#include "ricemath_fluid_compressible_uncertain_calls.h"\n\n'
         f"#define RMX_MAX_ARGS {max(len(r[2]) for r in rows)}\n"
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
     )
@@ -91,8 +121,9 @@ def table(rows: list[tuple]) -> str:
     for name, _section, floats, int_name in rows:
         counts = f"{len(floats)}, {int(bool(int_name))}, {NOUT.get(name, 1)}"
         out.append(f'    {{"{name}", {counts}, rmx_{name}, rmx_{name}_f32}},')
-    out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])",
-            "", "#endif", ""]
+    out += ["};", "", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", ""]
+    out += measured_table(rows)
+    out += ["", "#endif", ""]
     return "\n".join(out)
 
 
