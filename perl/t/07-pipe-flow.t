@@ -109,7 +109,7 @@ for my $case (
 
 # Given the C header, when the module is read, then every pipe flow function is in it.
 my %in_header = map { $_ => 1 }
-    map { m/\Aint32_t rm_comp_(\w+?)(?:_f32)?\(/msx ? $1 : () }
+    map { m/\Aint32_t\s+rm_comp_(\w+?)(?:_f32)?\(/msx ? $1 : () }
     read_lines(
     File::Spec->catfile( $root, 'capi', 'include', 'ricemath_fluid_compressible_pipe_flow.h' ) );
 is( scalar keys %in_header, 6, 'the header has six pipe flow functions' );
