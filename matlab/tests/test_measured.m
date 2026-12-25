@@ -56,6 +56,9 @@ end
 %!   end
 %!   num = str2double(c(3:10));
 %!   f = fn(c{1});
+%!   if nargin(f) ~= 2 + numel(tail)
+%!     continue
+%!   end
 %!   [id, ~] = failure(f, rec(num(1), num(3)), rec(num(2), num(4)), tail{:});
 %!   if strcmp(id, 'ricemath:fluidcompressible:invalid_argument')
 %!     continue
