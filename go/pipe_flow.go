@@ -117,7 +117,7 @@ func IsothermalMassFlux[T Float](p1, p2, temperature, gasConstant, frictionFacto
 	var g T
 	if p2 != p1 {
 		lnR := ln1p((p1 - p2) / p2)
-		g = sqrt(T((p1-p2)*(p1+p2)) / (T(rt*2*lnR) + T(rt*n)))
+		g = sqrt(T((p1-p2)*(p1+p2)) / T(rt*(n+2*lnR)))
 	}
 	g, err = value(g)
 	return IsothermalFlow[T]{MassFlux: g, OutletPressure: p2}, err
