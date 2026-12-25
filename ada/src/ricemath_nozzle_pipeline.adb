@@ -541,32 +541,41 @@ package body Ricemath_Nozzle_Pipeline is
       Skip_L  : Boolean := False;
       Skip_D  : Boolean := False) return F.Result
    is
-      R : F.Result := Positive ("sg", I.Sg);
+      function Maybe
+        (Skip : Boolean; Prev : F.Result; Name : String; X : Real)
+         return F.Result
+      is (if Skip then Prev else Then_Positive (Prev, Name, X));
+      Head : constant F.Result :=
+        Maybe
+          (Skip_D,
+           Maybe
+             (Skip_L,
+              Then_Positive (Positive ("sg", I.Sg), "t_avg", I.T_Avg),
+              "length",
+              I.Length),
+           "diameter",
+           I.Diameter);
+      Mid  : constant F.Result :=
+        Then_Positive
+          (Then_Positive
+             (Maybe
+                (Skip_P2,
+                 Maybe (Skip_P1, Head, "p1", I.P1),
+                 "p2",
+                 I.P2),
+              "z_avg",
+              I.Z_Avg),
+           "efficiency",
+           I.Efficiency);
+      Visc : constant F.Result :=
+        Maybe (Par_Of (Formula).Mu = 0.0, Mid, "viscosity", I.Viscosity);
+      R    : constant F.Result :=
+        Then_Positive (Then_Positive (Visc, "t_std", I.T_Std), "p_std", I.P_Std);
    begin
-      R := Then_Positive (R, "t_avg", I.T_Avg);
-      if not Skip_L then
-         R := Then_Positive (R, "length", I.Length);
+      if Skip_P1 or else Skip_P2 then
+         return R;
       end if;
-      if not Skip_D then
-         R := Then_Positive (R, "diameter", I.Diameter);
-      end if;
-      if not Skip_P1 then
-         R := Then_Positive (R, "p1", I.P1);
-      end if;
-      if not Skip_P2 then
-         R := Then_Positive (R, "p2", I.P2);
-      end if;
-      R := Then_Positive (R, "z_avg", I.Z_Avg);
-      R := Then_Positive (R, "efficiency", I.Efficiency);
-      if Par_Of (Formula).Mu /= 0.0 then
-         R := Then_Positive (R, "viscosity", I.Viscosity);
-      end if;
-      R := Then_Positive (R, "t_std", I.T_Std);
-      R := Then_Positive (R, "p_std", I.P_Std);
-      if not Skip_P1 and then not Skip_P2 then
-         R := Then_Check (R, I.P2 < I.P1, "p2", "must be less than p1");
-      end if;
-      return R;
+      return Then_Check (R, I.P2 < I.P1, "p2", "must be less than p1");
    end Check_Pipe;
 
    function Dp2_Of (I : Pipeline_Input) return Real
