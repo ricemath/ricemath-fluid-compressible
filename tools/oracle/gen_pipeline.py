@@ -97,7 +97,7 @@ def write() -> None:
     for i, (e, printed) in enumerate(PAGE):
         keys = ("sg", "t", "length", "d", "p1", "p2", "z", "mu")
         vals = dict(zip(keys, page_in, strict=True))
-        q = flow(i, {**vals, "e": mpf(e)})
+        q = flow(i, vals | {"e": mpf(e)})
         lines.append(f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(f"{e}.0", lit(mpf(e))))
     lines += [
         "];",
