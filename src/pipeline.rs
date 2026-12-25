@@ -127,6 +127,10 @@ impl<T: Float> PipelineInput<T> {
     /// Use this to build an input with the defaults `t_std` = 288.7 K, `p_std` = 101325 Pa,
     /// `z_avg` = 1, `efficiency` = 1 and `viscosity` = 1e-5 Pa s. Change a field after it.
     ///
+    /// # Usage
+    ///
+    /// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+    ///
     /// # Examples
     ///
     /// ```
@@ -134,6 +138,10 @@ impl<T: Float> PipelineInput<T> {
     /// let i = PipelineInput::new(0.693_f64, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
     /// assert_eq!((i.t_std, i.p_std, i.z_avg), (288.7, 101325.0, 1.0));
     /// ```
+    ///
+    /// # See also
+    ///
+    /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
     #[must_use]
     pub fn new(sg: T, t_avg: T, length: T, diameter: T, p1: T, p2: T) -> Self {
         Self {
@@ -181,6 +189,22 @@ pub struct PipelineStdDev<T> {
 
 impl<T: Float> PipelineStdDev<T> {
     /// All inputs exact (every standard deviation 0).
+    ///
+    /// # Usage
+    ///
+    /// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_fluid_compressible::pipeline::PipelineStdDev;
+    /// let u = PipelineStdDev::<f64>::exact();
+    /// assert_eq!(u.sg, 0.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
     #[must_use]
     pub fn exact() -> Self {
         let z = T::ZERO;
@@ -385,6 +409,10 @@ fn dp2_of<T: Float>(i: &PipelineInput<T>) -> T {
 /// Input: the fields of [`PipelineInput`], all finite and greater than 0, with `p2 < p1`
 /// (`viscosity` is used by Muller and IGT only).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`]: a field is not finite or not greater than 0 (name of the field),
@@ -400,6 +428,10 @@ fn dp2_of<T: Float>(i: &PipelineInput<T>) -> T {
 /// let q = pipeline_flow(PipelineFormula::Weymouth, &i).unwrap();
 /// assert!((q - 32.0773).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_flow<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -409,6 +441,10 @@ pub fn pipeline_flow<T: Float>(
 }
 
 /// Use this to see the spread of the eight formulas: writes the flows in the order of the enum.
+///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
 ///
 /// # Errors
 ///
@@ -423,6 +459,10 @@ pub fn pipeline_flow<T: Float>(
 /// pipeline_flow_all(&i, &mut out).unwrap();
 /// assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_flow_all<T: Float>(
     input: &PipelineInput<T>,
     out: &mut [T; 8],
@@ -446,6 +486,10 @@ fn dp2_for_flow<T: Float>(f: PipelineFormula, i: &PipelineInput<T>, q: T) -> Res
 /// Use this to find the inlet pressure `p1` in Pa that gives the flow `q` (m^3/s at the standard
 /// state) with the outlet pressure `p2`. The field `p1` of the input is not used.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for a field or `q` not finite and greater than 0;
@@ -460,6 +504,10 @@ fn dp2_for_flow<T: Float>(f: PipelineFormula, i: &PipelineInput<T>, q: T) -> Res
 /// let p1 = pipeline_inlet_pressure(PipelineFormula::Igt, &i, q).unwrap();
 /// assert!((p1 - 9.0e6).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_inlet_pressure<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -472,6 +520,10 @@ pub fn pipeline_inlet_pressure<T: Float>(
 
 /// Use this to find the outlet pressure `p2` in Pa that gives the flow `q` with the inlet
 /// pressure `p1`. The field `p2` of the input is not used.
+///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
 ///
 /// # Errors
 ///
@@ -487,6 +539,10 @@ pub fn pipeline_inlet_pressure<T: Float>(
 /// let p2 = pipeline_outlet_pressure(PipelineFormula::Weymouth, &i, q).unwrap();
 /// assert!((p2 - 2.0e6).abs() < 1e-3);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_outlet_pressure<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -506,6 +562,10 @@ pub fn pipeline_outlet_pressure<T: Float>(
 /// Use this to find the length `L` in m that gives the flow `q` between `p1` and `p2`. The field
 /// `length` of the input is not used.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// As [`pipeline_inlet_pressure`], and `p2 >= p1` gives [`Error::InvalidInput`] `"p2"`.
@@ -519,6 +579,10 @@ pub fn pipeline_outlet_pressure<T: Float>(
 /// let l = pipeline_length(PipelineFormula::PanhandleA, &i, q).unwrap();
 /// assert!((l - 160000.0).abs() < 1e-6);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_length<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -534,6 +598,10 @@ pub fn pipeline_length<T: Float>(
 /// the input is not used. Closed form, except for Spitzglass and Oliphant (bisection of `ln D`
 /// on `[1e-4, 1e3]` m).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// As [`pipeline_inlet_pressure`]; [`Error::NoValue`] when no diameter in `[1e-4, 1e3]` m gives
@@ -548,6 +616,10 @@ pub fn pipeline_length<T: Float>(
 /// let d = pipeline_diameter(PipelineFormula::Oliphant, &i, q).unwrap();
 /// assert!((d - 0.34).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_diameter<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -590,6 +662,10 @@ pub fn pipeline_diameter<T: Float>(
 /// The derivatives are exact: `dQ/dx = e Q / x` with `e` the exponent of `x`; for `p1` and
 /// `p2`: `dQ/dp1 = n Q 2 p1 / dP2` and `dQ/dp2 = -n Q 2 p2 / dP2`.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] for an error of [`pipeline_flow`]; [`UncertainError::BadStdDev`]
@@ -605,6 +681,10 @@ pub fn pipeline_diameter<T: Float>(
 /// let p = pipeline_flow_propagate(PipelineFormula::Weymouth, &i, sd, None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_flow_propagate<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -649,6 +729,10 @@ pub fn pipeline_flow_propagate<T: Float>(
 
 /// Use this for the flow `Q` with its standard deviation from the uncertain inputs (uncorrelated).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// As [`pipeline_flow_propagate`].
@@ -664,6 +748,10 @@ pub fn pipeline_flow_propagate<T: Float>(
 /// let r = pipeline_flow_u(PipelineFormula::Weymouth, &i, &sd).unwrap();
 /// assert!(r.std_dev > 0.0 && r.std_dev < r.value);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_flow_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -675,6 +763,10 @@ pub fn pipeline_flow_u<T: Float>(
 /// Use this to see which input drives the uncertainty: the share of each input in the variance
 /// of `Q`, in the order of the inputs of [`pipeline_flow_propagate`] (the shares add to 1).
 /// All zero when every standard deviation is 0.
+///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
 ///
 /// # Errors
 ///
@@ -690,6 +782,10 @@ pub fn pipeline_flow_u<T: Float>(
 /// let b = pipeline_flow_budget(PipelineFormula::Weymouth, &i, &sd).unwrap();
 /// assert!((b[3] - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn pipeline_flow_budget<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,

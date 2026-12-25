@@ -72,6 +72,10 @@ fn check_eta<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// Use this to find the work of isothermal compression of a real gas in J/mol:
 /// `Z R T ln(P2/P1)`. Input: `p1`, `p2` in Pa, `t` in K, `z`, all finite and greater than 0.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name of the argument; [`Error::NoValue`] for a result that is
@@ -84,6 +88,10 @@ fn check_eta<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// let w = isothermal_work_compression(1e5_f64, 1e6, 300.0, 1.0).unwrap();
 /// assert!((w - 5_743.427_304_244_769).abs() < 1e-8);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result<T, Error> {
     check_positive("p1", p1)?;
     check_positive("p2", p2)?;
@@ -96,6 +104,10 @@ pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result
 /// `eta`: `(k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1] / eta`. Input: `t1` in K, `k` above 1, `p1`,
 /// `p2` in Pa, `z` above 0, `eta` in (0, 1].
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (names `t1`, `k`, `p1`, `p2`, `z`, `eta`); [`Error::NoValue`].
@@ -107,6 +119,10 @@ pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result
 /// let w = isentropic_work_compression(300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78).unwrap();
 /// assert!((w - 10_416.876_986_384_483).abs() < 1e-7);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isentropic_work_compression<T: Float>(
     t1: T,
     k: T,
@@ -129,6 +145,10 @@ pub fn isentropic_work_compression<T: Float>(
 /// Use this to find the outlet temperature in K of isentropic compression with the efficiency
 /// `eta`: `T1 + T1 [(P2/P1)^((k-1)/k) - 1] / eta`.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (names `t1`, `p1`, `p2`, `k`, `eta`); [`Error::NoValue`].
@@ -140,6 +160,10 @@ pub fn isentropic_work_compression<T: Float>(
 /// let t = isentropic_t_rise_compression(286.8_f64, 54050.0, 432400.0, 1.4, 1.0).unwrap();
 /// assert!((t - 519.5230938217769).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isentropic_t_rise_compression<T: Float>(
     t1: T,
     p1: T,
@@ -160,6 +184,10 @@ pub fn isentropic_t_rise_compression<T: Float>(
 /// Use this to find the polytropic exponent `n = k eta_p / (1 - k (1 - eta_p))` of a compression
 /// with the polytropic efficiency `eta_p`. Input: `k` above 1, `eta_p` in (0, 1].
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k`, `eta_p`); [`Error::NoValue`] when `1 - k (1 - eta_p) <= 0`.
@@ -171,6 +199,10 @@ pub fn isentropic_t_rise_compression<T: Float>(
 /// let n = polytropic_exponent(1.4_f64, 0.78).unwrap();
 /// assert!((n - 1.5780346820809246).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error> {
     check_k(k)?;
     check_eta("eta_p", eta_p)?;
@@ -186,6 +218,10 @@ pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error> {
 /// Use this to find the polytropic efficiency `eta_p = n (k - 1) / (k (n - 1))` from the
 /// exponent `n` (the inverse of [`polytropic_exponent`]). Input: `k` above 1, `n` above 1.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`k`, `n`); [`Error::NoValue`] when the efficiency is not in (0, 1].
@@ -197,6 +233,10 @@ pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error> {
 /// let e = polytropic_efficiency_from_exponent(1.4_f64, 1.5780346820809246).unwrap();
 /// assert!((e - 0.78).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn polytropic_efficiency_from_exponent<T: Float>(k: T, n: T) -> Result<T, Error> {
     check_k(k)?;
     if !(n.is_finite() && n > T::ONE) {
@@ -235,6 +275,10 @@ fn eta_s_of<T: Float>(pr: T, k: T, eta_p: T) -> T {
 /// `[PR^((k-1)/k) - 1] / [PR^((k-1)/(k eta_p)) - 1]` (derived for this task). Input:
 /// `pressure_ratio` above 1, `k` above 1, `eta_p` in (0, 1].
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`pressure_ratio`, `k`, `eta_p`); [`Error::NoValue`].
@@ -246,6 +290,10 @@ fn eta_s_of<T: Float>(pr: T, k: T, eta_p: T) -> T {
 /// let e = isentropic_efficiency_from_polytropic(10.0_f64, 1.4, 0.78).unwrap();
 /// assert!((e - 0.7027614191263859).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isentropic_efficiency_from_polytropic<T: Float>(
     pressure_ratio: T,
     k: T,
@@ -260,6 +308,10 @@ pub fn isentropic_efficiency_from_polytropic<T: Float>(
 /// Use this to find the polytropic efficiency from the isentropic efficiency (inverse of
 /// [`isentropic_efficiency_from_polytropic`], bisection of `eta_p` on `(0, 1]`).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`pressure_ratio`, `k`, `eta_s`); [`Error::NoValue`] when no
@@ -273,6 +325,10 @@ pub fn isentropic_efficiency_from_polytropic<T: Float>(
 /// let p = polytropic_efficiency_from_isentropic(10.0_f64, 1.4, s).unwrap();
 /// assert!((p - 0.78).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn polytropic_efficiency_from_isentropic<T: Float>(
     pressure_ratio: T,
     k: T,
@@ -301,6 +357,10 @@ pub fn polytropic_efficiency_from_isentropic<T: Float>(
 
 /// Use this to find the compressor power in W: `work_per_mol` in J/mol times `molar_flow` in mol/s.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] (`work_per_mol`, `molar_flow`) when not finite or not above 0.
@@ -311,6 +371,10 @@ pub fn polytropic_efficiency_from_isentropic<T: Float>(
 /// use ricemath_fluid_compressible::compression::compression_power;
 /// assert_eq!(compression_power(1000.0_f64, 2.0), Ok(2000.0));
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, Error> {
     check_positive("work_per_mol", work_per_mol)?;
     check_positive("molar_flow", molar_flow)?;
@@ -319,6 +383,10 @@ pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, 
 
 /// Use this to find the compressor power in W from the work in J/mol, the molar mass in kg/mol and
 /// the mass flow in kg/s: `work_per_mol * mass_flow / molar_mass`.
+///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
 ///
 /// # Errors
 ///
@@ -330,6 +398,10 @@ pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, 
 /// use ricemath_fluid_compressible::compression::compression_power_mass;
 /// assert_eq!(compression_power_mass(1000.0_f64, 0.5, 2.0), Ok(4000.0));
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn compression_power_mass<T: Float>(
     work_per_mol: T,
     molar_mass: T,
@@ -344,6 +416,10 @@ pub fn compression_power_mass<T: Float>(
 /// The uncertain form of [`isothermal_work_compression`]: values and standard deviations of
 /// `[p1, p2, t, z]`, an optional correlation matrix, and the full gradient.
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`], [`UncertainError::BadStdDev`], [`UncertainError::BadCorrelation`].
@@ -355,6 +431,10 @@ pub fn compression_power_mass<T: Float>(
 /// let p = isothermal_work_compression_propagate([1e5_f64, 1e6, 300.0, 1.0], [0.0, 0.0, 3.0, 0.0], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isothermal_work_compression_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -383,6 +463,10 @@ pub fn isothermal_work_compression_propagate<T: Float>(
 /// Use this for [`isothermal_work_compression`] with a standard deviation (inputs `p1`, `p2`, `t`,
 /// `z` uncorrelated).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// As [`isothermal_work_compression_propagate`].
@@ -394,6 +478,10 @@ pub fn isothermal_work_compression_propagate<T: Float>(
 /// let r = isothermal_work_compression_u([1e5_f64, 1e6, 300.0, 1.0], [0.0, 0.0, 3.0, 0.0]).unwrap();
 /// assert!((r.std_dev / r.value - 0.01).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isothermal_work_compression_u<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -403,6 +491,10 @@ pub fn isothermal_work_compression_u<T: Float>(
 
 /// The lower-level uncertain form of [`isentropic_work_compression`]: values and standard
 /// deviations of `[t1, k, p1, p2, z, eta]`.
+///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
 ///
 /// # Errors
 ///
@@ -415,6 +507,10 @@ pub fn isothermal_work_compression_u<T: Float>(
 /// let p = isentropic_work_compression_propagate([300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78], [0.0, 0.0, 0.0, 0.0, 0.0, 0.01], None).unwrap();
 /// assert!(p.output.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isentropic_work_compression_propagate<T: Float>(
     values: [T; 6],
     std_devs: [T; 6],
@@ -452,6 +548,10 @@ pub fn isentropic_work_compression_propagate<T: Float>(
 /// Use this for [`isentropic_work_compression`] with a standard deviation (uncorrelated inputs
 /// `[t1, k, p1, p2, z, eta]`).
 ///
+/// # Usage
+///
+/// Units are SI: Pa, K, m, kg, s; every value must be finite and greater than 0 unless stated. See the module text for the formula and its range.
+///
 /// # Errors
 ///
 /// As [`isentropic_work_compression_propagate`].
@@ -463,6 +563,10 @@ pub fn isentropic_work_compression_propagate<T: Float>(
 /// let r = isentropic_work_compression_u([300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
 pub fn isentropic_work_compression_u<T: Float>(
     values: [T; 6],
     std_devs: [T; 6],
