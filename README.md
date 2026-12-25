@@ -4594,7 +4594,9 @@ pub fn adiabatic_mass_flux<T: Float>(
 ```rust
 use ricemath_fluid_compressible::{adiabatic_mass_flux};
 
-let result = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 16.0);
+let result = adiabatic_mass_flux(
+    1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 16.0,
+);
 println!("{result:?}");
 ```
 
