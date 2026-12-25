@@ -5,3 +5,4 @@ Python ctypes done+tested+committed (pyo3 not done). Next docs/CHANGELOG.
 Docs added; gate failed at pages footer, fixed; rerunning gate
 Fixing clippy in capi test (strict lints); ~35 min used
 clippy fixed; rerunning gate
+Last: C + Python done and committed. Gate stopped at the R step (exit 1, no message); R install and testthat pass by hand (359 pass). Full gate not green in this run. Remaining: _u forms, pyo3, C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel.
