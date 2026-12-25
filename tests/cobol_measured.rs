@@ -5,10 +5,8 @@ use std::path::Path;
 use std::process::Command;
 
 fn header_functions() -> Vec<String> {
-    let h = std::fs::read_to_string(
-        "capi/include/ricemath_fluid_compressible_uncertain_calls.h",
-    )
-    .unwrap();
+    let h = std::fs::read_to_string("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
+        .unwrap();
     let mut out = Vec::new();
     for line in h.lines() {
         let Some(rest) = line.strip_prefix("int32_t rm_comp_") else {
@@ -34,7 +32,10 @@ fn copybook_covers_every_c_measured_function() {
         let cname = format!("RM-{}-U", f.to_uppercase().replace('_', "-"));
         let want = format!("78 {cname} VALUE \"rm_comp_{f}_propagate\".");
         assert!(cpy.contains(&want), "missing {cname}");
-        assert!(scope.contains(&format!("| `{f}` | In scope |")), "{f} not in scope");
+        assert!(
+            scope.contains(&format!("| `{f}` | In scope |")),
+            "{f} not in scope"
+        );
     }
 }
 
@@ -59,12 +60,23 @@ fn cobol_measured_example_checks_notes() {
     std::fs::create_dir_all(&dir).unwrap();
     let bin = dir.join("measured");
     let build = Command::new("cobc")
-        .args(["-x", "-free", "-I", "cobol/copy", "cobol/example/measured.cob", "-o"])
+        .args([
+            "-x",
+            "-free",
+            "-I",
+            "cobol/copy",
+            "cobol/example/measured.cob",
+            "-o",
+        ])
         .arg(&bin)
         .args(["-L", "target/release", "-lricemath_fluid_compressible_capi"])
         .output()
         .unwrap();
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let out = Command::new(&bin)
         .env("LD_LIBRARY_PATH", "target/release")
         .output()
