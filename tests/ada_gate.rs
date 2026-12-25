@@ -1,6 +1,6 @@
 //! Ada uncertainty coverage in the gate, and the Ada user page.
 //! Given/When/Then tests. The gate itself is never run here.
-mod tool_present;
+pub mod tool_present;
 use tool_present::tool_present;
 use std::fs;
 use std::path::Path;

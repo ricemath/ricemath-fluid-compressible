@@ -1,6 +1,6 @@
 //! Each C example of docs/c-api.md compiles, runs, and prints the text that the page shows.
 #[cfg(test)]
-mod tool_present;
+pub mod tool_present;
 #[cfg(test)]
 mod tests {
     use crate::tool_present::tool_present;

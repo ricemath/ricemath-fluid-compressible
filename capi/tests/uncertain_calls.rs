@@ -2,7 +2,7 @@
 //! the binding inventories, and the C99 program of `tests/uncertain_calls/main.c` (reference replay,
 //! linked inputs, limits, errors, four threads).
 #[cfg(test)]
-mod tool_present;
+pub mod tool_present;
 #[cfg(test)]
 mod tests {
     use crate::tool_present::tool_present;

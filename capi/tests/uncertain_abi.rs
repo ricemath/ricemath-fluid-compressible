@@ -1,6 +1,6 @@
 //! The optional uncertainty C ABI: layouts, notes, error translation and commit; C99 and C++ headers.
 #[cfg(test)]
-mod tool_present;
+pub mod tool_present;
 #[cfg(test)]
 mod tests {
     use crate::tool_present::tool_present;

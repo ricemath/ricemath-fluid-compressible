@@ -1,5 +1,5 @@
 //! Given/When/Then checks for density grids and destination protection, without oracle dependencies.
-mod tool_present;
+pub mod tool_present;
 use tool_present::tool_present;
 use std::process::Command;
 

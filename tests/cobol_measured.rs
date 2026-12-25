@@ -1,7 +1,7 @@
 //! COBOL measured calls: the copybook `cobol/copy/RMCOMPU.cpy` covers every double `_u`
 //! function of the C header, and the example `cobol/example/measured.cob` (when `cobc` and
 //! the C library are present) checks values, correlation, errors and notes.
-mod tool_present;
+pub mod tool_present;
 use tool_present::tool_present;
 use std::path::Path;
 use std::process::Command;

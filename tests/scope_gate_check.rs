@@ -1,5 +1,5 @@
 //! Scenarios of the scope-page versus C-header gate check (`tools/check_scope_c_forms.py`).
-mod tool_present;
+pub mod tool_present;
 use tool_present::tool_present;
 use std::fs;
 use std::path::PathBuf;

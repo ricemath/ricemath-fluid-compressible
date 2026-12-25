@@ -1,7 +1,7 @@
 //! Given / When / Then tests of the optional uncertainty headers in the C release archive and in
 //! `docs/c-api.md`. Scenarios: `tests/features/compressible_uncertain_release.feature`.
 #[cfg(test)]
-mod tool_present;
+pub mod tool_present;
 #[cfg(test)]
 mod tests {
     use crate::tool_present::tool_present;
