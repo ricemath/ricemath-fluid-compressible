@@ -2998,7 +2998,6 @@ Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
 With default features this returns `"scalar"`. With `simd`, it can return `"avx2"` or `"neon"` when the processor supports that implementation.
 
 
----
 ## Nozzle flow, compressor work and pipeline formulas
 
 These functions are in the C library and in Python (ctypes). Units are SI: Pa, K, m, kg, s. A bad input gives the invalid-input status (C) or the package error (Python). The Rust names are in `docs/expansion/nozzle-flow-rs.md` and `docs/expansion/pipeline-formulas-and-compression-rs.md`.
@@ -3025,6 +3024,7 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, and C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel and the pyo3 layer do not have these functions yet.
 
+---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
