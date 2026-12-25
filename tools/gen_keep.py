@@ -20,6 +20,7 @@ NAME = re.compile(r"\b(rm_\w+)\s*\(")
 MODULES = {
     "lib.rs": "",
     "x28.rs": "x28::",
+    "pipe_flow.rs": "pipe_flow::",
     "uncertain.rs": "uncertain::",
     "uncertain_calls.rs": "uncertain_calls::",
     "uncertain_calls_list.rs": "uncertain_calls::",

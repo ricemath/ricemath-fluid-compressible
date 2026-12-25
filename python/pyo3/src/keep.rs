@@ -7,7 +7,9 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 328] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 340] = [
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_adiabatic_mass_flux as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_adiabatic_mass_flux_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_conical_shock_flow_taylor_maccoll as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_conical_shock_flow_taylor_maccoll_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll as *mut ()),
@@ -132,6 +134,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 328] = [
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain_calls::rm_comp_isentropic_temperature_ratio_f32_u as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain_calls::rm_comp_isentropic_temperature_ratio_propagate as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain_calls::rm_comp_isentropic_temperature_ratio_u as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_choke_pressure_ratio as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_choke_pressure_ratio_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_inlet_pressure as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_inlet_pressure_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_mass_flux as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_mass_flux_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_outlet_pressure as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_isothermal_outlet_pressure_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::rm_comp_mach_angle as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::rm_comp_mach_angle_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain_calls::rm_comp_mach_angle_f32_propagate as *mut ()),
@@ -334,6 +344,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 328] = [
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_vibrational_isentropic_pressure_ratio_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_vibrational_normal_shock as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_vibrational_normal_shock_f32 as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_volumetric_flow_at_reference as *mut ()),
+    AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_volumetric_flow_at_reference_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain::rm_fluid_compressible_note_text as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain::rm_fluid_compressible_u_status_name as *mut ()),
 ];
