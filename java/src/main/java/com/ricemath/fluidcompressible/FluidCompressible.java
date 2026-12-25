@@ -1427,7 +1427,14 @@ public final class FluidCompressible {
         return computeMany(H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL, 3, gamma, mach, beta);
     }
     private static final MethodHandle H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_flow_taylor_maccoll_f32", true, 3, false);
-    /** Computes conical shock flow taylor maccoll in float precision. See the double form for the parameters. */
+    /**
+     * Computes conical shock flow taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] conicalShockFlowTaylorMaccoll(float gamma, float mach, float beta) {
         return computeMany32(H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_F32, 3, gamma, mach, beta);
     }
@@ -1443,7 +1450,13 @@ public final class FluidCompressible {
         return compute(H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL, false, gamma, mach).doubleValue();
     }
     private static final MethodHandle H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32", true, 2, false);
-    /** Computes conical shock max cone angle taylor maccoll in float precision. See the double form for the parameters. */
+    /**
+     * Computes conical shock max cone angle taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float conicalShockMaxConeAngleTaylorMaccoll(float gamma, float mach) {
         return compute(H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_F32, true, gamma, mach).floatValue();
     }
@@ -1461,7 +1474,15 @@ public final class FluidCompressible {
         return compute(H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL, false, gamma, mach, theta, branch).doubleValue();
     }
     private static final MethodHandle H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_wave_angle_taylor_maccoll_f32", true, 3, true);
-    /** Computes conical shock wave angle taylor maccoll in float precision. See the double form for the parameters. */
+    /**
+     * Computes conical shock wave angle taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param theta input value, as in the double form
+     * @param branch input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float conicalShockWaveAngleTaylorMaccoll(float gamma, float mach, float theta, int branch) {
         return compute(H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_F32, true, gamma, mach, theta, branch).floatValue();
     }
@@ -1478,7 +1499,14 @@ public final class FluidCompressible {
         return computeMany(H_SHOCK_POLAR_VELOCITY, 2, gamma, mach, beta);
     }
     private static final MethodHandle H_SHOCK_POLAR_VELOCITY_F32 = NativeLibrary.bindCompute("rm_comp_shock_polar_velocity_f32", true, 3, false);
-    /** Computes shock polar velocity in float precision. See the double form for the parameters. */
+    /**
+     * Computes shock polar velocity in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] shockPolarVelocity(float gamma, float mach, float beta) {
         return computeMany32(H_SHOCK_POLAR_VELOCITY_F32, 2, gamma, mach, beta);
     }
@@ -1495,7 +1523,14 @@ public final class FluidCompressible {
         return computeMany(H_SHOCK_POLAR_PRESSURE, 2, gamma, mach, beta);
     }
     private static final MethodHandle H_SHOCK_POLAR_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_shock_polar_pressure_f32", true, 3, false);
-    /** Computes shock polar pressure in float precision. See the double form for the parameters. */
+    /**
+     * Computes shock polar pressure in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] shockPolarPressure(float gamma, float mach, float beta) {
         return computeMany32(H_SHOCK_POLAR_PRESSURE_F32, 2, gamma, mach, beta);
     }
@@ -1513,7 +1548,15 @@ public final class FluidCompressible {
         return computeMany(H_OBLIQUE_SHOCK_REGULAR_REFLECTION, 6, gamma, mach, beta, branch);
     }
     private static final MethodHandle H_OBLIQUE_SHOCK_REGULAR_REFLECTION_F32 = NativeLibrary.bindCompute("rm_comp_oblique_shock_regular_reflection_f32", true, 3, true);
-    /** Computes oblique shock regular reflection in float precision. See the double form for the parameters. */
+    /**
+     * Computes oblique shock regular reflection in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @param branch input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] obliqueShockRegularReflection(float gamma, float mach, float beta, int branch) {
         return computeMany32(H_OBLIQUE_SHOCK_REGULAR_REFLECTION_F32, 6, gamma, mach, beta, branch);
     }
@@ -1529,7 +1572,13 @@ public final class FluidCompressible {
         return compute(H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO, false, gamma, mach).doubleValue();
     }
     private static final MethodHandle H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_end_wall_reflected_shock_pressure_ratio_f32", true, 2, false);
-    /** Computes end wall reflected shock pressure ratio in float precision. See the double form for the parameters. */
+    /**
+     * Computes end wall reflected shock pressure ratio in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float endWallReflectedShockPressureRatio(float gamma, float mach) {
         return compute(H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_F32, true, gamma, mach).floatValue();
     }
@@ -1546,7 +1595,14 @@ public final class FluidCompressible {
         return compute(H_VIBRATIONAL_GAMMA, false, gamma, thetaV, temperature).doubleValue();
     }
     private static final MethodHandle H_VIBRATIONAL_GAMMA_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_gamma_f32", true, 3, false);
-    /** Computes vibrational gamma in float precision. See the double form for the parameters. */
+    /**
+     * Computes vibrational gamma in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float vibrationalGamma(float gamma, float thetaV, float temperature) {
         return compute(H_VIBRATIONAL_GAMMA_F32, true, gamma, thetaV, temperature).floatValue();
     }
@@ -1564,7 +1620,15 @@ public final class FluidCompressible {
         return compute(H_VIBRATIONAL_ISENTROPIC_MACH, false, gamma, thetaV, totalTemperature, temperature).doubleValue();
     }
     private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_MACH_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_mach_f32", true, 4, false);
-    /** Computes vibrational isentropic mach in float precision. See the double form for the parameters. */
+    /**
+     * Computes vibrational isentropic mach in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param totalTemperature input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float vibrationalIsentropicMach(float gamma, float thetaV, float totalTemperature, float temperature) {
         return compute(H_VIBRATIONAL_ISENTROPIC_MACH_F32, true, gamma, thetaV, totalTemperature, temperature).floatValue();
     }
@@ -1582,7 +1646,15 @@ public final class FluidCompressible {
         return compute(H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO, false, gamma, thetaV, totalTemperature, temperature).doubleValue();
     }
     private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_pressure_ratio_f32", true, 4, false);
-    /** Computes vibrational isentropic pressure ratio in float precision. See the double form for the parameters. */
+    /**
+     * Computes vibrational isentropic pressure ratio in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param totalTemperature input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float vibrationalIsentropicPressureRatio(float gamma, float thetaV, float totalTemperature, float temperature) {
         return compute(H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_F32, true, gamma, thetaV, totalTemperature, temperature).floatValue();
     }
@@ -1600,7 +1672,15 @@ public final class FluidCompressible {
         return computeMany(H_VIBRATIONAL_NORMAL_SHOCK, 3, gamma, thetaV, mach, temperature);
     }
     private static final MethodHandle H_VIBRATIONAL_NORMAL_SHOCK_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_normal_shock_f32", true, 4, false);
-    /** Computes vibrational normal shock in float precision. See the double form for the parameters. */
+    /**
+     * Computes vibrational normal shock in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] vibrationalNormalShock(float gamma, float thetaV, float mach, float temperature) {
         return computeMany32(H_VIBRATIONAL_NORMAL_SHOCK_F32, 3, gamma, thetaV, mach, temperature);
     }
@@ -1615,7 +1695,12 @@ public final class FluidCompressible {
         return compute(H_ISOTHERMAL_CHOKE_PRESSURE_RATIO, false, loss).doubleValue();
     }
     private static final MethodHandle H_ISOTHERMAL_CHOKE_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_choke_pressure_ratio_f32", true, 1, false);
-    /** Computes isothermal choke pressure ratio in float precision. See the double form for the parameters. */
+    /**
+     * Computes isothermal choke pressure ratio in float precision. See the double form for the units.
+     * @param loss input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float isothermalChokePressureRatio(float loss) {
         return compute(H_ISOTHERMAL_CHOKE_PRESSURE_RATIO_F32, true, loss).floatValue();
     }
@@ -1636,7 +1721,18 @@ public final class FluidCompressible {
         return computeMany(H_ISOTHERMAL_MASS_FLUX, 3, p1, p2, temperature, gasConstant, frictionFactor, length, diameter);
     }
     private static final MethodHandle H_ISOTHERMAL_MASS_FLUX_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_mass_flux_f32", true, 7, false);
-    /** Computes isothermal mass flux in float precision. See the double form for the parameters. */
+    /**
+     * Computes isothermal mass flux in float precision. See the double form for the units.
+     * @param p1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] isothermalMassFlux(float p1, float p2, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
         return computeMany32(H_ISOTHERMAL_MASS_FLUX_F32, 3, p1, p2, temperature, gasConstant, frictionFactor, length, diameter);
     }
@@ -1657,7 +1753,18 @@ public final class FluidCompressible {
         return compute(H_ISOTHERMAL_OUTLET_PRESSURE, false, p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter).doubleValue();
     }
     private static final MethodHandle H_ISOTHERMAL_OUTLET_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_outlet_pressure_f32", true, 7, false);
-    /** Computes isothermal outlet pressure in float precision. See the double form for the parameters. */
+    /**
+     * Computes isothermal outlet pressure in float precision. See the double form for the units.
+     * @param p1 input value, as in the double form
+     * @param massFlux input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float isothermalOutletPressure(float p1, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
         return compute(H_ISOTHERMAL_OUTLET_PRESSURE_F32, true, p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter).floatValue();
     }
@@ -1678,7 +1785,18 @@ public final class FluidCompressible {
         return compute(H_ISOTHERMAL_INLET_PRESSURE, false, p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter).doubleValue();
     }
     private static final MethodHandle H_ISOTHERMAL_INLET_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_inlet_pressure_f32", true, 7, false);
-    /** Computes isothermal inlet pressure in float precision. See the double form for the parameters. */
+    /**
+     * Computes isothermal inlet pressure in float precision. See the double form for the units.
+     * @param p2 input value, as in the double form
+     * @param massFlux input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float isothermalInletPressure(float p2, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
         return compute(H_ISOTHERMAL_INLET_PRESSURE_F32, true, p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter).floatValue();
     }
@@ -1698,7 +1816,17 @@ public final class FluidCompressible {
         return computeMany(H_ADIABATIC_MASS_FLUX, 6, gamma, p1, t1, p2, gasConstant, loss);
     }
     private static final MethodHandle H_ADIABATIC_MASS_FLUX_F32 = NativeLibrary.bindCompute("rm_comp_adiabatic_mass_flux_f32", true, 6, false);
-    /** Computes adiabatic mass flux in float precision. See the double form for the parameters. */
+    /**
+     * Computes adiabatic mass flux in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param p1 input value, as in the double form
+     * @param t1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param loss input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float[] adiabaticMassFlux(float gamma, float p1, float t1, float p2, float gasConstant, float loss) {
         return computeMany32(H_ADIABATIC_MASS_FLUX_F32, 6, gamma, p1, t1, p2, gasConstant, loss);
     }
@@ -1716,7 +1844,15 @@ public final class FluidCompressible {
         return compute(H_VOLUMETRIC_FLOW_AT_REFERENCE, false, massFlow, gasConstant, referencePressure, referenceTemperature).doubleValue();
     }
     private static final MethodHandle H_VOLUMETRIC_FLOW_AT_REFERENCE_F32 = NativeLibrary.bindCompute("rm_comp_volumetric_flow_at_reference_f32", true, 4, false);
-    /** Computes volumetric flow at reference in float precision. See the double form for the parameters. */
+    /**
+     * Computes volumetric flow at reference in float precision. See the double form for the units.
+     * @param massFlow input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param referencePressure input value, as in the double form
+     * @param referenceTemperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
     public static float volumetricFlowAtReference(float massFlow, float gasConstant, float referencePressure, float referenceTemperature) {
         return compute(H_VOLUMETRIC_FLOW_AT_REFERENCE_F32, true, massFlow, gasConstant, referencePressure, referenceTemperature).floatValue();
     }
