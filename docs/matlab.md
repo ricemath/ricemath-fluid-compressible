@@ -1657,6 +1657,63 @@ disp(ricemath.fluidcompressible.version());
 
 - **Method:** Returns the version text of the C library.
 
+## Measured inputs
+
+Each function can also take a measured input in place of a number. Write a scalar struct with the fields `value` and `std_dev` where the number goes. Other arguments keep their order and their meaning. A plain number is exact. The call gives a struct with the fields `value`, `std_dev`, `gradient` and `unavailable`. The gradient has one number for each real input, in argument order.
+
+Plain call:
+
+```matlab
+ratio = ricemath.fluidcompressible.isentropic_pressure_ratio(1.4, 2);
+fprintf('%.6f\n', ratio);
+```
+
+<!-- expected output of the plain call -->
+```text
+7.824449
+```
+
+Equivalent measured call:
+
+```matlab
+r = ricemath.fluidcompressible.isentropic_pressure_ratio( ...
+    struct('value', 1.4, 'std_dev', 0.002), ...
+    struct('value', 2, 'std_dev', 0.02));
+fprintf('%.6f %.6f\n', r.value, r.std_dev);
+fprintf('%.6f %.6f\n', r.gradient);
+```
+
+<!-- expected output of the measured call -->
+```text
+7.824449 0.243451
+1.683995 12.171365
+```
+
+Plain calls do not change. The package looks for a struct only after it finds an input that is not a number. The inputs are independent, and a temperature deviation is a difference in the unit of the input.
+
+To combine inputs that are correlated, use the gradient with your own correlation. For two inputs with deviations `sa` and `sb` and correlation `rho`, the variance is `(g(1)*sa)^2 + (g(2)*sb)^2 + 2*rho*g(1)*g(2)*sa*sb`.
+
+```matlab
+r = ricemath.fluidcompressible.isentropic_pressure_ratio( ...
+    struct('value', 1.4, 'std_dev', 0.002), ...
+    struct('value', 2, 'std_dev', 0.02));
+g = r.gradient;
+sa = 0.002;
+sb = 0.02;
+rho = 0.5;
+variance = (g(1) * sa)^2 + (g(2) * sb)^2 + 2 * rho * g(1) * g(2) * sa * sb;
+fprintf('%.6f\n', sqrt(variance));
+```
+
+<!-- expected output of the correlated variance -->
+```text
+0.245129
+```
+
+An array of structs is an error: pass one scalar struct for each input. A negative, infinite or NaN `std_dev` throws `ricemath:fluidcompressible:bad_std_dev` and the message names `std_dev`. When an input is within two deviations of its limit, or of a seam, the call returns the full result and gives a warning with the identifier `ricemath:fluidcompressible:near_limit` that names the input. When a seam gives a jump, the affected output is `NaN`, its reason is in `unavailable`, and a call with no available output throws `ricemath:fluidcompressible:unavailable`. Functions with more than one output do not take measured inputs.
+
+A RiceMath Uncertain handle that is stored in a plain `double` cannot be recognized. The package sees only a number and treats it as exact. Pass a struct with `value` and `std_dev` instead.
+
 ## Errors
 
 A C error has a kind. The error identifier is `ricemath:fluidcompressible:<kind>`. The kinds are:
