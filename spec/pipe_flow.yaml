@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pipe_flow
+module: pipe_flow
+status: implemented
+row: COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS
+functions: [isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference]
+signatures: |
+  pub fn isothermal_choke_pressure_ratio<T: Float>(loss: T) -> Result<T, Error>
+  pub fn isothermal_mass_flux<T: Float>(p1: T, p2: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<IsothermalFlow<T>, Error>
+  pub fn isothermal_outlet_pressure<T: Float>(p1: T, mass_flux: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<T, Error>
+  pub fn isothermal_inlet_pressure<T: Float>(p2: T, mass_flux: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<T, Error>
+  pub fn adiabatic_mass_flux<T: Float>(gamma: T, p1: T, t1: T, p2: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<AdiabaticFlow<T>, Error>
+  pub fn volumetric_flow_at_reference<T: Float>(mass_flow: T, gas_constant: T, reference_pressure: T, reference_temperature: T) -> Result<T, Error>
+summary: "gas flow in a long pipe with Darcy friction: isothermal mass flux, outlet and inlet pressure and the choke limit; adiabatic (Fanno) mass flux from the pressures; volume flow at a reference state"
+fixture: tests/pipe_flow/refs.rs all
+formula: "isothermal: G^2 = (p1^2 - p2^2) / (R T (f L / D + 2 ln(p1 / p2))); choke at p2* = G sqrt(R T), p1 / p2* = r with f L / D + 2 ln r = r^2 - 1; adiabatic: f L / D = F(M1) - F(M2), p2 / p1 = P(M2) / P(M1), G = p1 M1 sqrt(k / (R T1)); volume flow Q = m R T_ref / p_ref"
+range_note: "all inputs finite and greater than 0 (mass flux, mass flow and loss at least 0), p2 <= p1; subsonic adiabatic branch only; NoValue above the choked flux"
+citations:
+  - source: "The task text COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS (the momentum balance, the isothermal flux equation, the choke condition and the Fanno conditions are given there as equations)"
+    locator: "missing"
+    read: via
+    via: "the work packet of the task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS; no outside source text was read"
+validation:
+  - route: O
+    what: "numeric integration of the isothermal momentum equation and of the Fanno differential equations (scipy DOP853, tools/oracle/gen_pipe_flow.py); the error rows"
+    test: tests/pipe_flow.rs
+  - route: X
+    what: "the same generator output through the inverse functions (outlet and inlet pressure recover the reference pressures)"
+    test: tests/pipe_flow.rs
+  - route: P
+    what: "small drop gives G^2 = 2 rho dp D / (f L); choke ratio solves its equation; the flux is at its maximum (slope 0) at p2*; adiabatic choke at Mach 1"
+    test: tests/pipe_flow.rs
+types: [f32, f64]
