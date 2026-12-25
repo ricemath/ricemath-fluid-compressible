@@ -423,6 +423,9 @@ java -cp target/java/classes com.ricemath.fluidcompressible.MeasuredTest
 timeout 60 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.UncertainTest 2>/dev/null
+timeout 60 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.CompatibilityTest
 node --test java/ci.test.mjs
 
 step "Java: jar with host native library, replay with no loader override"

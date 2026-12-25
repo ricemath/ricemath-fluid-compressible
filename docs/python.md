@@ -212,6 +212,10 @@ a nonzero status. Argument binding errors raise Python `TypeError`.
 | `NullPointerError` | `RM_COMP_NULL_POINTER` (4) | Output pointer is null |
 | `CorePanicError` | `RM_COMP_PANIC` (5) | An unwinding core panic was caught |
 | `UnknownCoreError` | `RM_COMP_UNKNOWN_ERROR` (6), other error kinds | Unrecognized core error |
+| `BadStdDevError` | `RM_COMP_BAD_STD_DEV` (7) | A standard deviation is negative, infinite or NaN; `name` is `std_dev` |
+| `BadCorrelationError` | `RM_COMP_BAD_CORRELATION` (8) | The correlation matrix is not valid |
+| `UnavailableError` | `RM_COMP_UNAVAILABLE` (9) | The only output has no correct standard deviation |
+| `NearLimitWarning` | note `near_limit` of a propagate call | `UserWarning`; the interval of two deviations leaves the valid range |
 | `LibraryNotFoundError` | no C call | `OSError`; shared library file is missing |
 
 ## Error fields
@@ -303,3 +307,58 @@ It also checks the document sections and every name of `__all__` in the API tabl
 0.46041368208269473
 257 invalid_input 0 gamma: must be finite and greater than 1
 ```
+
+## Numbers with an uncertainty (optional)
+
+This section is optional. Plain calls do not change: a plain number gives the same type and the same result bits as before, and the package does not import any uncertainty package.
+
+All 50 functions (and their `_f32` forms) accept an uncertain number in place of a plain number, under the same function name. An uncertain number is any object that has the attributes `nominal` and `std_dev`. The package adds no dependency. The result of a call with an uncertain input is built from the same type as the input, so the caller's own arithmetic tracks the correlation between calls. An object with a `covariance(other)` method gives correlation between the inputs of one call.
+
+Plain call and uncertain call side by side:
+
+```python
+import warnings
+import pyrmathfluidcompressible as flow
+
+
+class Measured:
+    """A number with a standard deviation; it supports the few operators the package uses."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal = nominal
+        self.std_dev = std_dev
+
+    def __sub__(self, other):
+        return Measured(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, scale):
+        return Measured(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, other):
+        return Measured(other + self.nominal, self.std_dev)
+
+
+plain = flow.isentropic_pressure_ratio(1.4, 2.0)
+measured = flow.isentropic_pressure_ratio(1.4, Measured(2.0, 0.02))
+print(f"plain   = {plain:.6f}")
+print(f"nominal = {measured.nominal:.6f}")
+print(f"std_dev = {measured.std_dev:.6f}")
+print(measured.nominal == plain)
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    flow.isentropic_temperature_ratio(1.4, Measured(0.01, 0.02))
+print(caught[0].category.__name__)
+```
+
+<!-- expected output of the uncertainty example -->
+```text
+plain   = 7.824449
+nominal = 7.824449
+std_dev = 0.243427
+True
+NearLimitWarning
+```
+
+The nominal of the uncertain result has the same bits as the plain result. When the interval of two deviations around an input leaves its valid range, or the point is near a corner, the call returns the result and issues `NearLimitWarning` with the input name. A point where the C function gives an error raises the error class of the binding, with the input or output name. A bad `std_dev` raises an error that names `std_dev`. A list or array with an uncertain element raises `TypeError`: pass scalars.
+
+Use one uncertain input in two calls and subtract the results: the deviation follows the combined derivative, not that of independent values, when the number type of the caller tracks its sources.
