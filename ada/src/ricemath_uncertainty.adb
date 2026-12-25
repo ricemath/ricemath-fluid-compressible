@@ -91,16 +91,15 @@ package body Ricemath_Uncertainty is
    end Build;
 
    function Numeric
-     (X, U, Lows : F.Gradient;
-      Names      : String;
-      R          : F.Correlation) return F.Measured_Result
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Result
    is
-      N       : constant Positive := X'Length;
-      Levels  : constant := 6;
-      Base    : constant F.Result := Plain (X);
-      G       : F.Gradient (1 .. N) := [others => F.Zero];
-      Start   : Positive := Names'First;
-      Index   : Positive := 1;
+      N      : constant Positive := X'Length;
+      Levels : constant := 6;
+      Base   : constant F.Result := Plain (X);
+      G      : F.Gradient (1 .. N) := [others => F.Zero];
+      Start  : Positive := Names'First;
+      Index  : Positive := 1;
 
       function Fail (E : F.Result) return F.Measured_Result
       is (False, E.Kind, E.Name_Length, E.Reason_Length, 0, E.Failure);
@@ -128,8 +127,12 @@ package body Ricemath_Uncertainty is
       function Derivative (I : Positive) return Real is
          T     : array (0 .. Levels, 0 .. Levels) of Real :=
            [others => [others => F.Zero]];
-         H     : Real := F.Half * F.Half * F.Half * F.Half
-                         * (if abs X (I) > F.Half then abs X (I) else F.Half);
+         H     : Real :=
+           F.Half
+           * F.Half
+           * F.Half
+           * F.Half
+           * (if abs X (I) > F.Half then abs X (I) else F.Half);
          Ok    : Boolean := False;
          Best  : Real := F.Zero;
          Err   : Real := F.Zero;
@@ -184,13 +187,12 @@ package body Ricemath_Uncertainty is
    end Numeric;
 
    function Numeric_Inverse
-     (X, U, Lows : F.Gradient;
-      Names      : String;
-      R          : F.Correlation) return F.Measured_Result
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Result
    is
       function By_Plain is new Numeric (Plain);
       function By_Forward is new Numeric (Forward);
-      Base  : constant F.Measured_Result := By_Plain (X, U, Lows, Names, R);
+      Base : constant F.Measured_Result := By_Plain (X, U, Lows, Names, R);
    begin
       if not Base.Ok then
          return Base;

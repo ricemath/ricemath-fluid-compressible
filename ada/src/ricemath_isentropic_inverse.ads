@@ -57,8 +57,8 @@ package Ricemath_Isentropic_Inverse with SPARK_Mode => Off is
    function Isentropic_Mach_From_Area_Ratio
      (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result;
    function Isentropic_Mach_From_Area_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2

@@ -42,9 +42,8 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
    generic
       with function Plain (X : F.Gradient) return F.Result;
    function Numeric
-     (X, U, Lows : F.Gradient;
-      Names      : String;
-      R          : F.Correlation) return F.Measured_Result;
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Result;
 
    --  As Numeric, for an inverse of a smooth Forward (gamma, x) function:
    --  the gradient comes from the slopes of Forward at the solution, which
@@ -53,7 +52,6 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
       with function Plain (X : F.Gradient) return F.Result;
       with function Forward (X : F.Gradient) return F.Result;
    function Numeric_Inverse
-     (X, U, Lows : F.Gradient;
-      Names      : String;
-      R          : F.Correlation) return F.Measured_Result;
+     (X, U, Lows : F.Gradient; Names : String; R : F.Correlation)
+      return F.Measured_Result;
 end Ricemath_Uncertainty;

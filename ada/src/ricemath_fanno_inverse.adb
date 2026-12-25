@@ -23,8 +23,8 @@ package body Ricemath_Fanno_Inverse is
      [others => [others => F.Zero]];
 
    function Fanno_Mach_From_Friction_Parameter
-     (Gamma, Value : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Value : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Fanno_Mach_From_Friction_Parameter (V (1), V (2), Branch));
@@ -56,8 +56,8 @@ package body Ricemath_Fanno_Inverse is
    end Fanno_Mach_From_Friction_Parameter;
 
    function Fanno_Mach_From_Total_Pressure_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Fanno_Mach_From_Total_Pressure_Ratio (V (1), V (2), Branch));

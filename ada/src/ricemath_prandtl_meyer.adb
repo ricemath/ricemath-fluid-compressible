@@ -119,8 +119,8 @@ package body Ricemath_Prandtl_Meyer is
      [others => [others => F.Zero]];
 
    function Expansion_Fan_Mach
-     (Gamma, Mach, Turn : F.Measured;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Mach, Turn : F.Measured; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Expansion_Fan_Mach (V (1), V (2), V (3)));
@@ -158,28 +158,14 @@ package body Ricemath_Prandtl_Meyer is
       is (Mach_Angle (V (1)));
       function Run is new U.Numeric (Plain_Call);
    begin
-      return
-        Run
-          ([Mach.Value],
-           [Mach.Std_Dev],
-           [1.0],
-           "mach",
-           R);
+      return Run ([Mach.Value], [Mach.Std_Dev], [1.0], "mach", R);
    end Mach_Angle;
 
-   function Mach_Angle
-     (Mach : F.Measured) return F.Measured_Result
-   is
+   function Mach_Angle (Mach : F.Measured) return F.Measured_Result is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Mach_Angle (V (1)));
       function Run is new U.Numeric (Plain_Call);
    begin
-      return
-        Run
-          ([Mach.Value],
-           [Mach.Std_Dev],
-           [1.0],
-           "mach",
-           No_R);
+      return Run ([Mach.Value], [Mach.Std_Dev], [1.0], "mach", No_R);
    end Mach_Angle;
 end Ricemath_Prandtl_Meyer;

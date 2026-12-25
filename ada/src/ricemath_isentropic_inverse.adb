@@ -119,8 +119,8 @@ package body Ricemath_Isentropic_Inverse is
    end Isentropic_Mach_From_Density_Ratio;
 
    function Isentropic_Mach_From_Area_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Isentropic_Mach_From_Area_Ratio (V (1), V (2), Branch));

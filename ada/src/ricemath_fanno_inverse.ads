@@ -28,8 +28,8 @@ package Ricemath_Fanno_Inverse with SPARK_Mode => Off is
    function Fanno_Mach_From_Friction_Parameter
      (Gamma, Value : F.Measured; Branch : Regime) return F.Measured_Result;
    function Fanno_Mach_From_Friction_Parameter
-     (Gamma, Value : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Value : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -39,8 +39,8 @@ package Ricemath_Fanno_Inverse with SPARK_Mode => Off is
    function Fanno_Mach_From_Total_Pressure_Ratio
      (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result;
    function Fanno_Mach_From_Total_Pressure_Ratio
-     (Gamma, Ratio : F.Measured; Branch : Regime;
-      R : F.Correlation) return F.Measured_Result
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
