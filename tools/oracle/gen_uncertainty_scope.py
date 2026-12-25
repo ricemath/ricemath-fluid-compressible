@@ -366,7 +366,8 @@ for path in sorted((ROOT / "src").glob("*.rs")):
         if path.name == "nozzle.rs":
             text += (
                 f"| `{name}` | "
-                f"In scope | "
+                f"Out of scope: Rust-only module; the _u forms are in the module "
+                f"and the other languages follow | "
                 f"positive areas, pressures and temperatures; gamma > 1 | "
                 f"Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, "
                 f"curvature jumps; regime limits r1, r2, r3; "
