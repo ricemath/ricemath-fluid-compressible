@@ -7,9 +7,9 @@ use core::sync::atomic::AtomicPtr;
 
 /// Pointers to the exported C functions.
 #[used]
+pub(crate) static KEEP: [AtomicPtr<()>; 384] = [
     AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_adiabatic_mass_flux as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::pipe_flow::rm_comp_adiabatic_mass_flux_f32 as *mut ()),
-pub(crate) static KEEP: [AtomicPtr<()>; 384] = [
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_conical_shock_flow_taylor_maccoll as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::x28::rm_comp_conical_shock_flow_taylor_maccoll_f32 as *mut ()),
     AtomicPtr::new(ricemath_fluid_compressible_capi::uncertain_calls::rm_comp_conical_shock_flow_taylor_maccoll_f32_propagate as *mut ()),
