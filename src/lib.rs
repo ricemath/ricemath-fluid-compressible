@@ -88,6 +88,7 @@ pub mod normal_shock;
 pub mod normal_shock_inverse;
 pub mod oblique;
 pub mod oblique_wave;
+pub mod pipe_flow;
 pub mod prandtl_meyer;
 pub mod rayleigh;
 pub mod rayleigh_inverse;
@@ -154,6 +155,11 @@ pub use oblique::{
     oblique_shock_sonic_wave_angle,
 };
 pub use oblique_wave::oblique_shock_wave_angle;
+pub use pipe_flow::{
+    AdiabaticFlow, IsothermalFlow, adiabatic_mass_flux, isothermal_choke_pressure_ratio,
+    isothermal_inlet_pressure, isothermal_mass_flux, isothermal_outlet_pressure,
+    volumetric_flow_at_reference,
+};
 pub use prandtl_meyer::{
     expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
     prandtl_meyer_max_angle,
