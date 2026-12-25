@@ -249,6 +249,13 @@ func AdiabaticMassFlux[T Float](gamma, p1, t1, p2, gasConstant, loss T) (Adiabat
 		t2, err := value(t1 / tc)
 		return AdiabaticFlow[T]{MassFlux: g, Mach1: mChoke, Mach2: 1, Temperature2: t2, OutletPressure: p1 * rc, Choked: true}, err
 	}
+	return adiabaticSubsonic(gamma, p1, t1, p2, gasConstant, n, mChoke)
+}
+
+// adiabaticSubsonic solves the unchoked adiabatic case for the inlet Mach number.
+func adiabaticSubsonic[T Float](gamma, p1, t1, p2, gasConstant, n, mChoke T) (AdiabaticFlow[T], error) {
+	var zero AdiabaticFlow[T]
+	flux := func(m1 T) T { return T(p1*m1) * sqrt(gamma/T(gasConstant*t1)) }
 	target := p2 / p1
 	outlet := func(m1 T) (T, error) {
 		fp, err := FannoFrictionParameter(gamma, m1)
