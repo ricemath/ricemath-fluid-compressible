@@ -1,1 +1,2 @@
 Java compat: added CompatibilityTest, snapshot, feature, README section, gate step; next run gate
+- 2026-12-25T00:14:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-27112bdcf8ed45ebae7c0ac1c222786b.md, java/README.md, java/src/test/java/com/ricemath/fluidcompressible/CompatibilityTest.java, tests/data/java_plain_api.txt, tests/features/java_compressible_compatibility.feature, tools/capi/gen_java_plain_api.py, tools/gate.sh.
