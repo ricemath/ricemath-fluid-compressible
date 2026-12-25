@@ -76,7 +76,8 @@ def test_pyo3_manifest_pins_and_features() -> None:
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text())
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["dependencies"]["ricemath-fluid-compressible"]["path"] == "../.."
     names = [n for key in ("dependencies", "dev-dependencies") for n in manifest.get(key, {})]
