@@ -89,6 +89,17 @@ pub fn regime_code(r: NozzleRegime) -> i32 {
         _ => 4,
     }
 }
+/// # Safety
+/// `input` is null or valid for one read.
+unsafe fn read_input<S: Copy>(input: *const S) -> Result<S, Error> {
+    // SAFETY: the caller guarantees that a non-null input is valid for one read.
+    unsafe { input.as_ref() }
+        .copied()
+        .ok_or(Error::InvalidInput {
+            name: "input",
+            reason: "the pointer is null",
+        })
+}
 fn formula(code: i32) -> Result<p::PipelineFormula, Error> {
     usize::try_from(code)
         .ok()
@@ -101,7 +112,7 @@ fn formula(code: i32) -> Result<p::PipelineFormula, Error> {
 
 /// # Safety
 /// `out` is null or valid for `N` values; `detail` is null or valid for one struct.
-unsafe fn run<T: Float, O: Copy, const N: usize>(
+unsafe fn run<O: Copy, const N: usize>(
     names: &[&str],
     out: *mut O,
     detail: *mut RmCompErrorDetail,
@@ -110,7 +121,9 @@ unsafe fn run<T: Float, O: Copy, const N: usize>(
     let write = |values: [O; N]| {
         for (index, value) in values.iter().enumerate() {
             // SAFETY: invoke checked non-null; the caller guarantees room for all results.
-            unsafe { out.add(index).write(*value) };
+            let slot = unsafe { out.add(index) };
+            // SAFETY: `slot` is one of those results.
+            unsafe { slot.write(*value) };
         }
     };
     finish(
@@ -132,7 +145,7 @@ macro_rules! plain {
         pub unsafe extern "C" fn $name($($arg: $t,)+ out: *mut $o, detail: *mut RmCompErrorDetail) -> i32 {
             let body = |$($arg: $t),+| -> Result<[$o; $n], Error> { $body };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
-            unsafe { run::<$t, $o, $n>(&[$(stringify!($arg),)+ "out"], out, detail, || body($($arg),+)) }
+            unsafe { run::<$o, $n>(&[$(stringify!($arg),)+ "out"], out, detail, || body($($arg),+)) }
         }
     };
 }
@@ -209,7 +222,7 @@ macro_rules! regime {
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
             unsafe {
-                run::<$t, i32, 1>(
+                run::<i32, 1>(
                     &["area_ratio", "back_pressure_ratio", "k", "out"],
                     out,
                     detail,
@@ -254,7 +267,7 @@ macro_rules! pipeline {
                 Ok([p::pipeline_flow(formula(formula_code)?, &i)?])
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
-            unsafe { run::<$t, $t, 1>(&["formula", "input", "out"], out, detail, body) }
+            unsafe { run::<$t, 1>(&["formula", "input", "out"], out, detail, body) }
         }
         /// Flow of all eight formulas, in the order of the formula codes; returns the status code.
         /// # Safety
@@ -277,7 +290,7 @@ macro_rules! pipeline {
                 Ok(all)
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
-            unsafe { run::<$t, $t, 8>(&["input", "out"], out, detail, body) }
+            unsafe { run::<$t, 8>(&["input", "out"], out, detail, body) }
         }
     };
 }
@@ -308,12 +321,13 @@ macro_rules! pipeline_solve {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(formula_code: i32, input: *const $s, q: $t, out: *mut $t, detail: *mut RmCompErrorDetail) -> i32 {
             let body = || {
-                // SAFETY: the caller guarantees a non-null input is valid for one read.
-                let i: PipelineInput<$t> = to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput { name: "input", reason: "the pointer is null" })?);
+                // SAFETY: the caller keeps the contract of this function.
+                let s = unsafe { read_input(input) }?;
+                let i: PipelineInput<$t> = to_input!(s);
                 Ok([$f(formula(formula_code)?, &i, q)?])
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
-            unsafe { run::<$t, $t, 1>(&["formula", "input", "q", "out"], out, detail, body) }
+            unsafe { run::<$t, 1>(&["formula", "input", "q", "out"], out, detail, body) }
         }
     };
 }
