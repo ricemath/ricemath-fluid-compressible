@@ -8,8 +8,8 @@ use core::{
 };
 use ricemath_fluid_compressible::{self as math, Error, Float, Regime, ShockBranch};
 use ricemath_fluid_compressible_capi::{branch_from_code, error_status, regime_from_code};
-pub mod uncertain;
 pub mod pipe;
+pub mod uncertain;
 pub mod x28;
 
 /// C error record: initially all zero, then status is set. `InvalidInput` fills name

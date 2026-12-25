@@ -41,7 +41,11 @@ fn call<T: Float>(n: u32, a: &[f64]) -> Result<([f64; 6], usize), Error> {
         }
         1 => {
             let f = p::isothermal_mass_flux(v0, v1, v2, v3, v4, v5, v6)?;
-            out[..3].copy_from_slice(&[f.mass_flux.to_f64(), f.outlet_pressure.to_f64(), flag(f.choked)]);
+            out[..3].copy_from_slice(&[
+                f.mass_flux.to_f64(),
+                f.outlet_pressure.to_f64(),
+                flag(f.choked),
+            ]);
             3
         }
         2 => {
