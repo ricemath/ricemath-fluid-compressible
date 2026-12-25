@@ -21,8 +21,7 @@ package Ricemath_Oblique_Wave with SPARK_Mode => Off is
    function Oblique_Shock_Wave_Angle
      (Gamma, Mach, Theta : F.Measured;
       Branch             : Shock_Branch;
-      R                  : F.Correlation)
-      return F.Measured_Result
+      R                  : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 3

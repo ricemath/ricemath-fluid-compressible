@@ -51,8 +51,7 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
    function Normal_Shock_Pitot_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Normal_Shock_Pitot_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -62,8 +61,7 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
    function Normal_Shock_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Normal_Shock_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -73,8 +71,7 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
    function Normal_Shock_Temperature_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Normal_Shock_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -84,8 +81,7 @@ package Ricemath_Normal_Shock with SPARK_Mode => Off is
    function Normal_Shock_Total_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Normal_Shock_Total_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2

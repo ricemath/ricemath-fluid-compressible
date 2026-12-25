@@ -207,13 +207,7 @@ package body Ricemath_Prandtl_Meyer is
       is (Prandtl_Meyer_Max_Angle (V (1)));
       function Run is new U.Numeric (Plain_Call);
    begin
-      return
-        Run
-          ([Gamma.Value],
-           [Gamma.Std_Dev],
-           [1.0],
-           "gamma",
-           R);
+      return Run ([Gamma.Value], [Gamma.Std_Dev], [1.0], "gamma", R);
    end Prandtl_Meyer_Max_Angle;
 
    function Prandtl_Meyer_Max_Angle
@@ -223,13 +217,7 @@ package body Ricemath_Prandtl_Meyer is
       is (Prandtl_Meyer_Max_Angle (V (1)));
       function Run is new U.Numeric (Plain_Call);
    begin
-      return
-        Run
-          ([Gamma.Value],
-           [Gamma.Std_Dev],
-           [1.0],
-           "gamma",
-           No_R);
+      return Run ([Gamma.Value], [Gamma.Std_Dev], [1.0], "gamma", No_R);
    end Prandtl_Meyer_Max_Angle;
 
    function Prandtl_Meyer_Mach

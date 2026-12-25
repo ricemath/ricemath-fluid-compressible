@@ -29,8 +29,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -40,8 +39,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Temperature_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -51,8 +49,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Density_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Density_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -62,8 +59,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Velocity_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Velocity_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -73,8 +69,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Total_Temperature_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Total_Temperature_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -84,8 +79,7 @@ package Ricemath_Rayleigh with SPARK_Mode => Off is
    function Rayleigh_Total_Pressure_Ratio
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Rayleigh_Total_Pressure_Ratio
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2

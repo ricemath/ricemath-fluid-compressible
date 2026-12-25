@@ -51,8 +51,7 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
    function Prandtl_Meyer_Angle
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Prandtl_Meyer_Angle
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -62,8 +61,7 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
    function Prandtl_Meyer_Max_Angle
      (Gamma : F.Measured) return F.Measured_Result;
    function Prandtl_Meyer_Max_Angle
-     (Gamma : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 1
@@ -73,8 +71,7 @@ package Ricemath_Prandtl_Meyer with SPARK_Mode => Off is
    function Prandtl_Meyer_Mach
      (Gamma, Nu : F.Measured) return F.Measured_Result;
    function Prandtl_Meyer_Mach
-     (Gamma, Nu : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Nu : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2

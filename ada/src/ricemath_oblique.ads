@@ -58,8 +58,7 @@ package Ricemath_Oblique with SPARK_Mode => Off is
    function Oblique_Shock_Max_Deflection
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Oblique_Shock_Max_Deflection
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -69,8 +68,7 @@ package Ricemath_Oblique with SPARK_Mode => Off is
    function Oblique_Shock_Max_Deflection_Wave_Angle
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Oblique_Shock_Max_Deflection_Wave_Angle
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -80,8 +78,7 @@ package Ricemath_Oblique with SPARK_Mode => Off is
    function Oblique_Shock_Sonic_Deflection
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Oblique_Shock_Sonic_Deflection
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
@@ -91,8 +88,7 @@ package Ricemath_Oblique with SPARK_Mode => Off is
    function Oblique_Shock_Sonic_Wave_Angle
      (Gamma, Mach : F.Measured) return F.Measured_Result;
    function Oblique_Shock_Sonic_Wave_Angle
-     (Gamma, Mach : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2

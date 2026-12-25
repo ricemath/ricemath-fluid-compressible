@@ -62,8 +62,7 @@ package Ricemath_Rayleigh_Inverse with SPARK_Mode => Off is
    function Rayleigh_Mach_From_Pressure_Ratio
      (Gamma, Ratio : F.Measured) return F.Measured_Result;
    function Rayleigh_Mach_From_Pressure_Ratio
-     (Gamma, Ratio : F.Measured; R : F.Correlation)
-      return F.Measured_Result
+     (Gamma, Ratio : F.Measured; R : F.Correlation) return F.Measured_Result
    with
      Pre =>
        R'Length (1) = 2
