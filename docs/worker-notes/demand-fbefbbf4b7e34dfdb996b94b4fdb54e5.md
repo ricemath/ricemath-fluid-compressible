@@ -1,2 +1,3 @@
 - Plan: make tests that start cc/c++/python3 skip when tool missing (tool_present helper), keep gate failing under RICEMATH_REPO_TESTS=1, prove with stripped PATH run.
 - Review findings concern gate.sh assertions and tool_present wiring in tests/ada_*.rs, scope_gate_check.rs; check those first.
+- 14:35 started no-tool proof run in background, log /tmp/proof_run.log
