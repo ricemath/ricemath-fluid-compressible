@@ -4359,7 +4359,7 @@ println!("{result:?}");
 
 ### `isothermal_choke_pressure_ratio`
 
-**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum. The ratio is the inlet pressure over the pressure at that point.
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
 
 **Call:**
 
@@ -4398,7 +4398,7 @@ Ok(6.693448928038759)
 
 ### `isothermal_mass_flux`
 
-**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends. If the outlet pressure is below the choke pressure, the flow stays at its maximum and `choked` is true.
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
 
 **Call:**
 
