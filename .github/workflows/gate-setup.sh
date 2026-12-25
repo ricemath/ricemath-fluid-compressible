@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
+sudo apt-get install -y build-essential clang-tidy cppcheck gnucobol gcc-mingw-w64-x86-64 \
   gfortran libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
   octave perltidy r-base r-cran-testthat wine wine64
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
