@@ -3,6 +3,7 @@
 
 import ctypes
 import functools
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -132,6 +133,17 @@ def _default_path() -> Path:
     return ROOT / "target" / "release" / library_name()
 
 
+def _module_path() -> Path | None:
+    """Return the file of the pyo3 module, found without an import (it holds the C exports)."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    return Path(spec.origin)
+
+
 def _bind(lib: ctypes.CDLL) -> None:
     kinds = {"i": ctypes.c_int32}
     for name, letters in PROTOTYPES.items():
@@ -172,7 +184,7 @@ def load() -> ctypes.CDLL:
     """Load the C library once.
 
     The places, in order: the path in the environment, `_lib/` next to this file (an
-    installed wheel), the release build of the checkout.
+    installed wheel), the release build of the checkout, the file of the pyo3 module.
     """
     given = os.environ.get(LIB_ENV)
     bundled = _bundled_path()
@@ -181,11 +193,14 @@ def load() -> ctypes.CDLL:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
-    else:
+    elif default.is_file():
         path = default
+    else:
+        path = _module_path() or default
     if not path.is_file():
         message = (
-            f"library not found: {LIB_ENV}={given!r}, bundled {bundled} and default {default}"
+            f"library not found: {LIB_ENV}={given!r}, bundled {bundled}, default {default}"
+            f" and module file {_module_path()}"
         )
         raise LibraryNotFoundError(message)
     lib = ctypes.CDLL(str(path))
