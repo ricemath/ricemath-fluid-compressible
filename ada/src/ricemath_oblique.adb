@@ -1,7 +1,10 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ricemath_Fanno;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Oblique is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shared is new Ricemath_Fanno (Real, F);
    function Inputs (G, M : Real) return F.Result;
    function Inputs (G, M : Real) return F.Result
@@ -116,4 +119,201 @@ package body Ricemath_Oblique is
    is (Critical (Gamma, Mach, True, True));
    function Oblique_Shock_Sonic_Deflection (Gamma, Mach : Real) return F.Result
    is (Critical (Gamma, Mach, True, False));
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Oblique_Shock_Deflection
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Deflection (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           R);
+   end Oblique_Shock_Deflection;
+
+   function Oblique_Shock_Deflection
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Deflection (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           No_R);
+   end Oblique_Shock_Deflection;
+
+   function Oblique_Shock_Downstream_Mach
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Downstream_Mach (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           R);
+   end Oblique_Shock_Downstream_Mach;
+
+   function Oblique_Shock_Downstream_Mach
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Downstream_Mach (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           No_R);
+   end Oblique_Shock_Downstream_Mach;
+
+   function Oblique_Shock_Max_Deflection
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Max_Deflection (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Oblique_Shock_Max_Deflection;
+
+   function Oblique_Shock_Max_Deflection
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Max_Deflection (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Oblique_Shock_Max_Deflection;
+
+   function Oblique_Shock_Max_Deflection_Wave_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Max_Deflection_Wave_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Oblique_Shock_Max_Deflection_Wave_Angle;
+
+   function Oblique_Shock_Max_Deflection_Wave_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Max_Deflection_Wave_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Oblique_Shock_Max_Deflection_Wave_Angle;
+
+   function Oblique_Shock_Sonic_Deflection
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Sonic_Deflection (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Oblique_Shock_Sonic_Deflection;
+
+   function Oblique_Shock_Sonic_Deflection
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Sonic_Deflection (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Oblique_Shock_Sonic_Deflection;
+
+   function Oblique_Shock_Sonic_Wave_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Sonic_Wave_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Oblique_Shock_Sonic_Wave_Angle;
+
+   function Oblique_Shock_Sonic_Wave_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Sonic_Wave_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Oblique_Shock_Sonic_Wave_Angle;
+
 end Ricemath_Oblique;
