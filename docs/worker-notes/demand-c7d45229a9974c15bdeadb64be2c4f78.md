@@ -1,0 +1,2 @@
+- Plan: add tests/tool_present helper, make tests skip when program missing unless RICEMATH_REPO_TESTS=1; verify with empty PATH run.
+- 18:27 started proof run (log /tmp/probe_run169466.log)
