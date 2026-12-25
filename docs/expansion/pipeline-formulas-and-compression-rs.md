@@ -68,4 +68,4 @@ closed form except for Spitzglass and Oliphant (bisection of `ln D` on 1e-4 m to
 
 ## Languages that have the functions now
 
-C and Python (ctypes) have the plain functions, in the same header and module as the nozzle functions. The `_u`, `_propagate` and `_budget` forms and the other languages do not have them yet.
+C and Python (ctypes) have the plain functions, in the same header and module as the nozzle functions, and Go (`go/nozzle.go`, `go/pipeline_formulas.go`, `go/compression_work.go`) and Ada (`ada/src/ricemath_nozzle_pipeline.ads`) have the plain functions. WebAssembly, JavaScript and the Excel add-in do not have them yet. The `_u`, `_propagate` and `_budget` forms and the other languages do not have them yet.
