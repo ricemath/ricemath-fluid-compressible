@@ -2030,6 +2030,429 @@ assert!((q - 0.7738).abs() < 1e-3);
 
 **Method:** Closed formula.
 
+## Gas pipeline formulas and compression (Rust modules `pipeline` and `compression`)
+
+These functions are public through their named Rust modules. Each pipeline formula is empirical, made for natural gas in the turbulent range, and its constants are rounded unit conversions of formulas in US units. Formulas: Weymouth, Panhandle A, Panhandle B, Spitzglass (high pressure), Oliphant, Fritzsche, Muller, IGT. `E` (`efficiency`) multiplies the flow. Units are SI.
+
+### pipeline_flow
+
+**In plain words:** Gives the gas flow in a long pipeline from the named formula (Weymouth, Panhandle A and B, Spitzglass high pressure, Oliphant, Fritzsche, Muller or IGT).
+
+**Inputs:** `formula`, and a `PipelineInput` (`PipelineInput::new` sets `t_std` = 288.7 K, `p_std` = 101325 Pa, `z_avg` = 1, `efficiency` = 1, `viscosity` = 1e-5 Pa s): `sg`, `t_avg` (K), `length` (m), `diameter` (m), `p1`, `p2` (Pa, absolute).
+
+**Result:** The volume flow in m^3/s at the standard state.
+
+**It fails when:** An input is not finite or not above 0 (`Error::InvalidInput`, with the name of the input), `p2 >= p1` (name `p2`), or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let q = pipeline_flow(PipelineFormula::Weymouth, &i).unwrap();
+assert!((q - 34.867).abs() < 1e-3);
+```
+
+**Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
+
+### pipeline_flow_all
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+**Inputs:** A `PipelineInput` and `out: &mut [T; 8]`.
+
+**Result:** `out` holds the eight flows in m^3/s.
+
+**It fails when:** An input is not finite or not above 0 (`Error::InvalidInput`, with the name of the input), `p2 >= p1` (name `p2`), or the result is not finite (`Error::NoValue`). `out` is not changed on an error.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let mut out = [0.0; 8];
+pipeline_flow_all(&i, &mut out).unwrap();
+assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
+```
+
+**Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
+
+### pipeline_inlet_pressure
+
+**In plain words:** Gives the inlet pressure that carries a given flow with a given outlet pressure.
+
+**Inputs:** `formula`, a `PipelineInput` (the field `p1` is not used) and the flow `q` in m^3/s at the standard state.
+
+**Result:** The inlet pressure in Pa.
+
+**It fails when:** An input or `q` is not valid (`Error::InvalidInput`) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let q = pipeline_flow(PipelineFormula::Igt, &i).unwrap();
+let p1 = pipeline_inlet_pressure(PipelineFormula::Igt, &i, q).unwrap();
+assert!((p1 - 9.0e6).abs() < 1e-3);
+```
+
+**Method:** Closed form: solve the formula for `p1^2 - p2^2`.
+
+### pipeline_outlet_pressure
+
+**In plain words:** Gives the outlet pressure that results from a given flow and inlet pressure.
+
+**Inputs:** `formula`, a `PipelineInput` (the field `p2` is not used) and `q` in m^3/s.
+
+**Result:** The outlet pressure in Pa.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`); `q` is above the flow at zero outlet pressure (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let q = pipeline_flow(PipelineFormula::Weymouth, &i).unwrap();
+let p2 = pipeline_outlet_pressure(PipelineFormula::Weymouth, &i, q).unwrap();
+assert!((p2 - 2.0e6).abs() < 1e-3);
+```
+
+**Method:** Closed form.
+
+### pipeline_length
+
+**In plain words:** Gives the pipe length that carries a given flow between two pressures.
+
+**Inputs:** `formula`, a `PipelineInput` (the field `length` is not used) and `q`.
+
+**Result:** The length in m.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`), or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let q = pipeline_flow(PipelineFormula::PanhandleA, &i).unwrap();
+let l = pipeline_length(PipelineFormula::PanhandleA, &i, q).unwrap();
+assert!((l - 160_000.0).abs() < 1e-6);
+```
+
+**Method:** Closed form.
+
+### pipeline_diameter
+
+**In plain words:** Gives the inner diameter that carries a given flow between two pressures.
+
+**Inputs:** `formula`, a `PipelineInput` (the field `diameter` is not used) and `q`.
+
+**Result:** The diameter in m.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`); no diameter from 1e-4 m to 1e3 m gives `q` for Spitzglass or Oliphant (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let q = pipeline_flow(PipelineFormula::Oliphant, &i).unwrap();
+let d = pipeline_diameter(PipelineFormula::Oliphant, &i, q).unwrap();
+assert!((d - 0.34).abs() < 1e-9);
+```
+
+**Method:** Closed form, except Spitzglass and Oliphant: bisection of `ln D`.
+
+### pipeline_flow_u
+
+**In plain words:** Gives the flow with its standard deviation from the standard deviations of the inputs.
+
+**Inputs:** `formula`, a `PipelineInput` and a `PipelineStdDev` (`PipelineStdDev::exact()` has all zeros).
+
+**Result:** `Uncertain` with the flow and its standard deviation.
+
+**It fails when:** As `pipeline_flow`, or a standard deviation is negative or not finite (`UncertainError`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let mut sd = PipelineStdDev::exact();
+sd.diameter = 0.0034;
+let r = pipeline_flow_u(PipelineFormula::Weymouth, &i, &sd).unwrap();
+assert!(r.std_dev > 0.0 && r.std_dev < r.value);
+```
+
+**Method:** First order: the relative variance is the sum of (exponent times relative standard deviation)^2; for `p1` and `p2` the slope is `n Q 2 p / (p1^2 - p2^2)`.
+
+### pipeline_flow_propagate
+
+**In plain words:** Gives the flow, its standard deviation and the full gradient, with an optional correlation matrix, for the 11 inputs in the order `sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std`.
+
+**Inputs:** `formula`, a `PipelineInput`, `[T; 11]` standard deviations, `Option<&[[T; 11]; 11]>`.
+
+**Result:** `Propagated<T, 11>`.
+
+**It fails when:** As `pipeline_flow_u`, or the matrix is not valid (`UncertainError::BadCorrelation`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let mut sd = [0.0; 11];
+sd[3] = 0.001;
+let p = pipeline_flow_propagate(PipelineFormula::Weymouth, &i, sd, None).unwrap();
+assert!(p.output.std_dev > 0.0);
+```
+
+**Method:** As `pipeline_flow_u`.
+
+### pipeline_flow_budget
+
+**In plain words:** Tells which input drives the uncertainty of the flow: the share of each input in the variance.
+
+**Inputs:** `formula`, a `PipelineInput` and a `PipelineStdDev`.
+
+**Result:** `[T; 11]` shares that add to 1 (all 0 when every standard deviation is 0).
+
+**It fails when:** As `pipeline_flow_propagate`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipeline::*;
+let i = PipelineInput::new(0.693_f64, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6);
+let mut sd = PipelineStdDev::exact();
+sd.diameter = 0.0034;
+let b = pipeline_flow_budget(PipelineFormula::Weymouth, &i, &sd).unwrap();
+assert!((b[3] - 1.0).abs() < 1e-12);
+```
+
+**Method:** Share = (gradient times standard deviation)^2 over the sum.
+
+### isothermal_work_compression
+
+**In plain words:** Gives the work to compress a gas at constant temperature.
+
+**Inputs:** `p1`, `p2` (Pa), `t` (K), `z`, all above 0.
+
+**Result:** Work in J/mol.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let w = isothermal_work_compression(1e5_f64, 1e6, 300.0, 1.0).unwrap();
+assert!((w - 5743.427304244769).abs() < 1e-8);
+```
+
+**Method:** `Z R T ln(P2/P1)`, `R` = 8.31446261815324 J/(mol K).
+
+### isentropic_work_compression
+
+**In plain words:** Gives the work to compress a gas along an isentrope, with the compressor efficiency.
+
+**Inputs:** `t1` (K), `k` above 1, `p1`, `p2` (Pa), `z`, `eta` in (0, 1].
+
+**Result:** Work in J/mol.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let w = isentropic_work_compression(300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78).unwrap();
+assert!((w - 10416.876986384483).abs() < 1e-7);
+```
+
+**Method:** `(k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
+
+### isentropic_t_rise_compression
+
+**In plain words:** Gives the outlet temperature of a compressor.
+
+**Inputs:** `t1` (K), `p1`, `p2` (Pa), `k` above 1, `eta` in (0, 1].
+
+**Result:** Outlet temperature in K.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let t = isentropic_t_rise_compression(286.8_f64, 54050.0, 432400.0, 1.4, 1.0).unwrap();
+assert!((t - 519.5230938217769).abs() < 1e-9);
+```
+
+**Method:** `T1 + T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
+
+### polytropic_exponent
+
+**In plain words:** Gives the polytropic exponent from the polytropic efficiency.
+
+**Inputs:** `k` above 1, `eta_p` in (0, 1].
+
+**Result:** The exponent `n`.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`). `1 - k (1 - eta_p) <= 0` gives `Error::NoValue`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let n = polytropic_exponent(1.4_f64, 0.78).unwrap();
+assert!((n - 1.5780346820809246).abs() < 1e-14);
+```
+
+**Method:** `n = k eta_p / (1 - k (1 - eta_p))`.
+
+### polytropic_efficiency_from_exponent
+
+**In plain words:** Gives the polytropic efficiency from the exponent (inverse of `polytropic_exponent`).
+
+**Inputs:** `k` above 1, `n` above 1.
+
+**Result:** `eta_p` in (0, 1].
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`). An efficiency outside (0, 1] gives `Error::NoValue`.
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let e = polytropic_efficiency_from_exponent(1.4_f64, 1.5780346820809246).unwrap();
+assert!((e - 0.78).abs() < 1e-14);
+```
+
+**Method:** `eta_p = n (k - 1) / (k (n - 1))`.
+
+### isentropic_efficiency_from_polytropic
+
+**In plain words:** Gives the isentropic efficiency of a compressor from its polytropic efficiency.
+
+**Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_p` in (0, 1].
+
+**Result:** `eta_s`.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let e = isentropic_efficiency_from_polytropic(10.0_f64, 1.4, 0.78).unwrap();
+assert!((e - 0.7027614191263859).abs() < 1e-14);
+```
+
+**Method:** `[PR^((k-1)/k) - 1] / [PR^((k-1)/(k eta_p)) - 1]` (derived for this library, not read in a source).
+
+### polytropic_efficiency_from_isentropic
+
+**In plain words:** Gives the polytropic efficiency from the isentropic efficiency.
+
+**Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_s` in (0, 1].
+
+**Result:** `eta_p`.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let s = isentropic_efficiency_from_polytropic(10.0_f64, 1.4, 0.78).unwrap();
+let p = polytropic_efficiency_from_isentropic(10.0_f64, 1.4, s).unwrap();
+assert!((p - 0.78).abs() < 1e-12);
+```
+
+**Method:** Bisection of `eta_p` on (0, 1].
+
+### compression_power
+
+**In plain words:** Gives the compressor power from the work per mole and the molar flow.
+
+**Inputs:** `work_per_mol` (J/mol), `molar_flow` (mol/s), both above 0.
+
+**Result:** Power in W.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+assert_eq!(compression_power(1000.0_f64, 2.0), Ok(2000.0));
+```
+
+**Method:** Product.
+
+### compression_power_mass
+
+**In plain words:** Gives the compressor power from the work per mole, the molar mass and the mass flow.
+
+**Inputs:** `work_per_mol` (J/mol), `molar_mass` (kg/mol), `mass_flow` (kg/s), all above 0.
+
+**Result:** Power in W.
+
+**It fails when:** An input is not valid (`Error::InvalidInput`, with the name of the input) or the result is not finite (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+assert_eq!(compression_power_mass(1000.0_f64, 0.5, 2.0), Ok(4000.0));
+```
+
+**Method:** `work * mass_flow / molar_mass`.
+
+### isothermal_work_compression_u
+
+**In plain words:** Gives the isothermal work with its standard deviation.
+
+**Inputs:** Values `[p1, p2, t, z]` and standard deviations (also `_propagate` with a correlation matrix and the gradient).
+
+**Result:** `Uncertain` work in J/mol.
+
+**It fails when:** As `isothermal_work_compression`, or a standard deviation is not valid (`UncertainError`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let r = isothermal_work_compression_u([1e5_f64, 1e6, 300.0, 1.0], [0.0, 0.0, 3.0, 0.0]).unwrap();
+assert!((r.std_dev / r.value - 0.01).abs() < 1e-12);
+```
+
+**Method:** First order, exact derivatives.
+
+### isentropic_work_compression_u
+
+**In plain words:** Gives the isentropic work with its standard deviation.
+
+**Inputs:** Values `[t1, k, p1, p2, z, eta]` and standard deviations (also `_propagate`).
+
+**Result:** `Uncertain` work in J/mol.
+
+**It fails when:** As `isentropic_work_compression`, or a standard deviation is not valid (`UncertainError`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::compression::*;
+let r = isentropic_work_compression_u([300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78], [1.0, 0.0, 0.0, 0.0, 0.0, 0.0]).unwrap();
+assert!(r.std_dev > 0.0);
+```
+
+**Method:** First order, exact derivatives.
+
 ## Further flow models (Rust module APIs)
 
 These functions are public through their named Rust modules.
