@@ -1,5 +1,7 @@
-"""Write fortran/src/ricemath_fluid_compressible_x28.f90 from the X28 C header
-(capi/include/ricemath_fluid_compressible_x28.h).
+"""Write the X28 Fortran module from the X28 C header.
+
+Output: fortran/src/ricemath_fluid_compressible_x28.f90.
+Input: capi/include/ricemath_fluid_compressible_x28.h.
 
 Run from anywhere: python3 tools/gen_fortran_x28.py   (standard library only)
 Each subroutine takes its inputs, then out (a scalar, or an array when the C function gives
@@ -55,12 +57,18 @@ def source() -> str:
     """Return the text of the module."""
     functions = [(n, a) for n, a in header_functions() if not n.endswith("_f32")]
     out = [
-        "! Made by tools/gen_fortran_x28.py from "
-        "capi/include/ricemath_fluid_compressible_x28.h. Do not edit.",
-        "! The X28 group: conical shocks, shock polars, regular reflection, "
-        "end-wall reflection and",
-        "! the vibrating gas. A function with several results gives them in the array out; "
-        "the order is",
+        (
+            "! Made by tools/gen_fortran_x28.py from "
+            "capi/include/ricemath_fluid_compressible_x28.h. Do not edit."
+        ),
+        (
+            "! The X28 group: conical shocks, shock polars, regular reflection, "
+            "end-wall reflection and"
+        ),
+        (
+            "! the vibrating gas. A function with several results gives them in the "
+            "array out; the order is"
+        ),
         "! the order that the C header names.",
         "module ricemath_fluid_compressible_x28",
         "  use, intrinsic :: iso_c_binding",
