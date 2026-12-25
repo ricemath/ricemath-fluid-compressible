@@ -15,7 +15,10 @@ fn run(scope: &str, headers: &str) -> (bool, String) {
         .args(["-I", CHECK, "--scope", scope, "--headers", headers])
         .output()
         .expect("python3");
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 fn temp_dir(tag: &str) -> PathBuf {
@@ -67,5 +70,8 @@ fn out_is_skipped() {
 #[test]
 fn gate_runs_the_check() {
     let gate = fs::read_to_string(root().join("tools/gate.sh")).unwrap();
-    assert!(gate.lines().any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py"));
+    assert!(
+        gate.lines()
+            .any(|l| l.trim() == "python3 -I tools/check_scope_c_forms.py")
+    );
 }
