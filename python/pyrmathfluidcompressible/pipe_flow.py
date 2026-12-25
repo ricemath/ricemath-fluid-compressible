@@ -20,7 +20,7 @@ class IsothermalFlow(NamedTuple):
     """Isothermal flux; `choked` is True when the flow is at its maximum."""
 
     mass_flux: float
-    outlet_pressure: float  # noqa: V107 (public result field)
+    outlet_pressure: float
     choked: bool
 
 
@@ -31,7 +31,7 @@ class AdiabaticFlow(NamedTuple):
     mach1: float
     mach2: float
     temperature2: float
-    outlet_pressure: float  # noqa: V107 (public result field)
+    outlet_pressure: float
     choked: bool
 
 

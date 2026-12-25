@@ -35,4 +35,38 @@ package Ricemath_Rayleigh_Inverse with SPARK_Mode => Off is
    --  True if ratio is above the exact value of p0/p0* at Mach zero.
    function Ratio_Above_Mach0_Total_Pressure
      (Gamma, Ratio : Real) return Boolean;
+   --  Measured overloads of the functions above: one measured number per
+   --  input, in plain-call order; the nominal value is the plain result.
+   function Rayleigh_Mach_From_Total_Temperature_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result;
+   function Rayleigh_Mach_From_Total_Temperature_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Rayleigh_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime) return F.Measured_Result;
+   function Rayleigh_Mach_From_Total_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; Branch : Regime; R : F.Correlation)
+      return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
+   function Rayleigh_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured) return F.Measured_Result;
+   function Rayleigh_Mach_From_Pressure_Ratio
+     (Gamma, Ratio : F.Measured; R : F.Correlation) return F.Measured_Result
+   with
+     Pre =>
+       R'Length (1) = 2
+       and then R'Length (2) = 2
+       and then R'First (1) = 1
+       and then R'First (2) = 1;
 end Ricemath_Rayleigh_Inverse;
