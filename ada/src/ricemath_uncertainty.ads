@@ -34,4 +34,15 @@ package Ricemath_Uncertainty with SPARK_Mode => Off is
       Lows    : F.Gradient;
       Values  : F.Gradient;
       R       : F.Correlation) return F.Measured_Result;
+
+   --  Measured form of a plain call by Richardson extrapolation of central
+   --  differences. Plain takes the inputs in plain-call order. The value is
+   --  the plain result. Names is the comma list of input names; Lows are
+   --  the lowest valid inputs. The step stays inside the valid range.
+   generic
+      with function Plain (X : F.Gradient) return F.Result;
+   function Numeric
+     (X, U, Lows : F.Gradient;
+      Names      : String;
+      R          : F.Correlation) return F.Measured_Result;
 end Ricemath_Uncertainty;
