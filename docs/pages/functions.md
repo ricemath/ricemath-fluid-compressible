@@ -114,7 +114,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_pressure_ratio
 
@@ -136,7 +136,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_density_ratio
 
@@ -158,7 +158,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_area_ratio
 
@@ -180,7 +180,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_area_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_temperature_ratio_u
 
@@ -373,7 +373,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_temperature_ratio_u
 
@@ -958,7 +958,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_density_ratio
 
@@ -979,7 +979,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_area_ratio
 
@@ -1002,7 +1002,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
 
-**Sources:** Kind: algorithm. Method: docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Normal shock
 
@@ -1028,7 +1028,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_mach. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pressure_ratio
 
@@ -1050,7 +1050,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_density_ratio
 
@@ -1072,7 +1072,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_temperature_ratio
 
@@ -1094,7 +1094,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula, the pressure ratio divided by the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_total_pressure_ratio
 
@@ -1116,7 +1116,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_total_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pitot_ratio
 
@@ -1138,7 +1138,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pitot_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ## Normal shock inverses
 
@@ -1163,7 +1163,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_density_ratio
 
@@ -1184,7 +1184,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the density ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_temperature_ratio
 
@@ -1205,7 +1205,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_downstream_mach
 
@@ -1226,7 +1226,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the downstream Mach number.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_total_pressure_ratio
 
@@ -1248,7 +1248,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Oblique shock
 
@@ -1532,7 +1532,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_pressure_ratio
 
@@ -1554,7 +1554,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_density_ratio
 
@@ -1576,7 +1576,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_density_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_velocity_ratio
 
@@ -1598,7 +1598,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_velocity_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_velocity_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_total_pressure_ratio
 
@@ -1620,7 +1620,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_total_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_friction_parameter
 
@@ -1642,7 +1642,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
-**Sources:** Kind: textbook. Method: docs/methods/fanno.md#fanno_friction_parameter. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: textbook. Method: `docs/methods/fanno.md#fanno_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Fanno inverses
 
@@ -1669,7 +1669,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the friction parameter formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_total_pressure_ratio
 
@@ -1692,7 +1692,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
-**Sources:** Kind: algorithm. Method: docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_temperature_ratio
 
@@ -1713,7 +1713,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_mach_from_pressure_ratio
 
@@ -1734,7 +1734,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ## Rayleigh flow
 
@@ -2314,7 +2314,7 @@ assert!((w - 5743.427304244769).abs() < 1e-8);
 
 **Method:** `Z R T ln(P2/P1)`, `R` = 8.31446261815324 J/(mol K).
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#isothermal_work_compression.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isothermal_work_compression`.
 
 ### isentropic_work_compression
 
@@ -2336,7 +2336,7 @@ assert!((w - 10416.876986384483).abs() < 1e-7);
 
 **Method:** `(k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_work_compression.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_work_compression`.
 
 ### isentropic_t_rise_compression
 
@@ -2358,7 +2358,7 @@ assert!((t - 519.5230938217769).abs() < 1e-9);
 
 **Method:** `T1 + T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_t_rise_compression.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_t_rise_compression`.
 
 ### polytropic_exponent
 
@@ -2380,7 +2380,7 @@ assert!((n - 1.5780346820809246).abs() < 1e-14);
 
 **Method:** `n = k eta_p / (1 - k (1 - eta_p))`.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#polytropic_exponent.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_exponent`.
 
 ### polytropic_efficiency_from_exponent
 
@@ -2402,7 +2402,7 @@ assert!((e - 0.78).abs() < 1e-14);
 
 **Method:** `eta_p = n (k - 1) / (k (n - 1))`.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#polytropic_efficiency_from_exponent.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_efficiency_from_exponent`.
 
 ### isentropic_efficiency_from_polytropic
 
@@ -2424,7 +2424,7 @@ assert!((e - 0.7027614191263859).abs() < 1e-14);
 
 **Method:** `[PR^((k-1)/k) - 1] / [PR^((k-1)/(k eta_p)) - 1]` (derived for this library, not read in a source).
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_efficiency_from_polytropic.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_efficiency_from_polytropic`.
 
 ### polytropic_efficiency_from_isentropic
 
@@ -2447,7 +2447,7 @@ assert!((p - 0.78).abs() < 1e-12);
 
 **Method:** Bisection of `eta_p` on (0, 1].
 
-**Sources:** Kind: algorithm. Method: docs/methods/compression.md#polytropic_efficiency_from_isentropic. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/compression.md#polytropic_efficiency_from_isentropic`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### compression_power
 
@@ -2468,7 +2468,7 @@ assert_eq!(compression_power(1000.0_f64, 2.0), Ok(2000.0));
 
 **Method:** Product.
 
-**Sources:** Kind: definition. Derivation or definition: docs/methods/compression.md#compression_power.
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power`.
 
 ### compression_power_mass
 
@@ -2489,7 +2489,7 @@ assert_eq!(compression_power_mass(1000.0_f64, 0.5, 2.0), Ok(4000.0));
 
 **Method:** `work * mass_flow / molar_mass`.
 
-**Sources:** Kind: definition. Derivation or definition: docs/methods/compression.md#compression_power_mass.
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power_mass`.
 
 ### isothermal_work_compression_u
 
@@ -2620,7 +2620,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
 
-**Sources:** Kind: published. Method: docs/methods/conical.md#conical_shock_flow_taylor_maccoll. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
+**Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_flow_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### conical_shock_max_cone_angle_taylor_maccoll
 
@@ -2638,7 +2638,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Golden-section search over Taylor-Maccoll cone solutions.
 
-**Sources:** Kind: published. Method: docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
+**Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### conical_shock_wave_angle_taylor_maccoll
 
@@ -2656,7 +2656,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
 
-**Sources:** Kind: published. Method: docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
+**Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### vibrational_gamma
 
@@ -2744,7 +2744,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::mass_flow_parameter(1.0, 1.4)` gives 0.6847314563772704 (the choked value).
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#mass_flow_parameter.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#mass_flow_parameter`.
 
 ### choked_flow_parameter
 
@@ -2762,7 +2762,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::choked_flow_parameter(1.4)` gives 0.6847314563772704.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#choked_flow_parameter.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#choked_flow_parameter`.
 
 ### mass_flow
 
@@ -2783,7 +2783,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::mass_flow(0.001, 1.0, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#mass_flow.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#mass_flow`.
 
 ### choked_mass_flow
 
@@ -2803,7 +2803,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::choked_mass_flow(0.001, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#choked_mass_flow.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#choked_mass_flow`.
 
 ### throat_area_for_mass_flow
 
@@ -2823,7 +2823,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::throat_area_for_mass_flow(2.333355315510635, 1e6, 300.0, 1.4, 287.05)` gives 0.001 m^2.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#throat_area_for_mass_flow.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#throat_area_for_mass_flow`.
 
 ### critical_pressure_ratio
 
@@ -2841,7 +2841,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::critical_pressure_ratio(1.4)` gives 0.5282817877171742.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#critical_pressure_ratio.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#critical_pressure_ratio`.
 
 ### discharge_mass_flow
 
@@ -2862,7 +2862,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::discharge_mass_flow(0.001, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0)` gives (1.910561223890074, false).
 
-**Sources:** Kind: algorithm. Method: docs/methods/nozzle.md#discharge_mass_flow. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#discharge_mass_flow`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### nozzle_pressure_ratios
 
@@ -2882,7 +2882,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::nozzle_pressure_ratios(2.0, 1.4)` gives (0.93716..., 0.51340..., 0.09393...).
 
-**Sources:** Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_pressure_ratios. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_pressure_ratios`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### nozzle_regime
 
@@ -2902,7 +2902,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::nozzle_regime(2.0, 0.7, 1.4)` gives `NozzleRegime::ShockInside`.
 
-**Sources:** Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_regime. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_regime`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### nozzle_shock_location
 
@@ -2923,7 +2923,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::nozzle_shock_location(2.0, 0.7, 1.4)` gives (1.8627125267658449, 1.5100946975161598, 0.40668808709386084, 0.7844503589976806).
 
-**Sources:** Kind: algorithm. Method: docs/methods/nozzle.md#nozzle_shock_location. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_shock_location`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### thrust_coefficient
 
@@ -2943,7 +2943,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::thrust_coefficient(2.0, 0.0, 1.4)` gives 1.4576000969485472.
 
-**Sources:** Kind: algorithm. Method: docs/methods/nozzle.md#thrust_coefficient. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#thrust_coefficient`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### thrust
 
@@ -2963,7 +2963,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::thrust(0.001, 1e6, 1.5)` gives 1500.0 N.
 
-**Sources:** Kind: definition. Derivation or definition: docs/methods/nozzle.md#thrust.
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/nozzle.md#thrust`.
 
 ### characteristic_velocity
 
@@ -2982,7 +2982,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::characteristic_velocity(3000.0, 1.2, 400.0)` gives 1689.1171380665114 m/s.
 
-**Sources:** Kind: derived. Derivation or definition: docs/methods/nozzle.md#characteristic_velocity.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#characteristic_velocity`.
 
 ### specific_impulse
 
@@ -3001,7 +3001,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::specific_impulse(1.5, 1500.0)` gives 229.4 s (1.5 * 1500 / 9.80665).
 
-**Sources:** Kind: definition. Derivation or definition: docs/methods/nozzle.md#specific_impulse.
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/nozzle.md#specific_impulse`.
 
 ### choked_mass_flow_u
 
@@ -3123,7 +3123,7 @@ Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
 
 With default features this returns `"scalar"`. With `simd`, it can return `"avx2"` or `"neon"` when the processor supports that implementation.
 
-**Sources:** Kind: definition. Derivation or definition: docs/methods/batch.md#batch_kernel.
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/batch.md#batch_kernel`.
 
 ## Nozzle flow, compressor work and pipeline formulas
 

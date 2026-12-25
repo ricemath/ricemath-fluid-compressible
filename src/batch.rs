@@ -65,7 +65,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # References
 ///
-/// - Kind: definition. Derivation or definition: docs/methods/batch.md#batch_kernel.
+/// - Kind: definition. Derivation or definition: `docs/methods/batch.md#batch_kernel`.
 pub fn batch_kernel() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     if crate::x86_64::available() {

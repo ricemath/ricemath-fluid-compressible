@@ -92,7 +92,7 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
@@ -153,7 +153,7 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
@@ -213,7 +213,7 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
@@ -279,7 +279,7 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 ///
 /// # References
 ///
-/// - Kind: algorithm. Method: docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio.
+/// - Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`.
 /// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn isentropic_mach_from_area_ratio<T: Float>(

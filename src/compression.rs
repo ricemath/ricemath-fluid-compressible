@@ -95,7 +95,7 @@ fn check_eta<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#isothermal_work_compression.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#isothermal_work_compression`.
 pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result<T, Error> {
     check_positive("p1", p1)?;
     check_positive("p2", p2)?;
@@ -130,7 +130,7 @@ pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_work_compression.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_work_compression`.
 pub fn isentropic_work_compression<T: Float>(
     t1: T,
     k: T,
@@ -175,7 +175,7 @@ pub fn isentropic_work_compression<T: Float>(
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_t_rise_compression.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_t_rise_compression`.
 pub fn isentropic_t_rise_compression<T: Float>(
     t1: T,
     p1: T,
@@ -218,7 +218,7 @@ pub fn isentropic_t_rise_compression<T: Float>(
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#polytropic_exponent.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_exponent`.
 pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error> {
     check_k(k)?;
     check_eta("eta_p", eta_p)?;
@@ -256,7 +256,7 @@ pub fn polytropic_exponent<T: Float>(k: T, eta_p: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#polytropic_efficiency_from_exponent.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_efficiency_from_exponent`.
 pub fn polytropic_efficiency_from_exponent<T: Float>(k: T, n: T) -> Result<T, Error> {
     check_k(k)?;
     if !(n.is_finite() && n > T::ONE) {
@@ -317,7 +317,7 @@ fn eta_s_of<T: Float>(pr: T, k: T, eta_p: T) -> T {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/compression.md#isentropic_efficiency_from_polytropic.
+/// - Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_efficiency_from_polytropic`.
 pub fn isentropic_efficiency_from_polytropic<T: Float>(
     pressure_ratio: T,
     k: T,
@@ -356,7 +356,7 @@ pub fn isentropic_efficiency_from_polytropic<T: Float>(
 ///
 /// # References
 ///
-/// - Kind: algorithm. Method: docs/methods/compression.md#polytropic_efficiency_from_isentropic.
+/// - Kind: algorithm. Method: `docs/methods/compression.md#polytropic_efficiency_from_isentropic`.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn polytropic_efficiency_from_isentropic<T: Float>(
     pressure_ratio: T,
@@ -407,7 +407,7 @@ pub fn polytropic_efficiency_from_isentropic<T: Float>(
 ///
 /// # References
 ///
-/// - Kind: definition. Derivation or definition: docs/methods/compression.md#compression_power.
+/// - Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power`.
 pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, Error> {
     check_positive("work_per_mol", work_per_mol)?;
     check_positive("molar_flow", molar_flow)?;
@@ -438,7 +438,7 @@ pub fn compression_power<T: Float>(work_per_mol: T, molar_flow: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Kind: definition. Derivation or definition: docs/methods/compression.md#compression_power_mass.
+/// - Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power_mass`.
 pub fn compression_power_mass<T: Float>(
     work_per_mol: T,
     molar_mass: T,

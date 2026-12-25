@@ -1,14 +1,16 @@
 """Tests of tools/bibliography.py --check on a small sample tree (standard library; runs in under 1 s)."""
 
+import importlib.util
 import shutil
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
-import bibliography as bib  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("bibliography", ROOT / "tools/bibliography.py")
+assert _SPEC is not None and _SPEC.loader is not None
+bib = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(bib)
 
 WORKS = '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\nyear = "2000"\nchecked = "no"\n'
 SRC = "pub fn alpha<T>() {}\npub fn beta<T>() {}\n"
@@ -93,9 +95,10 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("heading" in b and b.startswith("alpha") for b in bad), bad)
 
     def test_direct_ref_without_locator_fails(self):
-        beta = BETA + 'refs = [{ work = "w1", locator = "missing", read = "direct", role = "formula" }]\n'
-        bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
-        self.assertTrue(any("needs a locator" in b for b in bad), bad)
+        for read in ("direct", "via"):
+            ref = f'refs = [{{ work = "w1", via = "w1", locator = "missing", read = "{read}", role = "formula" }}]\n'
+            bad = self.run_sample(ALPHA + BETA + ref, "beta\tx\n", "beta\n")
+            self.assertTrue(any(f"a {read} ref needs a locator" in b for b in bad), bad)
 
     def test_written_file_that_differs_fails(self):
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")

@@ -135,7 +135,7 @@ fn march<T: Float>(gamma: T, mach: T, beta: T) -> Result<Option<(T, T, T)>, Erro
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/conical.md#conical_shock_flow_taylor_maccoll.
+/// - Kind: published. Method: `docs/methods/conical.md#conical_shock_flow_taylor_maccoll`.
 /// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
 /// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_flow_taylor_maccoll<T: Float>(
@@ -230,7 +230,7 @@ pub(crate) fn peak<T: Float>(gamma: T, mach: T) -> Result<(T, T), Error> {
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll.
+/// - Kind: published. Method: `docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll`.
 /// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
 /// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
@@ -287,7 +287,7 @@ pub fn conical_shock_max_cone_angle_taylor_maccoll<T: Float>(
 ///
 /// # References
 ///
-/// - Kind: published. Method: docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll.
+/// - Kind: published. Method: `docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll`.
 /// - formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only.
 /// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_wave_angle_taylor_maccoll<T: Float>(

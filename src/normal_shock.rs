@@ -88,7 +88,7 @@ use crate::float::Float;
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_mach.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -143,7 +143,7 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -197,7 +197,7 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_density_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -252,7 +252,7 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_temperature_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -309,7 +309,7 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_total_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -383,7 +383,7 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock.md#normal_shock_pitot_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;

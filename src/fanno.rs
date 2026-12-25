@@ -102,7 +102,7 @@ use crate::uncertain::{Propagated, UncertainError, finish, two_input_forms};
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_temperature_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_temperature_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -160,7 +160,7 @@ pub fn fanno_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -218,7 +218,7 @@ pub fn fanno_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_density_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_density_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -277,7 +277,7 @@ pub fn fanno_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_velocity_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_velocity_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -339,7 +339,7 @@ pub fn fanno_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/fanno.md#fanno_total_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_total_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -413,7 +413,7 @@ fn log_remainder<T: Float>(u: T) -> T {
 ///
 /// # References
 ///
-/// - Kind: textbook. Method: docs/methods/fanno.md#fanno_friction_parameter.
+/// - Kind: textbook. Method: `docs/methods/fanno.md#fanno_friction_parameter`.
 /// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_friction_parameter<T: Float>(gamma: T, mach: T) -> Result<T, Error> {

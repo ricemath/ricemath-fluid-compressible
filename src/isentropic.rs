@@ -78,7 +78,7 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_temperature_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -137,7 +137,7 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -195,7 +195,7 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_density_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
@@ -259,7 +259,7 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/isentropic.md#isentropic_area_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;

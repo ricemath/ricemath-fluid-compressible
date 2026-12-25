@@ -92,7 +92,7 @@ fn no_value(reason: &'static str) -> Error {
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
@@ -152,7 +152,7 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
@@ -228,7 +228,7 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
@@ -297,7 +297,7 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 ///
 /// # References
 ///
-/// - Kind: derived. Derivation or definition: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach.
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`.
 /// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
@@ -365,7 +365,7 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 ///
 /// # References
 ///
-/// - Kind: algorithm. Method: docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio.
+/// - Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`.
 /// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 /// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
