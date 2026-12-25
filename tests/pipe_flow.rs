@@ -105,7 +105,7 @@ fn adiabatic_matches_integration() {
     for &[gamma, m1, n, m2, pr, tr] in refs::ADI {
         let (d, f) = (0.05, 0.02);
         let l = n * d / f;
-        let flow = adiabatic_mass_flux(gamma, p1, t1, p1 * pr, r, f, l, d).unwrap();
+        let flow = adiabatic_mass_flux(gamma, p1, t1, p1 * pr, r, f * l / d).unwrap();
         assert!(!flow.choked);
         close(flow.mach1, m1, 1e-8);
         close(flow.mach2, m2, 1e-8);
@@ -117,19 +117,19 @@ fn adiabatic_matches_integration() {
 #[test]
 fn adiabatic_small_drop_is_incompressible() {
     let (g, p1, t, r, f, l, d, dp) = (1.4_f64, 1.0e5, 300.0, 287.05, 0.02, 100.0, 0.05, 10.0);
-    let flow = adiabatic_mass_flux(g, p1, t, p1 - dp, r, f, l, d).unwrap();
+    let flow = adiabatic_mass_flux(g, p1, t, p1 - dp, r, f * l / d).unwrap();
     let rho = (p1 - dp / 2.0) / (r * t);
     close(flow.mass_flux, (2.0 * rho * dp * d / (f * l)).sqrt(), 1e-4);
 }
 
 #[test]
 fn adiabatic_chokes_at_mach_one() {
-    let (g, p1, t, r, f, l, d) = (1.4_f64, 3.0e5, 300.0, 287.05, 0.02, 20.0, 0.025);
-    let flow = adiabatic_mass_flux(g, p1, t, 1.0e3, r, f, l, d).unwrap();
+    let (g, p1, t, r, f * l / d) = (1.4_f64, 3.0e5, 300.0, 287.05, 32.0);
+    let flow = adiabatic_mass_flux(g, p1, t, 1.0e3, r, f * l / d).unwrap();
     assert!(flow.choked);
     assert_eq!(flow.mach2, 1.0);
     let at_limit =
-        adiabatic_mass_flux(g, p1, t, flow.outlet_pressure * 1.000_001, r, f, l, d).unwrap();
+        adiabatic_mass_flux(g, p1, t, flow.outlet_pressure * 1.000_001, r, f * l / d).unwrap();
     assert!(!at_limit.choked);
     close(at_limit.mass_flux, flow.mass_flux, 1e-4);
     close(at_limit.mach2, 1.0, 1e-2);
@@ -187,19 +187,19 @@ fn invalid_inputs_name_their_argument() {
         Err(Error::NoValue { .. })
     ));
     invalid(
-        adiabatic_mass_flux(1.0_f64, 3e5, 300.0, 2e5, 287.05, 0.02, 20.0, 0.025),
+        adiabatic_mass_flux(1.0_f64, 3e5, 300.0, 2e5, 287.05, 32.0),
         "gamma",
     );
     invalid(
-        adiabatic_mass_flux(1.4_f64, 3e5, 0.0, 2e5, 287.05, 0.02, 20.0, 0.025),
+        adiabatic_mass_flux(1.4_f64, 3e5, 0.0, 2e5, 287.05, 32.0),
         "t1",
     );
     invalid(
-        adiabatic_mass_flux(1.4_f64, 3e5, 300.0, 4e5, 287.05, 0.02, 20.0, 0.025),
+        adiabatic_mass_flux(1.4_f64, 3e5, 300.0, 4e5, 287.05, 32.0),
         "p2",
     );
     invalid(
-        adiabatic_mass_flux(1.4_f64, 3e5, 300.0, 2e5, 287.05, 0.02, 0.0, 0.025),
+        adiabatic_mass_flux(1.4_f64, 3e5, 300.0, 2e5, 287.05, 0.0),
         "length",
     );
     invalid(

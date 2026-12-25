@@ -1890,7 +1890,7 @@ These functions give the flow of an ideal gas through a long pipe of constant in
 ```rust
 use ricemath_fluid_compressible::isothermal_mass_flux;
 let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
-assert!(!r.choked && (r.mass_flux - 116.1).abs() < 0.5);
+assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
 ```
 
 **Method:** Closed formula; the choke ratio by bisection.
@@ -1915,7 +1915,7 @@ assert!(!r.choked && (r.mass_flux - 116.1).abs() < 0.5);
 
 ```rust
 use ricemath_fluid_compressible::isothermal_outlet_pressure;
-let p2 = isothermal_outlet_pressure(5.0e5_f64, 116.1, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+let p2 = isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 assert!((p2 - 4.5e5).abs() < 500.0);
 ```
 
@@ -1941,7 +1941,7 @@ assert!((p2 - 4.5e5).abs() < 500.0);
 
 ```rust
 use ricemath_fluid_compressible::isothermal_inlet_pressure;
-let p1 = isothermal_inlet_pressure(4.5e5_f64, 116.1, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 assert!((p1 - 5.0e5).abs() < 500.0);
 ```
 
@@ -1985,7 +1985,7 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 **Inputs:**
 - `gamma` (no unit): the heat capacity ratio `k`, greater than 1.
 - `p1`, `p2` (Pa), `t1` (K): the inlet static pressure, the outlet pressure and the inlet static temperature.
-- `gas_constant` (J/(kg K)), `friction_factor` (Darcy), `length` and `diameter` (m).
+- `gas_constant` (J/(kg K)), `loss` (no unit): `f L / D` with the Darcy factor `f`; add the loss coefficient `K` of fittings to it.
 
 **Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`.
 
@@ -1996,7 +1996,7 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 
 ```rust
 use ricemath_fluid_compressible::adiabatic_mass_flux;
-let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02, 20.0, 0.025).unwrap();
+let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
 assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 ```
 

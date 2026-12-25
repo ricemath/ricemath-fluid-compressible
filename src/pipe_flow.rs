@@ -12,7 +12,7 @@
 //! pub fn isothermal_mass_flux<T: Float>(p1, p2, temperature, gas_constant, friction_factor, length, diameter) -> Result<IsothermalFlow<T>, Error>
 //! pub fn isothermal_outlet_pressure<T: Float>(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter) -> Result<T, Error>
 //! pub fn isothermal_inlet_pressure<T: Float>(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter) -> Result<T, Error>
-//! pub fn adiabatic_mass_flux<T: Float>(gamma, p1, t1, p2, gas_constant, friction_factor, length, diameter) -> Result<AdiabaticFlow<T>, Error>
+//! pub fn adiabatic_mass_flux<T: Float>(gamma, p1, t1, p2, gas_constant, loss) -> Result<AdiabaticFlow<T>, Error>
 //! pub fn volumetric_flow_at_reference<T: Float>(mass_flow, gas_constant, reference_pressure, reference_temperature) -> Result<T, Error>
 //! ```
 //!
@@ -183,7 +183,7 @@ fn check_iso<T: Float>(temperature: T, gas_constant: T) -> Result<(), Error> {
 /// // Air at 300 K, 5 bar to 4.5 bar in 100 m of 50 mm pipe, Darcy f = 0.02.
 /// let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!(!r.choked);
-/// assert!((r.mass_flux - 116.1).abs() < 0.5);
+/// assert!((r.mass_flux - 117.12).abs() < 0.05);
 /// ```
 pub fn isothermal_mass_flux<T: Float>(
     p1: T,
@@ -297,7 +297,7 @@ pub fn isothermal_outlet_pressure<T: Float>(
 ///
 /// ```
 /// use ricemath_fluid_compressible::isothermal_inlet_pressure;
-/// let p1 = isothermal_inlet_pressure(4.5e5_f64, 116.1, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+/// let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
 /// assert!((p1 - 5.0e5).abs() < 500.0);
 /// ```
 pub fn isothermal_inlet_pressure<T: Float>(
@@ -340,8 +340,8 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// # Usage
 ///
 /// Units: `gamma` (the heat capacity ratio `k`, no unit, greater than 1), `p1`, `p2` in Pa
-/// (`0 < p2 <= p1`), `t1` in K, `gas_constant` in J/(kg K), `friction_factor` (Darcy), `length`
-/// and `diameter` in m. Height, real gas, entrance and fittings are not included.
+/// (`0 < p2 <= p1`), `t1` in K, `gas_constant` in J/(kg K), `loss` = `f L / D` (Darcy `f`, no unit, greater
+/// than 0; add the loss coefficient `K` of fittings to it). Height, real gas, entrance and fittings are not included.
 ///
 /// # Errors
 ///
@@ -354,19 +354,16 @@ pub fn isothermal_inlet_pressure<T: Float>(
 /// ```
 /// use ricemath_fluid_compressible::adiabatic_mass_flux;
 /// // Air, 3 bar and 300 K at the inlet, 2.5 bar at the outlet, 20 m of 25 mm pipe, f = 0.02.
-/// let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02, 20.0, 0.025).unwrap();
+/// let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
 /// assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 /// ```
-#[allow(clippy::too_many_arguments)]
 pub fn adiabatic_mass_flux<T: Float>(
     gamma: T,
     p1: T,
     t1: T,
     p2: T,
     gas_constant: T,
-    friction_factor: T,
-    length: T,
-    diameter: T,
+    loss: T,
 ) -> Result<AdiabaticFlow<T>, Error> {
     check_gamma(gamma)?;
     check_positive("p1", p1)?;
@@ -379,7 +376,8 @@ pub fn adiabatic_mass_flux<T: Float>(
         });
     }
     check_positive("gas_constant", gas_constant)?;
-    let n = loss_number(friction_factor, length, diameter)?;
+    check_positive("loss", loss)?;
+    let n = loss;
     let flux = |m1: T| p1 * m1 * (gamma / (gas_constant * t1)).sqrt();
     if p2 == p1 {
         return Ok(AdiabaticFlow {

@@ -9,7 +9,7 @@ signatures: |
   pub fn isothermal_mass_flux<T: Float>(p1: T, p2: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<IsothermalFlow<T>, Error>
   pub fn isothermal_outlet_pressure<T: Float>(p1: T, mass_flux: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<T, Error>
   pub fn isothermal_inlet_pressure<T: Float>(p2: T, mass_flux: T, temperature: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<T, Error>
-  pub fn adiabatic_mass_flux<T: Float>(gamma: T, p1: T, t1: T, p2: T, gas_constant: T, friction_factor: T, length: T, diameter: T) -> Result<AdiabaticFlow<T>, Error>
+  pub fn adiabatic_mass_flux<T: Float>(gamma: T, p1: T, t1: T, p2: T, gas_constant: T, loss: T) -> Result<AdiabaticFlow<T>, Error>
   pub fn volumetric_flow_at_reference<T: Float>(mass_flow: T, gas_constant: T, reference_pressure: T, reference_temperature: T) -> Result<T, Error>
 summary: "gas flow in a long pipe with Darcy friction: isothermal mass flux, outlet and inlet pressure and the choke limit; adiabatic (Fanno) mass flux from the pressures; volume flow at a reference state"
 fixture: tests/pipe_flow/refs.rs all
