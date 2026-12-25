@@ -20,7 +20,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -149,6 +149,7 @@ const imageTools = new Set(
 // Tool name: text that the setup must hold to install it.
 const installedBy = {
   "clang-tidy": "clang-tidy",
+  cobc: "gnucobol",
   cppcheck: "cppcheck",
   fpm: "fpm==",
   gfortran: "gfortran",
