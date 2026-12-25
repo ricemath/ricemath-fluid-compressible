@@ -1337,6 +1337,284 @@ Arguments:
 
 - **Method:** Closed formula of the Mach number and gamma.
 
+### `CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `beta` | number | radians | Shock wave angle. | finite and greater than 0. |
+
+- **Result:** One row of 3 numbers that spills into 3 cells: cone_angle, surface_mach, surface_pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL(1.4,2.5,0.8) = 0.572160107040, 1.45592308312, 4.04481978318
+  ```
+
+- **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
+
+### `CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL(1.4,2.5) = 0.804902937671
+  ```
+
+- **Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+### `CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL(gamma, mach, theta, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `theta` | number | radians | Cone angle. | finite and at least 0. |
+  | `branch` | number | no unit | Shock branch. | 0 weak, 1 strong; finite whole number. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL(1.4,2.5,0.2,1) = 1.55675398549
+  ```
+
+- **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
+
+### `SHOCK_POLAR_VELOCITY`
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+- **Call:** `=COMPRESSIBLE.SHOCK_POLAR_VELOCITY(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `beta` | number | radians | Shock wave angle. | finite and greater than 0. |
+
+- **Result:** One row of 2 numbers that spills into 2 cells: u, v.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.SHOCK_POLAR_VELOCITY(1.4,2.5,0.8) = 0.704500199041, 0.286993721181
+  ```
+
+- **Method:** Oblique-shock relations and the density jump.
+
+### `SHOCK_POLAR_PRESSURE`
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+- **Call:** `=COMPRESSIBLE.SHOCK_POLAR_PRESSURE(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `beta` | number | radians | Shock wave angle. | finite and greater than 0. |
+
+- **Result:** One row of 2 numbers that spills into 2 cells: deflection, pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.SHOCK_POLAR_PRESSURE(1.4,2.5,0.8) = 0.386845430764, 3.58562325839
+  ```
+
+- **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+### `OBLIQUE_SHOCK_REGULAR_REFLECTION`
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION(gamma, mach, beta, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `beta` | number | radians | Incident wave angle. | finite and greater than 0. |
+  | `branch` | number | no unit | Shock branch. | 0 weak, 1 strong; finite whole number. |
+
+- **Result:** One row of 6 numbers that spills into 6 cells: deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION(1.4,3,0.6,0) = 0.296922897667, 2.15145482446, 0.780459066172, 0.483536168505, 1.49762994714, 7.97392389134
+  ```
+
+- **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
+
+### `END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO`
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+- **Call:** `=COMPRESSIBLE.END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO(1.4,2.5) = 4.26666666667
+  ```
+
+- **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+### `VIBRATIONAL_GAMMA`
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_GAMMA(gamma, theta_v, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `theta_v` | number | kelvin | Vibrational temperature. | finite and greater than 0. |
+  | `temperature` | number | kelvin | Static temperature. | finite and greater than 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VIBRATIONAL_GAMMA(1.4,3055,800) = 1.35277032407
+  ```
+
+- **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+### `VIBRATIONAL_ISENTROPIC_MACH`
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH(gamma, theta_v, total_temperature, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `theta_v` | number | kelvin | Vibrational temperature. | finite and greater than 0. |
+  | `total_temperature` | number | kelvin | Total temperature. | finite and greater than 0. |
+  | `temperature` | number | kelvin | Static temperature. | finite and greater than 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH(1.4,3055,2000,800) = 3.03323356839
+  ```
+
+- **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+### `VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO`
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO(gamma, theta_v, total_temperature, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `theta_v` | number | kelvin | Vibrational temperature. | finite and greater than 0. |
+  | `total_temperature` | number | kelvin | Total temperature. | finite and greater than 0. |
+  | `temperature` | number | kelvin | Static temperature. | finite and greater than 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO(1.4,3055,2000,800) = 43.2648112587
+  ```
+
+- **Method:** Exponential of the temperature-dependent entropy difference.
+
+### `VIBRATIONAL_NORMAL_SHOCK`
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK(gamma, theta_v, mach, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | Ratio of specific heats. | finite and greater than 1. |
+  | `theta_v` | number | kelvin | Vibrational temperature. | finite and greater than 0. |
+  | `mach` | number | no unit | Mach number. | finite and at least 1. |
+  | `temperature` | number | kelvin | Static temperature. | finite and greater than 0. |
+
+- **Result:** One row of 3 numbers that spills into 3 cells: pressure_ratio, density_ratio, temperature_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK(1.4,3055,2.5,800) = 7.13126770728, 3.63875367581, 1.95981051278
+  ```
+
+- **Method:** Bisection of the energy balance with mass and momentum conservation.
+
 ## Errors
 
 A formula that fails shows an error code in the cell. Hover over the cell to read the message.
