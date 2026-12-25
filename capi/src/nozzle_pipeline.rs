@@ -2,7 +2,8 @@
 //! `ricemath_fluid_compressible_nozzle_pipeline.h` gives the order of the results.
 use super::{RmCompErrorDetail, finish, invoke};
 use ricemath_fluid_compressible::{
-    Error, Float, compression as c, nozzle::{self as n, NozzleRegime},
+    Error, Float, compression as c,
+    nozzle::{self as n, NozzleRegime},
     pipeline::{self as p, PIPELINE_FORMULAS, PipelineInput},
 };
 
@@ -112,7 +113,10 @@ unsafe fn run<T: Float, O: Copy, const N: usize>(
             unsafe { out.add(index).write(*value) };
         }
     };
-    finish(invoke(out.is_null(), names, || Ok(()), |()| call(), write), detail)
+    finish(
+        invoke(out.is_null(), names, || Ok(()), |()| call(), write),
+        detail,
+    )
 }
 
 macro_rules! plain {
@@ -148,19 +152,40 @@ one! { rm_comp_nozzle_thrust_coefficient, rm_comp_nozzle_thrust_coefficient_f32,
 one! { rm_comp_nozzle_thrust, rm_comp_nozzle_thrust_f32, (throat_area, p0, coefficient), n::thrust }
 one! { rm_comp_nozzle_characteristic_velocity, rm_comp_nozzle_characteristic_velocity_f32, (t0, k, r), n::characteristic_velocity }
 one! { rm_comp_nozzle_specific_impulse, rm_comp_nozzle_specific_impulse_f32, (thrust_coefficient, characteristic_velocity), n::specific_impulse }
-plain!(rm_comp_nozzle_discharge_mass_flow, rm_comp_nozzle_discharge_mass_flow_f32, x, 2,
-    (area, p0, t0, back_pressure, k, r, discharge_coefficient), {
-        let (mdot, choked) = n::discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient)?;
+plain!(
+    rm_comp_nozzle_discharge_mass_flow,
+    rm_comp_nozzle_discharge_mass_flow_f32,
+    x,
+    2,
+    (area, p0, t0, back_pressure, k, r, discharge_coefficient),
+    {
+        let (mdot, choked) =
+            n::discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient)?;
         Ok([mdot, if choked { 1.0 } else { 0.0 }])
-    });
-plain!(rm_comp_nozzle_pressure_ratios, rm_comp_nozzle_pressure_ratios_f32, x, 3, (area_ratio, k), {
-    let (a, b, c3) = n::nozzle_pressure_ratios(area_ratio, k)?;
-    Ok([a, b, c3])
-});
-plain!(rm_comp_nozzle_shock_location, rm_comp_nozzle_shock_location_f32, x, 4, (area_ratio, back_pressure_ratio, k), {
-    let (a, b, c3, d) = n::nozzle_shock_location(area_ratio, back_pressure_ratio, k)?;
-    Ok([a, b, c3, d])
-});
+    }
+);
+plain!(
+    rm_comp_nozzle_pressure_ratios,
+    rm_comp_nozzle_pressure_ratios_f32,
+    x,
+    3,
+    (area_ratio, k),
+    {
+        let (a, b, c3) = n::nozzle_pressure_ratios(area_ratio, k)?;
+        Ok([a, b, c3])
+    }
+);
+plain!(
+    rm_comp_nozzle_shock_location,
+    rm_comp_nozzle_shock_location_f32,
+    x,
+    4,
+    (area_ratio, back_pressure_ratio, k),
+    {
+        let (a, b, c3, d) = n::nozzle_shock_location(area_ratio, back_pressure_ratio, k)?;
+        Ok([a, b, c3, d])
+    }
+);
 
 macro_rules! regime {
     ($name:ident, $t:ty) => {
@@ -168,10 +193,29 @@ macro_rules! regime {
         /// # Safety
         /// `out` and `detail` are null or valid for one value and one struct, without overlap.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(area_ratio: $t, back_pressure_ratio: $t, k: $t, out: *mut i32, detail: *mut RmCompErrorDetail) -> i32 {
-            let body = || Ok([regime_code(n::nozzle_regime(area_ratio, back_pressure_ratio, k)?)]);
+        pub unsafe extern "C" fn $name(
+            area_ratio: $t,
+            back_pressure_ratio: $t,
+            k: $t,
+            out: *mut i32,
+            detail: *mut RmCompErrorDetail,
+        ) -> i32 {
+            let body = || {
+                Ok([regime_code(n::nozzle_regime(
+                    area_ratio,
+                    back_pressure_ratio,
+                    k,
+                )?)])
+            };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
-            unsafe { run::<$t, i32, 1>(&["area_ratio", "back_pressure_ratio", "k", "out"], out, detail, body) }
+            unsafe {
+                run::<$t, i32, 1>(
+                    &["area_ratio", "back_pressure_ratio", "k", "out"],
+                    out,
+                    detail,
+                    body,
+                )
+            }
         }
     };
 }
@@ -194,10 +238,19 @@ macro_rules! pipeline {
         /// # Safety
         /// `input` is null or valid for one struct; `out` and `detail` as in the other exports.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $flow(formula_code: i32, input: *const $s, out: *mut $t, detail: *mut RmCompErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $flow(
+            formula_code: i32,
+            input: *const $s,
+            out: *mut $t,
+            detail: *mut RmCompErrorDetail,
+        ) -> i32 {
             let body = || {
                 // SAFETY: the caller guarantees a non-null input is valid for one read.
-                let i: PipelineInput<$t> = to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput { name: "input", reason: "the pointer is null" })?);
+                let i: PipelineInput<$t> =
+                    to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput {
+                        name: "input",
+                        reason: "the pointer is null"
+                    })?);
                 Ok([p::pipeline_flow(formula(formula_code)?, &i)?])
             };
             // SAFETY: the caller keeps the contract of this function, which is that of `run`.
@@ -207,10 +260,18 @@ macro_rules! pipeline {
         /// # Safety
         /// `out` is null or valid for 8 values; the rest as above.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $all(input: *const $s, out: *mut $t, detail: *mut RmCompErrorDetail) -> i32 {
+        pub unsafe extern "C" fn $all(
+            input: *const $s,
+            out: *mut $t,
+            detail: *mut RmCompErrorDetail,
+        ) -> i32 {
             let body = || {
                 // SAFETY: the caller guarantees a non-null input is valid for one read.
-                let i: PipelineInput<$t> = to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput { name: "input", reason: "the pointer is null" })?);
+                let i: PipelineInput<$t> =
+                    to_input!(unsafe { input.as_ref() }.ok_or(Error::InvalidInput {
+                        name: "input",
+                        reason: "the pointer is null"
+                    })?);
                 let mut all = [0.0; 8];
                 p::pipeline_flow_all(&i, &mut all)?;
                 Ok(all)
@@ -220,8 +281,20 @@ macro_rules! pipeline {
         }
     };
 }
-pipeline!(rm_comp_pipeline_flow, rm_comp_pipeline_flow_all, u, f64, RmCompPipelineInput);
-pipeline!(rm_comp_pipeline_flow_f32, rm_comp_pipeline_flow_all_f32, u, f32, RmCompPipelineInputF32);
+pipeline!(
+    rm_comp_pipeline_flow,
+    rm_comp_pipeline_flow_all,
+    u,
+    f64,
+    RmCompPipelineInput
+);
+pipeline!(
+    rm_comp_pipeline_flow_f32,
+    rm_comp_pipeline_flow_all_f32,
+    u,
+    f32,
+    RmCompPipelineInputF32
+);
 
 macro_rules! pipeline_solve {
     ($name:ident, $name32:ident, $f:path) => {
@@ -244,7 +317,23 @@ macro_rules! pipeline_solve {
         }
     };
 }
-pipeline_solve!(rm_comp_pipeline_inlet_pressure, rm_comp_pipeline_inlet_pressure_f32, p::pipeline_inlet_pressure);
-pipeline_solve!(rm_comp_pipeline_outlet_pressure, rm_comp_pipeline_outlet_pressure_f32, p::pipeline_outlet_pressure);
-pipeline_solve!(rm_comp_pipeline_length, rm_comp_pipeline_length_f32, p::pipeline_length);
-pipeline_solve!(rm_comp_pipeline_diameter, rm_comp_pipeline_diameter_f32, p::pipeline_diameter);
+pipeline_solve!(
+    rm_comp_pipeline_inlet_pressure,
+    rm_comp_pipeline_inlet_pressure_f32,
+    p::pipeline_inlet_pressure
+);
+pipeline_solve!(
+    rm_comp_pipeline_outlet_pressure,
+    rm_comp_pipeline_outlet_pressure_f32,
+    p::pipeline_outlet_pressure
+);
+pipeline_solve!(
+    rm_comp_pipeline_length,
+    rm_comp_pipeline_length_f32,
+    p::pipeline_length
+);
+pipeline_solve!(
+    rm_comp_pipeline_diameter,
+    rm_comp_pipeline_diameter_f32,
+    p::pipeline_diameter
+);
