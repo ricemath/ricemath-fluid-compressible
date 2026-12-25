@@ -1551,9 +1551,9 @@ Gamma 1.4 and Mach 2.0 are the inputs; the last line passes `gamma` = 1.0, which
 
 This section is optional. The plain calls above do not change: a program that uses only plain calls needs no new type. Plain calls with bare literals compile as before.
 
-Four functions have a measured form so far: `Isentropic_Temperature_Ratio`, `Isentropic_Pressure_Ratio`, `Isentropic_Density_Ratio` and `Isentropic_Area_Ratio`. Each takes one `F.Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and returns an `F.Measured_Result`. The result holds `Item` (value and deviation), `Grad` (the gradient, in input order) and `Remark` (the note). `F.Image (Remark)` gives the note text: it is empty, or `near_limit: ` and the input name when the interval of two deviations leaves the valid range.
+All 50 functions have a measured form: `Fanno_Temperature_Ratio`, `Fanno_Pressure_Ratio`, `Fanno_Density_Ratio`, `Fanno_Velocity_Ratio`, `Fanno_Total_Pressure_Ratio`, `Fanno_Friction_Parameter`, `Fanno_Mach_From_Friction_Parameter`, `Fanno_Mach_From_Total_Pressure_Ratio`, `Fanno_Mach_From_Temperature_Ratio`, `Fanno_Mach_From_Pressure_Ratio`, `Isentropic_Temperature_Ratio`, `Isentropic_Pressure_Ratio`, `Isentropic_Density_Ratio`, `Isentropic_Area_Ratio`, `Isentropic_Mach_From_Temperature_Ratio`, `Isentropic_Mach_From_Pressure_Ratio`, `Isentropic_Mach_From_Density_Ratio`, `Isentropic_Mach_From_Area_Ratio`, `Normal_Shock_Mach`, `Normal_Shock_Pressure_Ratio`, `Normal_Shock_Density_Ratio`, `Normal_Shock_Temperature_Ratio`, `Normal_Shock_Total_Pressure_Ratio`, `Normal_Shock_Pitot_Ratio`, `Normal_Shock_Mach_From_Pressure_Ratio`, `Normal_Shock_Mach_From_Density_Ratio`, `Normal_Shock_Mach_From_Temperature_Ratio`, `Normal_Shock_Mach_From_Downstream_Mach`, `Normal_Shock_Mach_From_Total_Pressure_Ratio`, `Oblique_Shock_Deflection`, `Oblique_Shock_Downstream_Mach`, `Oblique_Shock_Max_Deflection`, `Oblique_Shock_Max_Deflection_Wave_Angle`, `Oblique_Shock_Sonic_Wave_Angle`, `Oblique_Shock_Sonic_Deflection`, `Oblique_Shock_Wave_Angle`, `Prandtl_Meyer_Angle`, `Prandtl_Meyer_Max_Angle`, `Prandtl_Meyer_Mach`, `Expansion_Fan_Mach`, `Mach_Angle`, `Rayleigh_Pressure_Ratio`, `Rayleigh_Temperature_Ratio`, `Rayleigh_Density_Ratio`, `Rayleigh_Velocity_Ratio`, `Rayleigh_Total_Temperature_Ratio`, `Rayleigh_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Total_Temperature_Ratio`, `Rayleigh_Mach_From_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Pressure_Ratio`. Each takes one `F.Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and returns an `F.Measured_Result`. The result holds `Item` (value and deviation), `Grad` (the gradient, in input order) and `Remark` (the note). `F.Image (Remark)` gives the note text: it is empty, or `near_limit: ` and the input name when the interval of two deviations leaves the valid range.
 
-Plain call and measured call side by side:
+Plain call and measured call side by side (the program is `ada/examples/example_measured.adb`):
 
 ```ada
 Plain    : constant F.Result := I.Isentropic_Pressure_Ratio (1.4, 2.0);
@@ -1563,7 +1563,17 @@ Measured : constant F.Measured_Result :=
 --  Measured.Item.Std_Dev, Measured.Grad (1 .. 2), F.Image (Measured.Remark)
 ```
 
-An extra argument `R` (a 2 by 2 `F.Correlation`) gives linked inputs. The variance is the full sum of `g(i) g(j) u(i) u(j) r(i, j)`. A negative, infinite or NaN deviation gives `Invalid_Input` with the name `std_dev`. The other functions have no measured form in Ada yet.
+<!-- expected output of example_measured -->
+```text
+Plain: 7.824449
+Value: 7.824449
+Std_Dev: 0.243451
+Grad (1): 1.683995
+Grad (2): 12.171365
+Remark: []
+```
+
+An extra argument `R` (a 2 by 2 `F.Correlation`) gives linked inputs. The variance is the full sum of `g(i) g(j) u(i) u(j) r(i, j)`. A negative, infinite or NaN deviation gives `Invalid_Input` with the name `std_dev`.
 
 ## Release notes
 
