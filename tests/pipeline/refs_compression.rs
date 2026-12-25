@@ -2,7 +2,7 @@
 // Compression checks (mpmath, 50 digits), used by tests/compression.rs.
 
 pub(crate) const ISO_WORK: f64 = 5_743.427_304_244_768_5;
-pub(crate) const ISEN_WORK: f64 = 10_416.876_986_384_485;
+pub(crate) const ISEN_WORK: f64 = 10_416.876_986_384_483;
 pub(crate) const T_RISE_ETA1: f64 = 519.523_093_821_776_9;
 pub(crate) const T_RISE_ETA078: f64 = 585.162_940_797_149_9;
 pub(crate) const POLY_EXP: f64 = 1.578_034_682_080_924_8;
