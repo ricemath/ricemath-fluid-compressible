@@ -1865,6 +1865,171 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
+## Pipe flow with friction (Rust only)
+
+These functions give the flow of an ideal gas through a long pipe of constant inner diameter. The friction factor `f` is the Darcy factor (4 times the Fanning factor). The loss number is `f L / D`. Units are SI: pressure in Pa, temperature in K, gas constant in J/(kg K), length and diameter in m, mass flux in kg/(m^2 s). The functions leave out height change, real gas behaviour, and entrance and fitting losses; add a loss coefficient `K` to `f L / D` by raising `friction_factor` or `length`.
+
+### isothermal_mass_flux
+
+**In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
+
+**More detail:** The result follows from the momentum balance with Darcy friction: `G^2 = (p1^2 - p2^2) / (R T (f L / D + 2 ln(p1 / p2)))`. When the outlet pressure is below the choke pressure `p2*`, the flow stays at its maximum, `choked` is true and `outlet_pressure` is `p2*`.
+
+**How it fits:** Use [isothermal_outlet_pressure](#isothermal_outlet_pressure) or [isothermal_inlet_pressure](#isothermal_inlet_pressure) for the reverse question, and [isothermal_choke_pressure_ratio](#isothermal_choke_pressure_ratio) for the choke limit.
+
+**Inputs:**
+- `p1`, `p2` (Pa): inlet and outlet pressure, `0 < p2 <= p1`.
+- `temperature` (K): the gas temperature. `gas_constant` (J/(kg K)): the gas constant of the gas.
+- `friction_factor` (no unit): the Darcy factor. `length`, `diameter` (m): the pipe length and inner diameter.
+
+**Result:** `IsothermalFlow` with `mass_flux` (kg/(m^2 s)), `outlet_pressure` (Pa) and `choked`.
+
+**It fails when:**
+- An input is not finite and greater than 0, or `p2 > p1` (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux;
+let r = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
+```
+
+**Method:** Closed formula; the choke ratio by bisection.
+
+### isothermal_outlet_pressure
+
+**In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
+
+**More detail:** This is the inverse of [isothermal_mass_flux](#isothermal_mass_flux) on the branch that is not choked, found by bisection.
+
+**How it fits:** Use it with a known flow to size a pressure drop.
+
+**Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p1` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
+
+**Result:** The outlet pressure `p2` (Pa).
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+- The mass flux is above the maximum for this inlet pressure (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_outlet_pressure;
+let p2 = isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!((p2 - 4.5e5).abs() < 500.0);
+```
+
+**Method:** Bisection.
+
+### isothermal_inlet_pressure
+
+**In plain words:** Tells you the pressure at the start of a long pipe at constant temperature when you know the outlet pressure and the mass flux.
+
+**More detail:** This is the inverse of [isothermal_mass_flux](#isothermal_mass_flux) for `p1`. The outlet velocity must not exceed `sqrt(R T)`.
+
+**How it fits:** Use it to find the supply pressure that a given flow needs.
+
+**Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p2` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
+
+**Result:** The inlet pressure `p1` (Pa).
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+- The outlet velocity would be above `sqrt(R T)` (`Error::NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure;
+let p1 = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05).unwrap();
+assert!((p1 - 5.0e5).abs() < 500.0);
+```
+
+**Method:** Bisection.
+
+### isothermal_choke_pressure_ratio
+
+**In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
+
+**More detail:** It solves `N + 2 ln r = r^2 - 1` for `r = p1 / p2*`, with the loss number `N = f L / D` (Darcy `f`). The Mach number at the choke is `1 / sqrt(k)`. `N = 0` gives 1.
+
+**How it fits:** [isothermal_mass_flux](#isothermal_mass_flux) uses it for the `choked` flag.
+
+**Inputs:**
+- `loss` (no unit): `f L / D`, finite and at least 0.
+
+**Result:** The ratio `p1 / p2*` (no unit).
+
+**It fails when:**
+- `loss` is not finite or is negative (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio;
+assert_eq!(isothermal_choke_pressure_ratio(0.0_f64), Ok(1.0));
+let r = isothermal_choke_pressure_ratio(40.0_f64).unwrap();
+assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
+```
+
+**Method:** Bisection.
+
+### adiabatic_mass_flux
+
+**In plain words:** Tells you how much gas per area flows through a long insulated pipe when you know the pressure at both ends and the gas state at the start. It also gives the Mach numbers at both ends. Only the subsonic branch is solved.
+
+**More detail:** It finds the inlet Mach number `M1` so that the Fanno line with `f L / D` (Darcy `f`) ends at `p2`, then `G = p1 M1 sqrt(k / (R T1))`. When `p2` is at or below the pressure where `M2 = 1`, the flow is choked. Only the subsonic branch is solved.
+
+**How it fits:** It uses the Fanno functions [fanno_friction_parameter](#fanno_friction_parameter) and [fanno_pressure_ratio](#fanno_pressure_ratio).
+
+**Inputs:**
+- `gamma` (no unit): the heat capacity ratio `k`, greater than 1.
+- `p1`, `p2` (Pa), `t1` (K): the inlet static pressure, the outlet pressure and the inlet static temperature.
+- `gas_constant` (J/(kg K)), `loss` (no unit): `f L / D` with the Darcy factor `f`; add the loss coefficient `K` of fittings to it.
+
+**Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`.
+
+**It fails when:**
+- An input is not valid, or `p2 > p1` (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux;
+let r = adiabatic_mass_flux(1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025).unwrap();
+assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
+```
+
+**Method:** Bisection on `M1` with the Fanno functions of the crate.
+
+### volumetric_flow_at_reference
+
+**In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
+
+**More detail:** Ideal gas: `Q = m R T_ref / p_ref`. Use it to give a pipe flow as a standard or normal volume flow.
+
+**How it fits:** Multiply a mass flux by the pipe area to get the mass flow, then use this function.
+
+**Inputs:**
+- `mass_flow` (kg/s, at least 0), `gas_constant` (J/(kg K)), `reference_pressure` (Pa), `reference_temperature` (K).
+
+**Result:** The volume flow in m^3/s.
+
+**It fails when:**
+- An input is not valid (`Error::InvalidInput`).
+
+**Example:**
+
+```rust
+use ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference;
+let q = volumetric_flow_at_reference(1.0_f64, 287.05, 101_325.0, 273.15).unwrap();
+assert!((q - 0.7738).abs() < 1e-3);
+```
+
+**Method:** Closed formula.
+
 ## Further flow models (Rust module APIs)
 
 These functions are public through their named Rust modules.
@@ -2045,6 +2210,307 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Bisection of the energy balance with mass and momentum conservation.
+
+## Nozzle flow (Rust module `nozzle`)
+
+The functions of this section are in the module `ricemath_fluid_compressible::nozzle` and are not re-exported at the crate root. The gas is perfect with ratio of specific heats `k` and gas constant `r` in J/(kg K); `p0` and `t0` are the stagnation pressure and temperature. They give the perfect-gas nozzle relations only; for rocket performance from the chemistry of the gas use the crate ricemath-combustion. Tolerance against independent reference values: 1e-11 relative.
+
+### mass_flow_parameter
+
+**In plain words:** Gives the dimensionless mass flow of the gas at a Mach number. Multiply it by the area and the stagnation pressure and divide by the square root of R times T0 to get kg/s.
+
+**More detail:** `sqrt(k) M (1 + (k - 1)/2 M^2)^(-(k + 1)/(2 (k - 1)))`, the value of mdot sqrt(R T0)/(A p0).
+
+**Inputs:**
+- `mach` (no unit): finite and at least 0.
+- `k` (no unit): ratio of specific heats, finite and greater than 1.
+
+**Result:** The dimensionless mass flow (no unit).
+
+**It fails when:**
+- `k` or `mach` is outside its range (`Error::InvalidInput`).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::mass_flow_parameter(1.0, 1.4)` gives 0.6847314563772704 (the choked value).
+
+### choked_flow_parameter
+
+**In plain words:** Gives the dimensionless mass flow of a throat at Mach 1.
+
+**More detail:** `sqrt(k) (2/(k + 1))^((k + 1)/(2 (k - 1)))`.
+
+**Inputs:**
+- `k` (no unit): finite and greater than 1.
+
+**Result:** The dimensionless choked mass flow (no unit).
+
+**It fails when:**
+- `k` is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::choked_flow_parameter(1.4)` gives 0.6847314563772704.
+
+### mass_flow
+
+**In plain words:** Gives the mass flow through an area at a Mach number.
+
+**More detail:** `A p0 mass_flow_parameter(M, k) / sqrt(R T0)`.
+
+**Inputs:**
+- `area` (m^2), `p0` (Pa), `t0` (K): greater than 0.
+- `mach` (no unit): at least 0.
+- `k` (no unit): greater than 1; `r` (J/(kg K)): greater than 0.
+
+**Result:** The mass flow in kg/s.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`, named by the argument).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::mass_flow(0.001, 1.0, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
+
+### choked_mass_flow
+
+**In plain words:** Gives the mass flow of a choked throat: the largest flow that the stagnation state and the throat area allow.
+
+**More detail:** The mass flow at Mach 1.
+
+**Inputs:**
+- `throat_area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The mass flow in kg/s.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::choked_mass_flow(0.001, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
+
+### throat_area_for_mass_flow
+
+**In plain words:** Gives the throat area that passes a wanted choked mass flow.
+
+**More detail:** `mdot sqrt(R T0) / (p0 choked_flow_parameter(k))`.
+
+**Inputs:**
+- `mdot` (kg/s), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The throat area in m^2.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::throat_area_for_mass_flow(2.333355315510635, 1e6, 300.0, 1.4, 287.05)` gives 0.001 m^2.
+
+### critical_pressure_ratio
+
+**In plain words:** Gives the pressure ratio p/p0 at which a nozzle chokes.
+
+**More detail:** `(2/(k + 1))^(k/(k - 1))`.
+
+**Inputs:**
+- `k` (no unit): greater than 1.
+
+**Result:** The critical ratio p*/p0 (no unit).
+
+**It fails when:**
+- `k` is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::critical_pressure_ratio(1.4)` gives 0.5282817877171742.
+
+### discharge_mass_flow
+
+**In plain words:** Gives the mass flow of a convergent nozzle or an orifice from the back pressure, and tells whether it is choked.
+
+**More detail:** Choked when back_pressure/p0 is at most the critical ratio; else the exit Mach number comes from the pressure ratio. The result is multiplied by the discharge coefficient. The crate gives no table of coefficients.
+
+**Inputs:**
+- `area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `back_pressure` (Pa): greater than 0 and at most `p0`.
+- `k` (no unit): greater than 1; `discharge_coefficient`: greater than 0 (1 for the ideal nozzle).
+
+**Result:** The pair (mass flow in kg/s, choked).
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::discharge_mass_flow(0.001, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0)` gives (1.910561223890074, false).
+
+### nozzle_pressure_ratios
+
+**In plain words:** Gives the three exit pressure ratios p/p0 that mark the regimes of a convergent-divergent nozzle.
+
+**More detail:** r1 is the subsonic solution of the area relation, r3 the supersonic solution (design point) and r2 the back pressure for a normal shock in the exit plane.
+
+**Inputs:**
+- `area_ratio` (no unit): exit area over throat area, at least 1.
+- `k` (no unit): greater than 1.
+
+**Result:** The triple (r1, r2, r3) (no unit).
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The inverse area relation gives no value (`Error::NoValue`).
+
+**Example:** `nozzle::nozzle_pressure_ratios(2.0, 1.4)` gives (0.93716..., 0.51340..., 0.09393...).
+
+### nozzle_regime
+
+**In plain words:** Tells how a convergent-divergent nozzle runs at a given back pressure: subsonic, shock inside, overexpanded, design or underexpanded.
+
+**More detail:** The back pressure ratio is compared with r1, r2 and r3 of `nozzle_pressure_ratios`; equal to r3 within 1e-9 relative is the design case. The result type is `NozzleRegime`.
+
+**Inputs:**
+- `area_ratio` (no unit): at least 1.
+- `back_pressure_ratio` (no unit): greater than 0 and at most 1.
+- `k` (no unit): greater than 1.
+
+**Result:** A `NozzleRegime` value.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::nozzle_regime(2.0, 0.7, 1.4)` gives `NozzleRegime::ShockInside`.
+
+### nozzle_shock_location
+
+**In plain words:** Finds the normal shock inside the divergent part of a choked nozzle.
+
+**More detail:** The exit Mach number is the subsonic root of the mass-flow balance at the back pressure; the total pressure ratio across the shock follows from it; the shock Mach number is the inverse of the normal-shock total pressure ratio.
+
+**Inputs:**
+- `area_ratio` (no unit): at least 1.
+- `back_pressure_ratio` (no unit): greater than 0 and at most 1; the regime must be `ShockInside`.
+- `k` (no unit): greater than 1.
+
+**Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock).
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The regime is not `ShockInside` (`Error::NoValue`).
+
+**Example:** `nozzle::nozzle_shock_location(2.0, 0.7, 1.4)` gives (1.8627125267658449, 1.5100946975161598, 0.40668808709386084, 0.7844503589976806).
+
+### thrust_coefficient
+
+**In plain words:** Gives the thrust coefficient F/(p0 A*) of a nozzle with the supersonic design solution.
+
+**More detail:** Momentum term plus pressure term. Valid for the design and underexpanded regimes, and for the overexpanded regime without flow separation (not checked).
+
+**Inputs:**
+- `area_ratio` (no unit): at least 1.
+- `ambient_pressure_ratio` (no unit): pa/p0, at least 0 (0 is vacuum).
+- `k` (no unit): greater than 1.
+
+**Result:** The thrust coefficient (no unit).
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::thrust_coefficient(2.0, 0.0, 1.4)` gives 1.4576000969485472.
+
+### thrust
+
+**In plain words:** Gives the thrust from the thrust coefficient.
+
+**More detail:** `C_F p0 A*`.
+
+**Inputs:**
+- `throat_area` (m^2) and `p0` (Pa): greater than 0.
+- `coefficient` (no unit): finite.
+
+**Result:** The thrust in N.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+- The result is not finite (`Error::NoValue`).
+
+**Example:** `nozzle::thrust(0.001, 1e6, 1.5)` gives 1500.0 N.
+
+### characteristic_velocity
+
+**In plain words:** Gives the characteristic velocity c* of the gas in the chamber.
+
+**More detail:** `sqrt(R T0) / choked_flow_parameter(k)`. The functions of this section give the perfect-gas nozzle relations only; the crate ricemath-combustion gives rocket performance from the chemistry of the gas.
+
+**Inputs:**
+- `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The characteristic velocity in m/s.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::characteristic_velocity(3000.0, 1.2, 400.0)` gives 1689.1171380665114 m/s.
+
+### specific_impulse
+
+**In plain words:** Gives the specific impulse in seconds from the thrust coefficient and the characteristic velocity.
+
+**More detail:** `C_F c* / g0` with g0 = 9.80665 m/s^2 (exact by definition).
+
+**Inputs:**
+- `thrust_coefficient` (no unit): finite.
+- `characteristic_velocity` (m/s): greater than 0.
+
+**Result:** The specific impulse in seconds.
+
+**It fails when:**
+- An input is outside its range (`Error::InvalidInput`).
+
+**Example:** `nozzle::specific_impulse(1.5, 1500.0)` gives 229.4 s (1.5 * 1500 / 9.80665).
+
+### choked_mass_flow_u
+
+**In plain words:** Gives the choked mass flow and its standard deviation from the standard deviations of area, p0, T0, discharge coefficient and R.
+
+**More detail:** The relative variance is the sum of (u_A/A)^2, (u_p0/p0)^2, (u_T0/(2 T0))^2, (u_cd/cd)^2 and (u_R/(2R))^2; k is exact. The value is `cd` times `choked_mass_flow`.
+
+**Inputs:**
+- Each of `throat_area`, `p0`, `t0`, `discharge_coefficient` and `r` is a `Measured` number; `k` is a plain number.
+
+**Result:** An `Uncertain` mass flow in kg/s.
+
+**It fails when:**
+- The plain call fails or a standard deviation is not valid (`UncertainError`).
+
+**Example:** `nozzle::choked_mass_flow_u(area, p0, t0, cd, 1.4, r)` gives a standard deviation of about 1.2 percent for 1 percent in A, p0 and T0 each.
+
+### discharge_mass_flow_u
+
+**In plain words:** Gives the discharge mass flow and its standard deviation. The back pressure and k are exact.
+
+**More detail:** Choked: as `choked_mass_flow_u`. Subsonic: the derivative of the flow function of the pressure ratio. At the choking limit the derivative with respect to the back pressure is continuous (zero) and its second derivative has a jump.
+
+**Inputs:**
+- `area`, `p0`, `t0`, `r` and `discharge_coefficient` are `Measured` numbers; `back_pressure` and `k` are plain numbers.
+
+**Result:** An `Uncertain` mass flow in kg/s.
+
+**It fails when:**
+- The plain call fails or a standard deviation is not valid (`UncertainError`).
+
+**Example:** `nozzle::discharge_mass_flow_u(area, p0, t0, 0.8e6, 1.4, r, cd)` gives an `Uncertain` value with std_dev > 0.
+
+### thrust_u
+
+**In plain words:** Gives the thrust and its standard deviation.
+
+**More detail:** The relative variance is the sum of the squared relative deviations of the three inputs.
+
+**Inputs:**
+- `throat_area`, `p0` and `coefficient` are `Measured` numbers.
+
+**Result:** An `Uncertain` thrust in N.
+
+**It fails when:**
+- The plain call fails or a standard deviation is not valid (`UncertainError`).
+
+**Example:** `nozzle::thrust_u(area, p0, coeff)` gives 1500 N with 21 N for 1 percent in area and p0.
 
 ## Batch calculations (Rust only)
 

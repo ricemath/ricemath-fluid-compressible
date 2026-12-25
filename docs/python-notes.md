@@ -124,3 +124,9 @@ print(flow._backend, flow.__version__)
 Ratios, Mach numbers and `gamma` have no unit.
 Angles are in radians.
 The value of `gamma` must be greater than 1.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built library; `pip` builds the pyo3 module, which also exports the C functions, and the ctypes layer loads them from that file when it finds no other C library.
+The wheels for free-threaded Python 3.14t are built with the feature `free-threaded` instead of the default feature `abi3`, because PyO3 supports the free-threaded build only from 3.14 and it cannot use abi3.
+The workflow `wheels.yml` stores both with names that start with `extra-`, so the job `publish` does not take them.

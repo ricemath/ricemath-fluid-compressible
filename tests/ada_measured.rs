@@ -19,3 +19,84 @@ fn ada_measured_matches_reference_table() {
     assert!(out.status.success(), "{text}");
     assert!(text.contains("0 failures"), "{text}");
 }
+
+#[test]
+fn ada_measured_more_matches_reference_table() {
+    let bin = Path::new("target/ada/bin/check_measured_more");
+    if !bin.exists() {
+        eprintln!("SKIPPED: Ada check program not built");
+        return;
+    }
+    let out = Command::new(bin)
+        .arg("tests/data/uncertain_reference.tsv")
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{text}");
+    assert!(text.contains("0 failures"), "{text}");
+}
+
+#[test]
+fn ada_coverage_check_self_test_passes() {
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_ada_uncertain_coverage.py", "--self-test"])
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+#[test]
+fn ada_no_form_is_missing() {
+    // Given the real capi/include/ and ada/, When the coverage check runs,
+    // Then it exits 0 and prints no name.
+    let out = Command::new("python3")
+        .args(["-I", "tools/check_ada_uncertain_coverage.py"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success(), "{text}");
+    assert!(text.trim().is_empty(), "{text}");
+}
+
+#[test]
+fn ada_exception_without_valid_reason_is_refused() {
+    // Given an exception with an empty reason or "Not written yet",
+    // When the coverage check runs, Then it exits non-zero and prints the name.
+    for entry in ["zed=", "zed=Not written yet"] {
+        let out = Command::new("python3")
+            .args([
+                "-I",
+                "tools/check_ada_uncertain_coverage.py",
+                "--except",
+                entry,
+            ])
+            .output()
+            .unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(!out.status.success(), "{entry}: {text}");
+        assert_eq!(text.trim(), "zed", "{entry}");
+    }
+}
+
+#[test]
+fn ada_exception_with_reason_is_not_reported() {
+    let out = Command::new("python3")
+        .args([
+            "-I",
+            "tools/check_ada_uncertain_coverage.py",
+            "--headers",
+            "capi/include",
+            "--ada",
+            "tests",
+            "--except",
+            "zed=has no scalar form",
+        ])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(!text.lines().any(|l| l == "zed"), "{text}");
+}

@@ -26,19 +26,19 @@ Each record component needs its own standard deviation.
 | `batch_kernel` | Out of scope: helper returning a kernel name | build and CPU selection | [batch.rs](../src/batch.rs#L65) |
 | `isentropic_temperature_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
 | `normal_shock_pressure_ratio_batch` | Out of scope: arrays and batch operation | equal slice lengths | [batch.rs](../src/batch.rs) |
-| `conical_shock_flow_taylor_maccoll` | In scope | M >= 1; mu <= beta <= pi/2; a cone surface must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; _u code check: the event cell and the root refinement are method steps with no jump of the value, so the result is smooth there; the slope of the surface is implicit (root of Vt = 0); an output with a non-finite slope is unavailable. [conical.rs](../src/conical.rs#L135) |
-| `conical_shock_max_cone_angle_taylor_maccoll` | In scope | M > 1; a positive attached cone must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; _u code check: the peak search is a method step; the slope is the partial derivative at the peak (envelope), so it has no seam. [conical.rs](../src/conical.rs#L224) |
-| `conical_shock_wave_angle_taylor_maccoll` | In scope | M > 1; 0 < cone_angle <= computed maximum; branch weak or strong | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; _u code check: the root search is a method step; the slope is implicit; at the largest attached cone the slope is infinite and the output is unavailable. [conical.rs](../src/conical.rs#L275) |
-| `fanno_temperature_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L101) |
-| `fanno_pressure_ratio` | In scope | M > 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L154) |
-| `fanno_density_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L207) |
-| `fanno_velocity_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L261) |
-| `fanno_total_pressure_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; identical isentropic-area formula; [fanno.rs](../src/fanno.rs#L318) |
-| `fanno_friction_parameter` | In scope | M > 0 | F24-/F24+/F53-/F53+, F-M; M=1 minimum (slope 0); [fanno.rs](../src/fanno.rs#L387) |
-| `fanno_mach_from_friction_parameter` | In scope | value >= 0; supersonic value < ((g+1)/(2g)) ln((g+1)/(g-1))-1/g | inherits F seams through inverse; value=0 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L98) |
-| `fanno_mach_from_total_pressure_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L173) |
-| `fanno_mach_from_temperature_ratio` | In scope | 0 < ratio <= (g+1)/2; upper endpoint gives M=0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L245) |
-| `fanno_mach_from_pressure_ratio` | In scope | ratio > 0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L303) |
+| `conical_shock_flow_taylor_maccoll` | In scope | M >= 1; mu <= beta <= pi/2; a cone surface must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L135) |
+| `conical_shock_max_cone_angle_taylor_maccoll` | In scope | M > 1; a positive attached cone must be found | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L224) |
+| `conical_shock_wave_angle_taylor_maccoll` | In scope | M > 1; 0 < cone_angle <= computed maximum; branch weak or strong | C: RK event-cell switch, root refinement, peak search and weak/strong attachment; inherits oblique boundary checks; [conical.rs](../src/conical.rs#L275) |
+| `fanno_temperature_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L102) |
+| `fanno_pressure_ratio` | In scope | M > 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L155) |
+| `fanno_density_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L208) |
+| `fanno_velocity_ratio` | In scope | M >= 0 | Domain edges only; [fanno.rs](../src/fanno.rs#L262) |
+| `fanno_total_pressure_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; identical isentropic-area formula; [fanno.rs](../src/fanno.rs#L319) |
+| `fanno_friction_parameter` | In scope | M > 0 | F24-/F24+/F53-/F53+, F-M; M=1 minimum (slope 0); [fanno.rs](../src/fanno.rs#L388) |
+| `fanno_mach_from_friction_parameter` | In scope | value >= 0; supersonic value < ((g+1)/(2g)) ln((g+1)/(g-1))-1/g | inherits F seams through inverse; value=0 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L101) |
+| `fanno_mach_from_total_pressure_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [fanno_inverse.rs](../src/fanno_inverse.rs#L176) |
+| `fanno_mach_from_temperature_ratio` | In scope | 0 < ratio <= (g+1)/2; upper endpoint gives M=0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L248) |
+| `fanno_mach_from_pressure_ratio` | In scope | ratio > 0 | Domain edges only; [fanno_inverse.rs](../src/fanno_inverse.rs#L306) |
 | `Float::from_f64` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::to_f64` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::abs` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
@@ -57,14 +57,20 @@ Each record component needs its own standard deviation.
 | `Float::atan2` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::is_nan` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
 | `Float::is_finite` | Out of scope: arithmetic/conversion helper | Float contract | [float.rs](../src/float.rs) |
-| `isentropic_temperature_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L77) |
-| `isentropic_pressure_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L131) |
-| `isentropic_density_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L184) |
-| `isentropic_area_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; [isentropic.rs](../src/isentropic.rs#L243) |
-| `isentropic_mach_from_temperature_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L91) |
-| `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L147) |
-| `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L202) |
-| `isentropic_mach_from_area_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L263) |
+| `isentropic_temperature_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L78) |
+| `isentropic_pressure_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L132) |
+| `isentropic_density_ratio` | In scope | M >= 0 | Domain edges only; [isentropic.rs](../src/isentropic.rs#L185) |
+| `isentropic_area_ratio` | In scope | M > 0 | M=1 minimum, value=1 and slope=0; [isentropic.rs](../src/isentropic.rs#L244) |
+| `isentropic_mach_from_temperature_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L92) |
+| `isentropic_mach_from_pressure_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L148) |
+| `isentropic_mach_from_density_ratio` | In scope | ratio >= 1 | Domain edges only; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L203) |
+| `isentropic_mach_from_area_ratio` | In scope | ratio >= 1; caller selects subsonic or supersonic | ratio=1 joins regimes at M=1 with opposite infinite slopes; [isentropic_inverse.rs](../src/isentropic_inverse.rs#L264) |
+| `isothermal_choke_pressure_ratio` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L158) |
+| `isothermal_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L203) |
+| `isothermal_outlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L272) |
+| `isothermal_inlet_pressure` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L328) |
+| `adiabatic_mass_flux` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L390) |
+| `volumetric_flow_at_reference` | Out of scope: first-order rule needs a multi-input uncertain layer, a later task | M >= 0 | Domain edges only; [pipe_flow.rs](../src/pipe_flow.rs#L485) |
 | `normal_shock_mach` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L88) |
 | `normal_shock_pressure_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L138) |
 | `normal_shock_density_ratio` | In scope | M >= 1 | Domain edges only; [normal_shock.rs](../src/normal_shock.rs#L187) |
@@ -76,6 +82,23 @@ Each record component needs its own standard deviation.
 | `normal_shock_mach_from_temperature_ratio` | In scope | ratio >= 1 | Domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L218) |
 | `normal_shock_mach_from_downstream_mach` | In scope | sqrt((g-1)/(2g)) < mach2 <= 1 | Domain edges only; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L282) |
 | `normal_shock_mach_from_total_pressure_ratio` | In scope | 0 < ratio <= 1 | inherits N-M/N-g through inverse; ratio=1 endpoint, infinite slope magnitude; [normal_shock_inverse.rs](../src/normal_shock_inverse.rs#L345) |
+| `mass_flow_parameter` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L88) |
+| `choked_flow_parameter` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L119) |
+| `mass_flow` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L151) |
+| `choked_mass_flow` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L186) |
+| `throat_area_for_mass_flow` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L214) |
+| `critical_pressure_ratio` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L245) |
+| `discharge_mass_flow` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L280) |
+| `nozzle_pressure_ratios` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L349) |
+| `nozzle_regime` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L409) |
+| `nozzle_shock_location` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L463) |
+| `thrust_coefficient` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L517) |
+| `thrust` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L556) |
+| `characteristic_velocity` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L591) |
+| `specific_impulse` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L621) |
+| `choked_mass_flow_u` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L672) |
+| `discharge_mass_flow_u` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L734) |
+| `thrust_u` | Out of scope: Rust-only module; the _u forms are in the module and the other languages follow | positive areas, pressures and temperatures; gamma > 1 | Choking limit pb/p0 = (2/(k+1))^(k/(k-1)): slope continuous, curvature jumps; regime limits r1, r2, r3; [nozzle.rs](../src/nozzle.rs#L805) |
 | `oblique_shock_deflection` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L159) |
 | `oblique_shock_downstream_mach` | In scope | M >= 1; mu <= beta <= pi/2 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L208) |
 | `oblique_shock_max_deflection` | In scope | M >= 1 | Domain edges only; O-peak / attached limit; Mach-angle domain edge; inherits A where mu is evaluated; [oblique.rs](../src/oblique.rs#L260) |
