@@ -29,9 +29,10 @@ fn gate_runs_coverage_check_on_real_tree() {
     // as its own line, and `set -e` stops the gate on a non-zero exit.
     let gate = fs::read_to_string("tools/gate.sh").unwrap();
     assert!(gate.contains("\nset -euo pipefail\n"));
-    assert!(gate
-        .lines()
-        .any(|l| l.trim() == "python3 -I tools/check_ada_uncertain_coverage.py"));
+    assert!(
+        gate.lines()
+            .any(|l| l.trim() == "python3 -I tools/check_ada_uncertain_coverage.py")
+    );
 }
 
 #[test]

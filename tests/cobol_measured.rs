@@ -3,9 +3,9 @@
 //! the C library are present) checks values, correlation, errors and notes.
 /// Helper that checks whether a program starts.
 pub mod tool_present;
-use tool_present::tool_present;
 use std::path::Path;
 use std::process::Command;
+use tool_present::tool_present;
 
 fn header_functions() -> Vec<String> {
     let h = std::fs::read_to_string("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
