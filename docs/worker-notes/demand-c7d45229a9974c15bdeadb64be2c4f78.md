@@ -1,3 +1,5 @@
 - Plan: add tests/tool_present helper, make tests skip when program missing unless RICEMATH_REPO_TESTS=1; verify with empty PATH run.
 - 18:27 started proof run (log /tmp/probe_run169466.log)
 - 2026-12-25T18:28:51Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, README.md, capi/include/ricemath_fluid_compressible_nozzle_pipeline.h, capi/src/lib.rs, capi/src/nozzle_pipeline.rs, capi/tests/nozzle_pipeline.rs, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/expansion/nozzle-flow-rs.md, docs/expansion/pipeline-formulas-and-compression-rs.md.
+- 18:29 probe run EXIT 0; examine SKIP lines and gaps
+- 18:29 helper SKIP now written via io::stderr (eprintln captured by libtest); rerun capi tests
