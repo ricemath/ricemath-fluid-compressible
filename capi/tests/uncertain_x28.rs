@@ -8,10 +8,18 @@ use std::ptr::{null, null_mut};
 
 type Out = c::uncertain::RmMeasuredOut;
 fn z() -> Out {
-    Out { value: 0.0, std_dev: 0.0, note: 0 }
+    Out {
+        value: 0.0,
+        std_dev: 0.0,
+        note: 0,
+    }
 }
 fn z32() -> Out32 {
-    Out32 { value: 0.0, std_dev: 0.0, note: 0 }
+    Out32 {
+        value: 0.0,
+        std_dev: 0.0,
+        note: 0,
+    }
 }
 type Out32 = c::uncertain::RmMeasuredOutF32;
 
@@ -31,24 +39,50 @@ const FUNCS: [(&str, usize, usize, bool); 11] = [
 ];
 
 fn rows(name: &str) -> Vec<(Vec<f64>, f64, Vec<f64>, String)> {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../tests/data/uncertain_reference.tsv")).unwrap();
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../tests/data/uncertain_reference.tsv"
+    ))
+    .unwrap();
     let mut out = vec![];
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let c: Vec<&str> = l.split('\t').collect();
         let (f, field) = c[0].split_once(':').unwrap_or((c[0], ""));
         if f != name {
             continue;
         }
-        let nums: Vec<f64> = c[2..].iter().filter(|x| !x.is_empty()).map(|x| x.parse().unwrap()).collect();
+        let nums: Vec<f64> = c[2..]
+            .iter()
+            .filter(|x| !x.is_empty())
+            .map(|x| x.parse().unwrap())
+            .collect();
         let n = FUNCS.iter().find(|x| x.0 == name).unwrap().1;
-        let (field, branch) = if name == "conical_shock_flow_taylor_maccoll" { (c[1], "") } else { (field, c[1]) };
-        out.push((nums[..n].to_vec(), nums[n], nums[n + 1..2 * n + 1].to_vec(), format!("{field}/{branch}")));
+        let (field, branch) = if name == "conical_shock_flow_taylor_maccoll" {
+            (c[1], "")
+        } else {
+            (field, c[1])
+        };
+        out.push((
+            nums[..n].to_vec(),
+            nums[n],
+            nums[n + 1..2 * n + 1].to_vec(),
+            format!("{field}/{branch}"),
+        ));
     }
     out
 }
 
 /// Calls the f64 propagate form of `name`. `code` is the branch code where the function has one.
-fn call64(name: &str, v: &[f64], s: &[f64], r: Option<&[f64]>, code: i32) -> (i32, Vec<Out>, Vec<Vec<f64>>, Vec<f64>) {
+fn call64(
+    name: &str,
+    v: &[f64],
+    s: &[f64],
+    r: Option<&[f64]>,
+    code: i32,
+) -> (i32, Vec<Out>, Vec<Vec<f64>>, Vec<f64>) {
     let (vp, sp) = (v.as_ptr(), s.as_ptr());
     let rp = r.map_or(null(), <[f64]>::as_ptr);
     macro_rules! rec {
@@ -56,7 +90,17 @@ fn call64(name: &str, v: &[f64], s: &[f64], r: Option<&[f64]>, code: i32) -> (i3
             let mut o = vec![z(); $k];
             let mut g = vec![0.0; $k * $n];
             let mut cv = vec![0.0; $k * $k];
-            let st = unsafe { c::uncertain_calls::$f(vp, sp, rp, o.as_mut_ptr(), g.as_mut_ptr(), cv.as_mut_ptr(), null_mut()) };
+            let st = unsafe {
+                c::uncertain_calls::$f(
+                    vp,
+                    sp,
+                    rp,
+                    o.as_mut_ptr(),
+                    g.as_mut_ptr(),
+                    cv.as_mut_ptr(),
+                    null_mut(),
+                )
+            };
             (st, o, g.chunks($n).map(<[f64]>::to_vec).collect(), cv)
         }};
     }
@@ -70,7 +114,9 @@ fn call64(name: &str, v: &[f64], s: &[f64], r: Option<&[f64]>, code: i32) -> (i3
     }
     let _ = code;
     match name {
-        "conical_shock_flow_taylor_maccoll" => rec!(rm_comp_conical_shock_flow_taylor_maccoll_propagate, 3, 3),
+        "conical_shock_flow_taylor_maccoll" => {
+            rec!(rm_comp_conical_shock_flow_taylor_maccoll_propagate, 3, 3)
+        }
         "shock_polar_velocity" => rec!(rm_comp_shock_polar_velocity_propagate, 2, 3),
         "shock_polar_pressure" => rec!(rm_comp_shock_polar_pressure_propagate, 2, 3),
         "vibrational_normal_shock" => rec!(rm_comp_vibrational_normal_shock_propagate, 3, 4),
@@ -78,25 +124,56 @@ fn call64(name: &str, v: &[f64], s: &[f64], r: Option<&[f64]>, code: i32) -> (i3
             let mut o = vec![z(); 6];
             let mut g = vec![0.0; 18];
             let mut cv = vec![0.0; 36];
-            let st = unsafe { c::uncertain_calls::rm_comp_oblique_shock_regular_reflection_propagate(vp, sp, rp, code, o.as_mut_ptr(), g.as_mut_ptr(), cv.as_mut_ptr(), null_mut()) };
+            let st = unsafe {
+                c::uncertain_calls::rm_comp_oblique_shock_regular_reflection_propagate(
+                    vp,
+                    sp,
+                    rp,
+                    code,
+                    o.as_mut_ptr(),
+                    g.as_mut_ptr(),
+                    cv.as_mut_ptr(),
+                    null_mut(),
+                )
+            };
             (st, o, g.chunks(3).map(<[f64]>::to_vec).collect(), cv)
         }
-        "conical_shock_max_cone_angle_taylor_maccoll" => sc!(rm_comp_conical_shock_max_cone_angle_taylor_maccoll_propagate, 2),
-        "conical_shock_wave_angle_taylor_maccoll" => sc!(rm_comp_conical_shock_wave_angle_taylor_maccoll_propagate, 3, code),
-        "end_wall_reflected_shock_pressure_ratio" => sc!(rm_comp_end_wall_reflected_shock_pressure_ratio_propagate, 2),
+        "conical_shock_max_cone_angle_taylor_maccoll" => sc!(
+            rm_comp_conical_shock_max_cone_angle_taylor_maccoll_propagate,
+            2
+        ),
+        "conical_shock_wave_angle_taylor_maccoll" => sc!(
+            rm_comp_conical_shock_wave_angle_taylor_maccoll_propagate,
+            3,
+            code
+        ),
+        "end_wall_reflected_shock_pressure_ratio" => {
+            sc!(rm_comp_end_wall_reflected_shock_pressure_ratio_propagate, 2)
+        }
         "vibrational_gamma" => sc!(rm_comp_vibrational_gamma_propagate, 3),
         "vibrational_isentropic_mach" => sc!(rm_comp_vibrational_isentropic_mach_propagate, 4),
-        "vibrational_isentropic_pressure_ratio" => sc!(rm_comp_vibrational_isentropic_pressure_ratio_propagate, 4),
+        "vibrational_isentropic_pressure_ratio" => {
+            sc!(rm_comp_vibrational_isentropic_pressure_ratio_propagate, 4)
+        }
         _ => panic!("unknown {name}"),
     }
 }
 
 fn field_index(name: &str, field: &str) -> usize {
     let list: &[&str] = match name {
-        "conical_shock_flow_taylor_maccoll" => &["cone_angle", "surface_mach", "surface_pressure_ratio"],
+        "conical_shock_flow_taylor_maccoll" => {
+            &["cone_angle", "surface_mach", "surface_pressure_ratio"]
+        }
         "shock_polar_velocity" => &["u", "v"],
         "shock_polar_pressure" => &["deflection", "pressure_ratio"],
-        "oblique_shock_regular_reflection" => &["deflection", "intermediate_mach", "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"],
+        "oblique_shock_regular_reflection" => &[
+            "deflection",
+            "intermediate_mach",
+            "reflected_wave_angle",
+            "wall_angle",
+            "downstream_mach",
+            "pressure_ratio",
+        ],
         "vibrational_normal_shock" => &["pressure_ratio", "density_ratio", "temperature_ratio"],
         _ => &[""],
     };
@@ -106,11 +183,19 @@ fn field_index(name: &str, field: &str) -> usize {
 // Given each in-scope function, when the exports are linked, then the f64 and f32 forms exist.
 #[test]
 fn c_forms_exist_in_f64_and_f32() {
-    let h = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_fluid_compressible_uncertain_x28.h")).unwrap();
+    let h = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/include/ricemath_fluid_compressible_uncertain_x28.h"
+    ))
+    .unwrap();
     for (name, ..) in FUNCS {
         for form in ["_u", "_f32_u", "_propagate", "_f32_propagate"] {
             let full = format!("int32_t rm_comp_{}{form}(", name.replace("_f32", "_f32"));
-            let full = if form.contains("f32") { full.replace(&format!("rm_comp_{name}"), &format!("rm_comp_{name}")) } else { full };
+            let full = if form.contains("f32") {
+                full.replace(&format!("rm_comp_{name}"), &format!("rm_comp_{name}"))
+            } else {
+                full
+            };
             assert!(h.contains(&full), "missing {full}");
         }
     }
@@ -130,9 +215,16 @@ fn f64_agrees_with_reference() {
             let (st, o, g, _) = call64(name, &v, &vec![0.0; n], None, code);
             assert_eq!(st, 0, "{name} {v:?}");
             let k = field_index(name, tag.split('/').next().unwrap());
-            assert!((o[k].value - value).abs() <= 1e-9 * value.abs().max(1.0), "{name} {v:?}: {} vs {value}", o[k].value);
+            assert!(
+                (o[k].value - value).abs() <= 1e-9 * value.abs().max(1.0),
+                "{name} {v:?}: {} vs {value}",
+                o[k].value
+            );
             for (a, b) in g[k].iter().zip(&grad) {
-                assert!((a - b).abs() <= 1e-6 * b.abs().max(1e-3), "{name} {v:?} grad {a} vs {b}");
+                assert!(
+                    (a - b).abs() <= 1e-6 * b.abs().max(1e-3),
+                    "{name} {v:?} grad {a} vs {b}"
+                );
             }
             seen += 1;
         }
@@ -145,16 +237,53 @@ fn f64_agrees_with_reference() {
 fn f32_agrees_with_reference() {
     let (g, m, b) = (1.4_f32, 2.0_f32, 0.7_f32);
     let mut o = z32();
-    let st = unsafe { c::uncertain_calls::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32_u(math::uncertain::Measured::new(g, 0.01).map(|x| (x.value(), x.std_dev())).map(|(a, s)| c::uncertain::RmMeasuredF32 { value: a, std_dev: s }).unwrap(), c::uncertain::RmMeasuredF32 { value: m, std_dev: 0.02 }, &mut o, null_mut()) };
+    let st = unsafe {
+        c::uncertain_calls::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32_u(
+            math::uncertain::Measured::new(g, 0.01)
+                .map(|x| (x.value(), x.std_dev()))
+                .map(|(a, s)| c::uncertain::RmMeasuredF32 {
+                    value: a,
+                    std_dev: s,
+                })
+                .unwrap(),
+            c::uncertain::RmMeasuredF32 {
+                value: m,
+                std_dev: 0.02,
+            },
+            &mut o,
+            null_mut(),
+        )
+    };
     assert_eq!(st, 0);
-    let (_, o64, _, _) = call64("conical_shock_max_cone_angle_taylor_maccoll", &[1.4, 2.0], &[0.01, 0.02], None, 0);
+    let (_, o64, _, _) = call64(
+        "conical_shock_max_cone_angle_taylor_maccoll",
+        &[1.4, 2.0],
+        &[0.01, 0.02],
+        None,
+        0,
+    );
     assert!((f64::from(o.value) - o64[0].value).abs() < 1e-5);
     assert!((f64::from(o.std_dev) - o64[0].std_dev).abs() < 1e-3 * o64[0].std_dev.max(1e-3));
     let mut p = z32();
     let mut gr = [0.0_f32; 3];
-    let st = unsafe { c::uncertain_calls::rm_comp_vibrational_gamma_f32_propagate([g, 3000.0, 300.0].as_ptr(), [0.0; 3].as_ptr(), null(), &mut p, gr.as_mut_ptr(), null_mut()) };
+    let st = unsafe {
+        c::uncertain_calls::rm_comp_vibrational_gamma_f32_propagate(
+            [g, 3000.0, 300.0].as_ptr(),
+            [0.0; 3].as_ptr(),
+            null(),
+            &mut p,
+            gr.as_mut_ptr(),
+            null_mut(),
+        )
+    };
     assert_eq!(st, 0);
-    let (_, o64, g64, _) = call64("vibrational_gamma", &[1.4, 3000.0, 300.0], &[0.0; 3], None, 0);
+    let (_, o64, g64, _) = call64(
+        "vibrational_gamma",
+        &[1.4, 3000.0, 300.0],
+        &[0.0; 3],
+        None,
+        0,
+    );
     assert!((f64::from(p.value) - o64[0].value).abs() < 1e-6);
     assert!((f64::from(gr[0]) - g64[0][0]).abs() < 1e-5);
     let _ = b;
@@ -169,7 +298,12 @@ fn correlated_case() {
     let r = [1.0, 0.5, 0.0, 0.5, 1.0, -0.3, 0.0, -0.3, 1.0];
     let (st, o, g, cv) = call64("shock_polar_pressure", &v, &s, Some(&r), 0);
     assert_eq!(st, 0);
-    let rs = math::shock_polar_pressure_propagate(v, s, Some(&[[1.0, 0.5, 0.0], [0.5, 1.0, -0.3], [0.0, -0.3, 1.0]])).unwrap();
+    let rs = math::shock_polar_pressure_propagate(
+        v,
+        s,
+        Some(&[[1.0, 0.5, 0.0], [0.5, 1.0, -0.3], [0.0, -0.3, 1.0]]),
+    )
+    .unwrap();
     assert!((o[0].std_dev - rs.deflection.output.std_dev).abs() < 1e-12);
     assert!((o[1].std_dev - rs.pressure_ratio.output.std_dev).abs() < 1e-12);
     let mut x = 0.0;
@@ -186,13 +320,30 @@ fn correlated_case() {
 // Given an input on the seam, when the C form runs, then it sets near_limit like the Rust form.
 #[test]
 fn seam_case() {
-    let m = c::uncertain::RmMeasured { value: 1.0, std_dev: 0.001 };
-    let g = c::uncertain::RmMeasured { value: 1.4, std_dev: 0.0 };
+    let m = c::uncertain::RmMeasured {
+        value: 1.0,
+        std_dev: 0.001,
+    };
+    let g = c::uncertain::RmMeasured {
+        value: 1.4,
+        std_dev: 0.0,
+    };
     let mut o = z();
-    let st = unsafe { c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(g, m, &mut o, null_mut()) };
+    let st = unsafe {
+        c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
+            g,
+            m,
+            &mut o,
+            null_mut(),
+        )
+    };
     assert_eq!(st, 0);
     assert_eq!(o.note & 255, 1, "near_limit");
-    let r = math::end_wall_reflected_shock_pressure_ratio_u(math::uncertain::Measured::new(1.4_f64, 0.0).unwrap(), math::uncertain::Measured::new(1.0_f64, 0.001).unwrap()).unwrap();
+    let r = math::end_wall_reflected_shock_pressure_ratio_u(
+        math::uncertain::Measured::new(1.4_f64, 0.0).unwrap(),
+        math::uncertain::Measured::new(1.0_f64, 0.001).unwrap(),
+    )
+    .unwrap();
     assert!(r.warning.is_some());
     assert!((r.value - o.value).abs() < 1e-15);
 }
@@ -201,13 +352,37 @@ fn seam_case() {
 // code and leaves the output unchanged; an unavailable record field is NaN with note kind 2.
 #[test]
 fn unavailable_output() {
-    let mut o = Out { value: 7.0, std_dev: 7.0, note: 7 };
-    let g = c::uncertain::RmMeasured { value: 1.4, std_dev: 0.0 };
-    let bad = c::uncertain::RmMeasured { value: 0.5, std_dev: 0.0 };
-    let st = unsafe { c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(g, bad, &mut o, null_mut()) };
+    let mut o = Out {
+        value: 7.0,
+        std_dev: 7.0,
+        note: 7,
+    };
+    let g = c::uncertain::RmMeasured {
+        value: 1.4,
+        std_dev: 0.0,
+    };
+    let bad = c::uncertain::RmMeasured {
+        value: 0.5,
+        std_dev: 0.0,
+    };
+    let st = unsafe {
+        c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
+            g,
+            bad,
+            &mut o,
+            null_mut(),
+        )
+    };
     assert_ne!(st, 0);
     assert_eq!((o.value, o.std_dev, o.note), (7.0, 7.0, 7));
-    let st = unsafe { c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(g, g, null_mut(), null_mut()) };
+    let st = unsafe {
+        c::uncertain_calls::rm_comp_end_wall_reflected_shock_pressure_ratio_u(
+            g,
+            g,
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_ne!(st, 0);
     let (st, o, _, _) = call64("shock_polar_pressure", &[1.4, 2.0, 0.1], &[0.0; 3], None, 0);
     if st == 0 {
@@ -215,7 +390,13 @@ fn unavailable_output() {
             assert!(f.value.is_nan() == (f.note & 255 == 2));
         }
     }
-    let (st, _, _, _) = call64("oblique_shock_regular_reflection", &[1.4, 2.0, 0.9], &[0.0; 3], None, 5);
+    let (st, _, _, _) = call64(
+        "oblique_shock_regular_reflection",
+        &[1.4, 2.0, 0.9],
+        &[0.0; 3],
+        None,
+        5,
+    );
     assert_ne!(st, 0, "bad branch code");
 }
 
@@ -229,12 +410,35 @@ fn rust_and_c_agree() {
     assert_eq!(o[0].value, rs.cone_angle.output.value);
     assert_eq!(o[2].std_dev, rs.surface_pressure_ratio.output.std_dev);
     assert_eq!(g[1], rs.surface_mach.gradient.to_vec());
-    let w = math::conical_shock_wave_angle_taylor_maccoll_propagate([1.4, 2.0, 0.2], [0.01, 0.02, 0.005], None, ShockBranch::Strong).unwrap();
-    let (st, o, _, _) = call64("conical_shock_wave_angle_taylor_maccoll", &[1.4, 2.0, 0.2], &[0.01, 0.02, 0.005], None, 1);
+    let w = math::conical_shock_wave_angle_taylor_maccoll_propagate(
+        [1.4, 2.0, 0.2],
+        [0.01, 0.02, 0.005],
+        None,
+        ShockBranch::Strong,
+    )
+    .unwrap();
+    let (st, o, _, _) = call64(
+        "conical_shock_wave_angle_taylor_maccoll",
+        &[1.4, 2.0, 0.2],
+        &[0.01, 0.02, 0.005],
+        None,
+        1,
+    );
     assert_eq!(st, 0);
     assert_eq!(o[0].value, w.output.value);
-    let vs = math::vibrational_normal_shock_propagate([1.4, 3000.0, 3.0, 300.0], [0.01, 10.0, 0.05, 2.0], None).unwrap();
-    let (st, o, _, _) = call64("vibrational_normal_shock", &[1.4, 3000.0, 3.0, 300.0], &[0.01, 10.0, 0.05, 2.0], None, 0);
+    let vs = math::vibrational_normal_shock_propagate(
+        [1.4, 3000.0, 3.0, 300.0],
+        [0.01, 10.0, 0.05, 2.0],
+        None,
+    )
+    .unwrap();
+    let (st, o, _, _) = call64(
+        "vibrational_normal_shock",
+        &[1.4, 3000.0, 3.0, 300.0],
+        &[0.01, 10.0, 0.05, 2.0],
+        None,
+        0,
+    );
     assert_eq!(st, 0);
     assert_eq!(o[1].std_dev, vs.density_ratio.output.std_dev);
 }
