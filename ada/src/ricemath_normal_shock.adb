@@ -2,7 +2,10 @@
 
 with Ricemath_Fanno;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Normal_Shock is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shared is new Ricemath_Fanno (Real, F);
    function Failure (Name, Reason : String) return F.Result
    renames Shared.Invalid;
@@ -66,4 +69,199 @@ package body Ricemath_Normal_Shock is
    is (Compute (Gamma, Mach, 5));
    function Normal_Shock_Pitot_Ratio (Gamma, Mach : Real) return F.Result
    is (Compute (Gamma, Mach, 6));
+
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Normal_Shock_Density_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Density_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Density_Ratio;
+
+   function Normal_Shock_Density_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Density_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Density_Ratio;
+
+   function Normal_Shock_Mach
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Mach (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Mach;
+
+   function Normal_Shock_Mach
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Mach (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Mach;
+   function Normal_Shock_Pitot_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Pitot_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Pitot_Ratio;
+
+   function Normal_Shock_Pitot_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Pitot_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Pitot_Ratio;
+
+   function Normal_Shock_Pressure_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Pressure_Ratio;
+
+   function Normal_Shock_Pressure_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Pressure_Ratio;
+
+   function Normal_Shock_Temperature_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Temperature_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Temperature_Ratio;
+
+   function Normal_Shock_Temperature_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Temperature_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Temperature_Ratio;
+
+   function Normal_Shock_Total_Pressure_Ratio
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Total_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Normal_Shock_Total_Pressure_Ratio;
+
+   function Normal_Shock_Total_Pressure_Ratio
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Normal_Shock_Total_Pressure_Ratio (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Normal_Shock_Total_Pressure_Ratio;
+
 end Ricemath_Normal_Shock;

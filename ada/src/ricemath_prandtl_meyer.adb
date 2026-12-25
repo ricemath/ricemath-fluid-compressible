@@ -1,7 +1,10 @@
 --  Copyright (c) 2026 Kevin J. Rice
 with Ricemath_Fanno;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Prandtl_Meyer is
+   package U is new Ricemath_Uncertainty (Real, F);
    package S is new Ricemath_Fanno (Real, F);
    function Check (G, X : Real; Name : String; Lower : Real) return F.Result;
    function Check (G, X : Real; Name : String; Lower : Real) return F.Result
@@ -111,4 +114,142 @@ package body Ricemath_Prandtl_Meyer is
             then F.Atan2 (1.0, F.Sqrt ((Mach - 1.0) * (Mach + 1.0)))
             else F.Asin (1.0 / Mach)));
    end Mach_Angle;
+
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Expansion_Fan_Mach
+     (Gamma, Mach, Turn : F.Measured; R : F.Correlation)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Expansion_Fan_Mach (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Turn.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Turn.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,turn",
+           R);
+   end Expansion_Fan_Mach;
+
+   function Expansion_Fan_Mach
+     (Gamma, Mach, Turn : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Expansion_Fan_Mach (V (1), V (2), V (3)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Turn.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Turn.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,turn",
+           No_R);
+   end Expansion_Fan_Mach;
+
+   function Mach_Angle
+     (Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Mach_Angle (V (1)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return Run ([Mach.Value], [Mach.Std_Dev], [1.0], "mach", R);
+   end Mach_Angle;
+
+   function Mach_Angle (Mach : F.Measured) return F.Measured_Result is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Mach_Angle (V (1)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return Run ([Mach.Value], [Mach.Std_Dev], [1.0], "mach", No_R);
+   end Mach_Angle;
+   function Prandtl_Meyer_Angle
+     (Gamma, Mach : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           R);
+   end Prandtl_Meyer_Angle;
+
+   function Prandtl_Meyer_Angle
+     (Gamma, Mach : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Angle (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev],
+           [1.0, 1.0],
+           "gamma,mach",
+           No_R);
+   end Prandtl_Meyer_Angle;
+
+   function Prandtl_Meyer_Max_Angle
+     (Gamma : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Max_Angle (V (1)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return Run ([Gamma.Value], [Gamma.Std_Dev], [1.0], "gamma", R);
+   end Prandtl_Meyer_Max_Angle;
+
+   function Prandtl_Meyer_Max_Angle
+     (Gamma : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Max_Angle (V (1)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return Run ([Gamma.Value], [Gamma.Std_Dev], [1.0], "gamma", No_R);
+   end Prandtl_Meyer_Max_Angle;
+
+   function Prandtl_Meyer_Mach
+     (Gamma, Nu : F.Measured; R : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Mach (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Nu.Value],
+           [Gamma.Std_Dev, Nu.Std_Dev],
+           [1.0, 0.0],
+           "gamma,nu",
+           R);
+   end Prandtl_Meyer_Mach;
+
+   function Prandtl_Meyer_Mach
+     (Gamma, Nu : F.Measured) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Prandtl_Meyer_Mach (V (1), V (2)));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Nu.Value],
+           [Gamma.Std_Dev, Nu.Std_Dev],
+           [1.0, 0.0],
+           "gamma,nu",
+           No_R);
+   end Prandtl_Meyer_Mach;
+
 end Ricemath_Prandtl_Meyer;

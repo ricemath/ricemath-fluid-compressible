@@ -3,7 +3,10 @@ with Ricemath_Oblique;
 with Ricemath_Prandtl_Meyer;
 with Ricemath_Fanno;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Oblique_Wave is
+   package U is new Ricemath_Uncertainty (Real, F);
    package O is new Ricemath_Oblique (Real, F);
    package P is new Ricemath_Prandtl_Meyer (Real, F);
    package S is new Ricemath_Fanno (Real, F);
@@ -58,4 +61,42 @@ package body Ricemath_Oblique_Wave is
          return Find (Theta, X, Y);
       end;
    end Oblique_Shock_Wave_Angle;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Oblique_Shock_Wave_Angle
+     (Gamma, Mach, Theta : F.Measured;
+      Branch             : Shock_Branch;
+      R                  : F.Correlation) return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Wave_Angle (V (1), V (2), V (3), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Theta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Theta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,theta",
+           R);
+   end Oblique_Shock_Wave_Angle;
+
+   function Oblique_Shock_Wave_Angle
+     (Gamma, Mach, Theta : F.Measured; Branch : Shock_Branch)
+      return F.Measured_Result
+   is
+      function Plain_Call (V : F.Gradient) return F.Result
+      is (Oblique_Shock_Wave_Angle (V (1), V (2), V (3), Branch));
+      function Run is new U.Numeric (Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Theta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Theta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,theta",
+           No_R);
+   end Oblique_Shock_Wave_Angle;
+
 end Ricemath_Oblique_Wave;
