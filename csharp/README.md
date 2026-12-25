@@ -1356,8 +1356,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Ratio p1 / p2* (no unit).
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ### IsothermalMassFlux
 
@@ -1376,8 +1375,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 3 numbers: mass flux (kg/(m^2 s)), outlet pressure (Pa), choked (1.0 or 0.0).
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ### IsothermalOutletPressure
 
@@ -1396,8 +1394,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Outlet pressure (Pa).
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ### IsothermalInletPressure
 
@@ -1416,8 +1413,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Inlet pressure (Pa).
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ### AdiabaticMassFlux
 
@@ -1435,8 +1431,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 6 numbers: mass flux (kg/(m^2 s)), Mach 1, Mach 2, outlet temperature (K), outlet pressure (Pa), choked (1.0 or 0.0).
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ### VolumetricFlowAtReference
 
@@ -1452,8 +1447,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Volume flow (m^3/s) at the reference state.
 
-**It fails when:**
-- An input is outside its allowed range (`ErrorKind.InvalidInput`). Correct the input and call again.
+**It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
 ## Native utility methods
 
