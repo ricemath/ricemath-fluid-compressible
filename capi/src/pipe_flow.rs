@@ -26,14 +26,28 @@ pub fn call_by_number<T: Float>(n: u32, args: &[T]) -> Result<Values<T>, Error> 
             let s = p::isothermal_mass_flux(a, b, t, r, f, l, d)?;
             values([s.mass_flux, s.outlet_pressure, flag(s.choked)])
         }
-        (2, &[a, b, t, r, f, l, d]) => values([p::isothermal_outlet_pressure(a, b, t, r, f, l, d)?]),
+        (2, &[a, b, t, r, f, l, d]) => {
+            values([p::isothermal_outlet_pressure(a, b, t, r, f, l, d)?])
+        }
         (3, &[a, b, t, r, f, l, d]) => values([p::isothermal_inlet_pressure(a, b, t, r, f, l, d)?]),
         (4, &[g, p1, t1, p2, r, l]) => {
             let s = p::adiabatic_mass_flux(g, p1, t1, p2, r, l)?;
-            values([s.mass_flux, s.mach1, s.mach2, s.temperature2, s.outlet_pressure, flag(s.choked)])
+            values([
+                s.mass_flux,
+                s.mach1,
+                s.mach2,
+                s.temperature2,
+                s.outlet_pressure,
+                flag(s.choked),
+            ])
         }
         (5, &[m, r, pr, tr]) => values([p::volumetric_flow_at_reference(m, r, pr, tr)?]),
-        _ => return Err(Error::InvalidInput { name: "call", reason: "bad function number or argument count" }),
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "call",
+                reason: "bad function number or argument count",
+            });
+        }
     })
 }
 
