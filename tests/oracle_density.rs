@@ -1,4 +1,6 @@
 //! Given/When/Then checks for density grids and destination protection, without oracle dependencies.
+mod tool_present;
+use tool_present::tool_present;
 use std::process::Command;
 
 // Extract production helpers so the offline gate needs only Python's stdlib.
@@ -103,6 +105,9 @@ assert '--density K' in readme and '--out DIR' in readme
 
 #[test]
 fn density_grids_and_cli_preserve_defaults_and_protect_fixtures() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = match Command::new("python3")
         .args(["-I", "-c", SCRIPT])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

@@ -1,6 +1,8 @@
 //! COBOL measured calls: the copybook `cobol/copy/RMCOMPU.cpy` covers every double `_u`
 //! function of the C header, and the example `cobol/example/measured.cob` (when `cobc` and
 //! the C library are present) checks values, correlation, errors and notes.
+mod tool_present;
+use tool_present::tool_present;
 use std::path::Path;
 use std::process::Command;
 
@@ -41,6 +43,9 @@ fn copybook_covers_every_c_measured_function() {
 
 #[test]
 fn copybook_is_current() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let st = Command::new("python3")
         .args(["-I", "tools/gen_cobol_measured.py", "--check"])
         .status()
@@ -51,7 +56,7 @@ fn copybook_is_current() {
 #[test]
 fn cobol_measured_example_checks_notes() {
     let lib = Path::new("target/release/libricemath_fluid_compressible_capi.so");
-    let have_cobc = Command::new("cobc").arg("--version").output().is_ok();
+    let have_cobc = tool_present("cobc", "--version");
     if !have_cobc || !lib.exists() {
         eprintln!("SKIPPED: cobc or the C library is not present");
         return;
