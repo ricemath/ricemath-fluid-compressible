@@ -141,8 +141,8 @@ package body Ricemath_Pipe_Flow is
    function Check_Isothermal
      (Temperature, Gas_Constant : Real) return F.Result
    is (First_Failure
-         (Positive_Input ("temperature", Temperature),
-         Positive_Input ("gas_constant", Gas_Constant))));
+          (Positive_Input ("temperature", Temperature),
+          Positive_Input ("gas_constant", Gas_Constant)));
 
    function Isothermal_Mass_Flux
      (P1, P2, Temperature, Gas_Constant, Friction_Factor, Length, Diameter
