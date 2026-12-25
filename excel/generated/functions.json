@@ -1,6 +1,53 @@
 {
   "functions": [
     {
+      "id": "ADIABATIC_MASS_FLUX",
+      "name": "ADIABATIC_MASS_FLUX",
+      "description": "Adiabatic (Fanno) subsonic gas flow in a pipe: mass flux, Mach numbers, outlet state and choked flag in one row.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "Inlet pressure (Pa), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t1",
+          "description": "Inlet temperature (K), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Outlet pressure (Pa), finite, greater than 0 and at most p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gas_constant",
+          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loss",
+          "description": "Loss number f L / D with the Darcy friction factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "EXPANSION_FAN_MACH",
       "name": "EXPANSION_FAN_MACH",
       "description": "Mach number after an expansion turn.",
@@ -452,6 +499,182 @@
         {
           "name": "mach",
           "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISOTHERMAL_CHOKE_PRESSURE_RATIO",
+      "name": "ISOTHERMAL_CHOKE_PRESSURE_RATIO",
+      "description": "Pressure ratio p1/p2* at which isothermal pipe flow chokes.",
+      "parameters": [
+        {
+          "name": "loss",
+          "description": "Loss number f L / D with the Darcy friction factor (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISOTHERMAL_INLET_PRESSURE",
+      "name": "ISOTHERMAL_INLET_PRESSURE",
+      "description": "Inlet pressure of isothermal pipe flow for a given outlet pressure and mass flux.",
+      "parameters": [
+        {
+          "name": "p2",
+          "description": "Outlet pressure (Pa), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux G (kg/(m^2 s)), finite and at least 0; the outlet speed stays below sqrt(R T).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Gas temperature (K), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gas_constant",
+          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "friction_factor",
+          "description": "Darcy friction factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Pipe length (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Inner diameter (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISOTHERMAL_MASS_FLUX",
+      "name": "ISOTHERMAL_MASS_FLUX",
+      "description": "Isothermal gas flow in a pipe with friction: mass flux, outlet pressure and choked flag in one row.",
+      "parameters": [
+        {
+          "name": "p1",
+          "description": "Inlet pressure (Pa), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "Outlet pressure (Pa), finite, greater than 0 and at most p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Gas temperature (K), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gas_constant",
+          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "friction_factor",
+          "description": "Darcy friction factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Pipe length (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Inner diameter (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISOTHERMAL_OUTLET_PRESSURE",
+      "name": "ISOTHERMAL_OUTLET_PRESSURE",
+      "description": "Outlet pressure of isothermal pipe flow for a given inlet pressure and mass flux.",
+      "parameters": [
+        {
+          "name": "p1",
+          "description": "Inlet pressure (Pa), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flux",
+          "description": "Mass flux G (kg/(m^2 s)), finite, at least 0 and at most the choked maximum.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Gas temperature (K), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gas_constant",
+          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "friction_factor",
+          "description": "Darcy friction factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Pipe length (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "Inner diameter (m), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1189,6 +1412,41 @@
         {
           "name": "mach",
           "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VOLUMETRIC_FLOW_AT_REFERENCE",
+      "name": "VOLUMETRIC_FLOW_AT_REFERENCE",
+      "description": "Volume flow of an ideal gas at a reference state from a mass flow.",
+      "parameters": [
+        {
+          "name": "mass_flow",
+          "description": "Mass flow (kg/s), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gas_constant",
+          "description": "Specific gas constant (J/(kg K)), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_pressure",
+          "description": "Reference pressure (Pa), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference_temperature",
+          "description": "Reference temperature (K), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }

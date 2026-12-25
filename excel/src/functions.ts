@@ -527,3 +527,163 @@ export function rayleigh_mach_from_total_pressure_ratio(
 export function rayleigh_mach_from_pressure_ratio(gamma: number, ratio: number): number {
   return call((): number => engine().f64.rayleighMachFromPressureRatio(gamma, ratio));
 }
+/** Pressure ratio p1/p2* at which isothermal pipe flow chokes.
+ * @customfunction ISOTHERMAL_CHOKE_PRESSURE_RATIO
+ * @param loss Loss number f L / D with the Darcy friction factor (no unit), finite and at least 0.
+ * @returns Pressure ratio p1/p2* (no unit), at least 1.
+ */
+export function isothermal_choke_pressure_ratio(loss: number): number {
+  return call((): number => engine().pipeFlow.f64.isothermalChokePressureRatio(loss));
+}
+/** Isothermal gas flow in a pipe with friction: mass flux, outlet pressure and choked flag in one row.
+ * @customfunction ISOTHERMAL_MASS_FLUX
+ * @param p1 Inlet pressure (Pa), finite and greater than 0.
+ * @param p2 Outlet pressure (Pa), finite, greater than 0 and at most p1.
+ * @param temperature Gas temperature (K), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
+ * @param length Pipe length (m), finite and greater than 0.
+ * @param diameter Inner diameter (m), finite and greater than 0.
+ * @returns One row: mass flux G (kg/(m^2 s)), outlet pressure (Pa), choked (1 if choked, else 0).
+ */
+export function isothermal_mass_flux(
+  p1: number,
+  p2: number,
+  temperature: number,
+  gas_constant: number,
+  friction_factor: number,
+  length: number,
+  diameter: number,
+): number[][] {
+  return call((): number[][] => {
+    const flow = engine().pipeFlow.f64.isothermalMassFlux(
+      p1,
+      p2,
+      temperature,
+      gas_constant,
+      friction_factor,
+      length,
+      diameter,
+    );
+    return [[flow.massFlux, flow.outletPressure, flow.choked ? 1 : 0]];
+  });
+}
+/** Outlet pressure of isothermal pipe flow for a given inlet pressure and mass flux.
+ * @customfunction ISOTHERMAL_OUTLET_PRESSURE
+ * @param p1 Inlet pressure (Pa), finite and greater than 0.
+ * @param mass_flux Mass flux G (kg/(m^2 s)), finite, at least 0 and at most the choked maximum.
+ * @param temperature Gas temperature (K), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
+ * @param length Pipe length (m), finite and greater than 0.
+ * @param diameter Inner diameter (m), finite and greater than 0.
+ * @returns Outlet pressure (Pa).
+ */
+export function isothermal_outlet_pressure(
+  p1: number,
+  mass_flux: number,
+  temperature: number,
+  gas_constant: number,
+  friction_factor: number,
+  length: number,
+  diameter: number,
+): number {
+  return call((): number =>
+    engine().pipeFlow.f64.isothermalOutletPressure(
+      p1,
+      mass_flux,
+      temperature,
+      gas_constant,
+      friction_factor,
+      length,
+      diameter,
+    ),
+  );
+}
+/** Inlet pressure of isothermal pipe flow for a given outlet pressure and mass flux.
+ * @customfunction ISOTHERMAL_INLET_PRESSURE
+ * @param p2 Outlet pressure (Pa), finite and greater than 0.
+ * @param mass_flux Mass flux G (kg/(m^2 s)), finite and at least 0; the outlet speed stays below sqrt(R T).
+ * @param temperature Gas temperature (K), finite and greater than 0.
+ * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param friction_factor Darcy friction factor (no unit), finite and greater than 0.
+ * @param length Pipe length (m), finite and greater than 0.
+ * @param diameter Inner diameter (m), finite and greater than 0.
+ * @returns Inlet pressure (Pa).
+ */
+export function isothermal_inlet_pressure(
+  p2: number,
+  mass_flux: number,
+  temperature: number,
+  gas_constant: number,
+  friction_factor: number,
+  length: number,
+  diameter: number,
+): number {
+  return call((): number =>
+    engine().pipeFlow.f64.isothermalInletPressure(
+      p2,
+      mass_flux,
+      temperature,
+      gas_constant,
+      friction_factor,
+      length,
+      diameter,
+    ),
+  );
+}
+/** Adiabatic (Fanno) subsonic gas flow in a pipe: mass flux, Mach numbers, outlet state and choked flag in one row.
+ * @customfunction ADIABATIC_MASS_FLUX
+ * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
+ * @param p1 Inlet pressure (Pa), finite and greater than 0.
+ * @param t1 Inlet temperature (K), finite and greater than 0.
+ * @param p2 Outlet pressure (Pa), finite, greater than 0 and at most p1.
+ * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param loss Loss number f L / D with the Darcy friction factor (no unit), finite and greater than 0.
+ * @returns One row: mass flux G (kg/(m^2 s)), Mach 1, Mach 2, outlet temperature (K), outlet pressure (Pa), choked (1 or 0).
+ */
+export function adiabatic_mass_flux(
+  gamma: number,
+  p1: number,
+  t1: number,
+  p2: number,
+  gas_constant: number,
+  loss: number,
+): number[][] {
+  return call((): number[][] => {
+    const flow = engine().pipeFlow.f64.adiabaticMassFlux(gamma, p1, t1, p2, gas_constant, loss);
+    return [
+      [
+        flow.massFlux,
+        flow.mach1,
+        flow.mach2,
+        flow.temperature2,
+        flow.outletPressure,
+        flow.choked ? 1 : 0,
+      ],
+    ];
+  });
+}
+/** Volume flow of an ideal gas at a reference state from a mass flow.
+ * @customfunction VOLUMETRIC_FLOW_AT_REFERENCE
+ * @param mass_flow Mass flow (kg/s), finite and at least 0.
+ * @param gas_constant Specific gas constant (J/(kg K)), finite and greater than 0.
+ * @param reference_pressure Reference pressure (Pa), finite and greater than 0.
+ * @param reference_temperature Reference temperature (K), finite and greater than 0.
+ * @returns Volume flow (m^3/s).
+ */
+export function volumetric_flow_at_reference(
+  mass_flow: number,
+  gas_constant: number,
+  reference_pressure: number,
+  reference_temperature: number,
+): number {
+  return call((): number =>
+    engine().pipeFlow.f64.volumetricFlowAtReference(
+      mass_flow,
+      gas_constant,
+      reference_pressure,
+      reference_temperature,
+    ),
+  );
+}
