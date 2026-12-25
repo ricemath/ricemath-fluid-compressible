@@ -89,6 +89,11 @@ def main(path):
                 pt = fpar(k, 1) / (ar * fpar(k, me))
                 ms = bisect(lambda m: ptr(k, m), mpf(1), mpf(100), pt, False)
                 rows.append(("shock", fmt(k, ar, x, ms, arat(k, ms), me, pt)))
+    k, ar, x = mpf("1.4"), mpf(2), mpf("0.7")
+    me = bisect(lambda m: fpar(k, m) / pr(k, m), mpf("1e-9"), mpf(1), fpar(k, 1) / (ar * x), True)
+    pt = fpar(k, 1) / (ar * fpar(k, me))
+    ms = bisect(lambda m: ptr(k, m), mpf(1), mpf(100), pt, False)
+    rows.append(("shock", fmt(k, ar, x, ms, arat(k, ms), me, pt)))
     for k, t0, r in ((mpf("1.2"), 3000, 400), (mpf("1.4"), 300, mpf("287.05")), (mpf("1.67"), 2500, 2077)):
         cstar = sqrt(r * t0) / fpar(k, 1)
         rows.append(("cstar", fmt(t0, k, r, cstar)))
