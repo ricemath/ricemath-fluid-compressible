@@ -5,3 +5,4 @@ Tests capi/tests/uncertain_x28.rs 7 pass. Running gate next.
 gate rerun after clippy fix (indexing)
 clippy clean; rerun gate
 - 2026-12-25T07:45:34Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: CHANGELOG.md, capi/include/ricemath_fluid_compressible_uncertain_x28.h, capi/src/uncertain_calls.rs, capi/src/uncertain_x28_forms.rs, capi/tests/uncertain_x28.rs, docs/worker-notes/demand-c086b8ffa8fe41b8afaed4e895e7e6a2.md.
+- 2026-12-25T07:46:35Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: CHANGELOG.md, capi/include/ricemath_fluid_compressible_uncertain_x28.h, capi/src/uncertain_calls.rs, capi/src/uncertain_x28_forms.rs, capi/tests/uncertain_x28.rs, docs/worker-notes/demand-c086b8ffa8fe41b8afaed4e895e7e6a2.md.
