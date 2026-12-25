@@ -1,11 +1,11 @@
 //! Gas-pipeline formulas against the values of `tools/oracle/gen_pipeline.py` (mpmath).
 
+use ricemath_fluid_compressible::Error;
 use ricemath_fluid_compressible::pipeline::{
     PIPELINE_FORMULAS, PipelineFormula, PipelineInput, PipelineStdDev, pipeline_diameter,
     pipeline_flow, pipeline_flow_all, pipeline_flow_budget, pipeline_flow_propagate,
     pipeline_flow_u, pipeline_inlet_pressure, pipeline_length, pipeline_outlet_pressure,
 };
-use ricemath_fluid_compressible::Error;
 
 #[rustfmt::skip] // generated file
 #[path = "pipeline/refs.rs"]
@@ -133,8 +133,17 @@ fn uncertainty_matches_finite_difference() {
         let q = pipeline_flow(f, &i).unwrap();
         assert_eq!(p.output.value, q);
         let xs = [
-            i.sg, i.t_avg, i.length, i.diameter, i.p1, i.p2, i.z_avg, i.efficiency, i.viscosity,
-            i.t_std, i.p_std,
+            i.sg,
+            i.t_avg,
+            i.length,
+            i.diameter,
+            i.p1,
+            i.p2,
+            i.z_avg,
+            i.efficiency,
+            i.viscosity,
+            i.t_std,
+            i.p_std,
         ];
         let mut var = 0.0;
         for k in 0..11 {

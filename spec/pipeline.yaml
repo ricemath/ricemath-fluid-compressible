@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pipeline
+module: pipeline
+status: implemented
+row: COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS
+functions: [pipeline_flow, pipeline_flow_all, pipeline_inlet_pressure, pipeline_outlet_pressure, pipeline_length, pipeline_diameter, pipeline_flow_propagate, pipeline_flow_u, pipeline_flow_budget]
+signatures: |
+  pub fn pipeline_flow<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>) -> Result<T, Error>
+  pub fn pipeline_flow_all<T: Float>(input: &PipelineInput<T>, out: &mut [T; 8]) -> Result<(), Error>
+  pub fn pipeline_inlet_pressure<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, q: T) -> Result<T, Error>
+  pub fn pipeline_outlet_pressure<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, q: T) -> Result<T, Error>
+  pub fn pipeline_length<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, q: T) -> Result<T, Error>
+  pub fn pipeline_diameter<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, q: T) -> Result<T, Error>
+  pub fn pipeline_flow_propagate<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, std_devs: [T; 11], correlation: Option<&[[T; 11]; 11]>) -> Result<Propagated<T, 11>, UncertainError>
+  pub fn pipeline_flow_u<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, std_devs: &PipelineStdDev<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn pipeline_flow_budget<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>, std_devs: &PipelineStdDev<T>) -> Result<[T; 11], UncertainError>
+summary: "named gas-pipeline flow formulas (Weymouth, Panhandle A and B, Spitzglass high pressure, Oliphant, Fritzsche, Muller, IGT), their inverses for pressure, length and diameter, and the flow with uncertainty and budget"
+fixture: tests/pipeline/refs.rs all
+formula: "Q = C E (Ts/Ps)^a [dP2/(L SG^b T Z)]^n D^d with dP2 = p1^2 - p2^2; Spitzglass and Oliphant have their own D factor; Muller and IGT have mu and a flat SG power (the equations are in the module doc)"
+range_note: "all inputs finite and greater than 0, p2 < p1; empirical formulas for natural gas in the turbulent range; diameter by bisection on [1e-4, 1e3] m for Spitzglass and Oliphant; the derived or not-read items are named in docs/expansion/pipeline-formulas-and-compression-rs.md"
+citations:
+  - source: "The task text COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS, which names the documentation page https://fluids.readthedocs.io/fluids.compressible.html of the Python library fluids (MIT), read on 2026-12-24 by the author of the task text; no fluids code was read"
+    locator: "missing"
+    read: via
+    via: "the work packet of the task COMPRESSIBLE-PIPELINE-FORMULAS-AND-COMPRESSION-RS"
+  - source: "Menon, Gas Pipeline Hydraulics; Crane Technical Paper 410; GPSA Engineering Data Book; Coelho and Pinho 2007 (cited by the page above)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the formulas of the task text written a second time with mpmath (60 cases, D 0.05 to 1.4 m, L 100 m to 500 km, pressure ratio 1.01 to 20) and the page example (tools/oracle/gen_pipeline.py)"
+    test: tests/pipeline.rs
+  - route: X
+    what: "each inverse (inlet pressure, outlet pressure, length, diameter) returns the input to 1e-10 relative"
+    test: tests/pipeline.rs
+  - route: P
+    what: "the gradient of the uncertain form agrees with central finite differences; the budget shares add to 1"
+    test: tests/pipeline.rs
+types: [f32, f64]

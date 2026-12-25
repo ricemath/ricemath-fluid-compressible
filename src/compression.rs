@@ -83,7 +83,7 @@ fn check_eta<T: Float>(name: &'static str, e: T) -> Result<(), Error> {
 /// ```
 /// use ricemath_fluid_compressible::compression::isothermal_work_compression;
 /// let w = isothermal_work_compression(1e5_f64, 1e6, 300.0, 1.0).unwrap();
-/// assert!((w - 5743.427304244769).abs() < 1e-8);
+/// assert!((w - 5_743.427_304_244_769).abs() < 1e-8);
 /// ```
 pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result<T, Error> {
     check_positive("p1", p1)?;
@@ -106,7 +106,7 @@ pub fn isothermal_work_compression<T: Float>(p1: T, p2: T, t: T, z: T) -> Result
 /// ```
 /// use ricemath_fluid_compressible::compression::isentropic_work_compression;
 /// let w = isentropic_work_compression(300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78).unwrap();
-/// assert!((w - 10416.876986384483).abs() < 1e-7);
+/// assert!((w - 10_416.876_986_384_483).abs() < 1e-7);
 /// ```
 pub fn isentropic_work_compression<T: Float>(
     t1: T,

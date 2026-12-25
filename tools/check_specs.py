@@ -27,6 +27,8 @@ MODULES = [
     "rayleigh",
     "rayleigh_inverse",
     "pipe_flow",
+    "pipeline",
+    "compression",
 ]
 KEYS = [
     "name",

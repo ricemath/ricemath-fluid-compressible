@@ -1,5 +1,6 @@
 //! Compression work against the values of `tools/oracle/gen_pipeline.py` (mpmath).
 
+use ricemath_fluid_compressible::Error;
 use ricemath_fluid_compressible::compression::{
     compression_power, compression_power_mass, isentropic_efficiency_from_polytropic,
     isentropic_t_rise_compression, isentropic_work_compression,
@@ -8,7 +9,6 @@ use ricemath_fluid_compressible::compression::{
     isothermal_work_compression_u, polytropic_efficiency_from_exponent,
     polytropic_efficiency_from_isentropic, polytropic_exponent,
 };
-use ricemath_fluid_compressible::Error;
 
 #[rustfmt::skip] // generated file
 #[path = "pipeline/refs_compression.rs"]
@@ -32,19 +32,23 @@ fn invalid(r: Result<impl core::fmt::Debug, Error>, name: &str) {
 
 #[test]
 fn work_and_temperature() {
-    close(isothermal_work_compression(1e5, 1e6, 300.0, 1.0).unwrap(), refs::ISO_WORK, 1e-13);
+    close(
+        isothermal_work_compression(1e5, 1e6, 300.0, 1.0).unwrap(),
+        refs::ISO_WORK,
+        1e-13,
+    );
     close(
         isentropic_work_compression(300.0, 1.4, 1e5, 1e6, 1.0, 0.78).unwrap(),
         refs::ISEN_WORK,
         1e-13,
     );
     close(
-        isentropic_t_rise_compression(286.8, 54050.0, 432400.0, 1.4, 1.0).unwrap(),
+        isentropic_t_rise_compression(286.8, 54050.0, 432_400.0, 1.4, 1.0).unwrap(),
         refs::T_RISE_ETA1,
         1e-13,
     );
     close(
-        isentropic_t_rise_compression(286.8, 54050.0, 432400.0, 1.4, 0.78).unwrap(),
+        isentropic_t_rise_compression(286.8, 54050.0, 432_400.0, 1.4, 0.78).unwrap(),
         refs::T_RISE_ETA078,
         1e-13,
     );
@@ -54,14 +58,26 @@ fn work_and_temperature() {
 fn polytropic() {
     let n = polytropic_exponent(1.4, 0.78).unwrap();
     close(n, refs::POLY_EXP, 1e-13);
-    close(polytropic_efficiency_from_exponent(1.4, n).unwrap(), 0.78, 1e-13);
+    close(
+        polytropic_efficiency_from_exponent(1.4, n).unwrap(),
+        0.78,
+        1e-13,
+    );
     let s = isentropic_efficiency_from_polytropic(10.0, 1.4, 0.78).unwrap();
     close(s, refs::ETA_S, 1e-13);
-    close(polytropic_efficiency_from_isentropic(10.0, 1.4, s).unwrap(), 0.78, 1e-12);
+    close(
+        polytropic_efficiency_from_isentropic(10.0, 1.4, s).unwrap(),
+        0.78,
+        1e-12,
+    );
     for pr in [1.05, 3.0, 40.0] {
         for ep in [0.3, 0.6, 0.95, 1.0] {
             let s = isentropic_efficiency_from_polytropic(pr, 1.3, ep).unwrap();
-            close(polytropic_efficiency_from_isentropic(pr, 1.3, s).unwrap(), ep, 1e-10);
+            close(
+                polytropic_efficiency_from_isentropic(pr, 1.3, s).unwrap(),
+                ep,
+                1e-10,
+            );
         }
     }
 }
@@ -69,7 +85,11 @@ fn polytropic() {
 #[test]
 fn power() {
     assert_eq!(compression_power(5000.0, 3.0), Ok(15000.0));
-    close(compression_power_mass(5000.0, 0.016, 2.0).unwrap(), 625_000.0, 1e-15);
+    close(
+        compression_power_mass(5000.0, 0.016, 2.0).unwrap(),
+        625_000.0,
+        1e-15,
+    );
 }
 
 #[test]
@@ -78,22 +98,49 @@ fn invalid_inputs() {
     invalid(isothermal_work_compression(1e5, f64::NAN, 300.0, 1.0), "p2");
     invalid(isothermal_work_compression(1e5, 1e6, -1.0, 1.0), "t");
     invalid(isothermal_work_compression(1e5, 1e6, 300.0, 0.0), "z");
-    invalid(isentropic_work_compression(0.0, 1.4, 1e5, 1e6, 1.0, 0.8), "t1");
-    invalid(isentropic_work_compression(300.0, 1.0, 1e5, 1e6, 1.0, 0.8), "k");
-    invalid(isentropic_work_compression(300.0, 1.4, 1e5, 1e6, 1.0, 0.0), "eta");
-    invalid(isentropic_work_compression(300.0, 1.4, 1e5, 1e6, 1.0, 1.01), "eta");
-    invalid(isentropic_t_rise_compression(300.0, 1e5, 1e6, 0.9, 0.8), "k");
-    invalid(isentropic_t_rise_compression(300.0, 1e5, 1e6, 1.4, 1.5), "eta");
+    invalid(
+        isentropic_work_compression(0.0, 1.4, 1e5, 1e6, 1.0, 0.8),
+        "t1",
+    );
+    invalid(
+        isentropic_work_compression(300.0, 1.0, 1e5, 1e6, 1.0, 0.8),
+        "k",
+    );
+    invalid(
+        isentropic_work_compression(300.0, 1.4, 1e5, 1e6, 1.0, 0.0),
+        "eta",
+    );
+    invalid(
+        isentropic_work_compression(300.0, 1.4, 1e5, 1e6, 1.0, 1.01),
+        "eta",
+    );
+    invalid(
+        isentropic_t_rise_compression(300.0, 1e5, 1e6, 0.9, 0.8),
+        "k",
+    );
+    invalid(
+        isentropic_t_rise_compression(300.0, 1e5, 1e6, 1.4, 1.5),
+        "eta",
+    );
     invalid(polytropic_exponent(1.4, 0.0), "eta_p");
     invalid(polytropic_exponent(1.0, 0.8), "k");
-    assert!(matches!(polytropic_exponent(2.0, 0.4), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        polytropic_exponent(2.0, 0.4),
+        Err(Error::NoValue { .. })
+    ));
     invalid(polytropic_efficiency_from_exponent(1.4, 1.0), "n");
     assert!(matches!(
         polytropic_efficiency_from_exponent(1.4, 1.1),
         Err(Error::NoValue { .. })
     ));
-    invalid(isentropic_efficiency_from_polytropic(1.0, 1.4, 0.8), "pressure_ratio");
-    invalid(polytropic_efficiency_from_isentropic(10.0, 1.4, 1.2), "eta_s");
+    invalid(
+        isentropic_efficiency_from_polytropic(1.0, 1.4, 0.8),
+        "pressure_ratio",
+    );
+    invalid(
+        polytropic_efficiency_from_isentropic(10.0, 1.4, 1.2),
+        "eta_s",
+    );
     invalid(compression_power(0.0, 1.0), "work_per_mol");
     invalid(compression_power(1.0, 0.0), "molar_flow");
     invalid(compression_power_mass(1.0, 0.0, 1.0), "molar_mass");

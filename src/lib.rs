@@ -79,6 +79,7 @@ mod x86_64;
 mod aarch64;
 
 pub mod batch;
+pub mod compression;
 pub mod conical;
 pub mod fanno;
 pub mod fanno_inverse;
@@ -91,7 +92,6 @@ pub mod oblique;
 pub mod oblique_wave;
 pub mod pipe_flow;
 pub mod pipeline;
-pub mod compression;
 pub mod prandtl_meyer;
 pub mod rayleigh;
 pub mod rayleigh_inverse;

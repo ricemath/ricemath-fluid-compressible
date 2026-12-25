@@ -69,8 +69,19 @@ def flow(i: int, sg, t, length, d, p1, p2, z, e, mu):  # noqa: PLR0913, PLR0911
 
 
 def lit(v) -> str:
-    """Return an f64 literal of an mpmath number."""
-    return repr(float(v))
+    """Format a number as a Rust f64 literal with digit groups of three."""
+    text = repr(float(v))
+    mant, _, exp = text.partition("e")
+    whole, _, frac = mant.partition(".")
+    sign = "-" if whole.startswith("-") else ""
+    whole = whole.lstrip("-")
+    groups = []
+    while len(whole) > 3:
+        groups.insert(0, whole[-3:])
+        whole = whole[:-3]
+    groups.insert(0, whole)
+    out = sign + "_".join(groups) + "." + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return out + ("e" + exp if exp else "")
 
 
 def main() -> None:
@@ -85,7 +96,7 @@ def main() -> None:
     ]
     for i, (e, printed) in enumerate(PAGE):
         q = flow(i, *page_in[:6], page_in[6], mpf(e), page_in[7])
-        lines.append(f"    [{i}.0, {e}.0, {printed}, {lit(q)}],".replace(f"{e}.0", lit(mpf(e))))
+        lines.append(f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(f"{e}.0", lit(mpf(e))))
     lines += [
         "];",
         "",

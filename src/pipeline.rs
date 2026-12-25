@@ -257,12 +257,17 @@ fn par(f: PipelineFormula) -> Par {
     };
     match f {
         PipelineFormula::Weymouth => p(137.329_58, 1.0, 0.5, 0.5, 0.0, true, 0, 2.667),
-        PipelineFormula::PanhandleA => {
-            p(158.020_53, 1.0788, 0.5394, 0.5394 * 0.8539, 0.0, true, 0, 2.6182)
-        }
-        PipelineFormula::PanhandleB => {
-            p(152.881_16, 1.02, 0.51, 0.51 * 0.961, 0.0, true, 0, 2.53)
-        }
+        PipelineFormula::PanhandleA => p(
+            158.020_53,
+            1.0788,
+            0.5394,
+            0.5394 * 0.8539,
+            0.0,
+            true,
+            0,
+            2.6182,
+        ),
+        PipelineFormula::PanhandleB => p(152.881_16, 1.02, 0.51, 0.51 * 0.961, 0.0, true, 0, 2.53),
         PipelineFormula::SpitzglassHigh => p(125.1060, 1.0, 0.5, 0.5, 0.0, true, 1, 2.5),
         PipelineFormula::Oliphant => p(84.5872, 1.0, 0.5, 0.5, 0.0, false, 2, 2.5),
         PipelineFormula::Fritzsche => p(93.5, 1.0, 0.538, 0.538 * 0.8587, 0.0, true, 0, 2.69),
@@ -314,7 +319,13 @@ fn d_exponent<T: Float>(p: &Par, d: T) -> T {
 }
 
 /// The flow for a given `dP2`, length and diameter. No input check.
-fn core<T: Float>(f: PipelineFormula, i: &PipelineInput<T>, dp2: T, l: T, d: T) -> Result<T, Error> {
+fn core<T: Float>(
+    f: PipelineFormula,
+    i: &PipelineInput<T>,
+    dp2: T,
+    l: T,
+    d: T,
+) -> Result<T, Error> {
     let p = par(f);
     let mut den = l * i.t_avg;
     if p.uses_z {
@@ -389,7 +400,10 @@ fn dp2_of<T: Float>(i: &PipelineInput<T>) -> T {
 /// let q = pipeline_flow(PipelineFormula::Weymouth, &i).unwrap();
 /// assert!((q - 32.0773).abs() < 1e-3);
 /// ```
-pub fn pipeline_flow<T: Float>(formula: PipelineFormula, input: &PipelineInput<T>) -> Result<T, Error> {
+pub fn pipeline_flow<T: Float>(
+    formula: PipelineFormula,
+    input: &PipelineInput<T>,
+) -> Result<T, Error> {
     check(formula, input, 0)?;
     core(formula, input, dp2_of(input), input.length, input.diameter)
 }
@@ -409,7 +423,10 @@ pub fn pipeline_flow<T: Float>(formula: PipelineFormula, input: &PipelineInput<T
 /// pipeline_flow_all(&i, &mut out).unwrap();
 /// assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
 /// ```
-pub fn pipeline_flow_all<T: Float>(input: &PipelineInput<T>, out: &mut [T; 8]) -> Result<(), Error> {
+pub fn pipeline_flow_all<T: Float>(
+    input: &PipelineInput<T>,
+    out: &mut [T; 8],
+) -> Result<(), Error> {
     check(PipelineFormula::Muller, input, 0)?;
     let mut tmp = [T::ZERO; 8];
     for (slot, f) in tmp.iter_mut().zip(PIPELINE_FORMULAS) {
@@ -681,16 +698,15 @@ pub fn pipeline_flow_budget<T: Float>(
     let sd = std_devs.array();
     let p = pipeline_flow_propagate(formula, input, sd, None)?;
     let mut share = [0.0_f64; 11];
-    let mut total = 0.0;
-    for k in 0..11 {
-        let c = p.gradient[k].to_f64() * sd[k].to_f64();
-        share[k] = c * c;
-        total += share[k];
+    for ((s, g), d) in share.iter_mut().zip(p.gradient).zip(sd) {
+        let c = g.to_f64() * d.to_f64();
+        *s = c * c;
     }
+    let total: f64 = share.iter().sum();
     let mut out = [T::ZERO; 11];
     if total > 0.0 {
-        for k in 0..11 {
-            out[k] = T::from_f64(share[k] / total);
+        for (o, s) in out.iter_mut().zip(share) {
+            *o = T::from_f64(s / total);
         }
     }
     Ok(out)
