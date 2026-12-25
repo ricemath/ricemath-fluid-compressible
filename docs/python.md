@@ -212,6 +212,10 @@ a nonzero status. Argument binding errors raise Python `TypeError`.
 | `NullPointerError` | `RM_COMP_NULL_POINTER` (4) | Output pointer is null |
 | `CorePanicError` | `RM_COMP_PANIC` (5) | An unwinding core panic was caught |
 | `UnknownCoreError` | `RM_COMP_UNKNOWN_ERROR` (6), other error kinds | Unrecognized core error |
+| `BadStdDevError` | `RM_COMP_BAD_STD_DEV` (7) | A standard deviation is negative, infinite or NaN; `name` is `std_dev` |
+| `BadCorrelationError` | `RM_COMP_BAD_CORRELATION` (8) | The correlation matrix is not valid |
+| `UnavailableError` | `RM_COMP_UNAVAILABLE` (9) | The only output has no correct standard deviation |
+| `NearLimitWarning` | note `near_limit` of a propagate call | `UserWarning`; the interval of two deviations leaves the valid range |
 | `LibraryNotFoundError` | no C call | `OSError`; shared library file is missing |
 
 ## Error fields
