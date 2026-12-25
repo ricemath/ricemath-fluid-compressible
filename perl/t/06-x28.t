@@ -97,3 +97,4 @@ is( [ sort grep { !$in_module{$_} } keys %in_header ],
 
 sub shock_polar_pressure_call { return $package->can('shock_polar_pressure')->( 0.5, 2.0, 0.7 ) }
 done_testing;
+1;
