@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+
 namespace RiceMath.FluidCompressible;
 
 public static partial class Compressible
