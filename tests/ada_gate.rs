@@ -11,7 +11,10 @@ fn run_check(ada: &str) -> (bool, String) {
         .args(["-I", CHECK, "--ada", ada])
         .output()
         .unwrap();
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 #[test]
@@ -20,9 +23,10 @@ fn gate_runs_coverage_check_on_real_tree() {
     // as its own line, and `set -e` stops the gate on a non-zero exit.
     let gate = fs::read_to_string("tools/gate.sh").unwrap();
     assert!(gate.contains("\nset -euo pipefail\n"));
-    assert!(gate
-        .lines()
-        .any(|l| l.trim() == "python3 -I tools/check_ada_uncertain_coverage.py"));
+    assert!(
+        gate.lines()
+            .any(|l| l.trim() == "python3 -I tools/check_ada_uncertain_coverage.py")
+    );
 }
 
 #[test]
@@ -41,7 +45,10 @@ fn removed_form_fails_the_gate_step() {
     }
     let spec = tmp.join("ricemath_isentropic.ads");
     let text = fs::read_to_string(&spec).unwrap();
-    let cut = text.replace("function Isentropic_Pressure_Ratio", "function Removed_Form_Probe");
+    let cut = text.replace(
+        "function Isentropic_Pressure_Ratio",
+        "function Removed_Form_Probe",
+    );
     assert_ne!(text, cut);
     fs::write(&spec, cut).unwrap();
     let (ok, out) = run_check(tmp.to_str().unwrap());
@@ -92,7 +99,9 @@ fn page_example_runs_and_prints_the_page_result() {
         .status()
         .unwrap();
     assert!(st.success());
-    let out = Command::new(build.join("bin/example_measured")).output().unwrap();
+    let out = Command::new(build.join("bin/example_measured"))
+        .output()
+        .unwrap();
     let _ = fs::remove_dir_all(&build);
     assert!(out.status.success());
     let got = String::from_utf8_lossy(&out.stdout).into_owned();
