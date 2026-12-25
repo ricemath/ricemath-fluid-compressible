@@ -4437,7 +4437,9 @@ pub fn isothermal_mass_flux<T: Float>(
 ```rust
 use ricemath_fluid_compressible::{isothermal_mass_flux};
 
-let result = isothermal_mass_flux(5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05);
+let result = isothermal_mass_flux(
+    5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
 println!("{result:?}");
 ```
 
@@ -4488,7 +4490,9 @@ pub fn isothermal_outlet_pressure<T: Float>(
 ```rust
 use ricemath_fluid_compressible::{isothermal_outlet_pressure};
 
-let result = isothermal_outlet_pressure(5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05);
+let result = isothermal_outlet_pressure(
+    5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
 println!("{result:?}");
 ```
 
@@ -4539,7 +4543,9 @@ pub fn isothermal_inlet_pressure<T: Float>(
 ```rust
 use ricemath_fluid_compressible::{isothermal_inlet_pressure};
 
-let result = isothermal_inlet_pressure(4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05);
+let result = isothermal_inlet_pressure(
+    4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05,
+);
 println!("{result:?}");
 ```
 
