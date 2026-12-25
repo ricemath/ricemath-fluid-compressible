@@ -7,6 +7,7 @@ Run: python3 -I tools/test_check_c_exports.py
 import os
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -83,19 +84,19 @@ class CommandLineTest(unittest.TestCase):
 
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     LIBRARY = os.path.join(ROOT, "target", "release", "libricemath_fluid_compressible_capi.a")
-    HEADERS = [
+    HEADERS = (
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_calls.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h"),
-    ]
+    )
 
     def run_check(self, headers):
         import subprocess
 
         return subprocess.run(
             [sys.executable, "-I", os.path.join(self.ROOT, "tools", "check_c_exports.py"),
-             self.LIBRARY] + headers,
+             self.LIBRARY, *headers],
             capture_output=True, text=True, check=False,
         )
 

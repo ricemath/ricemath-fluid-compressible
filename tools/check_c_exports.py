@@ -30,7 +30,7 @@ def exported_names(library, platform=None):
         capture_output=True, text=True, check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError("nm failed on %s: %s" % (library, result.stderr.strip()))
+        raise RuntimeError(f"nm failed on {library}: {result.stderr.strip()}")
     if platform is None:
         platform = sys.platform
     names = set()
@@ -48,15 +48,10 @@ def exported_names(library, platform=None):
 
 def strip_comments_and_preprocessor(text):
     """Remove comments, line continuations, and preprocessor lines from C header text."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
     text = re.sub(r"\\\n", " ", text)
-    kept = []
-    for line in text.split("\n"):
-        if line.lstrip().startswith("#"):
-            kept.append("")
-        else:
-            kept.append(line)
+    kept = ["" if line.lstrip().startswith("#") else line for line in text.split("\n")]
     text = "\n".join(kept)
     # The C++ linkage block `extern "C" {` is not a declaration scope: remove it and its closing brace.
     text, opened = re.subn(r'extern\s+"C"\s*\{', " ", text)
@@ -71,46 +66,42 @@ def _statement_start(text, pos):
     """Index where the statement that contains pos starts (after the last ; { or })."""
     start = 0
     for ch in ";{}":
-        index = text.rfind(ch, 0, pos)
-        if index + 1 > start:
-            start = index + 1
+        start = max(start, text.rfind(ch, 0, pos) + 1)
     return start
+
+
+def _matching_close(text, open_index):
+    """Index of the parenthesis that closes the one at open_index, or None."""
+    depth = 0
+    for index in range(open_index, len(text)):
+        if text[index] == "(":
+            depth += 1
+        elif text[index] == ")":
+            depth -= 1
+            if depth == 0:
+                return index
+    return None
+
+
+def _is_declaration(clean, match):
+    """True when the rm_ call at match is a file-level declaration, not a typedef, static function or definition."""
+    pos = match.start()
+    prefix = clean[:pos]
+    if prefix.count("(") != prefix.count(")") or prefix.count("{") != prefix.count("}"):
+        return False
+    tokens = re.findall(r"\w+", clean[_statement_start(clean, pos):pos])
+    if "typedef" in tokens or "static" in tokens:
+        return False
+    end = _matching_close(clean, match.end() - 1)
+    if end is None:
+        return False
+    return not clean[end + 1:].lstrip().startswith("{")
 
 
 def declared_names(text):
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
-    names = set()
-    for match in NAME_CALL.finditer(clean):
-        pos = match.start()
-        prefix = clean[:pos]
-        if prefix.count("(") != prefix.count(")"):
-            continue
-        if prefix.count("{") != prefix.count("}"):
-            continue
-        start = _statement_start(clean, pos)
-        statement_head = clean[start:pos]
-        tokens = re.findall(r"\w+", statement_head)
-        if "typedef" in tokens or "static" in tokens:
-            continue
-        # Find the matching close parenthesis, then reject a definition with a body.
-        depth = 0
-        end = None
-        for index in range(match.end() - 1, len(clean)):
-            if clean[index] == "(":
-                depth += 1
-            elif clean[index] == ")":
-                depth -= 1
-                if depth == 0:
-                    end = index
-                    break
-        if end is None:
-            continue
-        rest = clean[end + 1:].lstrip()
-        if rest.startswith("{"):
-            continue
-        names.add(match.group(1))
-    return names
+    return {match.group(1) for match in NAME_CALL.finditer(clean) if _is_declaration(clean, match)}
 
 
 def header_names(paths):
@@ -129,25 +120,25 @@ def main(argv):
     try:
         exported = exported_names(library)
     except (RuntimeError, OSError) as error:
-        print("check_c_exports: %s" % error, file=sys.stderr)
+        print(f"check_c_exports: {error}", file=sys.stderr)
         return 1
     declared = header_names(headers)
     if not exported:
-        print("check_c_exports: no rm_ function is exported by %s" % library, file=sys.stderr)
+        print(f"check_c_exports: no rm_ function is exported by {library}", file=sys.stderr)
         return 1
     if not declared:
         print("check_c_exports: no rm_ declaration is found in the headers", file=sys.stderr)
         return 1
     problems = 0
     for name in sorted(exported - declared):
-        print("%s: exported, not in the header" % name)
+        print(f"{name}: exported, not in the header")
         problems += 1
     for name in sorted(declared - exported):
-        print("%s: in the header, not exported" % name)
+        print(f"{name}: in the header, not exported")
         problems += 1
     if problems:
         return 1
-    print("header equals exports: %d functions" % len(exported))
+    print(f"header equals exports: {len(exported)} functions")
     return 0
 
 
