@@ -27,11 +27,11 @@ def strip_comments(text: str) -> str:
 def missing(scope: str | Path, headers: str | Path) -> list[str]:
     """Return in-scope names with no _u and no _propagate form in the headers."""
     text = "\n".join(strip_comments(p.read_text()) for p in sorted(Path(headers).glob("*.h")))
-    out = []
-    for name in in_scope(Path(scope).read_text()):
-        if not re.search(rf"\brm_comp_{name}(?:_f32)?_(?:u|propagate)\s*\(", text):
-            out.append(name)
-    return out
+    return [
+        name
+        for name in in_scope(Path(scope).read_text())
+        if not re.search(rf"\brm_comp_{name}(?:_f32)?_(?:u|propagate)\s*\(", text)
+    ]
 
 
 def main() -> int:
