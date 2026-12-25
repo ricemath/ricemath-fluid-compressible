@@ -47,9 +47,13 @@ def declarations(args: list[tuple[str, str]], real: str, count: int) -> list[str
     """Return the dummy argument declarations of a subroutine."""
     lines = [f"{KIND[t if t == 'int32_t' else real]}, intent(in) :: {a}" for t, a in args]
     shape = f"({count})" if count > 1 else ""
-    lines.append(f"{KIND[real]}, intent(out) :: out{shape}")
-    lines.append("integer(c_int32_t), intent(out) :: status")
-    lines.append("type(error_detail), intent(out), optional :: detail")
+    lines.extend(
+        (
+            f"{KIND[real]}, intent(out) :: out{shape}",
+            "integer(c_int32_t), intent(out) :: status",
+            "type(error_detail), intent(out), optional :: detail",
+        )
+    )
     return lines
 
 

@@ -365,7 +365,7 @@ def main() -> None:
     (R / "R/functions.R").write_text(r_source(functions))
     for name, args in functions:
         if name in X28:
-            plain, _, result = docs[name]
+            plain = docs[name][0]
             lines = "\n".join(f"- `{a}` : {X28_ARGS[a]}" for _, a in args)
             labels = ", ".join(X28[name])
             what = f"A named vector of numbers: {labels}." if len(X28[name]) > 1 else "A number."
