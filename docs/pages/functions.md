@@ -6,7 +6,7 @@
 
 This library does the arithmetic of gas flow at high speed. It gives you ready formulas for air that rushes through nozzles, ducts and shock fronts.
 
-New: the [COBOL page](../../cobol/README.md) lists each function with its inputs, units, result and a call. Its example has real output: pressure ratio 4.5000 and downstream Mach 0.5773 for gamma 1.4 and Mach 2. A function that COBOL cannot offer (the batch functions and the `_propagate` forms) is named on that page with the reason.
+New: the [COBOL page](../../cobol/README.md) lists each function with its inputs, units, result and a call, with the 11 shock-polar, conical-shock, reflection and vibrational-gas functions. Its example has real output: pressure ratio 4.5000 and downstream Mach 0.5773 for gamma 1.4 and Mach 2. A function that COBOL cannot offer (the batch functions and the `_propagate` forms) is named on that page with the reason.
 
 New: the [Excel XLL page](../excel-xll.md) lists each function of the Windows add-in. It has the 11 shock-polar, conical-shock, reflection and vibrational-gas functions, and a `_U` form for each function that has an uncertain form in the C library. The `_U` form takes each number with its standard deviation and gives value, std_dev and note in one row of cells. The `_propagate` forms and the `f32` forms are not in the XLL: they need a correlation matrix, a gradient output or a single-precision number, and a worksheet cell has none of these.
 
