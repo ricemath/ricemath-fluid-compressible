@@ -1,6 +1,9 @@
 //! The optional uncertainty C ABI: layouts, notes, error translation and commit; C99 and C++ headers.
 #[cfg(test)]
+mod tool_present;
+#[cfg(test)]
 mod tests {
+    use crate::tool_present::tool_present;
     use core::ffi::CStr;
     use core::mem::{align_of, offset_of, size_of};
     use ricemath_fluid_compressible::Error;
@@ -186,8 +189,14 @@ mod tests {
         target.join("debug/libricemath_fluid_compressible_capi.a")
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn c99_and_cpp_headers_compile_in_both_orders() {
+        let cc = tool_present("cc", "--version");
+        let cpp = tool_present("c++", "--version");
+        if !(cc && cpp) {
+            return;
+        }
         let lib = static_library();
         let dir = std::env::temp_dir().join(format!("uncertain-abi-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("ok");

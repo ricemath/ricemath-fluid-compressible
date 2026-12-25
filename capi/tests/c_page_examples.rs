@@ -1,6 +1,9 @@
 //! Each C example of docs/c-api.md compiles, runs, and prints the text that the page shows.
 #[cfg(test)]
+mod tool_present;
+#[cfg(test)]
 mod tests {
+    use crate::tool_present::tool_present;
     use std::path::PathBuf;
     use std::process::Command;
 
@@ -67,8 +70,12 @@ mod tests {
             .unwrap_or_else(|| panic!("no static library above {}", exe.display()))
     }
 
+    #[cfg(all(unix, not(target_env = "musl")))]
     #[test]
     fn every_c_example_prints_what_the_page_shows() {
+        if !tool_present("cc", "--version") {
+            return;
+        }
         // Given docs/c-api.md, when each example is compiled and run, then its output equals the block after it.
         let page = std::fs::read_to_string(root().join("docs/c-api.md")).expect("docs/c-api.md");
         let list = examples(&page);
