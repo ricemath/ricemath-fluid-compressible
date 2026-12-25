@@ -1185,9 +1185,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 3 numbers: cone angle (radian), surface Mach number, pressure ratio p_cone/p1.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### conicalShockMaxConeAngleTaylorMaccoll
 
@@ -1201,9 +1199,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Largest cone angle (radian) with an attached shock.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### conicalShockWaveAngleTaylorMaccoll
 
@@ -1219,9 +1215,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Shock wave angle (radian).
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### shockPolarVelocity
 
@@ -1236,9 +1230,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 2 numbers: u/V1, v/V1.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### shockPolarPressure
 
@@ -1253,9 +1245,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 2 numbers: deflection (radian), pressure ratio p2/p1.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### obliqueShockRegularReflection
 
@@ -1271,9 +1261,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 6 numbers: deflection (radian), intermediate Mach number, reflected wave angle (radian), wall angle (radian), downstream Mach number, pressure ratio p3/p1.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### endWallReflectedShockPressureRatio
 
@@ -1287,9 +1275,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Pressure ratio of the shock after it reflects from a closed end.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### vibrationalGamma
 
@@ -1304,9 +1290,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Ratio of specific heats of the vibrating gas.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### vibrationalIsentropicMach
 
@@ -1322,9 +1306,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Mach number of the vibrating gas.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### vibrationalIsentropicPressureRatio
 
@@ -1340,9 +1322,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** Pressure ratio of the vibrating gas.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### vibrationalNormalShock
 
@@ -1358,9 +1338,7 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **Result:** An array of 3 numbers: pressure ratio, density ratio, temperature ratio.
 
-**It fails when:**
-- An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
-- No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
+**It fails when:** an input is out of range (`FluidCompressibleException.Kind.INVALID_INPUT`), or no value exists or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
 ### isothermalChokePressureRatio
 
