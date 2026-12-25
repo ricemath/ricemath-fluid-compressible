@@ -2,7 +2,7 @@
 //! `tools/oracle/gen_pipe_flow.py` (numeric integration of the differential equations).
 
 use ricemath_fluid_compressible::{
-    Error, adiabatic_mass_flux, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
+    Error, Float, adiabatic_mass_flux, isothermal_choke_pressure_ratio, isothermal_inlet_pressure,
     isothermal_mass_flux, isothermal_outlet_pressure, volumetric_flow_at_reference,
 };
 
@@ -18,7 +18,7 @@ fn close(got: f64, want: f64, tol: f64) {
     );
 }
 
-fn invalid(r: Result<impl std::fmt::Debug, Error>, name: &str) {
+fn invalid(r: Result<impl core::fmt::Debug, Error>, name: &str) {
     match r {
         Err(Error::InvalidInput { name: n, .. }) => assert_eq!(n, name),
         other => panic!("want InvalidInput {name}, got {other:?}"),
@@ -46,12 +46,9 @@ fn isothermal_matches_integration() {
 
 #[test]
 fn isothermal_f32_agrees() {
-    let [p1, g, t, r, f, l, d, p2] = refs::ISO[0];
-    let flow = isothermal_mass_flux(
-        p1 as f32, p2 as f32, t as f32, r as f32, f as f32, l as f32, d as f32,
-    )
-    .unwrap();
-    close(f64::from(flow.mass_flux), g, 1e-3);
+    let [p1, g, t, r, f, l, d, p2] = refs::ISO[0].map(<f32 as Float>::from_f64);
+    let flow = isothermal_mass_flux(p1, p2, t, r, f, l, d).unwrap();
+    close(f64::from(flow.mass_flux), f64::from(g), 1e-3);
 }
 
 #[test]
@@ -124,12 +121,12 @@ fn adiabatic_small_drop_is_incompressible() {
 
 #[test]
 fn adiabatic_chokes_at_mach_one() {
-    let (g, p1, t, r, f * l / d) = (1.4_f64, 3.0e5, 300.0, 287.05, 32.0);
-    let flow = adiabatic_mass_flux(g, p1, t, 1.0e3, r, f * l / d).unwrap();
+    let (g, p1, t, r, loss) = (1.4_f64, 3.0e5, 300.0, 287.05, 32.0);
+    let flow = adiabatic_mass_flux(g, p1, t, 1.0e3, r, loss).unwrap();
     assert!(flow.choked);
     assert_eq!(flow.mach2, 1.0);
     let at_limit =
-        adiabatic_mass_flux(g, p1, t, flow.outlet_pressure * 1.000_001, r, f * l / d).unwrap();
+        adiabatic_mass_flux(g, p1, t, flow.outlet_pressure * 1.000_001, r, loss).unwrap();
     assert!(!at_limit.choked);
     close(at_limit.mass_flux, flow.mass_flux, 1e-4);
     close(at_limit.mach2, 1.0, 1e-2);
@@ -200,7 +197,7 @@ fn invalid_inputs_name_their_argument() {
     );
     invalid(
         adiabatic_mass_flux(1.4_f64, 3e5, 300.0, 2e5, 287.05, 0.0),
-        "length",
+        "loss",
     );
     invalid(
         volumetric_flow_at_reference(-1.0_f64, 287.05, 1e5, 300.0),

@@ -50,8 +50,19 @@ def adiabatic(gamma, m1, n):
 
 
 def lit(v):
-    """Format a float as a Rust literal with 17 significant digits."""
-    return f"{float(v):.16e}"
+    """Format a float as a Rust literal with digit groups of three."""
+    text = repr(float(v))
+    mant, _, exp = text.partition("e")
+    whole, _, frac = mant.partition(".")
+    sign = "-" if whole.startswith("-") else ""
+    whole = whole.lstrip("-")
+    groups = []
+    while len(whole) > 3:
+        groups.insert(0, whole[-3:])
+        whole = whole[:-3]
+    groups.insert(0, whole)
+    out = sign + "_".join(groups) + "." + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    return out + ("e" + exp if exp else "")
 
 
 def main():
