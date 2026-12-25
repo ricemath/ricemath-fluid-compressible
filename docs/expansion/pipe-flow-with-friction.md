@@ -67,5 +67,7 @@ agrees with the `f64` reference to 1e-3 (row 1 of the isothermal rows).
 - `_f32` fixture files: the generic functions run for `f32`; `tests/pipe_flow.rs` checks one row. No
   new row was added to `values_f32.tsv`, because the fixture rule does not let a row change
   `tests/fixtures/`.
-- The language ports and `capi/`: the next tasks do that. `tools/check_pages.py` lists the six functions in
-  `RUST_ONLY` until then.
+- The language ports: the C library (`capi/include/ricemath_fluid_compressible_pipe_flow.h`) and the Python
+  module `pipe_flow` (ctypes) have the six functions now. The pyo3 module, C#, Java, Perl, MATLAB and Octave, R,
+  Fortran, COBOL and the Excel XLL have not: their pages name the six functions in the line
+  `Not in this language`. A later task adds them.

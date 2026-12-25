@@ -2,6 +2,7 @@
 use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 use std::panic::catch_unwind;
+pub mod pipe_flow;
 pub mod uncertain;
 pub mod uncertain_calls;
 pub mod x28;
