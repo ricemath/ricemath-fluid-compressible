@@ -117,15 +117,41 @@ fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
         .unwrap_or_else(|| panic!("unknown function {name}"))
 }
 
+/// Seven arguments, one value.
+macro_rules! seven {
+    ($f:path, $a:expr, $s:expr) => {
+        if $s {
+            Some(
+                $f(
+                    $a[0].f(),
+                    $a[1].f(),
+                    $a[2].f(),
+                    $a[3].f(),
+                    $a[4].f(),
+                    $a[5].f(),
+                    $a[6].f(),
+                )
+                .map(f64::from),
+            )
+        } else {
+            Some($f(
+                $a[0].n(),
+                $a[1].n(),
+                $a[2].n(),
+                $a[3].n(),
+                $a[4].n(),
+                $a[5].n(),
+                $a[6].n(),
+            ))
+        }
+    };
+}
+
 /// Pipe-flow functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
 fn call_pipe(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
     use ricemath_fluid_compressible::pipe_flow as p;
     match name {
-        "isothermal_choke_pressure_ratio" => Some(if single {
-            p::isothermal_choke_pressure_ratio(a[0].f()).map(f64::from)
-        } else {
-            p::isothermal_choke_pressure_ratio(a[0].n())
-        }),
+        "isothermal_choke_pressure_ratio" => one!(p::isothermal_choke_pressure_ratio, a, single),
         "isothermal_mass_flux" => Some(if single {
             p::isothermal_mass_flux(
                 a[0].f(),
@@ -157,58 +183,8 @@ fn call_pipe(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> 
                 .map(|x| x.mass_flux)
         }),
         "volumetric_flow_at_reference" => four!(p::volumetric_flow_at_reference, a, single),
-        _ => call_pipe_pressure(name, a, single),
-    }
-}
-
-/// Isothermal inlet and outlet pressure take seven arguments.
-fn call_pipe_pressure(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
-    use ricemath_fluid_compressible::pipe_flow as p;
-    match name {
-        "isothermal_outlet_pressure" => Some(if single {
-            p::isothermal_outlet_pressure(
-                a[0].f(),
-                a[1].f(),
-                a[2].f(),
-                a[3].f(),
-                a[4].f(),
-                a[5].f(),
-                a[6].f(),
-            )
-            .map(f64::from)
-        } else {
-            p::isothermal_outlet_pressure(
-                a[0].n(),
-                a[1].n(),
-                a[2].n(),
-                a[3].n(),
-                a[4].n(),
-                a[5].n(),
-                a[6].n(),
-            )
-        }),
-        "isothermal_inlet_pressure" => Some(if single {
-            p::isothermal_inlet_pressure(
-                a[0].f(),
-                a[1].f(),
-                a[2].f(),
-                a[3].f(),
-                a[4].f(),
-                a[5].f(),
-                a[6].f(),
-            )
-            .map(f64::from)
-        } else {
-            p::isothermal_inlet_pressure(
-                a[0].n(),
-                a[1].n(),
-                a[2].n(),
-                a[3].n(),
-                a[4].n(),
-                a[5].n(),
-                a[6].n(),
-            )
-        }),
+        "isothermal_outlet_pressure" => seven!(p::isothermal_outlet_pressure, a, single),
+        "isothermal_inlet_pressure" => seven!(p::isothermal_inlet_pressure, a, single),
         _ => None,
     }
 }

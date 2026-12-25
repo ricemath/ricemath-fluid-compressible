@@ -31,9 +31,7 @@ public final class PipeFlowX28Test {
 
     private static Object call(String name, Object... args) throws Exception {
         Class<?>[] types = new Class<?>[args.length];
-        for (int i = 0; i < args.length; i++) {
-            types[i] = args[i] instanceof Float ? float.class : args[i] instanceof Integer ? int.class : double.class;
-        }
+        for (int i = 0; i < args.length; i++) types[i] = args[i] instanceof Float ? float.class : args[i] instanceof Integer ? int.class : double.class;
         try {
             return FluidCompressible.class.getMethod(camel(name), types).invoke(null, args);
         } catch (InvocationTargetException wrapped) {
@@ -47,8 +45,7 @@ public final class PipeFlowX28Test {
         if (result instanceof float[] many) {
             double[] wide = new double[many.length];
             for (int i = 0; i < wide.length; i++) wide[i] = many[i];
-            return wide;
-        }
+            return wide; }
         return new double[] {((Number) result).doubleValue()};
     }
 
@@ -69,9 +66,7 @@ public final class PipeFlowX28Test {
                 boolean single = symbol.endsWith("_f32");
                 String base = symbol.substring(8).replaceFirst("_f32$", "");
                 List<Class<?>> params = new ArrayList<>();
-                for (String arg : m.group(2).split(",")) {
-                    params.add(arg.trim().startsWith("int32_t") ? int.class : single ? float.class : double.class);
-                }
+                for (String arg : m.group(2).split(",")) params.add(arg.trim().startsWith("int32_t") ? int.class : single ? float.class : double.class);
                 Method method;
                 try {
                     method = FluidCompressible.class.getMethod(camel(base), params.toArray(Class<?>[]::new));
@@ -96,10 +91,7 @@ public final class PipeFlowX28Test {
             if (!inside) continue;
             if (line.startsWith("];")) break;
             String list = line.trim().replaceAll("[\\[\\]_ ]", "").replaceAll(",$", "");
-            String[] parts = list.split(",");
-            double[] row = new double[parts.length];
-            for (int i = 0; i < row.length; i++) row[i] = Double.parseDouble(parts[i]);
-            rows.add(row);
+            rows.add(java.util.Arrays.stream(list.split(",")).mapToDouble(Double::parseDouble).toArray());
         }
         return rows;
     }
@@ -154,15 +146,12 @@ public final class PipeFlowX28Test {
         Map<String, String[]> bits = new HashMap<>();
         for (String line : Files.readAllLines(Path.of("tests/data/plain_api.txt"))) {
             if (line.startsWith("#") || !line.startsWith("bits:")) continue;
-            String[] f = line.split("\t");
-            bits.put(f[0], f[1].split(","));
+            bits.put(line.split("\t")[0], line.split("\t")[1].split(","));
         }
-        double[] three = {1.3, 2.0, 0.7}, threeB = {1.4, 2.5, 0.8}, threeC = {1.6, 3.0, 0.9};
+        double[][] three = {{1.3, 2.0, 0.7}, {1.4, 2.5, 0.8}, {1.6, 3.0, 0.9}};
         Map<String, double[][]> points = new HashMap<>();
         Map<String, String[]> branches = new HashMap<>();
-        points.put("conical_shock_flow_taylor_maccoll", new double[][] {three, threeB, threeC});
-        points.put("shock_polar_velocity", new double[][] {three, threeB, threeC});
-        points.put("shock_polar_pressure", new double[][] {three, threeB, threeC});
+        for (String n : new String[] {"conical_shock_flow_taylor_maccoll", "shock_polar_velocity", "shock_polar_pressure"}) points.put(n, three);
         double[][] two = {{1.3, 2.0}, {1.4, 2.5}, {1.6, 3.0}};
         points.put("end_wall_reflected_shock_pressure_ratio", two);
         points.put("conical_shock_max_cone_angle_taylor_maccoll", two);
@@ -172,8 +161,7 @@ public final class PipeFlowX28Test {
         branches.put("oblique_shock_regular_reflection", new String[] {"weak", "strong", "weak"});
         points.put("vibrational_gamma", new double[][] {{1.3, 3055, 500}, {1.4, 3055, 800}, {1.6, 3055, 1000}});
         double[][] four = {{1.3, 3055, 2000, 500}, {1.4, 3055, 2000, 800}, {1.6, 3055, 2000, 1000}};
-        points.put("vibrational_isentropic_mach", four);
-        points.put("vibrational_isentropic_pressure_ratio", four);
+        for (String n : new String[] {"vibrational_isentropic_mach", "vibrational_isentropic_pressure_ratio"}) points.put(n, four);
         points.put("vibrational_normal_shock", new double[][] {{1.3, 3055, 2.0, 500}, {1.4, 3055, 2.5, 800}, {1.6, 3055, 3.0, 1000}});
         check(points.size() == 11, "eleven X28 functions");
         for (var entry : points.entrySet()) {
