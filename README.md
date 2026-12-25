@@ -4384,7 +4384,9 @@ pub fn isothermal_choke_pressure_ratio<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::pipe_flow::{isothermal_choke_pressure_ratio};
+use ricemath_fluid_compressible::pipe_flow::{
+    isothermal_choke_pressure_ratio,
+};
 
 let result = isothermal_choke_pressure_ratio(40.0_f64);
 println!("{result:?}");
@@ -4488,7 +4490,9 @@ pub fn isothermal_outlet_pressure<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::pipe_flow::{isothermal_outlet_pressure};
+use ricemath_fluid_compressible::pipe_flow::{
+    isothermal_outlet_pressure,
+};
 
 let result = isothermal_outlet_pressure(
     5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05,
@@ -4639,7 +4643,9 @@ pub fn volumetric_flow_at_reference<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_fluid_compressible::pipe_flow::{volumetric_flow_at_reference};
+use ricemath_fluid_compressible::pipe_flow::{
+    volumetric_flow_at_reference,
+};
 
 let result = volumetric_flow_at_reference(
     1.0_f64, 287.05, 101325.0, 273.15,
