@@ -6,7 +6,8 @@
 # in python/ would be a second file with the same name. They are put aside during the build and put
 # back at the end (also when the build fails).
 set -euo pipefail
-out="$1"
+mkdir -p "$1"
+out="$(cd "$1" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 aside="$(mktemp -d)"
 restore() {
@@ -19,7 +20,6 @@ trap restore EXIT
 for name in LICENSE-MIT LICENSE-APACHE; do
   if [ -f "$here/python/$name" ]; then mv "$here/python/$name" "$aside/$name"; fi
 done
-mkdir -p "$out"
 if python3 -m maturin --version >/dev/null 2>&1; then
   (cd "$here/python" && python3 -m maturin sdist --out "$out")
 else
