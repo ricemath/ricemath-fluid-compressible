@@ -1,4 +1,4 @@
-//! Scenarios of the scope-page versus C-header gate check (tools/check_scope_c_forms.py).
+//! Scenarios of the scope-page versus C-header gate check (`tools/check_scope_c_forms.py`).
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
