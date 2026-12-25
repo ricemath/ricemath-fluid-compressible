@@ -4641,7 +4641,9 @@ pub fn volumetric_flow_at_reference<T: Float>(
 ```rust
 use ricemath_fluid_compressible::{volumetric_flow_at_reference};
 
-let result = volumetric_flow_at_reference(1.0_f64, 287.05, 101325.0, 273.15);
+let result = volumetric_flow_at_reference(
+    1.0_f64, 287.05, 101325.0, 273.15,
+);
 println!("{result:?}");
 ```
 
