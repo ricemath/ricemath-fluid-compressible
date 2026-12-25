@@ -510,6 +510,32 @@ diff -u target/fortran/example.expected target/fortran/example.actual
 awk '$0 == "```fortran" { block = 1; next } block && $0 == "```" { exit } block { print }' \
   fortran/README.md | diff -u fortran/example/quickstart.f90 -
 
+step "COBOL: build with cobc -Wall, run every test of cobol/test, example as in cobol/README.md"
+require_tool cobc
+cobc --version | head -n 1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required cobc is GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+mkdir -p target/cobol
+COBC_LIB="-L target/release -lricemath_fluid_compressible_capi"
+for test_src in cobol/test/*.cob; do
+  test_name=$(basename "$test_src" .cob)
+  # rmcall.cob is the helper that the other tests call; it is built into each of them.
+  [ "$test_name" = rmcall ] && continue
+  cobc -x -Wall -free -I cobol/copy "$test_src" cobol/test/rmcall.cob -o "target/cobol/$test_name" $COBC_LIB
+  LD_LIBRARY_PATH="$PWD/target/release" "target/cobol/$test_name"
+done
+cobc -x -Wall -free -I cobol/copy cobol/example/quickstart.cob -o target/cobol/quickstart $COBC_LIB
+LD_LIBRARY_PATH="$PWD/target/release" target/cobol/quickstart > target/cobol/example.actual
+awk '
+  $0 == "<!-- expected output of cobol/example/quickstart.cob -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' cobol/README.md > target/cobol/example.expected
+test -s target/cobol/example.expected
+diff -u target/cobol/example.expected target/cobol/example.actual
+awk '$0 == "```cobol" { block = 1; next } block && $0 == "```" { exit } block { print }' \
+  cobol/README.md | diff -u cobol/example/quickstart.cob -
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_fluid_compressible_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
