@@ -29,8 +29,7 @@ def c_functions(header_dir: str | Path) -> set[str]:
     """Return the base names that have a _u or _propagate form."""
     names = set()
     for path in sorted(Path(header_dir).glob("*.h")):
-        for m in C_FORM.finditer(strip_c_comments(path.read_text())):
-            names.add(m.group(1))
+        names.update(m.group(1) for m in C_FORM.finditer(strip_c_comments(path.read_text())))
     return names
 
 
