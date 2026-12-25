@@ -19,3 +19,4 @@ rustfmt applied to tests/perl_page.rs; gate running in background.
 - 2026-12-25T00:06:08Z launcher: no commit for 60 s; 1121 s elapsed. Files changed so far: docs/worker-notes/demand-f7dceaee670140058dbc16cf3ec95628.md, tests/perl_page.rs.
 - 2026-12-25T00:07:09Z launcher: no commit for 60 s; 1182 s elapsed. Files changed so far: docs/worker-notes/demand-f7dceaee670140058dbc16cf3ec95628.md, tests/perl_page.rs.
 fixed 05-measured.t load-before-skip (no-lib tarball failure)
+- 2026-12-25T00:08:40Z launcher: no commit for 60 s; 1272 s elapsed. Files changed so far: docs/worker-notes/demand-f7dceaee670140058dbc16cf3ec95628.md, perl/t/05-measured.t, tests/perl_page.rs.
