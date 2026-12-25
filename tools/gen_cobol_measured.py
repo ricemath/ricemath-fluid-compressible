@@ -35,7 +35,7 @@ FIXED = """\
 78 RM-UNAVAILABLE       VALUE 9.
 01 RM-VALUES            COMP-2 OCCURS 8 TIMES.
 01 RM-STD-DEVS          COMP-2 OCCURS 8 TIMES.
-01 RM-GRAD              COMP-2 OCCURS 8 TIMES.
+01 RM-GRAD              COMP-2 OCCURS 48 TIMES.
 01 RM-CORR              COMP-2 OCCURS 64 TIMES.
 01 RM-CORR-PTR          USAGE POINTER.
 *> rm_measured_out: value, std_dev, note (24 bytes with 4 bytes of padding).
@@ -44,6 +44,17 @@ FIXED = """\
    05 RM-OUT-STD-DEV    COMP-2.
    05 RM-NOTE           PIC S9(9) COMP-5.
    05 FILLER            PIC X(4).
+*> A record function (RM-<NAME>-U-OUTS is its number of results K, at most 6) writes K results to
+*> RM-OUTS(1..K) in place of RM-OUT, K by N gradients to RM-GRAD (row k holds output k), and K by K
+*> covariances to RM-COV. Its call has RM-COV after RM-GRAD(1):
+*>   ... BY REFERENCE RM-OUTS(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL
+01 RM-OUTS.
+   05 RM-OUTS-ITEM      OCCURS 6 TIMES.
+      10 RM-OUTS-VALUE    COMP-2.
+      10 RM-OUTS-STD-DEV  COMP-2.
+      10 RM-OUTS-NOTE     PIC S9(9) COMP-5.
+      10 FILLER           PIC X(4).
+01 RM-COV               COMP-2 OCCURS 36 TIMES.
 01 RM-NOTE-KIND         PIC S9(9) COMP-5.
 01 RM-NOTE-INPUT        PIC S9(9) COMP-5.
 01 RM-NOTE-PTR          USAGE POINTER.
@@ -51,6 +62,16 @@ FIXED = """\
 *> sets the address of RM-NOTE-VIEW to the returned pointer.
 78 RM-NOTE-TEXT-FN      VALUE "rm_fluid_compressible_note_text".
 """
+
+
+# Number of results of each record function of the X28 header (its propagate call has out_cov).
+RECORD_OUTS = {
+    "conical_shock_flow_taylor_maccoll": 3,
+    "shock_polar_velocity": 2,
+    "shock_polar_pressure": 2,
+    "oblique_shock_regular_reflection": 6,
+    "vibrational_normal_shock": 3,
+}
 
 
 def parse():
@@ -74,6 +95,8 @@ def render():
         lines.append(f'78 {c} VALUE "rm_comp_{name}_propagate".')
         lines.append(f"78 {c}-N VALUE {n}.")
         lines.append(f"78 {c}-CODE VALUE {code}.")
+        if name in RECORD_OUTS:
+            lines.append(f"78 {c}-OUTS VALUE {RECORD_OUTS[name]}.")
     return "\n".join(lines) + "\n"
 
 
