@@ -18,7 +18,7 @@ const (
 // PipelineInput holds the inputs in SI units: sg (gas density relative to air), tAvg (K), length (m),
 // diameter (m), p1 and p2 (Pa), zAvg, efficiency, viscosity (Pa s), tStd (K) and pStd (Pa).
 type PipelineInput[T Float] struct {
-	SG, TAvg, Length, Diameter, P1, P2 T
+	SG, TAvg, Length, Diameter, P1, P2      T
 	ZAvg, Efficiency, Viscosity, TStd, PStd T
 }
 
