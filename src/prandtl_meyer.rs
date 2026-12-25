@@ -94,6 +94,10 @@ use crate::solve::{Grow, solve_monotone};
 /// small turns needed to accelerate the gas without a shock. The [Prandtl-Meyer
 /// relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method. A
 /// series of powers avoids subtracting nearly equal terms near Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_angle`.
 pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -166,6 +170,10 @@ pub fn prandtl_meyer_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// evaluates the infinite-speed limit of the expansion relation. The [Prandtl-Meyer
 /// relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies the method.
 /// Only gamma is needed, and the inverse relation excludes this limiting angle.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_max_angle`.
 pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     let k = (gamma + T::ONE) / (gamma - T::ONE);
@@ -219,6 +227,10 @@ pub fn prandtl_meyer_max_angle<T: Float>(gamma: T) -> Result<T, Error> {
 /// interval whose expansion angles surround the target. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and
 /// the angle must stay below the infinite-speed limit.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_mach`.
 pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("nu", nu)?;
@@ -289,6 +301,10 @@ pub fn prandtl_meyer_mach<T: Float>(gamma: T, nu: T) -> Result<T, Error> {
 /// the turn to the incoming expansion angle, then solves for the new Mach number. The
 /// [Prandtl-Meyer relation](https://en.wikipedia.org/wiki/Prandtl%E2%80%93Meyer_function) supplies
 /// the method. The combined angle must remain below the infinite-speed limit.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#expansion_fan_mach`.
 pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -345,6 +361,10 @@ pub fn expansion_fan_mach<T: Float>(gamma: T, mach: T, turn: T) -> Result<T, Err
 /// calculation finds the angle whose sine is the reciprocal of the Mach number. The [Mach-wave
 /// geometry](https://en.wikipedia.org/wiki/Mach_wave) supplies the method. Mach must be at least
 /// one, and a form based on both angle coordinates retains accuracy near Mach 1.
+///
+/// # References
+///
+/// - Kind: definition. Derivation or definition: `docs/methods/prandtl_meyer.md#mach_angle`.
 pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error> {
     check_at_least_one("mach", mach)?;
     value(if mach <= T::TWO {

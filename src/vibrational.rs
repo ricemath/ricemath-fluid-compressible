@@ -72,6 +72,11 @@ fn check_gas<T: Float>(gamma: T, theta_v: T) -> Result<(), Error> {
 /// energy. The model treats one way for a molecule to vibrate as a spring-like motion. The
 /// [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies
 /// the method. It excludes molecules breaking apart, becoming charged, and effects of dense gases.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn vibrational_gamma<T: Float>(gamma: T, theta_v: T, temperature: T) -> Result<T, Error> {
     check_gas(gamma, theta_v)?;
     check_positive("value", temperature)?;
@@ -129,6 +134,11 @@ fn check_states<T: Float>(gamma: T, theta_v: T, total: T, static_: T) -> Result<
 /// calculation turns the drop in stored thermal energy, called enthalpy, into motion. The
 /// [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies
 /// the method. The static temperature cannot exceed the temperature at rest.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn vibrational_isentropic_mach<T: Float>(
     gamma: T,
     theta_v: T,
@@ -176,6 +186,11 @@ pub fn vibrational_isentropic_mach<T: Float>(
 /// [harmonic-oscillator model](https://en.wikipedia.org/wiki/Quantum_harmonic_oscillator) supplies
 /// the method. Equal temperatures give a ratio of one, and the static temperature cannot exceed the
 /// total temperature.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn vibrational_isentropic_pressure_ratio<T: Float>(
     gamma: T,
     theta_v: T,
@@ -233,6 +248,11 @@ pub struct VibrationalShock<T> {
 /// satisfied to the iteration limit. The [bisection
 /// method](https://en.wikipedia.org/wiki/Bisection_method) supplies the method. Accuracy falls
 /// between Mach 1 and about 1.01, where the shock jump is small.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn vibrational_normal_shock<T: Float>(
     gamma: T,
     theta_v: T,

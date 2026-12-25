@@ -155,6 +155,10 @@ fn choke_s<T: Float>(n: T) -> T {
 ///
 /// - [`isothermal_mass_flux`]: the flux and the `choked` flag that use this ratio.
 /// - [`isothermal_outlet_pressure`]: the outlet pressure for a given flux.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_choke_pressure_ratio`.
 pub fn isothermal_choke_pressure_ratio<T: Float>(loss: T) -> Result<T, Error> {
     check_non_negative("loss", loss)?;
     value(T::ONE + choke_s(loss))
@@ -200,6 +204,10 @@ fn check_iso<T: Float>(temperature: T, gas_constant: T) -> Result<(), Error> {
 ///
 /// - [`isothermal_outlet_pressure`] and [`isothermal_inlet_pressure`]: the inverse questions.
 /// - [`adiabatic_mass_flux`]: the same pipe without heat exchange.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_mass_flux`.
 pub fn isothermal_mass_flux<T: Float>(
     p1: T,
     p2: T,
@@ -269,6 +277,10 @@ pub fn isothermal_mass_flux<T: Float>(
 ///
 /// - [`isothermal_mass_flux`]: the forward function.
 /// - [`isothermal_inlet_pressure`]: the inlet pressure from the outlet pressure.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_outlet_pressure`.
 pub fn isothermal_outlet_pressure<T: Float>(
     p1: T,
     mass_flux: T,
@@ -325,6 +337,10 @@ pub fn isothermal_outlet_pressure<T: Float>(
 ///
 /// - [`isothermal_mass_flux`]: the forward function.
 /// - [`isothermal_outlet_pressure`]: the outlet pressure from the inlet pressure.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_inlet_pressure`.
 pub fn isothermal_inlet_pressure<T: Float>(
     p2: T,
     mass_flux: T,
@@ -387,6 +403,11 @@ pub fn isothermal_inlet_pressure<T: Float>(
 ///
 /// - [`isothermal_mass_flux`]: the same pipe at constant temperature.
 /// - [`fanno_friction_parameter`]: the friction parameter that this solve uses.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/pipe_flow.md#adiabatic_mass_flux`.
+/// - Gap: uses the Fanno relations, for which no source was read.
 pub fn adiabatic_mass_flux<T: Float>(
     gamma: T,
     p1: T,
@@ -482,6 +503,10 @@ pub fn adiabatic_mass_flux<T: Float>(
 /// # See also
 ///
 /// - [`isothermal_mass_flux`] and [`adiabatic_mass_flux`]: give the mass flux; multiply by the pipe area first.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#volumetric_flow_at_reference`.
 pub fn volumetric_flow_at_reference<T: Float>(
     mass_flow: T,
     gas_constant: T,
