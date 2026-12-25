@@ -1,4 +1,5 @@
-"""Write fortran/src/ricemath_fluid_compressible_x28.f90 from capi/include/ricemath_fluid_compressible_x28.h.
+"""Write fortran/src/ricemath_fluid_compressible_x28.f90 from the X28 C header
+(capi/include/ricemath_fluid_compressible_x28.h).
 
 Run from anywhere: python3 tools/gen_fortran_x28.py   (standard library only)
 Each subroutine takes its inputs, then out (a scalar, or an array when the C function gives
@@ -29,7 +30,10 @@ KIND = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "intege
 def header_functions() -> list[tuple[str, list[tuple[str, str]]]]:
     """Return (name, [(c_type, argument)]) of the double functions, without out and detail."""
     text = (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
-    pattern = r"^int32_t rm_comp_(\w+)\((.*), (?:double|float) \*out, rm_comp_error_detail \*detail\);"
+    pattern = (
+        r"^int32_t rm_comp_(\w+)\((.*), (?:double|float) \*out, "
+        r"rm_comp_error_detail \*detail\);"
+    )
     found = []
     for match in re.finditer(pattern, text, re.MULTILINE):
         args = [tuple(a.strip().rsplit(" ", 1)) for a in match[2].split(",")]
@@ -51,9 +55,12 @@ def source() -> str:
     """Return the text of the module."""
     functions = [(n, a) for n, a in header_functions() if not n.endswith("_f32")]
     out = [
-        "! Made by tools/gen_fortran_x28.py from capi/include/ricemath_fluid_compressible_x28.h. Do not edit.",
-        "! The X28 group: conical shocks, shock polars, regular reflection, end-wall reflection and",
-        "! the vibrating gas. A function with several results gives them in the array out; the order is",
+        "! Made by tools/gen_fortran_x28.py from "
+        "capi/include/ricemath_fluid_compressible_x28.h. Do not edit.",
+        "! The X28 group: conical shocks, shock polars, regular reflection, "
+        "end-wall reflection and",
+        "! the vibrating gas. A function with several results gives them in the array out; "
+        "the order is",
         "! the order that the C header names.",
         "module ricemath_fluid_compressible_x28",
         "  use, intrinsic :: iso_c_binding",
@@ -81,11 +88,12 @@ def source() -> str:
                 f'        bind(c, name="rm_comp_{cname}") result(code)',
                 "      import",
             ]
+            out_dim = f"({COUNT[n]})" if COUNT[n] > 1 else ""
             for t, a in args:
                 kind = KIND["int32_t" if t == "int32_t" else real]
                 out.append(f"      {kind}, value :: {a}")
             out += [
-                f"      {KIND[real]}, intent(inout) :: out{f'({COUNT[n]})' if COUNT[n] > 1 else ''}",
+                f"      {KIND[real]}, intent(inout) :: out{out_dim}",
                 "      type(error_detail), intent(inout), optional :: detail",
                 "      integer(c_int32_t) :: code",
                 "    end function",
