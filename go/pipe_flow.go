@@ -192,6 +192,27 @@ func IsothermalInletPressure[T Float](p2, massFlux, temperature, gasConstant, fr
 	return value(p2 * (1 + s))
 }
 
+func checkAdiabaticInputs[T Float](gamma, p1, t1, p2, gasConstant, loss T) error {
+	if err := checkGamma(gamma); err != nil {
+		return err
+	}
+	for _, c := range []struct {
+		name string
+		v    T
+	}{{"p1", p1}, {"t1", t1}, {"p2", p2}} {
+		if err := checkPositive(c.name, c.v); err != nil {
+			return err
+		}
+	}
+	if err := checkPipeOrder(p1, p2); err != nil {
+		return err
+	}
+	if err := checkPositive("gas_constant", gasConstant); err != nil {
+		return err
+	}
+	return checkPositive("loss", loss)
+}
+
 // AdiabaticMassFlux returns the adiabatic (Fanno) pipe flow for ratio of specific heats gamma (no
 // unit), inlet pressure p1 (Pa), inlet temperature t1 (K), outlet pressure p2 (Pa), gas constant
 // (J/(kg K)) and loss number loss = f L / D (Darcy f, no unit). The flow is subsonic.
@@ -199,24 +220,7 @@ func IsothermalInletPressure[T Float](p2, massFlux, temperature, gasConstant, fr
 // greater than 0; p2 at most p1. NoValueError: result not finite.
 func AdiabaticMassFlux[T Float](gamma, p1, t1, p2, gasConstant, loss T) (AdiabaticFlow[T], error) {
 	var zero AdiabaticFlow[T]
-	if err := checkGamma(gamma); err != nil {
-		return zero, err
-	}
-	for _, c := range []struct {
-		name string
-		v    T
-	}{{"p1", p1}, {"t1", t1}, {"p2", p2}} {
-		if err := checkPositive(c.name, c.v); err != nil {
-			return zero, err
-		}
-	}
-	if err := checkPipeOrder(p1, p2); err != nil {
-		return zero, err
-	}
-	if err := checkPositive("gas_constant", gasConstant); err != nil {
-		return zero, err
-	}
-	if err := checkPositive("loss", loss); err != nil {
+	if err := checkAdiabaticInputs(gamma, p1, t1, p2, gasConstant, loss); err != nil {
 		return zero, err
 	}
 	n := loss
