@@ -330,26 +330,20 @@ fn nozzle_flows<T: Float>() -> Vec<(&'static str, Tally)> {
     for r in nozzle_rows::<6>("choked_mdot") {
         mdot.rows += 1;
         area.rows += 1;
-        let f = |i: usize| from::<T>(r[i]);
-        if let Some(v) = mdot.value(choked_mass_flow(f(0), f(1), f(2), f(3), f(4))) {
+        let f = r.map(from::<T>);
+        if let Some(v) = mdot.value(choked_mass_flow(f[0], f[1], f[2], f[3], f[4])) {
             mdot.rel(v, r[5], 1e-11);
         }
-        if let Some(v) = area.value(throat_area_for_mass_flow(f(5), f(1), f(2), f(3), f(4))) {
+        if let Some(v) = area.value(throat_area_for_mass_flow(f[5], f[1], f[2], f[3], f[4])) {
             area.rel(v, r[0], 1e-11);
         }
     }
     let mut discharge = Tally::default();
     for r in nozzle_rows::<9>("discharge") {
         discharge.rows += 1;
-        let f = |i: usize| from::<T>(r[i]);
+        let f = r.map(from::<T>);
         if let Some((m, c)) = discharge.value(discharge_mass_flow(
-            f(0),
-            f(1),
-            f(2),
-            f(3),
-            f(4),
-            f(5),
-            f(6),
+            f[0], f[1], f[2], f[3], f[4], f[5], f[6],
         )) {
             discharge.rel(m, r[7], 1e-11);
             discharge.exact(c == is_code(r[8], 1.0));
@@ -520,19 +514,22 @@ fn pipe_group<T: Float>() -> Vec<(&'static str, Tally)> {
 }
 
 fn wave_group<T: Float>() -> Vec<(&'static str, Tally)> {
+    let mut all = reflection_group::<T>();
+    all.extend(vibrational_group::<T>());
+    all
+}
+
+fn reflection_group<T: Float>() -> Vec<(&'static str, Tally)> {
     use ricemath_fluid_compressible::ShockBranch;
-    use ricemath_fluid_compressible::reflection::*;
-    use ricemath_fluid_compressible::shock_polar::*;
-    use ricemath_fluid_compressible::vibrational::*;
+    use ricemath_fluid_compressible::reflection::{
+        end_wall_reflected_shock_pressure_ratio, oblique_shock_regular_reflection,
+    };
+    use ricemath_fluid_compressible::shock_polar::{shock_polar_pressure, shock_polar_velocity};
     let a = |x: f64| from::<T>(x);
     let mut end_wall = Tally::default();
     let mut regular = Tally::default();
     let mut polar_p = Tally::default();
     let mut polar_v = Tally::default();
-    let mut gamma = Tally::default();
-    let mut mach = Tally::default();
-    let mut ratio = Tally::default();
-    let mut shock = Tally::default();
     for &[g, ms, p52] in x28_refs::END_WALL {
         end_wall.rows += 1;
         if let Some(v) = end_wall.value(end_wall_reflected_shock_pressure_ratio(a(g), a(ms))) {
@@ -564,6 +561,24 @@ fn wave_group<T: Float>() -> Vec<(&'static str, Tally)> {
             polar_v.rel(u, c * c + s * s / density, 1e-12);
         }
     }
+    vec![
+        ("end_wall_reflected_shock_pressure_ratio", end_wall),
+        ("oblique_shock_regular_reflection", regular),
+        ("shock_polar_pressure", polar_p),
+        ("shock_polar_velocity", polar_v),
+    ]
+}
+
+fn vibrational_group<T: Float>() -> Vec<(&'static str, Tally)> {
+    use ricemath_fluid_compressible::vibrational::{
+        vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio,
+        vibrational_normal_shock,
+    };
+    let a = |x: f64| from::<T>(x);
+    let mut gamma = Tally::default();
+    let mut mach = Tally::default();
+    let mut ratio = Tally::default();
+    let mut shock = Tally::default();
     for &[g, tv, t0, t, gt, m, p] in x28_refs::VIB {
         gamma.rows += 1;
         mach.rows += 1;
@@ -592,10 +607,6 @@ fn wave_group<T: Float>() -> Vec<(&'static str, Tally)> {
         }
     }
     vec![
-        ("end_wall_reflected_shock_pressure_ratio", end_wall),
-        ("oblique_shock_regular_reflection", regular),
-        ("shock_polar_pressure", polar_p),
-        ("shock_polar_velocity", polar_v),
         ("vibrational_gamma", gamma),
         ("vibrational_isentropic_mach", mach),
         ("vibrational_isentropic_pressure_ratio", ratio),
