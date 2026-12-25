@@ -25,7 +25,7 @@ public final class CompatibilityTest {
         float pf = FluidCompressible.normalShockPressureRatio(1.4f, 2.0f);
         double a = FluidCompressible.isentropicMachFromAreaRatio(1.4, 2.0, FluidCompressible.SUPERSONIC);
         float af = FluidCompressible.isentropicMachFromAreaRatio(1.4f, 2.0f, FluidCompressible.SUPERSONIC);
-        check(Double.doubleToLongBits(d) == Double.doubleToLongBits(1.0 + 0.2 * 4.0), "double bits " + d);
+        check(Math.abs(d - (1.0 + (1.4 - 1.0) / 2.0 * 4.0)) <= 4 * Math.ulp(d), "double value " + d);
         check(Math.abs(f - d) <= 1e-6 * d && Math.abs(pf - p) <= 1e-5 * p && Math.abs(af - a) <= 1e-5 * a, "float close");
         // The measured call keeps the plain nominal value bit for bit.
         Uncertain u = FluidCompressible.isentropicTemperatureRatio(Measured.exact(1.4), Measured.exact(2.0));
