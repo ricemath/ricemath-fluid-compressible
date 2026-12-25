@@ -210,6 +210,17 @@ Index of the functions:
 - [`prandtl_meyer_mach`](#prandtl_meyer_mach) and `prandtl_meyer_mach_f32`
 - [`expansion_fan_mach`](#expansion_fan_mach) and `expansion_fan_mach_f32`
 - [`mach_angle`](#mach_angle) and `mach_angle_f32`
+- [`conical_shock_flow_taylor_maccoll`](#conical_shock_flow_taylor_maccoll) and `conical_shock_flow_taylor_maccoll_f32`
+- [`conical_shock_max_cone_angle_taylor_maccoll`](#conical_shock_max_cone_angle_taylor_maccoll) and `conical_shock_max_cone_angle_taylor_maccoll_f32`
+- [`conical_shock_wave_angle_taylor_maccoll`](#conical_shock_wave_angle_taylor_maccoll) and `conical_shock_wave_angle_taylor_maccoll_f32`
+- [`shock_polar_velocity`](#shock_polar_velocity) and `shock_polar_velocity_f32`
+- [`shock_polar_pressure`](#shock_polar_pressure) and `shock_polar_pressure_f32`
+- [`oblique_shock_regular_reflection`](#oblique_shock_regular_reflection) and `oblique_shock_regular_reflection_f32`
+- [`end_wall_reflected_shock_pressure_ratio`](#end_wall_reflected_shock_pressure_ratio) and `end_wall_reflected_shock_pressure_ratio_f32`
+- [`vibrational_gamma`](#vibrational_gamma) and `vibrational_gamma_f32`
+- [`vibrational_isentropic_mach`](#vibrational_isentropic_mach) and `vibrational_isentropic_mach_f32`
+- [`vibrational_isentropic_pressure_ratio`](#vibrational_isentropic_pressure_ratio) and `vibrational_isentropic_pressure_ratio_f32`
+- [`vibrational_normal_shock`](#vibrational_normal_shock) and `vibrational_normal_shock_f32`
 - [`rayleigh_pressure_ratio`](#rayleigh_pressure_ratio) and `rayleigh_pressure_ratio_f32`
 - [`rayleigh_temperature_ratio`](#rayleigh_temperature_ratio) and `rayleigh_temperature_ratio_f32`
 - [`rayleigh_density_ratio`](#rayleigh_density_ratio) and `rayleigh_density_ratio_f32`
@@ -1970,6 +1981,8 @@ f32: 1.647509
 ```
 
 - **Method:** Inverts the closed formula of the pressure ratio.
+
+The functions from `conical_shock_flow_taylor_maccoll` to `vibrational_normal_shock` below are in the module `Math::RiceMath::FluidCompressible::X28`. Import them from that module. They use the `_f32` suffix in the same way.
 
 ### `conical_shock_flow_taylor_maccoll`
 

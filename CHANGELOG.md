@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Excel, R, Perl and Fortran: the 11 X28 functions (conical shock, shock polar, regular reflection, end wall reflected shock, vibrational gas) are now in each language, with a replay test against `tests/data/plain_api.txt`, an invalid input test and a test that reads the C header and names a missing function. The measured forms (`_u`, `_propagate`) are still named in the "Not in this language" line of each page, as for all other functions.
 - C: `_u`, `_f32_u`, `_propagate` and `_f32_propagate` for the 11 X28 functions (conical shock, shock polar, regular reflection, end wall, vibrational gas), declared in `ricemath_fluid_compressible_uncertain_x28.h`. Functions with more than one result write K measured outputs, the K by N gradient and the K by K covariance.
 - Ada: the gate now runs `tools/check_ada_uncertain_coverage.py` on the real tree, so a C function with a `_u` or `_propagate` form and no Ada measured form fails the gate. The page `docs/ada.md` names all 50 measured forms and has a checked plain and measured example (`ada/examples/example_measured.adb`). The plain calls do not change.
 - Ada: measured forms for the last 23 functions that had none: four normal-shock ratios, the six oblique-shock functions and the wave angle, three Prandtl-Meyer functions, six Rayleigh ratios and three Rayleigh inverses. Every C function with a `_u` form now has an Ada form. The plain calls do not change.
