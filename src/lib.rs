@@ -86,6 +86,7 @@ pub mod isentropic;
 pub mod isentropic_inverse;
 pub mod normal_shock;
 pub mod normal_shock_inverse;
+pub mod nozzle;
 pub mod oblique;
 pub mod oblique_wave;
 pub mod prandtl_meyer;
