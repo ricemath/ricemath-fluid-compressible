@@ -1,6 +1,116 @@
 {
   "functions": [
     {
+      "id": "CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL",
+      "name": "CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL",
+      "description": "Flow on a cone behind a conical shock (Taylor-Maccoll). The result is one row: cone angle (radians), surface Mach number and pressure ratio p_cone/p1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Shock wave angle (radians).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL",
+      "name": "CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL",
+      "description": "Largest cone angle with an attached conical shock.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL",
+      "name": "CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL",
+      "description": "Wave angle of a conical shock for a cone angle on the chosen branch.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Cone angle (radians), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO",
+      "name": "END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO",
+      "description": "Pressure ratio after a moving shock reflects from a closed end.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "EXPANSION_FAN_MACH",
       "name": "EXPANSION_FAN_MACH",
       "description": "Mach number after an expansion turn.",
@@ -836,6 +946,41 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_REGULAR_REFLECTION",
+      "name": "OBLIQUE_SHOCK_REGULAR_REFLECTION",
+      "description": "State after the regular reflection of an oblique shock. The result is one row: deflection, intermediate Mach, reflected wave angle, wall angle, downstream Mach and p3/p1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Incident wave angle (radians).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_SONIC_DEFLECTION",
       "name": "OBLIQUE_SHOCK_SONIC_DEFLECTION",
       "description": "Oblique shock deflection where downstream Mach is 1.",
@@ -1196,6 +1341,198 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHOCK_POLAR_PRESSURE",
+      "name": "SHOCK_POLAR_PRESSURE",
+      "description": "Deflection and pressure ratio on the shock polar. The result is one row: deflection (radians) and p2/p1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Shock wave angle (radians).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHOCK_POLAR_VELOCITY",
+      "name": "SHOCK_POLAR_VELOCITY",
+      "description": "Velocity components behind an oblique shock on the shock polar. The result is one row: u/V1 and v/V1.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Shock wave angle (radians).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VIBRATIONAL_GAMMA",
+      "name": "VIBRATIONAL_GAMMA",
+      "description": "Ratio of specific heats of a vibrating gas.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_v",
+          "description": "Vibrational temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VIBRATIONAL_ISENTROPIC_MACH",
+      "name": "VIBRATIONAL_ISENTROPIC_MACH",
+      "description": "Mach number of a vibrating gas in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_v",
+          "description": "Vibrational temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_temperature",
+          "description": "Total temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO",
+      "name": "VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO",
+      "description": "Pressure ratio of a vibrating gas in isentropic flow.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_v",
+          "description": "Vibrational temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_temperature",
+          "description": "Total temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VIBRATIONAL_NORMAL_SHOCK",
+      "name": "VIBRATIONAL_NORMAL_SHOCK",
+      "description": "Normal shock in a vibrating gas. The result is one row: pressure, density and temperature ratios.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_v",
+          "description": "Vibrational temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperature",
+          "description": "Static temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     }
   ]

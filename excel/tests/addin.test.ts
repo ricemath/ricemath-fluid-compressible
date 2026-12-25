@@ -97,7 +97,7 @@ await test("Given a ready host, when registered, then wasm loads before every as
   try {
     const { register } = await import("../src/register.ts");
     await register();
-    assert.equal(associated.size, 50);
+    assert.equal(associated.size, 61);
     const fn = associated.get("ISENTROPIC_TEMPERATURE_RATIO");
     assert.ok(fn);
     assert.equal(fn(1.4, 0), 1);
