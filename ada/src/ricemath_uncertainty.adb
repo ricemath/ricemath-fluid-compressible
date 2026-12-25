@@ -2,6 +2,8 @@
 with Ricemath_Fluid_Compressible; use Ricemath_Fluid_Compressible;
 
 package body Ricemath_Uncertainty is
+   No_Rows : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
    function Check_Std_Dev (Name : String; U : Real) return F.Result is
       Reason : constant String := "must be finite and at least 0";
       Field  : constant String := "std_dev";
@@ -180,4 +182,41 @@ package body Ricemath_Uncertainty is
       end loop;
       return Build (Base.Value, G, U, Names, Lows, X, R);
    end Numeric;
+
+   function Numeric_Inverse
+     (X, U, Lows : F.Gradient;
+      Names      : String;
+      R          : F.Correlation) return F.Measured_Result
+   is
+      function By_Plain is new Numeric (Plain);
+      function By_Forward is new Numeric (Forward);
+      Base  : constant F.Measured_Result := By_Plain (X, U, Lows, Names, R);
+   begin
+      if not Base.Ok then
+         return Base;
+      end if;
+      declare
+         Slope : constant F.Measured_Result :=
+           By_Forward
+             ([X (X'First), Base.Item.Value],
+              [F.Zero, F.Zero],
+              Lows,
+              Names,
+              No_Rows);
+         Fx    : constant Real := Slope.Grad (2);
+      begin
+         if not Slope.Ok or else not F.Is_Finite (Fx) or else Fx = F.Zero then
+            return Base;
+         end if;
+         return
+           Build
+             (Base.Item.Value,
+              [-Slope.Grad (1) / Fx, F.One / Fx],
+              U,
+              Names,
+              Lows,
+              X,
+              R);
+      end;
+   end Numeric_Inverse;
 end Ricemath_Uncertainty;

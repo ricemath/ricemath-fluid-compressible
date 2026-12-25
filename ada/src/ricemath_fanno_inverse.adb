@@ -93,7 +93,9 @@ package body Ricemath_Fanno_Inverse is
    is
       function Plain_Call (V : F.Gradient) return F.Result
       is (Fanno_Mach_From_Temperature_Ratio (V (1), V (2)));
-      function Run is new U.Numeric (Plain_Call);
+      function Forward (V : F.Gradient) return F.Result
+      is (S.Fanno_Temperature_Ratio (V (1), V (2)));
+      function Run is new U.Numeric_Inverse (Plain_Call, Forward);
    begin
       return
         Run
