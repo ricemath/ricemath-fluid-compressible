@@ -42,7 +42,11 @@ fn ada_coverage_check_self_test_passes() {
         .args(["-I", "tools/check_ada_uncertain_coverage.py", "--self-test"])
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
@@ -58,5 +62,10 @@ fn ada_first_half_of_forms_is_not_missing() {
     let mut sorted = missing.clone();
     sorted.sort_unstable();
     assert_eq!(missing, sorted);
-    assert!(missing.first().is_some_and(|n| *n > "normal_shock_mach_from_total_pressure_ratio"), "{text}");
+    assert!(
+        missing
+            .first()
+            .is_some_and(|n| *n > "normal_shock_mach_from_total_pressure_ratio"),
+        "{text}"
+    );
 }
