@@ -58,20 +58,8 @@ fn ada_no_form_is_missing() {
         .output()
         .unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
-    // The 11 X28 C forms have no Ada measured form yet; no other name may be missing.
-    let missing: Vec<&str> = text.lines().collect();
-    let mut sorted = missing.clone();
-    sorted.sort_unstable();
-    assert_eq!(missing, sorted, "{text}");
-    assert!(
-        missing.iter().all(|n| n.contains("taylor_maccoll")
-            || n.starts_with("end_wall_")
-            || n.starts_with("oblique_shock_regular_")
-            || n.starts_with("shock_polar_")
-            || n.starts_with("vibrational_")),
-        "{text}"
-    );
-    assert_eq!(missing.len(), 11, "{text}");
+    // Every C function has an Ada measured form: no name may be listed.
+    assert!(text.trim().is_empty(), "{text}");
 }
 
 #[test]
