@@ -33,7 +33,9 @@ for my $name (@FIELDS) {
 our %KIND_CLASS;
 my $kind = 0;
 for my $short (
-    qw(LibraryNotFound InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))
+    qw(LibraryNotFound InvalidInput NoValue NoConvergence NullPointer Panic UnknownError
+    BadStdDev BadCorrelation Unavailable)
+    )
 {
     my $class = __PACKAGE__ . "::$short";
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- subclasses from one list
@@ -51,7 +53,8 @@ Math::RiceMath::FluidCompressible::Error - exceptions of the compressible flow f
 =head1 DESCRIPTION
 
 Subclasses: C<::InvalidInput>, C<::NoValue>, C<::NoConvergence>, C<::NullPointer>,
-C<::Panic>, C<::UnknownError>, and C<::LibraryNotFound> for a missing library.
+C<::Panic>, C<::UnknownError>, and C<::LibraryNotFound> for a missing library. The measured calls
+add C<::BadStdDev> (a bad C<std_dev>), C<::BadCorrelation> and C<::Unavailable> (no output has a correct deviation).
 
 =head1 METHODS
 
