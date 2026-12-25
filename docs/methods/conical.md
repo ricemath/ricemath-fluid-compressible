@@ -4,12 +4,12 @@ All three functions integrate the Taylor-Maccoll equation for a cone in a supers
 
 ## conical_shock_flow_taylor_maccoll
 
-Calculates the flow at the cone surface for a wave angle. Steps: oblique-shock start values, then the integration.
+Calculates the flow at the cone surface for a wave angle. The code is in `src/conical.rs`; the steps are not written here yet.
 
 ## conical_shock_max_cone_angle_taylor_maccoll
 
-Calculates the largest cone angle with an attached shock. Steps: a search over the wave angle of the surface cone angle.
+Calculates the largest cone angle with an attached shock. The code is in `src/conical.rs`; the steps are not written here yet.
 
 ## conical_shock_wave_angle_taylor_maccoll
 
-Calculates the wave angle for a cone angle, on the weak branch. Steps: a bracketing search over the wave angle of the surface cone angle.
+Calculates the wave angle for a cone angle, on the weak branch. The code is in `src/conical.rs`; the steps are not written here yet.

@@ -1,6 +1,6 @@
 # Methods: fanno_inverse
 
-The functions invert the relations of `docs/methods/fanno.md` on the subsonic branch of the closed forms. `ratio` is finite and at least 0 (`InvalidInput`).
+The functions invert the relations of `docs/methods/fanno.md`. `ratio` is finite and at least 0 (`InvalidInput`).
 
 ## fanno_mach_from_temperature_ratio
 
