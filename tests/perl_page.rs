@@ -149,6 +149,22 @@ fn call_pipe(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> 
             )
             .map(|x| x.mass_flux)
         }),
+        "adiabatic_mass_flux" => Some(if single {
+            p::adiabatic_mass_flux(a[0].f(), a[1].f(), a[2].f(), a[3].f(), a[4].f(), a[5].f())
+                .map(|x| f64::from(x.mass_flux))
+        } else {
+            p::adiabatic_mass_flux(a[0].n(), a[1].n(), a[2].n(), a[3].n(), a[4].n(), a[5].n())
+                .map(|x| x.mass_flux)
+        }),
+        "volumetric_flow_at_reference" => four!(p::volumetric_flow_at_reference, a, single),
+        _ => call_pipe_pressure(name, a, single),
+    }
+}
+
+/// Isothermal inlet and outlet pressure take seven arguments.
+fn call_pipe_pressure(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    use ricemath_fluid_compressible::pipe_flow as p;
+    match name {
         "isothermal_outlet_pressure" => Some(if single {
             p::isothermal_outlet_pressure(
                 a[0].f(),
@@ -193,14 +209,6 @@ fn call_pipe(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> 
                 a[6].n(),
             )
         }),
-        "adiabatic_mass_flux" => Some(if single {
-            p::adiabatic_mass_flux(a[0].f(), a[1].f(), a[2].f(), a[3].f(), a[4].f(), a[5].f())
-                .map(|x| f64::from(x.mass_flux))
-        } else {
-            p::adiabatic_mass_flux(a[0].n(), a[1].n(), a[2].n(), a[3].n(), a[4].n(), a[5].n())
-                .map(|x| x.mass_flux)
-        }),
-        "volumetric_flow_at_reference" => four!(p::volumetric_flow_at_reference, a, single),
         _ => None,
     }
 }
