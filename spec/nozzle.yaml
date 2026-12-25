@@ -1,0 +1,43 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: nozzle
+module: nozzle
+status: implemented
+row: COMPRESSIBLE-NOZZLE
+functions: [mass_flow_parameter, choked_flow_parameter, mass_flow, choked_mass_flow, throat_area_for_mass_flow, critical_pressure_ratio, discharge_mass_flow, nozzle_pressure_ratios, nozzle_regime, nozzle_shock_location, thrust_coefficient, thrust, characteristic_velocity, specific_impulse, choked_mass_flow_u, discharge_mass_flow_u, thrust_u]
+signatures: |
+  pub fn mass_flow_parameter<T: Float>(mach: T, k: T) -> Result<T, Error>
+  pub fn choked_flow_parameter<T: Float>(k: T) -> Result<T, Error>
+  pub fn mass_flow<T: Float>(area: T, mach: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error>
+  pub fn choked_mass_flow<T: Float>(throat_area: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error>
+  pub fn throat_area_for_mass_flow<T: Float>(mdot: T, p0: T, t0: T, k: T, r: T) -> Result<T, Error>
+  pub fn critical_pressure_ratio<T: Float>(k: T) -> Result<T, Error>
+  pub fn discharge_mass_flow<T: Float>(area: T, p0: T, t0: T, back_pressure: T, k: T, r: T, discharge_coefficient: T) -> Result<(T, bool), Error>
+  pub fn nozzle_pressure_ratios<T: Float>(area_ratio: T, k: T) -> Result<(T, T, T), Error>
+  pub fn nozzle_regime<T: Float>(area_ratio: T, back_pressure_ratio: T, k: T) -> Result<NozzleRegime, Error>
+  pub fn nozzle_shock_location<T: Float>(area_ratio: T, back_pressure_ratio: T, k: T) -> Result<(T, T, T, T), Error>
+  pub fn thrust_coefficient<T: Float>(area_ratio: T, ambient_pressure_ratio: T, k: T) -> Result<T, Error>
+  pub fn thrust<T: Float>(throat_area: T, p0: T, coefficient: T) -> Result<T, Error>
+  pub fn characteristic_velocity<T: Float>(t0: T, k: T, r: T) -> Result<T, Error>
+  pub fn specific_impulse<T: Float>(thrust_coefficient: T, characteristic_velocity: T) -> Result<T, Error>
+  pub fn choked_mass_flow_u<T: Float>(throat_area: Measured<T>, p0: Measured<T>, t0: Measured<T>, discharge_coefficient: Measured<T>, k: T, r: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn discharge_mass_flow_u<T: Float>(area: Measured<T>, p0: Measured<T>, t0: Measured<T>, back_pressure: T, k: T, r: Measured<T>, discharge_coefficient: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+  pub fn thrust_u<T: Float>(throat_area: Measured<T>, p0: Measured<T>, coefficient: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+summary: "perfect-gas nozzle flow: mass flow parameter and choked mass flow, throat area, discharge flow, pressure ratios and regime from the back pressure, shock position, thrust coefficient, thrust, characteristic velocity and specific impulse, with the first-order uncertainty forms"
+fixture: tests/data/nozzle_reference.tsv all
+formula: "mass flow = density * speed * area with the isentropic and normal-shock relations of the crate; the exact forms are in the module doc and the function docs of src/nozzle.rs"
+range_note: "gamma > 1, pressures, temperatures, areas and gas constant finite and greater than 0, NoValue when the flow has no shock inside the nozzle"
+citations:
+  - source: "The task text of the nozzle rows; the relations are the gas-dynamics relations as the textbooks give them"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the values of tools/oracle/gen_nozzle.py (mpmath, 30 digits) in tests/data/nozzle_reference.tsv, replayed in tests/nozzle.rs and in examples/validation_report.rs"
+    test: tests/nozzle.rs
+  - route: X
+    what: "the throat area for a mass flow returns the area of the reference row of the mass flow; tests/nozzle.rs"
+    test: tests/nozzle.rs
+  - route: P
+    what: "the uncertain forms agree with central finite differences of the plain functions; tests/nozzle.rs"
+    test: tests/nozzle.rs
+types: [f32, f64]

@@ -29,6 +29,11 @@ MODULES = [
     "pipe_flow",
     "pipeline",
     "compression",
+    "nozzle",
+    "conical",
+    "reflection",
+    "shock_polar",
+    "vibrational",
 ]
 KEYS = [
     "name",
@@ -71,7 +76,7 @@ def _check_fixture(
     parts = top["fixture"].split()
     if len(parts) != 2:
         errors.append(f"{where}: fixture must be '<file> <key>'")
-    elif parts[0].endswith(".rs"):
+    elif parts[0].endswith(".rs") or parts[0].startswith("tests/data/"):
         # A generated Rust reference file (tools/oracle/gen_*.py) instead of a values.tsv key.
         if not (ROOT / parts[0]).is_file():
             errors.append(f"{where}: fixture file {parts[0]} missing")
