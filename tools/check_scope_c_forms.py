@@ -11,6 +11,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_ada_uncertain_coverage import strip_c_comments  # noqa: E402
+
 ROW = re.compile(r"^\|\s*`([a-z][a-z0-9_]*)`\s*\|\s*(In scope|Out of scope)\b", re.MULTILINE)
 
 
@@ -19,15 +22,9 @@ def in_scope(scope_text: str) -> list[str]:
     return sorted({m.group(1) for m in ROW.finditer(scope_text) if m.group(2) == "In scope"})
 
 
-def strip_comments(text: str) -> str:
-    """Remove C block and line comments."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
-    return re.sub(r"//[^\n]*", " ", text)
-
-
 def missing(scope: str | Path, headers: str | Path) -> list[str]:
     """Return in-scope names with no _u and no _propagate form in the headers."""
-    text = "\n".join(strip_comments(p.read_text()) for p in sorted(Path(headers).glob("*.h")))
+    text = "\n".join(strip_c_comments(p.read_text()) for p in sorted(Path(headers).glob("*.h")))
     return [
         name
         for name in in_scope(Path(scope).read_text())
