@@ -1181,8 +1181,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `ConicalShockFlowTaylorMaccoll(double gamma, double mach, double beta)` → `double[]`.
 
-`ConicalShockFlowTaylorMaccoll(float gamma, float mach, float beta)` → `float[]`.
-
 **In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
 
 **Inputs:**
@@ -1200,8 +1198,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `ConicalShockMaxConeAngleTaylorMaccoll(double gamma, double mach)` → `double`.
 
-`ConicalShockMaxConeAngleTaylorMaccoll(float gamma, float mach)` → `float`.
-
 **In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
 
 **Inputs:**
@@ -1217,8 +1213,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### ConicalShockWaveAngleTaylorMaccoll
 
 `ConicalShockWaveAngleTaylorMaccoll(double gamma, double mach, double theta, int branch)` → `double`.
-
-`ConicalShockWaveAngleTaylorMaccoll(float gamma, float mach, float theta, int branch)` → `float`.
 
 **In plain words:** Tells you the shock angle that a sharp cone of a known angle makes.
 
@@ -1238,8 +1232,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `ShockPolarVelocity(double gamma, double mach, double beta)` → `double[]`.
 
-`ShockPolarVelocity(float gamma, float mach, float beta)` → `float[]`.
-
 **In plain words:** Tells you the speed components of the flow behind an oblique shock of a known angle.
 
 **Inputs:**
@@ -1257,8 +1249,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `ShockPolarPressure(double gamma, double mach, double beta)` → `double[]`.
 
-`ShockPolarPressure(float gamma, float mach, float beta)` → `float[]`.
-
 **In plain words:** Tells you the flow turn and pressure rise of an oblique shock of a known angle.
 
 **Inputs:**
@@ -1275,8 +1265,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### ObliqueShockRegularReflection
 
 `ObliqueShockRegularReflection(double gamma, double mach, double beta, int branch)` → `double[]`.
-
-`ObliqueShockRegularReflection(float gamma, float mach, float beta, int branch)` → `float[]`.
 
 **In plain words:** Tells you the flow after an oblique shock hits a wall and reflects.
 
@@ -1296,8 +1284,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `EndWallReflectedShockPressureRatio(double gamma, double mach)` → `double`.
 
-`EndWallReflectedShockPressureRatio(float gamma, float mach)` → `float`.
-
 **In plain words:** Tells you how much the pressure rises when a shock reflects from a closed end.
 
 **Inputs:**
@@ -1313,8 +1299,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### VibrationalGamma
 
 `VibrationalGamma(double gamma, double thetaV, double temperature)` → `double`.
-
-`VibrationalGamma(float gamma, float thetaV, float temperature)` → `float`.
 
 **In plain words:** Tells you the ratio of specific heats of a gas whose molecules vibrate.
 
@@ -1332,8 +1316,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### VibrationalIsentropicMach
 
 `VibrationalIsentropicMach(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
-
-`VibrationalIsentropicMach(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
 
 **In plain words:** Tells you the Mach number of a vibrating gas in a smooth flow.
 
@@ -1353,8 +1335,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `VibrationalIsentropicPressureRatio(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
 
-`VibrationalIsentropicPressureRatio(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
-
 **In plain words:** Tells you the pressure ratio of a vibrating gas in a smooth flow.
 
 **Inputs:**
@@ -1372,8 +1352,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### VibrationalNormalShock
 
 `VibrationalNormalShock(double gamma, double thetaV, double mach, double temperature)` → `double[]`.
-
-`VibrationalNormalShock(float gamma, float thetaV, float mach, float temperature)` → `float[]`.
 
 **In plain words:** Tells you the jump over a normal shock in a vibrating gas.
 
@@ -1393,8 +1371,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `IsothermalChokePressureRatio(double loss)` → `double`.
 
-`IsothermalChokePressureRatio(float loss)` → `float`.
-
 **In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
 
 **Inputs:**
@@ -1408,8 +1384,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### IsothermalMassFlux
 
 `IsothermalMassFlux(double p1, double p2, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double[]`.
-
-`IsothermalMassFlux(float p1, float p2, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float[]`.
 
 **In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
 
@@ -1431,8 +1405,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `IsothermalOutletPressure(double p1, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
 
-`IsothermalOutletPressure(float p1, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
-
 **In plain words:** Tells you the pressure at the end of a long pipe at constant temperature.
 
 **Inputs:**
@@ -1452,8 +1424,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### IsothermalInletPressure
 
 `IsothermalInletPressure(double p2, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
-
-`IsothermalInletPressure(float p2, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
 
 **In plain words:** Tells you the pressure at the start of a long pipe at constant temperature.
 
@@ -1475,8 +1445,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `AdiabaticMassFlux(double gamma, double p1, double t1, double p2, double gasConstant, double loss)` → `double[]`.
 
-`AdiabaticMassFlux(float gamma, float p1, float t1, float p2, float gasConstant, float loss)` → `float[]`.
-
 **In plain words:** Tells you how much gas per area flows through a pipe with friction and no heat exchange.
 
 **Inputs:**
@@ -1495,8 +1463,6 @@ Each function below has a `double` method and a `float` method. A function with 
 ### VolumetricFlowAtReference
 
 `VolumetricFlowAtReference(double massFlow, double gasConstant, double referencePressure, double referenceTemperature)` → `double`.
-
-`VolumetricFlowAtReference(float massFlow, float gasConstant, float referencePressure, float referenceTemperature)` → `float`.
 
 **In plain words:** Tells you the volume of a gas flow at a chosen reference pressure and temperature.
 

@@ -1176,8 +1176,6 @@ Each function below has a `double` method and a `float` method. A function with 
 
 `conicalShockFlowTaylorMaccoll(double gamma, double mach, double beta)` → `double[]`.
 
-`conicalShockFlowTaylorMaccoll(float gamma, float mach, float beta)` → `float[]`.
-
 **In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
 
 **Inputs:**
@@ -1191,12 +1189,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### conicalShockMaxConeAngleTaylorMaccoll
 
 `conicalShockMaxConeAngleTaylorMaccoll(double gamma, double mach)` → `double`.
-
-`conicalShockMaxConeAngleTaylorMaccoll(float gamma, float mach)` → `float`.
 
 **In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
 
@@ -1210,12 +1205,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### conicalShockWaveAngleTaylorMaccoll
 
 `conicalShockWaveAngleTaylorMaccoll(double gamma, double mach, double theta, int branch)` → `double`.
-
-`conicalShockWaveAngleTaylorMaccoll(float gamma, float mach, float theta, int branch)` → `float`.
 
 **In plain words:** Tells you the shock angle that a sharp cone of a known angle makes.
 
@@ -1231,12 +1223,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### shockPolarVelocity
 
 `shockPolarVelocity(double gamma, double mach, double beta)` → `double[]`.
-
-`shockPolarVelocity(float gamma, float mach, float beta)` → `float[]`.
 
 **In plain words:** Tells you the speed components of the flow behind an oblique shock of a known angle.
 
@@ -1251,12 +1240,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### shockPolarPressure
 
 `shockPolarPressure(double gamma, double mach, double beta)` → `double[]`.
-
-`shockPolarPressure(float gamma, float mach, float beta)` → `float[]`.
 
 **In plain words:** Tells you the flow turn and pressure rise of an oblique shock of a known angle.
 
@@ -1271,12 +1257,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### obliqueShockRegularReflection
 
 `obliqueShockRegularReflection(double gamma, double mach, double beta, int branch)` → `double[]`.
-
-`obliqueShockRegularReflection(float gamma, float mach, float beta, int branch)` → `float[]`.
 
 **In plain words:** Tells you the flow after an oblique shock hits a wall and reflects.
 
@@ -1292,12 +1275,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### endWallReflectedShockPressureRatio
 
 `endWallReflectedShockPressureRatio(double gamma, double mach)` → `double`.
-
-`endWallReflectedShockPressureRatio(float gamma, float mach)` → `float`.
 
 **In plain words:** Tells you how much the pressure rises when a shock reflects from a closed end.
 
@@ -1311,12 +1291,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### vibrationalGamma
 
 `vibrationalGamma(double gamma, double thetaV, double temperature)` → `double`.
-
-`vibrationalGamma(float gamma, float thetaV, float temperature)` → `float`.
 
 **In plain words:** Tells you the ratio of specific heats of a gas whose molecules vibrate.
 
@@ -1331,12 +1308,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### vibrationalIsentropicMach
 
 `vibrationalIsentropicMach(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
-
-`vibrationalIsentropicMach(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
 
 **In plain words:** Tells you the Mach number of a vibrating gas in a smooth flow.
 
@@ -1352,12 +1326,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### vibrationalIsentropicPressureRatio
 
 `vibrationalIsentropicPressureRatio(double gamma, double thetaV, double totalTemperature, double temperature)` → `double`.
-
-`vibrationalIsentropicPressureRatio(float gamma, float thetaV, float totalTemperature, float temperature)` → `float`.
 
 **In plain words:** Tells you the pressure ratio of a vibrating gas in a smooth flow.
 
@@ -1373,12 +1344,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### vibrationalNormalShock
 
 `vibrationalNormalShock(double gamma, double thetaV, double mach, double temperature)` → `double[]`.
-
-`vibrationalNormalShock(float gamma, float thetaV, float mach, float temperature)` → `float[]`.
 
 **In plain words:** Tells you the jump over a normal shock in a vibrating gas.
 
@@ -1394,12 +1362,9 @@ Each function below has a `double` method and a `float` method. A function with 
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 - No value exists, or the solver does not finish (`FluidCompressibleException.Kind.NO_VALUE`, `FluidCompressibleException.Kind.NO_CONVERGENCE`).
 
-
 ### isothermalChokePressureRatio
 
 `isothermalChokePressureRatio(double loss)` → `double`.
-
-`isothermalChokePressureRatio(float loss)` → `float`.
 
 **In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
 
@@ -1411,12 +1376,9 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:**
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 
-
 ### isothermalMassFlux
 
 `isothermalMassFlux(double p1, double p2, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double[]`.
-
-`isothermalMassFlux(float p1, float p2, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float[]`.
 
 **In plain words:** Tells you how much gas per area flows through a long pipe at constant temperature when you know the pressure at both ends.
 
@@ -1434,12 +1396,9 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:**
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 
-
 ### isothermalOutletPressure
 
 `isothermalOutletPressure(double p1, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
-
-`isothermalOutletPressure(float p1, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
 
 **In plain words:** Tells you the pressure at the end of a long pipe at constant temperature.
 
@@ -1457,12 +1416,9 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:**
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 
-
 ### isothermalInletPressure
 
 `isothermalInletPressure(double p2, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter)` → `double`.
-
-`isothermalInletPressure(float p2, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter)` → `float`.
 
 **In plain words:** Tells you the pressure at the start of a long pipe at constant temperature.
 
@@ -1480,12 +1436,9 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:**
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 
-
 ### adiabaticMassFlux
 
 `adiabaticMassFlux(double gamma, double p1, double t1, double p2, double gasConstant, double loss)` → `double[]`.
-
-`adiabaticMassFlux(float gamma, float p1, float t1, float p2, float gasConstant, float loss)` → `float[]`.
 
 **In plain words:** Tells you how much gas per area flows through a pipe with friction and no heat exchange.
 
@@ -1502,12 +1455,9 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:**
 - An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`). Correct the input and call again.
 
-
 ### volumetricFlowAtReference
 
 `volumetricFlowAtReference(double massFlow, double gasConstant, double referencePressure, double referenceTemperature)` → `double`.
-
-`volumetricFlowAtReference(float massFlow, float gasConstant, float referencePressure, float referenceTemperature)` → `float`.
 
 **In plain words:** Tells you the volume of a gas flow at a chosen reference pressure and temperature.
 

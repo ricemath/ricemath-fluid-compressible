@@ -87,8 +87,8 @@ def main():
             f"    public static {ret} {pas}Propagate(double[] values, double[] stdDevs, double[,]? correlation{bdecl})",
             "    {",
             f"        int n = {len(reals)};",
-            f"        double[] matrix = PrepareUncertain(values, stdDevs, correlation, n);",
-            f"        var detail = default(NativeDetail);",
+            "        double[] matrix = PrepareUncertain(values, stdDevs, correlation, n);",
+            "        var detail = default(NativeDetail);",
             f"        var raw = new NativeMeasuredOut[{k}];",
             f"        var gradient = new double[{k} * n];",
         ]
