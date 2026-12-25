@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: vibrational
+module: vibrational
+status: implemented
+row: COMPRESSIBLE-VIBRATIONAL-GAS
+functions: [vibrational_gamma, vibrational_isentropic_mach, vibrational_isentropic_pressure_ratio, vibrational_normal_shock]
+signatures: |
+  pub fn vibrational_gamma<T: Float>(gamma: T, theta_v: T, temperature: T) -> Result<T, Error>
+  pub fn vibrational_isentropic_mach<T: Float>(gamma: T, theta_v: T, total_temperature: T, temperature: T) -> Result<T, Error>
+  pub fn vibrational_isentropic_pressure_ratio<T: Float>(gamma: T, theta_v: T, total_temperature: T, temperature: T) -> Result<T, Error>
+  pub fn vibrational_normal_shock<T: Float>(gamma: T, theta_v: T, mach: T, temperature: T) -> Result<VibrationalShock<T>, Error>
+summary: "variable gamma for a thermally perfect gas with one harmonic-oscillator vibration mode: the ratio of specific heats, isentropic Mach and pressure ratio, and the normal shock"
+fixture: tests/expansion_x28/refs.rs all
+formula: "cp/R = g/(g - 1) + x^2 e^x / (e^x - 1)^2 with x = theta_v / T; the isentropic and shock relations use this cp(T)"
+range_note: "gamma > 1, vibration temperature and temperatures greater than 0, static temperature not above the total temperature, shock Mach at least 1"
+citations:
+  - source: "Ames Research Staff, NACA Report 1135 (1953), the section on a calorically imperfect gas"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the values of tools/oracle/gen_expansion_x28.py (mpmath, scipy) in tests/expansion_x28/refs.rs"
+    test: tests/expansion_x28.rs
+  - route: X
+    what: "a cold gas gives the perfect-gas gamma and a Mach 1 shock gives ratios of 1"
+    test: tests/expansion_x28.rs
+  - route: P
+    what: "the uncertain forms agree with central finite differences of the plain functions"
+    test: tests/uncertain_part4.rs
+types: [f32, f64]

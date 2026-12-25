@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: reflection
+module: reflection
+status: implemented
+row: COMPRESSIBLE-REFLECTED-SHOCKS
+functions: [oblique_shock_regular_reflection, end_wall_reflected_shock_pressure_ratio]
+signatures: |
+  pub fn oblique_shock_regular_reflection<T: Float>(gamma: T, mach: T, incident_beta: T, branch: ShockBranch) -> Result<RegularReflection<T>, Error>
+  pub fn end_wall_reflected_shock_pressure_ratio<T: Float>(gamma: T, incident_mach: T) -> Result<T, Error>
+summary: "regular reflection of an oblique shock from a plane wall and the pressure ratio of a normal shock reflected from an end wall"
+fixture: tests/expansion_x28/refs.rs all
+formula: "regular reflection: the second oblique shock turns the flow behind the incident shock back to the wall direction; end wall: p5/p2 of the reflected shock of shock-tube theory for the incident shock Mach number"
+range_note: "gamma > 1, incident Mach above 1; NoValue when the flow behind the incident shock is subsonic or when no regular solution exists (Mach reflection)"
+citations:
+  - source: "J. von Neumann, two-shock theory, 1943; the reflected-shock relation of shock-tube theory"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the values of tools/oracle/gen_expansion_x28.py (mpmath, scipy) in tests/expansion_x28/refs.rs"
+    test: tests/expansion_x28.rs
+  - route: X
+    what: "the wall angle equals the reflected wave angle minus the deflection of the incident shock"
+    test: tests/expansion_x28.rs
+  - route: P
+    what: "the uncertain forms agree with central finite differences of the plain functions"
+    test: tests/uncertain_part4.rs
+types: [f32, f64]
