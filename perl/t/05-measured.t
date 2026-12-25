@@ -42,7 +42,7 @@ sub warnings_of {
 }
 
 # Given the reference table, measured results agree in value, gradient and deviation.
-if ( -e $TSV ) {    # the reference table exists only in a repository checkout
+sub check_reference {
     open my $fh, '<', $TSV or croak "cannot open $TSV: $!";
     my @lines = <$fh>;
     close $fh or croak "close: $!";    ## no critic (InputOutput::RequireBriefOpen) -- reads at once
@@ -76,7 +76,11 @@ if ( -e $TSV ) {    # the reference table exists only in a repository checkout
         is( $z->{std_dev}, 0, "$name zero deviation" ) if ref $z;
     }
     ok( $rows > 100, "compared $rows reference rows ($skipped skipped)" );
+    return;
 }
+
+# The reference table exists only in a repository checkout.
+check_reference() if -e $TSV;
 
 # Given invalid inputs, the error names the reason.
 {
