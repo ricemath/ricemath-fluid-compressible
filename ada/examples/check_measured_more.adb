@@ -13,6 +13,10 @@ with Ricemath_Isentropic_Inverse;
 with Ricemath_Normal_Shock;
 with Ricemath_Normal_Shock_Inverse;
 with Ricemath_Prandtl_Meyer;
+with Ricemath_Oblique;
+with Ricemath_Oblique_Wave;
+with Ricemath_Rayleigh;
+with Ricemath_Rayleigh_Inverse;
 
 procedure Check_Measured_More is
    package F is new Ricemath_Fluid_Compressible.Numerics (Long_Float);
@@ -22,6 +26,10 @@ procedure Check_Measured_More is
    package P_Normal_Shock is new Ricemath_Normal_Shock (Long_Float, F);
    package P_Normal_Shock_Inverse is new Ricemath_Normal_Shock_Inverse (Long_Float, F);
    package P_Prandtl_Meyer is new Ricemath_Prandtl_Meyer (Long_Float, F);
+   package P_Oblique is new Ricemath_Oblique (Long_Float, F);
+   package P_Oblique_Wave is new Ricemath_Oblique_Wave (Long_Float, F);
+   package P_Rayleigh is new Ricemath_Rayleigh (Long_Float, F);
+   package P_Rayleigh_Inverse is new Ricemath_Rayleigh_Inverse (Long_Float, F);
    Path     : constant String :=
      (if Ada.Command_Line.Argument_Count > 0
       then Ada.Command_Line.Argument (1)
@@ -34,6 +42,7 @@ procedure Check_Measured_More is
    Count    : Natural;
    M        : array (1 .. 3) of F.Measured;
    Branch   : Ricemath_Fluid_Compressible.Regime;
+   Sbr      : Ricemath_Fluid_Compressible.Shock_Branch;
 
    function Close (A, B : Long_Float) return Boolean
    is (abs (A - B) <= 1.0E-12 * (1.0 + abs B));
@@ -114,11 +123,17 @@ procedure Check_Measured_More is
         (if Br_Len >= 3 and then Br (1 .. 3) = "sup"
          then Ricemath_Fluid_Compressible.Supersonic
          else Ricemath_Fluid_Compressible.Subsonic);
+      Sbr :=
+        (if Br_Len >= 3 and then Br (1 .. 3) = "str"
+         then Ricemath_Fluid_Compressible.Strong
+         else Ricemath_Fluid_Compressible.Weak);
       declare
          Name : constant String := Line (Line'First .. Name_Last);
          N    : constant Natural :=
            (if Name = "expansion_fan_mach" then 3
-            elsif Name = "mach_angle" then 1 else 2);
+            elsif Name = "mach_angle" or else Name = "prandtl_meyer_max_angle" then 1
+            elsif Name = "oblique_shock_deflection" or else Name = "oblique_shock_downstream_mach"
+              or else Name = "oblique_shock_wave_angle" then 3 else 2);
          Full : constant Boolean := Count = 3 * N + 2;
       begin
          if Count /= 2 * N + 1 and then not Full then
@@ -286,6 +301,167 @@ procedure Check_Measured_More is
          declare
             RR : constant F.Measured_Result := P_Normal_Shock_Inverse.Normal_Shock_Mach_From_Total_Pressure_Ratio (M (1), M (2));
             PL : constant F.Result := P_Normal_Shock_Inverse.Normal_Shock_Mach_From_Total_Pressure_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "normal_shock_pitot_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Normal_Shock.Normal_Shock_Pitot_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Normal_Shock.Normal_Shock_Pitot_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "normal_shock_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Normal_Shock.Normal_Shock_Pressure_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Normal_Shock.Normal_Shock_Pressure_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "normal_shock_temperature_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Normal_Shock.Normal_Shock_Temperature_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Normal_Shock.Normal_Shock_Temperature_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "normal_shock_total_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Normal_Shock.Normal_Shock_Total_Pressure_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Normal_Shock.Normal_Shock_Total_Pressure_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "oblique_shock_deflection" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Deflection (M (1), M (2), M (3));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Deflection (M (1).Value, M (2).Value, M (3).Value);
+         begin
+            Verify (Name, RR, PL, 3, Full);
+         end;
+      elsif Name = "oblique_shock_downstream_mach" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Downstream_Mach (M (1), M (2), M (3));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Downstream_Mach (M (1).Value, M (2).Value, M (3).Value);
+         begin
+            Verify (Name, RR, PL, 3, Full);
+         end;
+      elsif Name = "oblique_shock_max_deflection" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Max_Deflection (M (1), M (2));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Max_Deflection (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "oblique_shock_max_deflection_wave_angle" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Max_Deflection_Wave_Angle (M (1), M (2));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Max_Deflection_Wave_Angle (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "oblique_shock_sonic_deflection" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Sonic_Deflection (M (1), M (2));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Sonic_Deflection (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "oblique_shock_sonic_wave_angle" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique.Oblique_Shock_Sonic_Wave_Angle (M (1), M (2));
+            PL : constant F.Result := P_Oblique.Oblique_Shock_Sonic_Wave_Angle (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "oblique_shock_wave_angle" then
+         declare
+            RR : constant F.Measured_Result := P_Oblique_Wave.Oblique_Shock_Wave_Angle (M (1), M (2), M (3), Sbr);
+            PL : constant F.Result := P_Oblique_Wave.Oblique_Shock_Wave_Angle (M (1).Value, M (2).Value, M (3).Value, Sbr);
+         begin
+            Verify (Name, RR, PL, 3, Full);
+         end;
+      elsif Name = "prandtl_meyer_angle" then
+         declare
+            RR : constant F.Measured_Result := P_Prandtl_Meyer.Prandtl_Meyer_Angle (M (1), M (2));
+            PL : constant F.Result := P_Prandtl_Meyer.Prandtl_Meyer_Angle (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "prandtl_meyer_max_angle" then
+         declare
+            RR : constant F.Measured_Result := P_Prandtl_Meyer.Prandtl_Meyer_Max_Angle (M (1));
+            PL : constant F.Result := P_Prandtl_Meyer.Prandtl_Meyer_Max_Angle (M (1).Value);
+         begin
+            Verify (Name, RR, PL, 1, Full);
+         end;
+      elsif Name = "prandtl_meyer_mach" then
+         declare
+            RR : constant F.Measured_Result := P_Prandtl_Meyer.Prandtl_Meyer_Mach (M (1), M (2));
+            PL : constant F.Result := P_Prandtl_Meyer.Prandtl_Meyer_Mach (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Pressure_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Pressure_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_temperature_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Temperature_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Temperature_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_density_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Density_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Density_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_velocity_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Velocity_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Velocity_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_total_temperature_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Total_Temperature_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Total_Temperature_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_total_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh.Rayleigh_Total_Pressure_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh.Rayleigh_Total_Pressure_Ratio (M (1).Value, M (2).Value);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_mach_from_total_temperature_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Total_Temperature_Ratio (M (1), M (2), Branch);
+            PL : constant F.Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Total_Temperature_Ratio (M (1).Value, M (2).Value, Branch);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_mach_from_total_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Total_Pressure_Ratio (M (1), M (2), Branch);
+            PL : constant F.Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Total_Pressure_Ratio (M (1).Value, M (2).Value, Branch);
+         begin
+            Verify (Name, RR, PL, 2, Full);
+         end;
+      elsif Name = "rayleigh_mach_from_pressure_ratio" then
+         declare
+            RR : constant F.Measured_Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Pressure_Ratio (M (1), M (2));
+            PL : constant F.Result := P_Rayleigh_Inverse.Rayleigh_Mach_From_Pressure_Ratio (M (1).Value, M (2).Value);
          begin
             Verify (Name, RR, PL, 2, Full);
          end;
