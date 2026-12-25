@@ -251,7 +251,8 @@ package body Ricemath_Uncertainty is
                   Item.Name_Length,
                   Item.Reason_Length,
                   Outputs,
-                  N,
+                  Outputs * N,
+                  Outputs * Outputs,
                   Item.Failure);
             end if;
             Items (K) := Item.Item;
@@ -283,7 +284,18 @@ package body Ricemath_Uncertainty is
             end;
          end loop;
       end loop;
-      return (True, No_Value, 0, 0, Outputs, N, Items, Grad, Cov, Note);
+      return
+        (True,
+         No_Value,
+         0,
+         0,
+         Outputs,
+         Outputs * N,
+         Outputs * Outputs,
+         Items,
+         Grad,
+         Cov,
+         Note);
    end Numeric_Set;
 
 end Ricemath_Uncertainty;

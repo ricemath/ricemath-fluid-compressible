@@ -168,13 +168,13 @@ is
         (Ok                         : Boolean;
          Kind                       : Error_Kind;
          Name_Length, Reason_Length : Text_Length;
-         Outputs, Inputs            : Natural)
+         Outputs, Grad_Count, Cov_Count : Natural)
       is record
          case Ok is
             when True =>
                Items  : Measured_Array (1 .. Outputs);
-               Grad   : Gradient (1 .. Outputs * Inputs);
-               Cov    : Gradient (1 .. Outputs * Outputs);
+               Grad   : Gradient (1 .. Grad_Count);
+               Cov    : Gradient (1 .. Cov_Count);
                Remark : Note;
 
             when False =>
