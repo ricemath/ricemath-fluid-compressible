@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Gate: new check `tools/check_scope_c_forms.py` fails, with the function name, when a function that `docs/uncertainty-scope.md` marks "In scope" has no C `_u` or `_propagate` form. Generated bindings are unchanged: no C form was added.
 - C: `_u`, `_f32_u`, `_propagate` and `_f32_propagate` for the 11 X28 functions (conical shock, shock polar, regular reflection, end wall, vibrational gas), declared in `ricemath_fluid_compressible_uncertain_x28.h`. Functions with more than one result write K measured outputs, the K by N gradient and the K by K covariance.
 - Ada: the gate now runs `tools/check_ada_uncertain_coverage.py` on the real tree, so a C function with a `_u` or `_propagate` form and no Ada measured form fails the gate. The page `docs/ada.md` names all 50 measured forms and has a checked plain and measured example (`ada/examples/example_measured.adb`). The plain calls do not change.
 - Ada: measured forms for the last 23 functions that had none: four normal-shock ratios, the six oblique-shock functions and the wave angle, three Prandtl-Meyer functions, six Rayleigh ratios and three Rayleigh inverses. Every C function with a `_u` form now has an Ada form. The plain calls do not change.
