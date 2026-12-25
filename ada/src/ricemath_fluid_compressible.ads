@@ -165,9 +165,9 @@ is
       --  outputs i and j at (i - 1) * Outputs + j.
       type Measured_Array is array (Positive range <>) of Measured;
       type Measured_Set_Result
-        (Ok                         : Boolean;
-         Kind                       : Error_Kind;
-         Name_Length, Reason_Length : Text_Length;
+        (Ok                             : Boolean;
+         Kind                           : Error_Kind;
+         Name_Length, Reason_Length     : Text_Length;
          Outputs, Grad_Count, Cov_Count : Natural)
       is record
          case Ok is

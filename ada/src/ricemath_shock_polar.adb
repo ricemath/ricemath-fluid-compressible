@@ -3,7 +3,10 @@
 with Ricemath_Normal_Shock;
 with Ricemath_Oblique;
 
+with Ricemath_Uncertainty;
+
 package body Ricemath_Shock_Polar is
+   package U is new Ricemath_Uncertainty (Real, F);
    package Shock is new Ricemath_Normal_Shock (Real, F);
    package Oblique is new Ricemath_Oblique (Real, F);
    function Missing (Reason : String) return Pair_Result
@@ -80,4 +83,133 @@ package body Ricemath_Shock_Polar is
          return Done (Theta.Value, Normal.Value);
       end;
    end Shock_Polar_Pressure;
+   No_R : constant F.Correlation (1 .. 0, 1 .. 0) :=
+     [others => [others => F.Zero]];
+
+   function Shock_Polar_Velocity
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Pair_Result :=
+           Shock_Polar_Velocity (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.First,
+               when others => P.Value.Second));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (2, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           No_R);
+   end Shock_Polar_Velocity;
+
+   function Shock_Polar_Velocity
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Pair_Result :=
+           Shock_Polar_Velocity (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.First,
+               when others => P.Value.Second));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (2, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           R);
+   end Shock_Polar_Velocity;
+
+   function Shock_Polar_Pressure
+     (Gamma, Mach, Beta : F.Measured) return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Pair_Result :=
+           Shock_Polar_Pressure (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.First,
+               when others => P.Value.Second));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (2, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           No_R);
+   end Shock_Polar_Pressure;
+
+   function Shock_Polar_Pressure
+     (Gamma, Mach, Beta : F.Measured; R : F.Correlation)
+      return F.Measured_Set_Result
+   is
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result;
+      function Plain_Call (V : F.Gradient; K : Positive) return F.Result is
+         P : constant Pair_Result :=
+           Shock_Polar_Pressure (V (1), V (2), V (3));
+      begin
+         if not P.Ok then
+            return (False, P.Kind, P.Name_Length, P.Reason_Length, P.Failure);
+         end if;
+         return
+           (True,
+            No_Value,
+            0,
+            0,
+            (case K is
+               when 1      => P.Value.First,
+               when others => P.Value.Second));
+      end Plain_Call;
+      function Run is new U.Numeric_Set (2, Plain_Call);
+   begin
+      return
+        Run
+          ([Gamma.Value, Mach.Value, Beta.Value],
+           [Gamma.Std_Dev, Mach.Std_Dev, Beta.Std_Dev],
+           [1.0, 1.0, 0.0],
+           "gamma,mach,beta",
+           R);
+   end Shock_Polar_Pressure;
+
 end Ricemath_Shock_Polar;
