@@ -3,7 +3,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 #include <string.h>
-#include "ricemath_fluid_compressible.h"
+#include "ricemath_fluid_compressible_uncertain_calls.h"
 
 /* list(value, code, argument position, kind name, reason) */
 static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detail) {
@@ -20,12 +20,59 @@ static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detai
   return list;
 }
 
+/* list(value, kind, position, kind name, reason, note, note text, gradient, std_dev, field) */
+static SEXP answer_u(double value, double std_dev, int32_t note, int32_t code,
+                     const rm_comp_error_detail *detail, const double *grad, int n) {
+  char reason[sizeof detail->reason + 1];
+  char field[sizeof detail->field + 1];
+  int32_t kind = rm_comp_error_kind(code);
+  SEXP list = PROTECT(Rf_allocVector(VECSXP, 10));
+  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, n));
+  memcpy(reason, detail->reason, sizeof detail->reason);
+  reason[sizeof detail->reason] = '\0';
+  memcpy(field, detail->field, sizeof detail->field);
+  field[sizeof detail->field] = '\0';
+  for (int i = 0; i < n; i++) REAL(gradient)[i] = grad[i];
+  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(code == RM_COMP_OK ? value : NA_REAL));
+  SET_VECTOR_ELT(list, 1, Rf_ScalarInteger(kind));
+  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger((code >> 8) - 1));
+  SET_VECTOR_ELT(list, 3, Rf_mkString(kind >= 7 ? rm_fluid_compressible_u_status_name(code)
+                                                : rm_comp_error_kind_name(code)));
+  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));
+  SET_VECTOR_ELT(list, 5, Rf_ScalarInteger(note));
+  SET_VECTOR_ELT(list, 6, Rf_mkString(note ? rm_fluid_compressible_note_text(note) : ""));
+  SET_VECTOR_ELT(list, 7, gradient);
+  SET_VECTOR_ELT(list, 8, Rf_ScalarReal(std_dev));
+  SET_VECTOR_ELT(list, 9, Rf_mkString(field));
+  UNPROTECT(2);
+  return list;
+}
+
 static SEXP r_isentropic_temperature_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_temperature_ratio_f32(SEXP gamma, SEXP mach) {
@@ -36,12 +83,50 @@ static SEXP r_isentropic_temperature_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -52,12 +137,50 @@ static SEXP r_isentropic_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_density_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_density_ratio_f32(SEXP gamma, SEXP mach) {
@@ -68,12 +191,50 @@ static SEXP r_isentropic_density_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_area_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_area_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_area_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_area_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_area_ratio_f32(SEXP gamma, SEXP mach) {
@@ -84,12 +245,50 @@ static SEXP r_isentropic_area_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_area_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_area_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -100,12 +299,50 @@ static SEXP r_isentropic_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio)
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_mach_from_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -116,12 +353,50 @@ static SEXP r_isentropic_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_mach_from_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_mach_from_density_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_mach_from_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -132,12 +407,50 @@ static SEXP r_isentropic_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_mach_from_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_isentropic_mach_from_area_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_isentropic_mach_from_area_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_isentropic_mach_from_area_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_area_ratio_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_isentropic_mach_from_area_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
@@ -148,12 +461,50 @@ static SEXP r_isentropic_mach_from_area_ratio_f32(SEXP gamma, SEXP ratio, SEXP r
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_isentropic_mach_from_area_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_isentropic_mach_from_area_ratio_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_f32(SEXP gamma, SEXP mach) {
@@ -164,12 +515,50 @@ static SEXP r_normal_shock_mach_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -180,12 +569,50 @@ static SEXP r_normal_shock_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_density_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_density_ratio_f32(SEXP gamma, SEXP mach) {
@@ -196,12 +623,50 @@ static SEXP r_normal_shock_density_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_temperature_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_temperature_ratio_f32(SEXP gamma, SEXP mach) {
@@ -212,12 +677,50 @@ static SEXP r_normal_shock_temperature_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_total_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -228,12 +731,50 @@ static SEXP r_normal_shock_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_pitot_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_pitot_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_pitot_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_pitot_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_pitot_ratio_f32(SEXP gamma, SEXP mach) {
@@ -244,12 +785,50 @@ static SEXP r_normal_shock_pitot_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_pitot_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_pitot_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_oblique_shock_deflection(SEXP gamma, SEXP mach, SEXP beta) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_deflection_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_deflection_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
 }
 
 static SEXP r_oblique_shock_deflection_f32(SEXP gamma, SEXP mach, SEXP beta) {
@@ -260,12 +839,50 @@ static SEXP r_oblique_shock_deflection_f32(SEXP gamma, SEXP mach, SEXP beta) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_deflection_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_deflection_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
+}
+
 static SEXP r_oblique_shock_downstream_mach(SEXP gamma, SEXP mach, SEXP beta) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_downstream_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(beta), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_downstream_mach_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_downstream_mach_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
 }
 
 static SEXP r_oblique_shock_downstream_mach_f32(SEXP gamma, SEXP mach, SEXP beta) {
@@ -276,12 +893,50 @@ static SEXP r_oblique_shock_downstream_mach_f32(SEXP gamma, SEXP mach, SEXP beta
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_downstream_mach_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_downstream_mach_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
+}
+
 static SEXP r_oblique_shock_max_deflection(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_max_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_max_deflection_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_oblique_shock_max_deflection_f32(SEXP gamma, SEXP mach) {
@@ -292,12 +947,50 @@ static SEXP r_oblique_shock_max_deflection_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_max_deflection_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_max_deflection_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_oblique_shock_max_deflection_wave_angle(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_max_deflection_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_max_deflection_wave_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_max_deflection_wave_angle_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_oblique_shock_max_deflection_wave_angle_f32(SEXP gamma, SEXP mach) {
@@ -308,12 +1001,50 @@ static SEXP r_oblique_shock_max_deflection_wave_angle_f32(SEXP gamma, SEXP mach)
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_max_deflection_wave_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_max_deflection_wave_angle_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_oblique_shock_sonic_wave_angle(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_sonic_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_wave_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_sonic_wave_angle_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_oblique_shock_sonic_wave_angle_f32(SEXP gamma, SEXP mach) {
@@ -324,12 +1055,50 @@ static SEXP r_oblique_shock_sonic_wave_angle_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_sonic_wave_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_sonic_wave_angle_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_oblique_shock_sonic_deflection(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_sonic_deflection((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_sonic_deflection_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_sonic_deflection_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_oblique_shock_sonic_deflection_f32(SEXP gamma, SEXP mach) {
@@ -340,12 +1109,50 @@ static SEXP r_oblique_shock_sonic_deflection_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_sonic_deflection_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_sonic_deflection_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_prandtl_meyer_angle(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_prandtl_meyer_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_angle_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_prandtl_meyer_angle_f32(SEXP gamma, SEXP mach) {
@@ -356,12 +1163,50 @@ static SEXP r_prandtl_meyer_angle_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_prandtl_meyer_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_angle_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_prandtl_meyer_max_angle(SEXP gamma) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_prandtl_meyer_max_angle((double)Rf_asReal(gamma), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_max_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[1], s[1], r[1], g[1];
+  double wide[1];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 1;
+  for (int i = 0; i < 1; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 1; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_max_angle_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 1; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 1);
 }
 
 static SEXP r_prandtl_meyer_max_angle_f32(SEXP gamma) {
@@ -372,12 +1217,50 @@ static SEXP r_prandtl_meyer_max_angle_f32(SEXP gamma) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_prandtl_meyer_max_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[1], s[1], r[1], g[1];
+  double wide[1];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 1;
+  for (int i = 0; i < 1; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 1; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_max_angle_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 1; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 1);
+}
+
 static SEXP r_prandtl_meyer_mach(SEXP gamma, SEXP nu) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_prandtl_meyer_mach((double)Rf_asReal(gamma), (double)Rf_asReal(nu), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_prandtl_meyer_mach_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_mach_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_prandtl_meyer_mach_f32(SEXP gamma, SEXP nu) {
@@ -388,12 +1271,50 @@ static SEXP r_prandtl_meyer_mach_f32(SEXP gamma, SEXP nu) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_prandtl_meyer_mach_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_prandtl_meyer_mach_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_expansion_fan_mach(SEXP gamma, SEXP mach, SEXP turn) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_expansion_fan_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(turn), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_expansion_fan_mach_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_expansion_fan_mach_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
 }
 
 static SEXP r_expansion_fan_mach_f32(SEXP gamma, SEXP mach, SEXP turn) {
@@ -404,12 +1325,50 @@ static SEXP r_expansion_fan_mach_f32(SEXP gamma, SEXP mach, SEXP turn) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_expansion_fan_mach_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_expansion_fan_mach_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
+}
+
 static SEXP r_mach_angle(SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_mach_angle((double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_mach_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[1], s[1], r[1], g[1];
+  double wide[1];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 1;
+  for (int i = 0; i < 1; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 1; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_mach_angle_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 1; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 1);
 }
 
 static SEXP r_mach_angle_f32(SEXP mach) {
@@ -420,12 +1379,50 @@ static SEXP r_mach_angle_f32(SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_mach_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[1], s[1], r[1], g[1];
+  double wide[1];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 1;
+  for (int i = 0; i < 1; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 1; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_mach_angle_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 1; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 1);
+}
+
 static SEXP r_fanno_temperature_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_temperature_ratio_f32(SEXP gamma, SEXP mach) {
@@ -436,12 +1433,50 @@ static SEXP r_fanno_temperature_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -452,12 +1487,50 @@ static SEXP r_fanno_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_density_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_density_ratio_f32(SEXP gamma, SEXP mach) {
@@ -468,12 +1541,50 @@ static SEXP r_fanno_density_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_velocity_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_velocity_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_velocity_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_velocity_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_velocity_ratio_f32(SEXP gamma, SEXP mach) {
@@ -484,12 +1595,50 @@ static SEXP r_fanno_velocity_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_velocity_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_velocity_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_total_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -500,12 +1649,50 @@ static SEXP r_fanno_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_friction_parameter(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_friction_parameter((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_friction_parameter_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_friction_parameter_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_friction_parameter_f32(SEXP gamma, SEXP mach) {
@@ -516,12 +1703,50 @@ static SEXP r_fanno_friction_parameter_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_friction_parameter_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_friction_parameter_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -532,12 +1757,50 @@ static SEXP r_rayleigh_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_temperature_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_temperature_ratio_f32(SEXP gamma, SEXP mach) {
@@ -548,12 +1811,50 @@ static SEXP r_rayleigh_temperature_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_density_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_density_ratio_f32(SEXP gamma, SEXP mach) {
@@ -564,12 +1865,50 @@ static SEXP r_rayleigh_density_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_velocity_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_velocity_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_velocity_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_velocity_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_velocity_ratio_f32(SEXP gamma, SEXP mach) {
@@ -580,12 +1919,50 @@ static SEXP r_rayleigh_velocity_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_velocity_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_velocity_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_total_temperature_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_total_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_total_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_total_temperature_ratio_f32(SEXP gamma, SEXP mach) {
@@ -596,12 +1973,50 @@ static SEXP r_rayleigh_total_temperature_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_total_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_total_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_total_pressure_ratio(SEXP gamma, SEXP mach) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(mach), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
@@ -612,12 +2027,50 @@ static SEXP r_rayleigh_total_pressure_ratio_f32(SEXP gamma, SEXP mach) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -628,12 +2081,50 @@ static SEXP r_normal_shock_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) 
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_from_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach_from_density_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach_from_density_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_density_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_density_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -644,12 +2135,50 @@ static SEXP r_normal_shock_mach_from_density_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_from_density_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_density_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -660,12 +2189,50 @@ static SEXP r_normal_shock_mach_from_temperature_ratio_f32(SEXP gamma, SEXP rati
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_from_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -676,12 +2243,50 @@ static SEXP r_normal_shock_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP r
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_from_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_normal_shock_mach_from_downstream_mach(SEXP gamma, SEXP mach2) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_normal_shock_mach_from_downstream_mach((double)Rf_asReal(gamma), (double)Rf_asReal(mach2), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_normal_shock_mach_from_downstream_mach_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_downstream_mach_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_normal_shock_mach_from_downstream_mach_f32(SEXP gamma, SEXP mach2) {
@@ -692,12 +2297,50 @@ static SEXP r_normal_shock_mach_from_downstream_mach_f32(SEXP gamma, SEXP mach2)
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_normal_shock_mach_from_downstream_mach_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_normal_shock_mach_from_downstream_mach_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_mach_from_temperature_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_mach_from_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_temperature_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -708,12 +2351,50 @@ static SEXP r_fanno_mach_from_temperature_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_mach_from_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -724,12 +2405,50 @@ static SEXP r_fanno_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_mach_from_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_mach_from_pressure_ratio(SEXP gamma, SEXP ratio) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_mach_from_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_pressure_ratio_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
@@ -740,12 +2459,50 @@ static SEXP r_rayleigh_mach_from_pressure_ratio_f32(SEXP gamma, SEXP ratio) {
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_mach_from_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_mach_from_friction_parameter(SEXP gamma, SEXP value, SEXP regime) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_mach_from_friction_parameter((double)Rf_asReal(gamma), (double)Rf_asReal(value), (int32_t)Rf_asInteger(regime), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_friction_parameter_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_friction_parameter_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_mach_from_friction_parameter_f32(SEXP gamma, SEXP value, SEXP regime) {
@@ -756,12 +2513,50 @@ static SEXP r_fanno_mach_from_friction_parameter_f32(SEXP gamma, SEXP value, SEX
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_mach_from_friction_parameter_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_friction_parameter_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_fanno_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_fanno_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_fanno_mach_from_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_fanno_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
@@ -772,12 +2567,50 @@ static SEXP r_fanno_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio, S
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_fanno_mach_from_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_fanno_mach_from_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_mach_from_total_temperature_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_mach_from_total_temperature_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_temperature_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_total_temperature_ratio_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_mach_from_total_temperature_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
@@ -788,12 +2621,50 @@ static SEXP r_rayleigh_mach_from_total_temperature_ratio_f32(SEXP gamma, SEXP ra
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_mach_from_total_temperature_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_total_temperature_ratio_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_rayleigh_mach_from_total_pressure_ratio(SEXP gamma, SEXP ratio, SEXP regime) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_rayleigh_mach_from_total_pressure_ratio((double)Rf_asReal(gamma), (double)Rf_asReal(ratio), (int32_t)Rf_asInteger(regime), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_rayleigh_mach_from_total_pressure_ratio_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  double v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_total_pressure_ratio_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
 }
 
 static SEXP r_rayleigh_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio, SEXP regime) {
@@ -804,12 +2675,50 @@ static SEXP r_rayleigh_mach_from_total_pressure_ratio_f32(SEXP gamma, SEXP ratio
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_rayleigh_mach_from_total_pressure_ratio_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP regime) {
+  float v[2], s[2], r[4], g[2];
+  double wide[2];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 4;
+  for (int i = 0; i < 2; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 4; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_rayleigh_mach_from_total_pressure_ratio_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(regime), &out, g, &detail);
+  for (int i = 0; i < 2; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 2);
+}
+
 static SEXP r_oblique_shock_wave_angle(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
   double out = 0;
   rm_comp_error_detail detail;
   memset(&detail, 0, sizeof detail);
   int32_t code = rm_comp_oblique_shock_wave_angle((double)Rf_asReal(gamma), (double)Rf_asReal(mach), (double)Rf_asReal(theta), (int32_t)Rf_asInteger(branch), &out, &detail);
   return answer((double)out, code, &detail);
+}
+
+static SEXP r_oblique_shock_wave_angle_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP branch) {
+  double v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (double)REAL(values)[i];
+    s[i] = (double)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (double)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_wave_angle_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(branch), &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
 }
 
 static SEXP r_oblique_shock_wave_angle_f32(SEXP gamma, SEXP mach, SEXP theta, SEXP branch) {
@@ -820,6 +2729,25 @@ static SEXP r_oblique_shock_wave_angle_f32(SEXP gamma, SEXP mach, SEXP theta, SE
   return answer((double)out, code, &detail);
 }
 
+static SEXP r_oblique_shock_wave_angle_f32_propagate(SEXP values, SEXP std_devs, SEXP correlation, SEXP branch) {
+  float v[3], s[3], r[9], g[3];
+  double wide[3];
+  rm_measured_out_f32 out;
+  rm_comp_error_detail detail;
+  int use_r = Rf_length(correlation) == 9;
+  for (int i = 0; i < 3; i++) {
+    v[i] = (float)REAL(values)[i];
+    s[i] = (float)REAL(std_devs)[i];
+    g[i] = 0;
+  }
+  for (int i = 0; i < 9; i++) r[i] = use_r ? (float)REAL(correlation)[i] : 0;
+  memset(&detail, 0, sizeof detail);
+  memset(&out, 0, sizeof out);
+  int32_t code = rm_comp_oblique_shock_wave_angle_f32_propagate(v, s, use_r ? r : NULL, (int32_t)Rf_asInteger(branch), &out, g, &detail);
+  for (int i = 0; i < 3; i++) wide[i] = (double)g[i];
+  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide, 3);
+}
+
 static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }
 static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }
 static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }
@@ -827,105 +2755,205 @@ static SEXP r_status_name(SEXP status) { return Rf_mkString(rm_comp_status_name(
 
 static const R_CallMethodDef calls[] = {
   {"r_isentropic_temperature_ratio", (DL_FUNC)&r_isentropic_temperature_ratio, 2},
+  {"r_isentropic_temperature_ratio_propagate", (DL_FUNC)&r_isentropic_temperature_ratio_propagate, 3},
   {"r_isentropic_temperature_ratio_f32", (DL_FUNC)&r_isentropic_temperature_ratio_f32, 2},
+  {"r_isentropic_temperature_ratio_f32_propagate", (DL_FUNC)&r_isentropic_temperature_ratio_f32_propagate, 3},
   {"r_isentropic_pressure_ratio", (DL_FUNC)&r_isentropic_pressure_ratio, 2},
+  {"r_isentropic_pressure_ratio_propagate", (DL_FUNC)&r_isentropic_pressure_ratio_propagate, 3},
   {"r_isentropic_pressure_ratio_f32", (DL_FUNC)&r_isentropic_pressure_ratio_f32, 2},
+  {"r_isentropic_pressure_ratio_f32_propagate", (DL_FUNC)&r_isentropic_pressure_ratio_f32_propagate, 3},
   {"r_isentropic_density_ratio", (DL_FUNC)&r_isentropic_density_ratio, 2},
+  {"r_isentropic_density_ratio_propagate", (DL_FUNC)&r_isentropic_density_ratio_propagate, 3},
   {"r_isentropic_density_ratio_f32", (DL_FUNC)&r_isentropic_density_ratio_f32, 2},
+  {"r_isentropic_density_ratio_f32_propagate", (DL_FUNC)&r_isentropic_density_ratio_f32_propagate, 3},
   {"r_isentropic_area_ratio", (DL_FUNC)&r_isentropic_area_ratio, 2},
+  {"r_isentropic_area_ratio_propagate", (DL_FUNC)&r_isentropic_area_ratio_propagate, 3},
   {"r_isentropic_area_ratio_f32", (DL_FUNC)&r_isentropic_area_ratio_f32, 2},
+  {"r_isentropic_area_ratio_f32_propagate", (DL_FUNC)&r_isentropic_area_ratio_f32_propagate, 3},
   {"r_isentropic_mach_from_temperature_ratio", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio, 2},
+  {"r_isentropic_mach_from_temperature_ratio_propagate", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio_propagate, 3},
   {"r_isentropic_mach_from_temperature_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio_f32, 2},
+  {"r_isentropic_mach_from_temperature_ratio_f32_propagate", (DL_FUNC)&r_isentropic_mach_from_temperature_ratio_f32_propagate, 3},
   {"r_isentropic_mach_from_pressure_ratio", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio, 2},
+  {"r_isentropic_mach_from_pressure_ratio_propagate", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio_propagate, 3},
   {"r_isentropic_mach_from_pressure_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio_f32, 2},
+  {"r_isentropic_mach_from_pressure_ratio_f32_propagate", (DL_FUNC)&r_isentropic_mach_from_pressure_ratio_f32_propagate, 3},
   {"r_isentropic_mach_from_density_ratio", (DL_FUNC)&r_isentropic_mach_from_density_ratio, 2},
+  {"r_isentropic_mach_from_density_ratio_propagate", (DL_FUNC)&r_isentropic_mach_from_density_ratio_propagate, 3},
   {"r_isentropic_mach_from_density_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_density_ratio_f32, 2},
+  {"r_isentropic_mach_from_density_ratio_f32_propagate", (DL_FUNC)&r_isentropic_mach_from_density_ratio_f32_propagate, 3},
   {"r_isentropic_mach_from_area_ratio", (DL_FUNC)&r_isentropic_mach_from_area_ratio, 3},
+  {"r_isentropic_mach_from_area_ratio_propagate", (DL_FUNC)&r_isentropic_mach_from_area_ratio_propagate, 4},
   {"r_isentropic_mach_from_area_ratio_f32", (DL_FUNC)&r_isentropic_mach_from_area_ratio_f32, 3},
+  {"r_isentropic_mach_from_area_ratio_f32_propagate", (DL_FUNC)&r_isentropic_mach_from_area_ratio_f32_propagate, 4},
   {"r_normal_shock_mach", (DL_FUNC)&r_normal_shock_mach, 2},
+  {"r_normal_shock_mach_propagate", (DL_FUNC)&r_normal_shock_mach_propagate, 3},
   {"r_normal_shock_mach_f32", (DL_FUNC)&r_normal_shock_mach_f32, 2},
+  {"r_normal_shock_mach_f32_propagate", (DL_FUNC)&r_normal_shock_mach_f32_propagate, 3},
   {"r_normal_shock_pressure_ratio", (DL_FUNC)&r_normal_shock_pressure_ratio, 2},
+  {"r_normal_shock_pressure_ratio_propagate", (DL_FUNC)&r_normal_shock_pressure_ratio_propagate, 3},
   {"r_normal_shock_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_pressure_ratio_f32, 2},
+  {"r_normal_shock_pressure_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_pressure_ratio_f32_propagate, 3},
   {"r_normal_shock_density_ratio", (DL_FUNC)&r_normal_shock_density_ratio, 2},
+  {"r_normal_shock_density_ratio_propagate", (DL_FUNC)&r_normal_shock_density_ratio_propagate, 3},
   {"r_normal_shock_density_ratio_f32", (DL_FUNC)&r_normal_shock_density_ratio_f32, 2},
+  {"r_normal_shock_density_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_density_ratio_f32_propagate, 3},
   {"r_normal_shock_temperature_ratio", (DL_FUNC)&r_normal_shock_temperature_ratio, 2},
+  {"r_normal_shock_temperature_ratio_propagate", (DL_FUNC)&r_normal_shock_temperature_ratio_propagate, 3},
   {"r_normal_shock_temperature_ratio_f32", (DL_FUNC)&r_normal_shock_temperature_ratio_f32, 2},
+  {"r_normal_shock_temperature_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_temperature_ratio_f32_propagate, 3},
   {"r_normal_shock_total_pressure_ratio", (DL_FUNC)&r_normal_shock_total_pressure_ratio, 2},
+  {"r_normal_shock_total_pressure_ratio_propagate", (DL_FUNC)&r_normal_shock_total_pressure_ratio_propagate, 3},
   {"r_normal_shock_total_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_total_pressure_ratio_f32, 2},
+  {"r_normal_shock_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_total_pressure_ratio_f32_propagate, 3},
   {"r_normal_shock_pitot_ratio", (DL_FUNC)&r_normal_shock_pitot_ratio, 2},
+  {"r_normal_shock_pitot_ratio_propagate", (DL_FUNC)&r_normal_shock_pitot_ratio_propagate, 3},
   {"r_normal_shock_pitot_ratio_f32", (DL_FUNC)&r_normal_shock_pitot_ratio_f32, 2},
+  {"r_normal_shock_pitot_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_pitot_ratio_f32_propagate, 3},
   {"r_oblique_shock_deflection", (DL_FUNC)&r_oblique_shock_deflection, 3},
+  {"r_oblique_shock_deflection_propagate", (DL_FUNC)&r_oblique_shock_deflection_propagate, 3},
   {"r_oblique_shock_deflection_f32", (DL_FUNC)&r_oblique_shock_deflection_f32, 3},
+  {"r_oblique_shock_deflection_f32_propagate", (DL_FUNC)&r_oblique_shock_deflection_f32_propagate, 3},
   {"r_oblique_shock_downstream_mach", (DL_FUNC)&r_oblique_shock_downstream_mach, 3},
+  {"r_oblique_shock_downstream_mach_propagate", (DL_FUNC)&r_oblique_shock_downstream_mach_propagate, 3},
   {"r_oblique_shock_downstream_mach_f32", (DL_FUNC)&r_oblique_shock_downstream_mach_f32, 3},
+  {"r_oblique_shock_downstream_mach_f32_propagate", (DL_FUNC)&r_oblique_shock_downstream_mach_f32_propagate, 3},
   {"r_oblique_shock_max_deflection", (DL_FUNC)&r_oblique_shock_max_deflection, 2},
+  {"r_oblique_shock_max_deflection_propagate", (DL_FUNC)&r_oblique_shock_max_deflection_propagate, 3},
   {"r_oblique_shock_max_deflection_f32", (DL_FUNC)&r_oblique_shock_max_deflection_f32, 2},
+  {"r_oblique_shock_max_deflection_f32_propagate", (DL_FUNC)&r_oblique_shock_max_deflection_f32_propagate, 3},
   {"r_oblique_shock_max_deflection_wave_angle", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle, 2},
+  {"r_oblique_shock_max_deflection_wave_angle_propagate", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle_propagate, 3},
   {"r_oblique_shock_max_deflection_wave_angle_f32", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle_f32, 2},
+  {"r_oblique_shock_max_deflection_wave_angle_f32_propagate", (DL_FUNC)&r_oblique_shock_max_deflection_wave_angle_f32_propagate, 3},
   {"r_oblique_shock_sonic_wave_angle", (DL_FUNC)&r_oblique_shock_sonic_wave_angle, 2},
+  {"r_oblique_shock_sonic_wave_angle_propagate", (DL_FUNC)&r_oblique_shock_sonic_wave_angle_propagate, 3},
   {"r_oblique_shock_sonic_wave_angle_f32", (DL_FUNC)&r_oblique_shock_sonic_wave_angle_f32, 2},
+  {"r_oblique_shock_sonic_wave_angle_f32_propagate", (DL_FUNC)&r_oblique_shock_sonic_wave_angle_f32_propagate, 3},
   {"r_oblique_shock_sonic_deflection", (DL_FUNC)&r_oblique_shock_sonic_deflection, 2},
+  {"r_oblique_shock_sonic_deflection_propagate", (DL_FUNC)&r_oblique_shock_sonic_deflection_propagate, 3},
   {"r_oblique_shock_sonic_deflection_f32", (DL_FUNC)&r_oblique_shock_sonic_deflection_f32, 2},
+  {"r_oblique_shock_sonic_deflection_f32_propagate", (DL_FUNC)&r_oblique_shock_sonic_deflection_f32_propagate, 3},
   {"r_prandtl_meyer_angle", (DL_FUNC)&r_prandtl_meyer_angle, 2},
+  {"r_prandtl_meyer_angle_propagate", (DL_FUNC)&r_prandtl_meyer_angle_propagate, 3},
   {"r_prandtl_meyer_angle_f32", (DL_FUNC)&r_prandtl_meyer_angle_f32, 2},
+  {"r_prandtl_meyer_angle_f32_propagate", (DL_FUNC)&r_prandtl_meyer_angle_f32_propagate, 3},
   {"r_prandtl_meyer_max_angle", (DL_FUNC)&r_prandtl_meyer_max_angle, 1},
+  {"r_prandtl_meyer_max_angle_propagate", (DL_FUNC)&r_prandtl_meyer_max_angle_propagate, 3},
   {"r_prandtl_meyer_max_angle_f32", (DL_FUNC)&r_prandtl_meyer_max_angle_f32, 1},
+  {"r_prandtl_meyer_max_angle_f32_propagate", (DL_FUNC)&r_prandtl_meyer_max_angle_f32_propagate, 3},
   {"r_prandtl_meyer_mach", (DL_FUNC)&r_prandtl_meyer_mach, 2},
+  {"r_prandtl_meyer_mach_propagate", (DL_FUNC)&r_prandtl_meyer_mach_propagate, 3},
   {"r_prandtl_meyer_mach_f32", (DL_FUNC)&r_prandtl_meyer_mach_f32, 2},
+  {"r_prandtl_meyer_mach_f32_propagate", (DL_FUNC)&r_prandtl_meyer_mach_f32_propagate, 3},
   {"r_expansion_fan_mach", (DL_FUNC)&r_expansion_fan_mach, 3},
+  {"r_expansion_fan_mach_propagate", (DL_FUNC)&r_expansion_fan_mach_propagate, 3},
   {"r_expansion_fan_mach_f32", (DL_FUNC)&r_expansion_fan_mach_f32, 3},
+  {"r_expansion_fan_mach_f32_propagate", (DL_FUNC)&r_expansion_fan_mach_f32_propagate, 3},
   {"r_mach_angle", (DL_FUNC)&r_mach_angle, 1},
+  {"r_mach_angle_propagate", (DL_FUNC)&r_mach_angle_propagate, 3},
   {"r_mach_angle_f32", (DL_FUNC)&r_mach_angle_f32, 1},
+  {"r_mach_angle_f32_propagate", (DL_FUNC)&r_mach_angle_f32_propagate, 3},
   {"r_fanno_temperature_ratio", (DL_FUNC)&r_fanno_temperature_ratio, 2},
+  {"r_fanno_temperature_ratio_propagate", (DL_FUNC)&r_fanno_temperature_ratio_propagate, 3},
   {"r_fanno_temperature_ratio_f32", (DL_FUNC)&r_fanno_temperature_ratio_f32, 2},
+  {"r_fanno_temperature_ratio_f32_propagate", (DL_FUNC)&r_fanno_temperature_ratio_f32_propagate, 3},
   {"r_fanno_pressure_ratio", (DL_FUNC)&r_fanno_pressure_ratio, 2},
+  {"r_fanno_pressure_ratio_propagate", (DL_FUNC)&r_fanno_pressure_ratio_propagate, 3},
   {"r_fanno_pressure_ratio_f32", (DL_FUNC)&r_fanno_pressure_ratio_f32, 2},
+  {"r_fanno_pressure_ratio_f32_propagate", (DL_FUNC)&r_fanno_pressure_ratio_f32_propagate, 3},
   {"r_fanno_density_ratio", (DL_FUNC)&r_fanno_density_ratio, 2},
+  {"r_fanno_density_ratio_propagate", (DL_FUNC)&r_fanno_density_ratio_propagate, 3},
   {"r_fanno_density_ratio_f32", (DL_FUNC)&r_fanno_density_ratio_f32, 2},
+  {"r_fanno_density_ratio_f32_propagate", (DL_FUNC)&r_fanno_density_ratio_f32_propagate, 3},
   {"r_fanno_velocity_ratio", (DL_FUNC)&r_fanno_velocity_ratio, 2},
+  {"r_fanno_velocity_ratio_propagate", (DL_FUNC)&r_fanno_velocity_ratio_propagate, 3},
   {"r_fanno_velocity_ratio_f32", (DL_FUNC)&r_fanno_velocity_ratio_f32, 2},
+  {"r_fanno_velocity_ratio_f32_propagate", (DL_FUNC)&r_fanno_velocity_ratio_f32_propagate, 3},
   {"r_fanno_total_pressure_ratio", (DL_FUNC)&r_fanno_total_pressure_ratio, 2},
+  {"r_fanno_total_pressure_ratio_propagate", (DL_FUNC)&r_fanno_total_pressure_ratio_propagate, 3},
   {"r_fanno_total_pressure_ratio_f32", (DL_FUNC)&r_fanno_total_pressure_ratio_f32, 2},
+  {"r_fanno_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_fanno_total_pressure_ratio_f32_propagate, 3},
   {"r_fanno_friction_parameter", (DL_FUNC)&r_fanno_friction_parameter, 2},
+  {"r_fanno_friction_parameter_propagate", (DL_FUNC)&r_fanno_friction_parameter_propagate, 3},
   {"r_fanno_friction_parameter_f32", (DL_FUNC)&r_fanno_friction_parameter_f32, 2},
+  {"r_fanno_friction_parameter_f32_propagate", (DL_FUNC)&r_fanno_friction_parameter_f32_propagate, 3},
   {"r_rayleigh_pressure_ratio", (DL_FUNC)&r_rayleigh_pressure_ratio, 2},
+  {"r_rayleigh_pressure_ratio_propagate", (DL_FUNC)&r_rayleigh_pressure_ratio_propagate, 3},
   {"r_rayleigh_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_pressure_ratio_f32, 2},
+  {"r_rayleigh_pressure_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_pressure_ratio_f32_propagate, 3},
   {"r_rayleigh_temperature_ratio", (DL_FUNC)&r_rayleigh_temperature_ratio, 2},
+  {"r_rayleigh_temperature_ratio_propagate", (DL_FUNC)&r_rayleigh_temperature_ratio_propagate, 3},
   {"r_rayleigh_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_temperature_ratio_f32, 2},
+  {"r_rayleigh_temperature_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_temperature_ratio_f32_propagate, 3},
   {"r_rayleigh_density_ratio", (DL_FUNC)&r_rayleigh_density_ratio, 2},
+  {"r_rayleigh_density_ratio_propagate", (DL_FUNC)&r_rayleigh_density_ratio_propagate, 3},
   {"r_rayleigh_density_ratio_f32", (DL_FUNC)&r_rayleigh_density_ratio_f32, 2},
+  {"r_rayleigh_density_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_density_ratio_f32_propagate, 3},
   {"r_rayleigh_velocity_ratio", (DL_FUNC)&r_rayleigh_velocity_ratio, 2},
+  {"r_rayleigh_velocity_ratio_propagate", (DL_FUNC)&r_rayleigh_velocity_ratio_propagate, 3},
   {"r_rayleigh_velocity_ratio_f32", (DL_FUNC)&r_rayleigh_velocity_ratio_f32, 2},
+  {"r_rayleigh_velocity_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_velocity_ratio_f32_propagate, 3},
   {"r_rayleigh_total_temperature_ratio", (DL_FUNC)&r_rayleigh_total_temperature_ratio, 2},
+  {"r_rayleigh_total_temperature_ratio_propagate", (DL_FUNC)&r_rayleigh_total_temperature_ratio_propagate, 3},
   {"r_rayleigh_total_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_total_temperature_ratio_f32, 2},
+  {"r_rayleigh_total_temperature_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_total_temperature_ratio_f32_propagate, 3},
   {"r_rayleigh_total_pressure_ratio", (DL_FUNC)&r_rayleigh_total_pressure_ratio, 2},
+  {"r_rayleigh_total_pressure_ratio_propagate", (DL_FUNC)&r_rayleigh_total_pressure_ratio_propagate, 3},
   {"r_rayleigh_total_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_total_pressure_ratio_f32, 2},
+  {"r_rayleigh_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_total_pressure_ratio_f32_propagate, 3},
   {"r_normal_shock_mach_from_pressure_ratio", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio, 2},
+  {"r_normal_shock_mach_from_pressure_ratio_propagate", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio_propagate, 3},
   {"r_normal_shock_mach_from_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio_f32, 2},
+  {"r_normal_shock_mach_from_pressure_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_mach_from_pressure_ratio_f32_propagate, 3},
   {"r_normal_shock_mach_from_density_ratio", (DL_FUNC)&r_normal_shock_mach_from_density_ratio, 2},
+  {"r_normal_shock_mach_from_density_ratio_propagate", (DL_FUNC)&r_normal_shock_mach_from_density_ratio_propagate, 3},
   {"r_normal_shock_mach_from_density_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_density_ratio_f32, 2},
+  {"r_normal_shock_mach_from_density_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_mach_from_density_ratio_f32_propagate, 3},
   {"r_normal_shock_mach_from_temperature_ratio", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio, 2},
+  {"r_normal_shock_mach_from_temperature_ratio_propagate", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio_propagate, 3},
   {"r_normal_shock_mach_from_temperature_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio_f32, 2},
+  {"r_normal_shock_mach_from_temperature_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_mach_from_temperature_ratio_f32_propagate, 3},
   {"r_normal_shock_mach_from_total_pressure_ratio", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio, 2},
+  {"r_normal_shock_mach_from_total_pressure_ratio_propagate", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio_propagate, 3},
   {"r_normal_shock_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio_f32, 2},
+  {"r_normal_shock_mach_from_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_normal_shock_mach_from_total_pressure_ratio_f32_propagate, 3},
   {"r_normal_shock_mach_from_downstream_mach", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach, 2},
+  {"r_normal_shock_mach_from_downstream_mach_propagate", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach_propagate, 3},
   {"r_normal_shock_mach_from_downstream_mach_f32", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach_f32, 2},
+  {"r_normal_shock_mach_from_downstream_mach_f32_propagate", (DL_FUNC)&r_normal_shock_mach_from_downstream_mach_f32_propagate, 3},
   {"r_fanno_mach_from_temperature_ratio", (DL_FUNC)&r_fanno_mach_from_temperature_ratio, 2},
+  {"r_fanno_mach_from_temperature_ratio_propagate", (DL_FUNC)&r_fanno_mach_from_temperature_ratio_propagate, 3},
   {"r_fanno_mach_from_temperature_ratio_f32", (DL_FUNC)&r_fanno_mach_from_temperature_ratio_f32, 2},
+  {"r_fanno_mach_from_temperature_ratio_f32_propagate", (DL_FUNC)&r_fanno_mach_from_temperature_ratio_f32_propagate, 3},
   {"r_fanno_mach_from_pressure_ratio", (DL_FUNC)&r_fanno_mach_from_pressure_ratio, 2},
+  {"r_fanno_mach_from_pressure_ratio_propagate", (DL_FUNC)&r_fanno_mach_from_pressure_ratio_propagate, 3},
   {"r_fanno_mach_from_pressure_ratio_f32", (DL_FUNC)&r_fanno_mach_from_pressure_ratio_f32, 2},
+  {"r_fanno_mach_from_pressure_ratio_f32_propagate", (DL_FUNC)&r_fanno_mach_from_pressure_ratio_f32_propagate, 3},
   {"r_rayleigh_mach_from_pressure_ratio", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio, 2},
+  {"r_rayleigh_mach_from_pressure_ratio_propagate", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio_propagate, 3},
   {"r_rayleigh_mach_from_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio_f32, 2},
+  {"r_rayleigh_mach_from_pressure_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_mach_from_pressure_ratio_f32_propagate, 3},
   {"r_fanno_mach_from_friction_parameter", (DL_FUNC)&r_fanno_mach_from_friction_parameter, 3},
+  {"r_fanno_mach_from_friction_parameter_propagate", (DL_FUNC)&r_fanno_mach_from_friction_parameter_propagate, 4},
   {"r_fanno_mach_from_friction_parameter_f32", (DL_FUNC)&r_fanno_mach_from_friction_parameter_f32, 3},
+  {"r_fanno_mach_from_friction_parameter_f32_propagate", (DL_FUNC)&r_fanno_mach_from_friction_parameter_f32_propagate, 4},
   {"r_fanno_mach_from_total_pressure_ratio", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio, 3},
+  {"r_fanno_mach_from_total_pressure_ratio_propagate", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio_propagate, 4},
   {"r_fanno_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio_f32, 3},
+  {"r_fanno_mach_from_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_fanno_mach_from_total_pressure_ratio_f32_propagate, 4},
   {"r_rayleigh_mach_from_total_temperature_ratio", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio, 3},
+  {"r_rayleigh_mach_from_total_temperature_ratio_propagate", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio_propagate, 4},
   {"r_rayleigh_mach_from_total_temperature_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio_f32, 3},
+  {"r_rayleigh_mach_from_total_temperature_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_mach_from_total_temperature_ratio_f32_propagate, 4},
   {"r_rayleigh_mach_from_total_pressure_ratio", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio, 3},
+  {"r_rayleigh_mach_from_total_pressure_ratio_propagate", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio_propagate, 4},
   {"r_rayleigh_mach_from_total_pressure_ratio_f32", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio_f32, 3},
+  {"r_rayleigh_mach_from_total_pressure_ratio_f32_propagate", (DL_FUNC)&r_rayleigh_mach_from_total_pressure_ratio_f32_propagate, 4},
   {"r_oblique_shock_wave_angle", (DL_FUNC)&r_oblique_shock_wave_angle, 4},
+  {"r_oblique_shock_wave_angle_propagate", (DL_FUNC)&r_oblique_shock_wave_angle_propagate, 4},
   {"r_oblique_shock_wave_angle_f32", (DL_FUNC)&r_oblique_shock_wave_angle_f32, 4},
+  {"r_oblique_shock_wave_angle_f32_propagate", (DL_FUNC)&r_oblique_shock_wave_angle_f32_propagate, 4},
   {"r_version", (DL_FUNC)&r_version, 0},
   {"r_error_kind", (DL_FUNC)&r_error_kind, 1},
   {"r_error_kind_name", (DL_FUNC)&r_error_kind_name, 1},

@@ -1,6 +1,6 @@
 # ricemath_fluid_compressible, for Fortran
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
 
 This library calculates compressible flow of a gas: the flow of a gas that moves so fast that its density changes. It covers isentropic flow, normal and oblique shock waves, expansion fans, flow in a duct with friction (Fanno flow) and flow with heating (Rayleigh flow).
 
@@ -718,3 +718,35 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Measured inputs and uncertainty notes
+
+Every function above also takes one `measured` value per real input, in the same order as the plain call.
+A `measured` holds a `value` and a `std_dev` (0 for an exact input). The call returns a `measured_result`
+in `out`. The plain calls do not change: their names, arguments, results, errors and speed are the same,
+and the existing specific procedures stay in each generic interface.
+
+Side by side:
+
+```fortran
+call isentropic_temperature_ratio(1.4_c_double, 2.0_c_double, y, status)
+call isentropic_temperature_ratio(measured(1.4_c_double, 0.01_c_double), &
+  measured(2.0_c_double, 0.05_c_double), r, status)
+! r%value is bit for bit equal to y.
+```
+
+A regime or branch code keeps its place in the plain argument list. After `detail`, the optional keyword
+`correlation=` takes an N by N matrix of the real inputs; leaving it out means independent inputs. The
+variance is the full sum of `g(i) g(j) u(i) u(j) r(i,j)`, so exact inputs add nothing.
+
+The `measured_result` components are `value`, `std_dev`, `gradient` (the output by each input, in plain
+order), `note`, `note_kind`, `note_input` and `note_message`. `note` is 0 when there is nothing to report.
+`note_kind` is `rm_note_near_limit` (an input is within two standard deviations of a limit, or of a formula
+switch; the result is still valid) or `rm_note_unavailable` (the output has no correct standard deviation;
+value and `std_dev` are NaN). `note_input` is the 1-based position of the input that the note names, or 0.
+`note_text(note)` returns the text of a note; `note_message` adds the input name. Check the note even when
+`status` is 0. A bad deviation gives `rm_bad_std_dev` with the field `std_dev`; a bad matrix gives
+`rm_bad_correlation`; an output with no usable result gives `rm_unavailable`. After an error the
+components are NaN.
+
+The generics are made by `tools/gen_fortran_measured.py` and call the `_propagate` functions of the C library.

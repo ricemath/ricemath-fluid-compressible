@@ -54,7 +54,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "#include <Rinternals.h>",
         "#include <R_ext/Rdynload.h>",
         "#include <string.h>",
-        '#include "ricemath_fluid_compressible.h"',
+        '#include "ricemath_fluid_compressible_uncertain_calls.h"',
         "",
         "/* list(value, code, argument position, kind name, reason) */",
         "static SEXP answer(double value, int32_t code, const rm_comp_error_detail *detail) {",
@@ -68,6 +68,34 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "  SET_VECTOR_ELT(list, 3, Rf_mkString(rm_comp_error_kind_name(code)));",
         "  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));",
         "  UNPROTECT(1);",
+        "  return list;",
+        "}",
+        "",
+        "/* list(value, kind, position, kind name, reason, note, note text, gradient, std_dev, field) */",
+        "static SEXP answer_u(double value, double std_dev, int32_t note, int32_t code,",
+        "                     const rm_comp_error_detail *detail, const double *grad, int n) {",
+        "  char reason[sizeof detail->reason + 1];",
+        "  char field[sizeof detail->field + 1];",
+        "  int32_t kind = rm_comp_error_kind(code);",
+        "  SEXP list = PROTECT(Rf_allocVector(VECSXP, 10));",
+        "  SEXP gradient = PROTECT(Rf_allocVector(REALSXP, n));",
+        "  memcpy(reason, detail->reason, sizeof detail->reason);",
+        "  reason[sizeof detail->reason] = '\\0';",
+        "  memcpy(field, detail->field, sizeof detail->field);",
+        "  field[sizeof detail->field] = '\\0';",
+        "  for (int i = 0; i < n; i++) REAL(gradient)[i] = grad[i];",
+        "  SET_VECTOR_ELT(list, 0, Rf_ScalarReal(code == RM_COMP_OK ? value : NA_REAL));",
+        "  SET_VECTOR_ELT(list, 1, Rf_ScalarInteger(kind));",
+        "  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger((code >> 8) - 1));",
+        "  SET_VECTOR_ELT(list, 3, Rf_mkString(kind >= 7 ? rm_fluid_compressible_u_status_name(code)",
+        "                                                : rm_comp_error_kind_name(code)));",
+        "  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));",
+        "  SET_VECTOR_ELT(list, 5, Rf_ScalarInteger(note));",
+        '  SET_VECTOR_ELT(list, 6, Rf_mkString(note ? rm_fluid_compressible_note_text(note) : ""));',
+        "  SET_VECTOR_ELT(list, 7, gradient);",
+        "  SET_VECTOR_ELT(list, 8, Rf_ScalarReal(std_dev));",
+        "  SET_VECTOR_ELT(list, 9, Rf_mkString(field));",
+        "  UNPROTECT(2);",
         "  return list;",
         "}",
         "",
@@ -92,6 +120,36 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             "",
         ]
         entries.append((name, len(args)))
+        codes = [a for t, a in args if t == "int32_t"]
+        count = len(args) - len(codes)
+        params = ", ".join(f"SEXP {a}" for a in ["values", "std_devs", "correlation"] + codes)
+        extra = "".join(f"(int32_t)Rf_asInteger({a}), " for a in codes)
+        mtype = "rm_measured_out_f32" if single else "rm_measured_out"
+        out += [
+            f"static SEXP r_{name}_propagate({params}) {{",
+            f"  {kind} v[{count}], s[{count}], r[{count * count}], g[{count}];",
+            f"  double wide[{count}];",
+            f"  {mtype} out;",
+            "  rm_comp_error_detail detail;",
+            f"  int use_r = Rf_length(correlation) == {count * count};",
+            f"  for (int i = 0; i < {count}; i++) {{",
+            f"    v[i] = ({kind})REAL(values)[i];",
+            f"    s[i] = ({kind})REAL(std_devs)[i];",
+            "    g[i] = 0;",
+            "  }",
+            f"  for (int i = 0; i < {count * count}; i++) r[i] = use_r ? ({kind})REAL(correlation)[i] : 0;",
+            "  memset(&detail, 0, sizeof detail);",
+            "  memset(&out, 0, sizeof out);",
+            f"  int32_t code = rm_comp_{name}_propagate(v, s, use_r ? r : NULL, {extra}&out, g, &detail);",
+            f"  for (int i = 0; i < {count}; i++) wide[i] = (double)g[i];",
+            (
+                "  return answer_u((double)out.value, (double)out.std_dev, out.note, code, &detail, wide,"
+                f" {count});"
+            ),
+            "}",
+            "",
+        ]
+        entries.append((name + "_propagate", 3 + len(codes)))
     out += [
         "static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }",
         (
@@ -134,8 +192,21 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             for a in names
         ]
         quoted = ", ".join(f'"{a}"' for a in names)
+        reals = [a for t, a in args if t != "int32_t"]
+        codes = [a for t, a in args if t == "int32_t"]
+        test = " || ".join(f"is.object({a}) || is.list({a})" for a in reals)
+        code_list = ", ".join(
+            f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))' for a in codes
+        )
+        quoted_reals = ", ".join(f'"{a}"' for a in reals)
         out += [
             f"{name} <- function({', '.join(names)}) {{",
+            f"  if ({test}) {{",
+            (
+                f"    return(rm_propagate(r_{name}_propagate, c({quoted_reals}),"
+                f" list({', '.join(reals)}), list({code_list})))"
+            ),
+            "  }",
             f"  rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))",
             "}",
             "",
