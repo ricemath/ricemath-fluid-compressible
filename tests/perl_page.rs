@@ -378,9 +378,9 @@ fn every_perl_example_prints_what_the_page_shows() {
 
 #[test]
 fn every_function_has_a_section_with_an_example() {
-    // Given the 50 functions, when the page is read, then each has a section and an f64 and f32 example call.
+    // Given the 61 functions, when the page is read, then each has a section and an f64 and f32 example call.
     let page = std::fs::read_to_string(PAGE).expect("page");
-    assert_eq!(page.matches("\n### `").count(), 50);
+    assert_eq!(page.matches("\n### `").count(), 61);
     for block in page.split("\n### `").skip(1) {
         let name = block.split('`').next().expect("name");
         assert!(
