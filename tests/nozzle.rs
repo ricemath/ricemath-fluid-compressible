@@ -47,7 +47,7 @@ fn parameters_and_critical_ratio() {
     }
     for r in rows("param") {
         close(
-            mass_flow_parameter(r[0], r[1]).unwrap(),
+            mass_flow_parameter(r[1], r[0]).unwrap(),
             r[2],
             1e-11,
             "param",
@@ -158,7 +158,7 @@ fn name<T>(e: &Result<T, Error>) -> &'static str {
 #[test]
 fn invalid_inputs() {
     assert_eq!(name(&critical_pressure_ratio(1.0_f64)), "gamma");
-    assert_eq!(name(&mass_flow_parameter(1.4_f64, -1.0)), "mach");
+    assert_eq!(name(&mass_flow_parameter(-1.0_f64, 1.4)), "mach");
     assert_eq!(
         name(&mass_flow(0.0_f64, 1.0, 1e6, 300.0, 1.4, 287.0)),
         "area"

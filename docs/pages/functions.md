@@ -2055,8 +2055,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 **More detail:** `sqrt(k) M (1 + (k - 1)/2 M^2)^(-(k + 1)/(2 (k - 1)))`, the value of mdot sqrt(R T0)/(A p0).
 
 **Inputs:**
-- `k` (no unit): ratio of specific heats, finite and greater than 1.
 - `mach` (no unit): finite and at least 0.
+- `k` (no unit): ratio of specific heats, finite and greater than 1.
 
 **Result:** The dimensionless mass flow (no unit).
 
@@ -2064,7 +2064,7 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - `k` or `mach` is outside its range (`Error::InvalidInput`).
 - The result is not finite (`Error::NoValue`).
 
-**Example:** `nozzle::mass_flow_parameter(1.4, 1.0)` gives 0.6847314563772704 (the choked value).
+**Example:** `nozzle::mass_flow_parameter(1.0, 1.4)` gives 0.6847314563772704 (the choked value).
 
 ### choked_flow_parameter
 

@@ -71,7 +71,7 @@ fn flow_param<T: Float>(k: T, mach: T) -> T {
 ///
 /// # Usage
 ///
-/// Inputs (no unit): `k` finite and > 1; `mach` finite and >= 0. The result peaks at Mach 1.
+/// Inputs (no unit): `mach` finite and >= 0; `k` finite and > 1. The result peaks at Mach 1.
 ///
 /// # Errors
 ///
@@ -83,7 +83,7 @@ fn flow_param<T: Float>(k: T, mach: T) -> T {
 ///
 /// ```
 /// use ricemath_fluid_compressible::nozzle::mass_flow_parameter;
-/// let f = mass_flow_parameter(1.4_f64, 1.0).unwrap();
+/// let f = mass_flow_parameter(1.0_f64, 1.4).unwrap();
 /// assert!((f - 0.6847314563772704).abs() < 1e-12);
 /// ```
 ///
@@ -91,7 +91,7 @@ fn flow_param<T: Float>(k: T, mach: T) -> T {
 ///
 /// - [`choked_flow_parameter`]: the value at Mach 1.
 /// - [`mass_flow`]: the mass flow in kg/s.
-pub fn mass_flow_parameter<T: Float>(k: T, mach: T) -> Result<T, Error> {
+pub fn mass_flow_parameter<T: Float>(mach: T, k: T) -> Result<T, Error> {
     check_gamma(k)?;
     crate::error::check_non_negative("mach", mach)?;
     value(flow_param(k, mach))
