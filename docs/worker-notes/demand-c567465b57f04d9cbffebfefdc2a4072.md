@@ -1,2 +1,0 @@
-- start: fix perl/t/07-pipe-flow.t failures (header count 0, sub redefined line 44)
-- fixed regex (space under /x) and renamed call->call_fn in 07-pipe-flow.t; committing
