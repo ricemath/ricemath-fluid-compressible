@@ -1426,15 +1426,337 @@ CALL STATIC "rm_comp_rayleigh_mach_from_total_temperature_ratio" USING BY VALUE 
 
 **Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
 
+### conical_shock_flow_taylor_maccoll
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+```cobol
+CALL STATIC "rm_comp_conical_shock_flow_taylor_maccoll" USING BY VALUE WS-GAMMA BY VALUE WS-MACH BY VALUE WS-BETA
+    BY REFERENCE WS-OUT-TAB BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `beta` (radian): the angle of the shock wave, from the Mach angle to pi/2.
+
+**Result:** Three numbers in `WS-OUT-TAB(1)` to `WS-OUT-TAB(3)`: the cone half angle (radian), the Mach number at the cone surface, and the pressure ratio of the cone surface to the upstream gas. `WS-OUT-TAB` is a table of 3 `COMP-2` items.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### conical_shock_flow_taylor_maccoll_u
+
+**In plain words:** Gives the same result as [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll) (the cone angle, surface Mach number and surface pressure ratio of a conical shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+`CALL STATIC RM-CONICAL-SHOCK-FLOW-TAYLOR-MACCOLL-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`, `RM-VALUES(3)` is `beta`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The values of the plain call in `RM-OUTS-VALUE(k)` and their standard deviations in `RM-OUTS-STD-DEV(k)`, for k from 1 to `RM-CONICAL-SHOCK-FLOW-TAYLOR-MACCOLL-U-OUTS`. `RM-GRAD` holds the gradient of result k by input i at position (k-1) times N plus i, and `RM-COV` holds the K by K covariance. A result without a correct deviation is NaN with a note in `RM-OUTS-NOTE`.
+
+### conical_shock_max_cone_angle_taylor_maccoll
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+```cobol
+CALL STATIC "rm_comp_conical_shock_max_cone_angle_taylor_maccoll" USING BY VALUE WS-GAMMA BY VALUE WS-MACH
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+
+**Result:** The largest cone half angle (radian) for which the shock stays attached. It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### conical_shock_max_cone_angle_taylor_maccoll_u
+
+**In plain words:** Gives the same result as [conical_shock_max_cone_angle_taylor_maccoll](#conical_shock_max_cone_angle_taylor_maccoll) (the largest attached cone half angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+`CALL STATIC RM-CONICAL-SHOCK-MAX-CONE-ANGLE-TAYLOR-MACCOLL-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [conical_shock_max_cone_angle_taylor_maccoll](#conical_shock_max_cone_angle_taylor_maccoll), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### conical_shock_wave_angle_taylor_maccoll
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+```cobol
+CALL STATIC "rm_comp_conical_shock_wave_angle_taylor_maccoll" USING BY VALUE WS-GAMMA BY VALUE WS-MACH BY VALUE WS-THETA BY VALUE WS-BRANCH
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `theta` (radian): the cone half angle, positive and not more than the attached maximum.
+- `branch` (`RM-WEAK` or `RM-STRONG`): which of the two possible shocks you want. The weak shock is the usual one.
+
+**Result:** The wave angle (radian) of the branch that you chose. It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### conical_shock_wave_angle_taylor_maccoll_u
+
+**In plain words:** Gives the same result as [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll) (the wave angle of a conical shock (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
+
+`CALL STATIC RM-CONICAL-SHOCK-WAVE-ANGLE-TAYLOR-MACCOLL-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY VALUE WS-BRANCH BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`, `RM-VALUES(3)` is `theta`. `RM-CORR-PTR` is `NULL` or the address of a correlation table. The branch code is a plain number that follows `RM-CORR-PTR`.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### shock_polar_velocity
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+```cobol
+CALL STATIC "rm_comp_shock_polar_velocity" USING BY VALUE WS-GAMMA BY VALUE WS-MACH BY VALUE WS-BETA
+    BY REFERENCE WS-OUT-TAB BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `beta` (radian): the angle of the shock wave, from the Mach angle to pi/2.
+
+**Result:** Two numbers in `WS-OUT-TAB(1)` and `WS-OUT-TAB(2)`: the velocity behind the shock along the flow and across the flow, each divided by the upstream speed (no unit). `WS-OUT-TAB` is a table of 2 `COMP-2` items.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### shock_polar_velocity_u
+
+**In plain words:** Gives the same result as [shock_polar_velocity](#shock_polar_velocity) (the two velocity values of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+`CALL STATIC RM-SHOCK-POLAR-VELOCITY-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [shock_polar_velocity](#shock_polar_velocity), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`, `RM-VALUES(3)` is `beta`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The values of the plain call in `RM-OUTS-VALUE(k)` and their standard deviations in `RM-OUTS-STD-DEV(k)`, for k from 1 to `RM-SHOCK-POLAR-VELOCITY-U-OUTS`. `RM-GRAD` holds the gradient of result k by input i at position (k-1) times N plus i, and `RM-COV` holds the K by K covariance. A result without a correct deviation is NaN with a note in `RM-OUTS-NOTE`.
+
+### shock_polar_pressure
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+```cobol
+CALL STATIC "rm_comp_shock_polar_pressure" USING BY VALUE WS-GAMMA BY VALUE WS-MACH BY VALUE WS-BETA
+    BY REFERENCE WS-OUT-TAB BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `beta` (radian): the angle of the shock wave, from the Mach angle to pi/2.
+
+**Result:** Two numbers in `WS-OUT-TAB(1)` and `WS-OUT-TAB(2)`: the flow deflection (radian) and the static pressure ratio p2/p1 (no unit). `WS-OUT-TAB` is a table of 2 `COMP-2` items.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### shock_polar_pressure_u
+
+**In plain words:** Gives the same result as [shock_polar_pressure](#shock_polar_pressure) (the deflection and the pressure ratio of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+`CALL STATIC RM-SHOCK-POLAR-PRESSURE-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [shock_polar_pressure](#shock_polar_pressure), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`, `RM-VALUES(3)` is `beta`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The values of the plain call in `RM-OUTS-VALUE(k)` and their standard deviations in `RM-OUTS-STD-DEV(k)`, for k from 1 to `RM-SHOCK-POLAR-PRESSURE-U-OUTS`. `RM-GRAD` holds the gradient of result k by input i at position (k-1) times N plus i, and `RM-COV` holds the K by K covariance. A result without a correct deviation is NaN with a note in `RM-OUTS-NOTE`.
+
+### oblique_shock_regular_reflection
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+```cobol
+CALL STATIC "rm_comp_oblique_shock_regular_reflection" USING BY VALUE WS-GAMMA BY VALUE WS-MACH BY VALUE WS-BETA BY VALUE WS-BRANCH
+    BY REFERENCE WS-OUT-TAB BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `beta` (radian): the angle of the incident shock wave, from the Mach angle to pi/2.
+- `branch` (`RM-WEAK` or `RM-STRONG`): which of the two possible shocks you want. The weak shock is the usual one.
+
+**Result:** Six numbers in `WS-OUT-TAB(1)` to `WS-OUT-TAB(6)`: the turning angle (radian), the Mach number between the shocks, the angle of the reflected wave (radian), the wall angle (radian), the downstream Mach number, and the pressure ratio p3/p1 (no unit). `WS-OUT-TAB` is a table of 6 `COMP-2` items.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### oblique_shock_regular_reflection_u
+
+**In plain words:** Gives the same result as [oblique_shock_regular_reflection](#oblique_shock_regular_reflection) (the state after a regular reflection of an oblique shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, incident_beta are measured numbers.
+
+`CALL STATIC RM-OBLIQUE-SHOCK-REGULAR-REFLECTION-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [oblique_shock_regular_reflection](#oblique_shock_regular_reflection), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`, `RM-VALUES(3)` is `beta`. `RM-CORR-PTR` is `NULL` or the address of a correlation table. The branch code is a plain number that follows `RM-CORR-PTR`.
+
+**Result:** The values of the plain call in `RM-OUTS-VALUE(k)` and their standard deviations in `RM-OUTS-STD-DEV(k)`, for k from 1 to `RM-OBLIQUE-SHOCK-REGULAR-REFLECTION-U-OUTS`. `RM-GRAD` holds the gradient of result k by input i at position (k-1) times N plus i, and `RM-COV` holds the K by K covariance. A result without a correct deviation is NaN with a note in `RM-OUTS-NOTE`.
+
+### end_wall_reflected_shock_pressure_ratio
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+```cobol
+CALL STATIC "rm_comp_end_wall_reflected_shock_pressure_ratio" USING BY VALUE WS-GAMMA BY VALUE WS-MACH
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+
+**Result:** The pressure ratio p5/p2 across the reflected shock (no unit). It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### end_wall_reflected_shock_pressure_ratio_u
+
+**In plain words:** Gives the same result as [end_wall_reflected_shock_pressure_ratio](#end_wall_reflected_shock_pressure_ratio) (the pressure ratio at the closed end of a tube) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, incident_mach are measured numbers.
+
+`CALL STATIC RM-END-WALL-REFLECTED-SHOCK-PRESSURE-RATIO-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [end_wall_reflected_shock_pressure_ratio](#end_wall_reflected_shock_pressure_ratio), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `mach`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### vibrational_gamma
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+```cobol
+CALL STATIC "rm_comp_vibrational_gamma" USING BY VALUE WS-GAMMA BY VALUE WS-THETA-V BY VALUE WS-TEMP
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `theta_v` (kelvin): the vibration temperature of the gas, positive and finite.
+- `temperature` (kelvin): the static temperature, positive and finite.
+
+**Result:** The local ratio of specific heats (no unit). It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### vibrational_gamma_u
+
+**In plain words:** Gives the same result as [vibrational_gamma](#vibrational_gamma) (the ratio of specific heats of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, temperature are measured numbers.
+
+`CALL STATIC RM-VIBRATIONAL-GAMMA-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [vibrational_gamma](#vibrational_gamma), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `theta_v`, `RM-VALUES(3)` is `temperature`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### vibrational_isentropic_mach
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+```cobol
+CALL STATIC "rm_comp_vibrational_isentropic_mach" USING BY VALUE WS-GAMMA BY VALUE WS-THETA-V BY VALUE WS-TOTAL-TEMP BY VALUE WS-TEMP
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `theta_v` (kelvin): the vibration temperature of the gas, positive and finite.
+- `total_temperature` (kelvin): the total temperature, positive and finite.
+- `temperature` (kelvin): the static temperature, positive and finite.
+
+**Result:** The Mach number (no unit). It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### vibrational_isentropic_mach_u
+
+**In plain words:** Gives the same result as [vibrational_isentropic_mach](#vibrational_isentropic_mach) (the Mach number from the static and the total temperature of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, total_temperature, temperature are measured numbers.
+
+`CALL STATIC RM-VIBRATIONAL-ISENTROPIC-MACH-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [vibrational_isentropic_mach](#vibrational_isentropic_mach), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `theta_v`, `RM-VALUES(3)` is `total_temperature`, `RM-VALUES(4)` is `temperature`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### vibrational_isentropic_pressure_ratio
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+```cobol
+CALL STATIC "rm_comp_vibrational_isentropic_pressure_ratio" USING BY VALUE WS-GAMMA BY VALUE WS-THETA-V BY VALUE WS-TOTAL-TEMP BY VALUE WS-TEMP
+    BY REFERENCE WS-OUT BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `theta_v` (kelvin): the vibration temperature of the gas, positive and finite.
+- `total_temperature` (kelvin): the total temperature, positive and finite.
+- `temperature` (kelvin): the static temperature, positive and finite.
+
+**Result:** The stagnation-to-static pressure ratio p0/p (no unit). It goes in `WS-OUT`.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### vibrational_isentropic_pressure_ratio_u
+
+**In plain words:** Gives the same result as [vibrational_isentropic_pressure_ratio](#vibrational_isentropic_pressure_ratio) (the isentropic pressure ratio of the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, total_temperature, temperature are measured numbers.
+
+`CALL STATIC RM-VIBRATIONAL-ISENTROPIC-PRESSURE-RATIO-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUT BY REFERENCE RM-GRAD(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [vibrational_isentropic_pressure_ratio](#vibrational_isentropic_pressure_ratio), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `theta_v`, `RM-VALUES(3)` is `total_temperature`, `RM-VALUES(4)` is `temperature`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The value of the plain call in `RM-OUT-VALUE`, its standard deviation in `RM-OUT-STD-DEV`, and the gradient in `RM-GRAD(i)`.
+
+### vibrational_normal_shock
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+```cobol
+CALL STATIC "rm_comp_vibrational_normal_shock" USING BY VALUE WS-GAMMA BY VALUE WS-THETA-V BY VALUE WS-MACH BY VALUE WS-TEMP
+    BY REFERENCE WS-OUT-TAB BY REFERENCE RM-DETAIL
+    RETURNING WS-STATUS
+```
+
+**Inputs:**
+- `gamma` (no unit): the ratio of specific heats of the gas, finite and greater than 1.
+- `theta_v` (kelvin): the vibration temperature of the gas, positive and finite.
+- `mach` (no unit): the flow speed divided by the speed of sound, finite and at least 1.
+- `temperature` (kelvin): the static temperature, positive and finite.
+
+**Result:** Three numbers in `WS-OUT-TAB(1)` to `WS-OUT-TAB(3)`: the downstream-to-upstream pressure, density and temperature ratios (no unit). `WS-OUT-TAB` is a table of 3 `COMP-2` items.
+
+**Errors:** a wrong input gives `RM-INVALID-INPUT` and the name of the input in `RM-FIELD`. A case with no answer gives `RM-NO-VALUE`. A failed call leaves the result unchanged.
+
+### vibrational_normal_shock_u
+
+**In plain words:** Gives the same result as [vibrational_normal_shock](#vibrational_normal_shock) (the three ratios across a normal shock in the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, mach, temperature are measured numbers.
+
+`CALL STATIC RM-VIBRATIONAL-NORMAL-SHOCK-U USING BY REFERENCE RM-VALUES(1) BY REFERENCE RM-STD-DEVS(1) BY VALUE RM-CORR-PTR BY REFERENCE RM-OUTS-ITEM(1) BY REFERENCE RM-GRAD(1) BY REFERENCE RM-COV(1) BY REFERENCE RM-DETAIL RETURNING WS-STATUS`
+
+**Inputs:** the values and standard deviations of the inputs of [vibrational_normal_shock](#vibrational_normal_shock), in the same order and units: `RM-VALUES(1)` is `gamma`, `RM-VALUES(2)` is `theta_v`, `RM-VALUES(3)` is `mach`, `RM-VALUES(4)` is `temperature`. `RM-CORR-PTR` is `NULL` or the address of a correlation table.
+
+**Result:** The values of the plain call in `RM-OUTS-VALUE(k)` and their standard deviations in `RM-OUTS-STD-DEV(k)`, for k from 1 to `RM-VIBRATIONAL-NORMAL-SHOCK-U-OUTS`. `RM-GRAD` holds the gradient of result k by input i at position (k-1) times N plus i, and `RM-COV` holds the K by K covariance. A result without a correct deviation is NaN with a note in `RM-OUTS-NOTE`.
+
 ## Measured calls
 
 A function with `_u` at the end takes measured numbers: values with standard deviations. Use the copybook `cobol/copy/RMCOMPU.cpy` (made by a tool; do not edit it). Values and deviations are in the order of the plain call. A deviation of zero means an exact input. A result with a note still has status 0. `RM-NOTE` holds the note: its low 8 bits are the kind (`RM-NOTE-NEAR-LIMIT` or `RM-NOTE-UNAVAILABLE`), and `RM-NOTE` divided by 256 is the position of the named input.
 
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, fanno_density_ratio_propagate, fanno_friction_parameter_propagate, fanno_pressure_ratio_propagate, fanno_temperature_ratio_propagate, fanno_total_pressure_ratio_propagate, fanno_velocity_ratio_propagate, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_total_pressure_ratio_propagate, isentropic_area_ratio_propagate, isentropic_density_ratio_propagate, isentropic_pressure_ratio_propagate, isentropic_temperature_ratio_propagate, isentropic_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_propagate, conical_shock_flow_taylor_maccoll_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, expansion_fan_mach_propagate, mach_angle_propagate, prandtl_meyer_angle_propagate, prandtl_meyer_mach_propagate, prandtl_meyer_max_angle_propagate, rayleigh_density_ratio_propagate, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_propagate, rayleigh_velocity_ratio_propagate, end_wall_reflected_shock_pressure_ratio_propagate, end_wall_reflected_shock_pressure_ratio_u, oblique_shock_regular_reflection_propagate, oblique_shock_regular_reflection_u, rayleigh_mach_from_pressure_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_propagate, rayleigh_total_temperature_ratio_propagate, shock_polar_pressure_propagate, shock_polar_pressure_u, shock_polar_velocity_propagate, shock_polar_velocity_u, vibrational_gamma_propagate, vibrational_gamma_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_normal_shock_propagate, vibrational_normal_shock_u, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_density_ratio_propagate, normal_shock_density_ratio_propagate, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_propagate, normal_shock_pitot_ratio_propagate, normal_shock_pressure_ratio_propagate, normal_shock_temperature_ratio_propagate, normal_shock_total_pressure_ratio_propagate, oblique_shock_deflection_propagate, oblique_shock_downstream_mach_propagate, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_deflection_propagate, oblique_shock_sonic_wave_angle_propagate, oblique_shock_wave_angle_propagate
+Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, fanno_density_ratio_propagate, fanno_friction_parameter_propagate, fanno_pressure_ratio_propagate, fanno_temperature_ratio_propagate, fanno_total_pressure_ratio_propagate, fanno_velocity_ratio_propagate, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_total_pressure_ratio_propagate, isentropic_area_ratio_propagate, isentropic_density_ratio_propagate, isentropic_pressure_ratio_propagate, isentropic_temperature_ratio_propagate, isentropic_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_propagate, expansion_fan_mach_propagate, mach_angle_propagate, prandtl_meyer_angle_propagate, prandtl_meyer_mach_propagate, prandtl_meyer_max_angle_propagate, rayleigh_density_ratio_propagate, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_propagate, rayleigh_velocity_ratio_propagate, rayleigh_mach_from_pressure_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_propagate, rayleigh_total_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_density_ratio_propagate, normal_shock_density_ratio_propagate, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_propagate, normal_shock_pitot_ratio_propagate, normal_shock_pressure_ratio_propagate, normal_shock_temperature_ratio_propagate, normal_shock_total_pressure_ratio_propagate, oblique_shock_deflection_propagate, oblique_shock_downstream_mach_propagate, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_deflection_propagate, oblique_shock_sonic_wave_angle_propagate, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_propagate, shock_polar_velocity_propagate, shock_polar_pressure_propagate, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_propagate, vibrational_gamma_propagate, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_propagate
 
 The pipe-flow functions (isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference) are in the Rust library and the C library. This language has no wrapper for them yet, because the work of this release stopped at the C library and Python.
 
-The functions with the ending `_propagate` are the C functions that the `_u` entries call; you do not call them yourself. The 11 functions of cones, polar curves, reflections and vibration have no C measured call, so they have no `_u` entry. `batch_kernel` and the batch functions work on arrays in Rust and have no COBOL entry.
+The functions with the ending `_propagate` are the C functions that the `_u` entries call; you do not call them yourself. The 5 record functions of cones, polar curves, reflections and vibration (those with `-OUTS` in the copybook) write several results; their `_u` call has `RM-OUTS-ITEM` and `RM-COV` as shown in the copybook. `batch_kernel` and the batch functions work on arrays in Rust and have no COBOL entry.
 
 ## Release notes
 
