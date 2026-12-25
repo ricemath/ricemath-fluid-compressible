@@ -112,10 +112,16 @@ await test("Given the guide, when each example is replayed, then the shown resul
   assert.ok(module, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
   const { load } = await import("../../wasm/js/compressible.js");
   const { setEngine } = await import("../src/engine.ts");
-  const flow = (await import("../src/functions.ts")) as unknown as Record<
-    string,
-    (...args: number[]) => number
-  >;
+  const flow = {
+    ...((await import("../src/functions.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => number | number[][]
+    >),
+    ...((await import("../src/high_speed.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => number | number[][]
+    >),
+  };
   setEngine(await load(readFileSync(module)));
   const document = guide().split("\n## Technical notes\n")[0] ?? "";
   const shown = new Set<string>();
@@ -127,7 +133,10 @@ await test("Given the guide, when each example is replayed, then the shown resul
     assert.ok(fn, `${id} is not a function`);
     let actual: string;
     try {
-      actual = fn(...args.split(",").map(Number)).toPrecision(12);
+      const value = fn(...args.split(",").map(Number));
+      actual = Array.isArray(value)
+        ? (value[0] ?? []).map((n): string => n.toPrecision(12)).join(", ")
+        : value.toPrecision(12);
     } catch (error: unknown) {
       if (!(error instanceof Error)) throw error;
       actual = error.message;

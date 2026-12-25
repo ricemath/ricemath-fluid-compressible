@@ -19,7 +19,7 @@
         },
         {
           "name": "beta",
-          "description": "Shock wave angle (radians).",
+          "description": "Shock wave angle (radians), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -964,7 +964,7 @@
         },
         {
           "name": "beta",
-          "description": "Incident wave angle (radians).",
+          "description": "Incident wave angle (radians), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1362,7 +1362,7 @@
         },
         {
           "name": "beta",
-          "description": "Shock wave angle (radians).",
+          "description": "Shock wave angle (radians), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1391,7 +1391,7 @@
         },
         {
           "name": "beta",
-          "description": "Shock wave angle (radians).",
+          "description": "Shock wave angle (radians), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }

@@ -7,7 +7,7 @@ import { call, engine } from "./engine.ts";
  * @customfunction CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param beta Shock wave angle (radians).
+ * @param beta Shock wave angle (radians), finite and greater than 0.
  * @returns Row of results.
  */
 export function conical_shock_flow_taylor_maccoll(
@@ -55,7 +55,7 @@ export function conical_shock_wave_angle_taylor_maccoll(
  * @customfunction SHOCK_POLAR_VELOCITY
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param beta Shock wave angle (radians).
+ * @param beta Shock wave angle (radians), finite and greater than 0.
  * @returns Row of results.
  */
 export function shock_polar_velocity(gamma: number, mach: number, beta: number): number[][] {
@@ -68,7 +68,7 @@ export function shock_polar_velocity(gamma: number, mach: number, beta: number):
  * @customfunction SHOCK_POLAR_PRESSURE
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param beta Shock wave angle (radians).
+ * @param beta Shock wave angle (radians), finite and greater than 0.
  * @returns Row of results.
  */
 export function shock_polar_pressure(gamma: number, mach: number, beta: number): number[][] {
@@ -81,7 +81,7 @@ export function shock_polar_pressure(gamma: number, mach: number, beta: number):
  * @customfunction OBLIQUE_SHOCK_REGULAR_REFLECTION
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param beta Incident wave angle (radians).
+ * @param beta Incident wave angle (radians), finite and greater than 0.
  * @param branch Shock branch (no unit): 0 weak, 1 strong; finite whole number.
  * @returns Row of results.
  */
