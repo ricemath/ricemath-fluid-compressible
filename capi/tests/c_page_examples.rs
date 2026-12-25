@@ -1,5 +1,6 @@
 //! Each C example of docs/c-api.md compiles, runs, and prints the text that the page shows.
 #[cfg(test)]
+/// Helper that checks whether a program starts.
 pub mod tool_present;
 #[cfg(test)]
 mod tests {

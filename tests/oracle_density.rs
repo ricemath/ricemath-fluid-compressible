@@ -1,4 +1,5 @@
 //! Given/When/Then checks for density grids and destination protection, without oracle dependencies.
+/// Helper that checks whether a program starts.
 pub mod tool_present;
 use tool_present::tool_present;
 use std::process::Command;

@@ -1,6 +1,7 @@
 //! Runs the Ada measured-overload check against `tests/data/uncertain_reference.tsv`.
 //! The check program is built from `ada/examples/examples.gpr`; the test is
 //! skipped when the binary is absent (Ada tools are optional, as in the gate).
+/// Helper that checks whether a program starts.
 pub mod tool_present;
 use tool_present::tool_present;
 use std::path::Path;

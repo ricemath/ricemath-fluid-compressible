@@ -1,5 +1,6 @@
 //! The optional uncertainty C ABI: layouts, notes, error translation and commit; C99 and C++ headers.
 #[cfg(test)]
+/// Helper that checks whether a program starts.
 pub mod tool_present;
 #[cfg(test)]
 mod tests {
