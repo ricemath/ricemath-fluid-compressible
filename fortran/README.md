@@ -697,6 +697,219 @@ Each call below also accepts a last argument `detail`.
 
 **Result:** The shock angle (radian) of the branch that you chose.
 
+### conical_shock_flow_taylor_maccoll
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+- **Call:** `call conical_shock_flow_taylor_maccoll(gamma, mach, beta, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** An array `out(3)`: cone_angle, surface_mach, surface_pressure_ratio.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
+
+### conical_shock_max_cone_angle_taylor_maccoll
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+- **Call:** `call conical_shock_max_cone_angle_taylor_maccoll(gamma, mach, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+### conical_shock_wave_angle_taylor_maccoll
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+- **Call:** `call conical_shock_wave_angle_taylor_maccoll(gamma, mach, theta, branch, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `theta` | number | radian | The cone half angle. | It is finite and above 0. |
+  | `branch` | integer | no unit | Which of the two possible shocks you want. | `rm_weak` or `rm_strong`. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
+
+### shock_polar_velocity
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+- **Call:** `call shock_polar_velocity(gamma, mach, beta, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** An array `out(2)`: u, v.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Oblique-shock relations and the density jump.
+
+### shock_polar_pressure
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+- **Call:** `call shock_polar_pressure(gamma, mach, beta, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** An array `out(2)`: deflection, pressure_ratio.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+### oblique_shock_regular_reflection
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+- **Call:** `call oblique_shock_regular_reflection(gamma, mach, beta, branch, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+  | `branch` | integer | no unit | Which of the two possible shocks you want. | `rm_weak` or `rm_strong`. |
+
+- **Result:** An array `out(6)`: deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
+
+### end_wall_reflected_shock_pressure_ratio
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+- **Call:** `call end_wall_reflected_shock_pressure_ratio(gamma, mach, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+### vibrational_gamma
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+- **Call:** `call vibrational_gamma(gamma, theta_v, temperature, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+### vibrational_isentropic_mach
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+- **Call:** `call vibrational_isentropic_mach(gamma, theta_v, total_temperature, temperature, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+### vibrational_isentropic_pressure_ratio
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+- **Call:** `call vibrational_isentropic_pressure_ratio(gamma, theta_v, total_temperature, temperature, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Exponential of the temperature-dependent entropy difference.
+
+### vibrational_normal_shock
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+- **Call:** `call vibrational_normal_shock(gamma, theta_v, mach, temperature, out, status)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** An array `out(3)`: pressure_ratio, density_ratio, temperature_ratio.
+- **Errors:** `status` is not `rm_ok` and `out` is NaN.
+  - An input is outside its allowed range (`rm_invalid_input`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
+- **Method:** Bisection of the energy balance with mass and momentum conservation.
+
+
 Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate, isothermal_choke_pressure_ratio, isothermal_mass_flux, isothermal_outlet_pressure, isothermal_inlet_pressure, adiabatic_mass_flux, volumetric_flow_at_reference
 
 ## Release notes

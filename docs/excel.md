@@ -59,6 +59,10 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 
 | Name | What it does |
 | --- | --- |
+| [`CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL`](#conical_shock_flow_taylor_maccoll) | Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow. |
+| [`CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL`](#conical_shock_max_cone_angle_taylor_maccoll) | Tells you the widest sharp cone whose shock can remain attached at the given speed. |
+| [`CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL`](#conical_shock_wave_angle_taylor_maccoll) | Tells you the shock angle around a sharp cone when you know the cone half angle. |
+| [`END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO`](#end_wall_reflected_shock_pressure_ratio) | Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube. |
 | [`EXPANSION_FAN_MACH`](#expansion_fan_mach) | Tells you the Mach number after a flow turns around a convex corner. |
 | [`FANNO_DENSITY_RATIO`](#fanno_density_ratio) | Tells you how the density compares with its value at Mach 1 in a duct with friction. |
 | [`FANNO_FRICTION_PARAMETER`](#fanno_friction_parameter) | Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. |
@@ -94,6 +98,7 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 | [`OBLIQUE_SHOCK_DOWNSTREAM_MACH`](#oblique_shock_downstream_mach) | Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock. |
 | [`OBLIQUE_SHOCK_MAX_DEFLECTION`](#oblique_shock_max_deflection) | Tells you the largest turn that an attached slanted shock can make at a given Mach number. |
 | [`OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE`](#oblique_shock_max_deflection_wave_angle) | Tells you the angle of the shock when the turn is the largest one possible. |
+| [`OBLIQUE_SHOCK_REGULAR_REFLECTION`](#oblique_shock_regular_reflection) | Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall. |
 | [`OBLIQUE_SHOCK_SONIC_DEFLECTION`](#oblique_shock_sonic_deflection) | Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1. |
 | [`OBLIQUE_SHOCK_SONIC_WAVE_ANGLE`](#oblique_shock_sonic_wave_angle) | Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. |
 | [`OBLIQUE_SHOCK_WAVE_ANGLE`](#oblique_shock_wave_angle) | Tells you the angle of the shock that a wedge makes, when you know the wedge turn. |
@@ -109,6 +114,12 @@ Each name starts with `COMPRESSIBLE.`. Select a name to go to its section.
 | [`RAYLEIGH_TOTAL_PRESSURE_RATIO`](#rayleigh_total_pressure_ratio) | Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating. |
 | [`RAYLEIGH_TOTAL_TEMPERATURE_RATIO`](#rayleigh_total_temperature_ratio) | Tells you how much heat the flow can still take before it reaches Mach 1. |
 | [`RAYLEIGH_VELOCITY_RATIO`](#rayleigh_velocity_ratio) | Tells you how the gas speed compares with its value at Mach 1 in a duct with heating. |
+| [`SHOCK_POLAR_PRESSURE`](#shock_polar_pressure) | Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states. |
+| [`SHOCK_POLAR_VELOCITY`](#shock_polar_velocity) | Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction. |
+| [`VIBRATIONAL_GAMMA`](#vibrational_gamma) | Tells you how molecular vibration changes the way a hot gas stores heat. |
+| [`VIBRATIONAL_ISENTROPIC_MACH`](#vibrational_isentropic_mach) | Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration. |
+| [`VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO`](#vibrational_isentropic_pressure_ratio) | Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration. |
+| [`VIBRATIONAL_NORMAL_SHOCK`](#vibrational_normal_shock) | Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate. |
 
 Arguments:
 
@@ -1325,6 +1336,219 @@ Arguments:
   ```
 
 - **Method:** Closed formula of the Mach number and gamma.
+
+### `CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** One row of 3 numbers (it spills into 3 cells): cone_angle, surface_mach, surface_pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
+
+### `CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+### `CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL`
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+- **Call:** `=COMPRESSIBLE.CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL(gamma, mach, theta, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `theta` | number | radian | The cone half angle. | It is finite and above 0. |
+  | `branch` | integer | no unit | Which of the two possible shocks you want. | 0 (weak) or 1 (strong). |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
+
+### `SHOCK_POLAR_VELOCITY`
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+- **Call:** `=COMPRESSIBLE.SHOCK_POLAR_VELOCITY(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** One row of 2 numbers (it spills into 2 cells): u, v.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Oblique-shock relations and the density jump.
+
+### `SHOCK_POLAR_PRESSURE`
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+- **Call:** `=COMPRESSIBLE.SHOCK_POLAR_PRESSURE(gamma, mach, beta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** One row of 2 numbers (it spills into 2 cells): deflection, pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+### `OBLIQUE_SHOCK_REGULAR_REFLECTION`
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_REGULAR_REFLECTION(gamma, mach, beta, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+  | `branch` | integer | no unit | Which of the two possible shocks you want. | 0 (weak) or 1 (strong). |
+
+- **Result:** One row of 6 numbers (it spills into 6 cells): deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
+
+### `END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO`
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+- **Call:** `=COMPRESSIBLE.END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO(gamma, mach)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+### `VIBRATIONAL_GAMMA`
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_GAMMA(gamma, theta_v, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+### `VIBRATIONAL_ISENTROPIC_MACH`
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH(gamma, theta_v, total_temperature, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+### `VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO`
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO(gamma, theta_v, total_temperature, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Exponential of the temperature-dependent entropy difference.
+
+### `VIBRATIONAL_NORMAL_SHOCK`
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+- **Call:** `=COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK(gamma, theta_v, mach, temperature)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** One row of 3 numbers (it spills into 3 cells): pressure_ratio, density_ratio, temperature_ratio.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - No value exists for the inputs (cell `#NUM!`), or the solver did not finish (cell `#VALUE!`). Change the inputs.
+- **Method:** Bisection of the energy balance with mass and momentum conservation.
+
 
 ## Errors
 

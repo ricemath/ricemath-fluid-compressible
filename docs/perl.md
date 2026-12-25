@@ -1971,6 +1971,219 @@ f32: 1.647509
 
 - **Method:** Inverts the closed formula of the pressure ratio.
 
+### `conical_shock_flow_taylor_maccoll`
+
+**In plain words:** Tells you the cone shape and surface flow that fit a known shock angle around a sharp cone pointed into the flow.
+
+- **Call:** `conical_shock_flow_taylor_maccoll($gamma, $mach, $beta)`. Single precision: `conical_shock_flow_taylor_maccoll_f32($gamma, $mach, $beta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** A list of 3 numbers: cone_angle, surface_mach, surface_pressure_ratio.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
+
+### `conical_shock_max_cone_angle_taylor_maccoll`
+
+**In plain words:** Tells you the widest sharp cone whose shock can remain attached at the given speed.
+
+- **Call:** `conical_shock_max_cone_angle_taylor_maccoll($gamma, $mach)`. Single precision: `conical_shock_max_cone_angle_taylor_maccoll_f32($gamma, $mach)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+### `conical_shock_wave_angle_taylor_maccoll`
+
+**In plain words:** Tells you the shock angle around a sharp cone when you know the cone half angle.
+
+- **Call:** `conical_shock_wave_angle_taylor_maccoll($gamma, $mach, $theta, $branch)`. Single precision: `conical_shock_wave_angle_taylor_maccoll_f32($gamma, $mach, $theta, $branch)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `theta` | number | radian | The cone half angle. | It is finite and above 0. |
+  | `branch` | string or integer | no unit | Which of the two possible shocks you want. | `'weak'` or 0; `'strong'` or 1. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
+
+### `shock_polar_velocity`
+
+**In plain words:** Tells you the two parts of the speed behind a slanted shock so you can draw how the flow changes direction.
+
+- **Call:** `shock_polar_velocity($gamma, $mach, $beta)`. Single precision: `shock_polar_velocity_f32($gamma, $mach, $beta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** A list of 2 numbers: u, v.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Oblique-shock relations and the density jump.
+
+### `shock_polar_pressure`
+
+**In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
+
+- **Call:** `shock_polar_pressure($gamma, $mach, $beta)`. Single precision: `shock_polar_pressure_f32($gamma, $mach, $beta)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+
+- **Result:** A list of 2 numbers: deflection, pressure_ratio.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+### `oblique_shock_regular_reflection`
+
+**In plain words:** Tells you the flow state after a slanted shock hits a flat wall and a second shock turns the flow back along the wall.
+
+- **Call:** `oblique_shock_regular_reflection($gamma, $mach, $beta, $branch)`. Single precision: `oblique_shock_regular_reflection_f32($gamma, $mach, $beta, $branch)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `beta` | number | radian | The shock wave angle. | It is finite, from the Mach angle to pi/2. |
+  | `branch` | string or integer | no unit | Which of the two possible shocks you want. | `'weak'` or 0; `'strong'` or 1. |
+
+- **Result:** A list of 6 numbers: deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
+
+### `end_wall_reflected_shock_pressure_ratio`
+
+**In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
+
+- **Call:** `end_wall_reflected_shock_pressure_ratio($gamma, $mach)`. Single precision: `end_wall_reflected_shock_pressure_ratio_f32($gamma, $mach)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+### `vibrational_gamma`
+
+**In plain words:** Tells you how molecular vibration changes the way a hot gas stores heat.
+
+- **Call:** `vibrational_gamma($gamma, $theta_v, $temperature)`. Single precision: `vibrational_gamma_f32($gamma, $theta_v, $temperature)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+### `vibrational_isentropic_mach`
+
+**In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
+
+- **Call:** `vibrational_isentropic_mach($gamma, $theta_v, $total_temperature, $temperature)`. Single precision: `vibrational_isentropic_mach_f32($gamma, $theta_v, $total_temperature, $temperature)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+### `vibrational_isentropic_pressure_ratio`
+
+**In plain words:** Tells you how pressure changes between a hot gas at rest and the moving gas while allowing molecular vibration.
+
+- **Call:** `vibrational_isentropic_pressure_ratio($gamma, $theta_v, $total_temperature, $temperature)`. Single precision: `vibrational_isentropic_pressure_ratio_f32($gamma, $theta_v, $total_temperature, $temperature)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `total_temperature` | number | kelvin | The total temperature. | It is finite and above 0. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A number.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Exponential of the temperature-dependent entropy difference.
+
+### `vibrational_normal_shock`
+
+**In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
+
+- **Call:** `vibrational_normal_shock($gamma, $theta_v, $mach, $temperature)`. Single precision: `vibrational_normal_shock_f32($gamma, $theta_v, $mach, $temperature)`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | It is finite and greater than 1. |
+  | `theta_v` | number | kelvin | The vibrational temperature of the gas. | It is finite and above 0. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | It is finite and at least 1 for a shock function, and above 0 for a vibrational gas. |
+  | `temperature` | number | kelvin | The static temperature. | It is finite and above 0. |
+
+- **Result:** A list of 3 numbers: pressure_ratio, density_ratio, temperature_ratio.
+- **Errors:** the function throws an error object (see [Errors](#errors)).
+  - An input is outside its allowed range (`Error::InvalidInput`). Correct the input and call again.
+  - No value exists, or the solver does not finish (`Error::NoValue`, `Error::NoConvergence`). Correct the input and call again.
+- **Method:** Bisection of the energy balance with mass and momentum conservation.
+
+
 ## Measured inputs
 
 Each function also takes a measured input in place of a number. Write `{ value => 2, std_dev => 0.02 }` where the number goes.
