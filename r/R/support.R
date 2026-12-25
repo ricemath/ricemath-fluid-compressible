@@ -92,7 +92,7 @@ rm_propagate <- function(native, names, reals, codes = list()) {
     found <- found || r != 0
   }
   if (found) corr <- as.double(t(m))
-  answer <- do.call(native, c(list(values, stds, corr), codes))
+  answer <- do.call(.Call, c(list(native, values, stds, corr), codes))
   if (answer[[2L]] != 0L) {
     position <- answer[[3L]]
     input <- if (position >= 0L && position < n) names[position + 1L] else NA_character_
