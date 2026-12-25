@@ -18,7 +18,6 @@
 #![expect(
     clippy::indexing_slicing,
     clippy::many_single_char_names,
-    clippy::similar_names,
     reason = "fixed-size gradient arrays; the symbols k, r, p0, t0 of the gas-dynamics notation"
 )]
 
@@ -767,7 +766,10 @@ pub fn discharge_mass_flow_u<T: Float>(
     } else {
         let (k64, x) = (k.to_f64(), back_pressure.to_f64() / p64);
         let c = Float::sqrt(2.0 * k64 / (k64 - 1.0));
-        let (u, v) = (Float::exp(2.0 / k64 * Float::ln(x)), Float::exp((k64 + 1.0) / k64 * Float::ln(x)));
+        let (u, v) = (
+            Float::exp(2.0 / k64 * Float::ln(x)),
+            Float::exp((k64 + 1.0) / k64 * Float::ln(x)),
+        );
         let f = c * Float::sqrt(u - v);
         let fp = c * (2.0 / k64 * u / x - (k64 + 1.0) / k64 * v / x) / (2.0 * Float::sqrt(u - v));
         (pre * (f - x * fp), pre * fp)
