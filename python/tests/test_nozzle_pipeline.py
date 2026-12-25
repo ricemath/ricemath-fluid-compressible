@@ -3,9 +3,11 @@
 
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
-from pyrmathfluidcompressible import FluidCompressibleError, nozzle_pipeline as np_
+from pyrmathfluidcompressible import FluidCompressibleError
+from pyrmathfluidcompressible import nozzle_pipeline as np_
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = (ROOT / "tests/data/nozzle_reference.tsv").read_text(encoding="utf-8")
@@ -51,7 +53,8 @@ def test_pipeline_cases() -> None:
     assert len(cases) == 60
     for row in cases:
         name = np_.FORMULAS[int(row[0])]
-        keys = dict(zip("sg t_avg length diameter p1 p2 z_avg efficiency viscosity".split(), row[1:10]))
+        keys: dict[str, Any] = dict(zip(
+            ["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity"], row[1:10]))
         q = row[10]
         close(np_.pipeline_flow(name, **keys), q, 1e-12)
         close(np_.pipeline_inlet_pressure(name, q, **keys), keys["p1"], 1e-10)

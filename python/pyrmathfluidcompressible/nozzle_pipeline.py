@@ -23,8 +23,68 @@ FORMULAS = (
     "igt",
 )
 REGIMES = ("subsonic", "shock_inside", "overexpanded", "design", "underexpanded")
-_FIELDS = "sg t_avg length diameter p1 p2 z_avg efficiency viscosity t_std p_std".split()
+_FIELDS = ("sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std")
 _DEFAULTS = {"z_avg": 1.0, "efficiency": 1.0, "viscosity": 1e-5, "t_std": 288.7, "p_std": 101325.0}
+
+
+__all__ = [
+    "FORMULAS",
+    "REGIMES",
+    "_discharge",
+    "_discharge_f32",
+    "compression_power",
+    "compression_power_f32",
+    "compression_power_mass",
+    "compression_power_mass_f32",
+    "isentropic_efficiency_from_polytropic",
+    "isentropic_efficiency_from_polytropic_f32",
+    "isentropic_t_rise_compression",
+    "isentropic_t_rise_compression_f32",
+    "isentropic_work_compression",
+    "isentropic_work_compression_f32",
+    "isothermal_work_compression",
+    "isothermal_work_compression_f32",
+    "nozzle_characteristic_velocity",
+    "nozzle_characteristic_velocity_f32",
+    "nozzle_choked_flow_parameter",
+    "nozzle_choked_flow_parameter_f32",
+    "nozzle_choked_mass_flow",
+    "nozzle_choked_mass_flow_f32",
+    "nozzle_critical_pressure_ratio",
+    "nozzle_critical_pressure_ratio_f32",
+    "nozzle_discharge_mass_flow",
+    "nozzle_discharge_mass_flow_f32",
+    "nozzle_mass_flow",
+    "nozzle_mass_flow_f32",
+    "nozzle_mass_flow_parameter",
+    "nozzle_mass_flow_parameter_f32",
+    "nozzle_pressure_ratios",
+    "nozzle_pressure_ratios_f32",
+    "nozzle_regime",
+    "nozzle_regime_f32",
+    "nozzle_shock_location",
+    "nozzle_shock_location_f32",
+    "nozzle_specific_impulse",
+    "nozzle_specific_impulse_f32",
+    "nozzle_throat_area_for_mass_flow",
+    "nozzle_throat_area_for_mass_flow_f32",
+    "nozzle_thrust",
+    "nozzle_thrust_coefficient",
+    "nozzle_thrust_coefficient_f32",
+    "nozzle_thrust_f32",
+    "pipeline_diameter",
+    "pipeline_flow",
+    "pipeline_flow_all",
+    "pipeline_inlet_pressure",
+    "pipeline_length",
+    "pipeline_outlet_pressure",
+    "polytropic_efficiency_from_exponent",
+    "polytropic_efficiency_from_exponent_f32",
+    "polytropic_efficiency_from_isentropic",
+    "polytropic_efficiency_from_isentropic_f32",
+    "polytropic_exponent",
+    "polytropic_exponent_f32",
+]
 
 
 class _Input(ctypes.Structure):
@@ -56,7 +116,6 @@ def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[...
             return out[0] if count == 1 else tuple(out)
 
         function.__name__ = name + ("_f32" if single else "")
-        function.__doc__ = f"Call `rm_comp_{function.__name__}`; a non-zero status raises its error."
         return function
 
     return make(False), make(True)
@@ -86,18 +145,20 @@ def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[...
 (compression_power_mass, compression_power_mass_f32) = _simple("compression_power_mass")
 
 
-def nozzle_discharge_mass_flow(area: float, p0: float, t0: float, back_pressure: float,
-                               k: float, r: float, discharge_coefficient: float) -> tuple[float, bool]:
-    """Return the mass flow in kg/s and whether the nozzle is choked."""
-    flow, choked = _discharge(area, p0, t0, back_pressure, k, r, discharge_coefficient)
-    return flow, choked == 1.0
+def _discharge_pair(single: bool) -> Callable[..., tuple[float, bool]]:
+    raw = _discharge_f32 if single else _discharge
+
+    def function(area: float, p0: float, t0: float, back_pressure: float,
+                 k: float, r: float, discharge_coefficient: float) -> tuple[float, bool]:
+        """Return the mass flow in kg/s and whether the nozzle is choked."""
+        flow, choked = raw(area, p0, t0, back_pressure, k, r, discharge_coefficient)
+        return flow, choked == 1.0
+
+    return function
 
 
-def nozzle_discharge_mass_flow_f32(area: float, p0: float, t0: float, back_pressure: float,
-                                   k: float, r: float, discharge_coefficient: float) -> tuple[float, bool]:
-    """Return the mass flow in kg/s and whether the nozzle is choked (float32)."""
-    flow, choked = _discharge_f32(area, p0, t0, back_pressure, k, r, discharge_coefficient)
-    return flow, choked == 1.0
+nozzle_discharge_mass_flow = _discharge_pair(False)
+nozzle_discharge_mass_flow_f32 = _discharge_pair(True)
 
 
 def nozzle_regime(area_ratio: float, back_pressure_ratio: float, k: float, *, single: bool = False) -> str:
@@ -113,7 +174,7 @@ def nozzle_regime_f32(area_ratio: float, back_pressure_ratio: float, k: float) -
 
 
 def _struct(single: bool, values: dict[str, float]) -> Any:
-    full = {**_DEFAULTS, **values}
+    full = _DEFAULTS | values
     unknown = set(full) - set(_FIELDS)
     if unknown or any(name not in full for name in _FIELDS):
         raise TypeError(f"the pipeline input needs {_FIELDS}; got {sorted(values)}")
@@ -163,7 +224,6 @@ def _solver(name: str) -> Callable[..., float]:
         return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single)[0]
 
     function.__name__ = f"pipeline_{name}"
-    function.__doc__ = f"Solve {name} for the flow `q`; the other inputs are keywords (SI)."
     return function
 
 
