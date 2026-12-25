@@ -76,7 +76,7 @@ async function packagedBytes() {
  * Instantiate bytes or a compiled module with no imports. With no argument, load the module
  * file that the npm package holds next to this file.
  * @param {BufferSource | WebAssembly.Module} [source] Module bytes or a compiled module.
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions, highSpeed: {readonly f64: object, readonly f32: object}}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions, highSpeed: {readonly f64: object, readonly f32: object}, pipeFlow: {readonly f64: object, readonly f32: object}}>}
  */
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
