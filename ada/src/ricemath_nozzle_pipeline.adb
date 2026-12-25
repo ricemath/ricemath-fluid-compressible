@@ -570,7 +570,8 @@ package body Ricemath_Nozzle_Pipeline is
       Visc : constant F.Result :=
         Maybe (Par_Of (Formula).Mu = 0.0, Mid, "viscosity", I.Viscosity);
       R    : constant F.Result :=
-        Then_Positive (Then_Positive (Visc, "t_std", I.T_Std), "p_std", I.P_Std);
+        Then_Positive
+          (Then_Positive (Visc, "t_std", I.T_Std), "p_std", I.P_Std);
    begin
       if Skip_P1 or else Skip_P2 then
          return R;
