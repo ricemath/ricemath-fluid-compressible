@@ -87,7 +87,9 @@ def test_wheel_contents() -> None:
     maturin = config["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == MODULE
-    assert "pyo3/abi3-py311" in maturin["features"]
+    manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    assert manifest["features"]["default"] == ["abi3"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
     names = zipfile.ZipFile(wheel_path()).namelist()
     assert re.search(r"-cp311-abi3-", wheel_path().name), wheel_path().name
     native = r"pyrmathfluidcompressible/_native_pyo3[.\w-]*\.(so|pyd)"
