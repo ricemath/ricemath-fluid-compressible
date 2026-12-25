@@ -657,7 +657,19 @@ test("platform workflows retain the template matrices and library replay", () =>
     );
     const matrix = (source) =>
       source.match(/^      matrix:\n[\s\S]*?(?=^    [a-z])/gm);
-    assert.deepEqual(matrix(text), matrix(template), name);
+    // c-release.yml adds a level to each entry and 5 entries (D214); the rest must match the template.
+    const own = (source) => {
+      if (name !== "c-release.yml") return matrix(source);
+      const parts = matrix(source)[0]
+        .replace(/^            level: .*\n/gm, "")
+        .split(/(?=^          - target:)/m);
+      const kept = parts.filter(
+        (part, i) => template.includes(part) && parts.indexOf(part) === i,
+      );
+      assert.equal(parts.length - kept.length, 5, "added matrix entries");
+      return [kept.join("")];
+    };
+    assert.deepEqual(own(text), matrix(template), name);
     assert.doesNotMatch(text, /ricemath-roots|pyrmathroots|catalog/);
     assert.match(text, /GIT_CONFIG_VALUE_0: ['"]false['"]/);
     assert.match(text, /GIT_CONFIG_VALUE_1: lf/);

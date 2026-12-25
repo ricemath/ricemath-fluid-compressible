@@ -140,6 +140,25 @@ These targets are supported:
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
 
+### Archive table
+
+| Archive name stem | Processor | Use |
+| --- | --- | --- |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-unknown-linux-gnu` | any x86-64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-aarch64-unknown-linux-gnu` | ARM64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-apple-darwin` | any x86-64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-aarch64-apple-darwin` | ARM64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-pc-windows-msvc` | any x86-64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-aarch64-pc-windows-msvc` | Windows on ARM64 | normal, recommended |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | optional level build |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | optional level build |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | optional level build |
+| `ricemath-fluid-compressible-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | optional level build |
+
+Use the normal archive unless you need a level build. The level builds use no fused multiply-add, so the results are bit-equal to the normal archive. A level archive is replayed against the normal results before release. If the build machine has no x86-64-v4 processor, the archive is built and not run, and the release text says so.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows lines such as `x86-64-v3 (supported, searched)`. A program stops on a processor below the level of its archive.
+
 Each archive holds the C99 header in `include`, the shared and static libraries in `lib`, and the license files.
 
 Each release also has the file `SHA256SUMS.txt`. Put the archives and this file in one folder. Then verify the archives:
