@@ -1,6 +1,0 @@
-- Plan: make tests that start cc/c++/python3 skip when tool missing (tool_present helper), keep gate failing under RICEMATH_REPO_TESTS=1, prove with stripped PATH run.
-- Review findings concern gate.sh assertions and tool_present wiring in tests/ada_*.rs, scope_gate_check.rs; check those first.
-- 14:35 started no-tool proof run in background, log /tmp/proof_run.log
-- 2026-12-25T20:36:54Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: README.md, ada/src/ricemath_pipe_flow.adb, ada/src/ricemath_pipe_flow.ads, ada/tests/run_tests-pipe_flow_tests.adb, ada/tests/run_tests.adb, docs/ada.md, docs/excel.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-fbefbbf4b7e34dfdb996b94b4fdb54e5.md, examples/validation_report.rs.
-- 2026-12-25T20:37:59Z launcher: no commit for 63 s; 185 s elapsed. Files changed so far: README.md, ada/src/ricemath_pipe_flow.adb, ada/src/ricemath_pipe_flow.ads, ada/tests/run_tests-pipe_flow_tests.adb, ada/tests/run_tests.adb, docs/ada.md, docs/excel.md, docs/pages/functions.md, docs/perl.md, docs/validation-report.json, docs/worker-notes/demand-fbefbbf4b7e34dfdb996b94b4fdb54e5.md, examples/validation_report.rs.
-- 14:38 proof run EXIT 0, 699 passed, 22 SKIP; node gate-prereq test checked; committing
