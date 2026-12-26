@@ -22,7 +22,7 @@ use crate::float::Float;
 /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
 /// ```
 pub use num_core::Fraction;
-pub use num_core::measured::{Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// One output of a function with more outputs.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
