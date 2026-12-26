@@ -9,7 +9,7 @@ type Row = (number | string)[][];
 
 /** An empty standard deviation cell counts as 0. */
 function pair(value: number, stdDev: number): MeasuredInput {
-  const empty = (stdDev as unknown) === null || (stdDev as unknown) === "" || stdDev === undefined;
+  const empty = (stdDev as unknown) === null || (stdDev as unknown) === "";
   return { value, stdDev: empty ? 0 : stdDev };
 }
 

@@ -24,8 +24,12 @@ const rows = text
   .filter((line) => line && !line.startsWith("#"))
   .map((line) => line.split("\t"))
   .filter((f) => f.length === 10);
-const close = (got: number, want: number): void =>
-  assert.ok(Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want)), `${got} against ${want}`);
+const close = (got: number, want: number): void => {
+  assert.ok(
+    Math.abs(got - want) <= 1e-9 * Math.max(1, Math.abs(want)),
+    `${String(got)} against ${String(want)}`,
+  );
+};
 
 await test("Given the reference table, when the _U functions run, then value and std_dev agree", (): void => {
   let used = 0;
@@ -48,20 +52,18 @@ await test("Given the reference table, when the _U functions run, then value and
 });
 
 await test("Given empty std_dev cells, when called, then the std_dev is 0", (): void => {
-  const f = bound.isentropic_pressure_ratio_u as Fn;
-  const empty = f(1.4, 2, null as unknown as number, "" as unknown as number);
+  const f = bound.isentropic_pressure_ratio_u!s number, "" as unknown as number);
   assert.equal(empty[0]?.[1], 0);
   assert.equal(empty[0]?.[2], "");
 });
 
 await test("Given a bad std_dev, when called, then the error names std_dev", (): void => {
-  const f = bound.isentropic_pressure_ratio_u as Fn;
-  for (const bad of [-1, Infinity, NaN]) assert.throws(() => f(1.4, 2, 0, bad), /std_dev|stdDev/);
+  const f = bound.isentropic_pressure_ratio_u!;
+  !onst!f [-!init!]) a!thro!=> f!2, 0!, /s!|stdDev/);
 });
 
 await test("Given a value near a limit, when called, then the note names the input", (): void => {
-  const f = bound.isentropic_pressure_ratio_u as Fn;
-  const row = f(1.4, 0.01, 0, 0.01)[0] ?? [];
-  assert.match(String(row[2]), /near_limit: mach/);
-  assert.ok(Number.isFinite(Number(row[0])) && Number.isFinite(Number(row[1])));
+  const f = bound.isentropic_pressure_ratio_u!;
+  const! f(1.4, 0!, 0.01)[0!];
+  asse!ch(String!]), /near!: mach/);!ert.ok(Nu!sFinite(N!row[0])) && Number.isFinite(Number(row[1])));
 });
