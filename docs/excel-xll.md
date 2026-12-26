@@ -104,6 +104,41 @@ error-detail arguments internally. It does not expose the f32 entry points.
 | `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_MACH` | gamma (1), theta_v (K), total_temperature (K), temperature (K) | `rm_comp_vibrational_isentropic_mach` |
 | `COMPRESSIBLE.VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO` | gamma (1), theta_v (K), total_temperature (K), temperature (K) | `rm_comp_vibrational_isentropic_pressure_ratio` |
 | `COMPRESSIBLE.VIBRATIONAL_NORMAL_SHOCK` | gamma (1), theta_v (K), mach (1), temperature (K) | `rm_comp_vibrational_normal_shock` |
+| `COMPRESSIBLE.NOZZLE_MASS_FLOW_PARAMETER` | mach (1), k (1) | `rm_comp_nozzle_mass_flow_parameter` |
+| `COMPRESSIBLE.NOZZLE_CHOKED_FLOW_PARAMETER` | k (1) | `rm_comp_nozzle_choked_flow_parameter` |
+| `COMPRESSIBLE.NOZZLE_MASS_FLOW` | area (m^2), mach (1), p0 (Pa), t0 (K), k (1), r (J/(kg K)) | `rm_comp_nozzle_mass_flow` |
+| `COMPRESSIBLE.NOZZLE_CHOKED_MASS_FLOW` | throat_area (m^2), p0 (Pa), t0 (K), k (1), r (J/(kg K)) | `rm_comp_nozzle_choked_mass_flow` |
+| `COMPRESSIBLE.NOZZLE_THROAT_AREA_FOR_MASS_FLOW` | mdot (kg/s), p0 (Pa), t0 (K), k (1), r (J/(kg K)) | `rm_comp_nozzle_throat_area_for_mass_flow` |
+| `COMPRESSIBLE.NOZZLE_CRITICAL_PRESSURE_RATIO` | k (1) | `rm_comp_nozzle_critical_pressure_ratio` |
+| `COMPRESSIBLE.NOZZLE_THRUST_COEFFICIENT` | area_ratio (1), ambient_pressure_ratio (1), k (1) | `rm_comp_nozzle_thrust_coefficient` |
+| `COMPRESSIBLE.NOZZLE_THRUST` | throat_area (m^2), p0 (Pa), coefficient (1) | `rm_comp_nozzle_thrust` |
+| `COMPRESSIBLE.NOZZLE_CHARACTERISTIC_VELOCITY` | t0 (K), k (1), r (J/(kg K)) | `rm_comp_nozzle_characteristic_velocity` |
+| `COMPRESSIBLE.NOZZLE_SPECIFIC_IMPULSE` | thrust_coefficient (1), characteristic_velocity (m/s) | `rm_comp_nozzle_specific_impulse` |
+| `COMPRESSIBLE.NOZZLE_DISCHARGE_MASS_FLOW` | area (m^2), p0 (Pa), t0 (K), back_pressure (Pa), k (1), r (J/(kg K)), discharge_coefficient (1) | `rm_comp_nozzle_discharge_mass_flow` |
+| `COMPRESSIBLE.NOZZLE_PRESSURE_RATIOS` | area_ratio (1), k (1) | `rm_comp_nozzle_pressure_ratios` |
+| `COMPRESSIBLE.NOZZLE_SHOCK_LOCATION` | area_ratio (1), back_pressure_ratio (1), k (1) | `rm_comp_nozzle_shock_location` |
+| `COMPRESSIBLE.ISOTHERMAL_WORK_COMPRESSION` | p1 (Pa), p2 (Pa), t (K), z (1) | `rm_comp_isothermal_work_compression` |
+| `COMPRESSIBLE.ISENTROPIC_WORK_COMPRESSION` | t1 (K), k (1), p1 (Pa), p2 (Pa), z (1), eta (1) | `rm_comp_isentropic_work_compression` |
+| `COMPRESSIBLE.ISENTROPIC_T_RISE_COMPRESSION` | t1 (K), p1 (Pa), p2 (Pa), k (1), eta (1) | `rm_comp_isentropic_t_rise_compression` |
+| `COMPRESSIBLE.POLYTROPIC_EXPONENT` | k (1), eta_p (1) | `rm_comp_polytropic_exponent` |
+| `COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_EXPONENT` | k (1), n (1) | `rm_comp_polytropic_efficiency_from_exponent` |
+| `COMPRESSIBLE.ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC` | pressure_ratio (1), k (1), eta_p (1) | `rm_comp_isentropic_efficiency_from_polytropic` |
+| `COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC` | pressure_ratio (1), k (1), eta_s (1) | `rm_comp_polytropic_efficiency_from_isentropic` |
+| `COMPRESSIBLE.COMPRESSION_POWER` | work_per_mol (J/mol), molar_flow (mol/s) | `rm_comp_compression_power` |
+| `COMPRESSIBLE.COMPRESSION_POWER_MASS` | work_per_mol (J/mol), molar_mass (kg/mol), mass_flow (kg/s) | `rm_comp_compression_power_mass` |
+| `COMPRESSIBLE.NOZZLE_REGIME` | area_ratio (1), back_pressure_ratio (1), k (1) | `rm_comp_nozzle_regime` |
+| `COMPRESSIBLE.PIPELINE_FLOW` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa), formula (1) | `rm_comp_pipeline_flow` |
+| `COMPRESSIBLE.PIPELINE_FLOW_ALL` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa) | `rm_comp_pipeline_flow_all` |
+| `COMPRESSIBLE.PIPELINE_INLET_PRESSURE` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa), q (m^3/s), formula (1) | `rm_comp_pipeline_inlet_pressure` |
+| `COMPRESSIBLE.PIPELINE_OUTLET_PRESSURE` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa), q (m^3/s), formula (1) | `rm_comp_pipeline_outlet_pressure` |
+| `COMPRESSIBLE.PIPELINE_LENGTH` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa), q (m^3/s), formula (1) | `rm_comp_pipeline_length` |
+| `COMPRESSIBLE.PIPELINE_DIAMETER` | sg (1), t_avg (K), length (m), diameter (m), p1 (Pa), p2 (Pa), z_avg (1), efficiency (1), viscosity (Pa s), t_std (K), p_std (Pa), q (m^3/s), formula (1) | `rm_comp_pipeline_diameter` |
+| `COMPRESSIBLE.ISOTHERMAL_CHOKE_PRESSURE_RATIO` | loss (1) | `rm_comp_isothermal_choke_pressure_ratio` |
+| `COMPRESSIBLE.ISOTHERMAL_MASS_FLUX` | p1 (Pa), p2 (Pa), temperature (K), gas_constant (J/(kg K)), friction_factor (1), length (m), diameter (m) | `rm_comp_isothermal_mass_flux` |
+| `COMPRESSIBLE.ISOTHERMAL_OUTLET_PRESSURE` | p1 (Pa), mass_flux (kg/(m^2 s)), temperature (K), gas_constant (J/(kg K)), friction_factor (1), length (m), diameter (m) | `rm_comp_isothermal_outlet_pressure` |
+| `COMPRESSIBLE.ISOTHERMAL_INLET_PRESSURE` | p2 (Pa), mass_flux (kg/(m^2 s)), temperature (K), gas_constant (J/(kg K)), friction_factor (1), length (m), diameter (m) | `rm_comp_isothermal_inlet_pressure` |
+| `COMPRESSIBLE.ADIABATIC_MASS_FLUX` | gamma (1), p1 (Pa), t1 (K), p2 (Pa), gas_constant (J/(kg K)), loss (1) | `rm_comp_adiabatic_mass_flux` |
+| `COMPRESSIBLE.VOLUMETRIC_FLOW_AT_REFERENCE` | mass_flow (kg/s), gas_constant (J/(kg K)), reference_pressure (Pa), reference_temperature (K) | `rm_comp_volumetric_flow_at_reference` |
 | `COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_temperature_ratio_u` |
 | `COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_pressure_ratio_u` |
 | `COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U` | gamma (1), gamma std_dev, mach (1), mach std_dev | `rm_comp_isentropic_density_ratio_u` |
