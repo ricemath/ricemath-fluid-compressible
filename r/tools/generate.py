@@ -24,6 +24,13 @@ X28 = {
     "vibrational_isentropic_mach": ["mach"],
     "vibrational_isentropic_pressure_ratio": ["pressure_ratio"],
     "vibrational_normal_shock": ["pressure_ratio", "density_ratio", "temperature_ratio"],
+    # pipe flow with friction (no uncertainty form in the C library)
+    "isothermal_choke_pressure_ratio": ["pressure_ratio"],
+    "isothermal_mass_flux": ["mass_flux", "outlet_pressure", "choked"],
+    "isothermal_outlet_pressure": ["outlet_pressure"],
+    "isothermal_inlet_pressure": ["inlet_pressure"],
+    "adiabatic_mass_flux": ["mass_flux", "mach_1", "mach_2", "temperature_2", "outlet_pressure", "choked"],
+    "volumetric_flow_at_reference": ["volumetric_flow"],
 }
 X28_ARGS = {
     "gamma": "the ratio of specific heats, finite and above 1",
@@ -34,6 +41,18 @@ X28_ARGS = {
     "temperature": "the static temperature in kelvin",
     "total_temperature": "the total temperature in kelvin",
     "branch": 'the shock branch: "weak" or "strong"',
+    "loss": "the friction loss f L / D (no unit), finite and above 0",
+    "p1": "the inlet pressure in pascal",
+    "p2": "the outlet pressure in pascal",
+    "t1": "the inlet temperature in kelvin",
+    "gas_constant": "the gas constant in J/(kg K)",
+    "mass_flux": "the mass flux in kg/(m^2 s)",
+    "friction_factor": "the Darcy friction factor (no unit)",
+    "length": "the pipe length in metres",
+    "diameter": "the pipe inner diameter in metres",
+    "mass_flow": "the mass flow in kg/s",
+    "reference_pressure": "the reference pressure in pascal",
+    "reference_temperature": "the reference temperature in kelvin",
 }
 CHOICES = {"regime": ("subsonic", "supersonic"), "branch": ("weak", "strong")}
 
@@ -42,6 +61,7 @@ def header_functions() -> list[tuple[str, list[tuple[str, ...]]]]:
     """Return (name, [(c_type, argument)]) for each compute function, without out and detail."""
     text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
     text += (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
+    text += (ROOT / "capi/include/ricemath_fluid_compressible_pipe_flow.h").read_text()
     found = []
     pattern = r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);"
     for match in re.finditer(pattern, text, re.MULTILINE):
@@ -83,6 +103,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "#include <R_ext/Rdynload.h>",
         "#include <string.h>",
         '#include "ricemath_fluid_compressible_x28.h"',
+        '#include "ricemath_fluid_compressible_pipe_flow.h"',
         '#include "ricemath_fluid_compressible_uncertain_calls.h"',
         "",
         "/* list(value, code, argument position, kind name, reason) */",

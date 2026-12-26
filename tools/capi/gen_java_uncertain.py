@@ -10,6 +10,16 @@ import sys
 from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
+HEADER_X28 = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
+# Record functions: K outputs in the order of the plain result (ricemath_fluid_compressible_x28.h).
+RECORDS = {
+    "rm_comp_conical_shock_flow_taylor_maccoll": ["cone_angle", "surface_mach", "surface_pressure_ratio"],
+    "rm_comp_shock_polar_velocity": ["u", "v"],
+    "rm_comp_shock_polar_pressure": ["deflection", "pressure_ratio"],
+    "rm_comp_oblique_shock_regular_reflection": ["deflection", "intermediate_mach",
+        "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"],
+    "rm_comp_vibrational_normal_shock": ["pressure_ratio", "density_ratio", "temperature_ratio"],
+}
 TARGET = Path("java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java")
 BEGIN = "    // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)"
 END = "    // END GENERATED UNCERTAIN"
@@ -19,6 +29,62 @@ HELPER = '''
 
     private static FluidCompressibleException bad(int status, String field, String reason) {
         return new FluidCompressibleException(status, field, reason);
+    }
+
+    private static Uncertain[] propagateRecord(MethodHandle handle, String[] outputs, String[] inputs,
+            double[] values, double[] stdDevs, double[][] correlation, boolean branch, int code) {
+        int n = inputs.length;
+        int k = outputs.length;
+        if (values == null || stdDevs == null) {
+            throw bad(4, values == null ? "values" : "std_devs", "the array is null");
+        }
+        if (values.length != n) {
+            throw bad(1, "values", "expected " + n + " values, found " + values.length);
+        }
+        if (stdDevs.length != n) {
+            throw bad(1, "std_devs", "expected " + n + " standard deviations, found " + stdDevs.length);
+        }
+        double[] flat = null;
+        if (correlation != null) {
+            flat = new double[n * n];
+            if (correlation.length != n) {
+                throw bad(8, "correlation", "expected " + n + " rows, found " + correlation.length);
+            }
+            for (int i = 0; i < n; i++) {
+                if (correlation[i] == null || correlation[i].length != n) {
+                    throw bad(8, "correlation", "row " + i + " must have " + n + " numbers");
+                }
+                System.arraycopy(correlation[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, values);
+            MemorySegment s = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, stdDevs);
+            MemorySegment r = flat == null ? MemorySegment.NULL
+                    : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, flat);
+            MemorySegment out = arena.allocate(24L * k, 8);
+            MemorySegment grad = arena.allocate(8L * k * n, 8);
+            MemorySegment cov = arena.allocate(8L * k * k, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(v, s, r));
+            if (branch) args.add(code);
+            args.add(out);
+            args.add(grad);
+            args.add(cov);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            double[] g = grad.toArray(ValueLayout.JAVA_DOUBLE);
+            Uncertain[] result = new Uncertain[k];
+            for (int a = 0; a < k; a++) {
+                long base = 24L * a;
+                result[a] = UncertainSupport.decode(outputs[a],
+                        out.get(ValueLayout.JAVA_DOUBLE, base), out.get(ValueLayout.JAVA_DOUBLE, base + 8),
+                        out.get(ValueLayout.JAVA_INT, base + 16), inputs,
+                        java.util.Arrays.copyOfRange(g, a * n, (a + 1) * n));
+            }
+            return result;
+        }
     }
 
     private static Uncertain propagate(MethodHandle handle, String output, String[] inputs,
@@ -76,8 +142,48 @@ def camel(c_name):
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
+def emit_record(c_name, name, reals, code, const, outs):
+    names = ", ".join('"' + r + '"' for r in reals)
+    onames = ", ".join('"' + o + '"' for o in outs)
+    b = "true" if code else "false"
+    sig = ", ".join(f"Measured {r}" for r in reals) + (f", int {code}" if code else "")
+    vals = ", ".join(f"{r}.value()" for r in reals)
+    sds = ", ".join(f"{r}.stdDev()" for r in reals)
+    pdoc = "\n".join(f"     * @param {r} measured input, same position as in the plain call" for r in reals)
+    cdoc = f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)" if code else ""
+    cpar = f", {code}" if code else ""
+    cpar_decl = f", int {code}" if code else ""
+    cpass = f", {code}" if code else ", 0"
+    return f'''    private static final MethodHandle {const} = NativeLibrary.bindPropagateRecord("{c_name}_propagate", {b});
+    private static final String[] {const}_INPUTS = {{{names}}};
+    private static final String[] {const}_OUTPUTS = {{{onames}}};
+
+    /**
+     * Computes {name} from measured inputs with native uncertainty propagation; independent inputs.
+{pdoc}{cdoc}
+     * @return {len(outs)} values in the order of the plain result ({", ".join(outs)}), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] {name}({sig}) {{
+        return {name}Propagate(new double[] {{{vals}}}, new double[] {{{sds}}}, null{cpar});
+    }}
+
+    /**
+     * Computes {name} from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity{cdoc}
+     * @return {len(outs)} values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] {name}Propagate(double[] values, double[] stdDevs, double[][] correlation{cpar_decl}) {{
+        return propagateRecord({const}, {const}_OUTPUTS, {const}_INPUTS, values, stdDevs, correlation, {b}{cpass});
+    }}
+'''
+
+
 def main():
-    text = HEADER.read_text()
+    text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
     pattern = re.compile(r"int32_t (rm_comp_\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);")
     blocks = []
     for m in pattern.finditer(text):
@@ -99,6 +205,10 @@ def main():
     out = [BEGIN, HELPER]
     for c_name, name, reals, code in blocks:
         const = "HP_" + c_name[len("rm_comp_"):].upper()
+        if c_name in RECORDS:
+            outs = RECORDS[c_name]
+            out.append(emit_record(c_name, name, reals, code, const, outs))
+            continue
         names = ", ".join('"' + r + '"' for r in reals)
         out.append(f'    private static final MethodHandle {const} = NativeLibrary.bindPropagate("{c_name}_propagate", {"true" if code else "false"});')
         out.append(f'    private static final String[] {const}_INPUTS = {{{names}}};\n')
