@@ -108,6 +108,327 @@ Mdot : constant Float_64.Result := N.Choked_Mass_Flow (1.0e-4, 1.0e6, 300.0, 1.4
 
 The `_u` forms of the Rust crate are not in Ada yet.
 
+### Nozzle_Mass_Flow_Parameter
+
+**In plain words:** Gives the dimensionless mass flow of the gas at a Mach number. Multiply it by the area and the stagnation pressure and divide by the square root of R times T0 to get kg/s.
+
+**Inputs and units:**
+- `Mach` (no unit): finite and at least 0.
+- `K` (no unit): ratio of specific heats, finite and greater than 1.
+
+**Result:** The dimensionless mass flow (no unit).
+
+**It fails when:**
+- `K` or `Mach` is outside its range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Mass_Flow_Parameter (Mach, K : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Mass_Flow_Parameter (1.0, 1.4);
+--  R.Ok, R.Value is about 0.6847314563772704
+```
+
+### Nozzle_Choked_Flow_Parameter
+
+**In plain words:** Gives the dimensionless mass flow of a throat at Mach 1.
+
+**Inputs and units:**
+- `K` (no unit): finite and greater than 1.
+
+**Result:** The dimensionless choked mass flow (no unit).
+
+**It fails when:**
+- `K` is outside its range (`Invalid_Input`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Choked_Flow_Parameter (K : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Choked_Flow_Parameter (1.4);
+--  R.Ok, R.Value is about 0.6847314563772704
+```
+
+### Nozzle_Mass_Flow
+
+**In plain words:** Gives the mass flow through an area at a Mach number.
+
+**Inputs and units:**
+- `Area` (m^2), `P0` (Pa), `T0` (K): greater than 0.
+- `Mach` (no unit): at least 0.
+- `K` (no unit): greater than 1; `R` (J/(kg K)): greater than 0.
+
+**Result:** The mass flow in kg/s.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`, named by the argument).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Mass_Flow (Area, Mach, P0, T0, K, R : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Mass_Flow (0.001, 1.0, 1e6, 300.0, 1.4, 287.05);
+--  R.Ok, R.Value is about 2.333355315510635 kg/s
+```
+
+### Nozzle_Choked_Mass_Flow
+
+**In plain words:** Gives the mass flow of a choked throat: the largest flow that the stagnation state and the throat area allow.
+
+**Inputs and units:**
+- `Throat_Area` (m^2), `P0` (Pa), `T0` (K), `R` (J/(kg K)): greater than 0.
+- `K` (no unit): greater than 1.
+
+**Result:** The mass flow in kg/s.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Choked_Mass_Flow (Throat_Area, P0, T0, K, R : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Choked_Mass_Flow (0.001, 1e6, 300.0, 1.4, 287.05);
+--  R.Ok, R.Value is about 2.333355315510635 kg/s
+```
+
+### Nozzle_Throat_Area_For_Mass_Flow
+
+**In plain words:** Gives the throat area that passes a wanted choked mass flow.
+
+**Inputs and units:**
+- `Mdot` (kg/s), `P0` (Pa), `T0` (K), `R` (J/(kg K)): greater than 0.
+- `K` (no unit): greater than 1.
+
+**Result:** The throat area in m^2.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Throat_Area_For_Mass_Flow (Mdot, P0, T0, K, R : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Throat_Area_For_Mass_Flow (2.333355315510635, 1e6, 300.0, 1.4, 287.05);
+--  R.Ok, R.Value is about 0.001 m^2
+```
+
+### Nozzle_Critical_Pressure_Ratio
+
+**In plain words:** Gives the pressure ratio p/p0 at which a nozzle chokes.
+
+**Inputs and units:**
+- `K` (no unit): greater than 1.
+
+**Result:** The critical ratio p*/p0 (no unit).
+
+**It fails when:**
+- `K` is outside its range (`Invalid_Input`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Critical_Pressure_Ratio (K : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Critical_Pressure_Ratio (1.4);
+--  R.Ok, R.Value is about 0.5282817877171742
+```
+
+### Nozzle_Discharge_Mass_Flow
+
+**In plain words:** Gives the mass flow of a convergent nozzle or an orifice from the back pressure, and tells whether it is choked.
+
+**Inputs and units:**
+- `Area` (m^2), `P0` (Pa), `T0` (K), `R` (J/(kg K)): greater than 0.
+- `Back_Pressure` (Pa): greater than 0 and at most `P0`.
+- `K` (no unit): greater than 1; `Discharge_Coefficient`: greater than 0 (1 for the ideal nozzle).
+
+**Result:** The pair (mass flow in kg/s, choked).
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Discharge_Mass_Flow (Area, P0, T0, Back_Pressure, K, R, Discharge_Coefficient : Real) return Discharge_Result;
+```
+
+**Example:**
+
+```ada
+D : constant N.Discharge_Result :=
+  N.Discharge_Mass_Flow (0.001, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0);
+--  D.Ok, D.Value.Mass_Flow is about 1.910561223890074, D.Value.Choked is False
+```
+
+### Nozzle_Thrust_Coefficient
+
+**In plain words:** Gives the thrust coefficient F/(p0 A*) of a nozzle with the supersonic design solution.
+
+**Inputs and units:**
+- `Area_Ratio` (no unit): at least 1.
+- `Ambient_Pressure_Ratio` (no unit): pa/p0, at least 0 (0 is vacuum).
+- `K` (no unit): greater than 1.
+
+**Result:** The thrust coefficient (no unit).
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Thrust_Coefficient (Area_Ratio, Ambient_Pressure_Ratio, K : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Thrust_Coefficient (2.0, 0.0, 1.4);
+--  R.Ok, R.Value is about 1.4576000969485472
+```
+
+### Nozzle_Thrust
+
+**In plain words:** Gives the thrust from the thrust coefficient.
+
+**Inputs and units:**
+- `Throat_Area` (m^2) and `P0` (Pa): greater than 0.
+- `Coefficient` (no unit): finite.
+
+**Result:** The thrust in N.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Thrust (Throat_Area, P0, Coefficient : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Thrust (0.001, 1e6, 1.5);
+--  R.Ok, R.Value is about 1500.0 N
+```
+
+### Nozzle_Characteristic_Velocity
+
+**In plain words:** Gives the characteristic velocity c* of the gas in the chamber.
+
+**Inputs and units:**
+- `T0` (K), `R` (J/(kg K)): greater than 0.
+- `K` (no unit): greater than 1.
+
+**Result:** The characteristic velocity in m/s.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Characteristic_Velocity (T0, K, R : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Characteristic_Velocity (3000.0, 1.2, 400.0);
+--  R.Ok, R.Value is about 1689.1171380665114 m/s
+```
+
+### Nozzle_Specific_Impulse
+
+**In plain words:** Gives the specific impulse in seconds from the thrust coefficient and the characteristic velocity.
+
+**Inputs and units:**
+- `Thrust_Coefficient` (no unit): finite.
+- `Characteristic_Velocity` (m/s): greater than 0.
+
+**Result:** The specific impulse in seconds.
+
+**It fails when:**
+- An input is outside its range (`Invalid_Input`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Specific_Impulse (Thrust_Coefficient, Characteristic_Velocity : Real) return F.Result;
+```
+
+**Example:**
+
+```ada
+R : constant F.Result := N.Specific_Impulse (1.5, 1500.0);
+--  R.Ok, R.Value is about 229.4 s
+```
+
+### Pipeline_Flow_All
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+**Inputs and units:**
+- `Input` (record `Pipeline_Input`): `Sg`, `T_Avg` (K), `Length` (m), `Diameter` (m), `P1` and `P2` (Pa); each is finite and above 0, and `P2` is below `P1`. `New_Pipeline_Input` sets the defaults (`Z_Avg` 1, `Efficiency` 1, `Viscosity` 1e-5 Pa s, `T_Std` 288.7 K, `P_Std` 101325 Pa).
+
+**Result:** The eight flows in m^3/s, indexed by `Pipeline_Formula` (`Weymouth` to `Igt`).
+
+**It fails when:**
+- An input is not finite or not above 0, or `P2` is not below `P1` (`Invalid_Input`, with the name of the input).
+- The result is not finite (`No_Value`).
+
+**Ada call** (package `Ricemath_Nozzle_Pipeline`; `N` below is an instance of it):
+
+```ada
+function Pipeline_Flow_All (Input : Pipeline_Input) return Flow_All_Result;
+```
+
+**Example:**
+
+```ada
+Q : constant N.Flow_All_Result :=
+  N.Pipeline_Flow_All (N.New_Pipeline_Input (0.693, 277.15, 160_000.0, 0.34, 9.0e6, 2.0e6));
+--  Q.Ok, Q.Value (N.Weymouth) is about 34.86661992053716
+```
+
 ### Fanno_Temperature_Ratio
 
 **In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.
@@ -1578,7 +1899,7 @@ A worked example in each language is in the [guide to numbers with an uncertaint
 
 This section is optional. The plain calls above do not change: a program that uses only plain calls needs no new type. Plain calls with bare literals compile as before.
 
-All 50 functions have a measured form: `Fanno_Temperature_Ratio`, `Fanno_Pressure_Ratio`, `Fanno_Density_Ratio`, `Fanno_Velocity_Ratio`, `Fanno_Total_Pressure_Ratio`, `Fanno_Friction_Parameter`, `Fanno_Mach_From_Friction_Parameter`, `Fanno_Mach_From_Total_Pressure_Ratio`, `Fanno_Mach_From_Temperature_Ratio`, `Fanno_Mach_From_Pressure_Ratio`, `Isentropic_Temperature_Ratio`, `Isentropic_Pressure_Ratio`, `Isentropic_Density_Ratio`, `Isentropic_Area_Ratio`, `Isentropic_Mach_From_Temperature_Ratio`, `Isentropic_Mach_From_Pressure_Ratio`, `Isentropic_Mach_From_Density_Ratio`, `Isentropic_Mach_From_Area_Ratio`, `Normal_Shock_Mach`, `Normal_Shock_Pressure_Ratio`, `Normal_Shock_Density_Ratio`, `Normal_Shock_Temperature_Ratio`, `Normal_Shock_Total_Pressure_Ratio`, `Normal_Shock_Pitot_Ratio`, `Normal_Shock_Mach_From_Pressure_Ratio`, `Normal_Shock_Mach_From_Density_Ratio`, `Normal_Shock_Mach_From_Temperature_Ratio`, `Normal_Shock_Mach_From_Downstream_Mach`, `Normal_Shock_Mach_From_Total_Pressure_Ratio`, `Oblique_Shock_Deflection`, `Oblique_Shock_Downstream_Mach`, `Oblique_Shock_Max_Deflection`, `Oblique_Shock_Max_Deflection_Wave_Angle`, `Oblique_Shock_Sonic_Wave_Angle`, `Oblique_Shock_Sonic_Deflection`, `Oblique_Shock_Wave_Angle`, `Prandtl_Meyer_Angle`, `Prandtl_Meyer_Max_Angle`, `Prandtl_Meyer_Mach`, `Expansion_Fan_Mach`, `Mach_Angle`, `Rayleigh_Pressure_Ratio`, `Rayleigh_Temperature_Ratio`, `Rayleigh_Density_Ratio`, `Rayleigh_Velocity_Ratio`, `Rayleigh_Total_Temperature_Ratio`, `Rayleigh_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Total_Temperature_Ratio`, `Rayleigh_Mach_From_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Pressure_Ratio`. Each takes one `F.Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and returns an `F.Measured_Result`. The result holds `Item` (value and deviation), `Grad` (the gradient, in input order) and `Remark` (the note). `F.Image (Remark)` gives the note text: it is empty, or `near_limit: ` and the input name when the interval of two deviations leaves the valid range.
+All 62 functions have a measured form: `Nozzle_Mass_Flow_Parameter`, `Nozzle_Choked_Flow_Parameter`, `Nozzle_Mass_Flow`, `Nozzle_Choked_Mass_Flow`, `Nozzle_Throat_Area_For_Mass_Flow`, `Nozzle_Critical_Pressure_Ratio`, `Nozzle_Discharge_Mass_Flow`, `Nozzle_Thrust_Coefficient`, `Nozzle_Thrust`, `Nozzle_Characteristic_Velocity`, `Nozzle_Specific_Impulse`, `Pipeline_Flow_All`, `Fanno_Temperature_Ratio`, `Fanno_Pressure_Ratio`, `Fanno_Density_Ratio`, `Fanno_Velocity_Ratio`, `Fanno_Total_Pressure_Ratio`, `Fanno_Friction_Parameter`, `Fanno_Mach_From_Friction_Parameter`, `Fanno_Mach_From_Total_Pressure_Ratio`, `Fanno_Mach_From_Temperature_Ratio`, `Fanno_Mach_From_Pressure_Ratio`, `Isentropic_Temperature_Ratio`, `Isentropic_Pressure_Ratio`, `Isentropic_Density_Ratio`, `Isentropic_Area_Ratio`, `Isentropic_Mach_From_Temperature_Ratio`, `Isentropic_Mach_From_Pressure_Ratio`, `Isentropic_Mach_From_Density_Ratio`, `Isentropic_Mach_From_Area_Ratio`, `Normal_Shock_Mach`, `Normal_Shock_Pressure_Ratio`, `Normal_Shock_Density_Ratio`, `Normal_Shock_Temperature_Ratio`, `Normal_Shock_Total_Pressure_Ratio`, `Normal_Shock_Pitot_Ratio`, `Normal_Shock_Mach_From_Pressure_Ratio`, `Normal_Shock_Mach_From_Density_Ratio`, `Normal_Shock_Mach_From_Temperature_Ratio`, `Normal_Shock_Mach_From_Downstream_Mach`, `Normal_Shock_Mach_From_Total_Pressure_Ratio`, `Oblique_Shock_Deflection`, `Oblique_Shock_Downstream_Mach`, `Oblique_Shock_Max_Deflection`, `Oblique_Shock_Max_Deflection_Wave_Angle`, `Oblique_Shock_Sonic_Wave_Angle`, `Oblique_Shock_Sonic_Deflection`, `Oblique_Shock_Wave_Angle`, `Prandtl_Meyer_Angle`, `Prandtl_Meyer_Max_Angle`, `Prandtl_Meyer_Mach`, `Expansion_Fan_Mach`, `Mach_Angle`, `Rayleigh_Pressure_Ratio`, `Rayleigh_Temperature_Ratio`, `Rayleigh_Density_Ratio`, `Rayleigh_Velocity_Ratio`, `Rayleigh_Total_Temperature_Ratio`, `Rayleigh_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Total_Temperature_Ratio`, `Rayleigh_Mach_From_Total_Pressure_Ratio`, `Rayleigh_Mach_From_Pressure_Ratio`. Each takes one `F.Measured` (`Value`, `Std_Dev`) for each input, in the order of the plain call, and returns an `F.Measured_Result`. The result holds `Item` (value and deviation), `Grad` (the gradient, in input order) and `Remark` (the note). `F.Image (Remark)` gives the note text: it is empty, or `near_limit: ` and the input name when the interval of two deviations leaves the valid range.
 
 Plain call and measured call side by side (the program is `ada/examples/example_measured.adb`):
 
