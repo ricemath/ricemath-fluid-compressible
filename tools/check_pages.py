@@ -52,6 +52,22 @@ PAGES = [
     "docs/*.md",
 ]
 PAGES += ["docs/pages/*.md"]
+# The nozzle functions of the C header. Ada and JavaScript pages document each one or list it.
+NOZZLE_NAMES = [
+    "nozzle_characteristic_velocity",
+    "nozzle_choked_flow_parameter",
+    "nozzle_choked_mass_flow",
+    "nozzle_critical_pressure_ratio",
+    "nozzle_discharge_mass_flow",
+    "nozzle_mass_flow",
+    "nozzle_mass_flow_parameter",
+    "nozzle_specific_impulse",
+    "nozzle_throat_area_for_mass_flow",
+    "nozzle_thrust",
+    "nozzle_thrust_coefficient",
+    "pipeline_flow_all",
+]
+NOZZLE_PAGES = ("docs/ada.md", "wasm/js/README.md")
 UNCERTAIN_GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
 
 
@@ -166,7 +182,16 @@ def run(root: Path) -> int:
             rel = str(path.relative_to(root))
             if rel not in seen:
                 seen.add(rel)
-                faults += [(rel, f) for f in check_user_page(rel, path.read_text(), funcs, ref)]
+                page_funcs, page_ref = funcs, ref
+                if rel in NOZZLE_PAGES:
+                    page_funcs = funcs + NOZZLE_NAMES
+                    page_ref = ref.copy()
+                    for n in NOZZLE_NAMES:
+                        short = norm(n.removeprefix("nozzle_"))
+                        if short in ref:
+                            page_ref[norm(n)] = ref[short]
+                found = check_user_page(rel, path.read_text(), page_funcs, page_ref)
+                faults += [(rel, f) for f in found]
     guide = root / UNCERTAIN_GUIDE
     if not guide.is_file():
         faults.append((UNCERTAIN_GUIDE, "the page is missing"))
