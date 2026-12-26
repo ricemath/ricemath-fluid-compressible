@@ -121,3 +121,4 @@ UDF(vibrational_gamma_u, VIBRATIONAL_GAMMA_U, UBBB, "Vibrational gamma with unce
 UDF(vibrational_isentropic_mach_u, VIBRATIONAL_ISENTROPIC_MACH_U, UBBBB, "Vibrational isentropic mach with uncertainty: value and standard deviation for each input; gives value, std_dev, note.")
 UDF(vibrational_isentropic_pressure_ratio_u, VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_U, UBBBB, "Vibrational isentropic pressure ratio with uncertainty: value and standard deviation for each input; gives value, std_dev, note.")
 UDF(vibrational_normal_shock_u, VIBRATIONAL_NORMAL_SHOCK_U, UBBBBM3, "Vibrational normal shock with uncertainty: value and standard deviation for each input; gives value, std_dev, note.")
+#include "udf_list_nozzle_pipeline.h"

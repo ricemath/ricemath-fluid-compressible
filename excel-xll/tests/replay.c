@@ -1,5 +1,7 @@
 #include "harness.h"
 #include "ricemath_fluid_compressible.h"
+#include "ricemath_fluid_compressible_nozzle_pipeline.h"
+#include "ricemath_fluid_compressible_pipe_flow.h"
 #include "xll_abi.h"
 #include <errno.h>
 #include <libloaderapi.h>
@@ -43,6 +45,8 @@ static void check_header(const char *path, const char *marker, const char *suffi
 void check_coverage(void) {
     check_header("capi/include/ricemath_fluid_compressible.h", "(double", "");
     check_header("capi/include/ricemath_fluid_compressible_x28.h", "(double", "");
+    check_header("capi/include/ricemath_fluid_compressible_nozzle_pipeline.h", "int32_t rm_comp_", "");
+    check_header("capi/include/ricemath_fluid_compressible_pipe_flow.h", "int32_t rm_comp_", "");
     check_header("capi/include/ricemath_fluid_compressible_uncertain_calls.h", "(rm_measured ", "_u");
     check_header("capi/include/ricemath_fluid_compressible_uncertain_x28.h", "(rm_measured ", "_u");
 }
@@ -178,6 +182,10 @@ static XLOPER12 *call_numbers(HMODULE module, const char *name, const double *a,
     CASE(7, (double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6])
     CASE(8, (double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7])
     CASE(9, (double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8])
+    CASE(10, (double, double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9])
+    CASE(11, (double, double, double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10])
+    CASE(12, (double, double, double, double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11])
+    CASE(13, (double, double, double, double, double, double, double, double, double, double, double, double, double), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12])
 #undef CASE
     harness_check(0, "UDF argument count"); return NULL;
 }
@@ -302,6 +310,149 @@ static void replay_reference(HMODULE module, const char *path) {
     harness_check(differences == 0, "reference differences");
     (void)printf("XLL reference replay: %u rows checked, %u differences\n", checked, differences);
 }
+
+/* The nozzle, compression and pipeline functions: replay tests/data/nozzle_reference.tsv, compare the
+ * pipeline and compression UDFs with the C library, and give each other new UDF NaN numbers. */
+static int nozzle_one(HMODULE module, const char *name, const double *a, int count, const double *want, size_t results) {
+    const XLOPER12 *value = call_numbers(module, name, a, count);
+    int ok = value != NULL;
+    for (size_t i = 0; ok && i < results; ++i) {
+        if (results == 1) { ok = value->xltype == xltypeNum && near_value(value->val.num, want[0]); }
+        else { ok = cell_is(value, i, want[i]); }
+    }
+    if (!ok) { (void)fprintf(stderr, "Nozzle replay difference: %s\n", name); harness_record_failure(); }
+    ReplayRow *row = find_row(name);
+    if (row != NULL && ok) { row->valid = 1; }
+    return ok;
+}
+static void nozzle_line(HMODULE module, const char *tag, const double *v) {
+    if (strcmp(tag, "critical") == 0) { (void)nozzle_one(module, "nozzle_critical_pressure_ratio", v, 1, v + 1, 1); }
+    else if (strcmp(tag, "choked_param") == 0) { (void)nozzle_one(module, "nozzle_choked_flow_parameter", v, 1, v + 1, 1); }
+    else if (strcmp(tag, "param") == 0) { const double a[2] = {v[1], v[0]}; (void)nozzle_one(module, "nozzle_mass_flow_parameter", a, 2, v + 2, 1); }
+    else if (strcmp(tag, "ratios") == 0) { const double a[2] = {v[1], v[0]}; (void)nozzle_one(module, "nozzle_pressure_ratios", a, 2, v + 2, 3); }
+    else if (strcmp(tag, "cf") == 0) { const double a[3] = {v[1], v[2], v[0]}; (void)nozzle_one(module, "nozzle_thrust_coefficient", a, 3, v + 3, 1); }
+    else if (strcmp(tag, "regime") == 0) { const double a[3] = {v[1], v[2], v[0]}; (void)nozzle_one(module, "nozzle_regime", a, 3, v + 3, 1); }
+    else if (strcmp(tag, "shock") == 0) { const double a[3] = {v[1], v[2], v[0]}; (void)nozzle_one(module, "nozzle_shock_location", a, 3, v + 3, 4); }
+    else if (strcmp(tag, "choked_mdot") == 0) {
+        (void)nozzle_one(module, "nozzle_choked_mass_flow", v, 5, v + 5, 1);
+        const double a[5] = {v[5], v[1], v[2], v[3], v[4]};
+        (void)nozzle_one(module, "nozzle_throat_area_for_mass_flow", a, 5, v, 1);
+        const double m[6] = {v[0], 1.0, v[1], v[2], v[3], v[4]};
+        (void)nozzle_one(module, "nozzle_mass_flow", m, 6, v + 5, 1);
+    }
+    else if (strcmp(tag, "discharge") == 0) { (void)nozzle_one(module, "nozzle_discharge_mass_flow", v, 7, v + 7, 2); }
+    else if (strcmp(tag, "cstar") == 0) { (void)nozzle_one(module, "nozzle_characteristic_velocity", v, 3, v + 3, 1); }
+    else if (strcmp(tag, "isp") == 0) { (void)nozzle_one(module, "nozzle_specific_impulse", v, 2, v + 2, 1); }
+    else { harness_check(0, "unknown nozzle row tag"); }
+}
+static void replay_nozzle(HMODULE module) {
+    FILE *file = fopen("tests/data/nozzle_reference.tsv", "r");
+    harness_check(file != NULL, "open tests/data/nozzle_reference.tsv");
+    if (file == NULL) { return; }
+    char line[1024]; unsigned rows = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || line[0] == '\n') { continue; }
+        char *fields[16]; size_t count = split_tabs(line, fields, 16);
+        double v[16] = {0};
+        for (size_t i = 1; i < count; ++i) { v[i - 1] = strtod(fields[i], NULL); }
+        nozzle_line(module, fields[0], v); ++rows;
+    }
+    harness_check(ferror(file) == 0, "read nozzle table"); harness_check(fclose(file) == 0, "close nozzle table");
+    harness_check(rows >= 80, "nozzle table has 80 rows or more");
+    const double thrust[3] = {0.001, 1.0e6, 1.5};
+    (void)nozzle_one(module, "nozzle_thrust", thrust, 3, (const double[]){1500.0}, 1);
+}
+static void replay_pipeline(HMODULE module) {
+    const double in[11] = {0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6, 1.0, 1.0, 1.0e-5, 288.7, 101325.0};
+    const rm_comp_pipeline_input input = {in[0], in[1], in[2], in[3], in[4], in[5], in[6], in[7], in[8], in[9], in[10]};
+    double all[8] = {0};
+    harness_check(rm_comp_pipeline_flow_all(&input, all, NULL) == RM_COMP_OK, "C pipeline_flow_all");
+    (void)nozzle_one(module, "pipeline_flow_all", in, 11, all, 8);
+    for (int formula = 0; formula < 8; ++formula) {
+        double a[13]; memcpy(a, in, sizeof in); a[11] = (double)formula;
+        double q = 0; harness_check(rm_comp_pipeline_flow(formula, &input, &q, NULL) == RM_COMP_OK, "C pipeline_flow");
+        (void)nozzle_one(module, "pipeline_flow", a, 12, &q, 1);
+        a[11] = q; a[12] = (double)formula;
+        double p = 0;
+        harness_check(rm_comp_pipeline_inlet_pressure(formula, &input, q, &p, NULL) == RM_COMP_OK, "C pipeline_inlet_pressure");
+        (void)nozzle_one(module, "pipeline_inlet_pressure", a, 13, &p, 1);
+        harness_check(rm_comp_pipeline_outlet_pressure(formula, &input, q, &p, NULL) == RM_COMP_OK, "C pipeline_outlet_pressure");
+        (void)nozzle_one(module, "pipeline_outlet_pressure", a, 13, &p, 1);
+        harness_check(rm_comp_pipeline_length(formula, &input, q, &p, NULL) == RM_COMP_OK, "C pipeline_length");
+        (void)nozzle_one(module, "pipeline_length", a, 13, &p, 1);
+        harness_check(rm_comp_pipeline_diameter(formula, &input, q, &p, NULL) == RM_COMP_OK, "C pipeline_diameter");
+        (void)nozzle_one(module, "pipeline_diameter", a, 13, &p, 1);
+    }
+}
+static void replay_compression_and_pipe_flow(HMODULE module) {
+    double out = 0; const double a[7] = {1.0e5, 1.0e6, 300.0, 1.0};
+    harness_check(rm_comp_isothermal_work_compression(a[0], a[1], a[2], a[3], &out, NULL) == RM_COMP_OK, "C isothermal_work_compression");
+    (void)nozzle_one(module, "isothermal_work_compression", a, 4, &out, 1);
+    const double s[6] = {300.0, 1.4, 1.0e5, 1.0e6, 1.0, 0.78};
+    harness_check(rm_comp_isentropic_work_compression(s[0], s[1], s[2], s[3], s[4], s[5], &out, NULL) == RM_COMP_OK, "C isentropic_work_compression");
+    (void)nozzle_one(module, "isentropic_work_compression", s, 6, &out, 1);
+    const double r[5] = {286.8, 54050.0, 432400.0, 1.4, 0.78};
+    harness_check(rm_comp_isentropic_t_rise_compression(r[0], r[1], r[2], r[3], r[4], &out, NULL) == RM_COMP_OK, "C isentropic_t_rise_compression");
+    (void)nozzle_one(module, "isentropic_t_rise_compression", r, 5, &out, 1);
+    const double k[2] = {1.4, 0.78};
+    harness_check(rm_comp_polytropic_exponent(k[0], k[1], &out, NULL) == RM_COMP_OK, "C polytropic_exponent");
+    (void)nozzle_one(module, "polytropic_exponent", k, 2, &out, 1);
+    const double n[2] = {1.4, out};
+    harness_check(rm_comp_polytropic_efficiency_from_exponent(n[0], n[1], &out, NULL) == RM_COMP_OK, "C polytropic_efficiency_from_exponent");
+    (void)nozzle_one(module, "polytropic_efficiency_from_exponent", n, 2, &out, 1);
+    const double e[3] = {10.0, 1.4, 0.78};
+    harness_check(rm_comp_isentropic_efficiency_from_polytropic(e[0], e[1], e[2], &out, NULL) == RM_COMP_OK, "C isentropic_efficiency_from_polytropic");
+    (void)nozzle_one(module, "isentropic_efficiency_from_polytropic", e, 3, &out, 1);
+    const double f[3] = {10.0, 1.4, out};
+    harness_check(rm_comp_polytropic_efficiency_from_isentropic(f[0], f[1], f[2], &out, NULL) == RM_COMP_OK, "C polytropic_efficiency_from_isentropic");
+    (void)nozzle_one(module, "polytropic_efficiency_from_isentropic", f, 3, &out, 1);
+    const double w[2] = {5000.0, 3.0};
+    (void)nozzle_one(module, "compression_power", w, 2, (const double[]){15000.0}, 1);
+    const double m[3] = {5000.0, 0.016, 2.0};
+    (void)nozzle_one(module, "compression_power_mass", m, 3, (const double[]){625000.0}, 1);
+    const double iso[7] = {5.0e5, 100.0, 300.0, 287.05, 0.02, 100.0, 0.05};
+    double flux[3] = {0};
+    harness_check(rm_comp_isothermal_outlet_pressure(iso[0], iso[1], iso[2], iso[3], iso[4], iso[5], iso[6], &out, NULL) == RM_COMP_OK, "C isothermal_outlet_pressure");
+    (void)nozzle_one(module, "isothermal_outlet_pressure", iso, 7, &out, 1);
+    const double inl[7] = {out, 100.0, 300.0, 287.05, 0.02, 100.0, 0.05};
+    harness_check(rm_comp_isothermal_inlet_pressure(inl[0], inl[1], inl[2], inl[3], inl[4], inl[5], inl[6], &out, NULL) == RM_COMP_OK, "C isothermal_inlet_pressure");
+    (void)nozzle_one(module, "isothermal_inlet_pressure", inl, 7, &out, 1);
+    const double mf[7] = {5.0e5, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05};
+    harness_check(rm_comp_isothermal_mass_flux(mf[0], mf[1], mf[2], mf[3], mf[4], mf[5], mf[6], flux, NULL) == RM_COMP_OK, "C isothermal_mass_flux");
+    (void)nozzle_one(module, "isothermal_mass_flux", mf, 7, flux, 3);
+    const double loss[1] = {40.0};
+    harness_check(rm_comp_isothermal_choke_pressure_ratio(loss[0], &out, NULL) == RM_COMP_OK, "C isothermal_choke_pressure_ratio");
+    (void)nozzle_one(module, "isothermal_choke_pressure_ratio", loss, 1, &out, 1);
+    const double ad[6] = {1.4, 3.0e5, 300.0, 2.5e5, 287.05, 5.0};
+    double six[6] = {0};
+    harness_check(rm_comp_adiabatic_mass_flux(ad[0], ad[1], ad[2], ad[3], ad[4], ad[5], six, NULL) == RM_COMP_OK, "C adiabatic_mass_flux");
+    (void)nozzle_one(module, "adiabatic_mass_flux", ad, 6, six, 6);
+    const double vf[4] = {2.0, 287.05, 101325.0, 273.15};
+    harness_check(rm_comp_volumetric_flow_at_reference(vf[0], vf[1], vf[2], vf[3], &out, NULL) == RM_COMP_OK, "C volumetric_flow_at_reference");
+    (void)nozzle_one(module, "volumetric_flow_at_reference", vf, 4, &out, 1);
+}
+/* A NaN in each number of a new UDF gives #NUM!. */
+static void nan_inputs(HMODULE module) {
+    static const char *const names[] = {
+        "nozzle_mass_flow_parameter", "nozzle_choked_flow_parameter", "nozzle_mass_flow", "nozzle_choked_mass_flow",
+        "nozzle_throat_area_for_mass_flow", "nozzle_critical_pressure_ratio", "nozzle_thrust_coefficient", "nozzle_thrust",
+        "nozzle_characteristic_velocity", "nozzle_specific_impulse", "nozzle_discharge_mass_flow", "nozzle_pressure_ratios",
+        "nozzle_shock_location", "nozzle_regime", "isothermal_work_compression", "isentropic_work_compression",
+        "isentropic_t_rise_compression", "polytropic_exponent", "polytropic_efficiency_from_exponent",
+        "isentropic_efficiency_from_polytropic", "polytropic_efficiency_from_isentropic", "compression_power",
+        "compression_power_mass", "pipeline_flow", "pipeline_flow_all", "pipeline_inlet_pressure",
+        "pipeline_outlet_pressure", "pipeline_length", "pipeline_diameter", "isothermal_choke_pressure_ratio",
+        "isothermal_mass_flux", "isothermal_outlet_pressure", "isothermal_inlet_pressure", "adiabatic_mass_flux",
+        "volumetric_flow_at_reference"};
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
+        const ReplayRow *row = find_row(names[i]);
+        harness_check(row != NULL, names[i]);
+        if (row == NULL) { continue; }
+        double a[13]; for (size_t j = 0; j < 13; ++j) { a[j] = NAN; }
+        int count = (int)real_count(row->shape) + (strchr(row->shape, 'I') != NULL ? 1 : 0);
+        harness_check(invalid_call(module, names[i], a, count), names[i]);
+    }
+}
 void replay(HMODULE module, const char *path) {
     FILE *file = path == NULL ? NULL : fopen(path, "r");
     harness_check(file != NULL, "open results file");
@@ -320,6 +471,7 @@ void replay(HMODULE module, const char *path) {
     }
     harness_check(ferror(file) == 0, "read results file"); harness_check(fclose(file) == 0, "close results file");
     replay_reference(module, "tests/data/uncertain_reference.tsv");
+    replay_nozzle(module); replay_pipeline(module); replay_compression_and_pipe_flow(module); nan_inputs(module);
     harness_check(lines != 0 && end > 0 && lines == (unsigned)end, "results END matches R count"); harness_check(differences == 0, "fixture replay differences");
     for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { harness_check(replay_rows[i].valid != 0, replay_rows[i].name); }
     (void)printf("XLL replay: %u f64 rows, %u unregistered, %u differences (%u total R lines)\n", doubles, skipped, differences, lines);

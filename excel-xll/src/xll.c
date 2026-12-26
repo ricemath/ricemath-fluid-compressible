@@ -9,6 +9,8 @@
 #include "ricemath_fluid_compressible_uncertain.h"
 #include "ricemath_fluid_compressible_x28.h" // IWYU pragma: keep
 #include "ricemath_fluid_compressible_uncertain_x28.h" // IWYU pragma: keep
+#include "ricemath_fluid_compressible_nozzle_pipeline.h" // IWYU pragma: keep
+#include "ricemath_fluid_compressible_pipe_flow.h" // IWYU pragma: keep
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
@@ -105,6 +107,48 @@ static XLOPER12 *finish_u(int32_t code, const rm_measured_out *values, size_t co
     MEASURED(a, ua), MEASURED(b, ub), MEASURED(c, uc), code)
 #define UDF_UBBBIM6(name) UNCERTAIN_BRANCH(name, 6, (double a, double ua, double b, double ub, double c, double uc, double branch), \
     MEASURED(a, ua), MEASURED(b, ub), MEASURED(c, uc), code)
+
+/* Nozzle, compression and pipeline functions (udf_list_nozzle_pipeline.h). */
+#define A5 double a, double b, double c, double d, double e
+#define A6 A5, double f
+#define A7 A6, double g
+#define UDF_BBBBB(name) PLAIN(name, 1, (A5), a, b, c, d, e)
+#define UDF_BBBBBB(name) PLAIN(name, 1, (A6), a, b, c, d, e, f)
+#define UDF_BBBBBBB(name) PLAIN(name, 1, (A7), a, b, c, d, e, f, g)
+#define UDF_BBBBBBBM2(name) PLAIN(name, 2, (A7), a, b, c, d, e, f, g)
+#define UDF_BBBBBBBM3(name) PLAIN(name, 3, (A7), a, b, c, d, e, f, g)
+#define UDF_BBBBBBM6(name) PLAIN(name, 6, (A6), a, b, c, d, e, f)
+#define UDF_BBM3(name) PLAIN(name, 3, (double a, double b), a, b)
+#define UDF_BBBM4(name) PLAIN(name, 4, (double a, double b, double c), a, b, c)
+#define UDF_BBBN(name) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, double c); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a, double b, double c) { \
+        int32_t out = 0; int32_t status = rm_comp_##name(a, b, c, &out, NULL); return finish(status, (double)out); }
+/* A pipeline formula code is 0 to 7; it is a double in Excel, so validate before the integer cast. */
+static int formula_code(double value, int32_t *code) {
+    if (!(value >= 0 && value <= 7) || value != (double)(int32_t)value) { return 0; }
+    *code = (int32_t)value; return 1;
+}
+#define PIPE_NUMBERS double sg, double t_avg, double length, double diameter, double p1, double p2, \
+    double z_avg, double efficiency, double viscosity, double t_std, double p_std
+#define PIPE_INPUT {sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std}
+#define UDF_BBBBBBBBBBBI(name) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS, double formula); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS, double formula) { \
+        double out[1] = {0}; int32_t code = 0; const rm_comp_pipeline_input input = PIPE_INPUT; \
+        if (!formula_code(formula, &code)) { return finish(RM_COMP_INVALID_INPUT, 0); } \
+        int32_t status = rm_comp_##name(code, &input, out, NULL); return finish_n(status, out, 1); }
+#define UDF_BBBBBBBBBBBM8(name) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS) { \
+        double out[8] = {0}; const rm_comp_pipeline_input input = PIPE_INPUT; \
+        int32_t status = rm_comp_##name(&input, out, NULL); return finish_n(status, out, 8); }
+#define UDF_BBBBBBBBBBBBI(name) \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS, double q, double formula); \
+    __declspec(dllexport) XLOPER12 *WINAPI xll_##name(PIPE_NUMBERS, double q, double formula) { \
+        double out[1] = {0}; int32_t code = 0; const rm_comp_pipeline_input input = PIPE_INPUT; \
+        if (!formula_code(formula, &code)) { return finish(RM_COMP_INVALID_INPUT, 0); } \
+        int32_t status = rm_comp_##name(code, &input, q, out, NULL); return finish_n(status, out, 1); }
 #define UDF(name, id, shape, help) UDF_##shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -124,14 +168,15 @@ static void new_names(const char *shape, char *names, size_t capacity, const cha
         if (uncertain) { description[index++] = "Standard deviation of the number before it, same unit; zero or more."; }
     }
     if (strchr(shape, 'I') != NULL) {
-        (void)snprintf(names + used, capacity - used, "branch,"); description[index++] = "Regime or branch code: 0 or 1 (no unit).";
+        if (count >= 11) { (void)snprintf(names + used, capacity - used, "formula,"); description[index++] = "Pipeline formula code: 0 to 7 (no unit)."; }
+        else { (void)snprintf(names + used, capacity - used, "branch,"); description[index++] = "Regime or branch code: 0 or 1 (no unit)."; }
     }
     size_t length = strlen(names); if (length > 0) { names[length - 1] = '\0'; }
 }
 static int register_udf(XLOPER12 *module, const char *symbol, const char *id, const char *shape, const char *help) {
     int arity = udf_arity(shape);
     int branched = strchr(shape, 'I') != NULL;
-    char names_text[160]; const char *descriptions[10] = {"First input (no unit); gamma > 1, or Mach for MACH_ANGLE.",
+    char names_text[200]; const char *descriptions[14] = {"First input (no unit); gamma > 1, or Mach for MACH_ANGLE.",
         "Mach, ratio or friction parameter (no unit), or Prandtl-Meyer angle (radians).",
         branched && arity == 3 ? "Regime: 0 subsonic, 1 supersonic (no unit)." : "Angle (radians).",
         "Shock branch: 0 weak, 1 strong (no unit)."};
@@ -142,9 +187,9 @@ static int register_udf(XLOPER12 *module, const char *symbol, const char *id, co
         if (arity == 3) { names = branched ? "gamma,value,regime" : "gamma,mach,angle"; }
     } else { new_names(shape, names_text, sizeof names_text, descriptions); names = names_text; }
     char types[16]; udf_types(types, sizeof types, arity);
-    const char *strings[9 + 10] = {symbol, types, id, names, "", "ricemath compressible", "", "", help};
-    for (int j = 0; j < arity && j < 10; ++j) { strings[9 + j] = descriptions[j]; }
-    XLOPER12 values[19] = {0}; XLOPER12 *args[20] = {module}; XCHAR storage[19][256];
+    const char *strings[9 + 14] = {symbol, types, id, names, "", "ricemath compressible", "", "", help};
+    for (int j = 0; j < arity && j < 14; ++j) { strings[9 + j] = descriptions[j]; }
+    XLOPER12 values[23] = {0}; XLOPER12 *args[24] = {module}; XCHAR storage[23][256];
     for (int i = 0; i < 9 + arity; ++i) {
         if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
         else if (!text(&values[i], storage[i], 256, strings[i])) { return 0; }
