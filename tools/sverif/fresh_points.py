@@ -1,4 +1,4 @@
-# ruff: noqa: ANN001, ANN202, B023, D103, D401, E501, E731, F811, PLR0913, PLR0917, PLW2901
+# ruff: noqa: B023
 # (The families added in 2026-12 are short generator functions whose closures are called in the loop
 # that defines them; the names of the old code are unchanged.)
 """Fresh oracle points for SVERIF-2: inputs that are in no fixture file.
@@ -20,6 +20,7 @@ import pathlib
 import sys
 import types
 from types import SimpleNamespace
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -347,7 +348,7 @@ KNOWN = known_tokens()
 SKIPPED_KNOWN = [0]
 
 
-def new_row(name: str, args: list[float], o: object, cond: object = 1) -> None:
+def new_row(name: str, args: list[float], o: Any, cond: Any = 1) -> None:
     """Append a row of a new family; skip it when all its inputs are fixture numbers."""
     args = [r32(a) for a in args]
     if (
@@ -430,6 +431,7 @@ def nozzle_family() -> None:
     for i, k in enumerate([1.05, 1.1, 1.2857142, 1.4, 1.667, 1.3, 1.0 + 2.0**-12]):
         k = r32(k)
         kk = mpf(k)
+        area = p0 = t0 = mpf(0)
         crit = (2 / (kk + 1)) ** (kk / (kk - 1))
         new_row("critical_pressure_ratio", [k], crit)
         for j, m in enumerate([0.05, 0.37, 0.93, 1.0 - 2.0**-10, 1.0 + 2.0**-10, 1.73, 4.1, 12.5]):
@@ -562,11 +564,11 @@ def uncertain_family() -> None:
     for p1, p2, t, z in pts:
         vals = [r32(v) for v in (p1, p2, t, z)]
         sds = [r32(v * 0.01) for v in vals]
-        f = lambda a, b, c, d: d * RGAS * c * mp.log(b / a)
+        f4 = lambda a, b, c, d: d * RGAS * c * mp.log(b / a)
         var = mpf(0)
         for i in range(4):
             dv = mp.diff(
-                lambda x, i=i: f(*[x if j == i else mpf(vals[j]) for j in range(4)]), mpf(vals[i])
+                lambda x, i=i: f4(*[x if j == i else mpf(vals[j]) for j in range(4)]), mpf(vals[i])
             )
             var += (dv * mpf(sds[i])) ** 2
         new_row("isothermal_work_compression_u_std", vals + sds, mp.sqrt(var))
