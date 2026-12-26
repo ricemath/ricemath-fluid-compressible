@@ -80,4 +80,4 @@ and `ShockInside` at back pressure ratio 0.7 (shock Mach 1.8627125267658449).
 
 ## Languages that have the functions now
 
-C (`capi/`, header `ricemath_fluid_compressible_nozzle_pipeline.h`) and Python (ctypes, `nozzle_pipeline.py`) have the plain functions, and Go (`go/nozzle.go`, `go/pipeline_formulas.go`, `go/compression_work.go`) and Ada (`ada/src/ricemath_nozzle_pipeline.ads`) have the plain functions. WebAssembly, JavaScript and the Excel add-in do not have them yet. The `_u` forms and the other languages do not have them yet.
+C (`capi/`, header `ricemath_fluid_compressible_nozzle_pipeline.h`) and Python (ctypes, `nozzle_pipeline.py`) have the plain functions, and Go (`go/nozzle.go`, `go/pipeline_formulas.go`, `go/compression_work.go`) and Ada (`ada/src/ricemath_nozzle_pipeline.ads`) have the plain functions. WebAssembly and JavaScript (`wasm/src/nozzle_pipeline.rs`, `m.nozzle`, `m.compression`, `m.pipeline`) have the plain functions. The Excel add-in does not have them yet. The `_u` forms and the other languages do not have them yet.

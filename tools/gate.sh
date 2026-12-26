@@ -591,6 +591,7 @@ node wasm/tests/uncertain.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-fluid-compressible-wasm --example x28_results > target/wasm/x28_results.tsv
 node wasm/tests/x28.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm < target/wasm/x28_results.tsv
 node wasm/tests/pipe.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm
+node wasm/tests/nozzle_pipeline.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_fluid_compressible_wasm.wasm > target/wasm/example.actual
