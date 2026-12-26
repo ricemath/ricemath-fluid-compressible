@@ -243,11 +243,12 @@ public final class NozzlePipelineTest {
      * @throws Exception when a check fails
      */
     public static void main(String[] args) throws Exception {
-        coverage();
-        nozzle();
-        pipeline();
-        compression();
-        invalid();
+        String only = args.length > 0 ? args[0] : "all";
+        if (only.equals("all") || only.equals("coverage")) coverage();
+        if (only.equals("all") || only.equals("nozzle")) nozzle();
+        if (only.equals("all") || only.equals("pipeline")) pipeline();
+        if (only.equals("all") || only.equals("compression")) compression();
+        if (only.equals("all") || only.equals("invalid")) invalid();
         System.out.println("NozzlePipelineTest passed");
     }
 }
