@@ -89,6 +89,11 @@ fn no_value(reason: &'static str) -> Error {
 /// rearranges the pressure jump and takes a square root. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The ratio must be at least one, with one giving Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -144,6 +149,11 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The finite density limit is excluded, and rounding near it can hide a valid finite Mach
 /// number.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -215,6 +225,11 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 /// Mach number. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The ratio must be at least one and must use absolute temperatures.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -279,6 +294,11 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The downstream Mach number must exceed its infinite-upstream-speed limit and be at most
 /// one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
     let gm1 = gamma - T::ONE;
@@ -342,6 +362,12 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// narrows an interval whose pressure-loss ratios surround the target. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The ratio must be
 /// greater than zero and at most one, and one gives Mach 1.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`.
+/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,

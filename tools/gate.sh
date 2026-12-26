@@ -311,6 +311,10 @@ python3 -I tools/check_pages.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "source register (bibliography)"
+python3 -I tests/bibliography/test_check.py
+python3 -I tools/bibliography.py --check
+
 step "user text: no plan row, no task name in user pages, citations or doc comments (standard-library check)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

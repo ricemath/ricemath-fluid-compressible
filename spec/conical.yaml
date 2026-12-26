@@ -14,6 +14,7 @@ formula: "dVr/dtheta = Vt; dVt/dtheta = (Vt^2 Vr - c (2 Vr + Vt cot theta)) / (c
 range_note: "gamma > 1, Mach above 1, wave angle between the Mach angle and a right angle; NoValue when no cone surface or no attached shock exists"
 citations:
   - source: "G. I. Taylor and J. W. Maccoll, The air pressure on a cone moving at high speeds, Proceedings of the Royal Society A, 1933"
+    work: taylor1933
     locator: "missing"
     read: none
 validation:
