@@ -149,9 +149,8 @@ def check_uncertain_guide(text: str) -> list[str]:
     sections = re.findall(r"^## (.+)$", text, re.MULTILINE)
     if len(sections) < 2 or sections[1] != "Without uncertainty nothing changes":
         faults.append("the second section must be 'Without uncertainty nothing changes'")
-    for need in ("Rust", "Python", "Java", "JavaScript", "independent", "first order"):
-        if need not in text:
-            faults.append(f"the guide does not mention {need}")
+    needs = ("Rust", "Python", "Java", "JavaScript", "independent", "first order")
+    faults.extend(f"the guide does not mention {need}" for need in needs if need not in text)
     return faults
 
 
@@ -213,8 +212,8 @@ def self_test() -> int:
     }
     for case, text in bad.items():
         assert check_user_page("a.md", text, funcs, ref), case
-    guide_ok = "# T\n\n## One\n\n## Without uncertainty nothing changes\n\nRust Python Java JavaScript"
-    guide_ok += " independent first order"
+    guide_ok = "# T\n\n## One\n\n## Without uncertainty nothing changes\n\n"
+    guide_ok += "Rust Python Java JavaScript independent first order"
     assert not check_uncertain_guide(guide_ok)
     assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
     assert check_uncertain_guide(guide_ok + " PLAN.md")
