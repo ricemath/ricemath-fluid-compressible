@@ -3769,7 +3769,7 @@ public final class FluidCompressible {
     /**
      * Computes nozzle critical pressure ratio in double precision.
      * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
-     * @return the ratio p*/p0 at which the throat chokes (no unit)
+     * @return the critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit)
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double nozzleCriticalPressureRatio(double k) {
@@ -4343,4 +4343,5 @@ public final class FluidCompressible {
     }
 
     // END GENERATED nozzle-pipeline
+
 }

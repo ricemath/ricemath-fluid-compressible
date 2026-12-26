@@ -98,7 +98,7 @@ public static partial class Compressible
         Check(status, in detail);
         return result;
     }
-    /// <summary>Calls <c>rm_comp_nozzle_critical_pressure_ratio</c>; throws <see cref="FluidCompressibleException"/> on an error. The ratio p*/p0 at which the throat chokes (no unit).</summary>
+    /// <summary>Calls <c>rm_comp_nozzle_critical_pressure_ratio</c>; throws <see cref="FluidCompressibleException"/> on an error. The critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit).</summary>
     public static double NozzleCriticalPressureRatio(double k)
     {
         var detail = default(NativeDetail);
@@ -106,7 +106,7 @@ public static partial class Compressible
         Check(status, in detail);
         return result;
     }
-    /// <summary>Calls <c>rm_comp_nozzle_critical_pressure_ratio_f32</c>; throws <see cref="FluidCompressibleException"/> on an error. The ratio p*/p0 at which the throat chokes (no unit).</summary>
+    /// <summary>Calls <c>rm_comp_nozzle_critical_pressure_ratio_f32</c>; throws <see cref="FluidCompressibleException"/> on an error. The critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit).</summary>
     public static float NozzleCriticalPressureRatio(float k)
     {
         var detail = default(NativeDetail);

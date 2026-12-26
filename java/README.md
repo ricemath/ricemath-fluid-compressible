@@ -1580,12 +1580,12 @@ double result = FluidCompressible.nozzleThroatAreaForMassFlow(2.0, 1.0e6, 300.0,
 
 `nozzleCriticalPressureRatio(float k)` → `float`.
 
-**In plain words:** Gives the pressure ratio p*/p0 below which the throat of a nozzle chokes.
+**In plain words:** Gives the pressure ratio at which the throat of a nozzle chokes.
 
 **Inputs:**
 - `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
 
-**Result:** The ratio p*/p0 at which the throat chokes (no unit).
+**Result:** The critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit).
 
 **It fails when:**
 - An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
