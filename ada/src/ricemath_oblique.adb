@@ -103,7 +103,7 @@ package body Ricemath_Oblique is
       if not F.Is_Finite (Root) then
          --  X * X overflowed: factor X out of the root and use R = 1 / X.
          declare
-            R : constant Real := 1.0 / X;
+            R    : constant Real := 1.0 / X;
             Nine : constant Real := F.From_F64 (9.0);
          begin
             if Sonic then

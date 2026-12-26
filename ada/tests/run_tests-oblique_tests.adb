@@ -194,8 +194,8 @@ package body Oblique_Tests is
    procedure Very_Large_Mach;
    procedure Very_Large_Mach is
       --  Given finding F3 inputs, when f32 runs, then it agrees with f64.
-      G32 : constant Float := 1.0 + 2.0 ** (-20);
-      M32 : constant Float := 2.0 ** 40 + 2.0 ** 18;
+      G32 : constant Float := 1.0 + 2.0**(-20);
+      M32 : constant Float := 2.0**40 + 2.0**18;
       procedure Same (Narrow_R : Float_32.Result; Wide_R : Float_64.Result);
       procedure Same (Narrow_R : Float_32.Result; Wide_R : Float_64.Result) is
       begin
