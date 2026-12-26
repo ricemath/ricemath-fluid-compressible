@@ -187,6 +187,53 @@
       }
     },
     {
+      "id": "EXPANSION_FAN_MACH_U",
+      "name": "EXPANSION_FAN_MACH_U",
+      "description": "Mach number after an expansion turn, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "Turn (radians), finite, at least 0; prandtl_meyer_angle + turn below its limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn_std_dev",
+          "description": "Standard deviation of turn, in the unit of turn; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_DENSITY_RATIO",
       "name": "FANNO_DENSITY_RATIO",
       "description": "Density rho/rho* in Fanno flow.",
@@ -210,6 +257,41 @@
       }
     },
     {
+      "id": "FANNO_DENSITY_RATIO_U",
+      "name": "FANNO_DENSITY_RATIO_U",
+      "description": "Density rho/rho* in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_FRICTION_PARAMETER",
       "name": "FANNO_FRICTION_PARAMETER",
       "description": "Friction parameter 4 f L* / D in Fanno flow.",
@@ -230,6 +312,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_FRICTION_PARAMETER_U",
+      "name": "FANNO_FRICTION_PARAMETER_U",
+      "description": "Friction parameter 4 f L* / D in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -262,6 +379,47 @@
       }
     },
     {
+      "id": "FANNO_MACH_FROM_FRICTION_PARAMETER_U",
+      "name": "FANNO_MACH_FROM_FRICTION_PARAMETER_U",
+      "description": "Mach number from Fanno friction parameter on chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "value",
+          "description": "Friction parameter 4 f L* / D (no unit), finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "value_std_dev",
+          "description": "Standard deviation of value, in the unit of value; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_MACH_FROM_PRESSURE_RATIO",
       "name": "FANNO_MACH_FROM_PRESSURE_RATIO",
       "description": "Mach number from Fanno static pressure ratio.",
@@ -285,6 +443,41 @@
       }
     },
     {
+      "id": "FANNO_MACH_FROM_PRESSURE_RATIO_U",
+      "name": "FANNO_MACH_FROM_PRESSURE_RATIO_U",
+      "description": "Mach number from Fanno static pressure ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p/p* (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_MACH_FROM_TEMPERATURE_RATIO",
       "name": "FANNO_MACH_FROM_TEMPERATURE_RATIO",
       "description": "Mach number from Fanno static temperature ratio.",
@@ -305,6 +498,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_MACH_FROM_TEMPERATURE_RATIO_U",
+      "name": "FANNO_MACH_FROM_TEMPERATURE_RATIO_U",
+      "description": "Mach number from Fanno static temperature ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T/T* (no unit), finite, greater than 0, at most (gamma + 1)/2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -337,6 +565,47 @@
       }
     },
     {
+      "id": "FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "name": "FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "description": "Mach number from Fanno total pressure ratio on chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Total pressure ratio p0/p0* (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_PRESSURE_RATIO",
       "name": "FANNO_PRESSURE_RATIO",
       "description": "Static pressure p/p* in Fanno flow.",
@@ -357,6 +626,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_PRESSURE_RATIO_U",
+      "name": "FANNO_PRESSURE_RATIO_U",
+      "description": "Static pressure p/p* in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -383,6 +687,41 @@
       }
     },
     {
+      "id": "FANNO_TEMPERATURE_RATIO_U",
+      "name": "FANNO_TEMPERATURE_RATIO_U",
+      "description": "Static temperature T/T* in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FANNO_TOTAL_PRESSURE_RATIO",
       "name": "FANNO_TOTAL_PRESSURE_RATIO",
       "description": "Total pressure p0/p0* in Fanno flow.",
@@ -403,6 +742,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FANNO_TOTAL_PRESSURE_RATIO_U",
+      "name": "FANNO_TOTAL_PRESSURE_RATIO_U",
+      "description": "Total pressure p0/p0* in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -429,6 +803,41 @@
       }
     },
     {
+      "id": "FANNO_VELOCITY_RATIO_U",
+      "name": "FANNO_VELOCITY_RATIO_U",
+      "description": "Velocity V/V* in Fanno flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_AREA_RATIO",
       "name": "ISENTROPIC_AREA_RATIO",
       "description": "Flow area divided by sonic area A/A* in isentropic flow.",
@@ -452,6 +861,41 @@
       }
     },
     {
+      "id": "ISENTROPIC_AREA_RATIO_U",
+      "name": "ISENTROPIC_AREA_RATIO_U",
+      "description": "Flow area divided by sonic area A/A* in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_DENSITY_RATIO",
       "name": "ISENTROPIC_DENSITY_RATIO",
       "description": "Stagnation density ratio rho0/rho in isentropic flow.",
@@ -472,6 +916,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_DENSITY_RATIO_U",
+      "name": "ISENTROPIC_DENSITY_RATIO_U",
+      "description": "Stagnation density ratio rho0/rho in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -504,6 +983,47 @@
       }
     },
     {
+      "id": "ISENTROPIC_MACH_FROM_AREA_RATIO_U",
+      "name": "ISENTROPIC_MACH_FROM_AREA_RATIO_U",
+      "description": "Mach number from isentropic area ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Area ratio A/A* (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_MACH_FROM_DENSITY_RATIO",
       "name": "ISENTROPIC_MACH_FROM_DENSITY_RATIO",
       "description": "Mach number from isentropic density ratio.",
@@ -524,6 +1044,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_DENSITY_RATIO_U",
+      "name": "ISENTROPIC_MACH_FROM_DENSITY_RATIO_U",
+      "description": "Mach number from isentropic density ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Density ratio rho0/rho (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -550,6 +1105,41 @@
       }
     },
     {
+      "id": "ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U",
+      "name": "ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U",
+      "description": "Mach number from isentropic pressure ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p0/p (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO",
       "name": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO",
       "description": "Mach number from isentropic temperature ratio.",
@@ -570,6 +1160,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U",
+      "name": "ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U",
+      "description": "Mach number from isentropic temperature ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T0/T (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -596,6 +1221,41 @@
       }
     },
     {
+      "id": "ISENTROPIC_PRESSURE_RATIO_U",
+      "name": "ISENTROPIC_PRESSURE_RATIO_U",
+      "description": "Stagnation pressure ratio p0/p in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_TEMPERATURE_RATIO",
       "name": "ISENTROPIC_TEMPERATURE_RATIO",
       "description": "Stagnation temperature ratio T0/T in isentropic flow.",
@@ -616,6 +1276,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISENTROPIC_TEMPERATURE_RATIO_U",
+      "name": "ISENTROPIC_TEMPERATURE_RATIO_U",
+      "description": "An empty standard deviation cell counts as 0. */ function pair(value: number, stdDev: number): MeasuredInput { const empty = (stdDev as unknown) === null || (stdDev as unknown) === \"\" || stdDev === undefined; return { value, stdDev: empty ? 0 : stdDev }; } function row(result: { value: number; stdDev: number; warnings: { kind: string; input: string }[]; unavailable: Record<string, string>; }): Row { const reasons = Object.values(result.unavailable); if (reasons.length > 0) return [[noValue(), noValue(), reasons.join(\"; \")]]; const note = result.warnings.map((w) => `${w.kind}: ${w.input}`).join(\"; \"); return [[result.value, result.stdDev, note]]; } /** Stagnation temperature ratio T0/T in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -812,6 +1507,29 @@
       }
     },
     {
+      "id": "MACH_ANGLE_U",
+      "name": "MACH_ANGLE_U",
+      "description": "Mach wave angle to the local flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_DENSITY_RATIO",
       "name": "NORMAL_SHOCK_DENSITY_RATIO",
       "description": "Density ratio rho2/rho1 across a normal shock.",
@@ -832,6 +1550,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_DENSITY_RATIO_U",
+      "name": "NORMAL_SHOCK_DENSITY_RATIO_U",
+      "description": "Density ratio rho2/rho1 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -881,6 +1634,41 @@
       }
     },
     {
+      "id": "NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U",
+      "name": "NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U",
+      "description": "Upstream Mach number from normal shock density ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Density ratio rho2/rho1 (no unit), finite and at least 1; below (gamma + 1)/(gamma - 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH",
       "name": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH",
       "description": "Upstream Mach number from downstream Mach.",
@@ -901,6 +1689,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U",
+      "name": "NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U",
+      "description": "Upstream Mach number from downstream Mach, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach2",
+          "description": "Downstream Mach (no unit), finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach2_std_dev",
+          "description": "Standard deviation of mach2, in the unit of mach2; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -927,6 +1750,41 @@
       }
     },
     {
+      "id": "NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U",
+      "name": "NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U",
+      "description": "Upstream Mach number from normal shock pressure ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Pressure ratio p2/p1 (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO",
       "name": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO",
       "description": "Upstream Mach number from normal shock temperature ratio.",
@@ -947,6 +1805,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U",
+      "name": "NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U",
+      "description": "Upstream Mach number from normal shock temperature ratio, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Temperature ratio T2/T1 (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -973,6 +1866,76 @@
       }
     },
     {
+      "id": "NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "name": "NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "description": "Upstream Mach number from normal shock total pressure loss, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "Total pressure ratio p02/p01 (no unit), finite, 0 < ratio <= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_MACH_U",
+      "name": "NORMAL_SHOCK_MACH_U",
+      "description": "Downstream Mach number across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_PITOT_RATIO",
       "name": "NORMAL_SHOCK_PITOT_RATIO",
       "description": "Pitot pressure ratio p02/p1 across a normal shock.",
@@ -993,6 +1956,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_PITOT_RATIO_U",
+      "name": "NORMAL_SHOCK_PITOT_RATIO_U",
+      "description": "Pitot pressure ratio p02/p1 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1019,6 +2017,41 @@
       }
     },
     {
+      "id": "NORMAL_SHOCK_PRESSURE_RATIO_U",
+      "name": "NORMAL_SHOCK_PRESSURE_RATIO_U",
+      "description": "Static pressure ratio p2/p1 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_TEMPERATURE_RATIO",
       "name": "NORMAL_SHOCK_TEMPERATURE_RATIO",
       "description": "Static temperature ratio T2/T1 across a normal shock.",
@@ -1042,6 +2075,41 @@
       }
     },
     {
+      "id": "NORMAL_SHOCK_TEMPERATURE_RATIO_U",
+      "name": "NORMAL_SHOCK_TEMPERATURE_RATIO_U",
+      "description": "Static temperature ratio T2/T1 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO",
       "name": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO",
       "description": "Total pressure ratio p02/p01 across a normal shock.",
@@ -1062,6 +2130,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U",
+      "name": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U",
+      "description": "Total pressure ratio p02/p01 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Upstream Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1094,6 +2197,53 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_DEFLECTION_U",
+      "name": "OBLIQUE_SHOCK_DEFLECTION_U",
+      "description": "Flow deflection from an oblique shock wave angle, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta_std_dev",
+          "description": "Standard deviation of beta, in the unit of beta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_DOWNSTREAM_MACH",
       "name": "OBLIQUE_SHOCK_DOWNSTREAM_MACH",
       "description": "Downstream Mach number from an oblique shock wave angle.",
@@ -1123,6 +2273,53 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_DOWNSTREAM_MACH_U",
+      "name": "OBLIQUE_SHOCK_DOWNSTREAM_MACH_U",
+      "description": "Downstream Mach number from an oblique shock wave angle, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta_std_dev",
+          "description": "Standard deviation of beta, in the unit of beta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_MAX_DEFLECTION",
       "name": "OBLIQUE_SHOCK_MAX_DEFLECTION",
       "description": "Maximum attached oblique shock deflection.",
@@ -1146,6 +2343,41 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_MAX_DEFLECTION_U",
+      "name": "OBLIQUE_SHOCK_MAX_DEFLECTION_U",
+      "description": "Maximum attached oblique shock deflection, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE",
       "name": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE",
       "description": "Wave angle at maximum attached oblique shock deflection.",
@@ -1166,6 +2398,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U",
+      "name": "OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U",
+      "description": "Wave angle at maximum attached oblique shock deflection, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1227,6 +2494,41 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_SONIC_DEFLECTION_U",
+      "name": "OBLIQUE_SHOCK_SONIC_DEFLECTION_U",
+      "description": "Oblique shock deflection where downstream Mach is 1, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE",
       "name": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE",
       "description": "Oblique shock wave angle where downstream Mach is 1.",
@@ -1247,6 +2549,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U",
+      "name": "OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U",
+      "description": "Oblique shock wave angle where downstream Mach is 1, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1285,6 +2622,59 @@
       }
     },
     {
+      "id": "OBLIQUE_SHOCK_WAVE_ANGLE_U",
+      "name": "OBLIQUE_SHOCK_WAVE_ANGLE_U",
+      "description": "Wave angle for an attached oblique shock on the chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_std_dev",
+          "description": "Standard deviation of theta, in the unit of theta; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PRANDTL_MEYER_ANGLE",
       "name": "PRANDTL_MEYER_ANGLE",
       "description": "Prandtl-Meyer angle from Mach number.",
@@ -1305,6 +2695,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_MEYER_ANGLE_U",
+      "name": "PRANDTL_MEYER_ANGLE_U",
+      "description": "Prandtl-Meyer angle from Mach number, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1331,6 +2756,41 @@
       }
     },
     {
+      "id": "PRANDTL_MEYER_MACH_U",
+      "name": "PRANDTL_MEYER_MACH_U",
+      "description": "Mach number from the Prandtl-Meyer angle, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Angle (radians), finite, at least 0 and below prandtl_meyer_max_angle.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu_std_dev",
+          "description": "Standard deviation of nu, in the unit of nu; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PRANDTL_MEYER_MAX_ANGLE",
       "name": "PRANDTL_MEYER_MAX_ANGLE",
       "description": "Limiting Prandtl-Meyer angle at infinite Mach number.",
@@ -1345,6 +2805,29 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRANDTL_MEYER_MAX_ANGLE_U",
+      "name": "PRANDTL_MEYER_MAX_ANGLE_U",
+      "description": "Limiting Prandtl-Meyer angle at infinite Mach number, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1371,6 +2854,41 @@
       }
     },
     {
+      "id": "RAYLEIGH_DENSITY_RATIO_U",
+      "name": "RAYLEIGH_DENSITY_RATIO_U",
+      "description": "Density rho/rho* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO",
       "name": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO",
       "description": "Mach number from Rayleigh static pressure.",
@@ -1391,6 +2909,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U",
+      "name": "RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U",
+      "description": "Mach number from Rayleigh static pressure, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "p/p* (no unit), finite, 0 < ratio <= gamma + 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1423,6 +2976,47 @@
       }
     },
     {
+      "id": "RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "name": "RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U",
+      "description": "Mach number from Rayleigh stagnation pressure on the chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "p0/p0* (no unit), finite, at least 1; subsonic: at most the ratio at Mach 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO",
       "name": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO",
       "description": "Mach number from Rayleigh stagnation temperature on the chosen branch.",
@@ -1452,6 +3046,47 @@
       }
     },
     {
+      "id": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U",
+      "name": "RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U",
+      "description": "Mach number from Rayleigh stagnation temperature on the chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio",
+          "description": "T0/T0* (no unit), finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratio_std_dev",
+          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "regime",
+          "description": "Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RAYLEIGH_PRESSURE_RATIO",
       "name": "RAYLEIGH_PRESSURE_RATIO",
       "description": "Static pressure p/p* in Rayleigh flow.",
@@ -1472,6 +3107,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_PRESSURE_RATIO_U",
+      "name": "RAYLEIGH_PRESSURE_RATIO_U",
+      "description": "Static pressure p/p* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1498,6 +3168,41 @@
       }
     },
     {
+      "id": "RAYLEIGH_TEMPERATURE_RATIO_U",
+      "name": "RAYLEIGH_TEMPERATURE_RATIO_U",
+      "description": "Static temperature T/T* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RAYLEIGH_TOTAL_PRESSURE_RATIO",
       "name": "RAYLEIGH_TOTAL_PRESSURE_RATIO",
       "description": "Stagnation pressure p0/p0* in Rayleigh flow.",
@@ -1518,6 +3223,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_TOTAL_PRESSURE_RATIO_U",
+      "name": "RAYLEIGH_TOTAL_PRESSURE_RATIO_U",
+      "description": "Stagnation pressure p0/p0* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1544,6 +3284,41 @@
       }
     },
     {
+      "id": "RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U",
+      "name": "RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U",
+      "description": "Stagnation temperature T0/T0* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "RAYLEIGH_VELOCITY_RATIO",
       "name": "RAYLEIGH_VELOCITY_RATIO",
       "description": "Velocity V/V* in Rayleigh flow.",
@@ -1564,6 +3339,41 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAYLEIGH_VELOCITY_RATIO_U",
+      "name": "RAYLEIGH_VELOCITY_RATIO_U",
+      "description": "Velocity V/V* in Rayleigh flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "gamma",
+          "description": "Ratio of specific heats (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {

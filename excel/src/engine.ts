@@ -32,3 +32,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, error.message);
   }
 }
+
+/** The cell value of an unavailable output: the host error #N/A (a cell can hold an error object). */
+export function noValue(): number | string {
+  return errorFactory("#N/A", "unavailable") as number | string;
+}
