@@ -24,8 +24,10 @@ type PipelineInput[T Float] struct {
 
 // NewPipelineInput returns an input with the defaults: tStd 288.7 K, pStd 101325 Pa, zAvg 1, efficiency 1, viscosity 1e-5 Pa s.
 func NewPipelineInput[T Float](sg, tAvg, length, diameter, p1, p2 T) PipelineInput[T] {
-	return PipelineInput[T]{SG: sg, TAvg: tAvg, Length: length, Diameter: diameter, P1: p1, P2: p2,
-		ZAvg: 1, Efficiency: 1, Viscosity: fromF64[T](1e-5), TStd: fromF64[T](288.7), PStd: fromF64[T](101325)}
+	return PipelineInput[T]{
+		SG: sg, TAvg: tAvg, Length: length, Diameter: diameter, P1: p1, P2: p2,
+		ZAvg: 1, Efficiency: 1, Viscosity: fromF64[T](1e-5), TStd: fromF64[T](288.7), PStd: fromF64[T](101325),
+	}
 }
 
 type pipePar struct {
@@ -94,8 +96,16 @@ func pipeCheck[T Float](f PipelineFormula, i PipelineInput[T], skip uint8) error
 		v T
 		s uint8
 	}
-	list := []nv{{"sg", i.SG, 0}, {"t_avg", i.TAvg, 0}, {"length", i.Length, pipeSkipL}, {"diameter", i.Diameter, pipeSkipD},
-		{"p1", i.P1, pipeSkipP1}, {"p2", i.P2, pipeSkipP2}, {"z_avg", i.ZAvg, 0}, {"efficiency", i.Efficiency, 0}}
+	list := []nv{
+		{"sg", i.SG, 0},
+		{"t_avg", i.TAvg, 0},
+		{"length", i.Length, pipeSkipL},
+		{"diameter", i.Diameter, pipeSkipD},
+		{"p1", i.P1, pipeSkipP1},
+		{"p2", i.P2, pipeSkipP2},
+		{"z_avg", i.ZAvg, 0},
+		{"efficiency", i.Efficiency, 0},
+	}
 	if pipeParOf(f).mu != 0 {
 		list = append(list, nv{"viscosity", i.Viscosity, 0})
 	}
