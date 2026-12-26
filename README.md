@@ -4705,6 +4705,8 @@ We did not compare the results with the printed tables of NACA Report 1135 or wi
 Use this section when an input is a measurement with a known error. The plain calls above do not change.
 Each input is then one `Measured` number (a value and a `std_dev`), in the order of the plain function.
 
+In Rust the `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`, re-exported as `uncertain::Measured`): a `Measured` value made for another ricemath library goes into these functions with no conversion, and `Measured::from_fraction` makes an exact input from a fraction. This Rust API change is for release 0.2.0.
+
 ```rust
 let plain = isentropic_pressure_ratio(1.4_f64, 2.0)?;
 let gamma = Measured::exact(1.4_f64);
@@ -4722,7 +4724,7 @@ the Prandtl-Meyer integral and the Fanno and Rayleigh relations, as textbooks gi
 We did not read NACA Report 1135, and we did not port code from another gas-dynamics library.
 We used mpmath, sympy, numpy and scipy to make reference values for the tests only. We did not read their source code.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/PROVENANCE.md) lists each source, its version and licence, and what was read.
-Source register: 97 of 131 public functions have a complete source or derivation; the others are in docs/missing-citations.txt. See [the bibliography](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/bibliography.md).
+Source register: 93 of 127 public functions have a complete source or derivation; the others are in docs/missing-citations.txt. See [the bibliography](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/bibliography.md).
 
 ## Release notes
 

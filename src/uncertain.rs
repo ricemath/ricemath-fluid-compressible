@@ -10,7 +10,9 @@ use core::fmt;
 use crate::error::Error;
 use crate::float::Float;
 
-/// One measured number: a value and its standard deviation.
+/// The shared types of the ricemath libraries (`ricemath_core::measured`), exported at the old paths.
+///
+/// A `Measured` value of another ricemath library goes into a `_u` function with no conversion.
 ///
 /// ```
 /// use ricemath_fluid_compressible::uncertain::Measured;
@@ -19,167 +21,8 @@ use crate::float::Float;
 /// assert!(Measured::new(2.0_f64, -1.0).is_err());
 /// assert_eq!(Measured::exact(2.0_f64).std_dev(), 0.0);
 /// ```
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-
-impl<T: Float> Measured<T> {
-    /// A measured number. The value is not checked here: the function that receives it checks its range.
-    ///
-    /// # Usage
-    ///
-    /// Give one measured number for each real input of a `_u` function.
-    ///
-    /// # Errors
-    ///
-    /// [`UncertainError::BadStdDev`] when `std_dev` is negative, infinite or NaN.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_compressible::uncertain::Measured;
-    /// assert!(Measured::new(1.0_f64, 0.5).is_ok());
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::exact`]: an input with no uncertainty.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if std_dev.is_finite() && std_dev >= T::ZERO {
-            Ok(Self { value, std_dev })
-        } else {
-            Err(UncertainError::BadStdDev { input: "" })
-        }
-    }
-
-    /// An exact number (`std_dev` 0).
-    ///
-    /// # Usage
-    ///
-    /// Use it for an input that has no uncertainty.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_compressible::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::new`]: an input with a standard deviation.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-
-    /// The value.
-    ///
-    /// # Usage
-    ///
-    /// Read the number back.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_compressible::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).value(), 3.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::std_dev`].
-    #[must_use]
-    pub fn value(&self) -> T {
-        self.value
-    }
-
-    /// The standard deviation.
-    ///
-    /// # Usage
-    ///
-    /// Read the standard deviation back.
-    ///
-    /// # Examples
-    ///
-    /// ```
-    /// use ricemath_fluid_compressible::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
-    /// ```
-    ///
-    /// # See also
-    ///
-    /// [`Measured::value`].
-    #[must_use]
-    pub fn std_dev(&self) -> T {
-        self.std_dev
-    }
-}
-
-/// The kind of a warning.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The nominal value plus or minus 2 standard deviations leaves the range of an input.
-    NearLimit,
-}
-
-/// A warning on a result that is still complete.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The kind.
-    pub kind: WarningKind,
-    /// The name of the input.
-    pub input: &'static str,
-}
-
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.kind {
-            WarningKind::NearLimit => write!(f, "near_limit: {}", self.input),
-        }
-    }
-}
-
-/// A result with its standard deviation.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The value: the same bits as the plain result.
-    pub value: T,
-    /// The standard deviation, in the unit of the value.
-    pub std_dev: T,
-    /// A warning, if any.
-    pub warning: Option<Warning>,
-}
-
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = &self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-
-/// An output that has no correct standard deviation, with the reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Why.
-    pub reason: &'static str,
-}
-
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
+pub use num_core::Fraction;
+pub use num_core::measured::{Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// One output of a function with more outputs.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
@@ -202,6 +45,20 @@ pub enum UncertainError {
     Unavailable(Unavailable),
     /// The plain call gave this error.
     Plain(Error),
+}
+
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        match e {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non-exhaustive: a later variant is a standard deviation problem.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
 }
 
 impl From<Error> for UncertainError {
