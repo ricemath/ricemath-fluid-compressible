@@ -4,10 +4,13 @@ Run from anywhere: python3 r/tools/generate.py
 """
 
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "r"
+sys.path.insert(0, str(ROOT / "tools"))
+from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC  # noqa: E402
 REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
 MADE = "Made by r/tools/generate.py. Do not edit."
 # Results of the X28 functions: the names of the numbers in the returned vector (one name: a plain number).
@@ -31,6 +34,16 @@ X28 = {
     "isothermal_inlet_pressure": ["inlet_pressure"],
     "adiabatic_mass_flux": ["mass_flux", "mach_1", "mach_2", "temperature_2", "outlet_pressure", "choked"],
     "volumetric_flow_at_reference": ["volumetric_flow"],
+    # nozzle flow, compressor work and gas pipelines (no uncertainty form in the C library)
+    "nozzle_discharge_mass_flow": ["mass_flow", "choked"],
+    "nozzle_pressure_ratios": ["r1", "r2", "r3"],
+    "nozzle_shock_location": ["shock_mach", "shock_area_ratio", "exit_mach", "total_pressure_ratio"],
+    "nozzle_regime": ["regime"],
+    "pipeline_flow_all": ["weymouth", "panhandle_a", "panhandle_b", "spitzglass_high", "oliphant",
+                          "fritzsche", "muller", "igt"],
+    **{n: [n] for n in NOZZLE_SPEC if n not in (
+        "nozzle_discharge_mass_flow", "nozzle_pressure_ratios", "nozzle_shock_location",
+        "nozzle_regime", "pipeline_flow_all")},
 }
 X28_ARGS = {
     "gamma": "the ratio of specific heats, finite and above 1",
@@ -62,10 +75,12 @@ def header_functions() -> list[tuple[str, list[tuple[str, ...]]]]:
     text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
     text += (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
     text += (ROOT / "capi/include/ricemath_fluid_compressible_pipe_flow.h").read_text()
+    text += (ROOT / "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h").read_text()
     found = []
     pattern = r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);"
     for match in re.finditer(pattern, text, re.MULTILINE):
         args = [tuple(a.strip().rsplit(" ", 1)) for a in match[2].split(",")]
+        args = [("input_struct", "input") if a[1] == "*input" else a for a in args]
         found.append((match[1], [a for a in args if not a[1].startswith("*")]))
     return found
 
@@ -104,6 +119,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "#include <string.h>",
         '#include "ricemath_fluid_compressible_x28.h"',
         '#include "ricemath_fluid_compressible_pipe_flow.h"',
+        '#include "ricemath_fluid_compressible_nozzle_pipeline.h"',
         '#include "ricemath_fluid_compressible_uncertain_calls.h"',
         "",
         "/* list(value, code, argument position, kind name, reason) */",
@@ -171,9 +187,41 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         if name.removesuffix("_f32") in X28:
             count = len(X28[name.removesuffix("_f32")])
             passed = ", ".join(
-                f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
+                "&in" if t == "input_struct"
+                else f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
                 for t, a in args
             )
+            if any(t == "input_struct" for t, _ in args):
+                struct = "rm_comp_pipeline_input_f32" if single else "rm_comp_pipeline_input"
+                fields = "sg t_avg length diameter p1 p2 z_avg efficiency viscosity t_std p_std".split()
+                out += [
+                    f"static SEXP r_{name}({params}) {{",
+                    f"  {kind} out[{count}] = {{0}};",
+                    f"  {struct} in;",
+                    "  rm_comp_error_detail detail;",
+                    "  memset(&detail, 0, sizeof detail);",
+                    "  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error(\"input: need 11 numbers\");",
+                    *[f"  in.{f} = ({kind})REAL(input)[{i}];" for i, f in enumerate(fields)],
+                    f"  int32_t code = rm_comp_{name}({passed}, out, &detail);",
+                    f"  return answer_x(out, {count}, code, &detail, {1 if single else 0});",
+                    "}",
+                    "",
+                ]
+                entries.append((name, len(args)))
+                continue
+            if name.startswith("nozzle_regime"):
+                out += [
+                    f"static SEXP r_{name}({params}) {{",
+                    "  int32_t out = 0;",
+                    "  rm_comp_error_detail detail;",
+                    "  memset(&detail, 0, sizeof detail);",
+                    f"  int32_t code = rm_comp_{name}({passed}, &out, &detail);",
+                    "  return answer((double)out, code, &detail);",
+                    "}",
+                    "",
+                ]
+                entries.append((name, len(args)))
+                continue
             out += [
                 f"static SEXP r_{name}({params}) {{",
                 f"  {kind} out[{count}] = {{0}};",
@@ -269,7 +317,8 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         names = [a for _, a in args]
         passed = [
             f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))'
-            if a in CHOICES else f'rm_number({a}, "{a}")'
+            if a in CHOICES else "rm_pipeline_input(input)" if a == "input"
+            else f'rm_number({a}, "{a}")'
             for a in names
         ]
         quoted = ", ".join(f'"{a}"' for a in names)
@@ -385,7 +434,11 @@ def main() -> None:
     (R / "src/wrappers.c").write_text(c_source(functions))
     (R / "R/functions.R").write_text(r_source(functions))
     for name, args in functions:
-        if name in X28:
+        if name in NOZZLE_SPEC:
+            words, arg_docs, result, _ = NOZZLE_SPEC[name]
+            lines = "\n".join(f"- `{a}` : {m} ({u})" for a, u, m in arg_docs)
+            docs[name] = (f"**In plain words:** {words}", lines, result[0].upper() + result[1:])
+        elif name in X28:
             plain = docs[name][0]
             lines = "\n".join(f"- `{a}` : {X28_ARGS[a]}" for _, a in args)
             labels = ", ".join(X28[name])

@@ -918,6 +918,387 @@ Each function below also has a form that ends in `_f32`, for example `isentropic
 
 **Result:** A number.
 
+### nozzle_mass_flow_parameter
+
+**In plain words:** Gives the flow per unit area, scaled by the stagnation state, at one Mach number in a nozzle.
+
+`nozzle_mass_flow_parameter(mach, k)`
+
+**Inputs:**
+- `mach` : The Mach number. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** One number: the mass flow parameter (no unit).
+
+### nozzle_choked_flow_parameter
+
+**In plain words:** Gives the largest value of the mass flow parameter, which is the value at Mach 1.
+
+`nozzle_choked_flow_parameter(k)`
+
+**Inputs:**
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** One number: the choked flow parameter (no unit).
+
+### nozzle_mass_flow
+
+**In plain words:** Tells you the mass flow of gas through a nozzle section of known area and Mach number.
+
+`nozzle_mass_flow(area, mach, p0, t0, k, r)`
+
+**Inputs:**
+- `area` : The flow area. (square metre)
+- `mach` : The Mach number at that area. (no unit)
+- `p0` : The stagnation pressure. (pascal)
+- `t0` : The stagnation temperature. (kelvin)
+- `k` : The ratio of specific heats. (no unit)
+- `r` : The gas constant of the gas. (J/(kg K))
+
+**Result:** One number: the mass flow in kg/s.
+
+### nozzle_choked_mass_flow
+
+**In plain words:** Tells you the largest mass flow that a nozzle throat can pass, when the flow is choked.
+
+`nozzle_choked_mass_flow(throat_area, p0, t0, k, r)`
+
+**Inputs:**
+- `throat_area` : The throat area. (square metre)
+- `p0` : The stagnation pressure. (pascal)
+- `t0` : The stagnation temperature. (kelvin)
+- `k` : The ratio of specific heats. (no unit)
+- `r` : The gas constant of the gas. (J/(kg K))
+
+**Result:** One number: the choked mass flow in kg/s.
+
+### nozzle_throat_area_for_mass_flow
+
+**In plain words:** Tells you the throat area that passes a given mass flow when the flow is choked.
+
+`nozzle_throat_area_for_mass_flow(mdot, p0, t0, k, r)`
+
+**Inputs:**
+- `mdot` : The mass flow. (kg/s)
+- `p0` : The stagnation pressure. (pascal)
+- `t0` : The stagnation temperature. (kelvin)
+- `k` : The ratio of specific heats. (no unit)
+- `r` : The gas constant of the gas. (J/(kg K))
+
+**Result:** One number: the throat area in square metres.
+
+### nozzle_critical_pressure_ratio
+
+**In plain words:** Gives the pressure ratio p / p0 at which the flow in a nozzle reaches Mach 1.
+
+`nozzle_critical_pressure_ratio(k)`
+
+**Inputs:**
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** One number: the critical pressure ratio (no unit).
+
+### nozzle_thrust_coefficient
+
+**In plain words:** Gives the thrust coefficient of a nozzle from its area ratio and the ambient pressure ratio.
+
+`nozzle_thrust_coefficient(area_ratio, ambient_pressure_ratio, k)`
+
+**Inputs:**
+- `area_ratio` : The exit area over the throat area. (no unit)
+- `ambient_pressure_ratio` : The ambient pressure over the chamber pressure. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** One number: the thrust coefficient (no unit).
+
+### nozzle_thrust
+
+**In plain words:** Gives the thrust from the throat area, the chamber pressure and the thrust coefficient.
+
+`nozzle_thrust(throat_area, p0, coefficient)`
+
+**Inputs:**
+- `throat_area` : The throat area. (square metre)
+- `p0` : The chamber pressure. (pascal)
+- `coefficient` : The thrust coefficient. (no unit)
+
+**Result:** One number: the thrust in newtons.
+
+### nozzle_characteristic_velocity
+
+**In plain words:** Gives the characteristic velocity c* of a chamber from its temperature and gas.
+
+`nozzle_characteristic_velocity(t0, k, r)`
+
+**Inputs:**
+- `t0` : The chamber temperature. (kelvin)
+- `k` : The ratio of specific heats. (no unit)
+- `r` : The gas constant of the gas. (J/(kg K))
+
+**Result:** One number: c* in m/s.
+
+### nozzle_specific_impulse
+
+**In plain words:** Gives the specific impulse from the thrust coefficient and the characteristic velocity.
+
+`nozzle_specific_impulse(thrust_coefficient, characteristic_velocity)`
+
+**Inputs:**
+- `thrust_coefficient` : The thrust coefficient. (no unit)
+- `characteristic_velocity` : The characteristic velocity c*. (m/s)
+
+**Result:** One number: the specific impulse in seconds.
+
+### nozzle_discharge_mass_flow
+
+**In plain words:** Tells you the mass flow of a nozzle for a given back pressure, with a discharge coefficient, and says if it is choked.
+
+`nozzle_discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient)`
+
+**Inputs:**
+- `area` : The throat area. (square metre)
+- `p0` : The stagnation pressure. (pascal)
+- `t0` : The stagnation temperature. (kelvin)
+- `back_pressure` : The pressure after the nozzle. (pascal)
+- `k` : The ratio of specific heats. (no unit)
+- `r` : The gas constant of the gas. (J/(kg K))
+- `discharge_coefficient` : The discharge coefficient. (no unit)
+
+**Result:** A list of 2 numbers: the mass flow in kg/s and the choked flag (1 or 0).
+
+### nozzle_pressure_ratios
+
+**In plain words:** Gives three characteristic pressure ratios of a converging-diverging nozzle of a given area ratio.
+
+`nozzle_pressure_ratios(area_ratio, k)`
+
+**Inputs:**
+- `area_ratio` : The exit area over the throat area. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** A list of 3 numbers: the pressure ratios r1, r2 and r3 (no unit), as the C header defines them.
+
+### nozzle_shock_location
+
+**In plain words:** Finds the normal shock inside the diverging part of a nozzle for a given back pressure.
+
+`nozzle_shock_location(area_ratio, back_pressure_ratio, k)`
+
+**Inputs:**
+- `area_ratio` : The exit area over the throat area. (no unit)
+- `back_pressure_ratio` : The back pressure over the stagnation pressure. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** A list of 4 numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio across the shock. It is an error when the back pressure puts no shock in the nozzle.
+
+### isothermal_work_compression
+
+**In plain words:** Gives the work to compress a gas at constant temperature, for one mole.
+
+`isothermal_work_compression(p1, p2, t, z)`
+
+**Inputs:**
+- `p1` : The inlet pressure. (pascal)
+- `p2` : The outlet pressure. (pascal)
+- `t` : The gas temperature. (kelvin)
+- `z` : The compressibility factor. (no unit)
+
+**Result:** One number: the work in J/mol.
+
+### isentropic_work_compression
+
+**In plain words:** Gives the work to compress a gas with an isentropic efficiency, for one mole.
+
+`isentropic_work_compression(t1, k, p1, p2, z, eta)`
+
+**Inputs:**
+- `t1` : The inlet temperature. (kelvin)
+- `k` : The ratio of specific heats. (no unit)
+- `p1` : The inlet pressure. (pascal)
+- `p2` : The outlet pressure. (pascal)
+- `z` : The compressibility factor. (no unit)
+- `eta` : The isentropic efficiency, above 0 and not above 1. (no unit)
+
+**Result:** One number: the work in J/mol.
+
+### isentropic_t_rise_compression
+
+**In plain words:** Gives the rise of the gas temperature in a compressor with an isentropic efficiency.
+
+`isentropic_t_rise_compression(t1, p1, p2, k, eta)`
+
+**Inputs:**
+- `t1` : The inlet temperature. (kelvin)
+- `p1` : The inlet pressure. (pascal)
+- `p2` : The outlet pressure. (pascal)
+- `k` : The ratio of specific heats. (no unit)
+- `eta` : The isentropic efficiency, above 0 and not above 1. (no unit)
+
+**Result:** One number: the temperature rise in kelvin.
+
+### polytropic_exponent
+
+**In plain words:** Gives the polytropic exponent n of a compression from the polytropic efficiency.
+
+`polytropic_exponent(k, eta_p)`
+
+**Inputs:**
+- `k` : The ratio of specific heats. (no unit)
+- `eta_p` : The polytropic efficiency. (no unit)
+
+**Result:** One number: the exponent n (no unit).
+
+### polytropic_efficiency_from_exponent
+
+**In plain words:** Gives the polytropic efficiency from the polytropic exponent.
+
+`polytropic_efficiency_from_exponent(k, n)`
+
+**Inputs:**
+- `k` : The ratio of specific heats. (no unit)
+- `n` : The polytropic exponent. (no unit)
+
+**Result:** One number: the polytropic efficiency (no unit).
+
+### isentropic_efficiency_from_polytropic
+
+**In plain words:** Converts a polytropic efficiency to an isentropic efficiency for a given pressure ratio.
+
+`isentropic_efficiency_from_polytropic(pressure_ratio, k, eta_p)`
+
+**Inputs:**
+- `pressure_ratio` : The outlet pressure over the inlet pressure. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+- `eta_p` : The polytropic efficiency. (no unit)
+
+**Result:** One number: the isentropic efficiency (no unit).
+
+### polytropic_efficiency_from_isentropic
+
+**In plain words:** Converts an isentropic efficiency to a polytropic efficiency for a given pressure ratio.
+
+`polytropic_efficiency_from_isentropic(pressure_ratio, k, eta_s)`
+
+**Inputs:**
+- `pressure_ratio` : The outlet pressure over the inlet pressure. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+- `eta_s` : The isentropic efficiency. (no unit)
+
+**Result:** One number: the polytropic efficiency (no unit).
+
+### compression_power
+
+**In plain words:** Gives the power of a compressor from the work for one mole and the molar flow.
+
+`compression_power(work_per_mol, molar_flow)`
+
+**Inputs:**
+- `work_per_mol` : The work for one mole. (J/mol)
+- `molar_flow` : The molar flow. (mol/s)
+
+**Result:** One number: the power in watts.
+
+### compression_power_mass
+
+**In plain words:** Gives the power of a compressor from the work for one mole, the molar mass and the mass flow.
+
+`compression_power_mass(work_per_mol, molar_mass, mass_flow)`
+
+**Inputs:**
+- `work_per_mol` : The work for one mole. (J/mol)
+- `molar_mass` : The molar mass of the gas. (kg/mol)
+- `mass_flow` : The mass flow. (kg/s)
+
+**Result:** One number: the power in watts.
+
+### nozzle_regime
+
+**In plain words:** Tells in which flow state a converging-diverging nozzle works.
+
+`nozzle_regime(area_ratio, back_pressure_ratio, k)`
+
+**Inputs:**
+- `area_ratio` : The exit area over the throat area. (no unit)
+- `back_pressure_ratio` : The back pressure over the stagnation pressure. (no unit)
+- `k` : The ratio of specific heats. (no unit)
+
+**Result:** One integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+
+### pipeline_flow
+
+**In plain words:** Gives the gas flow of a pipeline from the pressures at its two ends, for one pipeline formula.
+
+`pipeline_flow(formula, input)`
+
+**Inputs:**
+- `formula` : The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. (no unit)
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+
+**Result:** One number: the volume flow at the standard state in m^3/s.
+
+### pipeline_flow_all
+
+**In plain words:** Gives the gas flow of a pipeline for all eight pipeline formulas.
+
+`pipeline_flow_all(input)`
+
+**Inputs:**
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+
+**Result:** A list of 8 numbers: the flows in the order of the formula codes.
+
+### pipeline_inlet_pressure
+
+**In plain words:** Gives the inlet pressure that a pipeline needs for a given flow, for one pipeline formula.
+
+`pipeline_inlet_pressure(formula, input, q)`
+
+**Inputs:**
+- `formula` : The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. (no unit)
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+- `q` : The volume flow at the standard state. (m^3/s)
+
+**Result:** One number: the inlet pressure in pascals.
+
+### pipeline_outlet_pressure
+
+**In plain words:** Gives the outlet pressure of a pipeline for a given flow, for one pipeline formula.
+
+`pipeline_outlet_pressure(formula, input, q)`
+
+**Inputs:**
+- `formula` : The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. (no unit)
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+- `q` : The volume flow at the standard state. (m^3/s)
+
+**Result:** One number: the outlet pressure in pascals.
+
+### pipeline_length
+
+**In plain words:** Gives the pipeline length that passes a given flow, for one pipeline formula.
+
+`pipeline_length(formula, input, q)`
+
+**Inputs:**
+- `formula` : The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. (no unit)
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+- `q` : The volume flow at the standard state. (m^3/s)
+
+**Result:** One number: the length in metres.
+
+### pipeline_diameter
+
+**In plain words:** Gives the pipe diameter that passes a given flow, for one pipeline formula.
+
+`pipeline_diameter(formula, input, q)`
+
+**Inputs:**
+- `formula` : The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. (no unit)
+- `input` : The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. (record)
+- `q` : The volume flow at the standard state. (m^3/s)
+
+**Result:** One number: the diameter in metres.
+
 ## Numbers with an uncertainty (optional)
 
 A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).

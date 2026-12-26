@@ -5,6 +5,7 @@
 #include <string.h>
 #include "ricemath_fluid_compressible_x28.h"
 #include "ricemath_fluid_compressible_pipe_flow.h"
+#include "ricemath_fluid_compressible_nozzle_pipeline.h"
 #include "ricemath_fluid_compressible_uncertain_calls.h"
 
 /* list(value, code, argument position, kind name, reason) */
@@ -3035,6 +3036,626 @@ static SEXP r_volumetric_flow_at_reference_f32(SEXP mass_flow, SEXP gas_constant
   return answer_x(out, 1, code, &detail, 1);
 }
 
+static SEXP r_nozzle_mass_flow_parameter(SEXP mach, SEXP k) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_mass_flow_parameter((double)Rf_asReal(mach), (double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_mass_flow_parameter_f32(SEXP mach, SEXP k) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_mass_flow_parameter_f32((float)Rf_asReal(mach), (float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_choked_flow_parameter(SEXP k) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_choked_flow_parameter((double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_choked_flow_parameter_f32(SEXP k) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_choked_flow_parameter_f32((float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_mass_flow(SEXP area, SEXP mach, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_mass_flow((double)Rf_asReal(area), (double)Rf_asReal(mach), (double)Rf_asReal(p0), (double)Rf_asReal(t0), (double)Rf_asReal(k), (double)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_mass_flow_f32(SEXP area, SEXP mach, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_mass_flow_f32((float)Rf_asReal(area), (float)Rf_asReal(mach), (float)Rf_asReal(p0), (float)Rf_asReal(t0), (float)Rf_asReal(k), (float)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_choked_mass_flow(SEXP throat_area, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_choked_mass_flow((double)Rf_asReal(throat_area), (double)Rf_asReal(p0), (double)Rf_asReal(t0), (double)Rf_asReal(k), (double)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_choked_mass_flow_f32(SEXP throat_area, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_choked_mass_flow_f32((float)Rf_asReal(throat_area), (float)Rf_asReal(p0), (float)Rf_asReal(t0), (float)Rf_asReal(k), (float)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_throat_area_for_mass_flow(SEXP mdot, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_throat_area_for_mass_flow((double)Rf_asReal(mdot), (double)Rf_asReal(p0), (double)Rf_asReal(t0), (double)Rf_asReal(k), (double)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_throat_area_for_mass_flow_f32(SEXP mdot, SEXP p0, SEXP t0, SEXP k, SEXP r) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_throat_area_for_mass_flow_f32((float)Rf_asReal(mdot), (float)Rf_asReal(p0), (float)Rf_asReal(t0), (float)Rf_asReal(k), (float)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_critical_pressure_ratio(SEXP k) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_critical_pressure_ratio((double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_critical_pressure_ratio_f32(SEXP k) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_critical_pressure_ratio_f32((float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_thrust_coefficient(SEXP area_ratio, SEXP ambient_pressure_ratio, SEXP k) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_thrust_coefficient((double)Rf_asReal(area_ratio), (double)Rf_asReal(ambient_pressure_ratio), (double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_thrust_coefficient_f32(SEXP area_ratio, SEXP ambient_pressure_ratio, SEXP k) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_thrust_coefficient_f32((float)Rf_asReal(area_ratio), (float)Rf_asReal(ambient_pressure_ratio), (float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_thrust(SEXP throat_area, SEXP p0, SEXP coefficient) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_thrust((double)Rf_asReal(throat_area), (double)Rf_asReal(p0), (double)Rf_asReal(coefficient), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_thrust_f32(SEXP throat_area, SEXP p0, SEXP coefficient) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_thrust_f32((float)Rf_asReal(throat_area), (float)Rf_asReal(p0), (float)Rf_asReal(coefficient), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_characteristic_velocity(SEXP t0, SEXP k, SEXP r) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_characteristic_velocity((double)Rf_asReal(t0), (double)Rf_asReal(k), (double)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_characteristic_velocity_f32(SEXP t0, SEXP k, SEXP r) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_characteristic_velocity_f32((float)Rf_asReal(t0), (float)Rf_asReal(k), (float)Rf_asReal(r), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_specific_impulse(SEXP thrust_coefficient, SEXP characteristic_velocity) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_specific_impulse((double)Rf_asReal(thrust_coefficient), (double)Rf_asReal(characteristic_velocity), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_specific_impulse_f32(SEXP thrust_coefficient, SEXP characteristic_velocity) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_specific_impulse_f32((float)Rf_asReal(thrust_coefficient), (float)Rf_asReal(characteristic_velocity), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_discharge_mass_flow(SEXP area, SEXP p0, SEXP t0, SEXP back_pressure, SEXP k, SEXP r, SEXP discharge_coefficient) {
+  double out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_discharge_mass_flow((double)Rf_asReal(area), (double)Rf_asReal(p0), (double)Rf_asReal(t0), (double)Rf_asReal(back_pressure), (double)Rf_asReal(k), (double)Rf_asReal(r), (double)Rf_asReal(discharge_coefficient), out, &detail);
+  return answer_x(out, 2, code, &detail, 0);
+}
+
+static SEXP r_nozzle_discharge_mass_flow_f32(SEXP area, SEXP p0, SEXP t0, SEXP back_pressure, SEXP k, SEXP r, SEXP discharge_coefficient) {
+  float out[2] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_discharge_mass_flow_f32((float)Rf_asReal(area), (float)Rf_asReal(p0), (float)Rf_asReal(t0), (float)Rf_asReal(back_pressure), (float)Rf_asReal(k), (float)Rf_asReal(r), (float)Rf_asReal(discharge_coefficient), out, &detail);
+  return answer_x(out, 2, code, &detail, 1);
+}
+
+static SEXP r_nozzle_pressure_ratios(SEXP area_ratio, SEXP k) {
+  double out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_pressure_ratios((double)Rf_asReal(area_ratio), (double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 3, code, &detail, 0);
+}
+
+static SEXP r_nozzle_pressure_ratios_f32(SEXP area_ratio, SEXP k) {
+  float out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_pressure_ratios_f32((float)Rf_asReal(area_ratio), (float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 3, code, &detail, 1);
+}
+
+static SEXP r_nozzle_shock_location(SEXP area_ratio, SEXP back_pressure_ratio, SEXP k) {
+  double out[4] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_shock_location((double)Rf_asReal(area_ratio), (double)Rf_asReal(back_pressure_ratio), (double)Rf_asReal(k), out, &detail);
+  return answer_x(out, 4, code, &detail, 0);
+}
+
+static SEXP r_nozzle_shock_location_f32(SEXP area_ratio, SEXP back_pressure_ratio, SEXP k) {
+  float out[4] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_shock_location_f32((float)Rf_asReal(area_ratio), (float)Rf_asReal(back_pressure_ratio), (float)Rf_asReal(k), out, &detail);
+  return answer_x(out, 4, code, &detail, 1);
+}
+
+static SEXP r_isothermal_work_compression(SEXP p1, SEXP p2, SEXP t, SEXP z) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_work_compression((double)Rf_asReal(p1), (double)Rf_asReal(p2), (double)Rf_asReal(t), (double)Rf_asReal(z), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isothermal_work_compression_f32(SEXP p1, SEXP p2, SEXP t, SEXP z) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_work_compression_f32((float)Rf_asReal(p1), (float)Rf_asReal(p2), (float)Rf_asReal(t), (float)Rf_asReal(z), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_isentropic_work_compression(SEXP t1, SEXP k, SEXP p1, SEXP p2, SEXP z, SEXP eta) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_work_compression((double)Rf_asReal(t1), (double)Rf_asReal(k), (double)Rf_asReal(p1), (double)Rf_asReal(p2), (double)Rf_asReal(z), (double)Rf_asReal(eta), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isentropic_work_compression_f32(SEXP t1, SEXP k, SEXP p1, SEXP p2, SEXP z, SEXP eta) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_work_compression_f32((float)Rf_asReal(t1), (float)Rf_asReal(k), (float)Rf_asReal(p1), (float)Rf_asReal(p2), (float)Rf_asReal(z), (float)Rf_asReal(eta), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_isentropic_t_rise_compression(SEXP t1, SEXP p1, SEXP p2, SEXP k, SEXP eta) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_t_rise_compression((double)Rf_asReal(t1), (double)Rf_asReal(p1), (double)Rf_asReal(p2), (double)Rf_asReal(k), (double)Rf_asReal(eta), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isentropic_t_rise_compression_f32(SEXP t1, SEXP p1, SEXP p2, SEXP k, SEXP eta) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_t_rise_compression_f32((float)Rf_asReal(t1), (float)Rf_asReal(p1), (float)Rf_asReal(p2), (float)Rf_asReal(k), (float)Rf_asReal(eta), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_polytropic_exponent(SEXP k, SEXP eta_p) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_exponent((double)Rf_asReal(k), (double)Rf_asReal(eta_p), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_polytropic_exponent_f32(SEXP k, SEXP eta_p) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_exponent_f32((float)Rf_asReal(k), (float)Rf_asReal(eta_p), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_polytropic_efficiency_from_exponent(SEXP k, SEXP n) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_efficiency_from_exponent((double)Rf_asReal(k), (double)Rf_asReal(n), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_polytropic_efficiency_from_exponent_f32(SEXP k, SEXP n) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_efficiency_from_exponent_f32((float)Rf_asReal(k), (float)Rf_asReal(n), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_isentropic_efficiency_from_polytropic(SEXP pressure_ratio, SEXP k, SEXP eta_p) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_efficiency_from_polytropic((double)Rf_asReal(pressure_ratio), (double)Rf_asReal(k), (double)Rf_asReal(eta_p), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isentropic_efficiency_from_polytropic_f32(SEXP pressure_ratio, SEXP k, SEXP eta_p) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isentropic_efficiency_from_polytropic_f32((float)Rf_asReal(pressure_ratio), (float)Rf_asReal(k), (float)Rf_asReal(eta_p), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_polytropic_efficiency_from_isentropic(SEXP pressure_ratio, SEXP k, SEXP eta_s) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_efficiency_from_isentropic((double)Rf_asReal(pressure_ratio), (double)Rf_asReal(k), (double)Rf_asReal(eta_s), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_polytropic_efficiency_from_isentropic_f32(SEXP pressure_ratio, SEXP k, SEXP eta_s) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_polytropic_efficiency_from_isentropic_f32((float)Rf_asReal(pressure_ratio), (float)Rf_asReal(k), (float)Rf_asReal(eta_s), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_compression_power(SEXP work_per_mol, SEXP molar_flow) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_compression_power((double)Rf_asReal(work_per_mol), (double)Rf_asReal(molar_flow), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_compression_power_f32(SEXP work_per_mol, SEXP molar_flow) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_compression_power_f32((float)Rf_asReal(work_per_mol), (float)Rf_asReal(molar_flow), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_compression_power_mass(SEXP work_per_mol, SEXP molar_mass, SEXP mass_flow) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_compression_power_mass((double)Rf_asReal(work_per_mol), (double)Rf_asReal(molar_mass), (double)Rf_asReal(mass_flow), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_compression_power_mass_f32(SEXP work_per_mol, SEXP molar_mass, SEXP mass_flow) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_compression_power_mass_f32((float)Rf_asReal(work_per_mol), (float)Rf_asReal(molar_mass), (float)Rf_asReal(mass_flow), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_nozzle_regime(SEXP area_ratio, SEXP back_pressure_ratio, SEXP k) {
+  int32_t out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_regime((double)Rf_asReal(area_ratio), (double)Rf_asReal(back_pressure_ratio), (double)Rf_asReal(k), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_pipeline_flow(SEXP formula, SEXP input) {
+  double out[1] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_flow((int32_t)Rf_asInteger(formula), &in, out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_pipeline_flow_all(SEXP input) {
+  double out[8] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_flow_all(&in, out, &detail);
+  return answer_x(out, 8, code, &detail, 0);
+}
+
+static SEXP r_pipeline_inlet_pressure(SEXP formula, SEXP input, SEXP q) {
+  double out[1] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_inlet_pressure((int32_t)Rf_asInteger(formula), &in, (double)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_pipeline_outlet_pressure(SEXP formula, SEXP input, SEXP q) {
+  double out[1] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_outlet_pressure((int32_t)Rf_asInteger(formula), &in, (double)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_pipeline_length(SEXP formula, SEXP input, SEXP q) {
+  double out[1] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_length((int32_t)Rf_asInteger(formula), &in, (double)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_pipeline_diameter(SEXP formula, SEXP input, SEXP q) {
+  double out[1] = {0};
+  rm_comp_pipeline_input in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (double)REAL(input)[0];
+  in.t_avg = (double)REAL(input)[1];
+  in.length = (double)REAL(input)[2];
+  in.diameter = (double)REAL(input)[3];
+  in.p1 = (double)REAL(input)[4];
+  in.p2 = (double)REAL(input)[5];
+  in.z_avg = (double)REAL(input)[6];
+  in.efficiency = (double)REAL(input)[7];
+  in.viscosity = (double)REAL(input)[8];
+  in.t_std = (double)REAL(input)[9];
+  in.p_std = (double)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_diameter((int32_t)Rf_asInteger(formula), &in, (double)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_nozzle_regime_f32(SEXP area_ratio, SEXP back_pressure_ratio, SEXP k) {
+  int32_t out = 0;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_nozzle_regime_f32((float)Rf_asReal(area_ratio), (float)Rf_asReal(back_pressure_ratio), (float)Rf_asReal(k), &out, &detail);
+  return answer((double)out, code, &detail);
+}
+
+static SEXP r_pipeline_flow_f32(SEXP formula, SEXP input) {
+  float out[1] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_flow_f32((int32_t)Rf_asInteger(formula), &in, out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_pipeline_flow_all_f32(SEXP input) {
+  float out[8] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_flow_all_f32(&in, out, &detail);
+  return answer_x(out, 8, code, &detail, 1);
+}
+
+static SEXP r_pipeline_inlet_pressure_f32(SEXP formula, SEXP input, SEXP q) {
+  float out[1] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_inlet_pressure_f32((int32_t)Rf_asInteger(formula), &in, (float)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_pipeline_outlet_pressure_f32(SEXP formula, SEXP input, SEXP q) {
+  float out[1] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_outlet_pressure_f32((int32_t)Rf_asInteger(formula), &in, (float)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_pipeline_length_f32(SEXP formula, SEXP input, SEXP q) {
+  float out[1] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_length_f32((int32_t)Rf_asInteger(formula), &in, (float)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_pipeline_diameter_f32(SEXP formula, SEXP input, SEXP q) {
+  float out[1] = {0};
+  rm_comp_pipeline_input_f32 in;
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");
+  in.sg = (float)REAL(input)[0];
+  in.t_avg = (float)REAL(input)[1];
+  in.length = (float)REAL(input)[2];
+  in.diameter = (float)REAL(input)[3];
+  in.p1 = (float)REAL(input)[4];
+  in.p2 = (float)REAL(input)[5];
+  in.z_avg = (float)REAL(input)[6];
+  in.efficiency = (float)REAL(input)[7];
+  in.viscosity = (float)REAL(input)[8];
+  in.t_std = (float)REAL(input)[9];
+  in.p_std = (float)REAL(input)[10];
+  int32_t code = rm_comp_pipeline_diameter_f32((int32_t)Rf_asInteger(formula), &in, (float)Rf_asReal(q), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
 static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }
 static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }
 static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }
@@ -3275,6 +3896,64 @@ static const R_CallMethodDef calls[] = {
   {"r_isothermal_inlet_pressure_f32", (DL_FUNC)&r_isothermal_inlet_pressure_f32, 7},
   {"r_adiabatic_mass_flux_f32", (DL_FUNC)&r_adiabatic_mass_flux_f32, 6},
   {"r_volumetric_flow_at_reference_f32", (DL_FUNC)&r_volumetric_flow_at_reference_f32, 4},
+  {"r_nozzle_mass_flow_parameter", (DL_FUNC)&r_nozzle_mass_flow_parameter, 2},
+  {"r_nozzle_mass_flow_parameter_f32", (DL_FUNC)&r_nozzle_mass_flow_parameter_f32, 2},
+  {"r_nozzle_choked_flow_parameter", (DL_FUNC)&r_nozzle_choked_flow_parameter, 1},
+  {"r_nozzle_choked_flow_parameter_f32", (DL_FUNC)&r_nozzle_choked_flow_parameter_f32, 1},
+  {"r_nozzle_mass_flow", (DL_FUNC)&r_nozzle_mass_flow, 6},
+  {"r_nozzle_mass_flow_f32", (DL_FUNC)&r_nozzle_mass_flow_f32, 6},
+  {"r_nozzle_choked_mass_flow", (DL_FUNC)&r_nozzle_choked_mass_flow, 5},
+  {"r_nozzle_choked_mass_flow_f32", (DL_FUNC)&r_nozzle_choked_mass_flow_f32, 5},
+  {"r_nozzle_throat_area_for_mass_flow", (DL_FUNC)&r_nozzle_throat_area_for_mass_flow, 5},
+  {"r_nozzle_throat_area_for_mass_flow_f32", (DL_FUNC)&r_nozzle_throat_area_for_mass_flow_f32, 5},
+  {"r_nozzle_critical_pressure_ratio", (DL_FUNC)&r_nozzle_critical_pressure_ratio, 1},
+  {"r_nozzle_critical_pressure_ratio_f32", (DL_FUNC)&r_nozzle_critical_pressure_ratio_f32, 1},
+  {"r_nozzle_thrust_coefficient", (DL_FUNC)&r_nozzle_thrust_coefficient, 3},
+  {"r_nozzle_thrust_coefficient_f32", (DL_FUNC)&r_nozzle_thrust_coefficient_f32, 3},
+  {"r_nozzle_thrust", (DL_FUNC)&r_nozzle_thrust, 3},
+  {"r_nozzle_thrust_f32", (DL_FUNC)&r_nozzle_thrust_f32, 3},
+  {"r_nozzle_characteristic_velocity", (DL_FUNC)&r_nozzle_characteristic_velocity, 3},
+  {"r_nozzle_characteristic_velocity_f32", (DL_FUNC)&r_nozzle_characteristic_velocity_f32, 3},
+  {"r_nozzle_specific_impulse", (DL_FUNC)&r_nozzle_specific_impulse, 2},
+  {"r_nozzle_specific_impulse_f32", (DL_FUNC)&r_nozzle_specific_impulse_f32, 2},
+  {"r_nozzle_discharge_mass_flow", (DL_FUNC)&r_nozzle_discharge_mass_flow, 7},
+  {"r_nozzle_discharge_mass_flow_f32", (DL_FUNC)&r_nozzle_discharge_mass_flow_f32, 7},
+  {"r_nozzle_pressure_ratios", (DL_FUNC)&r_nozzle_pressure_ratios, 2},
+  {"r_nozzle_pressure_ratios_f32", (DL_FUNC)&r_nozzle_pressure_ratios_f32, 2},
+  {"r_nozzle_shock_location", (DL_FUNC)&r_nozzle_shock_location, 3},
+  {"r_nozzle_shock_location_f32", (DL_FUNC)&r_nozzle_shock_location_f32, 3},
+  {"r_isothermal_work_compression", (DL_FUNC)&r_isothermal_work_compression, 4},
+  {"r_isothermal_work_compression_f32", (DL_FUNC)&r_isothermal_work_compression_f32, 4},
+  {"r_isentropic_work_compression", (DL_FUNC)&r_isentropic_work_compression, 6},
+  {"r_isentropic_work_compression_f32", (DL_FUNC)&r_isentropic_work_compression_f32, 6},
+  {"r_isentropic_t_rise_compression", (DL_FUNC)&r_isentropic_t_rise_compression, 5},
+  {"r_isentropic_t_rise_compression_f32", (DL_FUNC)&r_isentropic_t_rise_compression_f32, 5},
+  {"r_polytropic_exponent", (DL_FUNC)&r_polytropic_exponent, 2},
+  {"r_polytropic_exponent_f32", (DL_FUNC)&r_polytropic_exponent_f32, 2},
+  {"r_polytropic_efficiency_from_exponent", (DL_FUNC)&r_polytropic_efficiency_from_exponent, 2},
+  {"r_polytropic_efficiency_from_exponent_f32", (DL_FUNC)&r_polytropic_efficiency_from_exponent_f32, 2},
+  {"r_isentropic_efficiency_from_polytropic", (DL_FUNC)&r_isentropic_efficiency_from_polytropic, 3},
+  {"r_isentropic_efficiency_from_polytropic_f32", (DL_FUNC)&r_isentropic_efficiency_from_polytropic_f32, 3},
+  {"r_polytropic_efficiency_from_isentropic", (DL_FUNC)&r_polytropic_efficiency_from_isentropic, 3},
+  {"r_polytropic_efficiency_from_isentropic_f32", (DL_FUNC)&r_polytropic_efficiency_from_isentropic_f32, 3},
+  {"r_compression_power", (DL_FUNC)&r_compression_power, 2},
+  {"r_compression_power_f32", (DL_FUNC)&r_compression_power_f32, 2},
+  {"r_compression_power_mass", (DL_FUNC)&r_compression_power_mass, 3},
+  {"r_compression_power_mass_f32", (DL_FUNC)&r_compression_power_mass_f32, 3},
+  {"r_nozzle_regime", (DL_FUNC)&r_nozzle_regime, 3},
+  {"r_pipeline_flow", (DL_FUNC)&r_pipeline_flow, 2},
+  {"r_pipeline_flow_all", (DL_FUNC)&r_pipeline_flow_all, 1},
+  {"r_pipeline_inlet_pressure", (DL_FUNC)&r_pipeline_inlet_pressure, 3},
+  {"r_pipeline_outlet_pressure", (DL_FUNC)&r_pipeline_outlet_pressure, 3},
+  {"r_pipeline_length", (DL_FUNC)&r_pipeline_length, 3},
+  {"r_pipeline_diameter", (DL_FUNC)&r_pipeline_diameter, 3},
+  {"r_nozzle_regime_f32", (DL_FUNC)&r_nozzle_regime_f32, 3},
+  {"r_pipeline_flow_f32", (DL_FUNC)&r_pipeline_flow_f32, 2},
+  {"r_pipeline_flow_all_f32", (DL_FUNC)&r_pipeline_flow_all_f32, 1},
+  {"r_pipeline_inlet_pressure_f32", (DL_FUNC)&r_pipeline_inlet_pressure_f32, 3},
+  {"r_pipeline_outlet_pressure_f32", (DL_FUNC)&r_pipeline_outlet_pressure_f32, 3},
+  {"r_pipeline_length_f32", (DL_FUNC)&r_pipeline_length_f32, 3},
+  {"r_pipeline_diameter_f32", (DL_FUNC)&r_pipeline_diameter_f32, 3},
   {"r_version", (DL_FUNC)&r_version, 0},
   {"r_error_kind", (DL_FUNC)&r_error_kind, 1},
   {"r_error_kind_name", (DL_FUNC)&r_error_kind_name, 1},
