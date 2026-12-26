@@ -289,7 +289,8 @@ contains
     status = c_isothermal_choke_pressure_ratio_r32(loss, out, detail)
   end subroutine
 
-  subroutine isothermal_mass_flux_r64(p1, p2, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_mass_flux_r64(p1, p2, temperature, gas_constant, friction_factor, length, diameter, &
+      out, status, detail)
     real(c_double), intent(in) :: p1
     real(c_double), intent(in) :: p2
     real(c_double), intent(in) :: temperature
@@ -302,10 +303,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_mass_flux_r64(p1, p2, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_mass_flux_r64(p1, p2, temperature, gas_constant, friction_factor, length, diameter, &
+        out, detail)
   end subroutine
 
-  subroutine isothermal_mass_flux_r32(p1, p2, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_mass_flux_r32(p1, p2, temperature, gas_constant, friction_factor, length, diameter, &
+      out, status, detail)
     real(c_float), intent(in) :: p1
     real(c_float), intent(in) :: p2
     real(c_float), intent(in) :: temperature
@@ -318,10 +321,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_mass_flux_r32(p1, p2, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_mass_flux_r32(p1, p2, temperature, gas_constant, friction_factor, length, diameter, &
+        out, detail)
   end subroutine
 
-  subroutine isothermal_outlet_pressure_r64(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_outlet_pressure_r64(p1, mass_flux, temperature, gas_constant, friction_factor, &
+      length, diameter, out, status, detail)
     real(c_double), intent(in) :: p1
     real(c_double), intent(in) :: mass_flux
     real(c_double), intent(in) :: temperature
@@ -334,10 +339,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_outlet_pressure_r64(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_outlet_pressure_r64(p1, mass_flux, temperature, gas_constant, friction_factor, &
+        length, diameter, out, detail)
   end subroutine
 
-  subroutine isothermal_outlet_pressure_r32(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_outlet_pressure_r32(p1, mass_flux, temperature, gas_constant, friction_factor, &
+      length, diameter, out, status, detail)
     real(c_float), intent(in) :: p1
     real(c_float), intent(in) :: mass_flux
     real(c_float), intent(in) :: temperature
@@ -350,10 +357,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_outlet_pressure_r32(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_outlet_pressure_r32(p1, mass_flux, temperature, gas_constant, friction_factor, &
+        length, diameter, out, detail)
   end subroutine
 
-  subroutine isothermal_inlet_pressure_r64(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_inlet_pressure_r64(p2, mass_flux, temperature, gas_constant, friction_factor, length, &
+      diameter, out, status, detail)
     real(c_double), intent(in) :: p2
     real(c_double), intent(in) :: mass_flux
     real(c_double), intent(in) :: temperature
@@ -366,10 +375,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_inlet_pressure_r64(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_inlet_pressure_r64(p2, mass_flux, temperature, gas_constant, friction_factor, &
+        length, diameter, out, detail)
   end subroutine
 
-  subroutine isothermal_inlet_pressure_r32(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, status, detail)
+  subroutine isothermal_inlet_pressure_r32(p2, mass_flux, temperature, gas_constant, friction_factor, length, &
+      diameter, out, status, detail)
     real(c_float), intent(in) :: p2
     real(c_float), intent(in) :: mass_flux
     real(c_float), intent(in) :: temperature
@@ -382,7 +393,8 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_isothermal_inlet_pressure_r32(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter, out, detail)
+    status = c_isothermal_inlet_pressure_r32(p2, mass_flux, temperature, gas_constant, friction_factor, &
+        length, diameter, out, detail)
   end subroutine
 
   subroutine adiabatic_mass_flux_r64(gamma, p1, t1, p2, gas_constant, loss, out, status, detail)
@@ -415,7 +427,8 @@ contains
     status = c_adiabatic_mass_flux_r32(gamma, p1, t1, p2, gas_constant, loss, out, detail)
   end subroutine
 
-  subroutine volumetric_flow_at_reference_r64(mass_flow, gas_constant, reference_pressure, reference_temperature, out, status, detail)
+  subroutine volumetric_flow_at_reference_r64(mass_flow, gas_constant, reference_pressure, &
+      reference_temperature, out, status, detail)
     real(c_double), intent(in) :: mass_flow
     real(c_double), intent(in) :: gas_constant
     real(c_double), intent(in) :: reference_pressure
@@ -425,10 +438,12 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_volumetric_flow_at_reference_r64(mass_flow, gas_constant, reference_pressure, reference_temperature, out, detail)
+    status = c_volumetric_flow_at_reference_r64(mass_flow, gas_constant, reference_pressure, &
+        reference_temperature, out, detail)
   end subroutine
 
-  subroutine volumetric_flow_at_reference_r32(mass_flow, gas_constant, reference_pressure, reference_temperature, out, status, detail)
+  subroutine volumetric_flow_at_reference_r32(mass_flow, gas_constant, reference_pressure, &
+      reference_temperature, out, status, detail)
     real(c_float), intent(in) :: mass_flow
     real(c_float), intent(in) :: gas_constant
     real(c_float), intent(in) :: reference_pressure
@@ -438,7 +453,8 @@ contains
     type(error_detail), intent(out), optional :: detail
 
     out = ieee_value(out, ieee_quiet_nan)
-    status = c_volumetric_flow_at_reference_r32(mass_flow, gas_constant, reference_pressure, reference_temperature, out, detail)
+    status = c_volumetric_flow_at_reference_r32(mass_flow, gas_constant, reference_pressure, &
+        reference_temperature, out, detail)
   end subroutine
 
 end module ricemath_fluid_compressible_pipe_flow

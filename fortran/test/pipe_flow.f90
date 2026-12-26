@@ -7,7 +7,7 @@ program pipe_flow
   use ricemath_fluid_compressible
   use ricemath_fluid_compressible_pipe_flow
   implicit none
-  integer :: failures, unit, io, n_iso, n_adi, p
+  integer :: failures, unit, io, n_iso, n_adi
   character(len=512) :: line
   character(len=1) :: tag
   real(c_double) :: iso(8, 16), adi(6, 16), row(8)
@@ -50,7 +50,7 @@ program pipe_flow
   do i = 1, n_iso
     row = iso(:, i)
     call isothermal_mass_flux(row(1), row(8), row(3), row(4), row(5), row(6), row(7), o3, status)
-    call check(status == rm_ok .and. o3(3) == 0.0_c_double, "isothermal flow is not choked")
+    call check(status == rm_ok .and. same(o3(3), 0.0_c_double), "isothermal flow is not choked")
     call near(o3(1), row(2), 1.0e-9_c_double, "isothermal_mass_flux")
     call isothermal_outlet_pressure(row(1), row(2), row(3), row(4), row(5), row(6), row(7), o1, status)
     call near(o1, row(8), 1.0e-9_c_double, "isothermal_outlet_pressure")
@@ -64,12 +64,12 @@ program pipe_flow
   call isothermal_choke_pressure_ratio(0.02_c_double * 100.0_c_double / 0.05_c_double, ratio, status)
   call near(ratio**2 - 1.0_c_double - 2.0_c_double * log(ratio), 40.0_c_double, 1.0e-9_c_double, "choke ratio equation")
   call isothermal_choke_pressure_ratio(0.0_c_double, o1, status)
-  call check(o1 == 1.0_c_double, "no loss gives ratio 1")
+  call check(same(o1, 1.0_c_double), "no loss gives ratio 1")
   call isothermal_choke_pressure_ratio(40.0_c_float, s1, status)
   call near(real(s1, c_double), ratio, 1.0e-3_c_double, "choke ratio single")
   call isothermal_mass_flux(5.0e5_c_double, 1.0e3_c_double, 300.0_c_double, 287.05_c_double, 0.02_c_double, &
     100.0_c_double, 0.05_c_double, o3, status)
-  call check(o3(3) == 1.0_c_double, "a low outlet pressure chokes the flow")
+  call check(same(o3(3), 1.0_c_double), "a low outlet pressure chokes the flow")
   call near(o3(2), 5.0e5_c_double / ratio, 1.0e-9_c_double, "choked outlet pressure")
 
   ! adiabatic rows: gamma, M1, f L / D, M2, p2/p1, T2/T1
@@ -78,19 +78,19 @@ program pipe_flow
   r = 287.05_c_double
   do i = 1, n_adi
     call adiabatic_mass_flux(adi(1, i), p1, t1, p1 * adi(5, i), r, adi(3, i), o6, status)
-    call check(status == rm_ok .and. o6(6) == 0.0_c_double, "adiabatic flow is not choked")
+    call check(status == rm_ok .and. same(o6(6), 0.0_c_double), "adiabatic flow is not choked")
     call near(o6(2), adi(2, i), 1.0e-8_c_double, "adiabatic Mach 1")
     call near(o6(3), adi(4, i), 1.0e-8_c_double, "adiabatic Mach 2")
     call near(o6(4), t1 * adi(6, i), 1.0e-9_c_double, "adiabatic outlet temperature")
     call near(o6(1), p1 * adi(2, i) * sqrt(adi(1, i) / (r * t1)), 1.0e-8_c_double, "adiabatic mass flux")
   end do
   call adiabatic_mass_flux(1.4_c_double, 3.0e5_c_double, 300.0_c_double, 1.0e3_c_double, r, 32.0_c_double, o6, status)
-  call check(o6(3) == 1.0_c_double .and. o6(6) == 1.0_c_double, "the adiabatic flow chokes at Mach 1")
+  call check(same(o6(3), 1.0_c_double) .and. same(o6(6), 1.0_c_double), "the adiabatic flow chokes at Mach 1")
 
   call volumetric_flow_at_reference(2.0_c_double, r, 101325.0_c_double, 273.15_c_double, o1, status)
   call near(o1, 2.0_c_double * r * 273.15_c_double / 101325.0_c_double, 1.0e-14_c_double, "volumetric_flow_at_reference")
   call volumetric_flow_at_reference(0.0_c_double, r, 1.0e5_c_double, 300.0_c_double, o1, status)
-  call check(o1 == 0.0_c_double, "zero mass flow")
+  call check(same(o1, 0.0_c_double), "zero mass flow")
   call volumetric_flow_at_reference(2.0_c_float, 287.05_c_float, 101325.0_c_float, 273.15_c_float, s1, status)
   call near(real(s1, c_double), 2.0_c_double * r * 273.15_c_double / 101325.0_c_double, 1.0e-5_c_double, "volumetric single")
 
@@ -132,6 +132,11 @@ contains
       print *, "FAIL: ", what
     end if
   end subroutine
+
+  logical function same(a, b)
+    real(c_double), intent(in) :: a, b
+    same = abs(a - b) <= 0.0_c_double
+  end function
 
   subroutine near(got, want, tol, what)
     real(c_double), intent(in) :: got, want, tol

@@ -52,6 +52,22 @@ def declarations(args: list[tuple[str, str]], real: str, count: int) -> list[str
     return lines
 
 
+def wrap(line: str, limit: int = 110) -> str:
+    """Break a long code line at commas with Fortran continuation marks (limit is 132)."""
+    if line.lstrip().startswith("!"):
+        return line
+    indent = len(line) - len(line.lstrip()) + 4
+    if line.rstrip().endswith("&"):
+        return line
+    parts = []
+    while len(line) > limit and ", " in line[:limit]:
+        cut = line.rfind(", ", 0, limit) + 1
+        parts.append(line[:cut] + " &")
+        line = " " * indent + line[cut + 1 :]
+    parts.append(line)
+    return "\n".join(parts)
+
+
 def source() -> str:
     """Return the text of the module."""
     functions = [(n, a) for n, a in header_functions() if not n.endswith("_f32")]
@@ -119,7 +135,7 @@ def source() -> str:
                 "",
             ]
     out.append("end module ricemath_fluid_compressible_pipe_flow")
-    return "\n".join(out) + "\n"
+    return "\n".join(wrap(piece) for line in out for piece in line.split("\n")) + "\n"
 
 
 if __name__ == "__main__":
