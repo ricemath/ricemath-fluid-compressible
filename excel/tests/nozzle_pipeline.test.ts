@@ -74,6 +74,9 @@ await test("Given the regime, shock and discharge rows, when the functions run, 
   for (const r of rows("regime")) {
     assert.equal(np.nozzle_regime(r[1] ?? 0, r[2] ?? 0, r[0] ?? 0), Math.round(r[3] ?? -1));
   }
+});
+
+await test("Given the shock rows, when the function runs, then it agrees with tests/nozzle.rs", (): void => {
   for (const r of rows("shock")) {
     const tol = (r[1] ?? 0) < 1.01 ? 1e-7 : 1e-10;
     const row = np.nozzle_shock_location(r[1] ?? 0, r[2] ?? 0, r[0] ?? 0)[0];
@@ -81,6 +84,9 @@ await test("Given the regime, shock and discharge rows, when the functions run, 
       close(row?.[i], r[k], tol);
     });
   }
+});
+
+await test("Given the discharge rows, when the function runs, then it agrees with tests/nozzle.rs", (): void => {
   for (const r of rows("discharge")) {
     const row = np.nozzle_discharge_mass_flow(
       r[0] ?? 0,
