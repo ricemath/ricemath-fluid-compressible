@@ -936,6 +936,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Measured inputs and uncertainty notes
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Every function above also takes one `measured` value per real input, in the same order as the plain call.
 A `measured` holds a `value` and a `std_dev` (0 for an exact input). The call returns a `measured_result`
 in `out`. The plain calls do not change: their names, arguments, results, errors and speed are the same,

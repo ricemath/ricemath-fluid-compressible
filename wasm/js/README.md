@@ -1932,6 +1932,8 @@ A Rust panic is a `WebAssembly.RuntimeError`, not a `CompressibleError`.
 
 ## Measured inputs (optional)
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Use this section only when an input is a measurement with a known error. You do not need it for the plain calls above.
 A call with a measured input has the same name. Give a number for an exact input, or a record
 `{ value, stdDev }` for a measured input (`stdDev` is the standard deviation, in the unit of the value).

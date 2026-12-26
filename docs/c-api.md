@@ -2567,6 +2567,8 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 ## Numbers with an uncertainty
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is optional. The plain calls above do not change. A program that uses only the plain header needs no new type and no new library. To use the measured calls, add `#include "ricemath_fluid_compressible_uncertain_calls.h"`. It includes `ricemath_fluid_compressible_uncertain.h`, which defines the types `rm_measured` (`value`, `std_dev`) and `rm_measured_out` (`value`, `std_dev`, `note`), the `float` types `rm_measured_f32` and `rm_measured_out_f32`, and the extra codes. The release archive holds all three headers in `include`, and they link with the same library. Each plain function `F` has four more entry points: `F_u` and `F_f32_u` for independent measured inputs, and `F_propagate` and `F_f32_propagate` for linked inputs.
 
 ### Plain and measured calls side by side

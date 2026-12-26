@@ -2598,6 +2598,8 @@ f32: 1.547648
 
 ## Measured inputs
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each function also takes a measured input in place of a number. Write `{ value => 2, std_dev => 0.02 }` where the number goes.
 Other arguments keep their order and their meaning. A plain number is exact. The call gives a hash reference with the keys
 `value`, `std_dev` and `gradient`, and `unavailable` for outputs that have no valid deviation.

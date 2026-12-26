@@ -1473,6 +1473,8 @@ Every function declared in `capi/include/ricemath_fluid_compressible.h` is calla
 
 ## Measured inputs and uncertainty
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The 11 X28 functions (conical shock, shock polar, regular reflection, end wall reflected shock, vibrational gas) have an uncertain form. Each has a method with one `Measured` argument per real input, in plain-call order (a branch code stays a plain `int`), and a method ending in `Propagate(double[] values, double[] stdDevs, double[,]? correlation)` (the code follows the matrix). A null matrix is the identity. Both call the C `_propagate` function; `tools/capi/gen_csharp_uncertain_x28.py` writes them.
 
 A function with one result returns an `Uncertain`. A function with several results returns an `Uncertain[]` in the order of the plain result array. An `Uncertain` has `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable`. The C library finds the gradient of these functions by finite differences, so a result agrees with the reference to about 5 digits. An invalid input throws `FluidCompressibleException`. An array of the wrong length throws `ArgumentException`.

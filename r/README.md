@@ -920,6 +920,8 @@ Each function below also has a form that ends in `_f32`, for example `isentropic
 
 ## Numbers with an uncertainty (optional)
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is optional. Plain calls do not change: a plain number gives the same type and the same result bits as before, and the package has no `Imports` entry for an uncertainty package.
 
 All 50 functions (and their `_f32` forms) accept an uncertain number in place of a plain number, under the same function name. An uncertain number is an S3 object of class `uncertain`. You supply the accessors `nominal()` and `std_dev()` for its class, and the arithmetic operators. A `covariance()` accessor is optional and gives correlation between the inputs of one call.

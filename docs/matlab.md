@@ -1659,6 +1659,8 @@ disp(ricemath.fluidcompressible.version());
 
 ## Measured inputs
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each function can also take a measured input in place of a number. Write a scalar struct with the fields `value` and `std_dev` where the number goes. Other arguments keep their order and their meaning. A plain number is exact. The call gives a struct with the fields `value`, `std_dev`, `gradient` and `unavailable`. The gradient has one number for each real input, in argument order.
 
 Plain call:

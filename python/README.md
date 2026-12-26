@@ -2273,6 +2273,8 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 ## Numbers with an uncertainty (optional)
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 This section is optional. Plain calls do not change: a plain number gives the same type and the same result bits as before, and the package does not import any uncertainty package.
 
 All 50 functions (and their `_f32` forms) accept an uncertain number in place of a plain number, under the same function name. An uncertain number is any object that has the attributes `nominal` and `std_dev`. The package adds no dependency. The result of a call with an uncertain input is built from the same type as the input, so the caller's own arithmetic tracks the correlation between calls. An object with a `covariance(other)` method gives correlation between the inputs of one call.
