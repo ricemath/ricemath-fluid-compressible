@@ -137,7 +137,7 @@ def emit(
     """Append an oracle row only when its input tuple is fresh."""
     g, branch, a1, a2 = inputs
     row = [name, txt(g), branch or "-", txt(a1), txt(a2), mp.nstr(o, 17)]
-    row += [mp.nstr(sc[0], 12), mp.nstr(sc[1], 12), txt(x)]
+    row += [mp.nstr(sc[0], 12), mp.nstr(sc[1], 12), txt(x), "-"]
     if tuple(row[:5]) not in FIX:
         rows.append(row)
 
@@ -303,7 +303,7 @@ head = (
     + f"; route S compared on {S_STATE['count']} rows, "
     + f"largest O-S difference {mp.nstr(S_STATE['diff'], 3)}"
 )
-cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x"]
+cols = ["function", "gamma", "branch", "a1", "a2", "o", "scale_f64", "scale_f32", "x", "more"]
 out = pathlib.Path(args.out)
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text("\n".join([head, "\t".join(cols), *("\t".join(r) for r in rows)]) + "\n")
