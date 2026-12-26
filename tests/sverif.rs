@@ -122,7 +122,6 @@ fn fresh_points_worst_error_in_bound_units() {
 /// wave angles pi/2, while f64 gives a deflection near pi/2 (an intermediate power of M overflows
 /// f32). The test compares f32 with the f64 result of the crate, so it types no oracle value.
 #[test]
-#[ignore = "finding F3 of docs/sverif/report.md: f32 oblique maximum and sonic functions at very large Mach"]
 fn oblique_max_and_sonic_at_very_large_mach_f32() {
     let (g, m) = (
         1.0_f32 + 2.0_f32.powi(-20),

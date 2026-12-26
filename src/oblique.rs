@@ -92,17 +92,22 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
     let gp1 = gamma + T::ONE;
     let three = T::from_f64(3.0);
     let four = T::from_f64(4.0);
-    let (root, a) = if sonic {
+    let (c1, c0, ca) = if sonic {
         (
-            (gp1 * ((gp1 * x - T::TWO * (three - gamma)) * x + gamma + T::from_f64(9.0))).sqrt(),
-            (three * gamma - T::ONE) * x + (three - gamma),
+            -T::TWO * (three - gamma),
+            gamma + T::from_f64(9.0),
+            three - gamma,
         )
     } else {
-        (
-            (gp1 * ((gp1 * x + T::from_f64(8.0) * gm1) * x + T::from_f64(16.0))).sqrt(),
-            (three * gamma - T::ONE) * x + four,
-        )
+        (T::from_f64(8.0) * gm1, T::from_f64(16.0), four)
     };
+    let mut root = (gp1 * ((gp1 * x + c1) * x + c0)).sqrt();
+    let a = (three * gamma - T::ONE) * x + ca;
+    if !root.is_finite() {
+        // x * x overflowed: factor x out of the root and use r = 1 / x.
+        let r = T::ONE / x;
+        root = x * (gp1 * ((gp1 + c1 * r) + c0 * r * r)).sqrt();
+    }
     let frac = T::TWO * (gm1 * x + T::TWO) / (a + root);
     let om = w * frac / x;
     let s2 = T::ONE - om;
