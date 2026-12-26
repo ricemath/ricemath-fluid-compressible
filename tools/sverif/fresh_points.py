@@ -367,7 +367,7 @@ def compression_family() -> None:
 
 def nozzle_family() -> None:
     mpf = mp.mpf
-    rg = r32(rg)  # the gas constant argument as it is passed (f32 grid)
+    rg = r32(float(RGAS))  # the gas constant argument as it is passed (f32 grid)
     RG = mpf(rg)
     for i, k in enumerate([1.05, 1.1, 1.2857142, 1.4, 1.667, 1.3, 1.0 + 2.0**-12]):
         k = r32(k)
