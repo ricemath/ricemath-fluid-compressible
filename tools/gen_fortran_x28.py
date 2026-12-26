@@ -29,9 +29,11 @@ COUNT = {
 KIND = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "integer(c_int32_t)"}
 
 
-def header_functions() -> list[tuple[str, list[tuple[str, str]]]]:
+def header_functions(
+    header: str = "capi/include/ricemath_fluid_compressible_x28.h",
+) -> list[tuple[str, list[tuple[str, str]]]]:
     """Return (name, [(c_type, argument)]) of the double functions, without out and detail."""
-    text = (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
+    text = (ROOT / header).read_text()
     pattern = (
         r"^int32_t rm_comp_(\w+)\((.*), (?:double|float) \*out, "
         r"rm_comp_error_detail \*detail\);"
