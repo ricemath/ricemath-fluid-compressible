@@ -109,6 +109,9 @@ if errors:
 print("workflow runners: no retired macOS runner")
 PY_RUNNERS
 
+step "workflow lines: valid one-line run/name values and no uses+run/shell steps"
+python3 -I tools/check_workflow_lines.py
+
 step "Python wheels workflow: py-v* publish job with trusted publishing (standard-library check)"
 python3 -I <<'PY_WHEELS'
 import re
