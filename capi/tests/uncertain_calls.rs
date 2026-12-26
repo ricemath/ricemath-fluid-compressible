@@ -2,11 +2,11 @@
 //! the binding inventories, and the C99 program of `tests/uncertain_calls/main.c` (reference replay,
 //! linked inputs, limits, errors, four threads).
 #[cfg(test)]
-/// Helper that checks whether a program starts.
-pub mod tool_present;
-#[cfg(test)]
 /// Helper that reads the defined global names of `nm -g`, Linux and macOS form.
 pub mod nm_symbols;
+#[cfg(test)]
+/// Helper that checks whether a program starts.
+pub mod tool_present;
 #[cfg(test)]
 mod tests {
     use crate::nm_symbols::{check_exports, nm_listing};

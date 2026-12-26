@@ -21,8 +21,8 @@ pub fn defined_global_names(listing: &str, apple: bool) -> Vec<String> {
                 return None;
             }
             let kind = words[words.len() - 2];
-            let defined_global = kind.len() == 1
-                && kind.chars().all(|c| c.is_ascii_uppercase() && c != 'U');
+            let defined_global =
+                kind.len() == 1 && kind.chars().all(|c| c.is_ascii_uppercase() && c != 'U');
             if !defined_global {
                 return None;
             }
@@ -56,6 +56,10 @@ pub fn check_exports(listing: &str, wanted: &[String], apple: bool) -> Result<()
 }
 
 /// Runs `nm -g` on `lib` and returns its standard output, also when `nm` exits with an error.
+///
+/// # Panics
+///
+/// Panics when `nm` does not start.
 #[must_use]
 pub fn nm_listing(lib: &Path) -> String {
     let out = Command::new("nm")
