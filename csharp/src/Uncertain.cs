@@ -16,11 +16,13 @@ public readonly record struct Measured(double Value, double StdDev)
 /// <summary>The result of an uncertain call: a value, its standard deviation, the gradient and the warnings.</summary>
 public sealed class Uncertain
 {
+    private readonly double stdDev;
+
     internal Uncertain(string output, double value, double stdDev, double[] gradient, string[] warnings, bool available)
     {
         Output = output;
         Value = value;
-        StdDev = stdDev;
+        this.stdDev = stdDev;
         Gradient = gradient;
         Warnings = warnings;
         IsAvailable = available;
@@ -32,8 +34,8 @@ public sealed class Uncertain
     /// <summary>Gets the nominal value; the same bits as the plain call.</summary>
     public double Value { get; }
 
-    /// <summary>Gets the standard deviation, or NaN when <see cref="IsAvailable"/> is false.</summary>
-    public double StdDev { get; }
+    /// <summary>Gets the standard deviation; throws <see cref="FluidCompressibleException"/> when <see cref="IsAvailable"/> is false.</summary>
+    public double StdDev => IsAvailable ? stdDev : throw FluidCompressibleException.UnavailableOutput(Output);
 
     /// <summary>Gets the gradient of the output for each input, in the order of the plain call.</summary>
     public IReadOnlyList<double> Gradient { get; }
@@ -43,6 +45,15 @@ public sealed class Uncertain
 
     /// <summary>Gets a value that is false when the output has no correct standard deviation.</summary>
     public bool IsAvailable { get; }
+
+    /// <inheritdoc/>
+    public override string ToString()
+    {
+        string text = IsAvailable
+            ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Output} = {Value:R} +/- {stdDev:R}")
+            : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Output} = {Value:R} (std_dev unavailable)");
+        return Warnings.Count == 0 ? text : text + " [" + string.Join("; ", Warnings) + "]";
+    }
 }
 
 [StructLayout(LayoutKind.Sequential)]

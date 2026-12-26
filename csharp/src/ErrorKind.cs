@@ -23,4 +23,7 @@ public enum ErrorKind
 
     /// <summary>An unrecognized core error.</summary>
     UnknownError = 6,
+
+    /// <summary>An uncertain output has no correct standard deviation.</summary>
+    Unavailable = 7,
 }
