@@ -461,6 +461,9 @@ timeout 60 java --enable-native-access=ALL-UNNAMED \
   -cp target/java/classes com.ricemath.fluidcompressible.PipeFlowX28Test
 timeout 60 java --enable-native-access=ALL-UNNAMED \
   -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  -cp target/java/classes com.ricemath.fluidcompressible.NozzlePipelineTest
+timeout 60 java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.fluid-compressible.lib="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
   -cp target/java/classes com.ricemath.fluidcompressible.UncertainX28Test
 
 step "Java: Maven metadata, release policy and CI helper regression tests"
