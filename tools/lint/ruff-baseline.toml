@@ -17,3 +17,6 @@ extend = "ruff.toml"
 "tools/test_check_c_exports.py" = ["ANN001","ANN201","D101","D102","E501","PLC0415","PT009","PTH100","PTH118","PTH120","PTH123","Q003","S603"]
 "tools/check_user_text.py" = ["ANN001","ANN201","D103","E501","PERF401"]
 "tools/gen_keep.py" = ["ANN001","ANN201","D103","E501","EM101","EM102","PERF401","TRY003"]
+"tools/gen_pages_nozzle_pipeline.py" = ["ANN001","ANN202","B023","C901","D101","D103","E501","E702","F541","F841","FURB167","PLR0912","PLR0915","RUF005","SIM905"]
+"tools/gen_fortran_nozzle_pipeline.py" = ["E501","ISC004","SIM905"]
+"tools/gen_xll_nozzle_pipeline.py" = ["B007","D103","E501"]
