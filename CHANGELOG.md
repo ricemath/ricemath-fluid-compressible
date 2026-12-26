@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Fortran, COBOL and the Excel XLL now have the nozzle flow, compressor work, gas pipeline and pipe flow functions of the C library (35 functions), with pages, replay tests and a coverage test.
 - CI: the GitHub gate runs only for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; task branches are gated on the local machine before merge. Runs of the same ref cancel the older run, except for tags and release branches.
 - C#: the 50 uncertain functions now have a method with the same name that takes one `Measured` per input (and a `Propagate` method with arrays and a correlation matrix), written by `tools/capi/gen_csharp_uncertain.py`. `Uncertain.ToString()` shows warnings; reading `StdDev` of an unavailable output throws `FluidCompressibleException` (`ErrorKind.Unavailable`). Plain calls do not change. Test: `UncertainCallsTests`.
 - New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use measured numbers, what `std_dev` means, a worked example for each language, warnings, unavailable outputs, correlated inputs. Plain calls do not change. `docs/pages/functions.md` has a line on the uncertain form of each function, and `README.md` has a later section with the plain and the uncertain call side by side.

@@ -1754,14 +1754,9 @@ CALL STATIC "rm_comp_vibrational_normal_shock" USING BY VALUE WS-GAMMA BY VALUE 
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_mass_flow_parameter"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_mass_flow_parameter_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `mach` (no unit): finite and at least 0. - `k` (no unit): ratio of specific heats, finite and greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`mach` no unit; `k` no unit
+- **Units:** `mach` no unit; `k` no unit.
 - **Result:** The dimensionless mass flow (no unit).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1777,14 +1772,9 @@ CALL STATIC "rm_comp_nozzle_mass_flow_parameter" USING BY VALUE D-1 D-2 BY REFER
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_choked_flow_parameter"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_choked_flow_parameter_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `k` (no unit): finite and greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`k` no unit
+- **Units:** `k` no unit.
 - **Result:** The dimensionless choked mass flow (no unit).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1799,14 +1789,9 @@ CALL STATIC "rm_comp_nozzle_choked_flow_parameter" USING BY VALUE D-1 BY REFEREN
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_mass_flow"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_mass_flow_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area` (m^2), `p0` (Pa), `t0` (K): greater than 0. - `mach` (no unit): at least 0. - `k` (no unit): greater than 1; `r` (J/(kg K)): greater than 0.
-
-  | Name | Unit |
-  | --- | --- |
-`area` m^2; `mach` no unit; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
+- **Units:** `area` m^2; `mach` no unit; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K).
 - **Result:** The mass flow in kg/s.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1826,14 +1811,9 @@ CALL STATIC "rm_comp_nozzle_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-6 BY
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_choked_mass_flow"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_choked_mass_flow_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `throat_area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`throat_area` m^2; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
+- **Units:** `throat_area` m^2; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K).
 - **Result:** The mass flow in kg/s.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1852,14 +1832,9 @@ CALL STATIC "rm_comp_nozzle_choked_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 D-5
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_throat_area_for_mass_flow"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_throat_area_for_mass_flow_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `mdot` (kg/s), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`mdot` kg/s; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
+- **Units:** `mdot` kg/s; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K).
 - **Result:** The throat area in m^2.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1878,14 +1853,9 @@ CALL STATIC "rm_comp_nozzle_throat_area_for_mass_flow" USING BY VALUE D-1 D-2 D-
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_critical_pressure_ratio"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_critical_pressure_ratio_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`k` no unit
+- **Units:** `k` no unit.
 - **Result:** The critical ratio p*/p0 (no unit).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1900,14 +1870,9 @@ CALL STATIC "rm_comp_nozzle_critical_pressure_ratio" USING BY VALUE D-1 BY REFER
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_thrust_coefficient"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_thrust_coefficient_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area_ratio` (no unit): at least 1. - `ambient_pressure_ratio` (no unit): pa/p0, at least 0 (0 is vacuum). - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`area_ratio` no unit; `ambient_pressure_ratio` no unit; `k` no unit
+- **Units:** `area_ratio` no unit; `ambient_pressure_ratio` no unit; `k` no unit.
 - **Result:** The thrust coefficient (no unit).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1924,14 +1889,9 @@ CALL STATIC "rm_comp_nozzle_thrust_coefficient" USING BY VALUE D-1 D-2 D-3 BY RE
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_thrust"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_thrust_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `throat_area` (m^2) and `p0` (Pa): greater than 0. - `coefficient` (no unit): finite.
-
-  | Name | Unit |
-  | --- | --- |
-`throat_area` m^2; `p0` Pa; `coefficient` 1
+- **Units:** `throat_area` m^2; `p0` Pa; `coefficient` 1.
 - **Result:** The thrust in N.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1948,14 +1908,9 @@ CALL STATIC "rm_comp_nozzle_thrust" USING BY VALUE D-1 D-2 D-3 BY REFERENCE OUT-
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_characteristic_velocity"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_characteristic_velocity_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`t0` K; `k` no unit; `r` J/(kg K)
+- **Units:** `t0` K; `k` no unit; `r` J/(kg K).
 - **Result:** The characteristic velocity in m/s.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1972,14 +1927,9 @@ CALL STATIC "rm_comp_nozzle_characteristic_velocity" USING BY VALUE D-1 D-2 D-3 
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_specific_impulse"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_specific_impulse_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `thrust_coefficient` (no unit): finite. - `characteristic_velocity` (m/s): greater than 0.
-
-  | Name | Unit |
-  | --- | --- |
-`thrust_coefficient` 1; `characteristic_velocity` m/s
+- **Units:** `thrust_coefficient` 1; `characteristic_velocity` m/s.
 - **Result:** The specific impulse in seconds.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -1995,14 +1945,9 @@ CALL STATIC "rm_comp_nozzle_specific_impulse" USING BY VALUE D-1 D-2 BY REFERENC
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_discharge_mass_flow"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_discharge_mass_flow_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `back_pressure` (Pa): greater than 0 and at most `p0`. - `k` (no unit): greater than 1; `discharge_coefficient`: greater than 0 (1 for the ideal nozzle).
-
-  | Name | Unit |
-  | --- | --- |
-`area` m^2; `p0` Pa; `t0` K; `back_pressure` Pa; `k` no unit; `r` J/(kg K); `discharge_coefficient` no unit
+- **Units:** `area` m^2; `p0` Pa; `t0` K; `back_pressure` Pa; `k` no unit; `r` J/(kg K); `discharge_coefficient` no unit.
 - **Result:** The pair (mass flow in kg/s, choked). `out` holds 2 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2023,14 +1968,9 @@ CALL STATIC "rm_comp_nozzle_discharge_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_pressure_ratios"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_pressure_ratios_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area_ratio` (no unit): exit area over throat area, at least 1. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`area_ratio` no unit; `k` no unit
+- **Units:** `area_ratio` no unit; `k` no unit.
 - **Result:** The triple (r1, r2, r3) (no unit). `out` holds 3 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2046,14 +1986,9 @@ CALL STATIC "rm_comp_nozzle_pressure_ratios" USING BY VALUE D-1 D-2 BY REFERENCE
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_shock_location"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_shock_location_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area_ratio` (no unit): at least 1. - `back_pressure_ratio` (no unit): greater than 0 and at most 1; the regime must be `ShockInside`. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
+- **Units:** `area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit.
 - **Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock). `out` holds 4 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2070,14 +2005,9 @@ CALL STATIC "rm_comp_nozzle_shock_location" USING BY VALUE D-1 D-2 D-3 BY REFERE
 
 - **Call:** `CALL STATIC "rm_comp_isothermal_work_compression"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isothermal_work_compression_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `p1`, `p2` (Pa), `t` (K), `z`, all above 0.
-
-  | Name | Unit |
-  | --- | --- |
-`p1` Pa; `p2` Pa; `t` K; `z` no unit
+- **Units:** `p1` Pa; `p2` Pa; `t` K; `z` no unit.
 - **Result:** Work in J/mol.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2095,14 +2025,9 @@ CALL STATIC "rm_comp_isothermal_work_compression" USING BY VALUE D-1 D-2 D-3 D-4
 
 - **Call:** `CALL STATIC "rm_comp_isentropic_work_compression"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isentropic_work_compression_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `t1` (K), `k` above 1, `p1`, `p2` (Pa), `z`, `eta` in (0, 1].
-
-  | Name | Unit |
-  | --- | --- |
-`t1` K; `k` no unit; `p1` Pa; `p2` Pa; `z` no unit; `eta` no unit
+- **Units:** `t1` K; `k` no unit; `p1` Pa; `p2` Pa; `z` no unit; `eta` no unit.
 - **Result:** Work in J/mol.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2122,14 +2047,9 @@ CALL STATIC "rm_comp_isentropic_work_compression" USING BY VALUE D-1 D-2 D-3 D-4
 
 - **Call:** `CALL STATIC "rm_comp_isentropic_t_rise_compression"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isentropic_t_rise_compression_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `t1` (K), `p1`, `p2` (Pa), `k` above 1, `eta` in (0, 1].
-
-  | Name | Unit |
-  | --- | --- |
-`t1` K; `p1` Pa; `p2` Pa; `k` no unit; `eta` no unit
+- **Units:** `t1` K; `p1` Pa; `p2` Pa; `k` no unit; `eta` no unit.
 - **Result:** Outlet temperature in K.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2148,14 +2068,9 @@ CALL STATIC "rm_comp_isentropic_t_rise_compression" USING BY VALUE D-1 D-2 D-3 D
 
 - **Call:** `CALL STATIC "rm_comp_polytropic_exponent"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_polytropic_exponent_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `k` above 1, `eta_p` in (0, 1].
-
-  | Name | Unit |
-  | --- | --- |
-`k` no unit; `eta_p` no unit
+- **Units:** `k` no unit; `eta_p` no unit.
 - **Result:** The exponent `n`.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2171,14 +2086,9 @@ CALL STATIC "rm_comp_polytropic_exponent" USING BY VALUE D-1 D-2 BY REFERENCE OU
 
 - **Call:** `CALL STATIC "rm_comp_polytropic_efficiency_from_exponent"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_polytropic_efficiency_from_exponent_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `k` above 1, `n` above 1.
-
-  | Name | Unit |
-  | --- | --- |
-`k` no unit; `n` no unit
+- **Units:** `k` no unit; `n` no unit.
 - **Result:** `eta_p` in (0, 1].
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2194,14 +2104,9 @@ CALL STATIC "rm_comp_polytropic_efficiency_from_exponent" USING BY VALUE D-1 D-2
 
 - **Call:** `CALL STATIC "rm_comp_isentropic_efficiency_from_polytropic"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isentropic_efficiency_from_polytropic_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_p` in (0, 1].
-
-  | Name | Unit |
-  | --- | --- |
-`pressure_ratio` no unit; `k` no unit; `eta_p` no unit
+- **Units:** `pressure_ratio` no unit; `k` no unit; `eta_p` no unit.
 - **Result:** `eta_s`.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2218,14 +2123,9 @@ CALL STATIC "rm_comp_isentropic_efficiency_from_polytropic" USING BY VALUE D-1 D
 
 - **Call:** `CALL STATIC "rm_comp_polytropic_efficiency_from_isentropic"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_polytropic_efficiency_from_isentropic_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_s` in (0, 1].
-
-  | Name | Unit |
-  | --- | --- |
-`pressure_ratio` no unit; `k` no unit; `eta_s` no unit
+- **Units:** `pressure_ratio` no unit; `k` no unit; `eta_s` no unit.
 - **Result:** `eta_p`.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2242,14 +2142,9 @@ CALL STATIC "rm_comp_polytropic_efficiency_from_isentropic" USING BY VALUE D-1 D
 
 - **Call:** `CALL STATIC "rm_comp_compression_power"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_compression_power_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `work_per_mol` (J/mol), `molar_flow` (mol/s), both above 0.
-
-  | Name | Unit |
-  | --- | --- |
-`work_per_mol` J/mol; `molar_flow` mol/s
+- **Units:** `work_per_mol` J/mol; `molar_flow` mol/s.
 - **Result:** Power in W.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2265,14 +2160,9 @@ CALL STATIC "rm_comp_compression_power" USING BY VALUE D-1 D-2 BY REFERENCE OUT-
 
 - **Call:** `CALL STATIC "rm_comp_compression_power_mass"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_compression_power_mass_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** `work_per_mol` (J/mol), `molar_mass` (kg/mol), `mass_flow` (kg/s), all above 0.
-
-  | Name | Unit |
-  | --- | --- |
-`work_per_mol` J/mol; `molar_mass` kg/mol; `mass_flow` kg/s
+- **Units:** `work_per_mol` J/mol; `molar_mass` kg/mol; `mass_flow` kg/s.
 - **Result:** Power in W.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2289,14 +2179,9 @@ CALL STATIC "rm_comp_compression_power_mass" USING BY VALUE D-1 D-2 D-3 BY REFER
 
 - **Call:** `CALL STATIC "rm_comp_nozzle_regime"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_nozzle_regime_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `area_ratio` (no unit): at least 1. - `back_pressure_ratio` (no unit): greater than 0 and at most 1. - `k` (no unit): greater than 1.
-
-  | Name | Unit |
-  | --- | --- |
-`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
+- **Units:** `area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit.
 - **Result:** A `NozzleRegime` value. The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2313,14 +2198,9 @@ CALL STATIC "rm_comp_nozzle_regime" USING BY VALUE D-1 D-2 D-3 BY REFERENCE OUT-
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_flow"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** `formula`, and a `PipelineInput` (`PipelineInput::new` sets `t_std` = 288.7 K, `p_std` = 101325 Pa, `z_avg` = 1, `efficiency` = 1, `viscosity` = 1e-5 Pa s): `sg`, `t_avg` (K), `length` (m), `diameter` (m), `p1`, `p2` (Pa, absolute).
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT).
 - **Result:** The volume flow in m^3/s at the standard state.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2334,14 +2214,9 @@ CALL STATIC "rm_comp_pipeline_flow" USING BY VALUE WS-FORMULA BY REFERENCE PIPE-
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_flow_all"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** A `PipelineInput` and `out: &mut [T; 8]`.
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa.
 - **Result:** `out` holds the eight flows in m^3/s. `out` holds 8 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2355,14 +2230,9 @@ CALL STATIC "rm_comp_pipeline_flow_all" USING BY REFERENCE PIPE-IN BY REFERENCE 
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_inlet_pressure"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** `formula`, a `PipelineInput` (the field `p1` is not used) and the flow `q` in m^3/s at the standard state.
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT).
 - **Result:** The inlet pressure in Pa.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2376,14 +2246,9 @@ CALL STATIC "rm_comp_pipeline_inlet_pressure" USING BY VALUE WS-FORMULA BY REFER
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_outlet_pressure"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** `formula`, a `PipelineInput` (the field `p2` is not used) and `q` in m^3/s.
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT).
 - **Result:** The outlet pressure in Pa.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2397,14 +2262,9 @@ CALL STATIC "rm_comp_pipeline_outlet_pressure" USING BY VALUE WS-FORMULA BY REFE
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_length"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** `formula`, a `PipelineInput` (the field `length` is not used) and `q`.
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT).
 - **Result:** The length in m.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2418,14 +2278,9 @@ CALL STATIC "rm_comp_pipeline_length" USING BY VALUE WS-FORMULA BY REFERENCE PIP
 
 - **Call:** `CALL STATIC "rm_comp_pipeline_diameter"` (see the example). PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE.
 - **Inputs:** `formula`, a `PipelineInput` (the field `diameter` is not used) and `q`.
-
-  | Name | Unit |
-  | --- | --- |
-`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
+- **Units:** `sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT).
 - **Result:** The diameter in m.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2439,14 +2294,9 @@ CALL STATIC "rm_comp_pipeline_diameter" USING BY VALUE WS-FORMULA BY REFERENCE P
 
 - **Call:** `CALL STATIC "rm_comp_isothermal_choke_pressure_ratio"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isothermal_choke_pressure_ratio_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `loss` (no unit): `f L / D`, finite and at least 0.
-
-  | Name | Unit |
-  | --- | --- |
-`loss` 1
+- **Units:** `loss` 1.
 - **Result:** The ratio `p1 / p2*` (no unit).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2461,14 +2311,9 @@ CALL STATIC "rm_comp_isothermal_choke_pressure_ratio" USING BY VALUE D-1 BY REFE
 
 - **Call:** `CALL STATIC "rm_comp_isothermal_mass_flux"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isothermal_mass_flux_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `p1`, `p2` (Pa): inlet and outlet pressure, `0 < p2 <= p1`. - `temperature` (K): the gas temperature. `gas_constant` (J/(kg K)): the gas constant of the gas. - `friction_factor` (no unit): the Darcy factor. `length`, `diameter` (m): the pipe length and inner diameter.
-
-  | Name | Unit |
-  | --- | --- |
-`p1` Pa; `p2` Pa; `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
+- **Units:** `p1` Pa; `p2` Pa; `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m.
 - **Result:** `IsothermalFlow` with `mass_flux` (kg/(m^2 s)), `outlet_pressure` (Pa) and `choked`. `out` holds 3 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2489,14 +2334,9 @@ CALL STATIC "rm_comp_isothermal_mass_flux" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-
 
 - **Call:** `CALL STATIC "rm_comp_isothermal_outlet_pressure"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isothermal_outlet_pressure_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p1` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
-
-  | Name | Unit |
-  | --- | --- |
-`p1` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
+- **Units:** `p1` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m.
 - **Result:** The outlet pressure `p2` (Pa).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2517,14 +2357,9 @@ CALL STATIC "rm_comp_isothermal_outlet_pressure" USING BY VALUE D-1 D-2 D-3 D-4 
 
 - **Call:** `CALL STATIC "rm_comp_isothermal_inlet_pressure"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_isothermal_inlet_pressure_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** as [isothermal_mass_flux](#isothermal_mass_flux), with `p2` and `mass_flux` (kg/(m^2 s), at least 0) in place of `p1` and `p2`.
-
-  | Name | Unit |
-  | --- | --- |
-`p2` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
+- **Units:** `p2` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m.
 - **Result:** The inlet pressure `p1` (Pa).
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2545,14 +2380,9 @@ CALL STATIC "rm_comp_isothermal_inlet_pressure" USING BY VALUE D-1 D-2 D-3 D-4 D
 
 - **Call:** `CALL STATIC "rm_comp_adiabatic_mass_flux"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_adiabatic_mass_flux_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `gamma` (no unit): the heat capacity ratio `k`, greater than 1. - `p1`, `p2` (Pa), `t1` (K): the inlet static pressure, the outlet pressure and the inlet static temperature. - `gas_constant` (J/(kg K)), `loss` (no unit): `f L / D` with the Darcy factor `f`; add the loss coefficient `K` of fittings to it.
-
-  | Name | Unit |
-  | --- | --- |
-`gamma` 1; `p1` Pa; `t1` K; `p2` Pa; `gas_constant` J/(kg K); `loss` 1
+- **Units:** `gamma` 1; `p1` Pa; `t1` K; `p2` Pa; `gas_constant` J/(kg K); `loss` 1.
 - **Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`. `out` holds 6 numbers, in the order of the C header.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol
@@ -2572,14 +2402,9 @@ CALL STATIC "rm_comp_adiabatic_mass_flux" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-6
 
 - **Call:** `CALL STATIC "rm_comp_volumetric_flow_at_reference"` (see the example). Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_volumetric_flow_at_reference_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier).
 - **Inputs:** - `mass_flow` (kg/s, at least 0), `gas_constant` (J/(kg K)), `reference_pressure` (Pa), `reference_temperature` (K).
-
-  | Name | Unit |
-  | --- | --- |
-`mass_flow` kg/s; `gas_constant` J/(kg K); `reference_pressure` Pa; `reference_temperature` K
+- **Units:** `mass_flow` kg/s; `gas_constant` J/(kg K); `reference_pressure` Pa; `reference_temperature` K.
 - **Result:** The volume flow in m^3/s.
-- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
-  - An input is outside its allowed range (invalid input). Correct the input and call again.
-  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.
 - **Example:**
 
 ```cobol

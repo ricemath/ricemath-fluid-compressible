@@ -128,11 +128,9 @@ def main() -> None:
             arrnote = " The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded."
         head = f"### {name}\n\n**In plain words:** {words}\n\n"
         body = lambda call, example_block, lang_note: (  # noqa: E731
-            head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n\n  | Name | Unit |\n  | --- | --- |\n{units}\n"
+            head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
             f"- **Result:** {result}{arrnote}\n"
-            "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).\n"
-            "  - An input is outside its allowed range (invalid input). Correct the input and call again.\n"
-            "  - No value exists, or the solver does not finish. Correct the input and call again.\n"
+            "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.\n"
             f"- **Example:**\n\n{example_block}\n\n")
         # Fortran
         if f"### {name}\n" not in texts["fortran"]:
