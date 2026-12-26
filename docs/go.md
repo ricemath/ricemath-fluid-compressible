@@ -108,6 +108,23 @@ Ratios, Mach numbers and `gamma` have no unit. Angles (`beta`, `theta`, `nu`, `t
 
 `Regime.String()` returns `subsonic` or `supersonic`; `ShockBranch.String()` returns `weak` or `strong`. Use only the named branch constants: these methods panic for an invalid integer value.
 
+## Nozzle flow, pipeline formulas and compressor work
+
+These 31 functions are in `nozzle.go`, `pipeline_formulas.go` and `compression_work.go`. They work for `float32` and `float64`. Each one returns the value and an error. The plain call comes first:
+
+```go
+mdot, err := fc.NozzleChokedMassFlow(1e-4, 1e6, 300.0, 1.4, 287.0) // 0.233356 kg/s
+q, err := fc.PipelineFlow(fc.PipelineWeymouth, fc.NewPipelineInput(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6)) // 34.8666 m^3/s
+```
+
+The gate runs this example (`Example_nozzlePipeline`). Units are SI: Pa, K, m, m^2, J/(kg K), kg/s. `k` is the ratio of specific heats.
+
+- Nozzle: `NozzleMassFlowParameter`, `NozzleChokedFlowParameter`, `NozzleMassFlow`, `NozzleChokedMassFlow`, `NozzleThroatAreaForMassFlow`, `NozzleCriticalPressureRatio`, `NozzleDischargeMassFlow` (result `DischargeFlow` with `MassFlow` and `Choked`), `NozzleRatios` (result `NozzlePressureRatios` with `R1`, `R2`, `R3`), `NozzleRegimeOf` (result `NozzleRegime`), `NozzleShockLocation` (result `NozzleShock`), `NozzleThrustCoefficient`, `NozzleThrust`, `NozzleCharacteristicVelocity`, `NozzleSpecificImpulse`.
+- Pipeline: `PipelineFlow`, `PipelineFlowAll` (the eight flows in an array), `PipelineInletPressure`, `PipelineOutletPressure`, `PipelineLength`, `PipelineDiameter`. The input is `PipelineInput`; `NewPipelineInput` sets the defaults (288.7 K, 101325 Pa, `z` 1, efficiency 1, viscosity 1e-5 Pa s).
+- Compressor work: `IsothermalWorkCompression`, `IsentropicWorkCompression`, `IsentropicTRiseCompression`, `PolytropicExponent`, `PolytropicEfficiencyFromExponent`, `IsentropicEfficiencyFromPolytropic`, `PolytropicEfficiencyFromIsentropic`, `CompressionPower`, `CompressionPowerMass`.
+
+Errors: `InvalidInputError` names the first bad input. `NoValueError` means the inputs are valid but there is no result (for example `NozzleShockLocation` when the regime is not `NozzleShockInside`). The `_u` forms of the Rust crate are not in Go yet.
+
 ## Errors
 
 A successful call returns a value and `nil`. An error returns zero and an error; check the error before using the numeric result. Inputs must be finite, and `gamma` must exceed 1. Checks run in argument order, with `gamma` first. Each function's Go comment gives its additional domain restrictions.
