@@ -473,7 +473,7 @@ pub fn pipeline_flow<T: Float>(
 /// # References
 ///
 /// - Same method as `pipeline_flow`.
-/// - Gap: same as pipeline_flow, which has no source that was read.
+/// - Gap: same as `pipeline_flow`, which has no source that was read.
 pub fn pipeline_flow_all<T: Float>(
     input: &PipelineInput<T>,
     out: &mut [T; 8],

@@ -2225,7 +2225,7 @@ assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
 
 **Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
 
-**Sources:** Same method as `pipeline_flow`. Gap: same as pipeline_flow, which has no source that was read.
+**Sources:** Same method as `pipeline_flow`. Gap: same as `pipeline_flow`, which has no source that was read.
 
 ### pipeline_inlet_pressure
 

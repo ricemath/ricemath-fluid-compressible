@@ -27,7 +27,7 @@ oblique_shock_wave_angle	numeric root whose bracket needs the maximum-deflection
 oblique_shock_wave_angle_propagate	numeric root whose bracket needs the maximum-deflection angle (not derived); no source read
 oblique_shock_wave_angle_u	numeric root whose bracket needs the maximum-deflection angle (not derived); no source read
 pipeline_flow	empirical formulas; the paper cited by the fluids page was not read
-pipeline_flow_all	same as pipeline_flow, which has no source that was read
+pipeline_flow_all	same as `pipeline_flow`, which has no source that was read
 pipeline_flow_propagate	empirical formulas; the paper cited by the fluids page was not read
 pipeline_flow_u	empirical formulas; the paper cited by the fluids page was not read
 polytropic_efficiency_from_isentropic	no source read for the method; numeric solution or derivation not written
