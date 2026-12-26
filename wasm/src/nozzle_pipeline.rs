@@ -2,11 +2,12 @@
 //! nozzle module (0 to 13) or of the compression module (14 to 22); `rm_comp_wasm_pipeline_call` runs one
 //! pipeline function. Results are read with `rm_comp_wasm_x28_result`: the values in the order of the
 //! JavaScript result keys; a flag is 0 or 1.
-use super::{RM_COMP_WASM_BAD_CALL, core_part::store, error_record};
+use super::{core_part::store, error_record, RM_COMP_WASM_BAD_CALL};
 use ricemath_fluid_compressible::{
-    Error, Float, compression as c,
+    compression as c,
     nozzle::{self as n, NozzleRegime},
-    pipeline::{self as p, PIPELINE_FORMULAS, PipelineInput},
+    pipeline::{self as p, PipelineInput, PIPELINE_FORMULAS},
+    Error, Float,
 };
 
 type Out = Result<([f64; 6], usize), Error>;
