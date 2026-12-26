@@ -28,22 +28,17 @@ package body Ricemath_Normal_Shock_Inverse is
    begin
       return Solve (R, Supersonic);
    end Total;
-   procedure Screen
-     (G, R : Real; Op : Positive; Done : out Boolean; Res : out F.Result);
-   procedure Screen
-     (G, R : Real; Op : Positive; Done : out Boolean; Res : out F.Result)
-   is
+   function Screen (G, R : Real; Op : Positive) return F.Result;
+   function Screen (G, R : Real; Op : Positive) return F.Result is
       Name : constant String := (if Op = 4 then "mach2" else "ratio");
       D    : constant Real := G - 1.0;
    begin
-      Done := True;
-      Res := Value (1.0);
       if not F.Is_Finite (G) or else G <= 1.0 then
-         Res := Failure ("must be finite and greater than 1", "gamma");
+         return Failure ("must be finite and greater than 1", "gamma");
       elsif not F.Is_Finite (R) or else R < 0.0 then
-         Res := Failure ("must be finite and at least 0", Name);
+         return Failure ("must be finite and at least 0", Name);
       elsif Op <= 3 and R < 1.0 then
-         Res :=
+         return
            Failure
              ("a "
               & (case Op is
@@ -52,17 +47,16 @@ package body Ricemath_Normal_Shock_Inverse is
                    when others => "temperature")
               & " ratio below 1 is not a normal shock");
       elsif Op = 4 and then (R > 1.0 or else R * R <= D / (2.0 * G)) then
-         Res :=
+         return
            Failure
              ("downstream Mach above 1 or at or below its lower limit "
               & "is not a normal shock");
       elsif Op = 5 and then (R = 0.0 or R > 1.0) then
-         Res :=
+         return
            Failure
              ("a total pressure ratio of 0 or above 1 is not a normal shock");
-      elsif R /= 1.0 then
-         Done := False;
       end if;
+      return Value (1.0);
    end Screen;
    function Density_Case (G, R : Real) return F.Result;
    function Density_Case (G, R : Real) return F.Result is
@@ -96,11 +90,9 @@ package body Ricemath_Normal_Shock_Inverse is
    function Compute (G, R : Real; Op : Positive) return F.Result is
       D    : constant Real := G - 1.0;
       C    : constant Real := G + 1.0;
-      Done : Boolean;
-      Res  : F.Result := Value (1.0);
+      Res  : constant F.Result := Screen (G, R, Op);
    begin
-      Screen (G, R, Op, Done, Res);
-      if Done then
+      if not Res.Ok or else R = 1.0 then
          return Res;
       end if;
       if Op = 1 then
