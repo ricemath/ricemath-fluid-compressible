@@ -51,7 +51,7 @@ package body Ricemath_Conical is
        (No_Value, 0, Reason'Length, Reason));
    function Failed (Item : F.Result) return Cone_Result;
    function Failed (Item : F.Result) return Cone_Result is
-   begin goto Plant; <<Plant>> null;
+   begin
       if not Item.Ok then
          return
            (False,
