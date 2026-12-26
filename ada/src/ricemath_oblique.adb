@@ -100,6 +100,25 @@ package body Ricemath_Oblique is
              (C * ((C * X + F.From_F64 (8.0) * D) * X + F.From_F64 (16.0)));
          A := (Three * G - 1.0) * X + F.From_F64 (4.0);
       end if;
+      if not F.Is_Finite (Root) then
+         --  X * X overflowed: factor X out of the root and use R = 1 / X.
+         declare
+            R : constant Real := 1.0 / X;
+            Nine : constant Real := F.From_F64 (9.0);
+         begin
+            if Sonic then
+               Root :=
+                 X * F.Sqrt (C * ((C - 2.0 * (Three - G) * R) + (G + Nine) * R * R));
+            else
+               Root :=
+                 X
+                 * F.Sqrt
+                     (C
+                      * ((C + F.From_F64 (8.0) * D * R)
+                         + F.From_F64 (16.0) * R * R));
+            end if;
+         end;
+      end if;
       Frac := 2.0 * (D * X + 2.0) / (A + Root);
       Om := W * Frac / X;
       S2 := 1.0 - Om;
