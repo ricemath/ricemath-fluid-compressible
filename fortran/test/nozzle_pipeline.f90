@@ -84,7 +84,7 @@ program nozzle_pipeline
       read (line(p:), *) v(1:9)
       call nozzle_discharge_mass_flow(v(1), v(2), v(3), v(4), v(5), v(6), v(7), o2, status)
       call near(o2(1), v(8), 1.0e-11_c_double, "nozzle_discharge_mass_flow")
-      call check(o2(2) == v(9), "discharge choked flag")
+      call check(abs(o2(2) - v(9)) <= 0.0_c_double, "discharge choked flag")
     case ("cstar")
       read (line(p:), *) v(1:4)
       call nozzle_characteristic_velocity(v(1), v(2), v(3), o1, status)
@@ -142,7 +142,7 @@ program nozzle_pipeline
   call check(status == rm_ok, "pipeline_flow_all status")
   do i = 0, 7
     call pipeline_flow(int(i, c_int32_t), inp, o1, status)
-    call check(o8(i + 1) == o1, "pipeline_flow_all is in enum order")
+    call check(abs(o8(i + 1) - o1) <= 0.0_c_double, "pipeline_flow_all is in enum order")
   end do
   inps = pipeline_input_f32(0.693_c_float, 277.15_c_float, 160000.0_c_float, 0.34_c_float, 9.0e6_c_float, &
     2.0e6_c_float, 1.0_c_float, 1.0_c_float, 1.0e-5_c_float, 288.7_c_float, 101325.0_c_float)
@@ -176,11 +176,11 @@ program nozzle_pipeline
   call polytropic_efficiency_from_isentropic(10.0_c_double, 1.4_c_double, o1, e, status)
   call near(e, 0.78_c_double, 1.0e-12_c_double, "polytropic_efficiency_from_isentropic")
   call compression_power(5000.0_c_double, 3.0_c_double, o1, status)
-  call check(o1 == 15000.0_c_double, "compression_power")
+  call check(abs(o1 - 15000.0_c_double) <= 0.0_c_double, "compression_power")
   call compression_power_mass(5000.0_c_double, 0.016_c_double, 2.0_c_double, o1, status)
   call near(o1, 625000.0_c_double, 1.0e-15_c_double, "compression_power_mass")
   call compression_power(5000.0_c_float, 3.0_c_float, s1, status)
-  call check(s1 == 15000.0_c_float, "compression_power single")
+  call check(abs(s1 - 15000.0_c_float) <= 0.0_c_float, "compression_power single")
 
   ! an invalid input gives a status, names the input and gives NaN
   call nozzle_mass_flow_parameter(-1.0_c_double, 1.4_c_double, o1, status)
@@ -201,7 +201,7 @@ program nozzle_pipeline
   call bad("nozzle_thrust")
   call nozzle_characteristic_velocity(-300.0_c_double, 1.4_c_double, 287.0_c_double, o1, status)
   call bad("nozzle_characteristic_velocity")
-  call nozzle_specific_impulse(-1.5_c_double, 400.0_c_double, o1, status)
+  call nozzle_specific_impulse(1.5_c_double, -400.0_c_double, o1, status)
   call bad("nozzle_specific_impulse")
   call nozzle_discharge_mass_flow(0.001_c_double, 1.0e6_c_double, 300.0_c_double, 5.0e5_c_double, 1.4_c_double, &
     287.0_c_double, 0.0_c_double, o2, status, detail)
@@ -335,7 +335,7 @@ contains
       end if
     end do
     close (u)
-    call check(const_of /= 0.0_c_double, "constant " // key)
+    call check(abs(const_of) > 0.0_c_double, "constant " // key)
   end function
 
   ! every double function of the header is public in the module source
