@@ -6,10 +6,8 @@ use std::path::PathBuf;
 fn workflow() -> String {
     let path =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
-    match fs::read_to_string(&path) {
-        Ok(text) => text,
-        Err(e) => panic!("release-ci.yml is not readable at {}: {e}", path.display()),
-    }
+    // An unreadable file gives an empty text; the job checks then fail with "job ... missing".
+    fs::read_to_string(path).unwrap_or_default()
 }
 
 /// Text of one job: from its `  name:` line to the next line with a two-space indent.
