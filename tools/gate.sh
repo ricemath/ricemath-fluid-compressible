@@ -308,6 +308,79 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack it and run its tests as a user gets them"
+python3 -I - "$PWD" <<'PY_PACKAGE_TEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+name = "ricemath-fluid-compressible"
+# ricemath-core 0.1.3 is not on crates.io yet: cargo ignores the manifest [patch] when it packages
+# and when it tests the unpacked folder, so give the checked copy as a config patch to both.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{os.path.join(repo, "vendor", "generated", "num-core")}"']
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
+    capture_output=True, text=True, check=False, cwd=repo,
+)
+if run.returncode != 0:
+    sys.exit(f"package test: cargo package failed:\n{run.stderr}")
+crates = glob.glob(os.path.join(repo, "target", "package", f"{name}-*.crate"))
+if len(crates) != 1:
+    sys.exit(f"package test: expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    real = {}
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            if tool in ("cargo", "rustc", "cc"):
+                sys.exit(f"package test: {tool} is missing")
+            continue
+        real[tool] = found
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool, found in real.items():
+        os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f'#!/bin/sh\necho "{tool}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(path, 0o755)
+    unpack = os.path.join(work, "unpacked")
+    os.mkdir(unpack)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpack, filter="data")
+    folders = os.listdir(unpack)
+    if len(folders) != 1:
+        sys.exit("package test: the package has not exactly one top folder")
+    env = dict(os.environ)
+    env["PATH"] = bin_dir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # Each run unpacks into a new folder, and the test binaries keep the path of that folder
+    # (CARGO_MANIFEST_DIR). A binary of an older run would read files of a folder that is gone.
+    shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
+    result = subprocess.run(
+        ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpack, folders[0]),
+        env=env, capture_output=True, text=True, check=False,
+    )
+    output = result.stdout + result.stderr
+    if result.returncode != 0:
+        print(output)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("package test: no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
