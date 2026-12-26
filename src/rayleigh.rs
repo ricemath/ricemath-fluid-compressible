@@ -91,6 +91,10 @@ use crate::isentropic::half_gamma_minus_one_mach_squared;
 /// conservation gives a ratio that falls as squared Mach number grows. The [Rayleigh-flow
 /// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed,
 /// and the ratio is one at Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_pressure_ratio`.
 pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -142,6 +146,10 @@ pub fn rayleigh_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// combines pressure and density changes from momentum and mass conservation. The [Rayleigh-flow
 /// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. The largest static
 /// temperature occurs at Mach one divided by the square root of gamma, so Mach 1 is not its peak.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_temperature_ratio`.
 pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -194,6 +202,10 @@ pub fn rayleigh_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// conservation relate the density to the squared Mach number. The [Rayleigh-flow
 /// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach must be
 /// positive because the density ratio grows without bound toward Mach 0.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_density_ratio`.
 pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
@@ -246,6 +258,10 @@ pub fn rayleigh_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// it the reciprocal of the density ratio when Mach is positive. The [Rayleigh-flow
 /// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. Mach 0 is allowed
 /// and gives zero speed ratio.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_velocity_ratio`.
 pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -305,6 +321,10 @@ pub fn rayleigh_velocity_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> 
 /// calculation combines the static temperature ratio with the heating due to bringing the gas to
 /// rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the
 /// method. The ratio peaks at Mach 1, so its inverse needs a chosen branch.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_temperature_ratio`.
 pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -369,6 +389,10 @@ pub fn rayleigh_total_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T
 /// calculation combines the static pressure ratio with the pressure rise from bringing the gas to
 /// rest. The [Rayleigh-flow relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the
 /// method. The ratio has its minimum at Mach 1, so its inverse needs a chosen branch.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_pressure_ratio`.
 pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;

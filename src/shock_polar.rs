@@ -46,6 +46,10 @@ use crate::{normal_shock_density_ratio, normal_shock_pressure_ratio, oblique_sho
 /// polar. The calculation uses compression to find the speed lost across the front. The
 /// [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The
 /// wave angle must be at least the Mach angle.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_velocity`.
 pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {
     // Checks all inputs and the Mach angle.
     oblique_shock_deflection(gamma, mach, beta)?;
@@ -90,6 +94,10 @@ pub fn shock_polar_velocity<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, 
 /// The calculation applies the pressure jump to the speed crossing the slanted front. The
 /// [oblique-shock relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. All
 /// wave angles must remain between the Mach angle and a right angle.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_pressure`.
 pub fn shock_polar_pressure<T: Float>(gamma: T, mach: T, beta: T) -> Result<(T, T), Error> {
     let theta = oblique_shock_deflection(gamma, mach, beta)?;
     let p = normal_shock_pressure_ratio(gamma, (mach * beta.sin()).max(T::ONE))?;

@@ -70,6 +70,10 @@ pub struct RegularReflection<T> {
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. It excludes subsonic
 /// intermediate flow and does not model a reflection with a third shock front, called Mach
 /// reflection.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/reflection.md#oblique_shock_regular_reflection`.
 pub fn oblique_shock_regular_reflection<T: Float>(
     gamma: T,
     mach: T,
@@ -133,6 +137,11 @@ pub fn oblique_shock_regular_reflection<T: Float>(
 /// The calculation substitutes the incident pressure rise into the reflected-shock formula. The
 /// [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions)
 /// supplies the method. An incident Mach number of one gives a ratio of one.
+///
+/// # References
+///
+/// - Kind: textbook. Method: `docs/methods/reflection.md#end_wall_reflected_shock_pressure_ratio`.
+/// - Gap: derivation of the reflected-shock relation not written; no source read.
 pub fn end_wall_reflected_shock_pressure_ratio<T: Float>(
     gamma: T,
     incident_mach: T,
