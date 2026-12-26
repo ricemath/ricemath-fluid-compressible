@@ -82,7 +82,7 @@ for (const f of out) {
     ...inputs.map((p) => ` * @param ${p} ${f.text[p]}`),
     ...inputs.map(
       (p) =>
-        ` * @param ${p}_std_dev Standard deviation of ${p}, in the unit of ${p}; empty counts as 0.`,
+        ` * @param ${p}_std_dev Standard deviation of ${p} (same unit as ${p}), finite and at least 0.`,
     ),
     ...disc.map((p) => ` * @param ${p} ${f.text[p]}`),
     ` * @returns Row of results: value, std_dev and note.`,

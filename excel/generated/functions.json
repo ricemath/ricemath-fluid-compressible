@@ -211,19 +211,19 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "turn_std_dev",
-          "description": "Standard deviation of turn, in the unit of turn; empty counts as 0.",
+          "description": "Standard deviation of turn (same unit as turn), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -275,13 +275,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -333,13 +333,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -397,13 +397,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "value_std_dev",
-          "description": "Standard deviation of value, in the unit of value; empty counts as 0.",
+          "description": "Standard deviation of value (same unit as value), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -461,13 +461,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -519,13 +519,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -583,13 +583,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -647,13 +647,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -705,13 +705,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -763,13 +763,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -821,13 +821,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -879,13 +879,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -937,13 +937,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1001,13 +1001,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1065,13 +1065,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1123,13 +1123,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1181,13 +1181,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1239,13 +1239,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1297,13 +1297,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1519,7 +1519,7 @@
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1571,13 +1571,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1652,13 +1652,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1710,13 +1710,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach2_std_dev",
-          "description": "Standard deviation of mach2, in the unit of mach2; empty counts as 0.",
+          "description": "Standard deviation of mach2 (same unit as mach2), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1768,13 +1768,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1826,13 +1826,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1884,13 +1884,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1919,13 +1919,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1977,13 +1977,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2035,13 +2035,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2093,13 +2093,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2151,13 +2151,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2221,19 +2221,19 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "beta_std_dev",
-          "description": "Standard deviation of beta, in the unit of beta; empty counts as 0.",
+          "description": "Standard deviation of beta (same unit as beta), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2297,19 +2297,19 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "beta_std_dev",
-          "description": "Standard deviation of beta, in the unit of beta; empty counts as 0.",
+          "description": "Standard deviation of beta (same unit as beta), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2361,13 +2361,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2419,13 +2419,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2512,13 +2512,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2570,13 +2570,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2646,19 +2646,19 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "theta_std_dev",
-          "description": "Standard deviation of theta, in the unit of theta; empty counts as 0.",
+          "description": "Standard deviation of theta (same unit as theta), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -2716,13 +2716,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2774,13 +2774,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "nu_std_dev",
-          "description": "Standard deviation of nu, in the unit of nu; empty counts as 0.",
+          "description": "Standard deviation of nu (same unit as nu), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2820,7 +2820,7 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2872,13 +2872,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2930,13 +2930,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2994,13 +2994,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -3064,13 +3064,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "ratio_std_dev",
-          "description": "Standard deviation of ratio, in the unit of ratio; empty counts as 0.",
+          "description": "Standard deviation of ratio (same unit as ratio), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -3128,13 +3128,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3186,13 +3186,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3244,13 +3244,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3302,13 +3302,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -3360,13 +3360,13 @@
         },
         {
           "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma, in the unit of gamma; empty counts as 0.",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         },
         {
           "name": "mach_std_dev",
-          "description": "Standard deviation of mach, in the unit of mach; empty counts as 0.",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
           "type": "number",
           "dimensionality": "scalar"
         }

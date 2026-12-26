@@ -29,8 +29,8 @@ function row(result: {
  * @customfunction ISENTROPIC_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_temperature_ratio_u(
@@ -50,8 +50,8 @@ export function isentropic_temperature_ratio_u(
  * @customfunction ISENTROPIC_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_pressure_ratio_u(
@@ -69,8 +69,8 @@ export function isentropic_pressure_ratio_u(
  * @customfunction ISENTROPIC_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_density_ratio_u(
@@ -88,8 +88,8 @@ export function isentropic_density_ratio_u(
  * @customfunction ISENTROPIC_AREA_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_area_ratio_u(
@@ -107,8 +107,8 @@ export function isentropic_area_ratio_u(
  * @customfunction FANNO_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_temperature_ratio_u(
@@ -126,8 +126,8 @@ export function fanno_temperature_ratio_u(
  * @customfunction FANNO_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_pressure_ratio_u(
@@ -145,8 +145,8 @@ export function fanno_pressure_ratio_u(
  * @customfunction FANNO_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_density_ratio_u(
@@ -164,8 +164,8 @@ export function fanno_density_ratio_u(
  * @customfunction FANNO_VELOCITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_velocity_ratio_u(
@@ -183,8 +183,8 @@ export function fanno_velocity_ratio_u(
  * @customfunction FANNO_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_total_pressure_ratio_u(
@@ -202,8 +202,8 @@ export function fanno_total_pressure_ratio_u(
  * @customfunction FANNO_FRICTION_PARAMETER_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_friction_parameter_u(
@@ -221,8 +221,8 @@ export function fanno_friction_parameter_u(
  * @customfunction FANNO_MACH_FROM_FRICTION_PARAMETER_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param value Friction parameter 4 f L* / D (no unit), finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param value_std_dev Standard deviation of value, in the unit of value; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param value_std_dev Standard deviation of value (same unit as value), finite and at least 0.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -248,8 +248,8 @@ export function fanno_mach_from_friction_parameter_u(
  * @customfunction FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Total pressure ratio p0/p0* (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -275,8 +275,8 @@ export function fanno_mach_from_total_pressure_ratio_u(
  * @customfunction FANNO_MACH_FROM_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Temperature ratio T/T* (no unit), finite, greater than 0, at most (gamma + 1)/2.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_mach_from_temperature_ratio_u(
@@ -299,8 +299,8 @@ export function fanno_mach_from_temperature_ratio_u(
  * @customfunction FANNO_MACH_FROM_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Pressure ratio p/p* (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function fanno_mach_from_pressure_ratio_u(
@@ -323,8 +323,8 @@ export function fanno_mach_from_pressure_ratio_u(
  * @customfunction ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Temperature ratio T0/T (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_mach_from_temperature_ratio_u(
@@ -347,8 +347,8 @@ export function isentropic_mach_from_temperature_ratio_u(
  * @customfunction ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Pressure ratio p0/p (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_mach_from_pressure_ratio_u(
@@ -371,8 +371,8 @@ export function isentropic_mach_from_pressure_ratio_u(
  * @customfunction ISENTROPIC_MACH_FROM_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Density ratio rho0/rho (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function isentropic_mach_from_density_ratio_u(
@@ -395,8 +395,8 @@ export function isentropic_mach_from_density_ratio_u(
  * @customfunction ISENTROPIC_MACH_FROM_AREA_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Area ratio A/A* (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -422,8 +422,8 @@ export function isentropic_mach_from_area_ratio_u(
  * @customfunction NORMAL_SHOCK_MACH_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_u(
@@ -441,8 +441,8 @@ export function normal_shock_mach_u(
  * @customfunction NORMAL_SHOCK_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_pressure_ratio_u(
@@ -462,8 +462,8 @@ export function normal_shock_pressure_ratio_u(
  * @customfunction NORMAL_SHOCK_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_density_ratio_u(
@@ -481,8 +481,8 @@ export function normal_shock_density_ratio_u(
  * @customfunction NORMAL_SHOCK_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_temperature_ratio_u(
@@ -505,8 +505,8 @@ export function normal_shock_temperature_ratio_u(
  * @customfunction NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_total_pressure_ratio_u(
@@ -529,8 +529,8 @@ export function normal_shock_total_pressure_ratio_u(
  * @customfunction NORMAL_SHOCK_PITOT_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Upstream Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_pitot_ratio_u(
@@ -548,8 +548,8 @@ export function normal_shock_pitot_ratio_u(
  * @customfunction NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Pressure ratio p2/p1 (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_from_pressure_ratio_u(
@@ -572,8 +572,8 @@ export function normal_shock_mach_from_pressure_ratio_u(
  * @customfunction NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Density ratio rho2/rho1 (no unit), finite and at least 1; below (gamma + 1)/(gamma - 1).
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_from_density_ratio_u(
@@ -596,8 +596,8 @@ export function normal_shock_mach_from_density_ratio_u(
  * @customfunction NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Temperature ratio T2/T1 (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_from_temperature_ratio_u(
@@ -620,8 +620,8 @@ export function normal_shock_mach_from_temperature_ratio_u(
  * @customfunction NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach2 Downstream Mach (no unit), finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach2_std_dev Standard deviation of mach2, in the unit of mach2; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach2_std_dev Standard deviation of mach2 (same unit as mach2), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_from_downstream_mach_u(
@@ -644,8 +644,8 @@ export function normal_shock_mach_from_downstream_mach_u(
  * @customfunction NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio Total pressure ratio p02/p01 (no unit), finite, 0 < ratio <= 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function normal_shock_mach_from_total_pressure_ratio_u(
@@ -669,9 +669,9 @@ export function normal_shock_mach_from_total_pressure_ratio_u(
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
  * @param beta Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
- * @param beta_std_dev Standard deviation of beta, in the unit of beta; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
+ * @param beta_std_dev Standard deviation of beta (same unit as beta), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_deflection_u(
@@ -698,9 +698,9 @@ export function oblique_shock_deflection_u(
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
  * @param beta Wave angle (radians), finite, 0 < beta <= pi/2 and mach sin(beta) >= 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
- * @param beta_std_dev Standard deviation of beta, in the unit of beta; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
+ * @param beta_std_dev Standard deviation of beta (same unit as beta), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_downstream_mach_u(
@@ -726,8 +726,8 @@ export function oblique_shock_downstream_mach_u(
  * @customfunction OBLIQUE_SHOCK_MAX_DEFLECTION_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_max_deflection_u(
@@ -747,8 +747,8 @@ export function oblique_shock_max_deflection_u(
  * @customfunction OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_max_deflection_wave_angle_u(
@@ -771,8 +771,8 @@ export function oblique_shock_max_deflection_wave_angle_u(
  * @customfunction OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_sonic_wave_angle_u(
@@ -792,8 +792,8 @@ export function oblique_shock_sonic_wave_angle_u(
  * @customfunction OBLIQUE_SHOCK_SONIC_DEFLECTION_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function oblique_shock_sonic_deflection_u(
@@ -817,9 +817,9 @@ export function oblique_shock_sonic_deflection_u(
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
  * @param theta Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
- * @param theta_std_dev Standard deviation of theta, in the unit of theta; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
+ * @param theta_std_dev Standard deviation of theta (same unit as theta), finite and at least 0.
  * @param branch Shock branch (no unit): 0 weak, 1 strong; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -848,8 +848,8 @@ export function oblique_shock_wave_angle_u(
  * @customfunction PRANDTL_MEYER_ANGLE_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function prandtl_meyer_angle_u(
@@ -866,7 +866,7 @@ export function prandtl_meyer_angle_u(
 /** Limiting Prandtl-Meyer angle at infinite Mach number, with uncertainty. The result is one row: value, std_dev and note.
  * @customfunction PRANDTL_MEYER_MAX_ANGLE_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function prandtl_meyer_max_angle_u(
@@ -882,8 +882,8 @@ export function prandtl_meyer_max_angle_u(
  * @customfunction PRANDTL_MEYER_MACH_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param nu Angle (radians), finite, at least 0 and below prandtl_meyer_max_angle.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param nu_std_dev Standard deviation of nu, in the unit of nu; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param nu_std_dev Standard deviation of nu (same unit as nu), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function prandtl_meyer_mach_u(
@@ -902,9 +902,9 @@ export function prandtl_meyer_mach_u(
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 1.
  * @param turn Turn (radians), finite, at least 0; prandtl_meyer_angle + turn below its limit.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
- * @param turn_std_dev Standard deviation of turn, in the unit of turn; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
+ * @param turn_std_dev Standard deviation of turn (same unit as turn), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function expansion_fan_mach_u(
@@ -929,7 +929,7 @@ export function expansion_fan_mach_u(
 /** Mach wave angle to the local flow, with uncertainty. The result is one row: value, std_dev and note.
  * @customfunction MACH_ANGLE_U
  * @param mach Mach number (no unit), finite and at least 1.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function mach_angle_u(mach: number, mach_std_dev: number): (number | string)[][] {
@@ -940,8 +940,8 @@ export function mach_angle_u(mach: number, mach_std_dev: number): (number | stri
  * @customfunction RAYLEIGH_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_pressure_ratio_u(
@@ -959,8 +959,8 @@ export function rayleigh_pressure_ratio_u(
  * @customfunction RAYLEIGH_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_temperature_ratio_u(
@@ -980,8 +980,8 @@ export function rayleigh_temperature_ratio_u(
  * @customfunction RAYLEIGH_DENSITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and greater than 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_density_ratio_u(
@@ -999,8 +999,8 @@ export function rayleigh_density_ratio_u(
  * @customfunction RAYLEIGH_VELOCITY_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_velocity_ratio_u(
@@ -1018,8 +1018,8 @@ export function rayleigh_velocity_ratio_u(
  * @customfunction RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_total_temperature_ratio_u(
@@ -1042,8 +1042,8 @@ export function rayleigh_total_temperature_ratio_u(
  * @customfunction RAYLEIGH_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param mach Mach number (no unit), finite and at least 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param mach_std_dev Standard deviation of mach, in the unit of mach; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param mach_std_dev Standard deviation of mach (same unit as mach), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_total_pressure_ratio_u(
@@ -1063,8 +1063,8 @@ export function rayleigh_total_pressure_ratio_u(
  * @customfunction RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio T0/T0* (no unit), finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1].
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -1090,8 +1090,8 @@ export function rayleigh_mach_from_total_temperature_ratio_u(
  * @customfunction RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio p0/p0* (no unit), finite, at least 1; subsonic: at most the ratio at Mach 0.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @param regime Branch (no unit): 0 subsonic, 1 supersonic; finite whole number.
  * @returns Row of results: value, std_dev and note.
  */
@@ -1117,8 +1117,8 @@ export function rayleigh_mach_from_total_pressure_ratio_u(
  * @customfunction RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U
  * @param gamma Ratio of specific heats (no unit), finite and greater than 1.
  * @param ratio p/p* (no unit), finite, 0 < ratio <= gamma + 1.
- * @param gamma_std_dev Standard deviation of gamma, in the unit of gamma; empty counts as 0.
- * @param ratio_std_dev Standard deviation of ratio, in the unit of ratio; empty counts as 0.
+ * @param gamma_std_dev Standard deviation of gamma (same unit as gamma), finite and at least 0.
+ * @param ratio_std_dev Standard deviation of ratio (same unit as ratio), finite and at least 0.
  * @returns Row of results: value, std_dev and note.
  */
 export function rayleigh_mach_from_pressure_ratio_u(
