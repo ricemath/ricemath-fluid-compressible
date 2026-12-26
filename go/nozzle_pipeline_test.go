@@ -135,6 +135,12 @@ func TestNozzleReference(t *testing.T) {
 		nearRel(t, s.ExitMach, r[5], tol, "me", err)
 		nearRel(t, s.TotalPressureRatio, r[6], tol, "pt", err)
 	}
+	nozzleReferenceFlows(t)
+}
+
+// Given the nozzle flow reference rows, when each function runs, then it agrees with the tolerance of tests/nozzle.rs.
+func nozzleReferenceFlows(t *testing.T) {
+	t.Helper()
 	for _, r := range nozzleRows(t, "choked_mdot") {
 		v, err := NozzleChokedMassFlow(r[0], r[1], r[2], r[3], r[4])
 		nearRel(t, v, r[5], 1e-11, "mdot", err)
@@ -186,10 +192,15 @@ func TestNozzleInvalid(t *testing.T) {
 	}
 }
 
+// formulaOf turns a reference number into a formula; the reference rows hold small whole numbers.
+func formulaOf(x float64) PipelineFormula {
+	return PipelineFormula(uint8(math.Round(x)))
+}
+
 func pipeCase(row []float64) (PipelineFormula, PipelineInput[float64], float64) {
 	i := NewPipelineInput(row[1], row[2], row[3], row[4], row[5], row[6])
 	i.ZAvg, i.Efficiency, i.Viscosity = row[7], row[8], row[9]
-	return PipelineFormula(int(math.Round(row[0]))), i, row[10]
+	return formulaOf(row[0]), i, row[10]
 }
 
 // Given the generated pipeline cases, when flow and the four inverses run, then they agree with tests/pipeline.rs.
@@ -197,7 +208,7 @@ func TestPipelineReference(t *testing.T) {
 	for _, r := range rustRows(t, "tests/pipeline/refs.rs", "PAGE") {
 		i := NewPipelineInput(0.693, 277.15, 160000, 0.340, 9.0e6, 2.0e6)
 		i.Efficiency = r[1]
-		q, err := PipelineFlow(PipelineFormula(int(r[0])), i)
+		q, err := PipelineFlow(formulaOf(r[0]), i)
 		nearRel(t, q, r[3], 1e-12, "page", err)
 		nearRel(t, q, r[2], 1e-5, "page text", err)
 	}

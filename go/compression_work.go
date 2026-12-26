@@ -75,7 +75,7 @@ func PolytropicEfficiencyFromExponent[T Float](k, n T) (T, error) {
 		return 0, err
 	}
 	e := T(n*(k-1)) / T(k*(n-1))
-	if !(e > 0 && e <= 1) {
+	if e <= 0 || e > 1 {
 		return 0, &NoValueError{Reason: "the efficiency is not in (0, 1] for this exponent"}
 	}
 	return value(e)

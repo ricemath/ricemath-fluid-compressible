@@ -53,6 +53,8 @@ func pipeParOf(f PipelineFormula) pipePar {
 		return pipePar{93.5, 1, 0.538, 0.538 * 0.8587, 0, true, 0, 2.69}
 	case PipelineMuller:
 		return pipePar{15.7743, 1, 0.575, 0.425, 0.15, true, 0, 2.725}
+	case PipelineIgt:
+		return pipePar{24.6241, 1, 5.0 / 9.0, 4.0 / 9.0, 1.0 / 9.0, true, 0, 8.0 / 3.0}
 	}
 	return pipePar{24.6241, 1, 5.0 / 9.0, 4.0 / 9.0, 1.0 / 9.0, true, 0, 8.0 / 3.0}
 }
