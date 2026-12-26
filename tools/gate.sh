@@ -321,8 +321,11 @@ import tempfile
 
 repo = sys.argv[1]
 name = "ricemath-fluid-compressible"
+# ricemath-core 0.1.3 is not on crates.io yet: cargo ignores the manifest [patch] when it packages
+# and when it tests the unpacked folder, so give the checked copy as a config patch to both.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{os.path.join(repo, "vendor", "generated", "num-core")}"']
 run = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
     capture_output=True, text=True, check=False, cwd=repo,
 )
 if run.returncode != 0:
@@ -363,7 +366,7 @@ try:
     # (CARGO_MANIFEST_DIR). A binary of an older run would read files of a folder that is gone.
     shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
     result = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=os.path.join(unpack, folders[0]),
+        ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpack, folders[0]),
         env=env, capture_output=True, text=True, check=False,
     )
     output = result.stdout + result.stderr
