@@ -109,6 +109,7 @@ PLAIN = {
     "nozzle_discharge_mass_flow": "Gives the mass flow through a nozzle for a back pressure, with a discharge coefficient, and tells if the throat is choked.",
 }
 
+FIELDS = ["Sg", "TAvg", "Length", "Diameter", "P1", "P2", "ZAvg", "Efficiency", "Viscosity", "TStd", "PStd"]
 DOC_PLAIN = re.compile(r"^#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)")
 
 
@@ -158,7 +159,7 @@ def build(funcs):
     return base
 
 
-def java_params(ins, single, struct_f32=False):
+def java_params(ins, single):
     parts = []
     for decl, ident in ins:
         if decl.startswith("rm_comp_pipeline_input"):
@@ -296,7 +297,7 @@ def cs_type(decl, single):
 def cs_native(base):
     out = ["using System.Runtime.InteropServices;", "", "namespace RiceMath.FluidCompressible;", ""]
     out += ["[StructLayout(LayoutKind.Sequential)]", "internal struct NativePipelineInput", "{"]
-    fields = "Sg TAvg Length Diameter P1 P2 ZAvg Efficiency Viscosity TStd PStd".split()
+    fields = FIELDS
     out += [f"    public double {f};" for f in fields]
     out += ["}", "", "[StructLayout(LayoutKind.Sequential)]", "internal struct NativePipelineInputF32", "{"]
     out += [f"    public float {f};" for f in fields]
@@ -319,11 +320,10 @@ def cs_native(base):
                 res = f"out {'float' if single else 'double'} result"
             sig = ", ".join(args + [res, "ref NativeDetail detail"])
             entries.append(
-                "    [LibraryImport(Library)]\n"
-                "    [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]\n"
+                "    [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]\n"
                 f"    internal static partial int rm_comp_{name}{'_f32' if single else ''}({sig});"
             )
-    out.append("\n\n".join(entries))
+    out.append("\n".join(entries))
     out += ["}", ""]
     return "\n".join(out)
 
@@ -338,6 +338,7 @@ def cs_api(base):
         "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
         "    public static PipelineInput Create(double sg, double tAvg, double length, double diameter, double p1, double p2) =>",
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0, 1.0, 1.0e-5, 288.7, 101325.0);",
+        "    internal NativePipelineInput ToNative() => new() { " + ", ".join(f"{f} = {f}" for f in FIELDS) + " };",
         "}",
         "",
         "/// <summary>The pipeline input of the float functions: gas, pipe and standard state, in SI units.</summary>",
@@ -346,6 +347,7 @@ def cs_api(base):
         "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
         "    public static PipelineInputF32 Create(float sg, float tAvg, float length, float diameter, float p1, float p2) =>",
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0f, 1.0f, 1.0e-5f, 288.7f, 101325.0f);",
+        "    internal NativePipelineInputF32 ToNative() => new() { " + ", ".join(f"{f} = {f}" for f in FIELDS) + " };",
         "}",
         "",
         "public static partial class Compressible",
@@ -359,9 +361,7 @@ def cs_api(base):
             num = "float" if single else "double"
             ret = "int" if name == "nozzle_regime" else num + ("[]" if name in COUNTS else "")
             sig = ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
-            call_args = []
-            for d, i in ins:
-                call_args.append("in native" if d.startswith("rm_comp_pipeline_input") else camel(i))
+            call_args = ["in native" if d.startswith("rm_comp_pipeline_input") else camel(i) for d, i in ins]
             sym = f"rm_comp_{name}{'_f32' if single else ''}"
             result = RESULTS[name].rstrip(".")
             out.append(f"    /// <summary>Calls <c>{sym}</c>; throws <see cref=\"FluidCompressibleException\"/> on an error. {result}.</summary>")
@@ -369,12 +369,7 @@ def cs_api(base):
             out.append("    {")
             out.append("        var detail = default(NativeDetail);")
             if pipeline:
-                nat = "NativePipelineInputF32" if single else "NativePipelineInput"
-                fields = "Sg TAvg Length Diameter P1 P2 ZAvg Efficiency Viscosity TStd PStd".split()
-                out.append(f"        var native = new {nat}")
-                out.append("        {")
-                out += [f"            {f} = input.{f}," for f in fields]
-                out.append("        };")
+                out.append("        var native = input.ToNative();")
             if name in COUNTS:
                 out.append(f"        var result = new {num}[{count}];")
                 call_args.append("ref result[0]")
@@ -395,8 +390,8 @@ def section(name, params, plain, lang):
     ins, _ = split(params)
     java = lang == "java"
     fn = camel(name) if java else pascal(name)
-    pipeline = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
     count = COUNTS.get(name, 1)
+
     def sig(single):
         if java:
             return java_params(ins, single)
@@ -406,16 +401,15 @@ def section(name, params, plain, lang):
         if name == "nozzle_regime":
             return "int"
         return num + ("[]" if count > 1 else "")
-    lines = [f"### {fn}", "", f"`{fn}({sig(False)})` → `{ret(False)}`.", "", f"`{fn}({sig(True)})` → `{ret(True)}`.", ""]
+    lines = [f"### {fn}", "", f"`{fn}({sig(False)})` → `{ret(False)}`.", f"`{fn}({sig(True)})` → `{ret(True)}`.", ""]
     lines += [plain, "", "**Inputs:**"]
     for d, i in ins:
         meaning, unit = PARAMS[i]
         lines.append(f"- `{camel(i)}` ({unit}): {meaning}.")
     kind = "FluidCompressibleException.Kind.INVALID_INPUT" if java else "ErrorKind.InvalidInput"
     nov = "FluidCompressibleException.Kind.NO_VALUE" if java else "ErrorKind.NoValue"
-    lines += ["", f"**Result:** {RESULTS[name]}", "", "**It fails when:**",
-              f"- An input is outside its range (`{kind}`).",
-              f"- The result is not a finite number, or the equation has no solution (`{nov}`).", ""]
+    lines += ["", f"**Result:** {RESULTS[name]}", "",
+              f"**It fails when:** an input is outside its range (`{kind}`), or the result is not finite or has no solution (`{nov}`).", ""]
     return lines, fn
 
 
