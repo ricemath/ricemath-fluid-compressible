@@ -81,3 +81,30 @@ func TestObliqueShockDeflectionDomainAndShock(t *testing.T) {
 	obliqueInvalid[float64](t)
 	obliqueInvalid[float32](t)
 }
+
+// Finding F3: at a very large Mach number the f32 critical-point functions must agree with f64.
+func TestObliqueCriticalVeryLargeMachF32(t *testing.T) {
+	g32, m32 := float32(1)+float32(math.Pow(2, -20)), float32(math.Pow(2, 40)+math.Pow(2, 18))
+	for _, tc := range []struct {
+		name string
+		f32  func(g, m float32) (float32, error)
+		f64  func(g, m float64) (float64, error)
+	}{
+		{"max deflection", ObliqueShockMaxDeflection[float32], ObliqueShockMaxDeflection[float64]},
+		{"sonic deflection", ObliqueShockSonicDeflection[float32], ObliqueShockSonicDeflection[float64]},
+		{"max wave angle", ObliqueShockMaxDeflectionWaveAngle[float32], ObliqueShockMaxDeflectionWaveAngle[float64]},
+		{"sonic wave angle", ObliqueShockSonicWaveAngle[float32], ObliqueShockSonicWaveAngle[float64]},
+	} {
+		wide, err := tc.f64(float64(g32), float64(m32))
+		if err != nil {
+			t.Fatalf("%s f64: %v", tc.name, err)
+		}
+		narrow, err := tc.f32(g32, m32)
+		if err != nil {
+			t.Fatalf("%s f32: %v", tc.name, err)
+		}
+		if math.Abs(float64(narrow)-wide) > 64*float64(math.Pow(2, -23))*math.Abs(wide) {
+			t.Errorf("%s: f32 %v f64 %v", tc.name, narrow, wide)
+		}
+	}
+}
