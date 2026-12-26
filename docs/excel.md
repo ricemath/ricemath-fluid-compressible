@@ -2570,6 +2570,1385 @@ Arguments:
 
 - **Method:** Solves the formula for the inner diameter with a bisection.
 
+<!-- uncertain:start -->
+## Uncertainty
+
+A cell holds one number, so the name of a plain function cannot also take a standard deviation. Beside each function that has an uncertain form, the guide lists a function with the same name and the suffix `_U`. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. A discrete input (`regime` or `branch`) has no standard deviation and stays last. An empty standard deviation cell counts as 0. The result is one row: value, std_dev and a note. Existing formulas do not change.
+
+Plain and uncertain call side by side:
+
+```text
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2)
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(1.4,2,0.002,0.02)
+```
+
+The functions without an uncertain form in this add-in (the conical shock, shock polar, reflection and vibrating gas functions of the X28 group) are in the list at the end of the section "Accuracy".
+
+| Function | Meaning |
+| --- | --- |
+| [`EXPANSION_FAN_MACH_U`](#expansion_fan_mach_u) | EXPANSION_FAN_MACH with the standard deviation of each input. |
+| [`FANNO_DENSITY_RATIO_U`](#fanno_density_ratio_u) | FANNO_DENSITY_RATIO with the standard deviation of each input. |
+| [`FANNO_FRICTION_PARAMETER_U`](#fanno_friction_parameter_u) | FANNO_FRICTION_PARAMETER with the standard deviation of each input. |
+| [`FANNO_MACH_FROM_FRICTION_PARAMETER_U`](#fanno_mach_from_friction_parameter_u) | FANNO_MACH_FROM_FRICTION_PARAMETER with the standard deviation of each input. |
+| [`FANNO_MACH_FROM_PRESSURE_RATIO_U`](#fanno_mach_from_pressure_ratio_u) | FANNO_MACH_FROM_PRESSURE_RATIO with the standard deviation of each input. |
+| [`FANNO_MACH_FROM_TEMPERATURE_RATIO_U`](#fanno_mach_from_temperature_ratio_u) | FANNO_MACH_FROM_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U`](#fanno_mach_from_total_pressure_ratio_u) | FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`FANNO_PRESSURE_RATIO_U`](#fanno_pressure_ratio_u) | FANNO_PRESSURE_RATIO with the standard deviation of each input. |
+| [`FANNO_TEMPERATURE_RATIO_U`](#fanno_temperature_ratio_u) | FANNO_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`FANNO_TOTAL_PRESSURE_RATIO_U`](#fanno_total_pressure_ratio_u) | FANNO_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`FANNO_VELOCITY_RATIO_U`](#fanno_velocity_ratio_u) | FANNO_VELOCITY_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_AREA_RATIO_U`](#isentropic_area_ratio_u) | ISENTROPIC_AREA_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_DENSITY_RATIO_U`](#isentropic_density_ratio_u) | ISENTROPIC_DENSITY_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_MACH_FROM_AREA_RATIO_U`](#isentropic_mach_from_area_ratio_u) | ISENTROPIC_MACH_FROM_AREA_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_MACH_FROM_DENSITY_RATIO_U`](#isentropic_mach_from_density_ratio_u) | ISENTROPIC_MACH_FROM_DENSITY_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U`](#isentropic_mach_from_pressure_ratio_u) | ISENTROPIC_MACH_FROM_PRESSURE_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U`](#isentropic_mach_from_temperature_ratio_u) | ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_PRESSURE_RATIO_U`](#isentropic_pressure_ratio_u) | ISENTROPIC_PRESSURE_RATIO with the standard deviation of each input. |
+| [`ISENTROPIC_TEMPERATURE_RATIO_U`](#isentropic_temperature_ratio_u) | ISENTROPIC_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`MACH_ANGLE_U`](#mach_angle_u) | MACH_ANGLE with the standard deviation of each input. |
+| [`NORMAL_SHOCK_DENSITY_RATIO_U`](#normal_shock_density_ratio_u) | NORMAL_SHOCK_DENSITY_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U`](#normal_shock_mach_from_density_ratio_u) | NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U`](#normal_shock_mach_from_downstream_mach_u) | NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U`](#normal_shock_mach_from_pressure_ratio_u) | NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U`](#normal_shock_mach_from_temperature_ratio_u) | NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U`](#normal_shock_mach_from_total_pressure_ratio_u) | NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_MACH_U`](#normal_shock_mach_u) | NORMAL_SHOCK_MACH with the standard deviation of each input. |
+| [`NORMAL_SHOCK_PITOT_RATIO_U`](#normal_shock_pitot_ratio_u) | NORMAL_SHOCK_PITOT_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_PRESSURE_RATIO_U`](#normal_shock_pressure_ratio_u) | NORMAL_SHOCK_PRESSURE_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_TEMPERATURE_RATIO_U`](#normal_shock_temperature_ratio_u) | NORMAL_SHOCK_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U`](#normal_shock_total_pressure_ratio_u) | NORMAL_SHOCK_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_DEFLECTION_U`](#oblique_shock_deflection_u) | OBLIQUE_SHOCK_DEFLECTION with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_DOWNSTREAM_MACH_U`](#oblique_shock_downstream_mach_u) | OBLIQUE_SHOCK_DOWNSTREAM_MACH with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_MAX_DEFLECTION_U`](#oblique_shock_max_deflection_u) | OBLIQUE_SHOCK_MAX_DEFLECTION with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U`](#oblique_shock_max_deflection_wave_angle_u) | OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_SONIC_DEFLECTION_U`](#oblique_shock_sonic_deflection_u) | OBLIQUE_SHOCK_SONIC_DEFLECTION with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U`](#oblique_shock_sonic_wave_angle_u) | OBLIQUE_SHOCK_SONIC_WAVE_ANGLE with the standard deviation of each input. |
+| [`OBLIQUE_SHOCK_WAVE_ANGLE_U`](#oblique_shock_wave_angle_u) | OBLIQUE_SHOCK_WAVE_ANGLE with the standard deviation of each input. |
+| [`PRANDTL_MEYER_ANGLE_U`](#prandtl_meyer_angle_u) | PRANDTL_MEYER_ANGLE with the standard deviation of each input. |
+| [`PRANDTL_MEYER_MACH_U`](#prandtl_meyer_mach_u) | PRANDTL_MEYER_MACH with the standard deviation of each input. |
+| [`PRANDTL_MEYER_MAX_ANGLE_U`](#prandtl_meyer_max_angle_u) | PRANDTL_MEYER_MAX_ANGLE with the standard deviation of each input. |
+| [`RAYLEIGH_DENSITY_RATIO_U`](#rayleigh_density_ratio_u) | RAYLEIGH_DENSITY_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U`](#rayleigh_mach_from_pressure_ratio_u) | RAYLEIGH_MACH_FROM_PRESSURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U`](#rayleigh_mach_from_total_pressure_ratio_u) | RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U`](#rayleigh_mach_from_total_temperature_ratio_u) | RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_PRESSURE_RATIO_U`](#rayleigh_pressure_ratio_u) | RAYLEIGH_PRESSURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_TEMPERATURE_RATIO_U`](#rayleigh_temperature_ratio_u) | RAYLEIGH_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_TOTAL_PRESSURE_RATIO_U`](#rayleigh_total_pressure_ratio_u) | RAYLEIGH_TOTAL_PRESSURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U`](#rayleigh_total_temperature_ratio_u) | RAYLEIGH_TOTAL_TEMPERATURE_RATIO with the standard deviation of each input. |
+| [`RAYLEIGH_VELOCITY_RATIO_U`](#rayleigh_velocity_ratio_u) | RAYLEIGH_VELOCITY_RATIO with the standard deviation of each input. |
+
+### `EXPANSION_FAN_MACH_U`
+
+**In plain words:** Gives the same result as [expansion_fan_mach](#expansion_fan_mach) (the Mach number after an expansion turn) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, turn are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.EXPANSION_FAN_MACH_U(gamma, mach, turn, gamma_std_dev, mach_std_dev, turn_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The Mach number before the corner. | finite and at least 1. |
+  | `turn` | number | radians | The angle of the corner. | finite, at least 0; prandtl_meyer_angle + turn below its limit. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+  | `turn_std_dev` | number | same as `turn` | The standard deviation of `turn`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `EXPANSION_FAN_MACH`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.EXPANSION_FAN_MACH_U(1.4,2,0.2,0.001,0.002,0.0002) = 2.44550485239, 0.00243896705729
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `EXPANSION_FAN_MACH`.
+
+### `FANNO_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same density ratio as [fanno_density_ratio](#fanno_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_DENSITY_RATIO_U(1.4,2,0.001,0.002) = 0.612372435696, 0.000401188194732
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_DENSITY_RATIO`.
+
+### `FANNO_FRICTION_PARAMETER_U`
+
+**In plain words:** Gives the same friction parameter as [fanno_friction_parameter](#fanno_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_FRICTION_PARAMETER_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_FRICTION_PARAMETER`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_FRICTION_PARAMETER_U(1.4,2,0.001,0.002) = 0.304996502581, 0.000753982136903
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_FRICTION_PARAMETER`.
+
+### `FANNO_MACH_FROM_FRICTION_PARAMETER_U`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the friction parameter is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER_U(gamma, value, gamma_std_dev, value_std_dev, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `value` | number | no unit | The friction parameter. | finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `value_std_dev` | number | same as `value` | The standard deviation of `value`. An empty cell counts as 0. | finite and at least 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_MACH_FROM_FRICTION_PARAMETER`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER_U(1.4,0.3,0.001,0.0003,0) = 0.659170298928, 0.000161005072462
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_MACH_FROM_FRICTION_PARAMETER`.
+
+### `FANNO_MACH_FROM_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the pressure ratio is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P/p*, the pressure over that at Mach 1. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_MACH_FROM_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO_U(1.4,0.4,0.001,0.0004) = 2.02839302840, 0.00148341466781
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_MACH_FROM_PRESSURE_RATIO`.
+
+### `FANNO_MACH_FROM_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the temperature ratio is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T/T*, the temperature over that at Mach 1. | finite, greater than 0, at most (gamma + 1)/2. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_MACH_FROM_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO_U(1.4,1,0.001,0.001) = 1.00000000000, 0.00300000000000
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_MACH_FROM_TEMPERATURE_RATIO`.
+
+### `FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same Mach number as [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the total pressure ratio is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p0*, the stagnation pressure over that at Mach 1. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U(1.4,1.5,0.001,0.002,0) = 0.430261732118, 0.000731082675121
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO`.
+
+### `FANNO_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same pressure ratio as [fanno_pressure_ratio](#fanno_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 0.408248290464, 0.000606490316588
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_PRESSURE_RATIO`.
+
+### `FANNO_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same temperature ratio as [fanno_temperature_ratio](#fanno_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_TEMPERATURE_RATIO_U(1.4,2,0.001,0.002) = 0.666666666667, 0.000751997796454
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_TEMPERATURE_RATIO`.
+
+### `FANNO_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same total pressure ratio as [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 1.68750000000, 0.00291357501178
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_TOTAL_PRESSURE_RATIO`.
+
+### `FANNO_VELOCITY_RATIO_U`
+
+**In plain words:** Gives the same velocity ratio as [fanno_velocity_ratio](#fanno_velocity_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.FANNO_VELOCITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `FANNO_VELOCITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.FANNO_VELOCITY_RATIO_U(1.4,2,0.001,0.002) = 1.63299316186, 0.00106983518595
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `FANNO_VELOCITY_RATIO`.
+
+### `ISENTROPIC_AREA_RATIO_U`
+
+**In plain words:** Gives the same area ratio as [isentropic_area_ratio](#isentropic_area_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_AREA_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_AREA_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_AREA_RATIO_U(1.4,2,0.001,0.002) = 1.68750000000, 0.00291357501178
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_AREA_RATIO`.
+
+### `ISENTROPIC_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same density ratio as [isentropic_density_ratio](#isentropic_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U(1.4,2,0.001,0.002) = 4.34691614826, 0.0104152768449
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_DENSITY_RATIO`.
+
+### `ISENTROPIC_MACH_FROM_AREA_RATIO_U`
+
+**In plain words:** Gives the same result as [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) (isentropic mach from area ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | A/A*, the flow area over the throat area. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_MACH_FROM_AREA_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO_U(1.4,1.5,0.001,0.002,0) = 0.430261732118, 0.000731082675121
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_MACH_FROM_AREA_RATIO`.
+
+### `ISENTROPIC_MACH_FROM_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same result as [isentropic_mach_from_density_ratio](#isentropic_mach_from_density_ratio) (isentropic mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | Rho0/rho, the stagnation density over the local density. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_MACH_FROM_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO_U(1.4,2,0.001,0.002) = 1.26393811315, 0.00106881504335
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_MACH_FROM_DENSITY_RATIO`.
+
+### `ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) and also the standard deviation from the standard deviations of gamma and of the pressure ratio p0/p. The slope is exact and is not finite at ratio = 1, where the call gives an error.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p, the stagnation pressure over the local pressure. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_MACH_FROM_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 1.04645509747, 0.000877334364424
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_MACH_FROM_PRESSURE_RATIO`.
+
+### `ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the stagnation temperature ratio is a measured number.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T0/T, the stagnation temperature over the local temperature. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U(1.4,1.5,0.001,0.002) = 1.58113883008, 0.00372910847254
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO`.
+
+### `ISENTROPIC_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same pressure ratio as [isentropic_pressure_ratio](#isentropic_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 7.82444906687, 0.0244009091084
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_PRESSURE_RATIO`.
+
+### `ISENTROPIC_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same temperature ratio as [isentropic_temperature_ratio](#isentropic_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `ISENTROPIC_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U(1.4,2,0.001,0.002) = 1.80000000000, 0.00256124969497
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `ISENTROPIC_TEMPERATURE_RATIO`.
+
+### `MACH_ANGLE_U`
+
+**In plain words:** Gives the same result as [mach_angle](#mach_angle) (the Mach angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.MACH_ANGLE_U(mach, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `MACH_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.MACH_ANGLE_U(2,0.002) = 0.523598775598, 0.000577350269190
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `MACH_ANGLE`.
+
+### `NORMAL_SHOCK_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_density_ratio](#normal_shock_density_ratio) (density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO_U(1.4,2,0.001,0.002) = 2.66666666667, 0.00349406708595
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_DENSITY_RATIO`.
+
+### `NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach_from_density_ratio](#normal_shock_mach_from_density_ratio) (normal shock mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | Rho2/rho1, the density after the shock over that before it. | finite and at least 1; below (gamma + 1)/(gamma - 1). |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U(1.4,3,0.001,0.003) = 2.23606797750, 0.00291070819943
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO`.
+
+### `NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach_from_downstream_mach](#normal_shock_mach_from_downstream_mach) (normal shock mach from downstream mach) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach2 are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U(gamma, mach2, gamma_std_dev, mach2_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach2` | number | no unit | The Mach number after the shock. | finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach2_std_dev` | number | same as `mach2` | The standard deviation of `mach2`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U(1.4,0.8,0.001,0.0008) = 1.27306309945, 0.00149534800911
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH`.
+
+### `NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach_from_pressure_ratio](#normal_shock_mach_from_pressure_ratio) (normal shock mach from pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P2/p1, the pressure after the shock over that before it. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U(1.4,4.5,0.001,0.005) = 2.00000000000, 0.00109443309573
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO`.
+
+### `NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach_from_temperature_ratio](#normal_shock_mach_from_temperature_ratio) (normal shock mach from temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T2/T1, the temperature after the shock over that before it (absolute temperatures). | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U(1.4,1.7,0.001,0.002) = 2.01533579312, 0.00312615842172
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO`.
+
+### `NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach_from_total_pressure_ratio](#normal_shock_mach_from_total_pressure_ratio) (normal shock mach from total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P02/p01, the stagnation pressure after the shock over that before it. | finite, 0 < ratio <= 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U(1.4,0.7,0.001,0.0007) = 2.04466586386, 0.00156108887774
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO`.
+
+### `NORMAL_SHOCK_MACH_U`
+
+**In plain words:** Gives the same result as [normal_shock_mach](#normal_shock_mach) (downstream Mach number) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_MACH`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_MACH_U(1.4,2,0.001,0.002) = 0.577350269190, 0.000367309886002
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_MACH`.
+
+### `NORMAL_SHOCK_PITOT_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_pitot_ratio](#normal_shock_pitot_ratio) (Pitot pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_PITOT_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO_U(1.4,2,0.001,0.002) = 5.64044081282, 0.0105829763191
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_PITOT_RATIO`.
+
+### `NORMAL_SHOCK_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) (static pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 4.50000000000, 0.00939128215717
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_PRESSURE_RATIO`.
+
+### `NORMAL_SHOCK_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_temperature_ratio](#normal_shock_temperature_ratio) (temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO_U(1.4,2,0.001,0.002) = 1.68750000000, 0.00225433609961
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_TEMPERATURE_RATIO`.
+
+### `NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [normal_shock_total_pressure_ratio](#normal_shock_total_pressure_ratio) (total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `NORMAL_SHOCK_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 0.720873861485, 0.000953225009422
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `NORMAL_SHOCK_TOTAL_PRESSURE_RATIO`.
+
+### `OBLIQUE_SHOCK_DEFLECTION_U`
+
+**In plain words:** Gives the same result as [oblique_shock_deflection](#oblique_shock_deflection) (deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION_U(gamma, mach, beta, gamma_std_dev, mach_std_dev, beta_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `beta` | number | radians | The angle between the shock wave and the flow direction. | finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+  | `beta_std_dev` | number | same as `beta` | The standard deviation of `beta`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_DEFLECTION`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION_U(1.4,2,0.7,0.001,0.002,0.0007) = 0.187078802971, 0.000901088084321
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_DEFLECTION`.
+
+### `OBLIQUE_SHOCK_DOWNSTREAM_MACH_U`
+
+**In plain words:** Gives the same result as [oblique_shock_downstream_mach](#oblique_shock_downstream_mach) (downstream mach) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH_U(gamma, mach, beta, gamma_std_dev, mach_std_dev, beta_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `beta` | number | radians | The angle between the shock wave and the flow direction. | finite, 0 < beta <= pi/2 and mach sin(beta) >= 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+  | `beta_std_dev` | number | same as `beta` | The standard deviation of `beta`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_DOWNSTREAM_MACH`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH_U(1.4,2,0.7,0.001,0.002,0.0007) = 1.61372581626, 0.00143933507192
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_DOWNSTREAM_MACH`.
+
+### `OBLIQUE_SHOCK_MAX_DEFLECTION_U`
+
+**In plain words:** Gives the same result as [oblique_shock_max_deflection](#oblique_shock_max_deflection) (largest attached deflection (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_MAX_DEFLECTION`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_U(1.4,2,0.001,0.002) = 0.400963770040, 0.000664410159902
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_MAX_DEFLECTION`.
+
+### `OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U`
+
+**In plain words:** Gives the same result as [oblique_shock_max_deflection_wave_angle](#oblique_shock_max_deflection_wave_angle) (the wave angle of the largest attached deflection (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U(1.4,2,0.001,0.002) = 1.12868662195, 0.000112356045451
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE`.
+
+### `OBLIQUE_SHOCK_SONIC_DEFLECTION_U`
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_deflection](#oblique_shock_sonic_deflection) (the deflection at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_SONIC_DEFLECTION`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION_U(1.4,2,0.001,0.002) = 0.396294228747, 0.000675148622791
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_SONIC_DEFLECTION`.
+
+### `OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U`
+
+**In plain words:** Gives the same result as [oblique_shock_sonic_wave_angle](#oblique_shock_sonic_wave_angle) (the wave angle at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_SONIC_WAVE_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U(1.4,2,0.001,0.002) = 1.07312217698, 0.000131228842741
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_SONIC_WAVE_ANGLE`.
+
+### `OBLIQUE_SHOCK_WAVE_ANGLE_U`
+
+**In plain words:** Gives the same result as [oblique_shock_wave_angle](#oblique_shock_wave_angle) (the wave angle (radians) for a deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, theta are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE_U(gamma, mach, theta, gamma_std_dev, mach_std_dev, theta_std_dev, branch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `theta` | number | radians | The angle by which the flow turns. | finite, at least 0, at most oblique_shock_max_deflection. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+  | `theta_std_dev` | number | same as `theta` | The standard deviation of `theta`. An empty cell counts as 0. | finite and at least 0. |
+  | `branch` | whole number | no unit | Which of the two possible shocks you want. | 0 weak, 1 strong; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `OBLIQUE_SHOCK_WAVE_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE_U(1.4,2,0.2,0.001,0.002,0.0002,0) = 0.714650878526, 0.000776532638958
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `OBLIQUE_SHOCK_WAVE_ANGLE`.
+
+### `PRANDTL_MEYER_ANGLE_U`
+
+**In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `PRANDTL_MEYER_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_ANGLE_U(1.4,2,0.001,0.002) = 0.460413682083, 0.00103008103565
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `PRANDTL_MEYER_ANGLE`.
+
+### `PRANDTL_MEYER_MACH_U`
+
+**In plain words:** Gives the same result as [prandtl_meyer_mach](#prandtl_meyer_mach) (the Mach number for a Prandtl-Meyer angle) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, nu are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MACH_U(gamma, nu, gamma_std_dev, nu_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `nu` | number | radians | The Prandtl-Meyer angle. | finite, at least 0 and below prandtl_meyer_max_angle. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `nu_std_dev` | number | same as `nu` | The standard deviation of `nu`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `PRANDTL_MEYER_MACH`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_MACH_U(1.4,0.5,0.001,0.0005) = 2.08326364916, 0.00138037521074
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `PRANDTL_MEYER_MACH`.
+
+### `PRANDTL_MEYER_MAX_ANGLE_U`
+
+**In plain words:** Gives the same result as [prandtl_meyer_max_angle](#prandtl_meyer_max_angle) (the largest Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE_U(gamma, gamma_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `PRANDTL_MEYER_MAX_ANGLE`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE_U(1.4,0.001) = 2.27685316369, 0.00400796821926
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `PRANDTL_MEYER_MAX_ANGLE`.
+
+### `RAYLEIGH_DENSITY_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_density_ratio](#rayleigh_density_ratio) (the density ratio rho/rho*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_DENSITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO_U(1.4,2,0.001,0.002) = 0.687500000000, 0.000245676591981
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_DENSITY_RATIO`.
+
+### `RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_pressure_ratio](#rayleigh_mach_from_pressure_ratio) (the Mach number from the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P/p*, the pressure over that at Mach 1. | finite, 0 < ratio <= gamma + 1. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_MACH_FROM_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U(1.4,0.8,0.001,0.0008) = 1.19522860933, 0.000898008101056
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_MACH_FROM_PRESSURE_RATIO`.
+
+### `RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_pressure_ratio](#rayleigh_mach_from_total_pressure_ratio) (the Mach number from the total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | P0/p0*, the stagnation pressure over that at Mach 1. | finite, at least 1; subsonic: at most the ratio at Mach 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U(1.4,1.1,0.001,0.001,0) = 0.534675752211, 0.00251803466675
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO`.
+
+### `RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_temperature_ratio](#rayleigh_mach_from_total_temperature_ratio) (the Mach number from the total temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `ratio` | number | no unit | T0/T0*, the stagnation temperature over that at Mach 1. | finite, in [0, 1]; supersonic: ((gamma^2 - 1)/gamma^2, 1]. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `ratio_std_dev` | number | same as `ratio` | The standard deviation of `ratio`. An empty cell counts as 0. | finite and at least 0. |
+  | `regime` | whole number | no unit | Which of the two possible answers you want. | 0 subsonic, 1 supersonic; finite whole number. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U(1.4,0.8,0.001,0.0008,0) = 0.583049169070, 0.000700790337393
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO`.
+
+### `RAYLEIGH_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_pressure_ratio](#rayleigh_pressure_ratio) (the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 0.363636363636, 0.000620911217003
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_PRESSURE_RATIO`.
+
+### `RAYLEIGH_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_temperature_ratio](#rayleigh_temperature_ratio) (the temperature ratio T/T*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO_U(1.4,2,0.001,0.002) = 0.528925619835, 0.000764027023625
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_TEMPERATURE_RATIO`.
+
+### `RAYLEIGH_TOTAL_PRESSURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_total_pressure_ratio](#rayleigh_total_pressure_ratio) (the total pressure ratio p0/p0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_TOTAL_PRESSURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO_U(1.4,2,0.001,0.002) = 1.50309597853, 0.00217073403027
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_TOTAL_PRESSURE_RATIO`.
+
+### `RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) (the total temperature ratio T0/T0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_TOTAL_TEMPERATURE_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U(1.4,2,0.001,0.002) = 0.793388429752, 0.000472525977063
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_TOTAL_TEMPERATURE_RATIO`.
+
+### `RAYLEIGH_VELOCITY_RATIO_U`
+
+**In plain words:** Gives the same result as [rayleigh_velocity_ratio](#rayleigh_velocity_ratio) (the velocity ratio V/V*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
+
+- **Call:** `=COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
+  | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
+  | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
+
+- **Result:** One row of three cells: the value (the same number as `RAYLEIGH_VELOCITY_RATIO`), the standard deviation of the value (std_dev) and a note. The note is empty, or it says `near_limit: <input>` when the input, plus or minus 2 standard deviations, leaves its range. If an output cannot be given, the first two cells are `#N/A` and the note gives the reason.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+  - A std_dev is negative, infinite or not a number (cell `#NUM!`). The text names std_dev.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO_U(1.4,2,0.001,0.002) = 1.45454545455, 0.000519778574769
+  ```
+
+- **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_VELOCITY_RATIO`.
+
+<!-- uncertain:end -->
+
 ## Errors
 
 A formula that fails shows an error code in the cell. Hover over the cell to read the message.
