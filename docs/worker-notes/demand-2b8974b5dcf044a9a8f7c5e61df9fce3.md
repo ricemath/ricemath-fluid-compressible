@@ -1,0 +1,2 @@
+- Plan: edit tools/gate.sh Ada step (gprbuild-gated, AUnit check via gprls -P aunit, no swallowed errors), update ada_gate.rs stub, CHANGELOG line; run focused test only.
+- Edited gate.sh (GPR path export, AUnit step), node test, CHANGELOG. Next: run node contract test.
