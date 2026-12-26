@@ -54,3 +54,70 @@ SVERIF: B 2026-12-07 c4775b6
 SVERIF: C 2026-12-07 0f27d24
 
 2026-12-25: F3 closed. The f32 critical-point functions of Rust, Go and Ada use the `1 / M^2` form when `M^4` overflows; `oblique_max_and_sonic_at_very_large_mach_f32` (tests/sverif.rs) now runs without `#[ignore]` and passes, as do Go `TestObliqueCriticalVeryLargeMachF32` and the Ada `Very_Large_Mach` check. The grade line is unchanged: a new check gives the grade.
+
+## Recheck 4 (2026-12-26, base a2cb41af1dcb164d119d92b3b0c11259998bf501)
+
+Method: the definitions D1.18 to D7.8 of docs/sverif/dod.md ("Scope added since 2026-12-07") were written from PLAN.md, spec/ and the public signatures before any function body of src/ was read. Public names: 50 at 0f27d24, 127 at the base (77 new names, from `git grep -hoE '^ *pub (const )?fn [a-z0-9_]+'` on both commits; `check_specs: 20 specs, 109 functions, 109 implemented, all consistent`). No line of src/, capi/, wasm/, go/, python/, spec/, tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml was changed.
+
+Fresh points: `~/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py` (mpmath 1.4.1, 50 digits for the new families; route S still agrees with route O on 786 rows) wrote 1019 rows: the 766 rows of earlier checks and 253 new rows (column `more`, all inputs on the f32 grid, none with every input in a fixture folder; 14 candidates were dropped for that reason). The limit of 400 rows is read as a limit on the added rows (253). Each row has `scale = |value| x condition number` from mpmath, so the bound `tol x scale` allows only the amplification of the exact f32 inputs that the problem itself has. Tolerance: f64 1e-10, f32 2e-5 (the "1e-10 relative" of the route X lines in spec/ for f64; no f32 tolerance is stated in the specs of the new modules, so 2e-5 is a choice of this row).
+
+Commands: `cargo test --offline --test sverif` -> `44 passed; 0 failed; 1 ignored` in 1.7 s. `cargo test --offline --test sverif -- --ignored` -> `critical_pressure_ratio_near_one_f32` fails: `k 1.000244140625: f32 0.6064381003379822 f64 0.6064751357262824`. `cargo test --offline --test sverif -- fresh_points_worst_error_in_bound_units --nocapture` -> `f64: largest error 0.915 bound units`, `f32: largest error 0.515 bound units` (both at most 1). `cargo clippy --offline --tests --test sverif`: no error; `cargo fmt` clean; `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py`: all checks passed; `python3 -I tools/lint/check_fn_docs.py`: ok; `python3 -I tools/bibliography.py --check`: ok; `cargo test --offline --doc -- compression nozzle pipe_flow pipeline vibrational shock_polar conical reflection` -> `78 passed; 0 failed`. The whole `tools/gate.sh` was not run in this session (the session limit is shorter than the gate); the factory runs it on the head.
+
+Findings of the earlier report, read again:
+- F1 (D7.3): closed. `fresh_points_worst_error_in_bound_units` passes with the largest error 0.915 (f64) and 0.515 (f32) bound units; `k_of` still takes the fixture `k` of the function, and the fresh rows of gamma without a fixture row pass inside it. F1 has no other open statement (D7.3 was the last).
+- F2: stays closed (`rayleigh_tiny_total_temperature_f32/_f64` pass, not ignored).
+- F3: closed. `oblique_max_and_sonic_at_very_large_mach_f32` passes, and the new test `oblique_max_and_sonic_at_other_large_mach_f32` passes at two other inputs of the same kind: gamma 1 + 2^-16 with Mach 2^39 + 2^17, and gamma 1 + 2^-18 with Mach 2^36 + 2^12 (all four functions within 64 eps of the f64 result).
+
+New findings:
+- F4 (grade C, open): f32 `critical_pressure_ratio` in src/nozzle.rs at k near 1. Input k = 1 + 2^-12 (4096 eps^-1 amplification of the rounded `2/(k+1)`); expected 0.6064751357262823 (mpmath, and the f64 crate value 0.6064751357262824), found 0.6064381003379822 (relative error 6.1e-5 = 3.05 bounds of 2e-5; about 1000 f32 eps). The problem is well conditioned (the value tends to exp(-1/2) as k tends to 1), so the error is the algorithm's. Test: `critical_pressure_ratio_near_one_f32` (`#[ignore = "finding F4 ..."]`, checks k = 1 + 2^-10, 2^-12, 2^-13, 2^-14 against 16 eps of the f64 crate value). f64 passes at the same k. The fresh row at f32 is skipped in `fresh_points_new_f32` for k below 1.001 so that the other rows run.
+- F5 (grade B, open): the documents say what the code does not. PLAN.md ("Later, not in 0.1: conical shocks ...; real gas and variable gamma; shock polars and reflected shocks") and old statement D1.16 list as excluded what src/ now has (`conical`, `vibrational`, `shock_polar`, `reflection`, `pipe_flow`, `pipeline`, `nozzle`, `compression`). Input: PLAN.md lines 50 to 53; expected: the exclusion list matches the 127 public names; found: it names six items that are implemented. This row may not change PLAN.md.
+
+Notes read in this check (no finding): the function `isentropic_t_rise_compression` returns the outlet temperature T2 = T1 + T1 [(p2/p1)^((k-1)/k) - 1] / eta as the spec formula says, not the rise T2 - T1 that its name suggests; the first oracle of this row took the name and failed, and the spec formula is the definition used in D2.15. f32 `isothermal_work_compression` and `isentropic_work_compression` at pressure ratio 1 + 3e-6 have a relative error of 5 percent; the condition number of the value in the exact inputs is 1/ln(p2/p1) = 1e6 there, the error is inside `tol x scale`, so it is no finding.
+
+Not checked in this row (SKIPPED, reason "not checked in this row"): the pipeline family (`pipeline_*`), `conical_shock_*_taylor_maccoll`, `oblique_shock_regular_reflection`, `end_wall_reflected_shock_pressure_ratio`, `adiabatic_mass_flux`, `isothermal_inlet_pressure`, `discharge_mass_flow`, `nozzle_pressure_ratios`, `nozzle_regime`, `nozzle_shock_location`, `thrust_coefficient`, `thrust`, `specific_impulse`, `vibrational_isentropic_mach`, `vibrational_isentropic_pressure_ratio`, `vibrational_normal_shock`, `batch_kernel`, every `_propagate` form, the `_u` forms other than `isothermal_work_compression_u`, `isentropic_work_compression_u` (std_dev only) and `choked_mass_flow_u`, and the binding replays of the new functions. Because D2 and D3 statements are SKIPPED for that reason, the grade cannot be A.
+
+### Statement table, recheck 4
+
+| Id | Result | Evidence |
+|---|---|---|
+| D1.1 to D1.14, D1.17, D2.1 to D2.14, D3.1 to D3.16, D4.1 to D4.19 | yes | recheck 4: `cargo test --offline --test sverif` -> `44 passed; 0 failed; 1 ignored`; all tests of the earlier table (`fresh_points_f64/_f32`, `range_ends_*`, `bit_pattern_edges_*`, properties) pass on the code of today; the ignored test is F4, outside these statements |
+| D1.15 | yes | unchanged: PROVENANCE.md still records NACA 1135 `read: none`; no upstream access |
+| D1.16 | no | F5: PLAN.md and the statement list as excluded what src/ now has (conical shock, variable gamma, shock polar, reflection, pipe flow) |
+| D5.1 to D5.19, D6.1 to D6.4 | SKIPPED | not checked in this row: the binding replays of earlier rows were not run again (gate); `check_fn_docs: ok` and `78 passed` doc tests of the new modules; the earlier yes results stay as the last check |
+| D6.5 | no | F5: PLAN.md "Later, not in 0.1" names implemented items |
+| D7.1 | yes | `check_fixtures: 5 files match tests/fixtures/MANIFEST` |
+| D7.2 | yes | `check_specs: 20 specs, 109 functions, 109 implemented, all consistent`; `replay_rejects_unknown_function` passes |
+| D7.3 | yes | F1 closed: largest fresh error 0.915 (f64) and 0.515 (f32) bound units, both at most 1 |
+| D7.4 | yes | one ignored test, `critical_pressure_ratio_near_one_f32`, with reason F4 |
+| D7.5 | yes | 44 tests run in 1.7 s; no log file, no board read |
+| D7.6 | SKIPPED | not checked in this row: `tools/gate.sh` takes longer than the session; the factory runs it |
+| D1.18 | yes | `new_functions_reject_bad_arguments_f64/_f32` call each of the 9 compression functions at both types (valid call finite); `fresh_points_new_f64/_f32` |
+| D1.19 | SKIPPED | not checked in this row: `_propagate` forms; `isothermal_work_compression_u` is called in `new_uncertain_forms_f64/_f32` and `isentropic_work_compression_u` in fresh std rows |
+| D1.20 | SKIPPED | not checked in this row: `discharge_mass_flow`, `nozzle_pressure_ratios`, `nozzle_regime`, `nozzle_shock_location`, `thrust_coefficient`, `thrust`, `specific_impulse`; the other 7 are called at both types |
+| D1.21 | SKIPPED | not checked in this row: `discharge_mass_flow_u`, `thrust_u`; `choked_mass_flow_u` passes `new_uncertain_forms_f64/_f32` |
+| D1.22 | SKIPPED | not checked in this row: `isothermal_inlet_pressure`, `adiabatic_mass_flux`; the other 4 are called at both types |
+| D1.23, D1.24, D1.25, D1.28, D1.29 | SKIPPED | not checked in this row |
+| D1.26, D1.27 | SKIPPED | not checked in this row except `shock_polar_velocity`, `shock_polar_pressure`, `vibrational_gamma` (called at both types); `Measured::new`/`exact`/`value`/`std_dev` pass `new_uncertain_forms_*` |
+| D2.15, D2.16 | yes | `fresh_points_new_f64` (1e-10) and `fresh_points_new_f32` (2e-5): 6 rows per compression function, mpmath 50 digits |
+| D2.17 | no | F4: f32 `critical_pressure_ratio` at k = 1 + 2^-12; the other 5 functions pass both types |
+| D2.18 | SKIPPED | not checked in this row: `isothermal_inlet_pressure`; `isothermal_mass_flux`, `isothermal_outlet_pressure` (20 rows, near and past the choke) and `isothermal_choke_pressure_ratio` pass |
+| D2.19 | SKIPPED | not checked in this row: `adiabatic_mass_flux`; `volumetric_flow_at_reference` passes |
+| D2.20, D2.22 (conical, reflection) | SKIPPED | not checked in this row |
+| D2.21 | SKIPPED | not checked in this row except `vibrational_gamma` (28 rows) which passes |
+| D2.23 | SKIPPED | not checked in this row except the std_dev of `isothermal_work_compression_u` (3 rows) and `isentropic_work_compression_u` (2 rows) against mpmath derivatives, which pass |
+| D3.17 | SKIPPED | not checked in this row for the pipeline, conical, reflection, adiabatic and uncertain forms; 21 functions reject 0, -1, NaN and infinity at each argument with InvalidInput at both types (`new_functions_reject_bad_arguments_*`) |
+| D3.18 | SKIPPED | not checked in this row: eta above 1 and pressure ratio at most 1 for the efficiency conversions; work 0 at p2 = p1 passes (`new_properties_*`) |
+| D3.19, D3.20, D3.21, D3.22 | SKIPPED | not checked in this row (fresh rows cover theta_v/T from 2^-8 to 2^6 and the near-choke side of the isothermal flux only) |
+| D4.20 | SKIPPED | not checked in this row: monotonicity of the work; the polytropic and isentropic round trips pass (`new_properties_*`) |
+| D4.21 | SKIPPED | not checked in this row: `specific_impulse`; the throat-area round trip and the maximum of `mass_flow_parameter` at Mach 1 pass |
+| D4.22 | SKIPPED | not checked in this row: slope at the choke pressure, small-drop limit, adiabatic choke; outlet-pressure round trip and the choked flag pass |
+| D4.23, D4.24 | SKIPPED | not checked in this row |
+| D4.25 | SKIPPED | not checked in this row except the value, zero std_dev and `Measured` rejection of `isothermal_work_compression_u` and `choked_mass_flow_u` |
+| D5.20, D5.21 | SKIPPED | not checked in this row |
+| D6.6 | yes | `check_fn_docs: ok`; `cargo test --doc` of the new modules `78 passed; 0 failed` |
+| D6.7 | yes | `bibliography: ok`; docs/methods/ has compression, conical, nozzle, pipe_flow, pipeline, reflection, shock_polar, vibrational |
+| D7.7 | yes | `fresh_points_new_f64`, `fresh_points_new_f32` (253 rows each); no row has all inputs in a fixture folder |
+| D7.8 | yes | `cargo test --offline --test sverif` finished in 1.7 s for 45 tests |
+
+Grade: the lowest grade of the open findings is C (F4); F5 is B.
+SVERIF: C 2026-12-26 a2cb41af1dcb164d119d92b3b0c11259998bf501
