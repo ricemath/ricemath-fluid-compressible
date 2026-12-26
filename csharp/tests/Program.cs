@@ -26,6 +26,7 @@ internal static class Program
             Errors();
             PipeFlowX28Tests.Run(root);
             UncertainX28Tests.Run(root);
+            UncertainCallsTests.Run(root);
             Threads();
 #if !PACKAGE_REPLAY
             LoaderFailureInChild();
