@@ -405,11 +405,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn isentropic_mach_from_area_ratio_propagate<T: Float>(     values: [T; 2],     std_devs: [T; 2],     correlation: Option<&[[T; 2]; 2]>,     regime: Regime, ) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
+**Sources:** Same method as `isentropic_mach_from_area_ratio`. Gap: no source read for the method; numeric solution or derivation not written.
+
 ### isentropic_mach_from_area_ratio_u
 
 **In plain words:** Gives the same result as [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) (isentropic mach from area ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 **Uncertain form:** `pub fn isentropic_mach_from_area_ratio_u<T: Float>(     gamma: Measured<T>,     ratio: Measured<T>,     regime: Regime, ) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
+**Sources:** Same method as `isentropic_mach_from_area_ratio`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### isentropic_mach_from_density_ratio_propagate
 
@@ -645,11 +649,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn conical_shock_flow_taylor_maccoll_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<ConeFlowPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The surface of the cone is a root of the velocity component Vt, so the slope is the implicit derivative. Each output has its own standard deviation; an output whose slope is not finite is unavailable with a reason, and the others stay. There is no corner and no jump.
 
+**Sources:** Same method as `conical_shock_flow_taylor_maccoll`. Gap: the Taylor-Maccoll paper was not read; steps not written.
+
 ### conical_shock_flow_taylor_maccoll_u
 
 **In plain words:** Gives the same result as [conical_shock_flow_taylor_maccoll](#conical_shock_flow_taylor_maccoll) (the cone angle, surface Mach number and surface pressure ratio of a conical shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
 
 **Uncertain form:** `pub fn conical_shock_flow_taylor_maccoll_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, beta: Measured<T>) -> Result<ConeFlowUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The surface of the cone is a root of the velocity component Vt, so the slope is the implicit derivative. Each output has its own standard deviation; an output whose slope is not finite is unavailable with a reason, and the others stay. There is no corner and no jump.
+
+**Sources:** Same method as `conical_shock_flow_taylor_maccoll`. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### conical_shock_max_cone_angle_taylor_maccoll_propagate
 
@@ -669,11 +677,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn conical_shock_wave_angle_taylor_maccoll_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<Propagated<T, 3>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
 
+**Sources:** Same method as `conical_shock_wave_angle_taylor_maccoll`. Gap: the Taylor-Maccoll paper was not read; steps not written.
+
 ### conical_shock_wave_angle_taylor_maccoll_u
 
 **In plain words:** Gives the same result as [conical_shock_wave_angle_taylor_maccoll](#conical_shock_wave_angle_taylor_maccoll) (the wave angle of a conical shock (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when the inputs are measured numbers.
 
 **Uncertain form:** `pub fn conical_shock_wave_angle_taylor_maccoll_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, cone_angle: Measured<T>, branch: ShockBranch) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
+
+**Sources:** Same method as `conical_shock_wave_angle_taylor_maccoll`. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### rayleigh_total_temperature_ratio_propagate
 
@@ -753,11 +765,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn shock_polar_velocity_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<ShockPolarVelocityPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
 
+**Sources:** Same method as `shock_polar_velocity`.
+
 ### shock_polar_velocity_u
 
 **In plain words:** Gives the same result as [shock_polar_velocity](#shock_polar_velocity) (the two velocity values of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
 
 **Uncertain form:** `pub fn shock_polar_velocity_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, beta: Measured<T>) -> Result<ShockPolarVelocityUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+**Sources:** Same method as `shock_polar_velocity`.
 
 ### shock_polar_pressure_propagate
 
@@ -765,11 +781,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn shock_polar_pressure_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>) -> Result<ShockPolarPressurePropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
 
+**Sources:** Same method as `shock_polar_pressure`.
+
 ### shock_polar_pressure_u
 
 **In plain words:** Gives the same result as [shock_polar_pressure](#shock_polar_pressure) (the deflection and the pressure ratio of the shock polar) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
 
 **Uncertain form:** `pub fn shock_polar_pressure_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, beta: Measured<T>) -> Result<ShockPolarPressureUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
+**Sources:** Same method as `shock_polar_pressure`.
 
 ### oblique_shock_regular_reflection_propagate
 
@@ -777,11 +797,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn oblique_shock_regular_reflection_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<RegularReflectionPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The reflected wave angle is the implicit derivative of the deflection equation. At the largest attached turn of the second shock the slope is infinite and the outputs that depend on it are unavailable with a reason; the other outputs stay. The result has the warning `near_limit` naming `mach` when the Mach number between the shocks comes within 2 standard deviations of 1. There is no corner and no jump.
 
+**Sources:** Same method as `oblique_shock_regular_reflection`.
+
 ### oblique_shock_regular_reflection_u
 
 **In plain words:** Gives the same result as [oblique_shock_regular_reflection](#oblique_shock_regular_reflection) (the state after a regular reflection of an oblique shock) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, incident_beta are measured numbers.
 
 **Uncertain form:** `pub fn oblique_shock_regular_reflection_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, incident_beta: Measured<T>, branch: ShockBranch) -> Result<RegularReflectionUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The reflected wave angle is the implicit derivative of the deflection equation. At the largest attached turn of the second shock the slope is infinite and the outputs that depend on it are unavailable with a reason; the other outputs stay. The result has the warning `near_limit` naming `mach` when the Mach number between the shocks comes within 2 standard deviations of 1. There is no corner and no jump.
+
+**Sources:** Same method as `oblique_shock_regular_reflection`.
 
 ### vibrational_gamma_propagate
 
@@ -825,11 +849,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn vibrational_normal_shock_propagate<T: Float>(values: [T; 4], std_devs: [T; 4], correlation: Option<&[[T; 4]; 4]>) -> Result<VibrationalShockPropagated<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
 
+**Sources:** Same method as `vibrational_normal_shock`.
+
 ### vibrational_normal_shock_u
 
 **In plain words:** Gives the same result as [vibrational_normal_shock](#vibrational_normal_shock) (the three ratios across a normal shock in the vibrating gas) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, theta_v, mach, temperature are measured numbers.
 
 **Uncertain form:** `pub fn vibrational_normal_shock_u<T: Float>(gamma: Measured<T>, theta_v: Measured<T>, mach: Measured<T>, temperature: Measured<T>) -> Result<VibrationalShockUncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
+
+**Sources:** Same method as `vibrational_normal_shock`.
 
 ### prandtl_meyer_angle_propagate
 
@@ -933,11 +961,15 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn oblique_shock_wave_angle_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<Propagated<T, 3>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
 
+**Sources:** Same method as `oblique_shock_wave_angle`. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+
 ### oblique_shock_wave_angle_u
 
 **In plain words:** Gives the same result as [oblique_shock_wave_angle](#oblique_shock_wave_angle) (the wave angle (radians) for a deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, theta are measured numbers.
 
 **Uncertain form:** `pub fn oblique_shock_wave_angle_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, theta: Measured<T>, branch: ShockBranch) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
+
+**Sources:** Same method as `oblique_shock_wave_angle`. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 
 ### isentropic_mach_from_pressure_ratio
 
@@ -1275,6 +1307,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_deflection`.
+
 ### oblique_shock_downstream_mach
 
 **In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock.
@@ -1296,6 +1330,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_downstream_mach`.
+
 ### oblique_shock_max_deflection
 
 **In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge).
@@ -1315,6 +1351,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula for the maximum of the turning angle.
+
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
 ### oblique_shock_max_deflection_wave_angle
 
@@ -1336,6 +1374,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula for the shock angle at the maximum turn.
 
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+
 ### oblique_shock_sonic_wave_angle
 
 **In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it.
@@ -1356,6 +1396,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
 
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+
 ### oblique_shock_sonic_deflection
 
 **In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1.
@@ -1375,6 +1417,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
 ## Oblique shock wave angle
 
@@ -1403,6 +1447,8 @@ This function finds the shock angle from the turn. It is the usual design questi
 
 **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
 
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+
 ## Prandtl-Meyer expansion
 
 A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it turns around a convex corner. The flow speeds up and the pressure drops.
@@ -1427,6 +1473,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_angle`.
+
 ### prandtl_meyer_max_angle
 
 **In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give.
@@ -1445,6 +1493,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The result is not finite (`Error::NoValue`).
 
 **Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_max_angle`.
 
 ### prandtl_meyer_mach
 
@@ -1466,6 +1516,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The solver does not finish (`Error::NoConvergence`).
 
 **Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_mach`.
 
 ### expansion_fan_mach
 
@@ -1489,6 +1541,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#expansion_fan_mach`.
+
 ### mach_angle
 
 **In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches.
@@ -1507,6 +1561,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The result is not finite (`Error::NoValue`).
 
 **Method:** The arcsine of one over the Mach number.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/prandtl_meyer.md#mach_angle`.
 
 ## Fanno flow
 
@@ -1760,6 +1816,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_pressure_ratio`.
+
 ### rayleigh_temperature_ratio
 
 **In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating.
@@ -1779,6 +1837,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_temperature_ratio`.
 
 ### rayleigh_density_ratio
 
@@ -1800,6 +1860,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_density_ratio`.
+
 ### rayleigh_velocity_ratio
 
 **In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating.
@@ -1819,6 +1881,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_velocity_ratio`.
 
 ### rayleigh_total_temperature_ratio
 
@@ -1840,6 +1904,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_temperature_ratio`.
+
 ### rayleigh_total_pressure_ratio
 
 **In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating.
@@ -1859,6 +1925,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_pressure_ratio`.
 
 ## Rayleigh inverses
 
@@ -1885,6 +1953,8 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Finds the root of the total temperature formula with a bracketing solver.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_temperature_ratio`.
+
 ### rayleigh_mach_from_total_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one.
@@ -1906,6 +1976,8 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_pressure_ratio`.
+
 ### rayleigh_mach_from_pressure_ratio
 
 **In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1.
@@ -1924,6 +1996,8 @@ These functions give the Mach number when you know a Rayleigh result.
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or at least gamma + 1 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_pressure_ratio`.
 
 ## Pipe flow with friction (Rust only)
 
@@ -1957,6 +2031,8 @@ assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
 
 **Method:** Closed formula; the choke ratio by bisection.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_mass_flux`.
+
 ### isothermal_outlet_pressure
 
 **In plain words:** Tells you the pressure at the end of a long pipe at constant temperature when you know the inlet pressure and the mass flux.
@@ -1982,6 +2058,8 @@ assert!((p2 - 4.5e5).abs() < 500.0);
 ```
 
 **Method:** Bisection.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_outlet_pressure`.
 
 ### isothermal_inlet_pressure
 
@@ -2009,6 +2087,8 @@ assert!((p1 - 5.0e5).abs() < 500.0);
 
 **Method:** Bisection.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_inlet_pressure`.
+
 ### isothermal_choke_pressure_ratio
 
 **In plain words:** Tells you how far the pressure can fall along a long pipe at constant temperature before the flow reaches its maximum.
@@ -2035,6 +2115,8 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 ```
 
 **Method:** Bisection.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_choke_pressure_ratio`.
 
 ### adiabatic_mass_flux
 
@@ -2064,6 +2146,8 @@ assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 
 **Method:** Bisection on `M1` with the Fanno functions of the crate.
 
+**Sources:** Kind: algorithm. Method: `docs/methods/pipe_flow.md#adiabatic_mass_flux`. Gap: uses the Fanno relations, for which no source was read.
+
 ### volumetric_flow_at_reference
 
 **In plain words:** Turns a mass flow of gas into the volume flow at a pressure and temperature that you choose.
@@ -2090,6 +2174,8 @@ assert!((q - 0.7738).abs() < 1e-3);
 
 **Method:** Closed formula.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#volumetric_flow_at_reference`.
+
 ## Gas pipeline formulas and compression (Rust modules `pipeline` and `compression`)
 
 These functions are public through their named Rust modules. Each pipeline formula is empirical, made for natural gas in the turbulent range, and its constants are rounded unit conversions of formulas in US units. Formulas: Weymouth, Panhandle A, Panhandle B, Spitzglass (high pressure), Oliphant, Fritzsche, Muller, IGT. `E` (`efficiency`) multiplies the flow. Units are SI.
@@ -2115,6 +2201,8 @@ assert!((q - 34.867).abs() < 1e-3);
 
 **Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
 
+**Sources:** Kind: published. Method: `docs/methods/pipeline.md#pipeline_flow`. see-also: P. M. Coelho, Considerations about equations for steady state flow in natural gas pipelines (2007); locator missing; read: nobody read it; the work is named only. Gap: empirical formulas; the paper cited by the fluids page was not read.
+
 ### pipeline_flow_all
 
 **In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
@@ -2136,6 +2224,8 @@ assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
 ```
 
 **Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
+
+**Sources:** Same method as `pipeline_flow`. Gap: same as `pipeline_flow`, which has no source that was read.
 
 ### pipeline_inlet_pressure
 
@@ -2159,6 +2249,8 @@ assert!((p1 - 9.0e6).abs() < 1e-3);
 
 **Method:** Closed form: solve the formula for `p1^2 - p2^2`.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_inlet_pressure`.
+
 ### pipeline_outlet_pressure
 
 **In plain words:** Gives the outlet pressure that results from a given flow and inlet pressure.
@@ -2180,6 +2272,8 @@ assert!((p2 - 2.0e6).abs() < 1e-3);
 ```
 
 **Method:** Closed form.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_outlet_pressure`.
 
 ### pipeline_length
 
@@ -2203,6 +2297,8 @@ assert!((l - 160_000.0).abs() < 1e-6);
 
 **Method:** Closed form.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_length`.
+
 ### pipeline_diameter
 
 **In plain words:** Gives the inner diameter that carries a given flow between two pressures.
@@ -2224,6 +2320,8 @@ assert!((d - 0.34).abs() < 1e-9);
 ```
 
 **Method:** Closed form, except Spitzglass and Oliphant: bisection of `ln D`.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_diameter`.
 
 ### pipeline_flow_u
 
@@ -2248,6 +2346,8 @@ assert!(r.std_dev > 0.0 && r.std_dev < r.value);
 
 **Method:** First order: the relative variance is the sum of (exponent times relative standard deviation)^2; for `p1` and `p2` the slope is `n Q 2 p / (p1^2 - p2^2)`.
 
+**Sources:** Same method as `pipeline_flow`. Gap: empirical formulas; the paper cited by the fluids page was not read.
+
 ### pipeline_flow_propagate
 
 **In plain words:** Gives the flow, its standard deviation and the full gradient, with an optional correlation matrix, for the 11 inputs in the order `sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std`.
@@ -2271,6 +2371,8 @@ assert!(p.output.std_dev > 0.0);
 
 **Method:** As `pipeline_flow_u`.
 
+**Sources:** Same method as `pipeline_flow`. Gap: empirical formulas; the paper cited by the fluids page was not read.
+
 ### pipeline_flow_budget
 
 **In plain words:** Tells which input drives the uncertainty of the flow: the share of each input in the variance.
@@ -2293,6 +2395,8 @@ assert!((b[3] - 1.0).abs() < 1e-12);
 ```
 
 **Method:** Share = (gradient times standard deviation)^2 over the sum.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_flow_budget`.
 
 ### isothermal_work_compression
 
@@ -2556,6 +2660,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Oblique-shock relations and the density jump.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_velocity`.
+
 ### shock_polar_pressure
 
 **In plain words:** Tells you the turn and pressure rise behind a slanted shock so you can draw the possible downstream states.
@@ -2571,6 +2677,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is outside its domain (`Error::InvalidInput`), the angle is below the Mach angle or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_pressure`.
 
 ### oblique_shock_regular_reflection
 
@@ -2588,6 +2696,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/reflection.md#oblique_shock_regular_reflection`.
+
 ### end_wall_reflected_shock_pressure_ratio
 
 **In plain words:** Tells you how much a moving shock raises the pressure again when it reflects from the closed end of a tube.
@@ -2603,6 +2713,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+**Sources:** Kind: textbook. Method: `docs/methods/reflection.md#end_wall_reflected_shock_pressure_ratio`. Gap: derivation of the reflected-shock relation not written; no source read.
 
 ### conical_shock_flow_taylor_maccoll
 
@@ -2674,6 +2786,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+
 ### vibrational_isentropic_mach
 
 **In plain words:** Tells you the speed of a hot gas from its temperature drop while allowing the molecules to store energy in vibration.
@@ -2689,6 +2803,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid, including a static temperature above the total temperature (`Error::InvalidInput`), or the result is nonfinite (`Error::NoValue`).
 
 **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### vibrational_isentropic_pressure_ratio
 
@@ -2706,6 +2822,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Exponential of the temperature-dependent entropy difference.
 
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+
 ### vibrational_normal_shock
 
 **In plain words:** Tells you the pressure, density and temperature rise across a normal shock when hot molecules can vibrate.
@@ -2721,6 +2839,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Bisection of the energy balance with mass and momentum conservation.
+
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ## Nozzle flow (Rust module `nozzle`)
 

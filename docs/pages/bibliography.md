@@ -2,6 +2,12 @@
 
 Written by `tools/bibliography.py --write`. Do not edit by hand.
 
+## coelho2007
+
+P. M. Coelho, C. Pinho. Considerations about equations for steady state flow in natural gas pipelines (2007). container Journal of the Brazilian Society of Mechanical Sciences and Engineering. volume 29. issue 3. pages 262-273. doi 10.1590/s1678-58782007000300005. Checked: Crossref, 2026-12-25.
+
+- `pipeline_flow`: nobody read it; the work is named only
+
 ## nacareport1135
 
 NACA. NACA Report 1135 (n.d.). publisher National Advisory Committee for Aeronautics. Checked: no.
@@ -35,6 +41,15 @@ NACA. NACA Report 1135 (n.d.). publisher National Advisory Committee for Aeronau
 - `normal_shock_pressure_ratio`: nobody read it; the work is named only
 - `normal_shock_temperature_ratio`: nobody read it; the work is named only
 - `normal_shock_total_pressure_ratio`: nobody read it; the work is named only
+- `oblique_shock_max_deflection`: nobody read it; the work is named only
+- `oblique_shock_max_deflection_wave_angle`: nobody read it; the work is named only
+- `oblique_shock_sonic_deflection`: nobody read it; the work is named only
+- `oblique_shock_sonic_wave_angle`: nobody read it; the work is named only
+- `oblique_shock_wave_angle`: nobody read it; the work is named only
+- `vibrational_gamma`: nobody read it; the work is named only
+- `vibrational_isentropic_mach`: nobody read it; the work is named only
+- `vibrational_isentropic_pressure_ratio`: nobody read it; the work is named only
+- `vibrational_normal_shock`: nobody read it; the work is named only
 
 ## taylor1933
 

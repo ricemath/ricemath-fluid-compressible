@@ -310,3 +310,313 @@ note = "No source was read."
 ["thrust_u"]
 kind = "same-as"
 of = "thrust"
+
+["oblique_shock_deflection"]
+kind = "derived"
+method = "docs/methods/oblique.md#oblique_shock_deflection"
+note = "The derivation in the method section is the basis; no source was read."
+
+["oblique_shock_downstream_mach"]
+kind = "derived"
+method = "docs/methods/oblique.md#oblique_shock_downstream_mach"
+note = "The derivation in the method section is the basis; no source was read."
+
+["oblique_shock_max_deflection"]
+kind = "algorithm"
+method = "docs/methods/oblique.md#oblique_shock_max_deflection"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "Closed form of the code; its derivation is not written and no source was read."
+
+["oblique_shock_max_deflection_wave_angle"]
+kind = "algorithm"
+method = "docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "Closed form of the code; its derivation is not written and no source was read."
+
+["oblique_shock_sonic_wave_angle"]
+kind = "algorithm"
+method = "docs/methods/oblique.md#oblique_shock_sonic_wave_angle"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "Closed form of the code; its derivation is not written and no source was read."
+
+["oblique_shock_sonic_deflection"]
+kind = "algorithm"
+method = "docs/methods/oblique.md#oblique_shock_sonic_deflection"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "Closed form of the code; its derivation is not written and no source was read."
+
+["oblique_shock_wave_angle"]
+kind = "algorithm"
+method = "docs/methods/oblique_wave.md#oblique_shock_wave_angle"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "Numeric root of the deflection formula; the bracket uses the maximum-deflection angle, which is not derived."
+
+["oblique_shock_wave_angle_u"]
+kind = "same-as"
+of = "oblique_shock_wave_angle"
+
+["oblique_shock_regular_reflection_u"]
+kind = "same-as"
+of = "oblique_shock_regular_reflection"
+
+["shock_polar_velocity_u"]
+kind = "same-as"
+of = "shock_polar_velocity"
+
+["shock_polar_pressure_u"]
+kind = "same-as"
+of = "shock_polar_pressure"
+
+["vibrational_normal_shock_u"]
+kind = "same-as"
+of = "vibrational_normal_shock"
+
+["pipeline_flow_u"]
+kind = "same-as"
+of = "pipeline_flow"
+
+["isentropic_mach_from_area_ratio_u"]
+kind = "same-as"
+of = "isentropic_mach_from_area_ratio"
+
+["conical_shock_flow_taylor_maccoll_u"]
+kind = "same-as"
+of = "conical_shock_flow_taylor_maccoll"
+
+["conical_shock_wave_angle_taylor_maccoll_u"]
+kind = "same-as"
+of = "conical_shock_wave_angle_taylor_maccoll"
+
+["oblique_shock_wave_angle_propagate"]
+kind = "same-as"
+of = "oblique_shock_wave_angle"
+
+["oblique_shock_regular_reflection_propagate"]
+kind = "same-as"
+of = "oblique_shock_regular_reflection"
+
+["shock_polar_velocity_propagate"]
+kind = "same-as"
+of = "shock_polar_velocity"
+
+["shock_polar_pressure_propagate"]
+kind = "same-as"
+of = "shock_polar_pressure"
+
+["vibrational_normal_shock_propagate"]
+kind = "same-as"
+of = "vibrational_normal_shock"
+
+["pipeline_flow_propagate"]
+kind = "same-as"
+of = "pipeline_flow"
+
+["isentropic_mach_from_area_ratio_propagate"]
+kind = "same-as"
+of = "isentropic_mach_from_area_ratio"
+
+["conical_shock_flow_taylor_maccoll_propagate"]
+kind = "same-as"
+of = "conical_shock_flow_taylor_maccoll"
+
+["conical_shock_wave_angle_taylor_maccoll_propagate"]
+kind = "same-as"
+of = "conical_shock_wave_angle_taylor_maccoll"
+
+["oblique_shock_regular_reflection"]
+kind = "derived"
+method = "docs/methods/reflection.md#oblique_shock_regular_reflection"
+note = "The derivation in the method section is the basis; it calls the wave-angle solver, which is in the gap list."
+
+["end_wall_reflected_shock_pressure_ratio"]
+kind = "textbook"
+method = "docs/methods/reflection.md#end_wall_reflected_shock_pressure_ratio"
+note = "The reflected-shock relation of shock-tube theory; its derivation is not written and no source was read."
+
+["shock_polar_velocity"]
+kind = "derived"
+method = "docs/methods/shock_polar.md#shock_polar_velocity"
+note = "The derivation in the method section is the basis; no source was read."
+
+["shock_polar_pressure"]
+kind = "derived"
+method = "docs/methods/shock_polar.md#shock_polar_pressure"
+note = "The derivation in the method section is the basis; no source was read."
+
+["prandtl_meyer_angle"]
+kind = "derived"
+method = "docs/methods/prandtl_meyer.md#prandtl_meyer_angle"
+note = "The derivation in the method section is the basis; no source was read."
+
+["prandtl_meyer_max_angle"]
+kind = "derived"
+method = "docs/methods/prandtl_meyer.md#prandtl_meyer_max_angle"
+note = "The derivation in the method section is the basis; no source was read."
+
+["prandtl_meyer_mach"]
+kind = "derived"
+method = "docs/methods/prandtl_meyer.md#prandtl_meyer_mach"
+note = "The derivation in the method section is the basis; no source was read."
+
+["expansion_fan_mach"]
+kind = "derived"
+method = "docs/methods/prandtl_meyer.md#expansion_fan_mach"
+note = "The derivation in the method section is the basis; no source was read."
+
+["mach_angle"]
+kind = "definition"
+method = "docs/methods/prandtl_meyer.md#mach_angle"
+
+["rayleigh_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_pressure_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_temperature_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_density_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_density_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_velocity_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_velocity_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_total_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_total_temperature_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_total_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh.md#rayleigh_total_pressure_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["rayleigh_mach_from_total_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_temperature_ratio"
+note = "The inverse of a derived relation; the derivation in the method section is the basis. No source was read."
+
+["rayleigh_mach_from_total_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_pressure_ratio"
+note = "The inverse of a derived relation; the derivation in the method section is the basis. No source was read."
+
+["rayleigh_mach_from_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/rayleigh_inverse.md#rayleigh_mach_from_pressure_ratio"
+note = "The inverse of a derived relation; the derivation in the method section is the basis. No source was read."
+
+["isothermal_choke_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/pipe_flow.md#isothermal_choke_pressure_ratio"
+note = "The derivation in the method section is the basis; no source was read."
+
+["isothermal_mass_flux"]
+kind = "derived"
+method = "docs/methods/pipe_flow.md#isothermal_mass_flux"
+note = "The derivation in the method section is the basis; no source was read."
+
+["isothermal_outlet_pressure"]
+kind = "derived"
+method = "docs/methods/pipe_flow.md#isothermal_outlet_pressure"
+note = "The derivation in the method section is the basis; no source was read."
+
+["isothermal_inlet_pressure"]
+kind = "derived"
+method = "docs/methods/pipe_flow.md#isothermal_inlet_pressure"
+note = "The derivation in the method section is the basis; no source was read."
+
+["volumetric_flow_at_reference"]
+kind = "derived"
+method = "docs/methods/pipe_flow.md#volumetric_flow_at_reference"
+note = "The derivation in the method section is the basis; no source was read."
+
+["adiabatic_mass_flux"]
+kind = "algorithm"
+method = "docs/methods/pipe_flow.md#adiabatic_mass_flux"
+note = "Uses the Fanno relations, for which no source was read."
+
+["pipeline_flow"]
+kind = "published"
+method = "docs/methods/pipeline.md#pipeline_flow"
+refs = [{ work = "coelho2007", locator = "missing", read = "none", role = "see-also" }]
+note = "Eight empirical formulas; the request text names the fluids documentation page (no code read) which cites the work below."
+
+["pipeline_flow_all"]
+kind = "same-as"
+of = "pipeline_flow"
+
+["pipeline_inlet_pressure"]
+kind = "derived"
+method = "docs/methods/pipeline.md#pipeline_inlet_pressure"
+note = "Exact algebra on the formula of pipeline_flow, whose source was not read."
+
+["pipeline_outlet_pressure"]
+kind = "derived"
+method = "docs/methods/pipeline.md#pipeline_outlet_pressure"
+note = "Exact algebra on the formula of pipeline_flow, whose source was not read."
+
+["pipeline_length"]
+kind = "derived"
+method = "docs/methods/pipeline.md#pipeline_length"
+note = "Exact algebra on the formula of pipeline_flow, whose source was not read."
+
+["pipeline_diameter"]
+kind = "derived"
+method = "docs/methods/pipeline.md#pipeline_diameter"
+note = "Exact algebra on the formula of pipeline_flow, whose source was not read."
+
+["pipeline_flow_budget"]
+kind = "derived"
+method = "docs/methods/pipeline.md#pipeline_flow_budget"
+note = "First-order variance shares; the derivation in the method section is the basis."
+
+["PipelineInput::new"]
+kind = "definition"
+method = "docs/methods/pipeline.md#pipelineinputnew"
+
+["PipelineStdDev::exact"]
+kind = "definition"
+method = "docs/methods/pipeline.md#pipelinestddevexact"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+
+["vibrational_gamma"]
+kind = "derived"
+method = "docs/methods/vibrational.md#vibrational_gamma"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
+
+["vibrational_isentropic_mach"]
+kind = "derived"
+method = "docs/methods/vibrational.md#vibrational_isentropic_mach"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
+
+["vibrational_isentropic_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
+
+["vibrational_normal_shock"]
+kind = "derived"
+method = "docs/methods/vibrational.md#vibrational_normal_shock"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."

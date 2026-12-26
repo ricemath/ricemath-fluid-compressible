@@ -161,6 +161,10 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
 /// of the incoming speed that crosses the shock face. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. A wave angle below
 /// the Mach angle cannot produce a shock.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_deflection`.
 pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     value(deflection_of(gamma, mach, beta))
@@ -210,6 +214,10 @@ pub fn oblique_shock_deflection<T: Float>(gamma: T, mach: T, beta: T) -> Result<
 /// the speed crossing the front, then accounts for the new flow direction. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The wave angle must
 /// be at least the Mach angle, and angles use radians.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_downstream_mach`.
 pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Result<T, Error> {
     check_shock(gamma, mach, beta)?;
     let s = beta.sin();
@@ -265,6 +273,12 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 /// peak of the turning-angle relation. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
 /// avoids subtracting nearly equal values near upstream Mach 1.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: closed form not derived; no source read.
 pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.1)
 }
@@ -312,6 +326,12 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// the wave angle stops increasing the turn. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
 /// avoids subtracting nearly equal values near upstream Mach 1.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: closed form not derived; no source read.
 pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.0)
 }
@@ -360,6 +380,12 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 /// imposes downstream Mach 1 on the slanted-shock relations. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
 /// avoids subtracting nearly equal values near upstream Mach 1.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: closed form not derived; no source read.
 pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.0)
 }
@@ -406,6 +432,12 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// finds the sonic wave angle and evaluates the turning relation there. The [oblique-shock
 /// relation](https://en.wikipedia.org/wiki/Oblique_shock) supplies the method. The calculation
 /// avoids subtracting nearly equal values near upstream Mach 1.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: closed form not derived; no source read.
 pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.1)
 }
