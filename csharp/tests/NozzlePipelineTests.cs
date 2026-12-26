@@ -225,6 +225,6 @@ internal static class NozzlePipelineTests
         type == typeof(int) ? 0
         : type == typeof(PipelineInput) ? new PipelineInput(double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN)
         : type == typeof(PipelineInputF32) ? new PipelineInputF32(float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN, float.NaN)
-        : type == typeof(float) ? float.NaN
+        : type == typeof(float) ? (object)float.NaN
         : double.NaN;
 }
