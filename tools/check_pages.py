@@ -53,10 +53,20 @@ PAGES = [
 ]
 PAGES += ["docs/pages/*.md"]
 # The nozzle functions of the C header. Ada and JavaScript pages document each one or list it.
-NOZZLE_NAMES = """nozzle_characteristic_velocity nozzle_choked_flow_parameter nozzle_choked_mass_flow
-nozzle_critical_pressure_ratio nozzle_discharge_mass_flow nozzle_mass_flow nozzle_mass_flow_parameter
-nozzle_specific_impulse nozzle_throat_area_for_mass_flow nozzle_thrust nozzle_thrust_coefficient
-pipeline_flow_all""".split()
+NOZZLE_NAMES = [
+    "nozzle_characteristic_velocity",
+    "nozzle_choked_flow_parameter",
+    "nozzle_choked_mass_flow",
+    "nozzle_critical_pressure_ratio",
+    "nozzle_discharge_mass_flow",
+    "nozzle_mass_flow",
+    "nozzle_mass_flow_parameter",
+    "nozzle_specific_impulse",
+    "nozzle_throat_area_for_mass_flow",
+    "nozzle_thrust",
+    "nozzle_thrust_coefficient",
+    "pipeline_flow_all",
+]
 NOZZLE_PAGES = ("docs/ada.md", "wasm/js/README.md")
 UNCERTAIN_GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
 

@@ -55,7 +55,7 @@ def missing_js(names: set[str], js_dir: Path) -> list[str]:
     out = []
     for n in sorted(names):
         name = re.escape(js_candidates(n))
-        if not (re.search(r'"%s"|\b%s:' % (name, name), code) and re.search(r"\b%s:" % name, types)):
+        if not (re.search(rf'"{name}"|\b{name}:', code) and re.search(rf"\b{name}:", types)):
             out.append(n)
     return out
 
@@ -73,12 +73,12 @@ def self_test() -> int:
         (root / "a.ads").write_text("function Thrust (A : Real) return R;\n-- function Pipeline_Flow_All\n")
         assert missing_ada(names, root) == ["pipeline_flow_all"]
         (root / "a.ads").write_text("function Thrust (A : Real) return R;\nfunction Pipeline_Flow_All (I : T) return R;\n")
-        assert missing_ada(names, root) == []
+        assert not missing_ada(names, root)
         (root / "compressible.js").write_text('["thrust", 1] ["flowAll"]')
         (root / "compressible.d.ts").write_text("thrust: 1;")
         assert missing_js(names, root) == ["pipeline_flow_all"]
         (root / "compressible.d.ts").write_text("thrust: 1; flowAll: 2;")
-        assert missing_js(names, root) == []
+        assert not missing_js(names, root)
     print("check_nozzle_coverage: self-test ok")
     return 0
 
