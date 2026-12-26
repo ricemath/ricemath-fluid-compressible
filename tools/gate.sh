@@ -888,7 +888,7 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; 
   if [ "$gnatcheck_rc" -ne 0 ]; then
     echo "gnatcheck failed with exit code $gnatcheck_rc" >&2
     for f in "$ADA_BUILD_DIR/gnatcheck.out" "$ADA_BUILD_DIR/obj/gnatcheck.out"; do
-      [ -f "$f" ] && cat "$f" >&2
+      if [ -f "$f" ]; then printf "%s\n" "$(<"$f")" >&2; fi
     done
     exit "$gnatcheck_rc"
   fi
