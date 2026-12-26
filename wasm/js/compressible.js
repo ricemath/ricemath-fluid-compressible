@@ -42,6 +42,8 @@ export class CompressibleError extends Error {
  * @property {(single: number, functionNumber: number, branch: number, count: number, a0: number, a1: number, a2: number, a3: number) => number} rm_comp_wasm_x28_call
  * @property {(index: number) => number} rm_comp_wasm_x28_result
  * @property {(single: number, functionNumber: number, count: number, a0: number, a1: number, a2: number, a3: number, a4: number, a5: number, a6: number) => number} rm_comp_wasm_pipe_call
+ * @property {(single: number, functionNumber: number, count: number, a0: number, a1: number, a2: number, a3: number, a4: number, a5: number, a6: number) => number} rm_comp_wasm_np_call
+ * @property {(single: number, formula: number, op: number, ...a: number[]) => number} rm_comp_wasm_pipeline_call
  * @property {() => number} rm_comp_wasm_u_input_ptr
  * @property {() => number} rm_comp_wasm_u_output_ptr
  * @property {() => number} rm_comp_wasm_u_error_ptr
@@ -76,7 +78,7 @@ async function packagedBytes() {
  * Instantiate bytes or a compiled module with no imports. With no argument, load the module
  * file that the npm package holds next to this file.
  * @param {BufferSource | WebAssembly.Module} [source] Module bytes or a compiled module.
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions, highSpeed: {readonly f64: object, readonly f32: object}, pipeFlow: {readonly f64: object, readonly f32: object}}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Functions, f32: Functions, highSpeed: {readonly f64: object, readonly f32: object}, pipeFlow: {readonly f64: object, readonly f32: object}, nozzle: {readonly f64: any, readonly f32: any}, compression: {readonly f64: any, readonly f32: any}, pipeline: {readonly f64: any, readonly f32: any}}>}
  */
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
@@ -248,10 +250,69 @@ export async function load(source) {
       },
     ])));
   }
+  // Name, argument count, result keys; the place is the function number of rm_comp_wasm_np_call.
+  /** @type {[string, number, string?][]} */
+  const nozzleShapes = [
+    ["massFlowParameter", 2], ["chokedFlowParameter", 1], ["massFlow", 6], ["chokedMassFlow", 5],
+    ["throatAreaForMassFlow", 5], ["criticalPressureRatio", 1], ["dischargeMassFlow", 7, "massFlow choked"],
+    ["pressureRatios", 2, "r1 r2 r3"], ["regime", 3, "regime"],
+    ["shockLocation", 3, "shockMach shockAreaRatio exitMach totalPressureRatio"],
+    ["thrustCoefficient", 3], ["thrust", 3], ["characteristicVelocity", 3], ["specificImpulse", 2],
+    ["isothermalWorkCompression", 4], ["isentropicWorkCompression", 6], ["isentropicTRiseCompression", 5],
+    ["polytropicExponent", 2], ["polytropicEfficiencyFromExponent", 2],
+    ["isentropicEfficiencyFromPolytropic", 3], ["polytropicEfficiencyFromIsentropic", 3],
+    ["compressionPower", 2], ["compressionPowerMass", 3],
+  ];
+  const regimeNames = ["subsonic", "shockInside", "overexpanded", "design", "underexpanded"];
+  /** @param {number} single @param {number} from @param {number} to @returns {any} */
+  function nozzleGroup(single, from, to) {
+    return Object.freeze(Object.fromEntries(nozzleShapes.slice(from, to).map(([name, arity, keys], i) => [
+      name, (/** @type {any[]} */ ...values) => {
+        if (values.length !== arity) badCall("wrong argument count");
+        if (values.some((value) => typeof value !== "number")) badCall("arguments must be numbers");
+        const a = Array.from({ length: 7 }, (_, k) => values[k] ?? 0);
+        if (abi.rm_comp_wasm_np_call(single, from + i, arity, a[0], a[1], a[2], a[3], a[4], a[5], a[6]) !== STATUS.OK) fail();
+        if (!keys) return abi.rm_comp_wasm_x28_result(0);
+        if (keys === "regime") return regimeNames[abi.rm_comp_wasm_x28_result(0)];
+        return Object.fromEntries(keys.split(" ").map((key, k) => [
+          key, key === "choked" ? abi.rm_comp_wasm_x28_result(k) !== 0 : abi.rm_comp_wasm_x28_result(k)]));
+      },
+    ])));
+  }
+  const pipelineNames = ["weymouth", "panhandleA", "panhandleB", "spitzglassHigh", "oliphant", "fritzsche", "muller", "igt"];
+  const pipelineFields = ["sg", "tAvg", "length", "diameter", "p1", "p2"];
+  const pipelineOptional = [["zAvg", 1], ["efficiency", 1], ["viscosity", 1e-5], ["tStd", 288.7], ["pStd", 101325]];
+  /** @param {number} single @param {number} op @param {string} formula @param {any} input @param {number} q */
+  function pipelineRun(single, op, formula, input, q) {
+    const number = pipelineNames.indexOf(formula);
+    if (number < 0) badCall("unknown formula");
+    if (typeof input !== "object" || input === null) badCall("the input must be an object");
+    const a = [...pipelineFields.map((key) => input[key]), ...pipelineOptional.map(([key, value]) => input[/** @type {string} */ (key)] ?? value), q];
+    if (a.some((value) => typeof value !== "number")) badCall("arguments must be numbers");
+    if (abi.rm_comp_wasm_pipeline_call(single, number, op, ...a) !== STATUS.OK) fail();
+    return abi.rm_comp_wasm_x28_result(0);
+  }
+  /** @param {number} single @returns {any} */
+  function pipeline(single) {
+    /** @type {(op: number) => (formula: string, input: any, q?: number) => number} */
+    const inverse = (op) => (formula, input, q) => {
+      if (typeof q !== "number") badCall("the flow must be a number");
+      return pipelineRun(single, op, formula, input, q);
+    };
+    return Object.freeze({
+      formulas: Object.freeze([...pipelineNames]),
+      flow: (/** @type {string} */ formula, /** @type {any} */ input) => pipelineRun(single, 0, formula, input, 0),
+      flowAll: (/** @type {any} */ input) => Object.fromEntries(pipelineNames.map((name) => [name, pipelineRun(single, 0, name, input, 0)])),
+      inletPressure: inverse(1), outletPressure: inverse(2), length: inverse(3), diameter: inverse(4),
+    });
+  }
   return {
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32, true),
     highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
     pipeFlow: Object.freeze({ f64: pipeFlow(0), f32: pipeFlow(1) }),
+    nozzle: Object.freeze({ f64: nozzleGroup(0, 0, 14), f32: nozzleGroup(1, 0, 14) }),
+    compression: Object.freeze({ f64: nozzleGroup(0, 14, 23), f32: nozzleGroup(1, 14, 23) }),
+    pipeline: Object.freeze({ f64: pipeline(0), f32: pipeline(1) }),
   };
 }
