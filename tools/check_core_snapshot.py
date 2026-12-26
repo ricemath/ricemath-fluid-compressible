@@ -17,6 +17,7 @@ DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
 def read_want(snap: Path) -> dict[str, str]:
+    """Return the wanted digest of each path named in SNAPSHOT."""
     want: dict[str, str] = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
@@ -26,6 +27,7 @@ def read_want(snap: Path) -> dict[str, str]:
 
 
 def scan(folder: Path, want: dict[str, str]) -> tuple[list[str], set[str]]:
+    """Walk the folder; report links and extra files, and return the regular files seen."""
     problems: list[str] = []
     seen: set[str] = set()
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
@@ -42,6 +44,7 @@ def scan(folder: Path, want: dict[str, str]) -> tuple[list[str], set[str]]:
 
 
 def check(folder: Path) -> list[str]:
+    """Return one problem line for each file that differs from SNAPSHOT."""
     snap = folder / "SNAPSHOT"
     if not snap.is_file() or snap.is_symlink():
         return [f"{snap}: SNAPSHOT is missing"]
@@ -59,6 +62,7 @@ def check(folder: Path) -> list[str]:
 
 
 def run(folder: Path) -> int:
+    """Check a folder and print each problem; return the exit code."""
     problems = check(folder)
     for p in problems:
         print(f"check_core_snapshot: {p}", file=sys.stderr)
@@ -66,6 +70,7 @@ def run(folder: Path) -> int:
 
 
 def self_test() -> int:
+    """Check that each kind of change to a copy below target/ is found."""
     work = ROOT / "target" / "core-snapshot-self-test"
     if work.exists():
         shutil.rmtree(work)
@@ -83,7 +88,8 @@ def self_test() -> int:
         with (d / "src" / "measured.rs").open("ab") as f:
             f.write(b" ")
         r = check(d)
-        assert r and "src/measured.rs" in r[0], r
+        assert r, r
+        assert "src/measured.rs" in r[0], r
         d = fresh()
         (d / "src" / "extra.rs").write_text("x", encoding="utf-8")
         assert any("src/extra.rs" in x for x in check(d))
@@ -92,7 +98,7 @@ def self_test() -> int:
         assert any("src/rules.rs" in x for x in check(d))
         d = fresh()
         (d / "src" / "rules.rs").unlink()
-        os.symlink("lib.rs", d / "src" / "rules.rs")
+        (d / "src" / "rules.rs").symlink_to("lib.rs")
         assert any("src/rules.rs" in x for x in check(d))
     finally:
         shutil.rmtree(work, ignore_errors=True)
