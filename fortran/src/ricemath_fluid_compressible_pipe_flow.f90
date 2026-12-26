@@ -1,6 +1,6 @@
 ! Made by tools/gen_fortran_pipe_flow.py from capi/include/ricemath_fluid_compressible_pipe_flow.h. Do not edit.
-! The pipe flow group: conical shocks, shock polars, regular reflection, end-wall reflection and
-! the vibrating gas. A function with several results gives them in the array out; the order is
+! The pipe flow group: isothermal and adiabatic flow in a pipe with friction, and
+! the volume flow at a reference state. A function with several results gives them in the array out; the order is
 ! the order that the C header names.
 module ricemath_fluid_compressible_pipe_flow
   use, intrinsic :: iso_c_binding
