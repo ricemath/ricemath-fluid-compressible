@@ -2598,7 +2598,7 @@ f32: 1.547648
 
 ## Nozzle, compressor and pipeline functions
 
-These functions are in the module `Math::RiceMath::FluidCompressible::NozzlePipeline`. Nothing is exported by default. Each function has an `_f32` form. A pipeline function takes a formula code and a hash reference with the 11 fields of the C struct `rm_comp_pipeline_input` (sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std). An invalid input throws `Error::InvalidInput`. The C library has no uncertain form of these functions.
+These functions are in the module `Math::RiceMath::FluidCompressible::NozzlePipeline`. Nothing is exported by default. Each function has an `_f32` form. A pipeline function takes a formula code and a hash reference with the 11 fields of the C struct `rm_comp_pipeline_input` (sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std). An invalid input throws `Error::InvalidInput`. The C library has no form with a margin of error for these functions.
 
 ### `nozzle_mass_flow_parameter`
 
@@ -2617,7 +2617,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_mass_flow_parameter nozzle_mass_flow_parameter_f32);
 
-printf "%.6f\n", nozzle_mass_flow_parameter(0.3, 1.1);
+printf "f64: %.6f\n", nozzle_mass_flow_parameter(0.3, 1.1);
+printf "f32: %.6f\n", nozzle_mass_flow_parameter_f32(0.3, 1.1);
 ```
 
 ```text
@@ -2640,7 +2641,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_choked_flow_parameter nozzle_choked_flow_parameter_f32);
 
-printf "%.6f\n", nozzle_choked_flow_parameter(1.1);
+printf "f64: %.6f\n", nozzle_choked_flow_parameter(1.1);
+printf "f32: %.6f\n", nozzle_choked_flow_parameter_f32(1.1);
 ```
 
 ```text
@@ -2668,7 +2670,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_mass_flow nozzle_mass_flow_f32);
 
-printf "%.6f\n", nozzle_mass_flow(0.001, 1.0, 1000000.0, 300, 1.4, 287.05);
+printf "f64: %.6f\n", nozzle_mass_flow(0.001, 1.0, 1000000.0, 300, 1.4, 287.05);
+printf "f32: %.6f\n", nozzle_mass_flow_f32(0.001, 1.0, 1000000.0, 300, 1.4, 287.05);
 ```
 
 ```text
@@ -2695,7 +2698,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_choked_mass_flow nozzle_choked_mass_flow_f32);
 
-printf "%.6f\n", nozzle_choked_mass_flow(0.001, 1000000.0, 300, 1.4, 287.05);
+printf "f64: %.6f\n", nozzle_choked_mass_flow(0.001, 1000000.0, 300, 1.4, 287.05);
+printf "f32: %.6f\n", nozzle_choked_mass_flow_f32(0.001, 1000000.0, 300, 1.4, 287.05);
 ```
 
 ```text
@@ -2722,7 +2726,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_throat_area_for_mass_flow nozzle_throat_area_for_mass_flow_f32);
 
-printf "%.6f\n", nozzle_throat_area_for_mass_flow(2.333355315510635, 1000000.0, 300, 1.4, 287.05);
+printf "f64: %.6f\n", nozzle_throat_area_for_mass_flow(2.333355315510635, 1000000.0, 300, 1.4, 287.05);
+printf "f32: %.6f\n", nozzle_throat_area_for_mass_flow_f32(2.333355315510635, 1000000.0, 300, 1.4, 287.05);
 ```
 
 ```text
@@ -2745,7 +2750,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_critical_pressure_ratio nozzle_critical_pressure_ratio_f32);
 
-printf "%.6f\n", nozzle_critical_pressure_ratio(1.1);
+printf "f64: %.6f\n", nozzle_critical_pressure_ratio(1.1);
+printf "f32: %.6f\n", nozzle_critical_pressure_ratio_f32(1.1);
 ```
 
 ```text
@@ -2770,7 +2776,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_thrust_coefficient nozzle_thrust_coefficient_f32);
 
-printf "%.6f\n", nozzle_thrust_coefficient(2.0, 0.01, 1.4);
+printf "f64: %.6f\n", nozzle_thrust_coefficient(2.0, 0.01, 1.4);
+printf "f32: %.6f\n", nozzle_thrust_coefficient_f32(2.0, 0.01, 1.4);
 ```
 
 ```text
@@ -2795,7 +2802,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_thrust nozzle_thrust_f32);
 
-printf "%.6f\n", nozzle_thrust(0.001, 1000000.0, 1.5);
+printf "f64: %.6f\n", nozzle_thrust(0.001, 1000000.0, 1.5);
+printf "f32: %.6f\n", nozzle_thrust_f32(0.001, 1000000.0, 1.5);
 ```
 
 ```text
@@ -2820,7 +2828,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_characteristic_velocity nozzle_characteristic_velocity_f32);
 
-printf "%.6f\n", nozzle_characteristic_velocity(3000, 1.2, 400);
+printf "f64: %.6f\n", nozzle_characteristic_velocity(3000, 1.2, 400);
+printf "f32: %.6f\n", nozzle_characteristic_velocity_f32(3000, 1.2, 400);
 ```
 
 ```text
@@ -2844,7 +2853,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_specific_impulse nozzle_specific_impulse_f32);
 
-printf "%.6f\n", nozzle_specific_impulse(1.5, 1689.117138066511);
+printf "f64: %.6f\n", nozzle_specific_impulse(1.5, 1689.117138066511);
+printf "f32: %.6f\n", nozzle_specific_impulse_f32(1.5, 1689.117138066511);
 ```
 
 ```text
@@ -2873,7 +2883,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_discharge_mass_flow nozzle_discharge_mass_flow_f32);
 
-printf "%.6f\n", (nozzle_discharge_mass_flow(0.001, 1000000.0, 300, 800000.0, 1.4, 287.05, 0.9))[0];
+printf "f64: %.6f\n", (nozzle_discharge_mass_flow(0.001, 1000000.0, 300, 800000.0, 1.4, 287.05, 0.9))[0];
+printf "f32: %.6f\n", (nozzle_discharge_mass_flow_f32(0.001, 1000000.0, 300, 800000.0, 1.4, 287.05, 0.9))[0];
 ```
 
 ```text
@@ -2897,7 +2908,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_pressure_ratios nozzle_pressure_ratios_f32);
 
-printf "%.6f\n", (nozzle_pressure_ratios(2.0, 1.4))[0];
+printf "f64: %.6f\n", (nozzle_pressure_ratios(2.0, 1.4))[0];
+printf "f32: %.6f\n", (nozzle_pressure_ratios_f32(2.0, 1.4))[0];
 ```
 
 ```text
@@ -2922,7 +2934,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_shock_location nozzle_shock_location_f32);
 
-printf "%.6f\n", (nozzle_shock_location(2.0, 0.6, 1.4))[0];
+printf "f64: %.6f\n", (nozzle_shock_location(2.0, 0.6, 1.4))[0];
+printf "f32: %.6f\n", (nozzle_shock_location_f32(2.0, 0.6, 1.4))[0];
 ```
 
 ```text
@@ -2948,7 +2961,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isothermal_work_compression isothermal_work_compression_f32);
 
-printf "%.6f\n", isothermal_work_compression(100000.0, 1000000.0, 300, 1);
+printf "f64: %.6f\n", isothermal_work_compression(100000.0, 1000000.0, 300, 1);
+printf "f32: %.6f\n", isothermal_work_compression_f32(100000.0, 1000000.0, 300, 1);
 ```
 
 ```text
@@ -2976,7 +2990,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_work_compression isentropic_work_compression_f32);
 
-printf "%.6f\n", isentropic_work_compression(300, 1.4, 100000.0, 1000000.0, 1, 0.78);
+printf "f64: %.6f\n", isentropic_work_compression(300, 1.4, 100000.0, 1000000.0, 1, 0.78);
+printf "f32: %.6f\n", isentropic_work_compression_f32(300, 1.4, 100000.0, 1000000.0, 1, 0.78);
 ```
 
 ```text
@@ -3003,7 +3018,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_t_rise_compression isentropic_t_rise_compression_f32);
 
-printf "%.6f\n", isentropic_t_rise_compression(286.8, 54050, 432400, 1.4, 0.78);
+printf "f64: %.6f\n", isentropic_t_rise_compression(286.8, 54050, 432400, 1.4, 0.78);
+printf "f32: %.6f\n", isentropic_t_rise_compression_f32(286.8, 54050, 432400, 1.4, 0.78);
 ```
 
 ```text
@@ -3027,7 +3043,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_exponent polytropic_exponent_f32);
 
-printf "%.6f\n", polytropic_exponent(1.4, 0.78);
+printf "f64: %.6f\n", polytropic_exponent(1.4, 0.78);
+printf "f32: %.6f\n", polytropic_exponent_f32(1.4, 0.78);
 ```
 
 ```text
@@ -3051,7 +3068,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_efficiency_from_exponent polytropic_efficiency_from_exponent_f32);
 
-printf "%.6f\n", polytropic_efficiency_from_exponent(1.4, 1.578034682080925);
+printf "f64: %.6f\n", polytropic_efficiency_from_exponent(1.4, 1.578034682080925);
+printf "f32: %.6f\n", polytropic_efficiency_from_exponent_f32(1.4, 1.578034682080925);
 ```
 
 ```text
@@ -3076,7 +3094,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_efficiency_from_polytropic isentropic_efficiency_from_polytropic_f32);
 
-printf "%.6f\n", isentropic_efficiency_from_polytropic(10, 1.4, 0.78);
+printf "f64: %.6f\n", isentropic_efficiency_from_polytropic(10, 1.4, 0.78);
+printf "f32: %.6f\n", isentropic_efficiency_from_polytropic_f32(10, 1.4, 0.78);
 ```
 
 ```text
@@ -3101,7 +3120,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_efficiency_from_isentropic polytropic_efficiency_from_isentropic_f32);
 
-printf "%.6f\n", polytropic_efficiency_from_isentropic(10, 1.4, 0.702761419126386);
+printf "f64: %.6f\n", polytropic_efficiency_from_isentropic(10, 1.4, 0.702761419126386);
+printf "f32: %.6f\n", polytropic_efficiency_from_isentropic_f32(10, 1.4, 0.702761419126386);
 ```
 
 ```text
@@ -3125,7 +3145,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(compression_power compression_power_f32);
 
-printf "%.6f\n", compression_power(5000, 3);
+printf "f64: %.6f\n", compression_power(5000, 3);
+printf "f32: %.6f\n", compression_power_f32(5000, 3);
 ```
 
 ```text
@@ -3150,7 +3171,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(compression_power_mass compression_power_mass_f32);
 
-printf "%.6f\n", compression_power_mass(5000, 0.016, 2);
+printf "f64: %.6f\n", compression_power_mass(5000, 0.016, 2);
+printf "f32: %.6f\n", compression_power_mass_f32(5000, 0.016, 2);
 ```
 
 ```text
@@ -3175,7 +3197,8 @@ use strict;
 use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_regime nozzle_regime_f32);
 
-print "", nozzle_regime(2.0, 0.6, 1.4), "\n";
+printf "f64: %.6f\n", nozzle_regime(2.0, 0.6, 1.4);
+printf "f32: %.6f\n", nozzle_regime_f32(2.0, 0.6, 1.4);
 ```
 
 ```text
@@ -3200,7 +3223,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_flow pipeline_flow_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", pipeline_flow(0, $in);
+printf "f64: %.6f\n", pipeline_flow(0, $in);
+printf "f32: %.6f\n", pipeline_flow_f32(0, $in);
 ```
 
 ```text
@@ -3224,7 +3248,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_flow_all pipeline_flow_all_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", (pipeline_flow_all($in))[0];
+printf "f64: %.6f\n", (pipeline_flow_all($in))[0];
+printf "f32: %.6f\n", (pipeline_flow_all_f32($in))[0];
 ```
 
 ```text
@@ -3250,7 +3275,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_inlet_pressure pipeline_inlet_pressure_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", pipeline_inlet_pressure(0, $in, 30.0);
+printf "f64: %.6f\n", pipeline_inlet_pressure(0, $in, 30.0);
+printf "f32: %.6f\n", pipeline_inlet_pressure_f32(0, $in, 30.0);
 ```
 
 ```text
@@ -3276,7 +3302,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_outlet_pressure pipeline_outlet_pressure_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", pipeline_outlet_pressure(0, $in, 30.0);
+printf "f64: %.6f\n", pipeline_outlet_pressure(0, $in, 30.0);
+printf "f32: %.6f\n", pipeline_outlet_pressure_f32(0, $in, 30.0);
 ```
 
 ```text
@@ -3302,7 +3329,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_length pipeline_length_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", pipeline_length(0, $in, 30.0);
+printf "f64: %.6f\n", pipeline_length(0, $in, 30.0);
+printf "f32: %.6f\n", pipeline_length_f32(0, $in, 30.0);
 ```
 
 ```text
@@ -3328,7 +3356,8 @@ use warnings;
 use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_diameter pipeline_diameter_f32);
 
 my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
-printf "%.6f\n", pipeline_diameter(0, $in, 30.0);
+printf "f64: %.6f\n", pipeline_diameter(0, $in, 30.0);
+printf "f32: %.6f\n", pipeline_diameter_f32(0, $in, 30.0);
 ```
 
 ```text
