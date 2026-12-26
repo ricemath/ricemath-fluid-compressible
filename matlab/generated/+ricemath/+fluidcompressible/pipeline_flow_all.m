@@ -1,0 +1,23 @@
+function [out, err] = pipeline_flow_all(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)
+%PIPELINE_FLOW_ALL  Nozzle flow, compressor work and gas pipelines: pipeline flow all.
+%   OUT = ricemath.fluidcompressible.pipeline_flow_all(SG, T_AVG, LENGTH, DIAMETER, P1, P2, Z_AVG, EFFICIENCY, VISCOSITY, T_STD, P_STD)
+%
+%   Inputs (real arrays, broadcast to one size; scalars expand):
+%     SG: gas specific gravity (no unit)
+%     T_AVG: average gas temperature (K)
+%     LENGTH: pipe length (m)
+%     DIAMETER: pipe diameter (m)
+%     P1: inlet pressure (Pa)
+%     P2: outlet pressure (Pa)
+%     Z_AVG: average compressibility factor (no unit)
+%     EFFICIENCY: pipeline efficiency (no unit)
+%     VISCOSITY: gas viscosity (Pa s)
+%     T_STD: standard temperature (K)
+%     P_STD: standard pressure (Pa)
+%   Output: OUT, a numeric array with one row per input element and 8 columns (single in, single out); the columns are the results of the C header order.
+%   Errors: ricemath:fluidcompressible:<kind>, one of
+%     invalid_input, no_value, no_convergence, null_pointer, panic, unknown_error.
+%
+%   Copyright (c) 2026 Kevin J. Rice
+    [out, err] = ricemath_fluidcompressible_call(nargout, 'pipeline_flow_all', 0, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std);
+end

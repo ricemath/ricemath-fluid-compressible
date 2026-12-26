@@ -10,6 +10,10 @@ HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
 HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
 HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow.h"
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
+HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
+sys.path.insert(0, str(ROOT / "tools"))
+from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC  # noqa: E402
+
 PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"
 PKG = OUT / "+ricemath" / "+fluidcompressible"
@@ -23,7 +27,13 @@ PROTO_X28 = re.compile(
 SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
 SECTION_PIPE = "Pipe flow with friction"
+SECTION_NOZZLE = "Nozzle flow, compressor work and gas pipelines"
+PIPE_FIELDS = ["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std"]
 NOUT = {
+    "nozzle_discharge_mass_flow": 2,
+    "nozzle_pressure_ratios": 3,
+    "nozzle_shock_location": 4,
+    "pipeline_flow_all": 8,
     "isothermal_mass_flux": 3,
     "adiabatic_mass_flux": 6,
     "conical_shock_flow_taylor_maccoll": 3,
@@ -33,6 +43,16 @@ NOUT = {
     "vibrational_normal_shock": 3,
 }
 DOC = {
+    "sg": "gas specific gravity (no unit)",
+    "t_avg": "average gas temperature (K)",
+    "z_avg": "average compressibility factor (no unit)",
+    "efficiency": "pipeline efficiency (no unit)",
+    "viscosity": "gas viscosity (Pa s)",
+    "t_std": "standard temperature (K)",
+    "p_std": "standard pressure (Pa)",
+    "q": "volume flow at the standard state (m^3/s)",
+    "formula": "formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, "
+    "4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT",
     "loss": "friction loss f L / D, Darcy friction factor times length over diameter (no unit)",
     "p1": "inlet pressure (Pa)",
     "p2": "outlet pressure (Pa)",
@@ -92,6 +112,20 @@ def parse() -> list[tuple]:
             names = [a.split()[-1].lstrip("*") for a in proto.group(2).split(", ")]
             floats = [n for n in names if n != "out"]
             rows.append((proto.group(1), SECTION_PIPE, floats, None))
+    for line in HEADER_NOZZLE.read_text().splitlines():
+        proto = PROTO.match(line)
+        if not proto or proto.group(1).endswith("_f32"):
+            continue
+        parts = proto.group(2).split(", ")
+        if any("pipeline_input" in p for p in parts):
+            floats = list(PIPE_FIELDS) + (["q"] if any(p.endswith(" q") for p in parts) else [])
+            ints = ["formula"] if any("formula" in p for p in parts) else []
+        else:
+            args = [ARG.match(p) for p in parts]
+            args = [(m.group(1), m.group(2)) for m in args if m and m.group(2) != "out"]
+            floats = [n for t, n in args if t != "int32_t"]
+            ints = []
+        rows.append((proto.group(1), SECTION_NOZZLE, floats, ints[0] if ints else None))
     return rows
 
 
@@ -99,10 +133,28 @@ def adapter(
     name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str
 ) -> list[str]:
     """Return the C adapter that gives every export the same call shape."""
+    pipeline = floats[:11] == PIPE_FIELDS
     args = [f"a[{i}]" for i in range(len(floats))] + (["k"] if int_name else [])
     head = f"static int32_t rmx_{name}{sfx}(const {ctype} *a, int32_t k, {ctype} *out,"
     body = ["    (void)k;"] * (not int_name) + ["    (void)a;"] * (not floats)
+    if pipeline:
+        struct = "rm_comp_pipeline_input" + sfx
+        body = ["    (void)k;"] * (not int_name) + [f"    {struct} in;"]
+        body += [f"    in.{f} = a[{i}];" for i, f in enumerate(PIPE_FIELDS)]
+        args = (["k"] if int_name else []) + ["&in"] + (["a[11]"] if len(floats) > 11 else [])
     call = ", ".join([*args, "out", "detail"])
+    if name == "nozzle_regime":
+        return [
+            head,
+            "    rm_comp_error_detail *detail)",
+            "{",
+            "    int32_t code = 0;",
+            "    (void)k;",
+            f"    int32_t status = rm_comp_{name}{sfx}({', '.join([*args, '&code', 'detail'])});",
+            f"    if (status == 0) {{ *out = ({ctype})code; }}",
+            "    return status;",
+            "}",
+        ]
     return [
         head,
         "    rm_comp_error_detail *detail)",
@@ -161,6 +213,7 @@ def table(rows: list[tuple]) -> str:
         "#include <stddef.h>\n#include <stdint.h>\n\n"
         '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n'
         '#include "ricemath_fluid_compressible_pipe_flow.h"\n'
+        '#include "ricemath_fluid_compressible_nozzle_pipeline.h"\n'
         '#include "ricemath_fluid_compressible_uncertain_calls.h"\n\n'
         f"#define RMX_MAX_ARGS {max(len(r[2]) for r in rows)}\n"
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
@@ -203,6 +256,15 @@ def outdoc(name: str) -> str:
     )
 
 
+def pdoc(name: str, param: str) -> str:
+    """Return the help text of one input."""
+    if name in NOZZLE_SPEC:
+        for arg, unit, meaning in NOZZLE_SPEC[name][1]:
+            if arg == param:
+                return f"{meaning[0].lower() + meaning[1:].rstrip('.')} ({unit})"
+    return DOC[param]
+
+
 def wrapper(name: str, section: str, floats: list[str], int_name: str | None) -> str:
     """Return the text of one wrapper file."""
     params = floats + ([int_name] if int_name else [])
@@ -213,7 +275,7 @@ def wrapper(name: str, section: str, floats: list[str], int_name: str | None) ->
         f"%   OUT = ricemath.fluidcompressible.{name}({use})",
         "%",
         "%   Inputs (real arrays, broadcast to one size; scalars expand):",
-        *[f"%     {p.upper()}: {DOC[p]}" for p in params],
+        *[f"%     {p.upper()}: {pdoc(name, p)}" for p in params],
         outdoc(name),
         "%   Errors: ricemath:fluidcompressible:<kind>, one of",
         f"%     {ERRORS}.",
