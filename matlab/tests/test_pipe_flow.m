@@ -6,9 +6,12 @@ function test_pipe_flow()
     %   Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function path = repo_file(varargin)
+%!  root = fileparts(fileparts(fileparts(which('test_pipe_flow'))));
+%!  path = fullfile(root, varargin{:});
+%!endfunction
 %!function rows = ref_rows(tag)
-%!  here = fileparts(mfilename('fullpath'));
-%!  lines = strsplit(fileread(fullfile(here, '..', '..', 'tests', 'pipe_flow', 'refs.rs')), "\n");
+%!  lines = strsplit(fileread(repo_file('tests', 'pipe_flow', 'refs.rs')), "\n");
 %!  rows = {};
 %!  on = false;
 %!  for i = 1:numel(lines)
@@ -85,13 +88,12 @@ end
 %! end
 %!test
 %! % every function of the pipe flow header has a wrapper in matlab/generated
-%! here = fileparts(mfilename('fullpath'));
-%! text = fileread(fullfile(here, '..', '..', 'capi', 'include', 'ricemath_fluid_compressible_pipe_flow.h'));
+%! text = fileread(repo_file('capi', 'include', 'ricemath_fluid_compressible_pipe_flow.h'));
 %! names = regexp(text, 'int32_t rm_comp_(\w+)\(', 'tokens');
 %! names = cellfun(@(c) c{1}, names, 'UniformOutput', false);
 %! names = names(cellfun(@isempty, regexp(names, '_f32$')));
 %! assert(numel(names), 6);
 %! for i = 1:numel(names)
-%!   assert(exist(fullfile(here, '..', 'generated', '+ricemath', '+fluidcompressible', [names{i} '.m']), 'file') == 2, ...
+%!   assert(exist(repo_file('matlab', 'generated', '+ricemath', '+fluidcompressible', [names{i} '.m']), 'file') == 2, ...
 %!          ['not in the MATLAB folder: ' names{i}]);
 %! end
