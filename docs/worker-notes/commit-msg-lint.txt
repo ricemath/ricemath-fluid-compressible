@@ -1,6 +1,0 @@
-COMPRESSIBLE-MEASURED-1: fix Ruff findings in tools/check_core_snapshot.py
-
-Add docstrings, split one assert, use Path.symlink_to, so the lint
-standard v1 baseline matches the strict Ruff findings again.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
