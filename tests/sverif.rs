@@ -1836,3 +1836,54 @@ fn critical_pressure_ratio_near_one_f32() {
         );
     }
 }
+
+/// Recheck 4 of finding F3: two inputs of the same kind that the repair test does not use (gamma
+/// and Mach other than 1 + 2^-20 and 2^40 + 2^18). f32 stays within 64 eps of the f64 result.
+#[test]
+fn oblique_max_and_sonic_at_other_large_mach_f32() {
+    let points = [
+        (
+            1.0_f32 + 2.0_f32.powi(-16),
+            2.0_f32.powi(39) + 2.0_f32.powi(17),
+        ),
+        (
+            1.0_f32 + 2.0_f32.powi(-18),
+            2.0_f32.powi(36) + 2.0_f32.powi(12),
+        ),
+    ];
+    let pairs: [Pair; 4] = [
+        (
+            oblique_shock_max_deflection,
+            oblique_shock_max_deflection,
+            "max deflection",
+        ),
+        (
+            oblique_shock_sonic_deflection,
+            oblique_shock_sonic_deflection,
+            "sonic deflection",
+        ),
+        (
+            oblique_shock_max_deflection_wave_angle,
+            oblique_shock_max_deflection_wave_angle,
+            "max wave angle",
+        ),
+        (
+            oblique_shock_sonic_wave_angle,
+            oblique_shock_sonic_wave_angle,
+            "sonic wave angle",
+        ),
+    ];
+    for (g, m) in points {
+        for (f32_fn, f64_fn, what) in pairs {
+            let wide = f64_fn(f64::from(g), f64::from(m)).unwrap();
+            let narrow = f64::from(f32_fn(g, m).unwrap());
+            assert!(
+                within(
+                    (narrow - wide).abs(),
+                    64.0 * f64::from(f32::EPSILON) * wide.abs()
+                ),
+                "{what} at gamma {g} Mach {m}: f32 {narrow:e} f64 {wide:e}"
+            );
+        }
+    }
+}
