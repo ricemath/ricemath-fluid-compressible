@@ -132,7 +132,8 @@ end
 %! assert(numel(fieldnames(c)), 6);
 %! close_to(fc('isothermal_work_compression', 1e5, 1e6, 300, 1), c.ISO_WORK, 1e-13);
 %! close_to(fc('isentropic_work_compression', 300, 1.4, 1e5, 1e6, 1, 0.78), c.ISEN_WORK, 1e-13);
-%! close_to(fc('isentropic_t_rise_compression', 286.8, 54050, 432400, 1.4, 1), c.T_RISE_ETA1, 1e-13);
+%! close_to(fc('isentropic_t_rise_compression', 286.8, 54050, 432400, 1.4, 1), ...
+%!          c.T_RISE_ETA1, 1e-13);
 %! close_to(fc('isentropic_t_rise_compression', 286.8, 54050, 432400, 1.4, 0.78), ...
 %!          c.T_RISE_ETA078, 1e-13);
 %! n = fc('polytropic_exponent', 1.4, 0.78);
