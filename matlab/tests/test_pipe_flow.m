@@ -41,8 +41,10 @@ end
 %!   flow = fc('isothermal_mass_flux', r(1), r(8), r(3), r(4), r(5), r(6), r(7));
 %!   assert(flow(3), 0);
 %!   close_to(flow(1), r(2), 1e-9);
-%!   close_to(fc('isothermal_outlet_pressure', r(1), r(2), r(3), r(4), r(5), r(6), r(7)), r(8), 1e-9);
-%!   close_to(fc('isothermal_inlet_pressure', r(8), r(2), r(3), r(4), r(5), r(6), r(7)), r(1), 1e-9);
+%!   out = fc('isothermal_outlet_pressure', r(1), r(2), r(3), r(4), r(5), r(6), r(7));
+%!   close_to(out, r(8), 1e-9);
+%!   inlet = fc('isothermal_inlet_pressure', r(8), r(2), r(3), r(4), r(5), r(6), r(7));
+%!   close_to(inlet, r(1), 1e-9);
 %! end
 %!test
 %! ratio = fc('isothermal_choke_pressure_ratio', 0.02 * 100 / 0.05);
@@ -68,9 +70,11 @@ end
 %! flow = fc('adiabatic_mass_flux', 1.4, 3e5, 300, 1e3, 287.05, 32);
 %! assert([flow(3) flow(6)], [1 1]);
 %!test
-%! close_to(fc('volumetric_flow_at_reference', 2, 287.05, 101325, 273.15), 2 * 287.05 * 273.15 / 101325, 1e-14);
+%! volume = fc('volumetric_flow_at_reference', 2, 287.05, 101325, 273.15);
+%! close_to(volume, 2 * 287.05 * 273.15 / 101325, 1e-14);
 %! assert(fc('volumetric_flow_at_reference', 0, 287.05, 1e5, 300), 0);
-%! s = fc('volumetric_flow_at_reference', single(2), single(287.05), single(101325), single(273.15));
+%! s = fc('volumetric_flow_at_reference', single(2), single(287.05), single(101325), ...
+%!        single(273.15));
 %! assert(class(s), 'single');
 %!test
 %! % an invalid input raises ricemath:fluidcompressible:invalid_input
