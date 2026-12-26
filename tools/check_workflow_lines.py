@@ -3,9 +3,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 ONE_LINE_KEY_RE = re.compile(r"^(\s*(?:-\s+)?)(run|name):\s+(.*)$")
