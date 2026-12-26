@@ -1445,6 +1445,741 @@ Each function below has a `double` method and a `float` method. A function with 
 **It fails when:** An input is outside its allowed range (`FluidCompressibleException.Kind.INVALID_INPUT`).
 
 
+### nozzleMassFlowParameter
+
+`nozzleMassFlowParameter(double mach, double k)` → `double`.
+
+`nozzleMassFlowParameter(float mach, float k)` → `float`.
+
+**In plain words:** Gives the mass flow parameter of a nozzle at a Mach number. You need it to find the mass flow from the tank state.
+
+**Inputs:**
+- `mach` (no unit): the flow speed divided by the speed of sound; finite and at least 0.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The mass flow parameter at the Mach number (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleMassFlowParameter(1.0, 1.4);
+```
+
+### nozzleChokedFlowParameter
+
+`nozzleChokedFlowParameter(double k)` → `double`.
+
+`nozzleChokedFlowParameter(float k)` → `float`.
+
+**In plain words:** Gives the mass flow parameter of a nozzle at Mach 1. It is the largest value that the throat can pass.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The mass flow parameter at Mach 1 (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleChokedFlowParameter(1.4);
+```
+
+### nozzleMassFlow
+
+`nozzleMassFlow(double area, double mach, double p0, double t0, double k, double r)` → `double`.
+
+`nozzleMassFlow(float area, float mach, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the mass flow through a nozzle section from its area, Mach number and tank state.
+
+**Inputs:**
+- `area` (m^2): the flow area.
+- `mach` (no unit): the flow speed divided by the speed of sound; finite and at least 0.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The mass flow (kg/s).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleMassFlow(1.0e-3, 1.0, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### nozzleChokedMassFlow
+
+`nozzleChokedMassFlow(double throatArea, double p0, double t0, double k, double r)` → `double`.
+
+`nozzleChokedMassFlow(float throatArea, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the mass flow of a choked throat from its area and the tank state.
+
+**Inputs:**
+- `throatArea` (m^2): the throat area.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The mass flow of the choked throat (kg/s).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleChokedMassFlow(1.0e-3, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### nozzleThroatAreaForMassFlow
+
+`nozzleThroatAreaForMassFlow(double mdot, double p0, double t0, double k, double r)` → `double`.
+
+`nozzleThroatAreaForMassFlow(float mdot, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the throat area that passes a wanted mass flow when the throat is choked.
+
+**Inputs:**
+- `mdot` (kg/s): the mass flow.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The throat area that passes the mass flow when choked (m^2).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleThroatAreaForMassFlow(2.0, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### nozzleCriticalPressureRatio
+
+`nozzleCriticalPressureRatio(double k)` → `double`.
+
+`nozzleCriticalPressureRatio(float k)` → `float`.
+
+**In plain words:** Gives the pressure ratio p*/p0 below which the throat of a nozzle chokes.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The ratio p*/p0 at which the throat chokes (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleCriticalPressureRatio(1.4);
+```
+
+### nozzleThrustCoefficient
+
+`nozzleThrustCoefficient(double areaRatio, double ambientPressureRatio, double k)` → `double`.
+
+`nozzleThrustCoefficient(float areaRatio, float ambientPressureRatio, float k)` → `float`.
+
+**In plain words:** Gives the thrust coefficient of a nozzle from its area ratio, the ambient pressure ratio and the gas.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `ambientPressureRatio` (no unit): the ambient pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The thrust coefficient (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleThrustCoefficient(2.0, 0.1, 1.4);
+```
+
+### nozzleThrust
+
+`nozzleThrust(double throatArea, double p0, double coefficient)` → `double`.
+
+`nozzleThrust(float throatArea, float p0, float coefficient)` → `float`.
+
+**In plain words:** Gives the thrust of a nozzle from the throat area, the tank pressure and the thrust coefficient.
+
+**Inputs:**
+- `throatArea` (m^2): the throat area.
+- `p0` (Pa): the stagnation pressure.
+- `coefficient` (no unit): the thrust coefficient.
+
+**Result:** The thrust (N).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleThrust(1.0e-3, 1.0e6, 1.5);
+```
+
+### nozzleCharacteristicVelocity
+
+`nozzleCharacteristicVelocity(double t0, double k, double r)` → `double`.
+
+`nozzleCharacteristicVelocity(float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the characteristic velocity of a rocket nozzle from the tank temperature and the gas.
+
+**Inputs:**
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The characteristic velocity (m/s).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleCharacteristicVelocity(300.0, 1.4, 287.05);
+```
+
+### nozzleSpecificImpulse
+
+`nozzleSpecificImpulse(double thrustCoefficient, double characteristicVelocity)` → `double`.
+
+`nozzleSpecificImpulse(float thrustCoefficient, float characteristicVelocity)` → `float`.
+
+**In plain words:** Gives the specific impulse of a rocket nozzle from the thrust coefficient and the characteristic velocity.
+
+**Inputs:**
+- `thrustCoefficient` (no unit): the thrust coefficient.
+- `characteristicVelocity` (m/s): the characteristic velocity.
+
+**Result:** The specific impulse (s).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.nozzleSpecificImpulse(1.5, 1000.0);
+```
+
+### nozzleDischargeMassFlow
+
+`nozzleDischargeMassFlow(double area, double p0, double t0, double backPressure, double k, double r, double dischargeCoefficient)` → `double[]`.
+
+`nozzleDischargeMassFlow(float area, float p0, float t0, float backPressure, float k, float r, float dischargeCoefficient)` → `float[]`.
+
+**In plain words:** Gives the mass flow through a nozzle for a back pressure, with a discharge coefficient, and tells if the throat is choked.
+
+**Inputs:**
+- `area` (m^2): the flow area.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `backPressure` (Pa): the pressure outside the exit plane.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+- `dischargeCoefficient` (no unit): the discharge coefficient.
+
+**Result:** 2 numbers in this order: mass flow (kg/s), choked flag (1.0 or 0.0).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double[] result = FluidCompressible.nozzleDischargeMassFlow(1.0e-3, 1.0e6, 300.0, 6.0e5, 1.4, 287.05, 0.9);
+```
+
+### nozzlePressureRatios
+
+`nozzlePressureRatios(double areaRatio, double k)` → `double[]`.
+
+`nozzlePressureRatios(float areaRatio, float k)` → `float[]`.
+
+**In plain words:** Gives the three exit pressure ratios p/p0 that mark the regimes of a convergent-divergent nozzle.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** 3 numbers in this order: r1, r2, r3, the exit pressure ratios p/p0 (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double[] result = FluidCompressible.nozzlePressureRatios(2.0, 1.4);
+```
+
+### nozzleShockLocation
+
+`nozzleShockLocation(double areaRatio, double backPressureRatio, double k)` → `double[]`.
+
+`nozzleShockLocation(float areaRatio, float backPressureRatio, float k)` → `float[]`.
+
+**In plain words:** Finds the normal shock inside the divergent part of a choked nozzle.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `backPressureRatio` (no unit): the back pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** 4 numbers in this order: shock Mach number, shock area ratio, exit Mach number, total pressure ratio.
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double[] result = FluidCompressible.nozzleShockLocation(2.0, 0.5, 1.4);
+```
+
+### isothermalWorkCompression
+
+`isothermalWorkCompression(double p1, double p2, double t, double z)` → `double`.
+
+`isothermalWorkCompression(float p1, float p2, float t, float z)` → `float`.
+
+**In plain words:** Gives the work to compress a gas at constant temperature.
+
+**Inputs:**
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `t` (K): the gas temperature.
+- `z` (no unit): the compressibility factor.
+
+**Result:** The isothermal work per mole (J/mol).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.isothermalWorkCompression(1.0e5, 1.0e6, 300.0, 1.0);
+```
+
+### isentropicWorkCompression
+
+`isentropicWorkCompression(double t1, double k, double p1, double p2, double z, double eta)` → `double`.
+
+`isentropicWorkCompression(float t1, float k, float p1, float p2, float z, float eta)` → `float`.
+
+**In plain words:** Gives the work to compress a gas along an isentrope, with the compressor efficiency.
+
+**Inputs:**
+- `t1` (K): the inlet temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `z` (no unit): the compressibility factor.
+- `eta` (no unit): the isentropic efficiency.
+
+**Result:** The isentropic work per mole (J/mol).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.isentropicWorkCompression(300.0, 1.4, 1.0e5, 1.0e6, 1.0, 0.78);
+```
+
+### isentropicTRiseCompression
+
+`isentropicTRiseCompression(double t1, double p1, double p2, double k, double eta)` → `double`.
+
+`isentropicTRiseCompression(float t1, float p1, float p2, float k, float eta)` → `float`.
+
+**In plain words:** Gives the outlet temperature of a compressor.
+
+**Inputs:**
+- `t1` (K): the inlet temperature.
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `eta` (no unit): the isentropic efficiency.
+
+**Result:** The temperature rise (K).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.isentropicTRiseCompression(300.0, 1.0e5, 1.0e6, 1.4, 0.78);
+```
+
+### polytropicExponent
+
+`polytropicExponent(double k, double etaP)` → `double`.
+
+`polytropicExponent(float k, float etaP)` → `float`.
+
+**In plain words:** Gives the polytropic exponent from the polytropic efficiency.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaP` (no unit): the polytropic efficiency.
+
+**Result:** The polytropic exponent (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.polytropicExponent(1.4, 0.78);
+```
+
+### polytropicEfficiencyFromExponent
+
+`polytropicEfficiencyFromExponent(double k, double n)` → `double`.
+
+`polytropicEfficiencyFromExponent(float k, float n)` → `float`.
+
+**In plain words:** Gives the polytropic efficiency from the exponent (inverse of `polytropic_exponent`).
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `n` (no unit): the polytropic exponent.
+
+**Result:** The polytropic efficiency (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.polytropicEfficiencyFromExponent(1.4, 1.5);
+```
+
+### isentropicEfficiencyFromPolytropic
+
+`isentropicEfficiencyFromPolytropic(double pressureRatio, double k, double etaP)` → `double`.
+
+`isentropicEfficiencyFromPolytropic(float pressureRatio, float k, float etaP)` → `float`.
+
+**In plain words:** Gives the isentropic efficiency of a compressor from its polytropic efficiency.
+
+**Inputs:**
+- `pressureRatio` (no unit): the pressure ratio p2/p1.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaP` (no unit): the polytropic efficiency.
+
+**Result:** The isentropic efficiency (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.isentropicEfficiencyFromPolytropic(10.0, 1.4, 0.78);
+```
+
+### polytropicEfficiencyFromIsentropic
+
+`polytropicEfficiencyFromIsentropic(double pressureRatio, double k, double etaS)` → `double`.
+
+`polytropicEfficiencyFromIsentropic(float pressureRatio, float k, float etaS)` → `float`.
+
+**In plain words:** Gives the polytropic efficiency from the isentropic efficiency.
+
+**Inputs:**
+- `pressureRatio` (no unit): the pressure ratio p2/p1.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaS` (no unit): the isentropic efficiency.
+
+**Result:** The polytropic efficiency (no unit).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.polytropicEfficiencyFromIsentropic(10.0, 1.4, 0.75);
+```
+
+### compressionPower
+
+`compressionPower(double workPerMol, double molarFlow)` → `double`.
+
+`compressionPower(float workPerMol, float molarFlow)` → `float`.
+
+**In plain words:** Gives the compressor power from the work per mole and the molar flow.
+
+**Inputs:**
+- `workPerMol` (J/mol): the work per mole of gas.
+- `molarFlow` (mol/s): the molar flow.
+
+**Result:** The power (W).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.compressionPower(5000.0, 10.0);
+```
+
+### compressionPowerMass
+
+`compressionPowerMass(double workPerMol, double molarMass, double massFlow)` → `double`.
+
+`compressionPowerMass(float workPerMol, float molarMass, float massFlow)` → `float`.
+
+**In plain words:** Gives the compressor power from the work per mole, the molar mass and the mass flow.
+
+**Inputs:**
+- `workPerMol` (J/mol): the work per mole of gas.
+- `molarMass` (kg/mol): the molar mass.
+- `massFlow` (kg/s): the mass flow.
+
+**Result:** The power (W).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+double result = FluidCompressible.compressionPowerMass(5000.0, 0.029, 1.0);
+```
+
+### nozzleRegime
+
+`nozzleRegime(double areaRatio, double backPressureRatio, double k)` → `int`.
+
+`nozzleRegime(float areaRatio, float backPressureRatio, float k)` → `int`.
+
+**In plain words:** Tells how a convergent-divergent nozzle runs at a given back pressure: subsonic, shock inside, overexpanded, design or underexpanded.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `backPressureRatio` (no unit): the back pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** An int code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+int result = FluidCompressible.nozzleRegime(2.0, 0.5, 1.4);
+```
+
+### pipelineFlow
+
+`pipelineFlow(int formula, PipelineInput input)` → `double`.
+
+`pipelineFlow(int formula, PipelineInputF32 input)` → `float`.
+
+**In plain words:** Gives the gas flow in a long pipeline from the named formula (Weymouth, Panhandle A and B, Spitzglass high pressure, Oliphant, Fritzsche, Muller or IGT).
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+
+**Result:** The volume flow at the standard state (m^3/s).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double result = FluidCompressible.pipelineFlow(0, input);
+```
+
+### pipelineFlowAll
+
+`pipelineFlowAll(PipelineInput input)` → `double[]`.
+
+`pipelineFlowAll(PipelineInputF32 input)` → `float[]`.
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+**Inputs:**
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+
+**Result:** 8 flows (m^3/s) in the order of the formula codes 0 to 7.
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double[] result = FluidCompressible.pipelineFlowAll(input);
+```
+
+### pipelineInletPressure
+
+`pipelineInletPressure(int formula, PipelineInput input, double q)` → `double`.
+
+`pipelineInletPressure(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the inlet pressure that carries a given flow with a given outlet pressure.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The inlet pressure (Pa).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double result = FluidCompressible.pipelineInletPressure(0, input, 30.0);
+```
+
+### pipelineOutletPressure
+
+`pipelineOutletPressure(int formula, PipelineInput input, double q)` → `double`.
+
+`pipelineOutletPressure(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the outlet pressure that results from a given flow and inlet pressure.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The outlet pressure (Pa).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double result = FluidCompressible.pipelineOutletPressure(0, input, 30.0);
+```
+
+### pipelineLength
+
+`pipelineLength(int formula, PipelineInput input, double q)` → `double`.
+
+`pipelineLength(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the pipe length that carries a given flow between two pressures.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The pipe length (m).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double result = FluidCompressible.pipelineLength(0, input, 30.0);
+```
+
+### pipelineDiameter
+
+`pipelineDiameter(int formula, PipelineInput input, double q)` → `double`.
+
+`pipelineDiameter(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the inner diameter that carries a given flow between two pressures.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The pipe inner diameter (m).
+
+**It fails when:**
+- An input is outside its range (`FluidCompressibleException.Kind.INVALID_INPUT`).
+- The result is not a finite number, or the equation has no solution (`FluidCompressibleException.Kind.NO_VALUE`).
+
+**Example:**
+
+```java
+PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+double result = FluidCompressible.pipelineDiameter(0, input, 30.0);
+```
+
 ## Native utility methods
 
 ### errorKind

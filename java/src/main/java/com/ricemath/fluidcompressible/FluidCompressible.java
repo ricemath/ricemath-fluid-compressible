@@ -3588,4 +3588,759 @@ public final class FluidCompressible {
     }
 
     // END GENERATED UNCERTAIN
+
+    // BEGIN GENERATED nozzle-pipeline (tools/capi/gen_nozzle_pipeline_bindings.py)
+
+    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasQ) {
+        java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
+        FunctionDescriptor descriptor = hasQ
+                ? FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, number,
+                        ValueLayout.ADDRESS, ValueLayout.ADDRESS)
+                : FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
+                        ValueLayout.ADDRESS, ValueLayout.ADDRESS);
+        return NativeLibrary.bind(symbol, descriptor);
+    }
+
+    private static Object pipelineCall(MethodHandle handle, boolean single, int count, int formula,
+            double[] fields, boolean hasQ, double q) {
+        try (Arena arena = Arena.ofConfined()) {
+            long width = single ? 4L : 8L;
+            MemorySegment input = arena.allocate(width * fields.length, 8);
+            for (int i = 0; i < fields.length; i++) {
+                if (single) input.setAtIndex(ValueLayout.JAVA_FLOAT, i, (float) fields[i]);
+                else input.setAtIndex(ValueLayout.JAVA_DOUBLE, i, fields[i]);
+            }
+            MemorySegment out = arena.allocate(width * count, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>();
+            args.add(formula);
+            args.add(input);
+            if (hasQ) args.add(single ? (Object) (float) q : (Object) q);
+            args.add(out);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            return single ? out.toArray(ValueLayout.JAVA_FLOAT) : out.toArray(ValueLayout.JAVA_DOUBLE);
+        }
+    }
+
+    private static int computeInt(MethodHandle handle, Object... inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(ValueLayout.JAVA_INT);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(inputs));
+            args.add(out);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            return out.get(ValueLayout.JAVA_INT, 0);
+        }
+    }
+
+    private static final MethodHandle H_NOZZLE_MASS_FLOW_PARAMETER = NativeLibrary.bindCompute("rm_comp_nozzle_mass_flow_parameter", false, 2, false);
+    /**
+     * Computes nozzle mass flow parameter in double precision.
+     * @param mach the flow speed divided by the speed of sound; finite and at least 0 (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return the mass flow parameter at the Mach number (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleMassFlowParameter(double mach, double k) {
+        return compute(H_NOZZLE_MASS_FLOW_PARAMETER, false, mach, k).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_MASS_FLOW_PARAMETER_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_mass_flow_parameter_f32", true, 2, false);
+    /**
+     * Computes nozzle mass flow parameter in float precision. See the double form for the units.
+     * @param mach input value, as in the double form
+     * @param k input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleMassFlowParameter(float mach, float k) {
+        return compute(H_NOZZLE_MASS_FLOW_PARAMETER_F32, true, mach, k).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHOKED_FLOW_PARAMETER = NativeLibrary.bindCompute("rm_comp_nozzle_choked_flow_parameter", false, 1, false);
+    /**
+     * Computes nozzle choked flow parameter in double precision.
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return the mass flow parameter at Mach 1 (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleChokedFlowParameter(double k) {
+        return compute(H_NOZZLE_CHOKED_FLOW_PARAMETER, false, k).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHOKED_FLOW_PARAMETER_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_choked_flow_parameter_f32", true, 1, false);
+    /**
+     * Computes nozzle choked flow parameter in float precision. See the double form for the units.
+     * @param k input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleChokedFlowParameter(float k) {
+        return compute(H_NOZZLE_CHOKED_FLOW_PARAMETER_F32, true, k).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_MASS_FLOW = NativeLibrary.bindCompute("rm_comp_nozzle_mass_flow", false, 6, false);
+    /**
+     * Computes nozzle mass flow in double precision.
+     * @param area the flow area (m^2)
+     * @param mach the flow speed divided by the speed of sound; finite and at least 0 (no unit)
+     * @param p0 the stagnation pressure (Pa)
+     * @param t0 the stagnation temperature (K)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param r the specific gas constant (J/(kg K))
+     * @return the mass flow (kg/s)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleMassFlow(double area, double mach, double p0, double t0, double k, double r) {
+        return compute(H_NOZZLE_MASS_FLOW, false, area, mach, p0, t0, k, r).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_MASS_FLOW_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_mass_flow_f32", true, 6, false);
+    /**
+     * Computes nozzle mass flow in float precision. See the double form for the units.
+     * @param area input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param p0 input value, as in the double form
+     * @param t0 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param r input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleMassFlow(float area, float mach, float p0, float t0, float k, float r) {
+        return compute(H_NOZZLE_MASS_FLOW_F32, true, area, mach, p0, t0, k, r).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHOKED_MASS_FLOW = NativeLibrary.bindCompute("rm_comp_nozzle_choked_mass_flow", false, 5, false);
+    /**
+     * Computes nozzle choked mass flow in double precision.
+     * @param throatArea the throat area (m^2)
+     * @param p0 the stagnation pressure (Pa)
+     * @param t0 the stagnation temperature (K)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param r the specific gas constant (J/(kg K))
+     * @return the mass flow of the choked throat (kg/s)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleChokedMassFlow(double throatArea, double p0, double t0, double k, double r) {
+        return compute(H_NOZZLE_CHOKED_MASS_FLOW, false, throatArea, p0, t0, k, r).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHOKED_MASS_FLOW_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_choked_mass_flow_f32", true, 5, false);
+    /**
+     * Computes nozzle choked mass flow in float precision. See the double form for the units.
+     * @param throatArea input value, as in the double form
+     * @param p0 input value, as in the double form
+     * @param t0 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param r input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleChokedMassFlow(float throatArea, float p0, float t0, float k, float r) {
+        return compute(H_NOZZLE_CHOKED_MASS_FLOW_F32, true, throatArea, p0, t0, k, r).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_THROAT_AREA_FOR_MASS_FLOW = NativeLibrary.bindCompute("rm_comp_nozzle_throat_area_for_mass_flow", false, 5, false);
+    /**
+     * Computes nozzle throat area for mass flow in double precision.
+     * @param mdot the mass flow (kg/s)
+     * @param p0 the stagnation pressure (Pa)
+     * @param t0 the stagnation temperature (K)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param r the specific gas constant (J/(kg K))
+     * @return the throat area that passes the mass flow when choked (m^2)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleThroatAreaForMassFlow(double mdot, double p0, double t0, double k, double r) {
+        return compute(H_NOZZLE_THROAT_AREA_FOR_MASS_FLOW, false, mdot, p0, t0, k, r).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_THROAT_AREA_FOR_MASS_FLOW_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_throat_area_for_mass_flow_f32", true, 5, false);
+    /**
+     * Computes nozzle throat area for mass flow in float precision. See the double form for the units.
+     * @param mdot input value, as in the double form
+     * @param p0 input value, as in the double form
+     * @param t0 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param r input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleThroatAreaForMassFlow(float mdot, float p0, float t0, float k, float r) {
+        return compute(H_NOZZLE_THROAT_AREA_FOR_MASS_FLOW_F32, true, mdot, p0, t0, k, r).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_CRITICAL_PRESSURE_RATIO = NativeLibrary.bindCompute("rm_comp_nozzle_critical_pressure_ratio", false, 1, false);
+    /**
+     * Computes nozzle critical pressure ratio in double precision.
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return the ratio p*/p0 at which the throat chokes (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleCriticalPressureRatio(double k) {
+        return compute(H_NOZZLE_CRITICAL_PRESSURE_RATIO, false, k).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_CRITICAL_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_critical_pressure_ratio_f32", true, 1, false);
+    /**
+     * Computes nozzle critical pressure ratio in float precision. See the double form for the units.
+     * @param k input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleCriticalPressureRatio(float k) {
+        return compute(H_NOZZLE_CRITICAL_PRESSURE_RATIO_F32, true, k).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_THRUST_COEFFICIENT = NativeLibrary.bindCompute("rm_comp_nozzle_thrust_coefficient", false, 3, false);
+    /**
+     * Computes nozzle thrust coefficient in double precision.
+     * @param areaRatio the exit area over the throat area (no unit)
+     * @param ambientPressureRatio the ambient pressure over the stagnation pressure (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return the thrust coefficient (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleThrustCoefficient(double areaRatio, double ambientPressureRatio, double k) {
+        return compute(H_NOZZLE_THRUST_COEFFICIENT, false, areaRatio, ambientPressureRatio, k).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_THRUST_COEFFICIENT_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_thrust_coefficient_f32", true, 3, false);
+    /**
+     * Computes nozzle thrust coefficient in float precision. See the double form for the units.
+     * @param areaRatio input value, as in the double form
+     * @param ambientPressureRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleThrustCoefficient(float areaRatio, float ambientPressureRatio, float k) {
+        return compute(H_NOZZLE_THRUST_COEFFICIENT_F32, true, areaRatio, ambientPressureRatio, k).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_THRUST = NativeLibrary.bindCompute("rm_comp_nozzle_thrust", false, 3, false);
+    /**
+     * Computes nozzle thrust in double precision.
+     * @param throatArea the throat area (m^2)
+     * @param p0 the stagnation pressure (Pa)
+     * @param coefficient the thrust coefficient (no unit)
+     * @return the thrust (N)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleThrust(double throatArea, double p0, double coefficient) {
+        return compute(H_NOZZLE_THRUST, false, throatArea, p0, coefficient).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_THRUST_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_thrust_f32", true, 3, false);
+    /**
+     * Computes nozzle thrust in float precision. See the double form for the units.
+     * @param throatArea input value, as in the double form
+     * @param p0 input value, as in the double form
+     * @param coefficient input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleThrust(float throatArea, float p0, float coefficient) {
+        return compute(H_NOZZLE_THRUST_F32, true, throatArea, p0, coefficient).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHARACTERISTIC_VELOCITY = NativeLibrary.bindCompute("rm_comp_nozzle_characteristic_velocity", false, 3, false);
+    /**
+     * Computes nozzle characteristic velocity in double precision.
+     * @param t0 the stagnation temperature (K)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param r the specific gas constant (J/(kg K))
+     * @return the characteristic velocity (m/s)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleCharacteristicVelocity(double t0, double k, double r) {
+        return compute(H_NOZZLE_CHARACTERISTIC_VELOCITY, false, t0, k, r).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_CHARACTERISTIC_VELOCITY_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_characteristic_velocity_f32", true, 3, false);
+    /**
+     * Computes nozzle characteristic velocity in float precision. See the double form for the units.
+     * @param t0 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param r input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleCharacteristicVelocity(float t0, float k, float r) {
+        return compute(H_NOZZLE_CHARACTERISTIC_VELOCITY_F32, true, t0, k, r).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_SPECIFIC_IMPULSE = NativeLibrary.bindCompute("rm_comp_nozzle_specific_impulse", false, 2, false);
+    /**
+     * Computes nozzle specific impulse in double precision.
+     * @param thrustCoefficient the thrust coefficient (no unit)
+     * @param characteristicVelocity the characteristic velocity (m/s)
+     * @return the specific impulse (s)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double nozzleSpecificImpulse(double thrustCoefficient, double characteristicVelocity) {
+        return compute(H_NOZZLE_SPECIFIC_IMPULSE, false, thrustCoefficient, characteristicVelocity).doubleValue();
+    }
+    private static final MethodHandle H_NOZZLE_SPECIFIC_IMPULSE_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_specific_impulse_f32", true, 2, false);
+    /**
+     * Computes nozzle specific impulse in float precision. See the double form for the units.
+     * @param thrustCoefficient input value, as in the double form
+     * @param characteristicVelocity input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float nozzleSpecificImpulse(float thrustCoefficient, float characteristicVelocity) {
+        return compute(H_NOZZLE_SPECIFIC_IMPULSE_F32, true, thrustCoefficient, characteristicVelocity).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_DISCHARGE_MASS_FLOW = NativeLibrary.bindCompute("rm_comp_nozzle_discharge_mass_flow", false, 7, false);
+    /**
+     * Computes nozzle discharge mass flow in double precision.
+     * @param area the flow area (m^2)
+     * @param p0 the stagnation pressure (Pa)
+     * @param t0 the stagnation temperature (K)
+     * @param backPressure the pressure outside the exit plane (Pa)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param r the specific gas constant (J/(kg K))
+     * @param dischargeCoefficient the discharge coefficient (no unit)
+     * @return 2 numbers in this order: mass flow (kg/s), choked flag (1.0 or 0.0)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] nozzleDischargeMassFlow(double area, double p0, double t0, double backPressure, double k, double r, double dischargeCoefficient) {
+        return computeMany(H_NOZZLE_DISCHARGE_MASS_FLOW, 2, area, p0, t0, backPressure, k, r, dischargeCoefficient);
+    }
+    private static final MethodHandle H_NOZZLE_DISCHARGE_MASS_FLOW_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_discharge_mass_flow_f32", true, 7, false);
+    /**
+     * Computes nozzle discharge mass flow in float precision. See the double form for the units.
+     * @param area input value, as in the double form
+     * @param p0 input value, as in the double form
+     * @param t0 input value, as in the double form
+     * @param backPressure input value, as in the double form
+     * @param k input value, as in the double form
+     * @param r input value, as in the double form
+     * @param dischargeCoefficient input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] nozzleDischargeMassFlow(float area, float p0, float t0, float backPressure, float k, float r, float dischargeCoefficient) {
+        return computeMany32(H_NOZZLE_DISCHARGE_MASS_FLOW_F32, 2, area, p0, t0, backPressure, k, r, dischargeCoefficient);
+    }
+    private static final MethodHandle H_NOZZLE_PRESSURE_RATIOS = NativeLibrary.bindCompute("rm_comp_nozzle_pressure_ratios", false, 2, false);
+    /**
+     * Computes nozzle pressure ratios in double precision.
+     * @param areaRatio the exit area over the throat area (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return 3 numbers in this order: r1, r2, r3, the exit pressure ratios p/p0 (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] nozzlePressureRatios(double areaRatio, double k) {
+        return computeMany(H_NOZZLE_PRESSURE_RATIOS, 3, areaRatio, k);
+    }
+    private static final MethodHandle H_NOZZLE_PRESSURE_RATIOS_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_pressure_ratios_f32", true, 2, false);
+    /**
+     * Computes nozzle pressure ratios in float precision. See the double form for the units.
+     * @param areaRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] nozzlePressureRatios(float areaRatio, float k) {
+        return computeMany32(H_NOZZLE_PRESSURE_RATIOS_F32, 3, areaRatio, k);
+    }
+    private static final MethodHandle H_NOZZLE_SHOCK_LOCATION = NativeLibrary.bindCompute("rm_comp_nozzle_shock_location", false, 3, false);
+    /**
+     * Computes nozzle shock location in double precision.
+     * @param areaRatio the exit area over the throat area (no unit)
+     * @param backPressureRatio the back pressure over the stagnation pressure (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return 4 numbers in this order: shock Mach number, shock area ratio, exit Mach number, total pressure ratio
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] nozzleShockLocation(double areaRatio, double backPressureRatio, double k) {
+        return computeMany(H_NOZZLE_SHOCK_LOCATION, 4, areaRatio, backPressureRatio, k);
+    }
+    private static final MethodHandle H_NOZZLE_SHOCK_LOCATION_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_shock_location_f32", true, 3, false);
+    /**
+     * Computes nozzle shock location in float precision. See the double form for the units.
+     * @param areaRatio input value, as in the double form
+     * @param backPressureRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] nozzleShockLocation(float areaRatio, float backPressureRatio, float k) {
+        return computeMany32(H_NOZZLE_SHOCK_LOCATION_F32, 4, areaRatio, backPressureRatio, k);
+    }
+    private static final MethodHandle H_ISOTHERMAL_WORK_COMPRESSION = NativeLibrary.bindCompute("rm_comp_isothermal_work_compression", false, 4, false);
+    /**
+     * Computes isothermal work compression in double precision.
+     * @param p1 the inlet pressure (Pa)
+     * @param p2 the outlet pressure (Pa)
+     * @param t the gas temperature (K)
+     * @param z the compressibility factor (no unit)
+     * @return the isothermal work per mole (J/mol)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isothermalWorkCompression(double p1, double p2, double t, double z) {
+        return compute(H_ISOTHERMAL_WORK_COMPRESSION, false, p1, p2, t, z).doubleValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_WORK_COMPRESSION_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_work_compression_f32", true, 4, false);
+    /**
+     * Computes isothermal work compression in float precision. See the double form for the units.
+     * @param p1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param t input value, as in the double form
+     * @param z input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isothermalWorkCompression(float p1, float p2, float t, float z) {
+        return compute(H_ISOTHERMAL_WORK_COMPRESSION_F32, true, p1, p2, t, z).floatValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_WORK_COMPRESSION = NativeLibrary.bindCompute("rm_comp_isentropic_work_compression", false, 6, false);
+    /**
+     * Computes isentropic work compression in double precision.
+     * @param t1 the inlet temperature (K)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param p1 the inlet pressure (Pa)
+     * @param p2 the outlet pressure (Pa)
+     * @param z the compressibility factor (no unit)
+     * @param eta the isentropic efficiency (no unit)
+     * @return the isentropic work per mole (J/mol)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isentropicWorkCompression(double t1, double k, double p1, double p2, double z, double eta) {
+        return compute(H_ISENTROPIC_WORK_COMPRESSION, false, t1, k, p1, p2, z, eta).doubleValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_WORK_COMPRESSION_F32 = NativeLibrary.bindCompute("rm_comp_isentropic_work_compression_f32", true, 6, false);
+    /**
+     * Computes isentropic work compression in float precision. See the double form for the units.
+     * @param t1 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param p1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param z input value, as in the double form
+     * @param eta input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isentropicWorkCompression(float t1, float k, float p1, float p2, float z, float eta) {
+        return compute(H_ISENTROPIC_WORK_COMPRESSION_F32, true, t1, k, p1, p2, z, eta).floatValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_T_RISE_COMPRESSION = NativeLibrary.bindCompute("rm_comp_isentropic_t_rise_compression", false, 5, false);
+    /**
+     * Computes isentropic t rise compression in double precision.
+     * @param t1 the inlet temperature (K)
+     * @param p1 the inlet pressure (Pa)
+     * @param p2 the outlet pressure (Pa)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param eta the isentropic efficiency (no unit)
+     * @return the temperature rise (K)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isentropicTRiseCompression(double t1, double p1, double p2, double k, double eta) {
+        return compute(H_ISENTROPIC_T_RISE_COMPRESSION, false, t1, p1, p2, k, eta).doubleValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_T_RISE_COMPRESSION_F32 = NativeLibrary.bindCompute("rm_comp_isentropic_t_rise_compression_f32", true, 5, false);
+    /**
+     * Computes isentropic t rise compression in float precision. See the double form for the units.
+     * @param t1 input value, as in the double form
+     * @param p1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param k input value, as in the double form
+     * @param eta input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isentropicTRiseCompression(float t1, float p1, float p2, float k, float eta) {
+        return compute(H_ISENTROPIC_T_RISE_COMPRESSION_F32, true, t1, p1, p2, k, eta).floatValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EXPONENT = NativeLibrary.bindCompute("rm_comp_polytropic_exponent", false, 2, false);
+    /**
+     * Computes polytropic exponent in double precision.
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param etaP the polytropic efficiency (no unit)
+     * @return the polytropic exponent (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double polytropicExponent(double k, double etaP) {
+        return compute(H_POLYTROPIC_EXPONENT, false, k, etaP).doubleValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EXPONENT_F32 = NativeLibrary.bindCompute("rm_comp_polytropic_exponent_f32", true, 2, false);
+    /**
+     * Computes polytropic exponent in float precision. See the double form for the units.
+     * @param k input value, as in the double form
+     * @param etaP input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float polytropicExponent(float k, float etaP) {
+        return compute(H_POLYTROPIC_EXPONENT_F32, true, k, etaP).floatValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EFFICIENCY_FROM_EXPONENT = NativeLibrary.bindCompute("rm_comp_polytropic_efficiency_from_exponent", false, 2, false);
+    /**
+     * Computes polytropic efficiency from exponent in double precision.
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param n the polytropic exponent (no unit)
+     * @return the polytropic efficiency (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double polytropicEfficiencyFromExponent(double k, double n) {
+        return compute(H_POLYTROPIC_EFFICIENCY_FROM_EXPONENT, false, k, n).doubleValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EFFICIENCY_FROM_EXPONENT_F32 = NativeLibrary.bindCompute("rm_comp_polytropic_efficiency_from_exponent_f32", true, 2, false);
+    /**
+     * Computes polytropic efficiency from exponent in float precision. See the double form for the units.
+     * @param k input value, as in the double form
+     * @param n input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float polytropicEfficiencyFromExponent(float k, float n) {
+        return compute(H_POLYTROPIC_EFFICIENCY_FROM_EXPONENT_F32, true, k, n).floatValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC = NativeLibrary.bindCompute("rm_comp_isentropic_efficiency_from_polytropic", false, 3, false);
+    /**
+     * Computes isentropic efficiency from polytropic in double precision.
+     * @param pressureRatio the pressure ratio p2/p1 (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param etaP the polytropic efficiency (no unit)
+     * @return the isentropic efficiency (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isentropicEfficiencyFromPolytropic(double pressureRatio, double k, double etaP) {
+        return compute(H_ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC, false, pressureRatio, k, etaP).doubleValue();
+    }
+    private static final MethodHandle H_ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC_F32 = NativeLibrary.bindCompute("rm_comp_isentropic_efficiency_from_polytropic_f32", true, 3, false);
+    /**
+     * Computes isentropic efficiency from polytropic in float precision. See the double form for the units.
+     * @param pressureRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @param etaP input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isentropicEfficiencyFromPolytropic(float pressureRatio, float k, float etaP) {
+        return compute(H_ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC_F32, true, pressureRatio, k, etaP).floatValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC = NativeLibrary.bindCompute("rm_comp_polytropic_efficiency_from_isentropic", false, 3, false);
+    /**
+     * Computes polytropic efficiency from isentropic in double precision.
+     * @param pressureRatio the pressure ratio p2/p1 (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @param etaS the isentropic efficiency (no unit)
+     * @return the polytropic efficiency (no unit)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double polytropicEfficiencyFromIsentropic(double pressureRatio, double k, double etaS) {
+        return compute(H_POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC, false, pressureRatio, k, etaS).doubleValue();
+    }
+    private static final MethodHandle H_POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC_F32 = NativeLibrary.bindCompute("rm_comp_polytropic_efficiency_from_isentropic_f32", true, 3, false);
+    /**
+     * Computes polytropic efficiency from isentropic in float precision. See the double form for the units.
+     * @param pressureRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @param etaS input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float polytropicEfficiencyFromIsentropic(float pressureRatio, float k, float etaS) {
+        return compute(H_POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC_F32, true, pressureRatio, k, etaS).floatValue();
+    }
+    private static final MethodHandle H_COMPRESSION_POWER = NativeLibrary.bindCompute("rm_comp_compression_power", false, 2, false);
+    /**
+     * Computes compression power in double precision.
+     * @param workPerMol the work per mole of gas (J/mol)
+     * @param molarFlow the molar flow (mol/s)
+     * @return the power (W)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double compressionPower(double workPerMol, double molarFlow) {
+        return compute(H_COMPRESSION_POWER, false, workPerMol, molarFlow).doubleValue();
+    }
+    private static final MethodHandle H_COMPRESSION_POWER_F32 = NativeLibrary.bindCompute("rm_comp_compression_power_f32", true, 2, false);
+    /**
+     * Computes compression power in float precision. See the double form for the units.
+     * @param workPerMol input value, as in the double form
+     * @param molarFlow input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float compressionPower(float workPerMol, float molarFlow) {
+        return compute(H_COMPRESSION_POWER_F32, true, workPerMol, molarFlow).floatValue();
+    }
+    private static final MethodHandle H_COMPRESSION_POWER_MASS = NativeLibrary.bindCompute("rm_comp_compression_power_mass", false, 3, false);
+    /**
+     * Computes compression power mass in double precision.
+     * @param workPerMol the work per mole of gas (J/mol)
+     * @param molarMass the molar mass (kg/mol)
+     * @param massFlow the mass flow (kg/s)
+     * @return the power (W)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double compressionPowerMass(double workPerMol, double molarMass, double massFlow) {
+        return compute(H_COMPRESSION_POWER_MASS, false, workPerMol, molarMass, massFlow).doubleValue();
+    }
+    private static final MethodHandle H_COMPRESSION_POWER_MASS_F32 = NativeLibrary.bindCompute("rm_comp_compression_power_mass_f32", true, 3, false);
+    /**
+     * Computes compression power mass in float precision. See the double form for the units.
+     * @param workPerMol input value, as in the double form
+     * @param molarMass input value, as in the double form
+     * @param massFlow input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float compressionPowerMass(float workPerMol, float molarMass, float massFlow) {
+        return compute(H_COMPRESSION_POWER_MASS_F32, true, workPerMol, molarMass, massFlow).floatValue();
+    }
+    private static final MethodHandle H_NOZZLE_REGIME = NativeLibrary.bindCompute("rm_comp_nozzle_regime", false, 3, false);
+    /**
+     * Computes nozzle regime in double precision.
+     * @param areaRatio the exit area over the throat area (no unit)
+     * @param backPressureRatio the back pressure over the stagnation pressure (no unit)
+     * @param k the ratio of specific heats of the gas; finite and greater than 1 (no unit)
+     * @return an int code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static int nozzleRegime(double areaRatio, double backPressureRatio, double k) {
+        return computeInt(H_NOZZLE_REGIME, areaRatio, backPressureRatio, k);
+    }
+    private static final MethodHandle H_NOZZLE_REGIME_F32 = NativeLibrary.bindCompute("rm_comp_nozzle_regime_f32", true, 3, false);
+    /**
+     * Computes nozzle regime in float precision. See the double form for the units.
+     * @param areaRatio input value, as in the double form
+     * @param backPressureRatio input value, as in the double form
+     * @param k input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static int nozzleRegime(float areaRatio, float backPressureRatio, float k) {
+        return computeInt(H_NOZZLE_REGIME_F32, areaRatio, backPressureRatio, k);
+    }
+    private static final MethodHandle H_PIPELINE_FLOW = pipelineHandle("rm_comp_pipeline_flow", false, false);
+    /**
+     * Computes pipeline flow in double precision.
+     * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @return the volume flow at the standard state (m^3/s)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double pipelineFlow(int formula, PipelineInput input) {
+        return ((double[]) pipelineCall(H_PIPELINE_FLOW, false, 1, formula, input.fields(), false, 0.0))[0];
+    }
+    private static final MethodHandle H_PIPELINE_FLOW_F32 = pipelineHandle("rm_comp_pipeline_flow_f32", true, false);
+    /**
+     * Computes pipeline flow in float precision. See the double form for the units.
+     * @param formula input value, as in the double form
+     * @param input input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float pipelineFlow(int formula, PipelineInputF32 input) {
+        return ((float[]) pipelineCall(H_PIPELINE_FLOW_F32, true, 1, formula, input.fields(), false, 0.0))[0];
+    }
+    private static final MethodHandle H_PIPELINE_FLOW_ALL = pipelineHandle("rm_comp_pipeline_flow_all", false, false);
+    /**
+     * Computes pipeline flow all in double precision.
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @return 8 flows (m^3/s) in the order of the formula codes 0 to 7
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] pipelineFlowAll(PipelineInput input) {
+        return (double[]) pipelineCall(H_PIPELINE_FLOW_ALL, false, 8, 0, input.fields(), false, 0.0);
+    }
+    private static final MethodHandle H_PIPELINE_FLOW_ALL_F32 = pipelineHandle("rm_comp_pipeline_flow_all_f32", true, false);
+    /**
+     * Computes pipeline flow all in float precision. See the double form for the units.
+     * @param input input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] pipelineFlowAll(PipelineInputF32 input) {
+        return (float[]) pipelineCall(H_PIPELINE_FLOW_ALL_F32, true, 8, 0, input.fields(), false, 0.0);
+    }
+    private static final MethodHandle H_PIPELINE_INLET_PRESSURE = pipelineHandle("rm_comp_pipeline_inlet_pressure", false, true);
+    /**
+     * Computes pipeline inlet pressure in double precision.
+     * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @param q the volume flow at the standard state (m^3/s)
+     * @return the inlet pressure (Pa)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double pipelineInletPressure(int formula, PipelineInput input, double q) {
+        return ((double[]) pipelineCall(H_PIPELINE_INLET_PRESSURE, false, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_INLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_inlet_pressure_f32", true, true);
+    /**
+     * Computes pipeline inlet pressure in float precision. See the double form for the units.
+     * @param formula input value, as in the double form
+     * @param input input value, as in the double form
+     * @param q input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float pipelineInletPressure(int formula, PipelineInputF32 input, float q) {
+        return ((float[]) pipelineCall(H_PIPELINE_INLET_PRESSURE_F32, true, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE = pipelineHandle("rm_comp_pipeline_outlet_pressure", false, true);
+    /**
+     * Computes pipeline outlet pressure in double precision.
+     * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @param q the volume flow at the standard state (m^3/s)
+     * @return the outlet pressure (Pa)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double pipelineOutletPressure(int formula, PipelineInput input, double q) {
+        return ((double[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE, false, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_outlet_pressure_f32", true, true);
+    /**
+     * Computes pipeline outlet pressure in float precision. See the double form for the units.
+     * @param formula input value, as in the double form
+     * @param input input value, as in the double form
+     * @param q input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float pipelineOutletPressure(int formula, PipelineInputF32 input, float q) {
+        return ((float[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE_F32, true, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_LENGTH = pipelineHandle("rm_comp_pipeline_length", false, true);
+    /**
+     * Computes pipeline length in double precision.
+     * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @param q the volume flow at the standard state (m^3/s)
+     * @return the pipe length (m)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double pipelineLength(int formula, PipelineInput input, double q) {
+        return ((double[]) pipelineCall(H_PIPELINE_LENGTH, false, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_LENGTH_F32 = pipelineHandle("rm_comp_pipeline_length_f32", true, true);
+    /**
+     * Computes pipeline length in float precision. See the double form for the units.
+     * @param formula input value, as in the double form
+     * @param input input value, as in the double form
+     * @param q input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float pipelineLength(int formula, PipelineInputF32 input, float q) {
+        return ((float[]) pipelineCall(H_PIPELINE_LENGTH_F32, true, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_DIAMETER = pipelineHandle("rm_comp_pipeline_diameter", false, true);
+    /**
+     * Computes pipeline diameter in double precision.
+     * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
+     * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
+     * @param q the volume flow at the standard state (m^3/s)
+     * @return the pipe inner diameter (m)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double pipelineDiameter(int formula, PipelineInput input, double q) {
+        return ((double[]) pipelineCall(H_PIPELINE_DIAMETER, false, 1, formula, input.fields(), true, q))[0];
+    }
+    private static final MethodHandle H_PIPELINE_DIAMETER_F32 = pipelineHandle("rm_comp_pipeline_diameter_f32", true, true);
+    /**
+     * Computes pipeline diameter in float precision. See the double form for the units.
+     * @param formula input value, as in the double form
+     * @param input input value, as in the double form
+     * @param q input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float pipelineDiameter(int formula, PipelineInputF32 input, float q) {
+        return ((float[]) pipelineCall(H_PIPELINE_DIAMETER_F32, true, 1, formula, input.fields(), true, q))[0];
+    }
+
+    // END GENERATED nozzle-pipeline
 }
