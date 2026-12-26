@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_fortran_x28 as x28  # noqa: E402
+import gen_fortran_x28 as x28
 
 ROOT = Path(__file__).resolve().parents[1]
 # Count of numbers that the C function writes to out.
@@ -27,10 +27,7 @@ COUNT = {
 KIND = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "integer(c_int32_t)"}
 
 
-def header_functions() -> list[tuple[str, list[tuple[str, str]]]]:
-    """Return the double functions of the pipe flow header (shared parser of the x28 generator)."""
-    return x28.header_functions("capi/include/ricemath_fluid_compressible_pipe_flow.h")
-
+HEADER = "capi/include/ricemath_fluid_compressible_pipe_flow.h"
 
 declarations = x28.declarations
 
@@ -53,7 +50,7 @@ def wrap(line: str, limit: int = 110) -> str:
 
 def source() -> str:
     """Return the text of the module."""
-    functions = [(n, a) for n, a in header_functions() if not n.endswith("_f32")]
+    functions = [(n, a) for n, a in x28.header_functions(HEADER) if not n.endswith("_f32")]
     out = [
         (
             "! Made by tools/gen_fortran_pipe_flow.py from "
