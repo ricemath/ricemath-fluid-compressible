@@ -244,7 +244,10 @@ fn same(a: f64, b: f64) -> bool {
 
 /// Element `(i, j)` of a square matrix; NaN for an index out of range, which no caller reaches.
 fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
-    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(f64::NAN)
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
 }
 
 /// Sets element `(i, j)` of a square matrix; an index out of range is ignored (no caller reaches it).
