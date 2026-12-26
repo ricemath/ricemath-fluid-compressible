@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored copy of the shared number crate against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -17,17 +16,18 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def check(folder: Path) -> list[str]:
-    snap = folder / "SNAPSHOT"
-    if not snap.is_file() or snap.is_symlink():
-        return [f"{snap}: SNAPSHOT is missing"]
+def read_want(snap: Path) -> dict[str, str]:
     want: dict[str, str] = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
         parts = line.split(" ", 2)
         if len(parts) == 3 and parts[0] == "file":
             want[parts[2]] = parts[1]
-    problems = []
-    seen = set()
+    return want
+
+
+def scan(folder: Path, want: dict[str, str]) -> tuple[list[str], set[str]]:
+    problems: list[str] = []
+    seen: set[str] = set()
     for dirpath, dirnames, filenames in os.walk(folder, followlinks=False):
         for name in dirnames + filenames:
             full = Path(dirpath) / name
@@ -38,6 +38,15 @@ def check(folder: Path) -> list[str]:
                 seen.add(rel)
                 if rel not in want:
                     problems.append(f"{rel}: extra file")
+    return problems, seen
+
+
+def check(folder: Path) -> list[str]:
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
+        return [f"{snap}: SNAPSHOT is missing"]
+    want = read_want(snap)
+    problems, seen = scan(folder, want)
     for rel, digest in sorted(want.items()):
         full = folder / rel
         if rel not in seen:
@@ -69,9 +78,9 @@ def self_test() -> int:
             shutil.copytree(DEFAULT, dst)
             return dst
 
-        assert check(fresh()) == [], "an unchanged copy must pass"
+        assert not check(fresh()), "an unchanged copy must pass"
         d = fresh()
-        with open(d / "src" / "measured.rs", "ab") as f:
+        with (d / "src" / "measured.rs").open("ab") as f:
             f.write(b" ")
         r = check(d)
         assert r and "src/measured.rs" in r[0], r
