@@ -25,6 +25,7 @@ internal static class Program
             Replay(root, single: true);
             Errors();
             PipeFlowX28Tests.Run(root);
+            NozzlePipelineTests.Run(root);
             UncertainX28Tests.Run(root);
             UncertainCallsTests.Run(root);
             Threads();

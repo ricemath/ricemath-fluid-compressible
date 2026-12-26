@@ -1449,6 +1449,538 @@ Each function below has a `double` method and a `float` method. A function with 
 
 **It fails when:** An input is outside its allowed range (`ErrorKind.InvalidInput`).
 
+### NozzleMassFlowParameter
+
+`NozzleMassFlowParameter(double mach, double k)` → `double`; the `float` form `NozzleMassFlowParameter(float mach, float k)` → `float`.
+
+**In plain words:** Gives the mass flow parameter of a nozzle at a Mach number. You need it to find the mass flow from the tank state.
+
+**Inputs:**
+- `mach` (no unit): the flow speed divided by the speed of sound; finite and at least 0.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The mass flow parameter at the Mach number (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleMassFlowParameter(1.0, 1.4);
+```
+
+### NozzleChokedFlowParameter
+
+`NozzleChokedFlowParameter(double k)` → `double`; the `float` form `NozzleChokedFlowParameter(float k)` → `float`.
+
+**In plain words:** Gives the mass flow parameter of a nozzle at Mach 1. It is the largest value that the throat can pass.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The mass flow parameter at Mach 1 (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleChokedFlowParameter(1.4);
+```
+
+### NozzleMassFlow
+
+`NozzleMassFlow(double area, double mach, double p0, double t0, double k, double r)` → `double`; the `float` form `NozzleMassFlow(float area, float mach, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the mass flow through a nozzle section from its area, Mach number and tank state.
+
+**Inputs:**
+- `area` (m^2): the flow area.
+- `mach` (no unit): the flow speed divided by the speed of sound; finite and at least 0.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The mass flow (kg/s).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleMassFlow(1.0e-3, 1.0, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### NozzleChokedMassFlow
+
+`NozzleChokedMassFlow(double throatArea, double p0, double t0, double k, double r)` → `double`; the `float` form `NozzleChokedMassFlow(float throatArea, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the mass flow of a choked throat from its area and the tank state.
+
+**Inputs:**
+- `throatArea` (m^2): the throat area.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The mass flow of the choked throat (kg/s).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleChokedMassFlow(1.0e-3, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### NozzleThroatAreaForMassFlow
+
+`NozzleThroatAreaForMassFlow(double mdot, double p0, double t0, double k, double r)` → `double`; the `float` form `NozzleThroatAreaForMassFlow(float mdot, float p0, float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the throat area that passes a wanted mass flow when the throat is choked.
+
+**Inputs:**
+- `mdot` (kg/s): the mass flow.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The throat area that passes the mass flow when choked (m^2).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleThroatAreaForMassFlow(2.0, 1.0e6, 300.0, 1.4, 287.05);
+```
+
+### NozzleCriticalPressureRatio
+
+`NozzleCriticalPressureRatio(double k)` → `double`; the `float` form `NozzleCriticalPressureRatio(float k)` → `float`.
+
+**In plain words:** Gives the pressure ratio at which the throat of a nozzle chokes.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleCriticalPressureRatio(1.4);
+```
+
+### NozzleThrustCoefficient
+
+`NozzleThrustCoefficient(double areaRatio, double ambientPressureRatio, double k)` → `double`; the `float` form `NozzleThrustCoefficient(float areaRatio, float ambientPressureRatio, float k)` → `float`.
+
+**In plain words:** Gives the thrust coefficient of a nozzle from its area ratio, the ambient pressure ratio and the gas.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `ambientPressureRatio` (no unit): the ambient pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** The thrust coefficient (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleThrustCoefficient(2.0, 0.1, 1.4);
+```
+
+### NozzleThrust
+
+`NozzleThrust(double throatArea, double p0, double coefficient)` → `double`; the `float` form `NozzleThrust(float throatArea, float p0, float coefficient)` → `float`.
+
+**In plain words:** Gives the thrust of a nozzle from the throat area, the tank pressure and the thrust coefficient.
+
+**Inputs:**
+- `throatArea` (m^2): the throat area.
+- `p0` (Pa): the stagnation pressure.
+- `coefficient` (no unit): the thrust coefficient.
+
+**Result:** The thrust (N).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleThrust(1.0e-3, 1.0e6, 1.5);
+```
+
+### NozzleCharacteristicVelocity
+
+`NozzleCharacteristicVelocity(double t0, double k, double r)` → `double`; the `float` form `NozzleCharacteristicVelocity(float t0, float k, float r)` → `float`.
+
+**In plain words:** Gives the characteristic velocity of a rocket nozzle from the tank temperature and the gas.
+
+**Inputs:**
+- `t0` (K): the stagnation temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+
+**Result:** The characteristic velocity (m/s).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleCharacteristicVelocity(300.0, 1.4, 287.05);
+```
+
+### NozzleSpecificImpulse
+
+`NozzleSpecificImpulse(double thrustCoefficient, double characteristicVelocity)` → `double`; the `float` form `NozzleSpecificImpulse(float thrustCoefficient, float characteristicVelocity)` → `float`.
+
+**In plain words:** Gives the specific impulse of a rocket nozzle from the thrust coefficient and the characteristic velocity.
+
+**Inputs:**
+- `thrustCoefficient` (no unit): the thrust coefficient.
+- `characteristicVelocity` (m/s): the characteristic velocity.
+
+**Result:** The specific impulse (s).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleSpecificImpulse(1.5, 1000.0);
+```
+
+### NozzleDischargeMassFlow
+
+`NozzleDischargeMassFlow(double area, double p0, double t0, double backPressure, double k, double r, double dischargeCoefficient)` → `double[]`; the `float` form `NozzleDischargeMassFlow(float area, float p0, float t0, float backPressure, float k, float r, float dischargeCoefficient)` → `float[]`.
+
+**In plain words:** Gives the mass flow through a nozzle for a back pressure, with a discharge coefficient, and tells if the throat is choked.
+
+**Inputs:**
+- `area` (m^2): the flow area.
+- `p0` (Pa): the stagnation pressure.
+- `t0` (K): the stagnation temperature.
+- `backPressure` (Pa): the pressure outside the exit plane.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `r` (J/(kg K)): the specific gas constant.
+- `dischargeCoefficient` (no unit): the discharge coefficient.
+
+**Result:** 2 numbers in this order: mass flow (kg/s), choked flag (1.0 or 0.0).
+
+**Example:**
+```csharp
+var result = Compressible.NozzleDischargeMassFlow(1.0e-3, 1.0e6, 300.0, 6.0e5, 1.4, 287.05, 0.9);
+```
+
+### NozzlePressureRatios
+
+`NozzlePressureRatios(double areaRatio, double k)` → `double[]`; the `float` form `NozzlePressureRatios(float areaRatio, float k)` → `float[]`.
+
+**In plain words:** Gives the three exit pressure ratios p/p0 that mark the regimes of a convergent-divergent nozzle.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** 3 numbers in this order: r1, r2, r3, the exit pressure ratios p/p0 (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.NozzlePressureRatios(2.0, 1.4);
+```
+
+### NozzleShockLocation
+
+`NozzleShockLocation(double areaRatio, double backPressureRatio, double k)` → `double[]`; the `float` form `NozzleShockLocation(float areaRatio, float backPressureRatio, float k)` → `float[]`.
+
+**In plain words:** Finds the normal shock inside the divergent part of a choked nozzle.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `backPressureRatio` (no unit): the back pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** 4 numbers in this order: shock Mach number, shock area ratio, exit Mach number, total pressure ratio.
+
+**Example:**
+```csharp
+var result = Compressible.NozzleShockLocation(2.0, 0.5, 1.4);
+```
+
+### IsothermalWorkCompression
+
+`IsothermalWorkCompression(double p1, double p2, double t, double z)` → `double`; the `float` form `IsothermalWorkCompression(float p1, float p2, float t, float z)` → `float`.
+
+**In plain words:** Gives the work to compress a gas at constant temperature.
+
+**Inputs:**
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `t` (K): the gas temperature.
+- `z` (no unit): the compressibility factor.
+
+**Result:** The isothermal work per mole (J/mol).
+
+**Example:**
+```csharp
+var result = Compressible.IsothermalWorkCompression(1.0e5, 1.0e6, 300.0, 1.0);
+```
+
+### IsentropicWorkCompression
+
+`IsentropicWorkCompression(double t1, double k, double p1, double p2, double z, double eta)` → `double`; the `float` form `IsentropicWorkCompression(float t1, float k, float p1, float p2, float z, float eta)` → `float`.
+
+**In plain words:** Gives the work to compress a gas along an isentrope, with the compressor efficiency.
+
+**Inputs:**
+- `t1` (K): the inlet temperature.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `z` (no unit): the compressibility factor.
+- `eta` (no unit): the isentropic efficiency.
+
+**Result:** The isentropic work per mole (J/mol).
+
+**Example:**
+```csharp
+var result = Compressible.IsentropicWorkCompression(300.0, 1.4, 1.0e5, 1.0e6, 1.0, 0.78);
+```
+
+### IsentropicTRiseCompression
+
+`IsentropicTRiseCompression(double t1, double p1, double p2, double k, double eta)` → `double`; the `float` form `IsentropicTRiseCompression(float t1, float p1, float p2, float k, float eta)` → `float`.
+
+**In plain words:** Gives the outlet temperature of a compressor.
+
+**Inputs:**
+- `t1` (K): the inlet temperature.
+- `p1` (Pa): the inlet pressure.
+- `p2` (Pa): the outlet pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `eta` (no unit): the isentropic efficiency.
+
+**Result:** The temperature rise (K).
+
+**Example:**
+```csharp
+var result = Compressible.IsentropicTRiseCompression(300.0, 1.0e5, 1.0e6, 1.4, 0.78);
+```
+
+### PolytropicExponent
+
+`PolytropicExponent(double k, double etaP)` → `double`; the `float` form `PolytropicExponent(float k, float etaP)` → `float`.
+
+**In plain words:** Gives the polytropic exponent from the polytropic efficiency.
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaP` (no unit): the polytropic efficiency.
+
+**Result:** The polytropic exponent (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.PolytropicExponent(1.4, 0.78);
+```
+
+### PolytropicEfficiencyFromExponent
+
+`PolytropicEfficiencyFromExponent(double k, double n)` → `double`; the `float` form `PolytropicEfficiencyFromExponent(float k, float n)` → `float`.
+
+**In plain words:** Gives the polytropic efficiency from the exponent (inverse of `polytropic_exponent`).
+
+**Inputs:**
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `n` (no unit): the polytropic exponent.
+
+**Result:** The polytropic efficiency (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.PolytropicEfficiencyFromExponent(1.4, 1.5);
+```
+
+### IsentropicEfficiencyFromPolytropic
+
+`IsentropicEfficiencyFromPolytropic(double pressureRatio, double k, double etaP)` → `double`; the `float` form `IsentropicEfficiencyFromPolytropic(float pressureRatio, float k, float etaP)` → `float`.
+
+**In plain words:** Gives the isentropic efficiency of a compressor from its polytropic efficiency.
+
+**Inputs:**
+- `pressureRatio` (no unit): the pressure ratio p2/p1.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaP` (no unit): the polytropic efficiency.
+
+**Result:** The isentropic efficiency (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.IsentropicEfficiencyFromPolytropic(10.0, 1.4, 0.78);
+```
+
+### PolytropicEfficiencyFromIsentropic
+
+`PolytropicEfficiencyFromIsentropic(double pressureRatio, double k, double etaS)` → `double`; the `float` form `PolytropicEfficiencyFromIsentropic(float pressureRatio, float k, float etaS)` → `float`.
+
+**In plain words:** Gives the polytropic efficiency from the isentropic efficiency.
+
+**Inputs:**
+- `pressureRatio` (no unit): the pressure ratio p2/p1.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+- `etaS` (no unit): the isentropic efficiency.
+
+**Result:** The polytropic efficiency (no unit).
+
+**Example:**
+```csharp
+var result = Compressible.PolytropicEfficiencyFromIsentropic(10.0, 1.4, 0.75);
+```
+
+### CompressionPower
+
+`CompressionPower(double workPerMol, double molarFlow)` → `double`; the `float` form `CompressionPower(float workPerMol, float molarFlow)` → `float`.
+
+**In plain words:** Gives the compressor power from the work per mole and the molar flow.
+
+**Inputs:**
+- `workPerMol` (J/mol): the work per mole of gas.
+- `molarFlow` (mol/s): the molar flow.
+
+**Result:** The power (W).
+
+**Example:**
+```csharp
+var result = Compressible.CompressionPower(5000.0, 10.0);
+```
+
+### CompressionPowerMass
+
+`CompressionPowerMass(double workPerMol, double molarMass, double massFlow)` → `double`; the `float` form `CompressionPowerMass(float workPerMol, float molarMass, float massFlow)` → `float`.
+
+**In plain words:** Gives the compressor power from the work per mole, the molar mass and the mass flow.
+
+**Inputs:**
+- `workPerMol` (J/mol): the work per mole of gas.
+- `molarMass` (kg/mol): the molar mass.
+- `massFlow` (kg/s): the mass flow.
+
+**Result:** The power (W).
+
+**Example:**
+```csharp
+var result = Compressible.CompressionPowerMass(5000.0, 0.029, 1.0);
+```
+
+### NozzleRegime
+
+`NozzleRegime(double areaRatio, double backPressureRatio, double k)` → `int`; the `float` form `NozzleRegime(float areaRatio, float backPressureRatio, float k)` → `int`.
+
+**In plain words:** Tells how a convergent-divergent nozzle runs at a given back pressure: subsonic, shock inside, overexpanded, design or underexpanded.
+
+**Inputs:**
+- `areaRatio` (no unit): the exit area over the throat area.
+- `backPressureRatio` (no unit): the back pressure over the stagnation pressure.
+- `k` (no unit): the ratio of specific heats of the gas; finite and greater than 1.
+
+**Result:** An int code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+
+**Example:**
+```csharp
+var result = Compressible.NozzleRegime(2.0, 0.5, 1.4);
+```
+
+### PipelineFlow
+
+`PipelineFlow(int formula, PipelineInput input)` → `double`; the `float` form `PipelineFlow(int formula, PipelineInputF32 input)` → `float`.
+
+**In plain words:** Gives the gas flow in a long pipeline from the named formula (Weymouth, Panhandle A and B, Spitzglass high pressure, Oliphant, Fritzsche, Muller or IGT).
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+
+**Result:** The volume flow at the standard state (m^3/s).
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineFlow(0, input);
+```
+
+### PipelineFlowAll
+
+`PipelineFlowAll(PipelineInput input)` → `double[]`; the `float` form `PipelineFlowAll(PipelineInputF32 input)` → `float[]`.
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+**Inputs:**
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+
+**Result:** 8 flows (m^3/s) in the order of the formula codes 0 to 7.
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineFlowAll(input);
+```
+
+### PipelineInletPressure
+
+`PipelineInletPressure(int formula, PipelineInput input, double q)` → `double`; the `float` form `PipelineInletPressure(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the inlet pressure that carries a given flow with a given outlet pressure.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The inlet pressure (Pa).
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineInletPressure(0, input, 30.0);
+```
+
+### PipelineOutletPressure
+
+`PipelineOutletPressure(int formula, PipelineInput input, double q)` → `double`; the `float` form `PipelineOutletPressure(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the outlet pressure that results from a given flow and inlet pressure.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The outlet pressure (Pa).
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineOutletPressure(0, input, 30.0);
+```
+
+### PipelineLength
+
+`PipelineLength(int formula, PipelineInput input, double q)` → `double`; the `float` form `PipelineLength(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the pipe length that carries a given flow between two pressures.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The pipe length (m).
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineLength(0, input, 30.0);
+```
+
+### PipelineDiameter
+
+`PipelineDiameter(int formula, PipelineInput input, double q)` → `double`; the `float` form `PipelineDiameter(int formula, PipelineInputF32 input, float q)` → `float`.
+
+**In plain words:** Gives the inner diameter that carries a given flow between two pressures.
+
+**Inputs:**
+- `formula` (code): the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- `input` (see the record): the pipeline input record with the gas, the pipe and the standard state.
+- `q` (m^3/s): the volume flow at the standard state.
+
+**Result:** The pipe inner diameter (m).
+
+**Example:**
+```csharp
+var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);
+var result = Compressible.PipelineDiameter(0, input, 30.0);
+```
+
 ## Native utility methods
 
 ### ErrorKind

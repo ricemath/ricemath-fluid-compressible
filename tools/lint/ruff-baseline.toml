@@ -20,3 +20,4 @@ extend = "ruff.toml"
 "tools/gen_pages_nozzle_pipeline.py" = ["ANN001","ANN201","ANN202","D101","D103","E501","E702","FBT001","FURB167","PLR0913","PLR0917","RUF005","SIM905"]
 "tools/gen_fortran_nozzle_pipeline.py" = ["E501","ISC004","SIM905"]
 "tools/gen_xll_nozzle_pipeline.py" = ["B007","D103","E501"]
+"tools/capi/gen_nozzle_pipeline_bindings.py" = ["ANN001","ANN201","ANN202","ARG001","B007","D103","E501","FBT003","PLW2901","Q003","RET504","RUF005"]
