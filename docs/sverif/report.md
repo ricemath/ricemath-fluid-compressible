@@ -52,3 +52,5 @@ Recheck 3 (after fix R3-1 merged 4366ecd, fix R3-2 merged 1b42173 and fix R3-3 m
 | D7.4 | yes | recheck 3: one ignored test, `oblique_max_and_sonic_at_very_large_mach_f32` (tests/sverif.rs:125), with its reason in the `#[ignore]` text and its coverage gap in finding F3 (f32 oblique maximum and sonic functions at Mach 2^40 + 2^18); all other 34 tests run and pass |
 SVERIF: B 2026-12-07 c4775b6
 SVERIF: C 2026-12-07 0f27d24
+
+2026-12-25: F3 closed. The f32 critical-point functions of Rust, Go and Ada use the `1 / M^2` form when `M^4` overflows; `oblique_max_and_sonic_at_very_large_mach_f32` (tests/sverif.rs) now runs without `#[ignore]` and passes, as do Go `TestObliqueCriticalVeryLargeMachF32` and the Ada `Very_Large_Mach` check. The grade line is unchanged: a new check gives the grade.

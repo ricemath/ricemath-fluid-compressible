@@ -52,15 +52,20 @@ func criticalValue[T Float](gamma, mach T, sonic, wave bool) (T, error) {
 	}
 	x, w := mach*mach, (mach-1)*(mach+1)
 	gm1, gp1 := gamma-1, gamma+1
-	var root, a T
+	var root, a, c1, c0 T
 	if sonic {
-		inner := T(gp1*x) - T(2*(3-gamma))
-		root = sqrt(gp1 * (T(inner*x) + gamma + 9))
+		c1, c0 = -T(2*(3-gamma)), gamma+9
 		a = T((T(3*gamma)-1)*x) + (3 - gamma)
 	} else {
-		inner := T(gp1*x) + T(8*gm1)
-		root = sqrt(gp1 * (T(inner*x) + 16))
+		c1, c0 = T(8*gm1), 16
 		a = T((T(3*gamma)-1)*x) + 4
+	}
+	inner := T(gp1*x) + c1
+	root = sqrt(gp1 * (T(inner*x) + c0))
+	if !isFinite(root) {
+		// x*x overflowed: factor x out of the root and use r = 1/x.
+		r := 1 / x
+		root = x * sqrt(gp1*(gp1+T(c1*r)+T(T(c0*r)*r)))
 	}
 	frac := 2 * (T(gm1*x) + 2) / (a + root)
 	om := T(w*frac) / x
