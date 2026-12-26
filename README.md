@@ -4707,7 +4707,9 @@ Each input is then one `Measured` number (a value and a `std_dev`), in the order
 
 ```rust
 let plain = isentropic_pressure_ratio(1.4_f64, 2.0)?;
-let measured = isentropic_pressure_ratio_u(Measured::exact(1.4_f64), Measured::new(2.0, 0.02)?)?;
+let gamma = Measured::exact(1.4_f64);
+let measured =
+    isentropic_pressure_ratio_u(gamma, Measured::new(2.0, 0.02)?)?;
 // measured.value is the same as plain; measured.std_dev is 0.243427
 ```
 

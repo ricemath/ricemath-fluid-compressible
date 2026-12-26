@@ -56,6 +56,7 @@ fn readme_sections_follow_the_requested_order() {
             "## Errors",
             "## Number types",
             "## Accuracy",
+            "## Numbers with an uncertainty (optional)",
             "## Sources",
             "## Release notes",
             "## Help",
