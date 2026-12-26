@@ -314,7 +314,7 @@ static void replay_reference(HMODULE module, const char *path) {
 /* The nozzle, compression and pipeline functions: replay tests/data/nozzle_reference.tsv, compare the
  * pipeline and compression UDFs with the C library, and give each other new UDF NaN numbers. */
 static int nozzle_one(HMODULE module, const char *name, const double *a, int count, const double *want, size_t results) {
-    XLOPER12 *value = call_numbers(module, name, a, count);
+    const XLOPER12 *value = call_numbers(module, name, a, count);
     int ok = value != NULL;
     for (size_t i = 0; ok && i < results; ++i) {
         if (results == 1) { ok = value->xltype == xltypeNum && near_value(value->val.num, want[0]); }
@@ -385,7 +385,7 @@ static void replay_pipeline(HMODULE module) {
     }
 }
 static void replay_compression_and_pipe_flow(HMODULE module) {
-    double out = 0; double a[7] = {1.0e5, 1.0e6, 300.0, 1.0};
+    double out = 0; const double a[7] = {1.0e5, 1.0e6, 300.0, 1.0};
     harness_check(rm_comp_isothermal_work_compression(a[0], a[1], a[2], a[3], &out, NULL) == RM_COMP_OK, "C isothermal_work_compression");
     (void)nozzle_one(module, "isothermal_work_compression", a, 4, &out, 1);
     const double s[6] = {300.0, 1.4, 1.0e5, 1.0e6, 1.0, 0.78};
@@ -445,7 +445,7 @@ static void nan_inputs(HMODULE module) {
         "isothermal_mass_flux", "isothermal_outlet_pressure", "isothermal_inlet_pressure", "adiabatic_mass_flux",
         "volumetric_flow_at_reference"};
     for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
-        ReplayRow *row = find_row(names[i]);
+        const ReplayRow *row = find_row(names[i]);
         harness_check(row != NULL, names[i]);
         if (row == NULL) { continue; }
         double a[13]; for (size_t j = 0; j < 13; ++j) { a[j] = NAN; }
