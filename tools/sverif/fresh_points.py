@@ -404,11 +404,11 @@ def isothermal_family() -> None:
         loss = mpf(f) * mpf(ln) / mpf(d)
         rt = mpf(r) * mpf(t)
         # choke ratio rr = p1 / p2*: loss + 2 ln rr = rr^2 - 1
-        loss_r = r32(float(loss))
-        loss = mpf(loss_r)  # the loss number as it is passed
         rr = mp.findroot(lambda x: loss + 2 * mp.log(x) - x * x + 1, mp.sqrt(loss + 1) + 1)
         gstar = mpf(p1) / (rr * mp.sqrt(rt))
-        new_row("isothermal_choke_pressure_ratio", [loss_r], rr)
+        lr = mpf(r32(float(loss)))  # the loss number as it is passed to the function
+        rr_l = mp.findroot(lambda x: lr + 2 * mp.log(x) - x * x + 1, mp.sqrt(lr + 1) + 1)
+        new_row("isothermal_choke_pressure_ratio", [float(lr)], rr_l)
         for pp in (p2, r32(float(mpf(p1) / rr) * 1.05), r32(float(mpf(p1) / rr) * 0.9)):
             if pp >= p1:
                 continue
