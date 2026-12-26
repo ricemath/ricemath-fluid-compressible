@@ -92,17 +92,22 @@ fn critical_point<T: Float>(gamma: T, mach: T, sonic: bool) -> Result<(T, T), Er
     let gp1 = gamma + T::ONE;
     let three = T::from_f64(3.0);
     let four = T::from_f64(4.0);
-    let (root, a) = if sonic {
+    let (c1, c0, ca) = if sonic {
         (
-            (gp1 * ((gp1 * x - T::TWO * (three - gamma)) * x + gamma + T::from_f64(9.0))).sqrt(),
-            (three * gamma - T::ONE) * x + (three - gamma),
+            -T::TWO * (three - gamma),
+            gamma + T::from_f64(9.0),
+            three - gamma,
         )
     } else {
-        (
-            (gp1 * ((gp1 * x + T::from_f64(8.0) * gm1) * x + T::from_f64(16.0))).sqrt(),
-            (three * gamma - T::ONE) * x + four,
-        )
+        (T::from_f64(8.0) * gm1, T::from_f64(16.0), four)
     };
+    let mut root = (gp1 * ((gp1 * x + c1) * x + c0)).sqrt();
+    let a = (three * gamma - T::ONE) * x + ca;
+    if !root.is_finite() {
+        // x * x overflowed: factor x out of the root and use r = 1 / x.
+        let r = T::ONE / x;
+        root = x * (gp1 * ((gp1 + c1 * r) + c0 * r * r)).sqrt();
+    }
     let frac = T::TWO * (gm1 * x + T::TWO) / (a + root);
     let om = w * frac / x;
     let s2 = T::ONE - om;
@@ -240,6 +245,9 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -288,6 +296,9 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Do not use this wave angle as the maximum flow deflection.
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
 ///
 /// # Errors
 ///
@@ -340,6 +351,9 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -389,6 +403,9 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// Do not confuse this turning angle with the sonic wave angle.
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
 ///
 /// # Errors
 ///

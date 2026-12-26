@@ -189,9 +189,42 @@ package body Oblique_Tests is
      Check (Float, Float_32, "tests/fixtures/values_f32.tsv");
    package Wide is new
      Check (Long_Float, Float_64, "tests/fixtures/values.tsv");
+   package O32 is new Ricemath_Oblique (Float, Float_32);
+   package O64 is new Ricemath_Oblique (Long_Float, Float_64);
+   procedure Very_Large_Mach;
+   procedure Very_Large_Mach is
+      --  Given finding F3 inputs, when f32 runs, then it agrees with f64.
+      G32 : constant Float := 1.0 + 2.0**(-20);
+      M32 : constant Float := 2.0**40 + 2.0**18;
+      procedure Same (Narrow_R : Float_32.Result; Wide_R : Float_64.Result);
+      procedure Same (Narrow_R : Float_32.Result; Wide_R : Float_64.Result) is
+      begin
+         Assert (Narrow_R.Ok and Wide_R.Ok, "very large Mach ok");
+         Assert
+           (abs (Long_Float (Narrow_R.Value) - Wide_R.Value)
+            <= 64.0 * Long_Float (Float'Epsilon) * abs Wide_R.Value,
+            "very large Mach f32 matches f64");
+      end Same;
+      G64 : constant Long_Float := Long_Float (G32);
+      M64 : constant Long_Float := Long_Float (M32);
+   begin
+      Same
+        (O32.Oblique_Shock_Max_Deflection (G32, M32),
+         O64.Oblique_Shock_Max_Deflection (G64, M64));
+      Same
+        (O32.Oblique_Shock_Sonic_Deflection (G32, M32),
+         O64.Oblique_Shock_Sonic_Deflection (G64, M64));
+      Same
+        (O32.Oblique_Shock_Max_Deflection_Wave_Angle (G32, M32),
+         O64.Oblique_Shock_Max_Deflection_Wave_Angle (G64, M64));
+      Same
+        (O32.Oblique_Shock_Sonic_Wave_Angle (G32, M32),
+         O64.Oblique_Shock_Sonic_Wave_Angle (G64, M64));
+   end Very_Large_Mach;
    procedure Run is
    begin
       Narrow.Run;
       Wide.Run;
+      Very_Large_Mach;
    end Run;
 end Oblique_Tests;
