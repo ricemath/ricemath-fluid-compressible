@@ -1,0 +1,312 @@
+# One table for each public function of the parts done so far. Form: docs/bibliography/README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["characteristic_velocity"]
+kind = "derived"
+method = "docs/methods/nozzle.md#characteristic_velocity"
+note = "No source was read; the derivation in the method section is the basis."
+
+["choked_flow_parameter"]
+kind = "derived"
+method = "docs/methods/nozzle.md#choked_flow_parameter"
+note = "No source was read; the derivation in the method section is the basis."
+
+["choked_mass_flow"]
+kind = "derived"
+method = "docs/methods/nozzle.md#choked_mass_flow"
+note = "No source was read; the derivation in the method section is the basis."
+
+["choked_mass_flow_u"]
+kind = "same-as"
+of = "choked_mass_flow"
+
+["compression_power"]
+kind = "definition"
+method = "docs/methods/compression.md#compression_power"
+
+["compression_power_mass"]
+kind = "definition"
+method = "docs/methods/compression.md#compression_power_mass"
+
+["conical_shock_flow_taylor_maccoll"]
+kind = "published"
+method = "docs/methods/conical.md#conical_shock_flow_taylor_maccoll"
+refs = [{ work = "taylor1933", locator = "missing", read = "none", role = "formula" }]
+
+["conical_shock_max_cone_angle_taylor_maccoll"]
+kind = "published"
+method = "docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll"
+refs = [{ work = "taylor1933", locator = "missing", read = "none", role = "formula" }]
+
+["conical_shock_wave_angle_taylor_maccoll"]
+kind = "published"
+method = "docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll"
+refs = [{ work = "taylor1933", locator = "missing", read = "none", role = "formula" }]
+
+["critical_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/nozzle.md#critical_pressure_ratio"
+note = "No source was read; the derivation in the method section is the basis."
+
+["discharge_mass_flow"]
+kind = "algorithm"
+method = "docs/methods/nozzle.md#discharge_mass_flow"
+note = "No source was read."
+
+["discharge_mass_flow_u"]
+kind = "same-as"
+of = "discharge_mass_flow"
+
+["fanno_density_ratio"]
+kind = "derived"
+method = "docs/methods/fanno.md#fanno_density_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_friction_parameter"]
+kind = "textbook"
+method = "docs/methods/fanno.md#fanno_friction_parameter"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+
+["fanno_mach_from_friction_parameter"]
+kind = "algorithm"
+method = "docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+
+["fanno_mach_from_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_mach_from_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_mach_from_total_pressure_ratio"]
+kind = "algorithm"
+method = "docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+
+["fanno_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/fanno.md#fanno_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/fanno.md#fanno_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_total_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/fanno.md#fanno_total_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["fanno_velocity_ratio"]
+kind = "derived"
+method = "docs/methods/fanno.md#fanno_velocity_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_area_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic.md#isentropic_area_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_density_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic.md#isentropic_density_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_efficiency_from_polytropic"]
+kind = "derived"
+method = "docs/methods/compression.md#isentropic_efficiency_from_polytropic"
+note = "No source was read; the derivation in the method section is the basis."
+
+["isentropic_mach_from_area_ratio"]
+kind = "algorithm"
+method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+
+["isentropic_mach_from_density_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_mach_from_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_mach_from_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic.md#isentropic_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_t_rise_compression"]
+kind = "derived"
+method = "docs/methods/compression.md#isentropic_t_rise_compression"
+note = "No source was read; the derivation in the method section is the basis."
+
+["isentropic_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/isentropic.md#isentropic_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["isentropic_temperature_ratio_batch"]
+kind = "same-as"
+of = "isentropic_temperature_ratio"
+
+["isentropic_work_compression"]
+kind = "derived"
+method = "docs/methods/compression.md#isentropic_work_compression"
+note = "No source was read; the derivation in the method section is the basis."
+
+["isentropic_work_compression_propagate"]
+kind = "same-as"
+of = "isentropic_work_compression"
+
+["isentropic_work_compression_u"]
+kind = "same-as"
+of = "isentropic_work_compression"
+
+["isothermal_work_compression"]
+kind = "derived"
+method = "docs/methods/compression.md#isothermal_work_compression"
+note = "No source was read; the derivation in the method section is the basis."
+
+["isothermal_work_compression_propagate"]
+kind = "same-as"
+of = "isothermal_work_compression"
+
+["isothermal_work_compression_u"]
+kind = "same-as"
+of = "isothermal_work_compression"
+
+["mass_flow"]
+kind = "derived"
+method = "docs/methods/nozzle.md#mass_flow"
+note = "No source was read; the derivation in the method section is the basis."
+
+["mass_flow_parameter"]
+kind = "derived"
+method = "docs/methods/nozzle.md#mass_flow_parameter"
+note = "No source was read; the derivation in the method section is the basis."
+
+["normal_shock_density_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_density_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_mach"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach_from_density_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach_from_downstream_mach"]
+kind = "derived"
+method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach_from_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach_from_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_mach_from_total_pressure_ratio"]
+kind = "algorithm"
+method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+
+["normal_shock_pitot_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_pitot_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_pressure_ratio_batch"]
+kind = "same-as"
+of = "normal_shock_pressure_ratio"
+
+["normal_shock_temperature_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_temperature_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["normal_shock_total_pressure_ratio"]
+kind = "derived"
+method = "docs/methods/normal_shock.md#normal_shock_total_pressure_ratio"
+refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+
+["nozzle_pressure_ratios"]
+kind = "algorithm"
+method = "docs/methods/nozzle.md#nozzle_pressure_ratios"
+note = "No source was read."
+
+["nozzle_regime"]
+kind = "algorithm"
+method = "docs/methods/nozzle.md#nozzle_regime"
+note = "No source was read."
+
+["nozzle_shock_location"]
+kind = "algorithm"
+method = "docs/methods/nozzle.md#nozzle_shock_location"
+note = "No source was read."
+
+["polytropic_efficiency_from_exponent"]
+kind = "derived"
+method = "docs/methods/compression.md#polytropic_efficiency_from_exponent"
+note = "No source was read; the derivation in the method section is the basis."
+
+["polytropic_efficiency_from_isentropic"]
+kind = "algorithm"
+method = "docs/methods/compression.md#polytropic_efficiency_from_isentropic"
+note = "No source was read."
+
+["polytropic_exponent"]
+kind = "derived"
+method = "docs/methods/compression.md#polytropic_exponent"
+note = "No source was read; the derivation in the method section is the basis."
+
+["specific_impulse"]
+kind = "definition"
+method = "docs/methods/nozzle.md#specific_impulse"
+
+["throat_area_for_mass_flow"]
+kind = "derived"
+method = "docs/methods/nozzle.md#throat_area_for_mass_flow"
+note = "No source was read; the derivation in the method section is the basis."
+
+["thrust"]
+kind = "definition"
+method = "docs/methods/nozzle.md#thrust"
+
+["thrust_coefficient"]
+kind = "algorithm"
+method = "docs/methods/nozzle.md#thrust_coefficient"
+note = "No source was read."
+
+["thrust_u"]
+kind = "same-as"
+of = "thrust"

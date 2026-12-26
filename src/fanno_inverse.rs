@@ -98,6 +98,12 @@ use crate::uncertain::{
 /// narrows an interval on the chosen side of Mach 1. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Zero gives Mach 1, and
 /// the supersonic branch excludes its finite upper limit.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter`.
+/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_mach_from_friction_parameter<T: Float>(
     gamma: T,
     value: T,
@@ -173,6 +179,12 @@ pub fn fanno_mach_from_friction_parameter<T: Float>(
 /// uses the same area-ratio formula as the isentropic inverse. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A ratio of one gives
 /// Mach 1 on both branches, and smaller ratios have no solution.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio`.
+/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -245,6 +257,11 @@ pub fn fanno_mach_from_total_pressure_ratio<T: Float>(
 /// reverses the temperature formula with a square root. The [Fanno-flow
 /// relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The ratio must be
 /// positive and less than half the sum of gamma and one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;
@@ -303,6 +320,11 @@ pub fn fanno_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result
 /// rearranges the pressure formula and uses a square root without subtracting nearly equal terms.
 /// The [Fanno-flow relations](https://en.wikipedia.org/wiki/Fanno_flow) supplies the method. The
 /// ratio must be positive, and a ratio of one gives Mach 1.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn fanno_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

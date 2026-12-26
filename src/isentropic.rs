@@ -75,6 +75,11 @@ pub(crate) fn half_gamma_minus_one_mach_squared<T: Float>(gamma: T, mach: T) -> 
 /// adds the heating due to stopping the flow to a ratio of one. The [isentropic-flow
 /// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. It accepts
 /// Mach 0 and above, and reports a result too large for the number type.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -129,6 +134,11 @@ pub fn isentropic_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// temperature ratio to a power using a logarithm, which undoes an exponential. The
 /// [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the
 /// method. A logarithm evaluated near one reduces rounding loss when gamma is close to one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -182,6 +192,11 @@ pub fn isentropic_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error
 /// temperature ratio to a power set by gamma. The [isentropic-flow
 /// relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the method. The logarithm
 /// form keeps small temperature changes when gamma is near one.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("mach", mach)?;
@@ -241,6 +256,11 @@ pub fn isentropic_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
 /// The formula balances the amount of gas crossing each area with the change in density and speed.
 /// The [isentropic-flow relations](https://en.wikipedia.org/wiki/Isentropic_process) supplies the
 /// method. Mach must be positive, and both sides of Mach 1 can give the same area ratio.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn isentropic_area_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_positive("mach", mach)?;
