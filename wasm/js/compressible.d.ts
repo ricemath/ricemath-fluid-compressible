@@ -153,6 +153,47 @@ export interface PipeFlowFunctions {
     { massFlux: number; mach1: number; mach2: number; temperature2: number; outletPressure: number; choked: boolean };
   volumetricFlowAtReference: (massFlow: number, gasConstant: number, referencePressure: number, referenceTemperature: number) => number;
 }
+export interface NozzleFunctions {
+  massFlowParameter: (mach: number, k: number) => number;
+  chokedFlowParameter: (k: number) => number;
+  massFlow: (area: number, mach: number, p0: number, t0: number, k: number, r: number) => number;
+  chokedMassFlow: (throatArea: number, p0: number, t0: number, k: number, r: number) => number;
+  throatAreaForMassFlow: (mdot: number, p0: number, t0: number, k: number, r: number) => number;
+  criticalPressureRatio: (k: number) => number;
+  dischargeMassFlow: (area: number, p0: number, t0: number, backPressure: number, k: number, r: number, dischargeCoefficient: number) => { massFlow: number; choked: boolean };
+  pressureRatios: (areaRatio: number, k: number) => { r1: number; r2: number; r3: number };
+  regime: (areaRatio: number, backPressureRatio: number, k: number) => "subsonic" | "shockInside" | "overexpanded" | "design" | "underexpanded";
+  shockLocation: (areaRatio: number, backPressureRatio: number, k: number) => { shockMach: number; shockAreaRatio: number; exitMach: number; totalPressureRatio: number };
+  thrustCoefficient: (areaRatio: number, ambientPressureRatio: number, k: number) => number;
+  thrust: (throatArea: number, p0: number, coefficient: number) => number;
+  characteristicVelocity: (t0: number, k: number, r: number) => number;
+  specificImpulse: (thrustCoefficient: number, characteristicVelocity: number) => number;
+}
+export interface CompressionFunctions {
+  isothermalWorkCompression: (p1: number, p2: number, t: number, z: number) => number;
+  isentropicWorkCompression: (t1: number, k: number, p1: number, p2: number, z: number, eta: number) => number;
+  isentropicTRiseCompression: (t1: number, p1: number, p2: number, k: number, eta: number) => number;
+  polytropicExponent: (k: number, etaP: number) => number;
+  polytropicEfficiencyFromExponent: (k: number, n: number) => number;
+  isentropicEfficiencyFromPolytropic: (pressureRatio: number, k: number, etaP: number) => number;
+  polytropicEfficiencyFromIsentropic: (pressureRatio: number, k: number, etaS: number) => number;
+  compressionPower: (workPerMol: number, molarFlow: number) => number;
+  compressionPowerMass: (workPerMol: number, molarMass: number, massFlow: number) => number;
+}
+export type PipelineFormulaName = "weymouth" | "panhandleA" | "panhandleB" | "spitzglassHigh" | "oliphant" | "fritzsche" | "muller" | "igt";
+export interface PipelineInput {
+  sg: number; tAvg: number; length: number; diameter: number; p1: number; p2: number;
+  zAvg?: number; efficiency?: number; viscosity?: number; tStd?: number; pStd?: number;
+}
+export interface PipelineFunctions {
+  formulas: readonly PipelineFormulaName[];
+  flow: (formula: PipelineFormulaName, input: PipelineInput) => number;
+  flowAll: (input: PipelineInput) => Record<PipelineFormulaName, number>;
+  inletPressure: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
+  outletPressure: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
+  length: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
+  diameter: (formula: PipelineFormulaName, input: PipelineInput, q: number) => number;
+}
 export interface Compressible {
   version: string;
   exports: WebAssembly.Exports;
@@ -161,6 +202,9 @@ export interface Compressible {
   f32: Functions;
   highSpeed: { readonly f64: HighSpeedFunctions; readonly f32: HighSpeedFunctions };
   pipeFlow: { readonly f64: PipeFlowFunctions; readonly f32: PipeFlowFunctions };
+  nozzle: { readonly f64: NozzleFunctions; readonly f32: NozzleFunctions };
+  compression: { readonly f64: CompressionFunctions; readonly f32: CompressionFunctions };
+  pipeline: { readonly f64: PipelineFunctions; readonly f32: PipelineFunctions };
 }
 /** With no argument, load the module file that the npm package holds next to the JavaScript file. */
 export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Compressible>;

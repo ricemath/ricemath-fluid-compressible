@@ -3473,7 +3473,7 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **Pipe flow with friction in other languages:** the six pipe-flow functions (`isothermal_choke_pressure_ratio`, `isothermal_mass_flux`, `isothermal_outlet_pressure`, `isothermal_inlet_pressure`, `adiabatic_mass_flux`, `volumetric_flow_at_reference`) are also in Fortran and MATLAB, in `f64` and `f32`.
 
-**Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, and C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel and the pyo3 layer do not have these functions yet.
+**Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, Go, Ada, WebAssembly and JavaScript, and the Excel add-in have the plain nozzle, pipeline and compression functions (see their pages); C#, Java, Perl, MATLAB, R, Fortran, COBOL, the XLL add-in and the pyo3 layer do not have these functions yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -97,6 +97,17 @@ R : constant Pipe.Isothermal_Result :=
 --  R.Ok, R.Value.Mass_Flux is about 117.121, R.Value.Choked is False
 ```
 
+#### Nozzle flow, pipeline formulas and compressor work
+
+The generic package `Ricemath_Nozzle_Pipeline (Real, F)` has the 31 functions of the Rust modules `nozzle`, `pipeline` and `compression` (plain forms). Units are SI. Most functions return `F.Result`. Several values come in a record: `Discharge_Result` (`Mass_Flow`, `Choked`), `Ratios_Result` (`R1`, `R2`, `R3`), `Regime_Result` (`Nozzle_Regime`), `Shock_Result` (`Shock_Mach`, `Shock_Area_Ratio`, `Exit_Mach`, `Total_Pressure_Ratio`) and `Flow_All_Result` (eight flows indexed by `Pipeline_Formula`). `Invalid_Input` names the first bad input; `No_Value` means no result. The AUnit test `Nozzle, pipeline and compression replay` replays `tests/data/nozzle_reference.tsv`, `tests/pipeline/refs.rs` and `tests/pipeline/refs_compression.rs` and tests invalid input.
+
+```ada
+package N is new Ricemath_Nozzle_Pipeline (Long_Float, Float_64);
+Mdot : constant Float_64.Result := N.Choked_Mass_Flow (1.0e-4, 1.0e6, 300.0, 1.4, 287.0);
+```
+
+The `_u` forms of the Rust crate are not in Ada yet.
+
 ### Fanno_Temperature_Ratio
 
 **In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction.

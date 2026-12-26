@@ -2008,6 +2008,25 @@ const flow = m.pipeFlow.f64.isothermalMassFlux(5.0e5, 4.5e5, 300, 287.05, 0.02, 
 console.log(flow.massFlux.toPrecision(6), flow.outletPressure, flow.choked); // 117.121 450000 false
 ```
 
+## Nozzle flow, pipeline formulas and compressor work
+
+The objects `m.nozzle`, `m.compression` and `m.pipeline` (each with `.f64` and `.f32`) have the plain functions for a perfect-gas nozzle, for compressor work and for eight empirical gas-pipeline formulas. Units are SI: pressure in Pa, temperature in K, area in m^2, gas constant `R` in J/(kg K), flow in kg/s (the pipeline flow is in m^3/s at the standard state). A bad input throws `CompressibleError` with the name of the input. `NO_VALUE` means that the inputs are valid but have no answer, for example a shock position when the regime has no shock.
+
+- `m.nozzle`: `massFlowParameter(mach, k)`, `chokedFlowParameter(k)`, `massFlow(area, mach, p0, t0, k, r)`, `chokedMassFlow(throatArea, p0, t0, k, r)`, `throatAreaForMassFlow(mdot, p0, t0, k, r)`, `criticalPressureRatio(k)`, `dischargeMassFlow(area, p0, t0, backPressure, k, r, dischargeCoefficient)` returns `{ massFlow, choked }`, `pressureRatios(areaRatio, k)` returns `{ r1, r2, r3 }`, `regime(areaRatio, backPressureRatio, k)` returns one of `"subsonic"`, `"shockInside"`, `"overexpanded"`, `"design"`, `"underexpanded"`, `shockLocation(areaRatio, backPressureRatio, k)` returns `{ shockMach, shockAreaRatio, exitMach, totalPressureRatio }`, `thrustCoefficient(areaRatio, ambientPressureRatio, k)`, `thrust(throatArea, p0, coefficient)`, `characteristicVelocity(t0, k, r)` and `specificImpulse(thrustCoefficient, characteristicVelocity)`.
+- `m.compression`: `isothermalWorkCompression(p1, p2, t, z)`, `isentropicWorkCompression(t1, k, p1, p2, z, eta)`, `isentropicTRiseCompression(t1, p1, p2, k, eta)`, `polytropicExponent(k, etaP)`, `polytropicEfficiencyFromExponent(k, n)`, `isentropicEfficiencyFromPolytropic(pressureRatio, k, etaP)`, `polytropicEfficiencyFromIsentropic(pressureRatio, k, etaS)`, `compressionPower(workPerMol, molarFlow)` and `compressionPowerMass(workPerMol, molarMass, massFlow)`.
+- `m.pipeline`: `flow(formula, input)`, `flowAll(input)` (an object with the eight flows), `inletPressure(formula, input, q)`, `outletPressure(formula, input, q)`, `length(formula, input, q)` and `diameter(formula, input, q)`. The formula is a name from `m.pipeline.f64.formulas`: `"weymouth"`, `"panhandleA"`, `"panhandleB"`, `"spitzglassHigh"`, `"oliphant"`, `"fritzsche"`, `"muller"`, `"igt"`. The input is an object `{ sg, tAvg, length, diameter, p1, p2 }` with the optional `zAvg` (1), `efficiency` (1), `viscosity` (1e-5 Pa s), `tStd` (288.7 K) and `pStd` (101325 Pa).
+
+The forms with uncertainty (`_u`) of these functions are in the Rust library only.
+
+Example (`wasm/tests/nozzle_pipeline.mjs` replays the reference files of `tests/` through these calls):
+
+```js
+console.log(m.nozzle.f64.chokedMassFlow(0.001, 1e6, 300, 1.4, 287.05)); // 2.333355315510635
+console.log(m.nozzle.f64.regime(2, 0.7, 1.4)); // shockInside
+console.log(m.pipeline.f64.flow("weymouth", { sg: 0.693, tAvg: 277.15, length: 160000, diameter: 0.340, p1: 9.0e6, p2: 2.0e6 })); // 34.86661992053716
+console.log(m.compression.f64.polytropicExponent(1.4, 0.78)); // 1.5780346820809246
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
