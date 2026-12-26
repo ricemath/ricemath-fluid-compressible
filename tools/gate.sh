@@ -195,6 +195,10 @@ python3 -I tools/check_ada_uncertain_coverage.py --self-test
 step "Ada uncertainty coverage check: every C function with a _u or _propagate form has an Ada form"
 python3 -I tools/check_ada_uncertain_coverage.py
 
+step "Nozzle coverage check: every nozzle function of the C header is in ada/ and in wasm/js/"
+python3 -I tools/check_nozzle_coverage.py --self-test
+python3 -I tools/check_nozzle_coverage.py
+
 step "scope page: each In scope function has a C _u or _propagate form"
 python3 -I tools/check_scope_c_forms.py
 
