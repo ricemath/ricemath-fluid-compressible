@@ -55,6 +55,12 @@ public sealed class FluidCompressibleException : Exception
     /// <summary>Gets the zero-based position of the C argument, or -1 when there is none.</summary>
     public int Position { get; }
 
+    internal static FluidCompressibleException UnavailableOutput(string output)
+    {
+        const string reason = "the formula changes near the nominal point, so the standard deviation is not reliable";
+        return new FluidCompressibleException($"output {output} is unavailable: {reason}", ErrorKind.Unavailable, 0, 0, 0, 0, 0, 0.0, 0.0, output, reason);
+    }
+
     internal static FluidCompressibleException FromNative(int status, in NativeDetail detail)
     {
         var kind = (ErrorKind)Native.rm_comp_error_kind(status);

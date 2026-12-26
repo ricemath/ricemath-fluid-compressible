@@ -12,6 +12,7 @@
     <Compile Include="../tests/Program.cs" />
     <Compile Include="../tests/PipeFlowX28Tests.cs" />
     <Compile Include="../tests/UncertainX28Tests.cs" />
+    <Compile Include="../tests/UncertainCallsTests.cs" />
     <PackageReference Include="RiceMath.FluidCompressible" Version="$(PackageVersionUnderTest)" />
   </ItemGroup>
 </Project>

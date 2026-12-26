@@ -153,6 +153,14 @@ Uncertain measured = FluidCompressible.isentropicPressureRatio(
 // measured.value() equals plain; measured.stdDev() is the standard deviation
 ```
 
+### C#
+
+```csharp
+double plain = Compressible.IsentropicPressureRatio(1.4, 2.0);
+Uncertain measured = Compressible.IsentropicPressureRatio(Measured.Exact(1.4), new Measured(2.0, 0.02));
+// measured.Value equals plain; measured.StdDev is the standard deviation
+```
+
 ### Perl
 
 The inputs count as independent. A plain number is exact.
@@ -194,6 +202,7 @@ leaves the range of that input. A value that is outside the range is an error, a
 | JavaScript | an entry in `r.warnings` and a `console.warn` line |
 | Go | `measured.Warning` is not nil |
 | Java | `measured.warnings()` lists a `near_limit` warning that names the input |
+| C# | `measured.Warnings` lists `near_limit: mach`; `ToString()` shows it |
 | Perl | a `near_limit` message from `carp` that names the input |
 | MATLAB and Octave | a `near_limit` warning that names the input |
 
