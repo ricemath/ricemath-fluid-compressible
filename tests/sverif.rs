@@ -1585,7 +1585,14 @@ fn manifest_has_only_libm() {
         .take_while(|l| !l.starts_with('['))
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
         .collect();
-    assert_eq!(deps, ["libm = \"0.2\""]);
+    // Owner exception 2026-12-25: the shared number crate (alias `num_core`) is allowed.
+    assert_eq!(
+        deps,
+        [
+            "libm = \"0.2\"",
+            "num_core = { package = \"ricemath-core\", version = \"0.1.3\" }"
+        ]
+    );
 }
 
 /// D6.3: every public function doc names its precision rule (caller precision, or f64 with

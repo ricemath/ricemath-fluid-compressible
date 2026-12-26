@@ -24,12 +24,18 @@ trap cleanup EXIT
 python3 -m venv --system-site-packages "$work/venv"
 py="$work/venv/bin/python"
 if [ -x "$work/venv/Scripts/python.exe" ]; then py="$work/venv/Scripts/python.exe"; fi
+# The package leaves out vendor/ (the patch of ricemath-core points into it until version 0.1.3
+# is published), so the checked copy is put back into the unpacked tree for this offline build.
+mkdir "$work/src" "$work/wheel"
+tar xzf "$archive" -C "$work/src"
+for tree in "$work/src"/*; do
+  mkdir -p "$tree/vendor/generated"
+  cp -R "$here/vendor/generated/num-core" "$tree/vendor/generated/num-core"
+done
 if "$py" -c 'import maturin' 2>/dev/null; then
-  "$py" -m pip install --quiet --no-deps --no-build-isolation "$archive"
+  (cd "$work/src"/* && "$py" -m pip install --quiet --no-deps --no-build-isolation .)
 else
   # maturin is a program and no Python module: build the wheel from the unpacked archive.
-  mkdir "$work/src" "$work/wheel"
-  tar xzf "$archive" -C "$work/src"
   (cd "$work/src"/* && maturin build --release --offline -o "$work/wheel")
   "$py" -m pip install --quiet --no-deps --no-index "$work/wheel"/*.whl
 fi
