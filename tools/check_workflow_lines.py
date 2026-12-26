@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import re
 import sys
 from pathlib import Path
@@ -12,93 +13,106 @@ STEP_START_RE = re.compile(r"^(\s*)-\s+(.*)$")
 KEY_RE = re.compile(r"^(\s*)([A-Za-z0-9_-]+):\s*(.*)$")
 
 
-def check_file(path: Path) -> list[str]:
-    """Return a list of error messages for a single workflow YAML file."""
-    errors: list[str] = []
-    lines = path.read_text(encoding="utf-8").splitlines()
+def _check_one_line_key(path: Path, lineno: int, line: str) -> str | None:
+    """Return an error if a one-line run:/name: value has ': ' or trailing ':'."""
+    m_one = ONE_LINE_KEY_RE.match(line)
+    if not m_one:
+        return None
+    key = m_one.group(2)
+    val = m_one.group(3).strip()
+    if (
+        val
+        and not val.startswith(("'", '"', "|", ">", "#"))
+        and (": " in val or val.endswith(":"))
+    ):
+        return (
+            f"{path}:{lineno}: one-line {key}: value must be quoted or a "
+            f"block scalar when it contains ': ' or ends with ':'"
+        )
+    return None
 
-    in_steps = False
-    steps_indent = -1
-    step_indent = -1
-    step_has_uses = False
+
+@dataclass
+class _StepTracker:
+    """Track step-level uses: vs shell:/run: state within a steps: block."""
+
+    path: Path
+    in_steps: bool = False
+    steps_indent: int = -1
+    step_indent: int = -1
+    step_has_uses: bool = False
     step_has_run_or_shell: tuple[int, str] | None = None
-    step_uses_line = 0
+    step_uses_line: int = 0
 
-    def flush_step() -> None:
-        if step_has_uses and step_has_run_or_shell is not None:
-            err_line, err_key = step_has_run_or_shell
+    def reset_step(self, step_indent: int = -1) -> None:
+        self.step_indent = step_indent
+        self.step_has_uses = False
+        self.step_has_run_or_shell = None
+
+    def flush(self, errors: list[str]) -> None:
+        if self.step_has_uses and self.step_has_run_or_shell is not None:
+            err_line, err_key = self.step_has_run_or_shell
             errors.append(
-                f"{path}:{err_line}: step with uses: (line {step_uses_line}) "
+                f"{self.path}:{err_line}: step with uses: (line {self.step_uses_line}) "
                 f"must not also have {err_key}:"
             )
 
-    for lineno, line in enumerate(lines, start=1):
+    def record_key(self, lineno: int, key: str) -> None:
+        if key == "uses":
+            self.step_has_uses = True
+            self.step_uses_line = lineno
+        elif key in ("shell", "run"):
+            self.step_has_run_or_shell = (lineno, key)
+
+    def process_line(self, lineno: int, line: str, indent: int, errors: list[str]) -> None:
+        if self.in_steps and indent <= self.steps_indent and not line.lstrip(" ").startswith("- "):
+            self.flush(errors)
+            self.in_steps = False
+            self.steps_indent = -1
+            self.reset_step()
+
+        if not self.in_steps:
+            m_key = KEY_RE.match(line)
+            if m_key and m_key.group(2) == "steps":
+                self.in_steps = True
+                self.steps_indent = indent
+                self.reset_step()
+            return
+
+        m_step = STEP_START_RE.match(line)
+        if m_step and self.step_indent in (-1, indent):
+            self.flush(errors)
+            self.reset_step(step_indent=indent)
+            m_rest = KEY_RE.match(" " * (indent + 2) + m_step.group(2))
+            if m_rest:
+                self.record_key(lineno, m_rest.group(2))
+            return
+
+        if self.step_indent != -1 and indent == self.step_indent + 2:
+            m_key = KEY_RE.match(line)
+            if m_key:
+                self.record_key(lineno, m_key.group(2))
+
+
+def check_file(path: Path) -> list[str]:
+    """Return a list of error messages for a single workflow YAML file."""
+    errors: list[str] = []
+    tracker = _StepTracker(path=path)
+
+    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
 
+        err = _check_one_line_key(path, lineno, line)
+        if err is not None:
+            errors.append(err)
+
         indent = len(line) - len(line.lstrip(" "))
+        tracker.process_line(lineno, line, indent, errors)
 
-        # Rule (a): one-line run: or name: value with ': ' or trailing ':'
-        m_one = ONE_LINE_KEY_RE.match(line)
-        if m_one:
-            key = m_one.group(2)
-            val = m_one.group(3).strip()
-            if val and not val.startswith(("'", '"', "|", ">", "#")):
-                if ": " in val or val.endswith(":"):
-                    errors.append(
-                        f"{path}:{lineno}: one-line {key}: value must be quoted or a "
-                        f"block scalar when it contains ': ' or ends with ':'"
-                    )
-
-        # Rule (b): step with uses: must not also have shell: or run:
-        if in_steps and indent <= steps_indent and not line.lstrip(" ").startswith("- "):
-            flush_step()
-            in_steps = False
-            steps_indent = -1
-            step_indent = -1
-            step_has_uses = False
-            step_has_run_or_shell = None
-
-        if not in_steps:
-            m_key = KEY_RE.match(line)
-            if m_key and m_key.group(2) == "steps":
-                in_steps = True
-                steps_indent = indent
-                step_indent = -1
-                step_has_uses = False
-                step_has_run_or_shell = None
-            continue
-
-        m_step = STEP_START_RE.match(line)
-        if m_step and (step_indent == -1 or indent == step_indent):
-            flush_step()
-            step_indent = indent
-            step_has_uses = False
-            step_has_run_or_shell = None
-            rest = m_step.group(2)
-            m_rest = KEY_RE.match(" " * (indent + 2) + rest)
-            if m_rest:
-                k = m_rest.group(2)
-                if k == "uses":
-                    step_has_uses = True
-                    step_uses_line = lineno
-                elif k in ("shell", "run"):
-                    step_has_run_or_shell = (lineno, k)
-            continue
-
-        if step_indent != -1 and indent == step_indent + 2:
-            m_key = KEY_RE.match(line)
-            if m_key:
-                k = m_key.group(2)
-                if k == "uses":
-                    step_has_uses = True
-                    step_uses_line = lineno
-                elif k in ("shell", "run"):
-                    step_has_run_or_shell = (lineno, k)
-
-    if in_steps:
-        flush_step()
+    if tracker.in_steps:
+        tracker.flush(errors)
 
     return errors
 
