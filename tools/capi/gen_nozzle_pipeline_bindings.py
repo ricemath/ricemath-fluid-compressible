@@ -191,18 +191,19 @@ def java_ret(name, out_kind, single):
 def java_block(base):
     lines = [BEGIN, ""]
     lines += [
-        "    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasQ) {",
+        "    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasFormula, boolean hasQ) {",
         "        java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;",
-        "        FunctionDescriptor descriptor = hasQ",
-        "                ? FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, number,",
-        "                        ValueLayout.ADDRESS, ValueLayout.ADDRESS)",
-        "                : FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS,",
-        "                        ValueLayout.ADDRESS, ValueLayout.ADDRESS);",
-        "        return NativeLibrary.bind(symbol, descriptor);",
+        "        List<java.lang.foreign.MemoryLayout> layouts = new ArrayList<>();",
+        "        if (hasFormula) layouts.add(ValueLayout.JAVA_INT);",
+        "        layouts.add(ValueLayout.ADDRESS);",
+        "        if (hasQ) layouts.add(number);",
+        "        layouts.add(ValueLayout.ADDRESS);",
+        "        layouts.add(ValueLayout.ADDRESS);",
+        "        return NativeLibrary.bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));",
         "    }",
         "",
-        "    private static Object pipelineCall(MethodHandle handle, boolean single, int count, int formula,",
-        "            double[] fields, boolean hasQ, double q) {",
+        "    private static Object pipelineCall(MethodHandle handle, boolean single, int count, Integer formula,",
+        "            double[] fields, Double q) {",
         "        try (Arena arena = Arena.ofConfined()) {",
         "            long width = single ? 4L : 8L;",
         "            MemorySegment input = arena.allocate(width * fields.length, 8);",
@@ -213,9 +214,9 @@ def java_block(base):
         "            MemorySegment out = arena.allocate(width * count, 8);",
         "            MemorySegment detail = arena.allocate(208, 8);",
         "            List<Object> args = new ArrayList<>();",
-        "            args.add(formula);",
+        "            if (formula != null) args.add(formula);",
         "            args.add(input);",
-        "            if (hasQ) args.add(single ? (Object) (float) q : (Object) q);",
+        "            if (q != null) args.add(single ? (Object) (float) q.doubleValue() : (Object) q);",
         "            args.add(out);",
         "            args.add(detail);",
         "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
@@ -249,7 +250,8 @@ def java_block(base):
             const = f"H_{name.upper()}{suffix.upper()}"
             if pipeline:
                 has_q = any(i == "q" for _, i in ins)
-                lines.append(f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_q).lower()});')
+                has_f = any(i == "formula" for _, i in ins)
+                lines.append(f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});')
             else:
                 lines.append(f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);')
             lines.append("    /**")
@@ -264,9 +266,9 @@ def java_block(base):
             args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
             if pipeline:
                 has_q = any(i == "q" for _, i in ins)
-                q = "q" if has_q else "0.0"
-                formula = "formula" if any(i == "formula" for _, i in ins) else "0"
-                call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {str(has_q).lower()}, {q})"
+                q = "Double.valueOf(q)" if has_q else "null"
+                formula = "Integer.valueOf(formula)" if any(i == "formula" for _, i in ins) else "null"
+                call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
                 if count == 1:
                     lines.append(f"        return (({'float' if single else 'double'}[]) {call})[0];")
                 else:

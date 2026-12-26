@@ -3591,18 +3591,19 @@ public final class FluidCompressible {
 
     // BEGIN GENERATED nozzle-pipeline (tools/capi/gen_nozzle_pipeline_bindings.py)
 
-    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasQ) {
+    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasFormula, boolean hasQ) {
         java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;
-        FunctionDescriptor descriptor = hasQ
-                ? FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS, number,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS)
-                : FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT, ValueLayout.ADDRESS,
-                        ValueLayout.ADDRESS, ValueLayout.ADDRESS);
-        return NativeLibrary.bind(symbol, descriptor);
+        List<java.lang.foreign.MemoryLayout> layouts = new ArrayList<>();
+        if (hasFormula) layouts.add(ValueLayout.JAVA_INT);
+        layouts.add(ValueLayout.ADDRESS);
+        if (hasQ) layouts.add(number);
+        layouts.add(ValueLayout.ADDRESS);
+        layouts.add(ValueLayout.ADDRESS);
+        return NativeLibrary.bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));
     }
 
-    private static Object pipelineCall(MethodHandle handle, boolean single, int count, int formula,
-            double[] fields, boolean hasQ, double q) {
+    private static Object pipelineCall(MethodHandle handle, boolean single, int count, Integer formula,
+            double[] fields, Double q) {
         try (Arena arena = Arena.ofConfined()) {
             long width = single ? 4L : 8L;
             MemorySegment input = arena.allocate(width * fields.length, 8);
@@ -3613,9 +3614,9 @@ public final class FluidCompressible {
             MemorySegment out = arena.allocate(width * count, 8);
             MemorySegment detail = arena.allocate(208, 8);
             List<Object> args = new ArrayList<>();
-            args.add(formula);
+            if (formula != null) args.add(formula);
             args.add(input);
-            if (hasQ) args.add(single ? (Object) (float) q : (Object) q);
+            if (q != null) args.add(single ? (Object) (float) q.doubleValue() : (Object) q);
             args.add(out);
             args.add(detail);
             int status = (int) NativeLibrary.invoke(handle, args.toArray());
@@ -4203,7 +4204,7 @@ public final class FluidCompressible {
     public static int nozzleRegime(float areaRatio, float backPressureRatio, float k) {
         return computeInt(H_NOZZLE_REGIME_F32, areaRatio, backPressureRatio, k);
     }
-    private static final MethodHandle H_PIPELINE_FLOW = pipelineHandle("rm_comp_pipeline_flow", false, false);
+    private static final MethodHandle H_PIPELINE_FLOW = pipelineHandle("rm_comp_pipeline_flow", false, true, false);
     /**
      * Computes pipeline flow in double precision.
      * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
@@ -4212,9 +4213,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double pipelineFlow(int formula, PipelineInput input) {
-        return ((double[]) pipelineCall(H_PIPELINE_FLOW, false, 1, formula, input.fields(), false, 0.0))[0];
+        return ((double[]) pipelineCall(H_PIPELINE_FLOW, false, 1, Integer.valueOf(formula), input.fields(), null))[0];
     }
-    private static final MethodHandle H_PIPELINE_FLOW_F32 = pipelineHandle("rm_comp_pipeline_flow_f32", true, false);
+    private static final MethodHandle H_PIPELINE_FLOW_F32 = pipelineHandle("rm_comp_pipeline_flow_f32", true, true, false);
     /**
      * Computes pipeline flow in float precision. See the double form for the units.
      * @param formula input value, as in the double form
@@ -4223,9 +4224,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineFlow(int formula, PipelineInputF32 input) {
-        return ((float[]) pipelineCall(H_PIPELINE_FLOW_F32, true, 1, formula, input.fields(), false, 0.0))[0];
+        return ((float[]) pipelineCall(H_PIPELINE_FLOW_F32, true, 1, Integer.valueOf(formula), input.fields(), null))[0];
     }
-    private static final MethodHandle H_PIPELINE_FLOW_ALL = pipelineHandle("rm_comp_pipeline_flow_all", false, false);
+    private static final MethodHandle H_PIPELINE_FLOW_ALL = pipelineHandle("rm_comp_pipeline_flow_all", false, false, false);
     /**
      * Computes pipeline flow all in double precision.
      * @param input the pipeline input record with the gas, the pipe and the standard state (see the record)
@@ -4233,9 +4234,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double[] pipelineFlowAll(PipelineInput input) {
-        return (double[]) pipelineCall(H_PIPELINE_FLOW_ALL, false, 8, 0, input.fields(), false, 0.0);
+        return (double[]) pipelineCall(H_PIPELINE_FLOW_ALL, false, 8, null, input.fields(), null);
     }
-    private static final MethodHandle H_PIPELINE_FLOW_ALL_F32 = pipelineHandle("rm_comp_pipeline_flow_all_f32", true, false);
+    private static final MethodHandle H_PIPELINE_FLOW_ALL_F32 = pipelineHandle("rm_comp_pipeline_flow_all_f32", true, false, false);
     /**
      * Computes pipeline flow all in float precision. See the double form for the units.
      * @param input input value, as in the double form
@@ -4243,9 +4244,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float[] pipelineFlowAll(PipelineInputF32 input) {
-        return (float[]) pipelineCall(H_PIPELINE_FLOW_ALL_F32, true, 8, 0, input.fields(), false, 0.0);
+        return (float[]) pipelineCall(H_PIPELINE_FLOW_ALL_F32, true, 8, null, input.fields(), null);
     }
-    private static final MethodHandle H_PIPELINE_INLET_PRESSURE = pipelineHandle("rm_comp_pipeline_inlet_pressure", false, true);
+    private static final MethodHandle H_PIPELINE_INLET_PRESSURE = pipelineHandle("rm_comp_pipeline_inlet_pressure", false, true, true);
     /**
      * Computes pipeline inlet pressure in double precision.
      * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
@@ -4255,9 +4256,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double pipelineInletPressure(int formula, PipelineInput input, double q) {
-        return ((double[]) pipelineCall(H_PIPELINE_INLET_PRESSURE, false, 1, formula, input.fields(), true, q))[0];
+        return ((double[]) pipelineCall(H_PIPELINE_INLET_PRESSURE, false, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_INLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_inlet_pressure_f32", true, true);
+    private static final MethodHandle H_PIPELINE_INLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_inlet_pressure_f32", true, true, true);
     /**
      * Computes pipeline inlet pressure in float precision. See the double form for the units.
      * @param formula input value, as in the double form
@@ -4267,9 +4268,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineInletPressure(int formula, PipelineInputF32 input, float q) {
-        return ((float[]) pipelineCall(H_PIPELINE_INLET_PRESSURE_F32, true, 1, formula, input.fields(), true, q))[0];
+        return ((float[]) pipelineCall(H_PIPELINE_INLET_PRESSURE_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE = pipelineHandle("rm_comp_pipeline_outlet_pressure", false, true);
+    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE = pipelineHandle("rm_comp_pipeline_outlet_pressure", false, true, true);
     /**
      * Computes pipeline outlet pressure in double precision.
      * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
@@ -4279,9 +4280,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double pipelineOutletPressure(int formula, PipelineInput input, double q) {
-        return ((double[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE, false, 1, formula, input.fields(), true, q))[0];
+        return ((double[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE, false, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_outlet_pressure_f32", true, true);
+    private static final MethodHandle H_PIPELINE_OUTLET_PRESSURE_F32 = pipelineHandle("rm_comp_pipeline_outlet_pressure_f32", true, true, true);
     /**
      * Computes pipeline outlet pressure in float precision. See the double form for the units.
      * @param formula input value, as in the double form
@@ -4291,9 +4292,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineOutletPressure(int formula, PipelineInputF32 input, float q) {
-        return ((float[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE_F32, true, 1, formula, input.fields(), true, q))[0];
+        return ((float[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_LENGTH = pipelineHandle("rm_comp_pipeline_length", false, true);
+    private static final MethodHandle H_PIPELINE_LENGTH = pipelineHandle("rm_comp_pipeline_length", false, true, true);
     /**
      * Computes pipeline length in double precision.
      * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
@@ -4303,9 +4304,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double pipelineLength(int formula, PipelineInput input, double q) {
-        return ((double[]) pipelineCall(H_PIPELINE_LENGTH, false, 1, formula, input.fields(), true, q))[0];
+        return ((double[]) pipelineCall(H_PIPELINE_LENGTH, false, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_LENGTH_F32 = pipelineHandle("rm_comp_pipeline_length_f32", true, true);
+    private static final MethodHandle H_PIPELINE_LENGTH_F32 = pipelineHandle("rm_comp_pipeline_length_f32", true, true, true);
     /**
      * Computes pipeline length in float precision. See the double form for the units.
      * @param formula input value, as in the double form
@@ -4315,9 +4316,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineLength(int formula, PipelineInputF32 input, float q) {
-        return ((float[]) pipelineCall(H_PIPELINE_LENGTH_F32, true, 1, formula, input.fields(), true, q))[0];
+        return ((float[]) pipelineCall(H_PIPELINE_LENGTH_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_DIAMETER = pipelineHandle("rm_comp_pipeline_diameter", false, true);
+    private static final MethodHandle H_PIPELINE_DIAMETER = pipelineHandle("rm_comp_pipeline_diameter", false, true, true);
     /**
      * Computes pipeline diameter in double precision.
      * @param formula the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT (code)
@@ -4327,9 +4328,9 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static double pipelineDiameter(int formula, PipelineInput input, double q) {
-        return ((double[]) pipelineCall(H_PIPELINE_DIAMETER, false, 1, formula, input.fields(), true, q))[0];
+        return ((double[]) pipelineCall(H_PIPELINE_DIAMETER, false, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
-    private static final MethodHandle H_PIPELINE_DIAMETER_F32 = pipelineHandle("rm_comp_pipeline_diameter_f32", true, true);
+    private static final MethodHandle H_PIPELINE_DIAMETER_F32 = pipelineHandle("rm_comp_pipeline_diameter_f32", true, true, true);
     /**
      * Computes pipeline diameter in float precision. See the double form for the units.
      * @param formula input value, as in the double form
@@ -4339,7 +4340,7 @@ public final class FluidCompressible {
      * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineDiameter(int formula, PipelineInputF32 input, float q) {
-        return ((float[]) pipelineCall(H_PIPELINE_DIAMETER_F32, true, 1, formula, input.fields(), true, q))[0];
+        return ((float[]) pipelineCall(H_PIPELINE_DIAMETER_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
     }
 
     // END GENERATED nozzle-pipeline
