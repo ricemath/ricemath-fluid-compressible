@@ -6,7 +6,7 @@ import * as nozzlePipeline from "./nozzle_pipeline.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
+  associate(id: string, fn: (...args: never[]) => number | number[][]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };

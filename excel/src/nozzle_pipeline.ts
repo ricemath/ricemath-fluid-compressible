@@ -1,3 +1,4 @@
+import type { PipelineFormulaName } from "../../wasm/js/compressible.js";
 import { call, engine } from "./engine.ts";
 
 // The nozzle, compressor-work and pipeline-formula group, over the JavaScript package. A function with
@@ -14,8 +15,8 @@ const formulas: Record<string, string> = {
   igt: "igt",
 };
 
-function formulaName(text: string): string {
-  return formulas[text] ?? text;
+function formulaName(text: string): PipelineFormulaName {
+  return (formulas[text] ?? text) as PipelineFormulaName;
 }
 
 /** Tells you the mass flow of a perfect gas through a nozzle section as a number without unit, for one Mach number.
