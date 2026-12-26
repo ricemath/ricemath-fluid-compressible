@@ -835,3 +835,235 @@ adiabatic_mass_flux_f32 <- function(gamma, p1, t1, p2, gas_constant, loss) {
 volumetric_flow_at_reference_f32 <- function(mass_flow, gas_constant, reference_pressure, reference_temperature) {
   rm_result(.Call(r_volumetric_flow_at_reference_f32, rm_number(mass_flow, "mass_flow"), rm_number(gas_constant, "gas_constant"), rm_number(reference_pressure, "reference_pressure"), rm_number(reference_temperature, "reference_temperature")), c("mass_flow", "gas_constant", "reference_pressure", "reference_temperature"))
 }
+
+nozzle_mass_flow_parameter <- function(mach, k) {
+  rm_result(.Call(r_nozzle_mass_flow_parameter, rm_number(mach, "mach"), rm_number(k, "k")), c("mach", "k"))
+}
+
+nozzle_mass_flow_parameter_f32 <- function(mach, k) {
+  rm_result(.Call(r_nozzle_mass_flow_parameter_f32, rm_number(mach, "mach"), rm_number(k, "k")), c("mach", "k"))
+}
+
+nozzle_choked_flow_parameter <- function(k) {
+  rm_result(.Call(r_nozzle_choked_flow_parameter, rm_number(k, "k")), c("k"))
+}
+
+nozzle_choked_flow_parameter_f32 <- function(k) {
+  rm_result(.Call(r_nozzle_choked_flow_parameter_f32, rm_number(k, "k")), c("k"))
+}
+
+nozzle_mass_flow <- function(area, mach, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_mass_flow, rm_number(area, "area"), rm_number(mach, "mach"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("area", "mach", "p0", "t0", "k", "r"))
+}
+
+nozzle_mass_flow_f32 <- function(area, mach, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_mass_flow_f32, rm_number(area, "area"), rm_number(mach, "mach"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("area", "mach", "p0", "t0", "k", "r"))
+}
+
+nozzle_choked_mass_flow <- function(throat_area, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_choked_mass_flow, rm_number(throat_area, "throat_area"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("throat_area", "p0", "t0", "k", "r"))
+}
+
+nozzle_choked_mass_flow_f32 <- function(throat_area, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_choked_mass_flow_f32, rm_number(throat_area, "throat_area"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("throat_area", "p0", "t0", "k", "r"))
+}
+
+nozzle_throat_area_for_mass_flow <- function(mdot, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_throat_area_for_mass_flow, rm_number(mdot, "mdot"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("mdot", "p0", "t0", "k", "r"))
+}
+
+nozzle_throat_area_for_mass_flow_f32 <- function(mdot, p0, t0, k, r) {
+  rm_result(.Call(r_nozzle_throat_area_for_mass_flow_f32, rm_number(mdot, "mdot"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("mdot", "p0", "t0", "k", "r"))
+}
+
+nozzle_critical_pressure_ratio <- function(k) {
+  rm_result(.Call(r_nozzle_critical_pressure_ratio, rm_number(k, "k")), c("k"))
+}
+
+nozzle_critical_pressure_ratio_f32 <- function(k) {
+  rm_result(.Call(r_nozzle_critical_pressure_ratio_f32, rm_number(k, "k")), c("k"))
+}
+
+nozzle_thrust_coefficient <- function(area_ratio, ambient_pressure_ratio, k) {
+  rm_result(.Call(r_nozzle_thrust_coefficient, rm_number(area_ratio, "area_ratio"), rm_number(ambient_pressure_ratio, "ambient_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "ambient_pressure_ratio", "k"))
+}
+
+nozzle_thrust_coefficient_f32 <- function(area_ratio, ambient_pressure_ratio, k) {
+  rm_result(.Call(r_nozzle_thrust_coefficient_f32, rm_number(area_ratio, "area_ratio"), rm_number(ambient_pressure_ratio, "ambient_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "ambient_pressure_ratio", "k"))
+}
+
+nozzle_thrust <- function(throat_area, p0, coefficient) {
+  rm_result(.Call(r_nozzle_thrust, rm_number(throat_area, "throat_area"), rm_number(p0, "p0"), rm_number(coefficient, "coefficient")), c("throat_area", "p0", "coefficient"))
+}
+
+nozzle_thrust_f32 <- function(throat_area, p0, coefficient) {
+  rm_result(.Call(r_nozzle_thrust_f32, rm_number(throat_area, "throat_area"), rm_number(p0, "p0"), rm_number(coefficient, "coefficient")), c("throat_area", "p0", "coefficient"))
+}
+
+nozzle_characteristic_velocity <- function(t0, k, r) {
+  rm_result(.Call(r_nozzle_characteristic_velocity, rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("t0", "k", "r"))
+}
+
+nozzle_characteristic_velocity_f32 <- function(t0, k, r) {
+  rm_result(.Call(r_nozzle_characteristic_velocity_f32, rm_number(t0, "t0"), rm_number(k, "k"), rm_number(r, "r")), c("t0", "k", "r"))
+}
+
+nozzle_specific_impulse <- function(thrust_coefficient, characteristic_velocity) {
+  rm_result(.Call(r_nozzle_specific_impulse, rm_number(thrust_coefficient, "thrust_coefficient"), rm_number(characteristic_velocity, "characteristic_velocity")), c("thrust_coefficient", "characteristic_velocity"))
+}
+
+nozzle_specific_impulse_f32 <- function(thrust_coefficient, characteristic_velocity) {
+  rm_result(.Call(r_nozzle_specific_impulse_f32, rm_number(thrust_coefficient, "thrust_coefficient"), rm_number(characteristic_velocity, "characteristic_velocity")), c("thrust_coefficient", "characteristic_velocity"))
+}
+
+nozzle_discharge_mass_flow <- function(area, p0, t0, back_pressure, k, r, discharge_coefficient) {
+  stats::setNames(rm_result(.Call(r_nozzle_discharge_mass_flow, rm_number(area, "area"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(back_pressure, "back_pressure"), rm_number(k, "k"), rm_number(r, "r"), rm_number(discharge_coefficient, "discharge_coefficient")), c("area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient")), c("mass_flow", "choked"))
+}
+
+nozzle_discharge_mass_flow_f32 <- function(area, p0, t0, back_pressure, k, r, discharge_coefficient) {
+  stats::setNames(rm_result(.Call(r_nozzle_discharge_mass_flow_f32, rm_number(area, "area"), rm_number(p0, "p0"), rm_number(t0, "t0"), rm_number(back_pressure, "back_pressure"), rm_number(k, "k"), rm_number(r, "r"), rm_number(discharge_coefficient, "discharge_coefficient")), c("area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient")), c("mass_flow", "choked"))
+}
+
+nozzle_pressure_ratios <- function(area_ratio, k) {
+  stats::setNames(rm_result(.Call(r_nozzle_pressure_ratios, rm_number(area_ratio, "area_ratio"), rm_number(k, "k")), c("area_ratio", "k")), c("r1", "r2", "r3"))
+}
+
+nozzle_pressure_ratios_f32 <- function(area_ratio, k) {
+  stats::setNames(rm_result(.Call(r_nozzle_pressure_ratios_f32, rm_number(area_ratio, "area_ratio"), rm_number(k, "k")), c("area_ratio", "k")), c("r1", "r2", "r3"))
+}
+
+nozzle_shock_location <- function(area_ratio, back_pressure_ratio, k) {
+  stats::setNames(rm_result(.Call(r_nozzle_shock_location, rm_number(area_ratio, "area_ratio"), rm_number(back_pressure_ratio, "back_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "back_pressure_ratio", "k")), c("shock_mach", "shock_area_ratio", "exit_mach", "total_pressure_ratio"))
+}
+
+nozzle_shock_location_f32 <- function(area_ratio, back_pressure_ratio, k) {
+  stats::setNames(rm_result(.Call(r_nozzle_shock_location_f32, rm_number(area_ratio, "area_ratio"), rm_number(back_pressure_ratio, "back_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "back_pressure_ratio", "k")), c("shock_mach", "shock_area_ratio", "exit_mach", "total_pressure_ratio"))
+}
+
+isothermal_work_compression <- function(p1, p2, t, z) {
+  rm_result(.Call(r_isothermal_work_compression, rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(t, "t"), rm_number(z, "z")), c("p1", "p2", "t", "z"))
+}
+
+isothermal_work_compression_f32 <- function(p1, p2, t, z) {
+  rm_result(.Call(r_isothermal_work_compression_f32, rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(t, "t"), rm_number(z, "z")), c("p1", "p2", "t", "z"))
+}
+
+isentropic_work_compression <- function(t1, k, p1, p2, z, eta) {
+  rm_result(.Call(r_isentropic_work_compression, rm_number(t1, "t1"), rm_number(k, "k"), rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(z, "z"), rm_number(eta, "eta")), c("t1", "k", "p1", "p2", "z", "eta"))
+}
+
+isentropic_work_compression_f32 <- function(t1, k, p1, p2, z, eta) {
+  rm_result(.Call(r_isentropic_work_compression_f32, rm_number(t1, "t1"), rm_number(k, "k"), rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(z, "z"), rm_number(eta, "eta")), c("t1", "k", "p1", "p2", "z", "eta"))
+}
+
+isentropic_t_rise_compression <- function(t1, p1, p2, k, eta) {
+  rm_result(.Call(r_isentropic_t_rise_compression, rm_number(t1, "t1"), rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(k, "k"), rm_number(eta, "eta")), c("t1", "p1", "p2", "k", "eta"))
+}
+
+isentropic_t_rise_compression_f32 <- function(t1, p1, p2, k, eta) {
+  rm_result(.Call(r_isentropic_t_rise_compression_f32, rm_number(t1, "t1"), rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(k, "k"), rm_number(eta, "eta")), c("t1", "p1", "p2", "k", "eta"))
+}
+
+polytropic_exponent <- function(k, eta_p) {
+  rm_result(.Call(r_polytropic_exponent, rm_number(k, "k"), rm_number(eta_p, "eta_p")), c("k", "eta_p"))
+}
+
+polytropic_exponent_f32 <- function(k, eta_p) {
+  rm_result(.Call(r_polytropic_exponent_f32, rm_number(k, "k"), rm_number(eta_p, "eta_p")), c("k", "eta_p"))
+}
+
+polytropic_efficiency_from_exponent <- function(k, n) {
+  rm_result(.Call(r_polytropic_efficiency_from_exponent, rm_number(k, "k"), rm_number(n, "n")), c("k", "n"))
+}
+
+polytropic_efficiency_from_exponent_f32 <- function(k, n) {
+  rm_result(.Call(r_polytropic_efficiency_from_exponent_f32, rm_number(k, "k"), rm_number(n, "n")), c("k", "n"))
+}
+
+isentropic_efficiency_from_polytropic <- function(pressure_ratio, k, eta_p) {
+  rm_result(.Call(r_isentropic_efficiency_from_polytropic, rm_number(pressure_ratio, "pressure_ratio"), rm_number(k, "k"), rm_number(eta_p, "eta_p")), c("pressure_ratio", "k", "eta_p"))
+}
+
+isentropic_efficiency_from_polytropic_f32 <- function(pressure_ratio, k, eta_p) {
+  rm_result(.Call(r_isentropic_efficiency_from_polytropic_f32, rm_number(pressure_ratio, "pressure_ratio"), rm_number(k, "k"), rm_number(eta_p, "eta_p")), c("pressure_ratio", "k", "eta_p"))
+}
+
+polytropic_efficiency_from_isentropic <- function(pressure_ratio, k, eta_s) {
+  rm_result(.Call(r_polytropic_efficiency_from_isentropic, rm_number(pressure_ratio, "pressure_ratio"), rm_number(k, "k"), rm_number(eta_s, "eta_s")), c("pressure_ratio", "k", "eta_s"))
+}
+
+polytropic_efficiency_from_isentropic_f32 <- function(pressure_ratio, k, eta_s) {
+  rm_result(.Call(r_polytropic_efficiency_from_isentropic_f32, rm_number(pressure_ratio, "pressure_ratio"), rm_number(k, "k"), rm_number(eta_s, "eta_s")), c("pressure_ratio", "k", "eta_s"))
+}
+
+compression_power <- function(work_per_mol, molar_flow) {
+  rm_result(.Call(r_compression_power, rm_number(work_per_mol, "work_per_mol"), rm_number(molar_flow, "molar_flow")), c("work_per_mol", "molar_flow"))
+}
+
+compression_power_f32 <- function(work_per_mol, molar_flow) {
+  rm_result(.Call(r_compression_power_f32, rm_number(work_per_mol, "work_per_mol"), rm_number(molar_flow, "molar_flow")), c("work_per_mol", "molar_flow"))
+}
+
+compression_power_mass <- function(work_per_mol, molar_mass, mass_flow) {
+  rm_result(.Call(r_compression_power_mass, rm_number(work_per_mol, "work_per_mol"), rm_number(molar_mass, "molar_mass"), rm_number(mass_flow, "mass_flow")), c("work_per_mol", "molar_mass", "mass_flow"))
+}
+
+compression_power_mass_f32 <- function(work_per_mol, molar_mass, mass_flow) {
+  rm_result(.Call(r_compression_power_mass_f32, rm_number(work_per_mol, "work_per_mol"), rm_number(molar_mass, "molar_mass"), rm_number(mass_flow, "mass_flow")), c("work_per_mol", "molar_mass", "mass_flow"))
+}
+
+nozzle_regime <- function(area_ratio, back_pressure_ratio, k) {
+  rm_result(.Call(r_nozzle_regime, rm_number(area_ratio, "area_ratio"), rm_number(back_pressure_ratio, "back_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "back_pressure_ratio", "k"))
+}
+
+pipeline_flow <- function(formula, input) {
+  rm_result(.Call(r_pipeline_flow, rm_number(formula, "formula"), rm_pipeline_input(input)), c("formula", "input"))
+}
+
+pipeline_flow_all <- function(input) {
+  stats::setNames(rm_result(.Call(r_pipeline_flow_all, rm_pipeline_input(input)), c("input")), c("weymouth", "panhandle_a", "panhandle_b", "spitzglass_high", "oliphant", "fritzsche", "muller", "igt"))
+}
+
+pipeline_inlet_pressure <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_inlet_pressure, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_outlet_pressure <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_outlet_pressure, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_length <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_length, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_diameter <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_diameter, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+nozzle_regime_f32 <- function(area_ratio, back_pressure_ratio, k) {
+  rm_result(.Call(r_nozzle_regime_f32, rm_number(area_ratio, "area_ratio"), rm_number(back_pressure_ratio, "back_pressure_ratio"), rm_number(k, "k")), c("area_ratio", "back_pressure_ratio", "k"))
+}
+
+pipeline_flow_f32 <- function(formula, input) {
+  rm_result(.Call(r_pipeline_flow_f32, rm_number(formula, "formula"), rm_pipeline_input(input)), c("formula", "input"))
+}
+
+pipeline_flow_all_f32 <- function(input) {
+  stats::setNames(rm_result(.Call(r_pipeline_flow_all_f32, rm_pipeline_input(input)), c("input")), c("weymouth", "panhandle_a", "panhandle_b", "spitzglass_high", "oliphant", "fritzsche", "muller", "igt"))
+}
+
+pipeline_inlet_pressure_f32 <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_inlet_pressure_f32, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_outlet_pressure_f32 <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_outlet_pressure_f32, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_length_f32 <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_length_f32, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
+
+pipeline_diameter_f32 <- function(formula, input, q) {
+  rm_result(.Call(r_pipeline_diameter_f32, rm_number(formula, "formula"), rm_pipeline_input(input), rm_number(q, "q")), c("formula", "input", "q"))
+}
