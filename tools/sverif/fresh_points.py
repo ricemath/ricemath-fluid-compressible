@@ -321,7 +321,7 @@ KNOWN = known_tokens()
 SKIPPED_KNOWN = [0]
 
 
-def new_row(name: str, args: list[float], o: object) -> None:
+def new_row(name: str, args: list[float], o: object, cond: object = 1) -> None:
     """Append a row of a new family; skip it when all its inputs are fixture numbers."""
     args = [r32(a) for a in args]
     if isinstance(o, mp.mpc) or not mp.isfinite(o) or abs(o) > mp.mpf("1e37") or (o != 0 and abs(o) < mp.mpf("1e-30")):
@@ -330,7 +330,10 @@ def new_row(name: str, args: list[float], o: object) -> None:
         SKIPPED_KNOWN[0] += 1
         return
     ov = mp.nstr(o, 17)
-    NEW_ROWS.append([name, "-", "-", "-", "-", ov, ov.lstrip("-"), ov.lstrip("-"), "-", ";".join(repr(a) for a in args)])
+    # scale = |value| times the condition number of the value in its inputs (at least 1), so the
+    # bound `tol * scale` allows the rounding of the exact f32 inputs that the problem amplifies.
+    sc = mp.nstr(abs(o) * max(mp.mpf(1), mp.mpf(cond)), 12)
+    NEW_ROWS.append([name, "-", "-", "-", "-", ov, sc, sc, "-", ";".join(repr(a) for a in args)])
 
 
 def compression_family() -> None:
@@ -341,11 +344,11 @@ def compression_family() -> None:
         p1, t, z, k, eta, pr = map(r32, (p1, t, z, k, eta, pr))
         p2 = r32(p1 * pr)
         q = mpf(p2) / mpf(p1)
-        new_row("isothermal_work_compression", [p1, p2, t, z], mpf(z) * RGAS * mpf(t) * mp.log(q))
+        new_row("isothermal_work_compression", [p1, p2, t, z], mpf(z) * RGAS * mpf(t) * mp.log(q), 1 / abs(mp.log(q)))
         ex = (mpf(k) - 1) / mpf(k)
         w = mpf(k) / (mpf(k) - 1) * mpf(z) * RGAS * mpf(t) * (q**ex - 1) / mpf(eta)
-        new_row("isentropic_work_compression", [t, k, p1, p2, z, eta], w)
-        new_row("isentropic_t_rise_compression", [t, p1, p2, k, eta], mpf(t) * (q**ex - 1) / mpf(eta))
+        new_row("isentropic_work_compression", [t, k, p1, p2, z, eta], w, ex * q**ex / (q**ex - 1))
+        new_row("isentropic_t_rise_compression", [t, p1, p2, k, eta], mpf(t) * (1 + (q**ex - 1) / mpf(eta)))
         new_row("compression_power", [r32(w), r32(0.37 + i)], mpf(r32(w)) * mpf(r32(0.37 + i)))
         mm = r32(0.0160425 + 0.001 * i)
         new_row("compression_power_mass", [r32(w), mm, r32(2.5 + i)], mpf(r32(w)) * mpf(r32(2.5 + i)) / mpf(mm))
@@ -356,6 +359,7 @@ def compression_family() -> None:
             if nr > 1:
                 new_row("polytropic_efficiency_from_exponent", [k, nr], mpf(nr) * (mpf(k) - 1) / (mpf(k) * (mpf(nr) - 1)))
         if pr > 1.0001 and eta < 1.0:
+            q = mpf(pr)  # the efficiency conversions take the ratio itself
             es = (q**ex - 1) / (q ** (ex / mpf(eta)) - 1)
             new_row("isentropic_efficiency_from_polytropic", [pr, k, eta], es)
             esr = r32(float(es))
@@ -400,9 +404,11 @@ def isothermal_family() -> None:
         loss = mpf(f) * mpf(ln) / mpf(d)
         rt = mpf(r) * mpf(t)
         # choke ratio rr = p1 / p2*: loss + 2 ln rr = rr^2 - 1
+        loss_r = r32(float(loss))
+        loss = mpf(loss_r)  # the loss number as it is passed
         rr = mp.findroot(lambda x: loss + 2 * mp.log(x) - x * x + 1, mp.sqrt(loss + 1) + 1)
         gstar = mpf(p1) / (rr * mp.sqrt(rt))
-        new_row("isothermal_choke_pressure_ratio", [float(loss)], rr)
+        new_row("isothermal_choke_pressure_ratio", [loss_r], rr)
         for pp in (p2, r32(float(mpf(p1) / rr) * 1.05), r32(float(mpf(p1) / rr) * 0.9)):
             if pp >= p1:
                 continue
@@ -416,9 +422,13 @@ def isothermal_family() -> None:
                 fun = lambda x: gg**2 * rt * (loss + 2 * mp.log(mpf(p1) / x)) - (mpf(p1) ** 2 - x * x)
                 o2 = mp.findroot(fun, (mpf(p1) / rr * 1.0000001, mpf(p1) * 0.9999999), solver="anderson", tol=mpf(10) ** -40)
                 if abs(fun(o2)) < mpf(10) ** -20 * mpf(p1) ** 2:
-                    new_row("isothermal_outlet_pressure", [p1, gr, t, r, f, ln, d], o2)
+                    gg2 = gg * (1 + mpf(10) ** -8)
+                    fun2 = lambda x: gg2**2 * rt * (loss + 2 * mp.log(mpf(p1) / x)) - (mpf(p1) ** 2 - x * x)
+                    o3 = mp.findroot(fun2, o2, tol=mpf(10) ** -40)
+                    cond = abs((o3 - o2) / o2) / mpf(10) ** -8
+                    new_row("isothermal_outlet_pressure", [p1, gr, t, r, f, ln, d], o2, cond)
         q = r32(0.0123 * p1 / 1e5)
-        new_row("volumetric_flow_at_reference", [q, r, r32(101325.0), r32(288.15)], mpf(q) * mpf(r) * mpf(288.15) / mpf(r32(101325.0)))
+        new_row("volumetric_flow_at_reference", [q, r, r32(101325.0), r32(288.15)], mpf(q) * mpf(r) * mpf(r32(288.15)) / mpf(r32(101325.0)))
 
 
 def vibrational_family() -> None:
@@ -446,9 +456,10 @@ def shock_polar_family() -> None:
                 loss = 1 - 1 / rho
                 s, c = mp.sin(mpf(beta)), mp.cos(mpf(beta))
                 new_row("shock_polar_velocity_u", [g_, m_, beta], 1 - loss * s * s)
-                new_row("shock_polar_velocity_v", [g_, m_, beta], loss * s * c)
+                cd = max(1, mn2 / abs(mn2 - 1))  # condition of the loss near Mach 1 normal to the shock
+                new_row("shock_polar_velocity_v", [g_, m_, beta], loss * s * c, cd)
                 theta = mp.atan(2 / mp.tan(mpf(beta)) * (mn2 - 1) / (mpf(m_) ** 2 * (gm + mp.cos(2 * mpf(beta))) + 2))
-                new_row("shock_polar_pressure_theta", [g_, m_, beta], theta)
+                new_row("shock_polar_pressure_theta", [g_, m_, beta], theta, cd)
                 new_row("shock_polar_pressure_p", [g_, m_, beta], 1 + 2 * gm / (gm + 1) * (mn2 - 1))
 
 

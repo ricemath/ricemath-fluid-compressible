@@ -164,18 +164,19 @@ fn call_new<T: Float>(name: &str, a: &[T]) -> S<T> {
 fn fresh_new<T: Float>(tol: f64) -> (Vec<String>, usize, f64) {
     let t = Table::read_file("../sverif/generated/fresh_points.tsv");
     let (cf, co, cm) = (t.col("function"), t.col("o"), t.col("more"));
+    let cs = t.col(["scale_f32", "scale_f64"][usize::from(T::MANTISSA_DIGITS == 53)]);
     let (mut failures, mut n, mut worst) = (Vec::new(), 0, 0.0_f64);
     for r in &t.rows {
         if field(r, cm) == "-" {
             continue;
         }
         n += 1;
-        let (name, o) = (field(r, cf), num(field(r, co)));
+        let (name, o, scale) = (field(r, cf), num(field(r, co)), num(field(r, cs)));
         let a: Vec<T> = field(r, cm).split(';').map(|x| T::from_f64(num(x))).collect();
         match call_new::<T>(name, &a) {
             Err(e) => failures.push(format!("{name} {}: expected {o:e}, got {e}", field(r, cm))),
             Ok(y) => {
-                let ratio = (y.to_f64() - o).abs() / (tol * o.abs());
+                let ratio = (y.to_f64() - o).abs() / (tol * scale);
                 worst = worst.max(ratio);
                 if ratio > 1.0 {
                     failures.push(format!("{name} {}: got {:e} oracle {o:e} ({ratio:.2} bounds)", field(r, cm), y.to_f64()));
