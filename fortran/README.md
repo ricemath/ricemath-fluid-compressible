@@ -1037,6 +1037,778 @@ Each call below also accepts a last argument `detail`.
   - No value exists, or the solver does not finish (`rm_no_value`, `rm_no_convergence`). Correct the input and call again.
 - **Method:** Ideal gas law.
 
+### nozzle_mass_flow_parameter
+
+**In plain words:** Gives the dimensionless mass flow of the gas at a Mach number. Multiply it by the area and the stagnation pressure and divide by the square root of R times T0 to get kg/s.
+
+- **Call:** `call nozzle_mass_flow_parameter(mach, k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `mach` (no unit): finite and at least 0. - `k` (no unit): ratio of specific heats, finite and greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `mach` | no unit |
+  | `k` | no unit |
+
+- **Result:** The dimensionless mass flow (no unit).
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_mass_flow_parameter(2_c_double, 1.4_c_double, out, status)
+! out = 0.405766788964
+```
+
+### nozzle_choked_flow_parameter
+
+**In plain words:** Gives the dimensionless mass flow of a throat at Mach 1.
+
+- **Call:** `call nozzle_choked_flow_parameter(k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `k` (no unit): finite and greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `k` | no unit |
+
+- **Result:** The dimensionless choked mass flow (no unit).
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_choked_flow_parameter(1.4_c_double, out, status)
+! out = 0.684731456377
+```
+
+### nozzle_mass_flow
+
+**In plain words:** Gives the mass flow through an area at a Mach number.
+
+- **Call:** `call nozzle_mass_flow(area, mach, p0, t0, k, r, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area` (m^2), `p0` (Pa), `t0` (K): greater than 0. - `mach` (no unit): at least 0. - `k` (no unit): greater than 1; `r` (J/(kg K)): greater than 0.
+
+  | Name | Unit |
+  | --- | --- |
+  | `area` | m^2 |
+  | `mach` | no unit |
+  | `p0` | Pa |
+  | `t0` | K |
+  | `k` | no unit |
+  | `r` | J/(kg K) |
+
+- **Result:** The mass flow in kg/s.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_mass_flow(0.001_c_double, 1_c_double, 1000000_c_double, 300_c_double, 1.4_c_double, 287.05_c_double, out, status)
+! out = 2.33335531551
+```
+
+### nozzle_choked_mass_flow
+
+**In plain words:** Gives the mass flow of a choked throat: the largest flow that the stagnation state and the throat area allow.
+
+- **Call:** `call nozzle_choked_mass_flow(throat_area, p0, t0, k, r, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `throat_area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `throat_area` | m^2 |
+  | `p0` | Pa |
+  | `t0` | K |
+  | `k` | no unit |
+  | `r` | J/(kg K) |
+
+- **Result:** The mass flow in kg/s.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_choked_mass_flow(0.001_c_double, 1000000_c_double, 300_c_double, 1.4_c_double, 287.05_c_double, out, status)
+! out = 2.33335531551
+```
+
+### nozzle_throat_area_for_mass_flow
+
+**In plain words:** Gives the throat area that passes a wanted choked mass flow.
+
+- **Call:** `call nozzle_throat_area_for_mass_flow(mdot, p0, t0, k, r, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `mdot` (kg/s), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `mdot` | kg/s |
+  | `p0` | Pa |
+  | `t0` | K |
+  | `k` | no unit |
+  | `r` | J/(kg K) |
+
+- **Result:** The throat area in m^2.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_throat_area_for_mass_flow(2_c_double, 1000000_c_double, 300_c_double, 1.4_c_double, 287.05_c_double, out, status)
+! out = 0.000857134782133
+```
+
+### nozzle_critical_pressure_ratio
+
+**In plain words:** Gives the pressure ratio p/p0 at which a nozzle chokes.
+
+- **Call:** `call nozzle_critical_pressure_ratio(k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `k` | no unit |
+
+- **Result:** The critical ratio p*/p0 (no unit).
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_critical_pressure_ratio(1.4_c_double, out, status)
+! out = 0.528281787717
+```
+
+### nozzle_thrust_coefficient
+
+**In plain words:** Gives the thrust coefficient F/(p0 A*) of a nozzle with the supersonic design solution.
+
+- **Call:** `call nozzle_thrust_coefficient(area_ratio, ambient_pressure_ratio, k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area_ratio` (no unit): at least 1. - `ambient_pressure_ratio` (no unit): pa/p0, at least 0 (0 is vacuum). - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `area_ratio` | no unit |
+  | `ambient_pressure_ratio` | no unit |
+  | `k` | no unit |
+
+- **Result:** The thrust coefficient (no unit).
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_thrust_coefficient(2_c_double, 0.05_c_double, 1.4_c_double, out, status)
+! out = 1.35760009695
+```
+
+### nozzle_thrust
+
+**In plain words:** Gives the thrust from the thrust coefficient.
+
+- **Call:** `call nozzle_thrust(throat_area, p0, coefficient, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `throat_area` (m^2) and `p0` (Pa): greater than 0. - `coefficient` (no unit): finite.
+
+  | Name | Unit |
+  | --- | --- |
+  | `throat_area` | m^2 |
+  | `p0` | Pa |
+  | `coefficient` | 1 |
+
+- **Result:** The thrust in N.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_thrust(0.001_c_double, 1000000_c_double, 1.5_c_double, out, status)
+! out = 1500
+```
+
+### nozzle_characteristic_velocity
+
+**In plain words:** Gives the characteristic velocity c* of the gas in the chamber.
+
+- **Call:** `call nozzle_characteristic_velocity(t0, k, r, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `t0` (K), `r` (J/(kg K)): greater than 0. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `t0` | K |
+  | `k` | no unit |
+  | `r` | J/(kg K) |
+
+- **Result:** The characteristic velocity in m/s.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_characteristic_velocity(3000_c_double, 1.2_c_double, 400_c_double, out, status)
+! out = 1689.11713807
+```
+
+### nozzle_specific_impulse
+
+**In plain words:** Gives the specific impulse in seconds from the thrust coefficient and the characteristic velocity.
+
+- **Call:** `call nozzle_specific_impulse(thrust_coefficient, characteristic_velocity, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `thrust_coefficient` (no unit): finite. - `characteristic_velocity` (m/s): greater than 0.
+
+  | Name | Unit |
+  | --- | --- |
+  | `thrust_coefficient` | 1 |
+  | `characteristic_velocity` | m/s |
+
+- **Result:** The specific impulse in seconds.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_specific_impulse(1.5_c_double, 1689_c_double, out, status)
+! out = 258.345102558
+```
+
+### nozzle_discharge_mass_flow
+
+**In plain words:** Gives the mass flow of a convergent nozzle or an orifice from the back pressure, and tells whether it is choked.
+
+- **Call:** `call nozzle_discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0. - `back_pressure` (Pa): greater than 0 and at most `p0`. - `k` (no unit): greater than 1; `discharge_coefficient`: greater than 0 (1 for the ideal nozzle).
+
+  | Name | Unit |
+  | --- | --- |
+  | `area` | m^2 |
+  | `p0` | Pa |
+  | `t0` | K |
+  | `back_pressure` | Pa |
+  | `k` | no unit |
+  | `r` | J/(kg K) |
+  | `discharge_coefficient` | no unit |
+
+- **Result:** The pair (mass flow in kg/s, choked). `out` holds 2 numbers, in the order of the C header.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_discharge_mass_flow(0.001_c_double, 1000000_c_double, 300_c_double, 800000_c_double, 1.4_c_double, 287.05_c_double, 0.9_c_double, out, status)
+! out = 1.7195051015, 0
+```
+
+### nozzle_pressure_ratios
+
+**In plain words:** Gives the three exit pressure ratios p/p0 that mark the regimes of a convergent-divergent nozzle.
+
+- **Call:** `call nozzle_pressure_ratios(area_ratio, k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area_ratio` (no unit): exit area over throat area, at least 1. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `area_ratio` | no unit |
+  | `k` | no unit |
+
+- **Result:** The triple (r1, r2, r3) (no unit). `out` holds 3 numbers, in the order of the C header.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_pressure_ratios(2_c_double, 1.4_c_double, out, status)
+! out = 0.937162502432, 0.513400727996, 0.0939326457328
+```
+
+### nozzle_shock_location
+
+**In plain words:** Finds the normal shock inside the divergent part of a choked nozzle.
+
+- **Call:** `call nozzle_shock_location(area_ratio, back_pressure_ratio, k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area_ratio` (no unit): at least 1. - `back_pressure_ratio` (no unit): greater than 0 and at most 1; the regime must be `ShockInside`. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `area_ratio` | no unit |
+  | `back_pressure_ratio` | no unit |
+  | `k` | no unit |
+
+- **Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock). `out` holds 4 numbers, in the order of the C header.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_shock_location(2_c_double, 0.6_c_double, 1.4_c_double, out, status)
+! out = 2.0471572961, 1.75574926198, 0.471861371556, 0.69883617976
+```
+
+### isothermal_work_compression
+
+**In plain words:** Gives the work to compress a gas at constant temperature.
+
+- **Call:** `call isothermal_work_compression(p1, p2, t, z, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `p1`, `p2` (Pa), `t` (K), `z`, all above 0.
+
+  | Name | Unit |
+  | --- | --- |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `t` | K |
+  | `z` | no unit |
+
+- **Result:** Work in J/mol.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call isothermal_work_compression(100000_c_double, 1000000_c_double, 300_c_double, 1_c_double, out, status)
+! out = 5743.42730424
+```
+
+### isentropic_work_compression
+
+**In plain words:** Gives the work to compress a gas along an isentrope, with the compressor efficiency.
+
+- **Call:** `call isentropic_work_compression(t1, k, p1, p2, z, eta, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `t1` (K), `k` above 1, `p1`, `p2` (Pa), `z`, `eta` in (0, 1].
+
+  | Name | Unit |
+  | --- | --- |
+  | `t1` | K |
+  | `k` | no unit |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z` | no unit |
+  | `eta` | no unit |
+
+- **Result:** Work in J/mol.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call isentropic_work_compression(300_c_double, 1.4_c_double, 100000_c_double, 1000000_c_double, 1_c_double, 0.78_c_double, out, status)
+! out = 10416.8769864
+```
+
+### isentropic_t_rise_compression
+
+**In plain words:** Gives the outlet temperature of a compressor.
+
+- **Call:** `call isentropic_t_rise_compression(t1, p1, p2, k, eta, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `t1` (K), `p1`, `p2` (Pa), `k` above 1, `eta` in (0, 1].
+
+  | Name | Unit |
+  | --- | --- |
+  | `t1` | K |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `k` | no unit |
+  | `eta` | no unit |
+
+- **Result:** Outlet temperature in K.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call isentropic_t_rise_compression(286.8_c_double, 54050_c_double, 432400_c_double, 1.4_c_double, 0.78_c_double, out, status)
+! out = 585.162940797
+```
+
+### polytropic_exponent
+
+**In plain words:** Gives the polytropic exponent from the polytropic efficiency.
+
+- **Call:** `call polytropic_exponent(k, eta_p, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `k` above 1, `eta_p` in (0, 1].
+
+  | Name | Unit |
+  | --- | --- |
+  | `k` | no unit |
+  | `eta_p` | no unit |
+
+- **Result:** The exponent `n`.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call polytropic_exponent(1.4_c_double, 0.78_c_double, out, status)
+! out = 1.57803468208
+```
+
+### polytropic_efficiency_from_exponent
+
+**In plain words:** Gives the polytropic efficiency from the exponent (inverse of `polytropic_exponent`).
+
+- **Call:** `call polytropic_efficiency_from_exponent(k, n, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `k` above 1, `n` above 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `k` | no unit |
+  | `n` | no unit |
+
+- **Result:** `eta_p` in (0, 1].
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call polytropic_efficiency_from_exponent(1.4_c_double, 1.5_c_double, out, status)
+! out = 0.857142857143
+```
+
+### isentropic_efficiency_from_polytropic
+
+**In plain words:** Gives the isentropic efficiency of a compressor from its polytropic efficiency.
+
+- **Call:** `call isentropic_efficiency_from_polytropic(pressure_ratio, k, eta_p, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_p` in (0, 1].
+
+  | Name | Unit |
+  | --- | --- |
+  | `pressure_ratio` | no unit |
+  | `k` | no unit |
+  | `eta_p` | no unit |
+
+- **Result:** `eta_s`.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call isentropic_efficiency_from_polytropic(10_c_double, 1.4_c_double, 0.78_c_double, out, status)
+! out = 0.702761419126
+```
+
+### polytropic_efficiency_from_isentropic
+
+**In plain words:** Gives the polytropic efficiency from the isentropic efficiency.
+
+- **Call:** `call polytropic_efficiency_from_isentropic(pressure_ratio, k, eta_s, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `pressure_ratio` above 1, `k` above 1, `eta_s` in (0, 1].
+
+  | Name | Unit |
+  | --- | --- |
+  | `pressure_ratio` | no unit |
+  | `k` | no unit |
+  | `eta_s` | no unit |
+
+- **Result:** `eta_p`.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call polytropic_efficiency_from_isentropic(10_c_double, 1.4_c_double, 0.7_c_double, out, status)
+! out = 0.777929219406
+```
+
+### compression_power
+
+**In plain words:** Gives the compressor power from the work per mole and the molar flow.
+
+- **Call:** `call compression_power(work_per_mol, molar_flow, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `work_per_mol` (J/mol), `molar_flow` (mol/s), both above 0.
+
+  | Name | Unit |
+  | --- | --- |
+  | `work_per_mol` | J/mol |
+  | `molar_flow` | mol/s |
+
+- **Result:** Power in W.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call compression_power(5000_c_double, 3_c_double, out, status)
+! out = 15000
+```
+
+### compression_power_mass
+
+**In plain words:** Gives the compressor power from the work per mole, the molar mass and the mass flow.
+
+- **Call:** `call compression_power_mass(work_per_mol, molar_mass, mass_flow, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `work_per_mol` (J/mol), `molar_mass` (kg/mol), `mass_flow` (kg/s), all above 0.
+
+  | Name | Unit |
+  | --- | --- |
+  | `work_per_mol` | J/mol |
+  | `molar_mass` | kg/mol |
+  | `mass_flow` | kg/s |
+
+- **Result:** Power in W.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call compression_power_mass(5000_c_double, 0.016_c_double, 2_c_double, out, status)
+! out = 625000
+```
+
+### nozzle_regime
+
+**In plain words:** Tells how a convergent-divergent nozzle runs at a given back pressure: subsonic, shock inside, overexpanded, design or underexpanded.
+
+- **Call:** `call nozzle_regime(area_ratio, back_pressure_ratio, k, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** - `area_ratio` (no unit): at least 1. - `back_pressure_ratio` (no unit): greater than 0 and at most 1. - `k` (no unit): greater than 1.
+
+  | Name | Unit |
+  | --- | --- |
+  | `area_ratio` | no unit |
+  | `back_pressure_ratio` | no unit |
+  | `k` | no unit |
+
+- **Result:** A `NozzleRegime` value. The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+call nozzle_regime(2_c_double, 0.6_c_double, 1.4_c_double, out, status)
+! out = 1
+```
+
+### pipeline_flow
+
+**In plain words:** Gives the gas flow in a long pipeline from the named formula (Weymouth, Panhandle A and B, Spitzglass high pressure, Oliphant, Fritzsche, Muller or IGT).
+
+- **Call:** `call pipeline_flow(0_c_int32_t, input, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `formula`, and a `PipelineInput` (`PipelineInput::new` sets `t_std` = 288.7 K, `p_std` = 101325 Pa, `z_avg` = 1, `efficiency` = 1, `viscosity` = 1e-5 Pa s): `sg`, `t_avg` (K), `length` (m), `diameter` (m), `p1`, `p2` (Pa, absolute).
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
+
+- **Result:** The volume flow in m^3/s at the standard state.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_flow(0_c_int32_t, input, out, status)
+! out = 34.8666199205
+```
+
+### pipeline_flow_all
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+- **Call:** `call pipeline_flow_all(input, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** A `PipelineInput` and `out: &mut [T; 8]`.
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+
+- **Result:** `out` holds the eight flows in m^3/s. `out` holds 8 numbers, in the order of the C header.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_flow_all(input, out, status)
+! out = 34.8666199205, 46.2617605856, 46.0365878585, 29.4267024628, 28.8515145314, 39.421493844, 60.4575872166, 48.9234691619
+```
+
+### pipeline_inlet_pressure
+
+**In plain words:** Gives the inlet pressure that carries a given flow with a given outlet pressure.
+
+- **Call:** `call pipeline_inlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `formula`, a `PipelineInput` (the field `p1` is not used) and the flow `q` in m^3/s at the standard state.
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+  | `q` | m^3/s |
+  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
+
+- **Result:** The inlet pressure in Pa.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_inlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, status)
+! out = 9000000
+```
+
+### pipeline_outlet_pressure
+
+**In plain words:** Gives the outlet pressure that results from a given flow and inlet pressure.
+
+- **Call:** `call pipeline_outlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `formula`, a `PipelineInput` (the field `p2` is not used) and `q` in m^3/s.
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+  | `q` | m^3/s |
+  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
+
+- **Result:** The outlet pressure in Pa.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_outlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, status)
+! out = 2000000
+```
+
+### pipeline_length
+
+**In plain words:** Gives the pipe length that carries a given flow between two pressures.
+
+- **Call:** `call pipeline_length(0_c_int32_t, input, 34.8666199205_c_double, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `formula`, a `PipelineInput` (the field `length` is not used) and `q`.
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+  | `q` | m^3/s |
+  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
+
+- **Result:** The length in m.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_length(0_c_int32_t, input, 34.8666199205_c_double, out, status)
+! out = 160000
+```
+
+### pipeline_diameter
+
+**In plain words:** Gives the inner diameter that carries a given flow between two pressures.
+
+- **Call:** `call pipeline_diameter(0_c_int32_t, input, 34.8666199205_c_double, out, status)`. Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.
+- **Inputs:** `formula`, a `PipelineInput` (the field `diameter` is not used) and `q`.
+
+  | Name | Unit |
+  | --- | --- |
+  | `sg` | 1 |
+  | `t_avg` | K |
+  | `length` | m |
+  | `diameter` | m |
+  | `p1` | Pa |
+  | `p2` | Pa |
+  | `z_avg` | no unit |
+  | `efficiency` | no unit |
+  | `viscosity` | Pa s |
+  | `t_std` | K |
+  | `p_std` | Pa |
+  | `q` | m^3/s |
+  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
+
+- **Result:** The diameter in m.
+- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
+  - An input is outside its allowed range (invalid input). Correct the input and call again.
+  - No value exists, or the solver does not finish. Correct the input and call again.
+- **Example:**
+
+```fortran
+type(pipeline_input) :: input
+input = pipeline_input(0.693_c_double, 277.15_c_double, 160000_c_double, 0.34_c_double, 9000000_c_double, 2000000_c_double, 1_c_double, 1_c_double, 1e-05_c_double, 288.7_c_double, 101325_c_double)
+call pipeline_diameter(0_c_int32_t, input, 34.8666199205_c_double, out, status)
+! out = 0.34
+```
+
 Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
 
 ## Release notes
