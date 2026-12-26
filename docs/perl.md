@@ -2596,6 +2596,745 @@ f32: 1.547648
 
 - **Method:** The call goes to the C library, which runs the Rust function.
 
+## Nozzle, compressor and pipeline functions
+
+These functions are in the module `Math::RiceMath::FluidCompressible::NozzlePipeline`. Nothing is exported by default. Each function has an `_f32` form. A pipeline function takes a formula code and a hash reference with the 11 fields of the C struct `rm_comp_pipeline_input` (sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std). An invalid input throws `Error::InvalidInput`. The C library has no uncertain form of these functions.
+
+### `nozzle_mass_flow_parameter`
+
+**In plain words:** Gives the flow per unit area, scaled by the stagnation state, at one Mach number in a nozzle.
+
+- **Call:** `nozzle_mass_flow_parameter($mach, $k)`. Single precision: `nozzle_mass_flow_parameter_f32($mach, $k)`.
+- **Inputs:**
+  - `mach` (number, no unit): The Mach number. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** One number: the mass flow parameter (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_mass_flow_parameter nozzle_mass_flow_parameter_f32);
+
+printf "%.6f\n", nozzle_mass_flow_parameter(0.3, 1.1);
+```
+
+```text
+0.300153
+```
+
+### `nozzle_choked_flow_parameter`
+
+**In plain words:** Gives the largest value of the mass flow parameter, which is the value at Mach 1.
+
+- **Call:** `nozzle_choked_flow_parameter($k)`. Single precision: `nozzle_choked_flow_parameter_f32($k)`.
+- **Inputs:**
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** One number: the choked flow parameter (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_choked_flow_parameter nozzle_choked_flow_parameter_f32);
+
+printf "%.6f\n", nozzle_choked_flow_parameter(1.1);
+```
+
+```text
+0.628360
+```
+
+### `nozzle_mass_flow`
+
+**In plain words:** Tells you the mass flow of gas through a nozzle section of known area and Mach number.
+
+- **Call:** `nozzle_mass_flow($area, $mach, $p0, $t0, $k, $r)`. Single precision: `nozzle_mass_flow_f32($area, $mach, $p0, $t0, $k, $r)`.
+- **Inputs:**
+  - `area` (number, square metre): The flow area. It is finite and valid.
+  - `mach` (number, no unit): The Mach number at that area. It is finite and valid.
+  - `p0` (number, pascal): The stagnation pressure. It is finite and valid.
+  - `t0` (number, kelvin): The stagnation temperature. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `r` (number, J/(kg K)): The gas constant of the gas. It is finite and valid.
+- **Result:** One number: the mass flow in kg/s.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_mass_flow nozzle_mass_flow_f32);
+
+printf "%.6f\n", nozzle_mass_flow(0.001, 1.0, 1000000.0, 300, 1.4, 287.05);
+```
+
+```text
+2.333355
+```
+
+### `nozzle_choked_mass_flow`
+
+**In plain words:** Tells you the largest mass flow that a nozzle throat can pass, when the flow is choked.
+
+- **Call:** `nozzle_choked_mass_flow($throat_area, $p0, $t0, $k, $r)`. Single precision: `nozzle_choked_mass_flow_f32($throat_area, $p0, $t0, $k, $r)`.
+- **Inputs:**
+  - `throat_area` (number, square metre): The throat area. It is finite and valid.
+  - `p0` (number, pascal): The stagnation pressure. It is finite and valid.
+  - `t0` (number, kelvin): The stagnation temperature. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `r` (number, J/(kg K)): The gas constant of the gas. It is finite and valid.
+- **Result:** One number: the choked mass flow in kg/s.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_choked_mass_flow nozzle_choked_mass_flow_f32);
+
+printf "%.6f\n", nozzle_choked_mass_flow(0.001, 1000000.0, 300, 1.4, 287.05);
+```
+
+```text
+2.333355
+```
+
+### `nozzle_throat_area_for_mass_flow`
+
+**In plain words:** Tells you the throat area that passes a given mass flow when the flow is choked.
+
+- **Call:** `nozzle_throat_area_for_mass_flow($mdot, $p0, $t0, $k, $r)`. Single precision: `nozzle_throat_area_for_mass_flow_f32($mdot, $p0, $t0, $k, $r)`.
+- **Inputs:**
+  - `mdot` (number, kg/s): The mass flow. It is finite and valid.
+  - `p0` (number, pascal): The stagnation pressure. It is finite and valid.
+  - `t0` (number, kelvin): The stagnation temperature. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `r` (number, J/(kg K)): The gas constant of the gas. It is finite and valid.
+- **Result:** One number: the throat area in square metres.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_throat_area_for_mass_flow nozzle_throat_area_for_mass_flow_f32);
+
+printf "%.6f\n", nozzle_throat_area_for_mass_flow(2.333355315510635, 1000000.0, 300, 1.4, 287.05);
+```
+
+```text
+0.001000
+```
+
+### `nozzle_critical_pressure_ratio`
+
+**In plain words:** Gives the pressure ratio p / p0 at which the flow in a nozzle reaches Mach 1.
+
+- **Call:** `nozzle_critical_pressure_ratio($k)`. Single precision: `nozzle_critical_pressure_ratio_f32($k)`.
+- **Inputs:**
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** One number: the critical pressure ratio (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_critical_pressure_ratio nozzle_critical_pressure_ratio_f32);
+
+printf "%.6f\n", nozzle_critical_pressure_ratio(1.1);
+```
+
+```text
+0.584679
+```
+
+### `nozzle_thrust_coefficient`
+
+**In plain words:** Gives the thrust coefficient of a nozzle from its area ratio and the ambient pressure ratio.
+
+- **Call:** `nozzle_thrust_coefficient($area_ratio, $ambient_pressure_ratio, $k)`. Single precision: `nozzle_thrust_coefficient_f32($area_ratio, $ambient_pressure_ratio, $k)`.
+- **Inputs:**
+  - `area_ratio` (number, no unit): The exit area over the throat area. It is finite and valid.
+  - `ambient_pressure_ratio` (number, no unit): The ambient pressure over the chamber pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** One number: the thrust coefficient (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_thrust_coefficient nozzle_thrust_coefficient_f32);
+
+printf "%.6f\n", nozzle_thrust_coefficient(2.0, 0.01, 1.4);
+```
+
+```text
+1.437600
+```
+
+### `nozzle_thrust`
+
+**In plain words:** Gives the thrust from the throat area, the chamber pressure and the thrust coefficient.
+
+- **Call:** `nozzle_thrust($throat_area, $p0, $coefficient)`. Single precision: `nozzle_thrust_f32($throat_area, $p0, $coefficient)`.
+- **Inputs:**
+  - `throat_area` (number, square metre): The throat area. It is finite and valid.
+  - `p0` (number, pascal): The chamber pressure. It is finite and valid.
+  - `coefficient` (number, no unit): The thrust coefficient. It is finite and valid.
+- **Result:** One number: the thrust in newtons.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_thrust nozzle_thrust_f32);
+
+printf "%.6f\n", nozzle_thrust(0.001, 1000000.0, 1.5);
+```
+
+```text
+1500.000000
+```
+
+### `nozzle_characteristic_velocity`
+
+**In plain words:** Gives the characteristic velocity c* of a chamber from its temperature and gas.
+
+- **Call:** `nozzle_characteristic_velocity($t0, $k, $r)`. Single precision: `nozzle_characteristic_velocity_f32($t0, $k, $r)`.
+- **Inputs:**
+  - `t0` (number, kelvin): The chamber temperature. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `r` (number, J/(kg K)): The gas constant of the gas. It is finite and valid.
+- **Result:** One number: c* in m/s.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_characteristic_velocity nozzle_characteristic_velocity_f32);
+
+printf "%.6f\n", nozzle_characteristic_velocity(3000, 1.2, 400);
+```
+
+```text
+1689.117138
+```
+
+### `nozzle_specific_impulse`
+
+**In plain words:** Gives the specific impulse from the thrust coefficient and the characteristic velocity.
+
+- **Call:** `nozzle_specific_impulse($thrust_coefficient, $characteristic_velocity)`. Single precision: `nozzle_specific_impulse_f32($thrust_coefficient, $characteristic_velocity)`.
+- **Inputs:**
+  - `thrust_coefficient` (number, no unit): The thrust coefficient. It is finite and valid.
+  - `characteristic_velocity` (number, m/s): The characteristic velocity c*. It is finite and valid.
+- **Result:** One number: the specific impulse in seconds.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_specific_impulse nozzle_specific_impulse_f32);
+
+printf "%.6f\n", nozzle_specific_impulse(1.5, 1689.117138066511);
+```
+
+```text
+258.363020
+```
+
+### `nozzle_discharge_mass_flow`
+
+**In plain words:** Tells you the mass flow of a nozzle for a given back pressure, with a discharge coefficient, and says if it is choked.
+
+- **Call:** `nozzle_discharge_mass_flow($area, $p0, $t0, $back_pressure, $k, $r, $discharge_coefficient)`. Single precision: `nozzle_discharge_mass_flow_f32($area, $p0, $t0, $back_pressure, $k, $r, $discharge_coefficient)`.
+- **Inputs:**
+  - `area` (number, square metre): The throat area. It is finite and valid.
+  - `p0` (number, pascal): The stagnation pressure. It is finite and valid.
+  - `t0` (number, kelvin): The stagnation temperature. It is finite and valid.
+  - `back_pressure` (number, pascal): The pressure after the nozzle. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `r` (number, J/(kg K)): The gas constant of the gas. It is finite and valid.
+  - `discharge_coefficient` (number, no unit): The discharge coefficient. It is finite and valid.
+- **Result:** A list of 2 numbers: the mass flow in kg/s and the choked flag (1 or 0).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:** The first number of the result is printed.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_discharge_mass_flow nozzle_discharge_mass_flow_f32);
+
+printf "%.6f\n", (nozzle_discharge_mass_flow(0.001, 1000000.0, 300, 800000.0, 1.4, 287.05, 0.9))[0];
+```
+
+```text
+1.719505
+```
+
+### `nozzle_pressure_ratios`
+
+**In plain words:** Gives three characteristic pressure ratios of a converging-diverging nozzle of a given area ratio.
+
+- **Call:** `nozzle_pressure_ratios($area_ratio, $k)`. Single precision: `nozzle_pressure_ratios_f32($area_ratio, $k)`.
+- **Inputs:**
+  - `area_ratio` (number, no unit): The exit area over the throat area. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** A list of 3 numbers: the pressure ratios r1, r2 and r3 (no unit), as the C header defines them.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:** The first number of the result is printed.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_pressure_ratios nozzle_pressure_ratios_f32);
+
+printf "%.6f\n", (nozzle_pressure_ratios(2.0, 1.4))[0];
+```
+
+```text
+0.937163
+```
+
+### `nozzle_shock_location`
+
+**In plain words:** Finds the normal shock inside the diverging part of a nozzle for a given back pressure.
+
+- **Call:** `nozzle_shock_location($area_ratio, $back_pressure_ratio, $k)`. Single precision: `nozzle_shock_location_f32($area_ratio, $back_pressure_ratio, $k)`.
+- **Inputs:**
+  - `area_ratio` (number, no unit): The exit area over the throat area. It is finite and valid.
+  - `back_pressure_ratio` (number, no unit): The back pressure over the stagnation pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** A list of 4 numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio across the shock. It is an error when the back pressure puts no shock in the nozzle.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:** The first number of the result is printed.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_shock_location nozzle_shock_location_f32);
+
+printf "%.6f\n", (nozzle_shock_location(2.0, 0.6, 1.4))[0];
+```
+
+```text
+2.047157
+```
+
+### `isothermal_work_compression`
+
+**In plain words:** Gives the work to compress a gas at constant temperature, for one mole.
+
+- **Call:** `isothermal_work_compression($p1, $p2, $t, $z)`. Single precision: `isothermal_work_compression_f32($p1, $p2, $t, $z)`.
+- **Inputs:**
+  - `p1` (number, pascal): The inlet pressure. It is finite and valid.
+  - `p2` (number, pascal): The outlet pressure. It is finite and valid.
+  - `t` (number, kelvin): The gas temperature. It is finite and valid.
+  - `z` (number, no unit): The compressibility factor. It is finite and valid.
+- **Result:** One number: the work in J/mol.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isothermal_work_compression isothermal_work_compression_f32);
+
+printf "%.6f\n", isothermal_work_compression(100000.0, 1000000.0, 300, 1);
+```
+
+```text
+5743.427304
+```
+
+### `isentropic_work_compression`
+
+**In plain words:** Gives the work to compress a gas with an isentropic efficiency, for one mole.
+
+- **Call:** `isentropic_work_compression($t1, $k, $p1, $p2, $z, $eta)`. Single precision: `isentropic_work_compression_f32($t1, $k, $p1, $p2, $z, $eta)`.
+- **Inputs:**
+  - `t1` (number, kelvin): The inlet temperature. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `p1` (number, pascal): The inlet pressure. It is finite and valid.
+  - `p2` (number, pascal): The outlet pressure. It is finite and valid.
+  - `z` (number, no unit): The compressibility factor. It is finite and valid.
+  - `eta` (number, no unit): The isentropic efficiency, above 0 and not above 1. It is finite and valid.
+- **Result:** One number: the work in J/mol.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_work_compression isentropic_work_compression_f32);
+
+printf "%.6f\n", isentropic_work_compression(300, 1.4, 100000.0, 1000000.0, 1, 0.78);
+```
+
+```text
+10416.876986
+```
+
+### `isentropic_t_rise_compression`
+
+**In plain words:** Gives the rise of the gas temperature in a compressor with an isentropic efficiency.
+
+- **Call:** `isentropic_t_rise_compression($t1, $p1, $p2, $k, $eta)`. Single precision: `isentropic_t_rise_compression_f32($t1, $p1, $p2, $k, $eta)`.
+- **Inputs:**
+  - `t1` (number, kelvin): The inlet temperature. It is finite and valid.
+  - `p1` (number, pascal): The inlet pressure. It is finite and valid.
+  - `p2` (number, pascal): The outlet pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `eta` (number, no unit): The isentropic efficiency, above 0 and not above 1. It is finite and valid.
+- **Result:** One number: the temperature rise in kelvin.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_t_rise_compression isentropic_t_rise_compression_f32);
+
+printf "%.6f\n", isentropic_t_rise_compression(286.8, 54050, 432400, 1.4, 0.78);
+```
+
+```text
+585.162941
+```
+
+### `polytropic_exponent`
+
+**In plain words:** Gives the polytropic exponent n of a compression from the polytropic efficiency.
+
+- **Call:** `polytropic_exponent($k, $eta_p)`. Single precision: `polytropic_exponent_f32($k, $eta_p)`.
+- **Inputs:**
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `eta_p` (number, no unit): The polytropic efficiency. It is finite and valid.
+- **Result:** One number: the exponent n (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_exponent polytropic_exponent_f32);
+
+printf "%.6f\n", polytropic_exponent(1.4, 0.78);
+```
+
+```text
+1.578035
+```
+
+### `polytropic_efficiency_from_exponent`
+
+**In plain words:** Gives the polytropic efficiency from the polytropic exponent.
+
+- **Call:** `polytropic_efficiency_from_exponent($k, $n)`. Single precision: `polytropic_efficiency_from_exponent_f32($k, $n)`.
+- **Inputs:**
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `n` (number, no unit): The polytropic exponent. It is finite and valid.
+- **Result:** One number: the polytropic efficiency (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_efficiency_from_exponent polytropic_efficiency_from_exponent_f32);
+
+printf "%.6f\n", polytropic_efficiency_from_exponent(1.4, 1.578034682080925);
+```
+
+```text
+0.780000
+```
+
+### `isentropic_efficiency_from_polytropic`
+
+**In plain words:** Converts a polytropic efficiency to an isentropic efficiency for a given pressure ratio.
+
+- **Call:** `isentropic_efficiency_from_polytropic($pressure_ratio, $k, $eta_p)`. Single precision: `isentropic_efficiency_from_polytropic_f32($pressure_ratio, $k, $eta_p)`.
+- **Inputs:**
+  - `pressure_ratio` (number, no unit): The outlet pressure over the inlet pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `eta_p` (number, no unit): The polytropic efficiency. It is finite and valid.
+- **Result:** One number: the isentropic efficiency (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(isentropic_efficiency_from_polytropic isentropic_efficiency_from_polytropic_f32);
+
+printf "%.6f\n", isentropic_efficiency_from_polytropic(10, 1.4, 0.78);
+```
+
+```text
+0.702761
+```
+
+### `polytropic_efficiency_from_isentropic`
+
+**In plain words:** Converts an isentropic efficiency to a polytropic efficiency for a given pressure ratio.
+
+- **Call:** `polytropic_efficiency_from_isentropic($pressure_ratio, $k, $eta_s)`. Single precision: `polytropic_efficiency_from_isentropic_f32($pressure_ratio, $k, $eta_s)`.
+- **Inputs:**
+  - `pressure_ratio` (number, no unit): The outlet pressure over the inlet pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+  - `eta_s` (number, no unit): The isentropic efficiency. It is finite and valid.
+- **Result:** One number: the polytropic efficiency (no unit).
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(polytropic_efficiency_from_isentropic polytropic_efficiency_from_isentropic_f32);
+
+printf "%.6f\n", polytropic_efficiency_from_isentropic(10, 1.4, 0.702761419126386);
+```
+
+```text
+0.780000
+```
+
+### `compression_power`
+
+**In plain words:** Gives the power of a compressor from the work for one mole and the molar flow.
+
+- **Call:** `compression_power($work_per_mol, $molar_flow)`. Single precision: `compression_power_f32($work_per_mol, $molar_flow)`.
+- **Inputs:**
+  - `work_per_mol` (number, J/mol): The work for one mole. It is finite and valid.
+  - `molar_flow` (number, mol/s): The molar flow. It is finite and valid.
+- **Result:** One number: the power in watts.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(compression_power compression_power_f32);
+
+printf "%.6f\n", compression_power(5000, 3);
+```
+
+```text
+15000.000000
+```
+
+### `compression_power_mass`
+
+**In plain words:** Gives the power of a compressor from the work for one mole, the molar mass and the mass flow.
+
+- **Call:** `compression_power_mass($work_per_mol, $molar_mass, $mass_flow)`. Single precision: `compression_power_mass_f32($work_per_mol, $molar_mass, $mass_flow)`.
+- **Inputs:**
+  - `work_per_mol` (number, J/mol): The work for one mole. It is finite and valid.
+  - `molar_mass` (number, kg/mol): The molar mass of the gas. It is finite and valid.
+  - `mass_flow` (number, kg/s): The mass flow. It is finite and valid.
+- **Result:** One number: the power in watts.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(compression_power_mass compression_power_mass_f32);
+
+printf "%.6f\n", compression_power_mass(5000, 0.016, 2);
+```
+
+```text
+625000.000000
+```
+
+### `nozzle_regime`
+
+**In plain words:** Tells in which flow state a converging-diverging nozzle works.
+
+- **Call:** `nozzle_regime($area_ratio, $back_pressure_ratio, $k)`. Single precision: `nozzle_regime_f32($area_ratio, $back_pressure_ratio, $k)`.
+- **Inputs:**
+  - `area_ratio` (number, no unit): The exit area over the throat area. It is finite and valid.
+  - `back_pressure_ratio` (number, no unit): The back pressure over the stagnation pressure. It is finite and valid.
+  - `k` (number, no unit): The ratio of specific heats. It is finite and valid.
+- **Result:** One integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(nozzle_regime nozzle_regime_f32);
+
+print "", nozzle_regime(2.0, 0.6, 1.4), "\n";
+```
+
+```text
+1
+```
+
+### `pipeline_flow`
+
+**In plain words:** Gives the gas flow of a pipeline from the pressures at its two ends, for one pipeline formula.
+
+- **Call:** `pipeline_flow($formula, $input)`. Single precision: `pipeline_flow_f32($formula, $input)`.
+- **Inputs:**
+  - `formula` (number, no unit): The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. It is finite and valid.
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+- **Result:** One number: the volume flow at the standard state in m^3/s.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_flow pipeline_flow_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", pipeline_flow(0, $in);
+```
+
+```text
+34.866620
+```
+
+### `pipeline_flow_all`
+
+**In plain words:** Gives the gas flow of a pipeline for all eight pipeline formulas.
+
+- **Call:** `pipeline_flow_all($input)`. Single precision: `pipeline_flow_all_f32($input)`.
+- **Inputs:**
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+- **Result:** A list of 8 numbers: the flows in the order of the formula codes.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:** The first number of the result is printed.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_flow_all pipeline_flow_all_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", (pipeline_flow_all($in))[0];
+```
+
+```text
+34.866620
+```
+
+### `pipeline_inlet_pressure`
+
+**In plain words:** Gives the inlet pressure that a pipeline needs for a given flow, for one pipeline formula.
+
+- **Call:** `pipeline_inlet_pressure($formula, $input, $q)`. Single precision: `pipeline_inlet_pressure_f32($formula, $input, $q)`.
+- **Inputs:**
+  - `formula` (number, no unit): The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. It is finite and valid.
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+  - `q` (number, m^3/s): The volume flow at the standard state. It is finite and valid.
+- **Result:** One number: the inlet pressure in pascals.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_inlet_pressure pipeline_inlet_pressure_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", pipeline_inlet_pressure(0, $in, 30.0);
+```
+
+```text
+7810574.714970
+```
+
+### `pipeline_outlet_pressure`
+
+**In plain words:** Gives the outlet pressure of a pipeline for a given flow, for one pipeline formula.
+
+- **Call:** `pipeline_outlet_pressure($formula, $input, $q)`. Single precision: `pipeline_outlet_pressure_f32($formula, $input, $q)`.
+- **Inputs:**
+  - `formula` (number, no unit): The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. It is finite and valid.
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+  - `q` (number, m^3/s): The volume flow at the standard state. It is finite and valid.
+- **Result:** One number: the outlet pressure in pascals.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_outlet_pressure pipeline_outlet_pressure_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", pipeline_outlet_pressure(0, $in, 30.0);
+```
+
+```text
+4898461.250421
+```
+
+### `pipeline_length`
+
+**In plain words:** Gives the pipeline length that passes a given flow, for one pipeline formula.
+
+- **Call:** `pipeline_length($formula, $input, $q)`. Single precision: `pipeline_length_f32($formula, $input, $q)`.
+- **Inputs:**
+  - `formula` (number, no unit): The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. It is finite and valid.
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+  - `q` (number, m^3/s): The volume flow at the standard state. It is finite and valid.
+- **Result:** One number: the length in metres.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_length pipeline_length_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", pipeline_length(0, $in, 30.0);
+```
+
+```text
+216121.099499
+```
+
+### `pipeline_diameter`
+
+**In plain words:** Gives the pipe diameter that passes a given flow, for one pipeline formula.
+
+- **Call:** `pipeline_diameter($formula, $input, $q)`. Single precision: `pipeline_diameter_f32($formula, $input, $q)`.
+- **Inputs:**
+  - `formula` (number, no unit): The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT. It is finite and valid.
+  - `input` (hash reference, record): The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0. It is finite and valid.
+  - `q` (number, m^3/s): The volume flow at the standard state. It is finite and valid.
+- **Result:** One number: the diameter in metres.
+- **Errors:** an input outside its allowed range throws `Error::InvalidInput` (see [Errors](#errors)).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::FluidCompressible::NozzlePipeline qw(pipeline_diameter pipeline_diameter_f32);
+
+my $in = { sg => 0.693, t_avg => 277.15, length => 160000.0, diameter => 0.34, p1 => 9000000.0, p2 => 2000000.0, z_avg => 1.0, efficiency => 1.0, viscosity => 1e-05, t_std => 288.7, p_std => 101325.0 };
+printf "%.6f\n", pipeline_diameter(0, $in, 30.0);
+```
+
+```text
+0.321365
+```
+
 ## Measured inputs
 
 A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
