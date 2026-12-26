@@ -2,20 +2,16 @@ import { load } from "../../wasm/js/compressible.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
 import * as highSpeed from "./high_speed.ts";
-import * as nozzlePipeline from "./nozzle_pipeline.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: never[]) => number | number[][]): void;
+  associate(id: string, fn: (...args: number[]) => number | number[][]): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 
 export const registrations = Object.fromEntries(
-  Object.entries({ ...functions, ...highSpeed, ...nozzlePipeline }).map(([name, fn]) => [
-    name.toUpperCase(),
-    fn,
-  ]),
+  Object.entries({ ...functions, ...highSpeed }).map(([name, fn]) => [name.toUpperCase(), fn]),
 );
 
 export async function register(): Promise<void> {
