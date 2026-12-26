@@ -5,11 +5,6 @@
 //! standard deviations and `r` the correlation matrix (identity when none is given). The
 //! calculation runs in `f64` and rounds once at the end.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a unit diagonal and of symmetry"
-)]
 
 use core::fmt;
 
