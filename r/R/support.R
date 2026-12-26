@@ -16,6 +16,16 @@ rm_choice <- function(x, name, choices) {
   index - 1L
 }
 
+# The pipeline input of the C struct: a list or a named vector with the 11 fields, as 11 numbers in order.
+rm_pipeline_input <- function(input) {
+  fields <- c("sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std")
+  if (!is.list(input) && !is.numeric(input)) rm_stop(1L, "invalid_input", "input", "not a list of numbers")
+  if (is.null(names(input)) || !all(fields %in% names(input))) {
+    rm_stop(1L, "invalid_input", "input", paste("use the names:", paste(fields, collapse = ", ")))
+  }
+  vapply(fields, function(f) rm_number(input[[f]], f), numeric(1L), USE.NAMES = FALSE)
+}
+
 rm_stop <- function(kind, kind_name, argument, reason) {
   message <- paste0(kind_name, if (!is.na(argument)) paste0(": ", argument),
                     if (nzchar(reason)) paste0(" (", reason, ")"))
