@@ -118,7 +118,7 @@ def parse() -> list[tuple]:
             continue
         parts = proto.group(2).split(", ")
         if any("pipeline_input" in p for p in parts):
-            floats = list(PIPE_FIELDS) + (["q"] if any(p.endswith(" q") for p in parts) else [])
+            floats = PIPE_FIELDS.copy() + (["q"] if any(p.endswith(" q") for p in parts) else [])
             ints = ["formula"] if any("formula" in p for p in parts) else []
         else:
             args = [ARG.match(p) for p in parts]

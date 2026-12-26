@@ -52,10 +52,9 @@ SPEC = {
 "nozzle_regime": ("Tells in which flow state a converging-diverging nozzle works.",
   [("area_ratio",N,"The exit area over the throat area."),("back_pressure_ratio",N,"The back pressure over the stagnation pressure."),("k",N,"The ratio of specific heats.")],"one integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.",[2.0,0.6,1.4]),
 }
-PIPE_IN = {"sg":0.693,"t_avg":277.15,"length":160000.0,"diameter":0.34,"p1":9.0e6,"p2":2.0e6,"z_avg":1.0,"efficiency":1.0,"viscosity":1e-5,"t_std":288.7,"p_std":101325.0}
 INPUT_DOC = "The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0."
 FORM_DOC = "The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT."
-for n,(words,res,ex,what) in {
+for n,(words,res,_ex,what) in {
  "pipeline_flow":("Gives the gas flow of a pipeline from the pressures at its two ends, for one pipeline formula.","one number: the volume flow at the standard state in m^3/s.",None,"flow"),
  "pipeline_flow_all":("Gives the gas flow of a pipeline for all eight pipeline formulas.","a list of 8 numbers: the flows in the order of the formula codes.",None,"all"),
  "pipeline_inlet_pressure":("Gives the inlet pressure that a pipeline needs for a given flow, for one pipeline formula.","one number: the inlet pressure in pascals.",None,"q"),

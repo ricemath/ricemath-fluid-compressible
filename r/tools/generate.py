@@ -3,14 +3,17 @@
 Run from anywhere: python3 r/tools/generate.py
 """
 
+import importlib.util
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "r"
-sys.path.insert(0, str(ROOT / "tools"))
-from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
+_DOCS = importlib.util.spec_from_file_location("nozzle_pipeline_docs", ROOT / "tools" / "nozzle_pipeline_docs.py")
+assert _DOCS is not None and _DOCS.loader is not None
+_MOD = importlib.util.module_from_spec(_DOCS)
+_DOCS.loader.exec_module(_MOD)
+NOZZLE_SPEC = _MOD.SPEC
 REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
 MADE = "Made by r/tools/generate.py. Do not edit."
 # Results of the X28 functions: the names of the numbers in the returned vector (one name: a plain number).
@@ -193,7 +196,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             )
             if any(t == "input_struct" for t, _ in args):
                 struct = "rm_comp_pipeline_input_f32" if single else "rm_comp_pipeline_input"
-                fields = "sg t_avg length diameter p1 p2 z_avg efficiency viscosity t_std p_std".split()
+                fields = ["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std"]
                 out += [
                     f"static SEXP r_{name}({params}) {{",
                     f"  {kind} out[{count}] = {{0}};",
