@@ -61,8 +61,8 @@ def source() -> str:
             "and"
         ),
         (
-            "! the volume flow at a reference state. A function with several results gives them in the "
-            "array out; the order is"
+            "! the volume flow at a reference state. A function with several results gives them "
+            "in the array out; the order is"
         ),
         "! the order that the C header names.",
         "module ricemath_fluid_compressible_pipe_flow",
