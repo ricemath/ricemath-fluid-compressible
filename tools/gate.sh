@@ -330,6 +330,10 @@ step "each public function has Usage, Examples, See also (and Errors) rustdoc se
 python3 -I tools/lint/check_fn_docs.py --self-test
 python3 -I tools/lint/check_fn_docs.py
 
+step "checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
