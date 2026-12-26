@@ -100,7 +100,7 @@ def test_wheel_contents() -> None:
 
 
 def test_wheel_workflow_publishes_on_py_tag() -> None:
-    """Given wheels.yml, when it is parsed, then it builds with maturin and has trusted publishing."""
+    """Given wheels.yml, when parsed, then it builds with maturin and has trusted publishing."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     code = [line.split(" #")[0] for line in text.splitlines() if not line.lstrip().startswith("#")]
     body = "\n".join(code)
