@@ -1,5 +1,4 @@
-package main;
-## no critic (Modules::ProhibitExcessMainComplexity) -- one test file replays every row set of the folder
+package main;    ## no critic (Modules::ProhibitExcessMainComplexity) -- one test file replays every row set of the folder
 use strict;
 use warnings;
 use Carp qw(croak);
