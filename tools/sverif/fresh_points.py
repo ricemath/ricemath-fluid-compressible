@@ -367,6 +367,8 @@ def compression_family() -> None:
 
 def nozzle_family() -> None:
     mpf = mp.mpf
+    rg = r32(rg)  # the gas constant argument as it is passed (f32 grid)
+    RG = mpf(rg)
     for i, k in enumerate([1.05, 1.1, 1.2857142, 1.4, 1.667, 1.3, 1.0 + 2.0**-12]):
         k = r32(k)
         kk = mpf(k)
@@ -377,14 +379,14 @@ def nozzle_family() -> None:
             mm = mpf(m)
             area, p0, t0 = r32(2.3e-3 * (1 + i)), r32(1.7e6 + 1e5 * j), r32(512.5 + 13 * i)
             ff = mm * (1 + (kk - 1) / 2 * mm * mm) ** (-(kk + 1) / (2 * (kk - 1)))
-            mdot = mpf(area) * mpf(p0) * mp.sqrt(kk / (RGAS * mpf(t0))) * ff
-            new_row("mass_flow", [area, m, p0, t0, k, float(RGAS)], mdot)
-        chk = mp.sqrt(kk / (RGAS * mpf(t0))) * (2 / (kk + 1)) ** ((kk + 1) / (2 * (kk - 1)))
-        new_row("choked_mass_flow", [area, p0, t0, k, float(RGAS)], mpf(area) * mpf(p0) * chk)
+            mdot = mpf(area) * mpf(p0) * mp.sqrt(kk / (RG * mpf(t0))) * ff
+            new_row("mass_flow", [area, m, p0, t0, k, rg], mdot)
+        chk = mp.sqrt(kk / (RG * mpf(t0))) * (2 / (kk + 1)) ** ((kk + 1) / (2 * (kk - 1)))
+        new_row("choked_mass_flow", [area, p0, t0, k, rg], mpf(area) * mpf(p0) * chk)
         mdr = r32(float(mpf(area) * mpf(p0) * chk) * 0.83)
-        new_row("throat_area_for_mass_flow", [mdr, p0, t0, k, float(RGAS)], mpf(mdr) / (mpf(p0) * chk))
-        new_row("characteristic_velocity", [t0, k, float(RGAS)],
-                mp.sqrt(RGAS * mpf(t0) / kk) * ((kk + 1) / 2) ** ((kk + 1) / (2 * (kk - 1))))
+        new_row("throat_area_for_mass_flow", [mdr, p0, t0, k, rg], mpf(mdr) / (mpf(p0) * chk))
+        new_row("characteristic_velocity", [t0, k, rg],
+                mp.sqrt(RG * mpf(t0) / kk) * ((kk + 1) / 2) ** ((kk + 1) / (2 * (kk - 1))))
         # pressure ratios of a convergent-divergent nozzle (supersonic exit, subsonic exit, shock at exit)
         # are checked by the identities of tests/sverif.rs, not by a fresh row.
 
