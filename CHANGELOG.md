@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Tests: `cargo test` now passes in the downloaded crate package; the tests of the repository itself (documents, other languages, generators) stay out of the package, and the gate and the platform runs test the unpacked package.
 - Perl, R and MATLAB: the 29 nozzle-flow, gas-pipeline and compressor-work functions (nozzle_*, pipeline_*, compression and polytropic functions), in `f64` and `f32`, over the C library, with replay tests on `tests/data/nozzle_reference.tsv` and `tests/pipeline/`, a coverage test of the two C headers, and a page section for each function.
 - Fortran, COBOL and the Excel XLL now have the nozzle flow, compressor work, gas pipeline and pipe flow functions of the C library (35 functions), with pages, replay tests and a coverage test.
 - Java and C#: the 29 nozzle-flow, gas-pipeline and compressor-work functions of the C library (`nozzle_*`, `pipeline_*`, `compression_power*`, the work, efficiency and exponent functions) now have methods in double and float form, with the input records `PipelineInput` and `PipelineInputF32`; the bindings are written by `tools/capi/gen_nozzle_pipeline_bindings.py`, the pages `java/README.md` and `csharp/README.md` have a section for each, and the gate replays `tests/data/nozzle_reference.tsv`, `tests/pipeline/` and the compression values in both languages.
