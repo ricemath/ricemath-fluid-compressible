@@ -1681,6 +1681,21 @@ fmt.Printf("%.6g %.6g %v %v\n", flow.MassFlux, flow.OutletPressure, flow.Choked,
 
 The tests compare these functions with the reference rows of `tests/pipe_flow/refs.rs`, read in place, with the tolerances of the Rust test, and test invalid input.
 
+## Numbers with an uncertainty (optional)
+
+Use this section when an input is a measurement with a known error. The plain calls above do not change.
+A function with the ending `U` takes one `Measured` number (a value and a `StdDev`) for each input, in the order of the plain function.
+
+```go
+plain, err := fluidcompressible.IsentropicPressureRatio(1.4, 2.0)
+gamma, _ := fluidcompressible.NewMeasured(1.4, 0.0)
+mach, _ := fluidcompressible.NewMeasured(2.0, 0.02)
+measured, err := fluidcompressible.IsentropicPressureRatioU(gamma, mach)
+// measured.Value equals plain; measured.StdDev is the standard deviation
+```
+
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 The newest release is first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).

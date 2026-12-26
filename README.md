@@ -4700,6 +4700,21 @@ The largest value in the report is 127.90 for `f64` and 51.93 for `f32`.
 This number is not a guarantee of relative error. Each row has its own scale and bound.
 We did not compare the results with the printed tables of NACA Report 1135 or with another gas-dynamics package.
 
+## Numbers with an uncertainty (optional)
+
+Use this section when an input is a measurement with a known error. The plain calls above do not change.
+Each input is then one `Measured` number (a value and a `std_dev`), in the order of the plain function.
+
+```rust
+let plain = isentropic_pressure_ratio(1.4_f64, 2.0)?;
+let gamma = Measured::exact(1.4_f64);
+let measured =
+    isentropic_pressure_ratio_u(gamma, Measured::new(2.0, 0.02)?)?;
+// measured.value is the same as plain; measured.std_dev is 0.243427
+```
+
+Read the [guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md): it has a worked example in each language, the warnings and the correlated inputs.
+
 ## Sources
 
 The code is new. It follows the perfect-gas conservation and isentropic relations, the theta-beta-M relation,

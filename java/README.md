@@ -1486,6 +1486,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Measured inputs and uncertainty
 
+A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 Each in-scope method has an overload with one `Measured` argument per real input, in plain-call order (a regime or branch code stays a plain `int`), and a method ending in `Propagate(double[] values, double[] stdDevs, double[][] correlation)` (the code follows the matrix). Both return an `Uncertain` with value, `stdDev()`, `gradient()` and `warnings()`; a null matrix is the identity. They call the C `_propagate` functions; `tools/capi/gen_java_uncertain.py` writes them. A single-output call whose output has no correct standard deviation throws `FluidCompressibleException` of kind `UNAVAILABLE`.
 
 Plain calls do not change. A call with `double` or `float` arguments compiles without a cast, runs the same code as before and returns the same bits, the same exceptions and the same error text. The measured overloads are additional methods.

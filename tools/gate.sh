@@ -397,6 +397,33 @@ step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp target/validation-report.json docs/validation-report.json
 
+step "guide numbers-with-an-uncertainty.md: run each example, output as on the page"
+mkdir -p target/guide
+cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
+cargo run --offline --locked $J --example uncertain_guide > target/guide/rust.actual
+awk '
+  $0 == "<!-- expected output of examples/uncertain_guide.rs -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/guide/numbers-with-an-uncertainty.md > target/guide/rust.expected
+test -s target/guide/rust.expected
+diff -u target/guide/rust.expected target/guide/rust.actual
+awk '$0 == "```rust" { block = 1; next } block && $0 == "```" { exit } block { print }' \
+  docs/guide/numbers-with-an-uncertainty.md | diff -u <(sed '1,2d' examples/uncertain_guide.rs) -
+awk '$0 == "```python" { block = 1; next } block && $0 == "```" { exit } block { print }' \
+  docs/guide/numbers-with-an-uncertainty.md > target/guide/python_example.py
+RICEMATH_FLUID_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so" \
+  PYTHONPATH=python python3 target/guide/python_example.py > target/guide/python.actual
+awk '
+  $0 == "<!-- expected output of the Python example of numbers-with-an-uncertainty.md -->" { marker = 1; next }
+  marker && $0 == "```text" { block = 1; next }
+  block && $0 == "```" { exit }
+  block { print }
+' docs/guide/numbers-with-an-uncertainty.md > target/guide/python.expected
+test -s target/guide/python.expected
+diff -u target/guide/python.expected target/guide/python.actual
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

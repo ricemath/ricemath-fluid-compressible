@@ -19,6 +19,11 @@ Ratios and Mach numbers are dimensionless; angles are in radians.
 - [Compute Rayleigh flow ratios and Mach number](rayleigh-flow-ratios-and-mach-number.md):
   frictionless duct flow with heat addition and thermal choking.
 
+## Measured inputs
+
+- [Compute a result from measured numbers with an uncertainty](numbers-with-an-uncertainty.md):
+  an optional later step; the plain calls on the pages above do not change.
+
 ## Other languages
 
 - [C library](../c-api.md): call the functions from C in f64 and f32.
