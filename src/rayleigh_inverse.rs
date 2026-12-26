@@ -96,6 +96,10 @@ use crate::solve::{Grow, solve_monotone};
 /// whose total-temperature ratios surround the input. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. The subsonic ratio
 /// ranges from zero to one, while the supersonic ratio must exceed its infinite-speed limit.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_temperature_ratio`.
 pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -184,6 +188,10 @@ pub fn rayleigh_mach_from_total_temperature_ratio<T: Float>(
 /// an interval on the chosen side of Mach 1. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. Ratios below one have
 /// no solution, and the subsonic branch cannot exceed its value at Mach 0.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_pressure_ratio`.
 pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
@@ -268,6 +276,10 @@ pub fn rayleigh_mach_from_total_pressure_ratio<T: Float>(
 /// momentum relation and takes a square root. The [Rayleigh-flow
 /// relations](https://en.wikipedia.org/wiki/Rayleigh_flow) supplies the method. A ratio of gamma
 /// plus one gives Mach 0, and zero pressure ratio is excluded.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_pressure_ratio`.
 pub fn rayleigh_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_non_negative("ratio", ratio)?;

@@ -269,6 +269,11 @@ fn field<T: Copy>(r: &Result<Propagated<T, 3>, UncertainError>) -> Field<T> {
 /// let r = conical_shock_flow_taylor_maccoll_u(g, m, b).unwrap();
 /// assert!(r.cone_angle.unwrap().std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `conical_shock_flow_taylor_maccoll`.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_flow_taylor_maccoll_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -321,6 +326,11 @@ pub fn conical_shock_flow_taylor_maccoll_u<T: Float>(
 /// let p = conical_shock_flow_taylor_maccoll_propagate([1.4_f64, 2.0, 0.7], [0.0; 3], None).unwrap();
 /// assert_eq!(p.cone_angle.output.std_dev, 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `conical_shock_flow_taylor_maccoll`.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_flow_taylor_maccoll_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -457,6 +467,11 @@ fn wave_propagate<T: Float>(
 /// let r = conical_shock_wave_angle_taylor_maccoll_u(g, m, t, ShockBranch::Weak).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `conical_shock_wave_angle_taylor_maccoll`.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_wave_angle_taylor_maccoll_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -499,6 +514,11 @@ pub fn conical_shock_wave_angle_taylor_maccoll_u<T: Float>(
 ///     .unwrap();
 /// assert_eq!(p.output.std_dev, 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `conical_shock_wave_angle_taylor_maccoll`.
+/// - Gap: the Taylor-Maccoll paper was not read; steps not written.
 pub fn conical_shock_wave_angle_taylor_maccoll_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
