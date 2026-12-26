@@ -198,12 +198,12 @@ fn nozzle_generic<T: Float + Into<f64>>(name: &str, v: &[T]) -> Option<Result<f6
             _ => 4.0,
         }),
         "isothermal_work_compression" => r(c::isothermal_work_compression(v[0], v[1], v[2], v[3])),
-        "isentropic_work_compression" => {
-            r(c::isentropic_work_compression(v[0], v[1], v[2], v[3], v[4], v[5]))
-        }
-        "isentropic_t_rise_compression" => {
-            r(c::isentropic_t_rise_compression(v[0], v[1], v[2], v[3], v[4]))
-        }
+        "isentropic_work_compression" => r(c::isentropic_work_compression(
+            v[0], v[1], v[2], v[3], v[4], v[5],
+        )),
+        "isentropic_t_rise_compression" => r(c::isentropic_t_rise_compression(
+            v[0], v[1], v[2], v[3], v[4],
+        )),
         "polytropic_exponent" => r(c::polytropic_exponent(v[0], v[1])),
         "polytropic_efficiency_from_exponent" => {
             r(c::polytropic_efficiency_from_exponent(v[0], v[1]))
@@ -221,10 +221,16 @@ fn nozzle_generic<T: Float + Into<f64>>(name: &str, v: &[T]) -> Option<Result<f6
             let mut out = [T::ZERO; 8];
             p::pipeline_flow_all(&example_input(), &mut out).map(|()| out[0].into())
         }
-        "pipeline_inlet_pressure" => r(p::pipeline_inlet_pressure(formula(), &example_input(), v[2])),
-        "pipeline_outlet_pressure" => {
-            r(p::pipeline_outlet_pressure(formula(), &example_input(), v[2]))
-        }
+        "pipeline_inlet_pressure" => r(p::pipeline_inlet_pressure(
+            formula(),
+            &example_input(),
+            v[2],
+        )),
+        "pipeline_outlet_pressure" => r(p::pipeline_outlet_pressure(
+            formula(),
+            &example_input(),
+            v[2],
+        )),
         "pipeline_length" => r(p::pipeline_length(formula(), &example_input(), v[2])),
         "pipeline_diameter" => r(p::pipeline_diameter(formula(), &example_input(), v[2])),
         _ => return None,
@@ -233,10 +239,16 @@ fn nozzle_generic<T: Float + Into<f64>>(name: &str, v: &[T]) -> Option<Result<f6
 
 fn call_nozzle(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
     if single {
-        let v: Vec<f32> = a.iter().map(|x| if let Arg::Word(_) = x { 0.0 } else { x.f() }).collect();
+        let v: Vec<f32> = a
+            .iter()
+            .map(|x| if let Arg::Word(_) = x { 0.0 } else { x.f() })
+            .collect();
         nozzle_generic(name, &v)
     } else {
-        let v: Vec<f64> = a.iter().map(|x| if let Arg::Word(_) = x { 0.0 } else { x.n() }).collect();
+        let v: Vec<f64> = a
+            .iter()
+            .map(|x| if let Arg::Word(_) = x { 0.0 } else { x.n() })
+            .collect();
         nozzle_generic(name, &v)
     }
 }
