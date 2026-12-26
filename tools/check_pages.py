@@ -185,8 +185,13 @@ def run(root: Path) -> int:
                 page_funcs, page_ref = funcs, ref
                 if rel in NOZZLE_PAGES:
                     page_funcs = funcs + NOZZLE_NAMES
-                    page_ref = {**ref, **{norm(n): ref[norm(n.removeprefix("nozzle_"))] for n in NOZZLE_NAMES if norm(n.removeprefix("nozzle_")) in ref}}
-                faults += [(rel, f) for f in check_user_page(rel, path.read_text(), page_funcs, page_ref)]
+                    page_ref = dict(ref)
+                    for n in NOZZLE_NAMES:
+                        short = norm(n.removeprefix("nozzle_"))
+                        if short in ref:
+                            page_ref[norm(n)] = ref[short]
+                found = check_user_page(rel, path.read_text(), page_funcs, page_ref)
+                faults += [(rel, f) for f in found]
     guide = root / UNCERTAIN_GUIDE
     if not guide.is_file():
         faults.append((UNCERTAIN_GUIDE, "the page is missing"))
