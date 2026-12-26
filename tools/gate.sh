@@ -308,6 +308,79 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack it and run its tests as a user gets them"
+python3 -I - "$PWD" <<'PY_PACKAGE_TEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+name = "ricemath-fluid-compressible"
+# ricemath-core 0.1.3 is not on crates.io yet: cargo ignores the manifest [patch] when it packages
+# and when it tests the unpacked folder, so give the checked copy as a config patch to both.
+patch = ["--config", f'patch.crates-io.ricemath-core.path="{os.path.join(repo, "vendor", "generated", "num-core")}"']
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", *patch],
+    capture_output=True, text=True, check=False, cwd=repo,
+)
+if run.returncode != 0:
+    sys.exit(f"package test: cargo package failed:\n{run.stderr}")
+crates = glob.glob(os.path.join(repo, "target", "package", f"{name}-*.crate"))
+if len(crates) != 1:
+    sys.exit(f"package test: expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="package-test-")
+try:
+    real = {}
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found is None:
+            if tool in ("cargo", "rustc", "cc"):
+                sys.exit(f"package test: {tool} is missing")
+            continue
+        real[tool] = found
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool, found in real.items():
+        os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f'#!/bin/sh\necho "{tool}: not available in the package test" >&2\nexit 127\n')
+        os.chmod(path, 0o755)
+    unpack = os.path.join(work, "unpacked")
+    os.mkdir(unpack)
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(unpack, filter="data")
+    folders = os.listdir(unpack)
+    if len(folders) != 1:
+        sys.exit("package test: the package has not exactly one top folder")
+    env = dict(os.environ)
+    env["PATH"] = bin_dir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # Each run unpacks into a new folder, and the test binaries keep the path of that folder
+    # (CARGO_MANIFEST_DIR). A binary of an older run would read files of a folder that is gone.
+    shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
+    result = subprocess.run(
+        ["cargo", "test", "--offline", *patch], cwd=os.path.join(unpack, folders[0]),
+        env=env, capture_output=True, text=True, check=False,
+    )
+    output = result.stdout + result.stderr
+    if result.returncode != 0:
+        print(output)
+        sys.exit("package test: cargo test failed in the unpacked package")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("package test: no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -329,6 +402,10 @@ python3 -I tools/check_user_text.py
 step "each public function has Usage, Examples, See also (and Errors) rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py --self-test
 python3 -I tools/lint/check_fn_docs.py
+
+step "checked copy of the shared number crate matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -788,6 +865,10 @@ rm -rf "$go_tmp"
 
 # Ada tools are optional. All generated files stay outside ada/.
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+# gnatcheck lives in a folder that is not on the default PATH; the GitHub runner has none (SKIPPED stays there).
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH
+fi
 export ADA_BUILD_DIR="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_DIR/bin" "$ADA_BUILD_DIR/tests"
 step "Ada: gate contract tests"
@@ -843,7 +924,7 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
   for (const pattern of [/gnatformat --check/,
-    /gnatcheck .*-rules -from=ada\/gnatcheck.rules/,
+    /gnatcheck .*-rules -from=.*ada\/gnatcheck.rules/,
     /gnatprove .*--level=2 --mode=silver/,
     /--checks-as-errors=on --warnings=error/,
     /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
@@ -878,8 +959,16 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck_rc=0
   nice -n 10 gnatcheck -P ada/ricemath_fluid_compressible.gpr -U \
-    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_rc=$?
+  if [ "$gnatcheck_rc" -ne 0 ]; then
+    echo "gnatcheck failed with exit code $gnatcheck_rc" >&2
+    for f in "$ADA_BUILD_DIR/gnatcheck.out" "$ADA_BUILD_DIR/obj/gnatcheck.out"; do
+      if [ -f "$f" ]; then printf "%s\n" "$(<"$f")" >&2; fi
+    done
+    exit "$gnatcheck_rc"
+  fi
 else
   ada_skip gnatcheck
 fi
