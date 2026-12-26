@@ -1493,6 +1493,712 @@ These six functions use the same call form as the functions above. The results a
 
 Units: pascal, kelvin, metre, joule per kilogram kelvin, kilogram per square metre per second for the mass flux, kilogram per second for the mass flow. The friction factor is the Darcy factor, and `loss` is f L / D.
 
+## Nozzle, compressor and pipeline functions
+
+These functions use the same call form as the functions above (`fc = ricemath.fluidcompressible`). An input is a real array, and inputs of different size broadcast to one size. A function with several results gives a numeric array with one row for each input element. The pipeline functions take the 11 fields of the C struct `rm_comp_pipeline_input` as separate inputs, then `q` when the function has it, then the formula code. An invalid input raises `ricemath:fluidcompressible:invalid_input`. The C library has no uncertain form of these functions. The results agree with the Rust tests at the tolerance of `tests/nozzle.rs`, `tests/pipeline.rs` and `tests/compression.rs` (`matlab/tests/test_nozzle_pipeline.m`).
+
+### `nozzle_mass_flow_parameter`
+
+**In plain words:** Gives the flow per unit area, scaled by the stagnation state, at one Mach number in a nozzle.
+
+- **Call:** `out = fc.nozzle_mass_flow_parameter(mach, k)` or `[out, err] = fc.nozzle_mass_flow_parameter(mach, k)`
+- **Inputs:**
+  - `mach` (no unit): the Mach number.
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** One number: the mass flow parameter (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_mass_flow_parameter(0.3, 1.1);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.300153365
+```
+
+### `nozzle_choked_flow_parameter`
+
+**In plain words:** Gives the largest value of the mass flow parameter, which is the value at Mach 1.
+
+- **Call:** `out = fc.nozzle_choked_flow_parameter(k)` or `[out, err] = fc.nozzle_choked_flow_parameter(k)`
+- **Inputs:**
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** One number: the choked flow parameter (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_choked_flow_parameter(1.1);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.628360248
+```
+
+### `nozzle_mass_flow`
+
+**In plain words:** Tells you the mass flow of gas through a nozzle section of known area and Mach number.
+
+- **Call:** `out = fc.nozzle_mass_flow(area, mach, p0, t0, k, r)` or `[out, err] = fc.nozzle_mass_flow(area, mach, p0, t0, k, r)`
+- **Inputs:**
+  - `area` (square metre): the flow area.
+  - `mach` (no unit): the Mach number at that area.
+  - `p0` (pascal): the stagnation pressure.
+  - `t0` (kelvin): the stagnation temperature.
+  - `k` (no unit): the ratio of specific heats.
+  - `r` (J/(kg K)): the gas constant of the gas.
+- **Result:** One number: the mass flow in kg/s.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_mass_flow(0.001, 1.0, 1000000.0, 300, 1.4, 287.05);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+2.33335532
+```
+
+### `nozzle_choked_mass_flow`
+
+**In plain words:** Tells you the largest mass flow that a nozzle throat can pass, when the flow is choked.
+
+- **Call:** `out = fc.nozzle_choked_mass_flow(throat_area, p0, t0, k, r)` or `[out, err] = fc.nozzle_choked_mass_flow(throat_area, p0, t0, k, r)`
+- **Inputs:**
+  - `throat_area` (square metre): the throat area.
+  - `p0` (pascal): the stagnation pressure.
+  - `t0` (kelvin): the stagnation temperature.
+  - `k` (no unit): the ratio of specific heats.
+  - `r` (J/(kg K)): the gas constant of the gas.
+- **Result:** One number: the choked mass flow in kg/s.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_choked_mass_flow(0.001, 1000000.0, 300, 1.4, 287.05);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+2.33335532
+```
+
+### `nozzle_throat_area_for_mass_flow`
+
+**In plain words:** Tells you the throat area that passes a given mass flow when the flow is choked.
+
+- **Call:** `out = fc.nozzle_throat_area_for_mass_flow(mdot, p0, t0, k, r)` or `[out, err] = fc.nozzle_throat_area_for_mass_flow(mdot, p0, t0, k, r)`
+- **Inputs:**
+  - `mdot` (kg/s): the mass flow.
+  - `p0` (pascal): the stagnation pressure.
+  - `t0` (kelvin): the stagnation temperature.
+  - `k` (no unit): the ratio of specific heats.
+  - `r` (J/(kg K)): the gas constant of the gas.
+- **Result:** One number: the throat area in square metres.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_throat_area_for_mass_flow(2.333355315510635, 1000000.0, 300, 1.4, 287.05);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.001
+```
+
+### `nozzle_critical_pressure_ratio`
+
+**In plain words:** Gives the pressure ratio p / p0 at which the flow in a nozzle reaches Mach 1.
+
+- **Call:** `out = fc.nozzle_critical_pressure_ratio(k)` or `[out, err] = fc.nozzle_critical_pressure_ratio(k)`
+- **Inputs:**
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** One number: the critical pressure ratio (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_critical_pressure_ratio(1.1);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.584679289
+```
+
+### `nozzle_thrust_coefficient`
+
+**In plain words:** Gives the thrust coefficient of a nozzle from its area ratio and the ambient pressure ratio.
+
+- **Call:** `out = fc.nozzle_thrust_coefficient(area_ratio, ambient_pressure_ratio, k)` or `[out, err] = fc.nozzle_thrust_coefficient(area_ratio, ambient_pressure_ratio, k)`
+- **Inputs:**
+  - `area_ratio` (no unit): the exit area over the throat area.
+  - `ambient_pressure_ratio` (no unit): the ambient pressure over the chamber pressure.
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** One number: the thrust coefficient (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_thrust_coefficient(2.0, 0.01, 1.4);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1.4376001
+```
+
+### `nozzle_thrust`
+
+**In plain words:** Gives the thrust from the throat area, the chamber pressure and the thrust coefficient.
+
+- **Call:** `out = fc.nozzle_thrust(throat_area, p0, coefficient)` or `[out, err] = fc.nozzle_thrust(throat_area, p0, coefficient)`
+- **Inputs:**
+  - `throat_area` (square metre): the throat area.
+  - `p0` (pascal): the chamber pressure.
+  - `coefficient` (no unit): the thrust coefficient.
+- **Result:** One number: the thrust in newtons.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_thrust(0.001, 1000000.0, 1.5);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1500
+```
+
+### `nozzle_characteristic_velocity`
+
+**In plain words:** Gives the characteristic velocity c* of a chamber from its temperature and gas.
+
+- **Call:** `out = fc.nozzle_characteristic_velocity(t0, k, r)` or `[out, err] = fc.nozzle_characteristic_velocity(t0, k, r)`
+- **Inputs:**
+  - `t0` (kelvin): the chamber temperature.
+  - `k` (no unit): the ratio of specific heats.
+  - `r` (J/(kg K)): the gas constant of the gas.
+- **Result:** One number: c* in m/s.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_characteristic_velocity(3000, 1.2, 400);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1689.11714
+```
+
+### `nozzle_specific_impulse`
+
+**In plain words:** Gives the specific impulse from the thrust coefficient and the characteristic velocity.
+
+- **Call:** `out = fc.nozzle_specific_impulse(thrust_coefficient, characteristic_velocity)` or `[out, err] = fc.nozzle_specific_impulse(thrust_coefficient, characteristic_velocity)`
+- **Inputs:**
+  - `thrust_coefficient` (no unit): the thrust coefficient.
+  - `characteristic_velocity` (m/s): the characteristic velocity c*.
+- **Result:** One number: the specific impulse in seconds.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_specific_impulse(1.5, 1689.117138066511);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+258.36302
+```
+
+### `nozzle_discharge_mass_flow`
+
+**In plain words:** Tells you the mass flow of a nozzle for a given back pressure, with a discharge coefficient, and says if it is choked.
+
+- **Call:** `out = fc.nozzle_discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient)` or `[out, err] = fc.nozzle_discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient)`
+- **Inputs:**
+  - `area` (square metre): the throat area.
+  - `p0` (pascal): the stagnation pressure.
+  - `t0` (kelvin): the stagnation temperature.
+  - `back_pressure` (pascal): the pressure after the nozzle.
+  - `k` (no unit): the ratio of specific heats.
+  - `r` (J/(kg K)): the gas constant of the gas.
+  - `discharge_coefficient` (no unit): the discharge coefficient.
+- **Result:** A list of 2 numbers: the mass flow in kg/s and the choked flag (1 or 0).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_discharge_mass_flow(0.001, 1000000.0, 300, 800000.0, 1.4, 287.05, 0.9);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1.7195051
+```
+
+### `nozzle_pressure_ratios`
+
+**In plain words:** Gives three characteristic pressure ratios of a converging-diverging nozzle of a given area ratio.
+
+- **Call:** `out = fc.nozzle_pressure_ratios(area_ratio, k)` or `[out, err] = fc.nozzle_pressure_ratios(area_ratio, k)`
+- **Inputs:**
+  - `area_ratio` (no unit): the exit area over the throat area.
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** A list of 3 numbers: the pressure ratios r1, r2 and r3 (no unit), as the C header defines them.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_pressure_ratios(2.0, 1.4);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.937162502
+```
+
+### `nozzle_shock_location`
+
+**In plain words:** Finds the normal shock inside the diverging part of a nozzle for a given back pressure.
+
+- **Call:** `out = fc.nozzle_shock_location(area_ratio, back_pressure_ratio, k)` or `[out, err] = fc.nozzle_shock_location(area_ratio, back_pressure_ratio, k)`
+- **Inputs:**
+  - `area_ratio` (no unit): the exit area over the throat area.
+  - `back_pressure_ratio` (no unit): the back pressure over the stagnation pressure.
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** A list of 4 numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio across the shock. It is an error when the back pressure puts no shock in the nozzle.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_shock_location(2.0, 0.6, 1.4);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+2.0471573
+```
+
+### `isothermal_work_compression`
+
+**In plain words:** Gives the work to compress a gas at constant temperature, for one mole.
+
+- **Call:** `out = fc.isothermal_work_compression(p1, p2, t, z)` or `[out, err] = fc.isothermal_work_compression(p1, p2, t, z)`
+- **Inputs:**
+  - `p1` (pascal): the inlet pressure.
+  - `p2` (pascal): the outlet pressure.
+  - `t` (kelvin): the gas temperature.
+  - `z` (no unit): the compressibility factor.
+- **Result:** One number: the work in J/mol.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.isothermal_work_compression(100000.0, 1000000.0, 300, 1);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+5743.4273
+```
+
+### `isentropic_work_compression`
+
+**In plain words:** Gives the work to compress a gas with an isentropic efficiency, for one mole.
+
+- **Call:** `out = fc.isentropic_work_compression(t1, k, p1, p2, z, eta)` or `[out, err] = fc.isentropic_work_compression(t1, k, p1, p2, z, eta)`
+- **Inputs:**
+  - `t1` (kelvin): the inlet temperature.
+  - `k` (no unit): the ratio of specific heats.
+  - `p1` (pascal): the inlet pressure.
+  - `p2` (pascal): the outlet pressure.
+  - `z` (no unit): the compressibility factor.
+  - `eta` (no unit): the isentropic efficiency, above 0 and not above 1.
+- **Result:** One number: the work in J/mol.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.isentropic_work_compression(300, 1.4, 100000.0, 1000000.0, 1, 0.78);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+10416.877
+```
+
+### `isentropic_t_rise_compression`
+
+**In plain words:** Gives the rise of the gas temperature in a compressor with an isentropic efficiency.
+
+- **Call:** `out = fc.isentropic_t_rise_compression(t1, p1, p2, k, eta)` or `[out, err] = fc.isentropic_t_rise_compression(t1, p1, p2, k, eta)`
+- **Inputs:**
+  - `t1` (kelvin): the inlet temperature.
+  - `p1` (pascal): the inlet pressure.
+  - `p2` (pascal): the outlet pressure.
+  - `k` (no unit): the ratio of specific heats.
+  - `eta` (no unit): the isentropic efficiency, above 0 and not above 1.
+- **Result:** One number: the temperature rise in kelvin.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.isentropic_t_rise_compression(286.8, 54050, 432400, 1.4, 0.78);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+585.162941
+```
+
+### `polytropic_exponent`
+
+**In plain words:** Gives the polytropic exponent n of a compression from the polytropic efficiency.
+
+- **Call:** `out = fc.polytropic_exponent(k, eta_p)` or `[out, err] = fc.polytropic_exponent(k, eta_p)`
+- **Inputs:**
+  - `k` (no unit): the ratio of specific heats.
+  - `eta_p` (no unit): the polytropic efficiency.
+- **Result:** One number: the exponent n (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.polytropic_exponent(1.4, 0.78);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1.57803468
+```
+
+### `polytropic_efficiency_from_exponent`
+
+**In plain words:** Gives the polytropic efficiency from the polytropic exponent.
+
+- **Call:** `out = fc.polytropic_efficiency_from_exponent(k, n)` or `[out, err] = fc.polytropic_efficiency_from_exponent(k, n)`
+- **Inputs:**
+  - `k` (no unit): the ratio of specific heats.
+  - `n` (no unit): the polytropic exponent.
+- **Result:** One number: the polytropic efficiency (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.polytropic_efficiency_from_exponent(1.4, 1.578034682080925);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.78
+```
+
+### `isentropic_efficiency_from_polytropic`
+
+**In plain words:** Converts a polytropic efficiency to an isentropic efficiency for a given pressure ratio.
+
+- **Call:** `out = fc.isentropic_efficiency_from_polytropic(pressure_ratio, k, eta_p)` or `[out, err] = fc.isentropic_efficiency_from_polytropic(pressure_ratio, k, eta_p)`
+- **Inputs:**
+  - `pressure_ratio` (no unit): the outlet pressure over the inlet pressure.
+  - `k` (no unit): the ratio of specific heats.
+  - `eta_p` (no unit): the polytropic efficiency.
+- **Result:** One number: the isentropic efficiency (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.isentropic_efficiency_from_polytropic(10, 1.4, 0.78);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.702761419
+```
+
+### `polytropic_efficiency_from_isentropic`
+
+**In plain words:** Converts an isentropic efficiency to a polytropic efficiency for a given pressure ratio.
+
+- **Call:** `out = fc.polytropic_efficiency_from_isentropic(pressure_ratio, k, eta_s)` or `[out, err] = fc.polytropic_efficiency_from_isentropic(pressure_ratio, k, eta_s)`
+- **Inputs:**
+  - `pressure_ratio` (no unit): the outlet pressure over the inlet pressure.
+  - `k` (no unit): the ratio of specific heats.
+  - `eta_s` (no unit): the isentropic efficiency.
+- **Result:** One number: the polytropic efficiency (no unit).
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.polytropic_efficiency_from_isentropic(10, 1.4, 0.702761419126386);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.78
+```
+
+### `compression_power`
+
+**In plain words:** Gives the power of a compressor from the work for one mole and the molar flow.
+
+- **Call:** `out = fc.compression_power(work_per_mol, molar_flow)` or `[out, err] = fc.compression_power(work_per_mol, molar_flow)`
+- **Inputs:**
+  - `work_per_mol` (J/mol): the work for one mole.
+  - `molar_flow` (mol/s): the molar flow.
+- **Result:** One number: the power in watts.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.compression_power(5000, 3);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+15000
+```
+
+### `compression_power_mass`
+
+**In plain words:** Gives the power of a compressor from the work for one mole, the molar mass and the mass flow.
+
+- **Call:** `out = fc.compression_power_mass(work_per_mol, molar_mass, mass_flow)` or `[out, err] = fc.compression_power_mass(work_per_mol, molar_mass, mass_flow)`
+- **Inputs:**
+  - `work_per_mol` (J/mol): the work for one mole.
+  - `molar_mass` (kg/mol): the molar mass of the gas.
+  - `mass_flow` (kg/s): the mass flow.
+- **Result:** One number: the power in watts.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.compression_power_mass(5000, 0.016, 2);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+625000
+```
+
+### `nozzle_regime`
+
+**In plain words:** Tells in which flow state a converging-diverging nozzle works.
+
+- **Call:** `out = fc.nozzle_regime(area_ratio, back_pressure_ratio, k)` or `[out, err] = fc.nozzle_regime(area_ratio, back_pressure_ratio, k)`
+- **Inputs:**
+  - `area_ratio` (no unit): the exit area over the throat area.
+  - `back_pressure_ratio` (no unit): the back pressure over the stagnation pressure.
+  - `k` (no unit): the ratio of specific heats.
+- **Result:** One integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.nozzle_regime(2.0, 0.6, 1.4);
+fprintf('%d\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+1
+```
+
+### `pipeline_flow`
+
+**In plain words:** Gives the gas flow of a pipeline from the pressures at its two ends, for one pipeline formula.
+
+- **Call:** `out = fc.pipeline_flow(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, formula)` or `[out, err] = fc.pipeline_flow(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, formula)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+  - `formula` (no unit): the formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- **Result:** One number: the volume flow at the standard state in m^3/s.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_flow(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0, 0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+34.8666199
+```
+
+### `pipeline_flow_all`
+
+**In plain words:** Gives the gas flow of a pipeline for all eight pipeline formulas.
+
+- **Call:** `out = fc.pipeline_flow_all(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)` or `[out, err] = fc.pipeline_flow_all(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+- **Result:** A list of 8 numbers: the flows in the order of the formula codes.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_flow_all(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+34.8666199
+```
+
+### `pipeline_inlet_pressure`
+
+**In plain words:** Gives the inlet pressure that a pipeline needs for a given flow, for one pipeline formula.
+
+- **Call:** `out = fc.pipeline_inlet_pressure(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)` or `[out, err] = fc.pipeline_inlet_pressure(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+  - `q` (m^3/s): the volume flow at the standard state.
+  - `formula` (no unit): the formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- **Result:** One number: the inlet pressure in pascals.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_inlet_pressure(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0, 30.0, 0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+7810574.71
+```
+
+### `pipeline_outlet_pressure`
+
+**In plain words:** Gives the outlet pressure of a pipeline for a given flow, for one pipeline formula.
+
+- **Call:** `out = fc.pipeline_outlet_pressure(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)` or `[out, err] = fc.pipeline_outlet_pressure(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+  - `q` (m^3/s): the volume flow at the standard state.
+  - `formula` (no unit): the formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- **Result:** One number: the outlet pressure in pascals.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_outlet_pressure(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0, 30.0, 0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+4898461.25
+```
+
+### `pipeline_length`
+
+**In plain words:** Gives the pipeline length that passes a given flow, for one pipeline formula.
+
+- **Call:** `out = fc.pipeline_length(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)` or `[out, err] = fc.pipeline_length(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+  - `q` (m^3/s): the volume flow at the standard state.
+  - `formula` (no unit): the formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- **Result:** One number: the length in metres.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_length(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0, 30.0, 0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+216121.099
+```
+
+### `pipeline_diameter`
+
+**In plain words:** Gives the pipe diameter that passes a given flow, for one pipeline formula.
+
+- **Call:** `out = fc.pipeline_diameter(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)` or `[out, err] = fc.pipeline_diameter(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q, formula)`
+- **Inputs:**
+  - `sg` (no unit): the gas specific gravity.
+  - `t_avg` (K): the average gas temperature.
+  - `length` (m): the pipe length.
+  - `diameter` (m): the pipe inner diameter.
+  - `p1` (Pa): the inlet pressure.
+  - `p2` (Pa): the outlet pressure.
+  - `z_avg` (no unit): the average compressibility factor.
+  - `efficiency` (no unit): the pipeline efficiency.
+  - `viscosity` (Pa s): the gas viscosity.
+  - `t_std` (K): the standard temperature.
+  - `p_std` (Pa): the standard pressure.
+  - `q` (m^3/s): the volume flow at the standard state.
+  - `formula` (no unit): the formula code, scalar: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT.
+- **Result:** One number: the diameter in metres.
+- **Example:** the call and the first number of its result:
+
+```matlab
+out = ricemath.fluidcompressible.pipeline_diameter(0.693, 277.15, 160000.0, 0.34, 9000000.0, 2000000.0, 1.0, 1.0, 1e-05, 288.7, 101325.0, 30.0, 0);
+fprintf('%.9g\n', out(1));
+```
+
+<!-- expected output of the example -->
+```text
+0.321365132
+```
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.

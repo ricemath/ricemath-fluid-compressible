@@ -8,10 +8,11 @@
 #include "ricemath_fluid_compressible.h"
 #include "ricemath_fluid_compressible_x28.h"
 #include "ricemath_fluid_compressible_pipe_flow.h"
+#include "ricemath_fluid_compressible_nozzle_pipeline.h"
 #include "ricemath_fluid_compressible_uncertain_calls.h"
 
-#define RMX_MAX_ARGS 7
-#define RMX_MAX_OUT 6
+#define RMX_MAX_ARGS 12
+#define RMX_MAX_OUT 8
 
 typedef int32_t (*rmx_call64)(const double *a, int32_t k, double *out,
     rm_comp_error_detail *detail);
@@ -814,6 +815,494 @@ static int32_t rmx_volumetric_flow_at_reference_f32(const float *a, int32_t k, f
     (void)k;
     return rm_comp_volumetric_flow_at_reference_f32(a[0], a[1], a[2], a[3], out, detail);
 }
+static int32_t rmx_nozzle_mass_flow_parameter(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_mass_flow_parameter(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_mass_flow_parameter_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_mass_flow_parameter_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_choked_flow_parameter(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_choked_flow_parameter(a[0], out, detail);
+}
+static int32_t rmx_nozzle_choked_flow_parameter_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_choked_flow_parameter_f32(a[0], out, detail);
+}
+static int32_t rmx_nozzle_mass_flow(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_mass_flow(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_nozzle_mass_flow_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_mass_flow_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_nozzle_choked_mass_flow(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_choked_mass_flow(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_nozzle_choked_mass_flow_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_choked_mass_flow_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_nozzle_throat_area_for_mass_flow(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_throat_area_for_mass_flow(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_nozzle_throat_area_for_mass_flow_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_throat_area_for_mass_flow_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_nozzle_critical_pressure_ratio(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_critical_pressure_ratio(a[0], out, detail);
+}
+static int32_t rmx_nozzle_critical_pressure_ratio_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_critical_pressure_ratio_f32(a[0], out, detail);
+}
+static int32_t rmx_nozzle_thrust_coefficient(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_thrust_coefficient(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_thrust_coefficient_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_thrust_coefficient_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_thrust(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_thrust(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_thrust_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_thrust_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_characteristic_velocity(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_characteristic_velocity(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_characteristic_velocity_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_characteristic_velocity_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_specific_impulse(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_specific_impulse(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_specific_impulse_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_specific_impulse_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_discharge_mass_flow(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_discharge_mass_flow(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_nozzle_discharge_mass_flow_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_discharge_mass_flow_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_nozzle_pressure_ratios(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_pressure_ratios(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_pressure_ratios_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_pressure_ratios_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_nozzle_shock_location(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_shock_location(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_shock_location_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_nozzle_shock_location_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_isothermal_work_compression(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_work_compression(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_isothermal_work_compression_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_work_compression_f32(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_isentropic_work_compression(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_work_compression(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_isentropic_work_compression_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_work_compression_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_isentropic_t_rise_compression(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_t_rise_compression(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_isentropic_t_rise_compression_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_t_rise_compression_f32(a[0], a[1], a[2], a[3], a[4], out, detail);
+}
+static int32_t rmx_polytropic_exponent(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_exponent(a[0], a[1], out, detail);
+}
+static int32_t rmx_polytropic_exponent_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_exponent_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_polytropic_efficiency_from_exponent(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_efficiency_from_exponent(a[0], a[1], out, detail);
+}
+static int32_t rmx_polytropic_efficiency_from_exponent_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_efficiency_from_exponent_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_isentropic_efficiency_from_polytropic(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_efficiency_from_polytropic(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_isentropic_efficiency_from_polytropic_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isentropic_efficiency_from_polytropic_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_polytropic_efficiency_from_isentropic(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_efficiency_from_isentropic(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_polytropic_efficiency_from_isentropic_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_polytropic_efficiency_from_isentropic_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_compression_power(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_compression_power(a[0], a[1], out, detail);
+}
+static int32_t rmx_compression_power_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_compression_power_f32(a[0], a[1], out, detail);
+}
+static int32_t rmx_compression_power_mass(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_compression_power_mass(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_compression_power_mass_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_compression_power_mass_f32(a[0], a[1], a[2], out, detail);
+}
+static int32_t rmx_nozzle_regime(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    int32_t code = 0;
+    (void)k;
+    int32_t status = rm_comp_nozzle_regime(a[0], a[1], a[2], &code, detail);
+    if (status == 0) { *out = (double)code; }
+    return status;
+}
+static int32_t rmx_nozzle_regime_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    int32_t code = 0;
+    (void)k;
+    int32_t status = rm_comp_nozzle_regime_f32(a[0], a[1], a[2], &code, detail);
+    if (status == 0) { *out = (float)code; }
+    return status;
+}
+static int32_t rmx_pipeline_flow(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_flow(k, &in, out, detail);
+}
+static int32_t rmx_pipeline_flow_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_flow_f32(k, &in, out, detail);
+}
+static int32_t rmx_pipeline_flow_all(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_flow_all(&in, out, detail);
+}
+static int32_t rmx_pipeline_flow_all_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_flow_all_f32(&in, out, detail);
+}
+static int32_t rmx_pipeline_inlet_pressure(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_inlet_pressure(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_inlet_pressure_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_inlet_pressure_f32(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_outlet_pressure(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_outlet_pressure(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_outlet_pressure_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_outlet_pressure_f32(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_length(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_length(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_length_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_length_f32(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_diameter(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_diameter(k, &in, a[11], out, detail);
+}
+static int32_t rmx_pipeline_diameter_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    rm_comp_pipeline_input_f32 in;
+    in.sg = a[0];
+    in.t_avg = a[1];
+    in.length = a[2];
+    in.diameter = a[3];
+    in.p1 = a[4];
+    in.p2 = a[5];
+    in.z_avg = a[6];
+    in.efficiency = a[7];
+    in.viscosity = a[8];
+    in.t_std = a[9];
+    in.p_std = a[10];
+    return rm_comp_pipeline_diameter_f32(k, &in, a[11], out, detail);
+}
 
 static const rmx_entry rmx_table[] = {
     {"isentropic_temperature_ratio", 2, 0, 1, rmx_isentropic_temperature_ratio, rmx_isentropic_temperature_ratio_f32},
@@ -883,6 +1372,35 @@ static const rmx_entry rmx_table[] = {
     {"isothermal_inlet_pressure", 7, 0, 1, rmx_isothermal_inlet_pressure, rmx_isothermal_inlet_pressure_f32},
     {"adiabatic_mass_flux", 6, 0, 6, rmx_adiabatic_mass_flux, rmx_adiabatic_mass_flux_f32},
     {"volumetric_flow_at_reference", 4, 0, 1, rmx_volumetric_flow_at_reference, rmx_volumetric_flow_at_reference_f32},
+    {"nozzle_mass_flow_parameter", 2, 0, 1, rmx_nozzle_mass_flow_parameter, rmx_nozzle_mass_flow_parameter_f32},
+    {"nozzle_choked_flow_parameter", 1, 0, 1, rmx_nozzle_choked_flow_parameter, rmx_nozzle_choked_flow_parameter_f32},
+    {"nozzle_mass_flow", 6, 0, 1, rmx_nozzle_mass_flow, rmx_nozzle_mass_flow_f32},
+    {"nozzle_choked_mass_flow", 5, 0, 1, rmx_nozzle_choked_mass_flow, rmx_nozzle_choked_mass_flow_f32},
+    {"nozzle_throat_area_for_mass_flow", 5, 0, 1, rmx_nozzle_throat_area_for_mass_flow, rmx_nozzle_throat_area_for_mass_flow_f32},
+    {"nozzle_critical_pressure_ratio", 1, 0, 1, rmx_nozzle_critical_pressure_ratio, rmx_nozzle_critical_pressure_ratio_f32},
+    {"nozzle_thrust_coefficient", 3, 0, 1, rmx_nozzle_thrust_coefficient, rmx_nozzle_thrust_coefficient_f32},
+    {"nozzle_thrust", 3, 0, 1, rmx_nozzle_thrust, rmx_nozzle_thrust_f32},
+    {"nozzle_characteristic_velocity", 3, 0, 1, rmx_nozzle_characteristic_velocity, rmx_nozzle_characteristic_velocity_f32},
+    {"nozzle_specific_impulse", 2, 0, 1, rmx_nozzle_specific_impulse, rmx_nozzle_specific_impulse_f32},
+    {"nozzle_discharge_mass_flow", 7, 0, 2, rmx_nozzle_discharge_mass_flow, rmx_nozzle_discharge_mass_flow_f32},
+    {"nozzle_pressure_ratios", 2, 0, 3, rmx_nozzle_pressure_ratios, rmx_nozzle_pressure_ratios_f32},
+    {"nozzle_shock_location", 3, 0, 4, rmx_nozzle_shock_location, rmx_nozzle_shock_location_f32},
+    {"isothermal_work_compression", 4, 0, 1, rmx_isothermal_work_compression, rmx_isothermal_work_compression_f32},
+    {"isentropic_work_compression", 6, 0, 1, rmx_isentropic_work_compression, rmx_isentropic_work_compression_f32},
+    {"isentropic_t_rise_compression", 5, 0, 1, rmx_isentropic_t_rise_compression, rmx_isentropic_t_rise_compression_f32},
+    {"polytropic_exponent", 2, 0, 1, rmx_polytropic_exponent, rmx_polytropic_exponent_f32},
+    {"polytropic_efficiency_from_exponent", 2, 0, 1, rmx_polytropic_efficiency_from_exponent, rmx_polytropic_efficiency_from_exponent_f32},
+    {"isentropic_efficiency_from_polytropic", 3, 0, 1, rmx_isentropic_efficiency_from_polytropic, rmx_isentropic_efficiency_from_polytropic_f32},
+    {"polytropic_efficiency_from_isentropic", 3, 0, 1, rmx_polytropic_efficiency_from_isentropic, rmx_polytropic_efficiency_from_isentropic_f32},
+    {"compression_power", 2, 0, 1, rmx_compression_power, rmx_compression_power_f32},
+    {"compression_power_mass", 3, 0, 1, rmx_compression_power_mass, rmx_compression_power_mass_f32},
+    {"nozzle_regime", 3, 0, 1, rmx_nozzle_regime, rmx_nozzle_regime_f32},
+    {"pipeline_flow", 11, 1, 1, rmx_pipeline_flow, rmx_pipeline_flow_f32},
+    {"pipeline_flow_all", 11, 0, 8, rmx_pipeline_flow_all, rmx_pipeline_flow_all_f32},
+    {"pipeline_inlet_pressure", 12, 1, 1, rmx_pipeline_inlet_pressure, rmx_pipeline_inlet_pressure_f32},
+    {"pipeline_outlet_pressure", 12, 1, 1, rmx_pipeline_outlet_pressure, rmx_pipeline_outlet_pressure_f32},
+    {"pipeline_length", 12, 1, 1, rmx_pipeline_length, rmx_pipeline_length_f32},
+    {"pipeline_diameter", 12, 1, 1, rmx_pipeline_diameter, rmx_pipeline_diameter_f32},
 };
 
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
