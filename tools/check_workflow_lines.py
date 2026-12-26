@@ -118,6 +118,7 @@ def check_file(path: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Validate workflow files passed on the command line or all .github/workflows/*.yml."""
     paths = [Path(a) for a in argv] if argv else sorted(Path(".github/workflows").glob("*.yml"))
     if not paths:
         print("check_workflow_lines: no workflow files found", file=sys.stderr)
