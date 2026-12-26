@@ -51,19 +51,26 @@ await test("Given the reference table, when the _U functions run, then value and
   assert.ok(used >= 40, `only ${String(used)} reference rows compared`);
 });
 
+const pressure = (...args: number[]): (number | string)[] => {
+  const f = bound.isentropic_pressure_ratio_u;
+  assert.ok(f);
+  return f(...args)[0] ?? [];
+};
+
 await test("Given empty std_dev cells, when called, then the std_dev is 0", (): void => {
-  const f = bound.isentropic_pressure_ratio_u!s number, "" as unknown as number);
-  assert.equal(empty[0]?.[1], 0);
-  assert.equal(empty[0]?.[2], "");
+  const row = pressure(1.4, 2, null as unknown as number, "" as unknown as number);
+  assert.equal(row[1], 0);
+  assert.equal(row[2], "");
 });
 
 await test("Given a bad std_dev, when called, then the error names std_dev", (): void => {
-  const f = bound.isentropic_pressure_ratio_u!;
-  !onst!f [-!init!]) a!thro!=> f!2, 0!, /s!|stdDev/);
+  for (const bad of [-1, Infinity, NaN]) {
+    assert.throws((): unknown => pressure(1.4, 2, 0, bad), /std_dev|stdDev/);
+  }
 });
 
 await test("Given a value near a limit, when called, then the note names the input", (): void => {
-  const f = bound.isentropic_pressure_ratio_u!;
-  const! f(1.4, 0!, 0.01)[0!];
-  asse!ch(String!]), /near!: mach/);!ert.ok(Nu!sFinite(N!row[0])) && Number.isFinite(Number(row[1])));
+  const row = pressure(1.4, 0.01, 0, 0.01);
+  assert.match(String(row[2]), /near_limit: mach/);
+  assert.ok(Number.isFinite(Number(row[0])) && Number.isFinite(Number(row[1])));
 });
