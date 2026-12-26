@@ -359,6 +359,9 @@ try:
     env = dict(os.environ)
     env["PATH"] = bin_dir
     env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    # Each run unpacks into a new folder, and the test binaries keep the path of that folder
+    # (CARGO_MANIFEST_DIR). A binary of an older run would read files of a folder that is gone.
+    shutil.rmtree(env["CARGO_TARGET_DIR"], ignore_errors=True)
     result = subprocess.run(
         ["cargo", "test", "--offline"], cwd=os.path.join(unpack, folders[0]),
         env=env, capture_output=True, text=True, check=False,
