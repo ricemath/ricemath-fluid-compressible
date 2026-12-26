@@ -16,6 +16,7 @@ const fail = (message) => {
   throw new Error(message);
 };
 function shape(type) {
+  if (type.trim() === "(number | string)[][]") return { type: "any", dimensionality: "matrix" };
   const match = /^(number|string|boolean)((?:\[\]){0,2})$/.exec(type.trim());
   if (!match || match[2] === "[]") fail(`Unsupported metadata type: ${type}`);
   return { type: match[1], dimensionality: match[2] ? "matrix" : "scalar" };

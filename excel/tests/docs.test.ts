@@ -117,6 +117,10 @@ await test("Given the guide, when each example is replayed, then the shown resul
       string,
       (...args: number[]) => number | number[][]
     >),
+    ...((await import("../src/uncertain.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => (number | string)[][]
+    >),
     ...((await import("../src/high_speed.ts")) as unknown as Record<
       string,
       (...args: number[]) => number | number[][]
@@ -147,7 +151,10 @@ await test("Given the guide, when each example is replayed, then the shown resul
       );
       // A function that returns one row is shown as its numbers, separated by a comma and a space.
       actual = Array.isArray(out)
-        ? (out[0] ?? []).map((x): string => x.toPrecision(12)).join(", ")
+        ? (out[0] ?? [])
+            .map((x): string => (typeof x === "number" ? x.toPrecision(12) : x))
+            .filter((x): boolean => x !== "")
+            .join(", ")
         : out.toPrecision(12);
     } catch (error: unknown) {
       if (!(error instanceof Error)) throw error;

@@ -176,6 +176,15 @@ for each result. The note is empty, or it has the text of the C library note
 The XLL does not give the C `_propagate` forms, because they need a correlation matrix and a gradient
 output. It does not give the `_f32` forms.
 
+A cell holds one number, so the plain name cannot take a standard deviation. Existing formulas do not change. The plain call and the uncertain call side by side:
+
+```text
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1.4,2)
+=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(1.4,0.002,2,0.02)
+```
+
+An empty standard deviation cell counts as 0. The Office add-in ([Excel](excel.md)) takes the standard deviations after all inputs; the XLL takes each one after its value.
+
 A function with more than one result gives one row of numbers, in the order of the C library:
 
 - `COMPRESSIBLE.CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL` gives a row of 3 numbers: cone angle (rad), surface Mach (1), p_cone/p1 (1).
