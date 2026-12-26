@@ -2,10 +2,14 @@
 //! the binding inventories, and the C99 program of `tests/uncertain_calls/main.c` (reference replay,
 //! linked inputs, limits, errors, four threads).
 #[cfg(test)]
+/// Helper that reads the defined global names of `nm -g`, Linux and macOS form.
+pub mod nm_symbols;
+#[cfg(test)]
 /// Helper that checks whether a program starts.
 pub mod tool_present;
 #[cfg(test)]
 mod tests {
+    use crate::nm_symbols::{check_exports, nm_listing};
     use crate::tool_present::tool_present;
     use std::path::PathBuf;
     use std::process::Command;
@@ -97,18 +101,11 @@ mod tests {
             return;
         }
         let lib = static_library();
-        let out = Command::new("nm")
-            .arg("-g")
-            .arg(&lib)
-            .output()
-            .expect("nm runs");
-        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        let text = nm_listing(&lib);
         let calls = read("include/ricemath_fluid_compressible_uncertain_calls.h");
-        for n in names(&calls, |_| true) {
-            assert!(
-                text.lines().any(|l| l.ends_with(&format!(" T {n}"))),
-                "{n} is not exported"
-            );
+        let wanted = names(&calls, |_| true);
+        if let Err(e) = check_exports(&text, &wanted, cfg!(target_vendor = "apple")) {
+            panic!("{e} in {}", lib.display());
         }
     }
 
@@ -122,15 +119,23 @@ mod tests {
         assert!(generator.contains("export!"));
     }
 
+    // The static library goes to `<target dir>/<triple>/debug` when a build target triple is set
+    // (`--target` or CARGO_BUILD_TARGET, as on the musl runs) and to `<target dir>/debug` otherwise.
     fn static_library() -> PathBuf {
-        let status = Command::new(env!("CARGO"))
-            .args(["build", "--offline", "--locked", "-q", "--manifest-path"])
-            .arg(root().join("Cargo.toml"))
-            .status()
-            .expect("cargo runs");
+        let mut build = Command::new(env!("CARGO"));
+        build.args(["build", "--offline", "--locked", "-q", "--manifest-path"]);
+        build.arg(root().join("Cargo.toml"));
+        let triple = std::env::var("CARGO_BUILD_TARGET").ok();
+        if let Some(t) = &triple {
+            build.args(["--target", t]);
+        }
+        let status = build.status().expect("cargo runs");
         assert!(status.success());
-        let target = std::env::var_os("CARGO_TARGET_DIR")
+        let mut target = std::env::var_os("CARGO_TARGET_DIR")
             .map_or_else(|| root().join("../target"), PathBuf::from);
+        if let Some(t) = triple {
+            target.push(t);
+        }
         target.join("debug/libricemath_fluid_compressible_capi.a")
     }
 
