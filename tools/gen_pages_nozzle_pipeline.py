@@ -93,97 +93,116 @@ def num(x: float) -> str:
     return f"{x:.12g}"
 
 
+def body(head, inputs, units, result, arrnote, call, example_block, lang_note):
+    """Return one page section."""
+    return (
+        head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
+        f"- **Result:** {result}{arrnote}\n"
+        "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.\n"
+        f"- **Example:**\n\n{example_block}\n\n")
+
+
+def fortran_block(name: str, pipeline: bool, example: list, values: list, numbers: list, shown: str) -> tuple[str, str]:
+    """Return the call shape and the example block of a Fortran section."""
+    if pipeline:
+        inp = ", ".join(f"{num(v)}_c_double" for v in PAGE_INPUT)
+        lines = ["type(pipeline_input) :: input", f"input = pipeline_input({inp})"]
+        extra_arg = f", {num(example[0])}_c_double" if example else ""
+        fa = ("" if name == "pipeline_flow_all" else "0_c_int32_t, ") + "input" + extra_arg
+        call_line = f"call {name}({fa}, out, status)"
+        return "`call " + call_line[5:] + "`", "```fortran\n" + "\n".join(lines + [call_line]) + f"\n! out = {shown}\n```"
+    fa = ", ".join(f"{num(v)}_c_double" for v in values)
+    call_line = f"call {name}({fa}, out, status)"
+    return "`call " + name + "(" + ", ".join(numbers) + ", out, status)`", "```fortran\n" + call_line + f"\n! out = {shown}\n```"
+
+
+def cobol_block(name: str, pipeline: bool, example: list, values: list, out_type: str, count: int, shown: str) -> tuple[str, str]:
+    """Return the example block and the note of a COBOL section."""
+    if pipeline:
+        by_value = ("" if name == "pipeline_flow_all" else "BY VALUE WS-FORMULA ") + "BY REFERENCE PIPE-IN " + ("BY VALUE WS-Q " if example else "")
+        call_line = f'CALL STATIC "rm_comp_{name}" USING {by_value}BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS'
+        block = "```cobol\n" + call_line + f"\n*> OUT-D (1..{count}) = {shown}\n```"
+        note = ". PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE."
+        return block, note
+    by_value = " ".join(f"D-{i + 1}" for i in range(len(values)))
+    call_line = f'CALL STATIC "rm_comp_{name}" USING BY VALUE {by_value} BY REFERENCE ' + ("OUT-I" if out_type == "int32_t" else "OUT-TAB") + " RM-DETAIL RETURNING WS-STATUS"
+    inits = "\n".join(f"MOVE {num(v)} TO D-{i + 1}" for i, v in enumerate(values))
+    block = "```cobol\n" + inits + "\n" + call_line + f"\n*> result = {shown}\n```"
+    note = ". Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_" + name + "_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier)."
+    return block, note
+
+
+def example_of(lib: ctypes.CDLL, name: str, args: list, out_type: str) -> tuple[list, list, list, list]:
+    """Return the example input, the results, the input names and the input values."""
+    if name.startswith("pipeline_"):
+        q = evaluate(lib, "pipeline_flow", [], "double", 0)[0]
+        example = [q] if name in ("pipeline_inlet_pressure", "pipeline_outlet_pressure", "pipeline_length", "pipeline_diameter") else []
+        return example, evaluate(lib, name, example, out_type, 0), xg.FIELDS + (["q"] if example else []), PAGE_INPUT + example
+    example = EXAMPLE[name]
+    return example, evaluate(lib, name, example, out_type, None), [a for t, a in args], example
+
+
+def sections(lib: ctypes.CDLL, ref: str, texts: dict, name: str, args: list, out_type: str) -> dict[str, str]:
+    """Return the new sections of one function, for each page that lacks it."""
+    pipeline = name.startswith("pipeline_")
+    section = section_of(ref, name)
+    words = field(section, "In plain words", f"Gives the result of {name.replace('_', ' ')}.")
+    inputs = field(section, "Inputs", "The inputs of the C function, in the order of the table.")
+    result = field(section, "Result", "The result of the C function.")
+    example, results, numbers, values = example_of(lib, name, args, out_type)
+    count = len(results)
+    units = "; ".join(f"`{n}` {xg.UNITS.get(n, 'no unit')}" for n in numbers)
+    if pipeline and name != "pipeline_flow_all":
+        units += "; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)"
+    shown = ", ".join(num(r) for r in results)
+    arrnote = f" `out` holds {count} numbers, in the order of the C header." if count > 1 else ""
+    if out_type == "int32_t":
+        arrnote = " The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded."
+    head = f"### {name}\n\n**In plain words:** {words}\n\n"
+    new = {}
+    mark = f"### {name}\n"
+
+    def make(call, block, note):
+        return body(head, inputs, units, result, arrnote, call, block, note)
+
+    if mark not in texts["fortran"]:
+        shape, block = fortran_block(name, pipeline, example, values, numbers, shown)
+        new["fortran"] = make(shape, block, ". Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.")
+    if mark not in texts["cobol"]:
+        block, note = cobol_block(name, pipeline, example, values, out_type, count, shown)
+        new["cobol"] = make(f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note)
+    if mark not in texts["xll"]:
+        args_text = ",".join(num(v) for v in values) + (",0" if pipeline and name != "pipeline_flow_all" else "")
+        xblock = f"```text\n=COMPRESSIBLE.{name.upper()}({args_text})\n{'(row of ' + str(count) + ' numbers) ' if count > 1 else ''}= {shown}\n```"
+        order = ("the 11 numbers of the pipeline input, " + ("then the flow q, " if example else "") + ("then the formula code" if name != "pipeline_flow_all" else "and no formula code")) if pipeline else "the inputs in the order of the table above"
+        new["xll"] = make(f"`=COMPRESSIBLE.{name.upper()}(...)` with {order}", xblock, "")
+    return new
+
+
+def insert(key: str, text: str, add: str) -> str:
+    """Return a page text with the new sections inserted."""
+    if key == "xll":
+        return text.rstrip("\n") + "\n\n## Nozzle, compression and pipeline functions\n\n" + add
+    if key == "cobol":
+        text = re.sub(r"^The pipe-flow functions \(.*\n\n", "", text, flags=re.M)
+        return text.replace("## Measured calls", add + "## Measured calls", 1)
+    m = re.search(r"^Not in this language:", text, re.M)
+    return text[: m.start()] + add + text[m.start():]
+
+
 def main() -> None:
     lib = ctypes.CDLL(str(ROOT / "target/release/libricemath_fluid_compressible_capi.so"))
     ref = (ROOT / "docs/pages/functions.md").read_text()
     pages = {"fortran": ROOT / "fortran/README.md", "cobol": ROOT / "cobol/README.md", "xll": ROOT / "docs/excel-xll.md"}
     texts = {k: p.read_text() for k, p in pages.items()}
     new = {k: [] for k in pages}
-    flow = None
     for name, args, out_type in xg.functions():
-        pipeline = name.startswith("pipeline_")
-        section = section_of(ref, name)
-        words = field(section, "In plain words", f"Gives the result of {name.replace('_', ' ')}.")
-        inputs = field(section, "Inputs", "The inputs of the C function, in the order of the table.")
-        result = field(section, "Result", "The result of the C function.")
-        extra = []
-        if pipeline:
-            q = evaluate(lib, "pipeline_flow", [], "double", 0)[0]
-            example = [q] if name in ("pipeline_inlet_pressure", "pipeline_outlet_pressure", "pipeline_length", "pipeline_diameter") else []
-            results = evaluate(lib, name, example, out_type, 0)
-            numbers = xg.FIELDS + (["q"] if example else [])
-            values = PAGE_INPUT + example
-        else:
-            example = EXAMPLE[name]
-            results = evaluate(lib, name, example, out_type, None)
-            numbers = [a for t, a in args]
-            values = example
-        count = len(results)
-        units = "; ".join(f"`{n}` {xg.UNITS.get(n, 'no unit')}" for n in numbers)
-        if pipeline and name != "pipeline_flow_all":
-            units += "; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)"
-        shown = ", ".join(num(r) for r in results)
-        arrnote = f" `out` holds {count} numbers, in the order of the C header." if count > 1 else ""
-        if out_type == "int32_t":
-            arrnote = " The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded."
-        head = f"### {name}\n\n**In plain words:** {words}\n\n"
-        def body(call, example_block, lang_note):
-            return (
-                head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
-                f"- **Result:** {result}{arrnote}\n"
-                "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.\n"
-                f"- **Example:**\n\n{example_block}\n\n")
-        # Fortran
-        if f"### {name}\n" not in texts["fortran"]:
-            if pipeline:
-                inp = ", ".join(f"{num(v)}_c_double" for v in PAGE_INPUT)
-                lines = [f"type(pipeline_input) :: input", f"input = pipeline_input({inp})"]
-                extra_arg = f", {num(example[0])}_c_double" if example else ""
-                fa = ("" if name == "pipeline_flow_all" else "0_c_int32_t, ") + "input" + extra_arg
-                call_line = f"call {name}({fa}, out, status)"
-                shape = "`call " + call_line[5:] + "`"
-                block = "```fortran\n" + "\n".join(lines + [call_line]) + f"\n! out = {shown}\n```"
-            else:
-                fa = ", ".join(f"{num(v)}_c_double" for v in values)
-                call_line = f"call {name}({fa}, out, status)"
-                shape = "`call " + name + "(" + ", ".join(numbers) + ", out, status)`"
-                block = "```fortran\n" + call_line + f"\n! out = {shown}\n```"
-            new["fortran"].append(body(shape, block, ". Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`."))
-        # COBOL
-        if pipeline:
-            by_value = ("" if name == "pipeline_flow_all" else "BY VALUE WS-FORMULA ") + "BY REFERENCE PIPE-IN " + ("BY VALUE WS-Q " if example else "")
-            call_line = f'CALL STATIC "rm_comp_{name}" USING {by_value}BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS'
-            block = "```cobol\n" + call_line + f"\n*> OUT-D (1..{count}) = {shown}\n```"
-            note = ". PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE."
-        else:
-            by_value = " ".join(f"D-{i + 1}" for i in range(len(values)))
-            call_line = f'CALL STATIC "rm_comp_{name}" USING BY VALUE {by_value} BY REFERENCE ' + ("OUT-I" if out_type == "int32_t" else "OUT-TAB") + " RM-DETAIL RETURNING WS-STATUS"
-            inits = "\n".join(f"MOVE {num(v)} TO D-{i + 1}" for i, v in enumerate(values))
-            block = "```cobol\n" + inits + "\n" + call_line + f"\n*> result = {shown}\n```"
-            note = ". Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_" + name + "_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier)."
-        if f"### {name}\n" not in texts["cobol"]:
-            new["cobol"].append(body(f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note))
-        # XLL
-        args_text = ",".join(num(v) for v in values) + (",0" if pipeline and name != "pipeline_flow_all" else "")
-        if f"### {name}\n" not in texts["xll"]:
-            xblock = f"```text\n=COMPRESSIBLE.{name.upper()}({args_text})\n{'(row of ' + str(count) + ' numbers) ' if count > 1 else ''}= {shown}\n```"
-            order = ("the 11 numbers of the pipeline input, " + ("then the flow q, " if example else "") + ("then the formula code" if name != "pipeline_flow_all" else "and no formula code")) if pipeline else "the inputs in the order of the table above"
-            new["xll"].append(body(f"`=COMPRESSIBLE.{name.upper()}(...)` with {order}", xblock, ""))
-    # insert
+        for key, sec in sections(lib, ref, texts, name, args, out_type).items():
+            new[key].append(sec)
     for key, path in pages.items():
         add = "".join(new[key])
-        if not add:
-            continue
-        text = texts[key]
-        if key == "xll":
-            text = text.rstrip("\n") + "\n\n## Nozzle, compression and pipeline functions\n\n" + add
-        elif key == "cobol":
-            text = re.sub(r"^The pipe-flow functions \(.*\n\n", "", text, flags=re.M)
-            text = text.replace("## Measured calls", add + "## Measured calls", 1)
-        else:
-            m = re.search(r"^Not in this language:", text, re.M)
-            text = text[: m.start()] + add + text[m.start():]
-        path.write_text(text)
+        if add:
+            path.write_text(insert(key, texts[key], add))
 
 
 if __name__ == "__main__":
