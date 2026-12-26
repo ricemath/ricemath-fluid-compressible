@@ -2,6 +2,8 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/under-construction.md#vb)
 
+For measured numbers with an uncertainty, read the [guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md). Each function below has a line on its uncertain form.
+
 ## In plain words
 
 This library does the arithmetic of gas flow at high speed. It gives you ready formulas for air that rushes through nozzles, ducts and shock fronts.
@@ -114,6 +116,8 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [isentropic_temperature_ratio_u](#isentropic_temperature_ratio_u) takes measured numbers; [isentropic_temperature_ratio_propagate](#isentropic_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_pressure_ratio
@@ -135,6 +139,8 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [isentropic_pressure_ratio_u](#isentropic_pressure_ratio_u) takes measured numbers; [isentropic_pressure_ratio_propagate](#isentropic_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -158,6 +164,8 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [isentropic_density_ratio_u](#isentropic_density_ratio_u) takes measured numbers; [isentropic_density_ratio_propagate](#isentropic_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_area_ratio
@@ -179,6 +187,8 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [isentropic_area_ratio_u](#isentropic_area_ratio_u) takes measured numbers; [isentropic_area_ratio_propagate](#isentropic_area_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -372,6 +382,8 @@ These functions go the other way. You give a ratio and they give the Mach number
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the temperature ratio.
+
+**Uncertain form:** [isentropic_mach_from_temperature_ratio_u](#isentropic_mach_from_temperature_ratio_u) takes measured numbers; [isentropic_mach_from_temperature_ratio_propagate](#isentropic_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range (ratio at least 1). At ratio 1 (Mach 0) the slope is not finite: an error. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -990,6 +1002,8 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
+**Uncertain form:** [isentropic_mach_from_pressure_ratio_u](#isentropic_mach_from_pressure_ratio_u) takes measured numbers; [isentropic_mach_from_pressure_ratio_propagate](#isentropic_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. 
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### isentropic_mach_from_density_ratio
@@ -1010,6 +1024,8 @@ These functions go the other way. You give a ratio and they give the Mach number
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio below 1 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the density ratio.
+
+**Uncertain form:** [isentropic_mach_from_density_ratio_u](#isentropic_mach_from_density_ratio_u) takes measured numbers; [isentropic_mach_from_density_ratio_propagate](#isentropic_mach_from_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1033,6 +1049,8 @@ These functions go the other way. You give a ratio and they give the Mach number
 - The solver does not finish (`Error::NoConvergence`).
 
 **Method:** Finds the root of the area ratio formula with a bracketing solver on the chosen branch.
+
+**Uncertain form:** [isentropic_mach_from_area_ratio_u](#isentropic_mach_from_area_ratio_u) takes measured numbers; [isentropic_mach_from_area_ratio_propagate](#isentropic_mach_from_area_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
@@ -1060,6 +1078,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
+**Uncertain form:** [normal_shock_mach_u](#normal_shock_mach_u) takes measured numbers; [normal_shock_mach_propagate](#normal_shock_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pressure_ratio
@@ -1081,6 +1101,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
+
+**Uncertain form:** [normal_shock_pressure_ratio_u](#normal_shock_pressure_ratio_u) takes measured numbers; [normal_shock_pressure_ratio_propagate](#normal_shock_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1104,6 +1126,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
 
+**Uncertain form:** [normal_shock_density_ratio_u](#normal_shock_density_ratio_u) takes measured numbers; [normal_shock_density_ratio_propagate](#normal_shock_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_temperature_ratio
@@ -1125,6 +1149,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula, the pressure ratio divided by the density ratio.
+
+**Uncertain form:** [normal_shock_temperature_ratio_u](#normal_shock_temperature_ratio_u) takes measured numbers; [normal_shock_temperature_ratio_propagate](#normal_shock_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1148,6 +1174,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Method:** Closed formula of the Mach number before the shock and gamma. A very small result becomes zero.
 
+**Uncertain form:** [normal_shock_total_pressure_ratio_u](#normal_shock_total_pressure_ratio_u) takes measured numbers; [normal_shock_total_pressure_ratio_propagate](#normal_shock_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The plain function changes its expression at Mach 1e6 and at gamma 1.01; within 2 standard deviations of such a seam a small step gives the result with the warning and a raised std_dev, and a large step makes the output unavailable with a reason (a function with one output gives an error).
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_pitot_ratio
@@ -1169,6 +1197,8 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number before the shock and gamma.
+
+**Uncertain form:** [normal_shock_pitot_ratio_u](#normal_shock_pitot_ratio_u) takes measured numbers; [normal_shock_pitot_ratio_propagate](#normal_shock_pitot_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1195,6 +1225,8 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the pressure ratio.
 
+**Uncertain form:** [normal_shock_mach_from_pressure_ratio_u](#normal_shock_mach_from_pressure_ratio_u) takes measured numbers; [normal_shock_mach_from_pressure_ratio_propagate](#normal_shock_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_density_ratio
@@ -1215,6 +1247,8 @@ These functions give the Mach number before a straight shock when you know a res
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio outside the range gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the density ratio.
+
+**Uncertain form:** [normal_shock_mach_from_density_ratio_u](#normal_shock_mach_from_density_ratio_u) takes measured numbers; [normal_shock_mach_from_density_ratio_propagate](#normal_shock_mach_from_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1237,6 +1271,8 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
+**Uncertain form:** [normal_shock_mach_from_temperature_ratio_u](#normal_shock_mach_from_temperature_ratio_u) takes measured numbers; [normal_shock_mach_from_temperature_ratio_propagate](#normal_shock_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### normal_shock_mach_from_downstream_mach
@@ -1257,6 +1293,8 @@ These functions give the Mach number before a straight shock when you know a res
 - `gamma` or `mach2` is outside its allowed range (`Error::InvalidInput`). A `mach2` outside the interval gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the downstream Mach number.
+
+**Uncertain form:** [normal_shock_mach_from_downstream_mach_u](#normal_shock_mach_from_downstream_mach_u) takes measured numbers; [normal_shock_mach_from_downstream_mach_propagate](#normal_shock_mach_from_downstream_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1279,6 +1317,8 @@ These functions give the Mach number before a straight shock when you know a res
 - The solver does not finish (`Error::NoConvergence`).
 
 **Method:** Finds the root of the total pressure ratio formula with a bracketing solver.
+
+**Uncertain form:** [normal_shock_mach_from_total_pressure_ratio_u](#normal_shock_mach_from_total_pressure_ratio_u) takes measured numbers; [normal_shock_mach_from_total_pressure_ratio_propagate](#normal_shock_mach_from_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At ratio 1 the slope is infinite: `_u` gives the plain value with std_dev 0 when the ratio is exact and an error otherwise; `_propagate` gives an error.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
@@ -1307,6 +1347,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula that links the shock angle, the Mach number and the turning angle.
 
+**Uncertain form:** [oblique_shock_deflection_u](#oblique_shock_deflection_u) takes measured numbers; [oblique_shock_deflection_propagate](#oblique_shock_deflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_deflection`.
 
 ### oblique_shock_downstream_mach
@@ -1330,6 +1372,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula from the part of the Mach number normal to the shock and the turning angle.
 
+**Uncertain form:** [oblique_shock_downstream_mach_u](#oblique_shock_downstream_mach_u) takes measured numbers; [oblique_shock_downstream_mach_propagate](#oblique_shock_downstream_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/oblique.md#oblique_shock_downstream_mach`.
 
 ### oblique_shock_max_deflection
@@ -1351,6 +1395,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula for the maximum of the turning angle.
+
+**Uncertain form:** [oblique_shock_max_deflection_u](#oblique_shock_max_deflection_u) takes measured numbers; [oblique_shock_max_deflection_propagate](#oblique_shock_max_deflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
@@ -1374,6 +1420,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula for the shock angle at the maximum turn.
 
+**Uncertain form:** [oblique_shock_max_deflection_wave_angle_u](#oblique_shock_max_deflection_wave_angle_u) takes measured numbers; [oblique_shock_max_deflection_wave_angle_propagate](#oblique_shock_max_deflection_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
 ### oblique_shock_sonic_wave_angle
@@ -1396,6 +1444,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Method:** Closed formula for the shock angle where the Mach number after the shock is 1.
 
+**Uncertain form:** [oblique_shock_sonic_wave_angle_u](#oblique_shock_sonic_wave_angle_u) takes measured numbers; [oblique_shock_sonic_wave_angle_propagate](#oblique_shock_sonic_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
 ### oblique_shock_sonic_deflection
@@ -1417,6 +1467,8 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula for the turning angle where the Mach number after the shock is 1.
+
+**Uncertain form:** [oblique_shock_sonic_deflection_u](#oblique_shock_sonic_deflection_u) takes measured numbers; [oblique_shock_sonic_deflection_propagate](#oblique_shock_sonic_deflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula has no seam; at Mach 1 the slope is 0. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
 
@@ -1447,6 +1499,8 @@ This function finds the shock angle from the turn. It is the usual design questi
 
 **Method:** Finds the root of the turn formula with a bracketing solver on the chosen branch.
 
+**Uncertain form:** [oblique_shock_wave_angle_u](#oblique_shock_wave_angle_u) takes measured numbers; [oblique_shock_wave_angle_propagate](#oblique_shock_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 
 ## Prandtl-Meyer expansion
@@ -1473,6 +1527,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [prandtl_meyer_angle_u](#prandtl_meyer_angle_u) takes measured numbers; [prandtl_meyer_angle_propagate](#prandtl_meyer_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The plain function changes its expression at Mach sqrt(5)/2. Within 2 standard deviations of that Mach number the result has the warning `near_limit` and its standard deviation grows by the step of the value (a corner); when the step is larger than 0.01 times the standard deviation the output is unavailable (a jump).
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_angle`.
 
 ### prandtl_meyer_max_angle
@@ -1493,6 +1549,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The result is not finite (`Error::NoValue`).
 
 **Method:** Closed formula of gamma: the angle at infinite Mach number.
+
+**Uncertain form:** [prandtl_meyer_max_angle_u](#prandtl_meyer_max_angle_u) takes measured numbers; [prandtl_meyer_max_angle_propagate](#prandtl_meyer_max_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_max_angle`.
 
@@ -1516,6 +1574,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The solver does not finish (`Error::NoConvergence`).
 
 **Method:** Finds the root of the Prandtl-Meyer formula with a bracketing solver.
+
+**Uncertain form:** [prandtl_meyer_mach_u](#prandtl_meyer_mach_u) takes measured numbers; [prandtl_meyer_mach_propagate](#prandtl_meyer_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At nu = 0 the slope in nu is infinite, so an uncertain nu there gives no result. The angle formula has a seam at Mach sqrt(5)/2: near it the result is a corner or a jump as for the angle.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#prandtl_meyer_mach`.
 
@@ -1541,6 +1601,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 
 **Method:** Adds the turn to the Prandtl-Meyer angle, then inverts the formula.
 
+**Uncertain form:** [expansion_fan_mach_u](#expansion_fan_mach_u) takes measured numbers; [expansion_fan_mach_propagate](#expansion_fan_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The angle formula has a seam at Mach sqrt(5)/2, for the input and for the output Mach number: near it the result is a corner or a jump as for the angle. At Mach 1 with no turn the slope in turn is infinite.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/prandtl_meyer.md#expansion_fan_mach`.
 
 ### mach_angle
@@ -1561,6 +1623,8 @@ A Prandtl-Meyer expansion is a fan of waves. Supersonic flow makes it when it tu
 - The result is not finite (`Error::NoValue`).
 
 **Method:** The arcsine of one over the Mach number.
+
+**Uncertain form:** [mach_angle_u](#mach_angle_u) takes measured numbers; [mach_angle_propagate](#mach_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope is infinite: an uncertain Mach number there gives no result.
 
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/prandtl_meyer.md#mach_angle`.
 
@@ -1588,6 +1652,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [fanno_temperature_ratio_u](#fanno_temperature_ratio_u) takes measured numbers; [fanno_temperature_ratio_propagate](#fanno_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_pressure_ratio
@@ -1609,6 +1675,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [fanno_pressure_ratio_u](#fanno_pressure_ratio_u) takes measured numbers; [fanno_pressure_ratio_propagate](#fanno_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1632,6 +1700,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [fanno_density_ratio_u](#fanno_density_ratio_u) takes measured numbers; [fanno_density_ratio_propagate](#fanno_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_velocity_ratio
@@ -1653,6 +1723,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [fanno_velocity_ratio_u](#fanno_velocity_ratio_u) takes measured numbers; [fanno_velocity_ratio_propagate](#fanno_velocity_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_velocity_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1676,6 +1748,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [fanno_total_pressure_ratio_u](#fanno_total_pressure_ratio_u) takes measured numbers; [fanno_total_pressure_ratio_propagate](#fanno_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_friction_parameter
@@ -1697,6 +1771,8 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [fanno_friction_parameter_u](#fanno_friction_parameter_u) takes measured numbers; [fanno_friction_parameter_propagate](#fanno_friction_parameter_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
 **Sources:** Kind: textbook. Method: `docs/methods/fanno.md#fanno_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
@@ -1725,6 +1801,8 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the friction parameter formula with a bracketing solver.
 
+**Uncertain form:** [fanno_mach_from_friction_parameter_u](#fanno_mach_from_friction_parameter_u) takes measured numbers; [fanno_mach_from_friction_parameter_propagate](#fanno_mach_from_friction_parameter_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `value` plus or minus 2 standard deviations leaves its range, also `value` near the supersonic limit. At Mach 1 (value 0) the slope is not finite: an error, as there is one output. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_total_pressure_ratio
@@ -1748,6 +1826,8 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
+**Uncertain form:** [fanno_mach_from_total_pressure_ratio_u](#fanno_mach_from_total_pressure_ratio_u) takes measured numbers; [fanno_mach_from_total_pressure_ratio_propagate](#fanno_mach_from_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `value` plus or minus 2 standard deviations leaves its range. At ratio 1 (Mach 1) the slope is not finite: an error, as there is one output. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_temperature_ratio
@@ -1769,6 +1849,8 @@ These functions give the Mach number when you know a Fanno result.
 
 **Method:** Inverts the closed formula of the temperature ratio.
 
+**Uncertain form:** [fanno_mach_from_temperature_ratio_u](#fanno_mach_from_temperature_ratio_u) takes measured numbers; [fanno_mach_from_temperature_ratio_propagate](#fanno_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range (ratio between 0 and (gamma + 1) / 2). At the upper limit (Mach 0) the slope is not finite: an error. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_mach_from_pressure_ratio
@@ -1789,6 +1871,8 @@ These functions give the Mach number when you know a Fanno result.
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+**Uncertain form:** [fanno_mach_from_pressure_ratio_u](#fanno_mach_from_pressure_ratio_u) takes measured numbers; [fanno_mach_from_pressure_ratio_propagate](#fanno_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -1816,6 +1900,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [rayleigh_pressure_ratio_u](#rayleigh_pressure_ratio_u) takes measured numbers; [rayleigh_pressure_ratio_propagate](#rayleigh_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_pressure_ratio`.
 
 ### rayleigh_temperature_ratio
@@ -1837,6 +1923,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [rayleigh_temperature_ratio_u](#rayleigh_temperature_ratio_u) takes measured numbers; [rayleigh_temperature_ratio_propagate](#rayleigh_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_temperature_ratio`.
 
@@ -1860,6 +1948,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [rayleigh_density_ratio_u](#rayleigh_density_ratio_u) takes measured numbers; [rayleigh_density_ratio_propagate](#rayleigh_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_density_ratio`.
 
 ### rayleigh_velocity_ratio
@@ -1881,6 +1971,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [rayleigh_velocity_ratio_u](#rayleigh_velocity_ratio_u) takes measured numbers; [rayleigh_velocity_ratio_propagate](#rayleigh_velocity_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_velocity_ratio`.
 
@@ -1904,6 +1996,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 
 **Method:** Closed formula of the Mach number and gamma.
 
+**Uncertain form:** [rayleigh_total_temperature_ratio_u](#rayleigh_total_temperature_ratio_u) takes measured numbers; [rayleigh_total_temperature_ratio_propagate](#rayleigh_total_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula changes its expression at Mach 1. The value does not step there and both slopes are 0, so the standard deviation is the linear one; within 2 standard deviations of Mach 1 the result has the warning `near_limit` (a corner with step 0). There is no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_temperature_ratio`.
 
 ### rayleigh_total_pressure_ratio
@@ -1925,6 +2019,8 @@ Rayleigh flow is flow in a constant-area duct with heat added or removed and no 
 - The result is too large for the number type (`Error::NoValue`).
 
 **Method:** Closed formula of the Mach number and gamma.
+
+**Uncertain form:** [rayleigh_total_pressure_ratio_u](#rayleigh_total_pressure_ratio_u) takes measured numbers; [rayleigh_total_pressure_ratio_propagate](#rayleigh_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh.md#rayleigh_total_pressure_ratio`.
 
@@ -1953,6 +2049,8 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Finds the root of the total temperature formula with a bracketing solver.
 
+**Uncertain form:** [rayleigh_mach_from_total_temperature_ratio_u](#rayleigh_mach_from_total_temperature_ratio_u) takes measured numbers; [rayleigh_mach_from_total_temperature_ratio_propagate](#rayleigh_mach_from_total_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 (and at ratio 0 on the subsonic branch) the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names `ratio`. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_temperature_ratio`.
 
 ### rayleigh_mach_from_total_pressure_ratio
@@ -1976,6 +2074,8 @@ These functions give the Mach number when you know a Rayleigh result.
 
 **Method:** Finds the root of the total pressure formula with a bracketing solver.
 
+**Uncertain form:** [rayleigh_mach_from_total_pressure_ratio_u](#rayleigh_mach_from_total_pressure_ratio_u) takes measured numbers; [rayleigh_mach_from_total_pressure_ratio_propagate](#rayleigh_mach_from_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At ratio 1 and at the subsonic maximum ratio the slope is infinite: with an exact ratio the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_total_pressure_ratio`.
 
 ### rayleigh_mach_from_pressure_ratio
@@ -1996,6 +2096,8 @@ These functions give the Mach number when you know a Rayleigh result.
 - `gamma` or `ratio` is outside its allowed range (`Error::InvalidInput`). A ratio of 0 or at least gamma + 1 gives `Error::NoValue`.
 
 **Method:** Inverts the closed formula of the pressure ratio.
+
+**Uncertain form:** [rayleigh_mach_from_pressure_ratio_u](#rayleigh_mach_from_pressure_ratio_u) takes measured numbers; [rayleigh_mach_from_pressure_ratio_propagate](#rayleigh_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that the plain call solves. At the largest ratio (Mach 0) the slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. There is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/rayleigh_inverse.md#rayleigh_mach_from_pressure_ratio`.
 
@@ -2031,6 +2133,8 @@ assert!(!r.choked && (r.mass_flux - 117.12).abs() < 0.05);
 
 **Method:** Closed formula; the choke ratio by bisection.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_mass_flux`.
 
 ### isothermal_outlet_pressure
@@ -2058,6 +2162,8 @@ assert!((p2 - 4.5e5).abs() < 500.0);
 ```
 
 **Method:** Bisection.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_outlet_pressure`.
 
@@ -2087,6 +2193,8 @@ assert!((p1 - 5.0e5).abs() < 500.0);
 
 **Method:** Bisection.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_inlet_pressure`.
 
 ### isothermal_choke_pressure_ratio
@@ -2115,6 +2223,8 @@ assert!((r * r - 1.0 - 2.0 * r.ln() - 40.0).abs() < 1e-10);
 ```
 
 **Method:** Bisection.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#isothermal_choke_pressure_ratio`.
 
@@ -2146,6 +2256,8 @@ assert!(!r.choked && r.mach1 < r.mach2 && r.mach2 < 1.0);
 
 **Method:** Bisection on `M1` with the Fanno functions of the crate.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/pipe_flow.md#adiabatic_mass_flux`. Gap: uses the Fanno relations, for which no source was read.
 
 ### volumetric_flow_at_reference
@@ -2174,6 +2286,8 @@ assert!((q - 0.7738).abs() < 1e-3);
 
 **Method:** Closed formula.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipe_flow.md#volumetric_flow_at_reference`.
 
 ## Gas pipeline formulas and compression (Rust modules `pipeline` and `compression`)
@@ -2201,6 +2315,8 @@ assert!((q - 34.867).abs() < 1e-3);
 
 **Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: published. Method: `docs/methods/pipeline.md#pipeline_flow`. see-also: P. M. Coelho, Considerations about equations for steady state flow in natural gas pipelines (2007); locator missing; read: nobody read it; the work is named only. Gap: empirical formulas; the paper cited by the fluids page was not read.
 
 ### pipeline_flow_all
@@ -2224,6 +2340,8 @@ assert!(out.iter().all(|q| *q > 20.0 && *q < 70.0));
 ```
 
 **Method:** Empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions of formulas in US units.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Same method as `pipeline_flow`. Gap: same as `pipeline_flow`, which has no source that was read.
 
@@ -2249,6 +2367,8 @@ assert!((p1 - 9.0e6).abs() < 1e-3);
 
 **Method:** Closed form: solve the formula for `p1^2 - p2^2`.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_inlet_pressure`.
 
 ### pipeline_outlet_pressure
@@ -2272,6 +2392,8 @@ assert!((p2 - 2.0e6).abs() < 1e-3);
 ```
 
 **Method:** Closed form.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_outlet_pressure`.
 
@@ -2297,6 +2419,8 @@ assert!((l - 160_000.0).abs() < 1e-6);
 
 **Method:** Closed form.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_length`.
 
 ### pipeline_diameter
@@ -2320,6 +2444,8 @@ assert!((d - 0.34).abs() < 1e-9);
 ```
 
 **Method:** Closed form, except Spitzglass and Oliphant: bisection of `ln D`.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_diameter`.
 
@@ -2396,6 +2522,8 @@ assert!((b[3] - 1.0).abs() < 1e-12);
 
 **Method:** Share = (gradient times standard deviation)^2 over the sum.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_flow_budget`.
 
 ### isothermal_work_compression
@@ -2417,6 +2545,8 @@ assert!((w - 5743.427304244769).abs() < 1e-8);
 ```
 
 **Method:** `Z R T ln(P2/P1)`, `R` = 8.31446261815324 J/(mol K).
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isothermal_work_compression`.
 
@@ -2440,6 +2570,8 @@ assert!((w - 10416.876986384483).abs() < 1e-7);
 
 **Method:** `(k/(k-1)) Z R T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_work_compression`.
 
 ### isentropic_t_rise_compression
@@ -2461,6 +2593,8 @@ assert!((t - 519.5230938217769).abs() < 1e-9);
 ```
 
 **Method:** `T1 + T1 [(P2/P1)^((k-1)/k) - 1]/eta`.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_t_rise_compression`.
 
@@ -2484,6 +2618,8 @@ assert!((n - 1.5780346820809246).abs() < 1e-14);
 
 **Method:** `n = k eta_p / (1 - k (1 - eta_p))`.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_exponent`.
 
 ### polytropic_efficiency_from_exponent
@@ -2506,6 +2642,8 @@ assert!((e - 0.78).abs() < 1e-14);
 
 **Method:** `eta_p = n (k - 1) / (k (n - 1))`.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#polytropic_efficiency_from_exponent`.
 
 ### isentropic_efficiency_from_polytropic
@@ -2527,6 +2665,8 @@ assert!((e - 0.7027614191263859).abs() < 1e-14);
 ```
 
 **Method:** `[PR^((k-1)/k) - 1] / [PR^((k-1)/(k eta_p)) - 1]` (derived for this library, not read in a source).
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/compression.md#isentropic_efficiency_from_polytropic`.
 
@@ -2551,6 +2691,8 @@ assert!((p - 0.78).abs() < 1e-12);
 
 **Method:** Bisection of `eta_p` on (0, 1].
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/compression.md#polytropic_efficiency_from_isentropic`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### compression_power
@@ -2572,6 +2714,8 @@ assert_eq!(compression_power(1000.0_f64, 2.0), Ok(2000.0));
 
 **Method:** Product.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power`.
 
 ### compression_power_mass
@@ -2592,6 +2736,8 @@ assert_eq!(compression_power_mass(1000.0_f64, 0.5, 2.0), Ok(4000.0));
 ```
 
 **Method:** `work * mass_flow / molar_mass`.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/compression.md#compression_power_mass`.
 
@@ -2660,6 +2806,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Oblique-shock relations and the density jump.
 
+**Uncertain form:** [shock_polar_velocity_u](#shock_polar_velocity_u) takes measured numbers; [shock_polar_velocity_propagate](#shock_polar_velocity_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_velocity`.
 
 ### shock_polar_pressure
@@ -2677,6 +2825,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is outside its domain (`Error::InvalidInput`), the angle is below the Mach angle or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Oblique-shock deflection and normal-shock pressure from the normal Mach component.
+
+**Uncertain form:** [shock_polar_pressure_u](#shock_polar_pressure_u) takes measured numbers; [shock_polar_pressure_propagate](#shock_polar_pressure_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Each output has its own standard deviation, or is unavailable with a reason. There is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/shock_polar.md#shock_polar_pressure`.
 
@@ -2696,6 +2846,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Two consecutive oblique shocks with equal and opposite flow turns.
 
+**Uncertain form:** [oblique_shock_regular_reflection_u](#oblique_shock_regular_reflection_u) takes measured numbers; [oblique_shock_regular_reflection_propagate](#oblique_shock_regular_reflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The reflected wave angle is the implicit derivative of the deflection equation. At the largest attached turn of the second shock the slope is infinite and the outputs that depend on it are unavailable with a reason; the other outputs stay. The result has the warning `near_limit` naming `mach` when the Mach number between the shocks comes within 2 standard deviations of 1. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/reflection.md#oblique_shock_regular_reflection`.
 
 ### end_wall_reflected_shock_pressure_ratio
@@ -2713,6 +2865,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Closed reflected-shock pressure relation from the incident pressure ratio.
+
+**Uncertain form:** [end_wall_reflected_shock_pressure_ratio_u](#end_wall_reflected_shock_pressure_ratio_u) takes measured numbers; [end_wall_reflected_shock_pressure_ratio_propagate](#end_wall_reflected_shock_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: textbook. Method: `docs/methods/reflection.md#end_wall_reflected_shock_pressure_ratio`. Gap: derivation of the reflected-shock relation not written; no source read.
 
@@ -2732,6 +2886,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Taylor-Maccoll equations integrated with fixed-step fourth-order Runge-Kutta.
 
+**Uncertain form:** [conical_shock_flow_taylor_maccoll_u](#conical_shock_flow_taylor_maccoll_u) takes measured numbers; [conical_shock_flow_taylor_maccoll_propagate](#conical_shock_flow_taylor_maccoll_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The surface of the cone is a root of the velocity component Vt, so the slope is the implicit derivative. Each output has its own standard deviation; an output whose slope is not finite is unavailable with a reason, and the others stay. There is no corner and no jump.
+
 **Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_flow_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### conical_shock_max_cone_angle_taylor_maccoll
@@ -2749,6 +2905,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`), no attached cone is found, including at Mach 1, or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Golden-section search over Taylor-Maccoll cone solutions.
+
+**Uncertain form:** [conical_shock_max_cone_angle_taylor_maccoll_u](#conical_shock_max_cone_angle_taylor_maccoll_u) takes measured numbers; [conical_shock_max_cone_angle_taylor_maccoll_propagate](#conical_shock_max_cone_angle_taylor_maccoll_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the partial derivative at the wave angle of the largest cone. The search for the peak is not a seam. There is no corner and no jump.
 
 **Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_max_cone_angle_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
@@ -2768,6 +2926,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Taylor-Maccoll cone solutions with branch selection and bisection.
 
+**Uncertain form:** [conical_shock_wave_angle_taylor_maccoll_u](#conical_shock_wave_angle_taylor_maccoll_u) takes measured numbers; [conical_shock_wave_angle_taylor_maccoll_propagate](#conical_shock_wave_angle_taylor_maccoll_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the equation that is solved. At the largest attached cone the slope is infinite and the output is unavailable. There is no corner and no jump.
+
 **Sources:** Kind: published. Method: `docs/methods/conical.md#conical_shock_wave_angle_taylor_maccoll`. formula: G. I. Taylor, The air pressure on a cone moving at high speeds (1933); locator missing; read: nobody read it; the work is named only. Gap: the Taylor-Maccoll paper was not read; steps not written.
 
 ### vibrational_gamma
@@ -2785,6 +2945,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or the result is nonfinite (`Error::NoValue`).
 
 **Method:** Specific heat of one equilibrium harmonic-oscillator vibration mode.
+
+**Uncertain form:** [vibrational_gamma_u](#vibrational_gamma_u) takes measured numbers; [vibrational_gamma_propagate](#vibrational_gamma_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -2804,6 +2966,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Energy balance with temperature-dependent enthalpy and sound speed.
 
+**Uncertain form:** [vibrational_isentropic_mach_u](#vibrational_isentropic_mach_u) takes measured numbers; [vibrational_isentropic_mach_propagate](#vibrational_isentropic_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At equal temperatures the Mach number is 0 and its slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### vibrational_isentropic_pressure_ratio
@@ -2822,6 +2986,8 @@ The vibration model allows heat storage to change with temperature.
 
 **Method:** Exponential of the temperature-dependent entropy difference.
 
+**Uncertain form:** [vibrational_isentropic_pressure_ratio_u](#vibrational_isentropic_pressure_ratio_u) takes measured numbers; [vibrational_isentropic_pressure_ratio_propagate](#vibrational_isentropic_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
 ### vibrational_normal_shock
@@ -2839,6 +3005,8 @@ The vibration model allows heat storage to change with temperature.
 **It fails when:** An input is invalid (`Error::InvalidInput`) or a result is nonfinite (`Error::NoValue`).
 
 **Method:** Bisection of the energy balance with mass and momentum conservation.
+
+**Uncertain form:** [vibrational_normal_shock_u](#vibrational_normal_shock_u) takes measured numbers; [vibrational_normal_shock_propagate](#vibrational_normal_shock_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 
@@ -2864,6 +3032,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::mass_flow_parameter(1.0, 1.4)` gives 0.6847314563772704 (the choked value).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#mass_flow_parameter`.
 
 ### choked_flow_parameter
@@ -2881,6 +3051,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - `k` is outside its range (`Error::InvalidInput`).
 
 **Example:** `nozzle::choked_flow_parameter(1.4)` gives 0.6847314563772704.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#choked_flow_parameter`.
 
@@ -2903,6 +3075,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::mass_flow(0.001, 1.0, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#mass_flow`.
 
 ### choked_mass_flow
@@ -2922,6 +3096,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - The result is not finite (`Error::NoValue`).
 
 **Example:** `nozzle::choked_mass_flow(0.001, 1e6, 300.0, 1.4, 287.05)` gives 2.333355315510635 kg/s.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#choked_mass_flow`.
 
@@ -2943,6 +3119,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::throat_area_for_mass_flow(2.333355315510635, 1e6, 300.0, 1.4, 287.05)` gives 0.001 m^2.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#throat_area_for_mass_flow`.
 
 ### critical_pressure_ratio
@@ -2960,6 +3138,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - `k` is outside its range (`Error::InvalidInput`).
 
 **Example:** `nozzle::critical_pressure_ratio(1.4)` gives 0.5282817877171742.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#critical_pressure_ratio`.
 
@@ -2982,6 +3162,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::discharge_mass_flow(0.001, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0)` gives (1.910561223890074, false).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#discharge_mass_flow`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### nozzle_pressure_ratios
@@ -3002,6 +3184,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::nozzle_pressure_ratios(2.0, 1.4)` gives (0.93716..., 0.51340..., 0.09393...).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_pressure_ratios`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### nozzle_regime
@@ -3021,6 +3205,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - An input is outside its range (`Error::InvalidInput`).
 
 **Example:** `nozzle::nozzle_regime(2.0, 0.7, 1.4)` gives `NozzleRegime::ShockInside`.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_regime`. Gap: no source read for the method; numeric solution or derivation not written.
 
@@ -3043,6 +3229,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::nozzle_shock_location(2.0, 0.7, 1.4)` gives (1.8627125267658449, 1.5100946975161598, 0.40668808709386084, 0.7844503589976806).
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#nozzle_shock_location`. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### thrust_coefficient
@@ -3062,6 +3250,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - An input is outside its range (`Error::InvalidInput`).
 
 **Example:** `nozzle::thrust_coefficient(2.0, 0.0, 1.4)` gives 1.4576000969485472.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: algorithm. Method: `docs/methods/nozzle.md#thrust_coefficient`. Gap: no source read for the method; numeric solution or derivation not written.
 
@@ -3083,6 +3273,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::thrust(0.001, 1e6, 1.5)` gives 1500.0 N.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/nozzle.md#thrust`.
 
 ### characteristic_velocity
@@ -3102,6 +3294,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 
 **Example:** `nozzle::characteristic_velocity(3000.0, 1.2, 400.0)` gives 1689.1171380665114 m/s.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Kind: derived. Derivation or definition: `docs/methods/nozzle.md#characteristic_velocity`.
 
 ### specific_impulse
@@ -3120,6 +3314,8 @@ The functions of this section are in the module `ricemath_fluid_compressible::no
 - An input is outside its range (`Error::InvalidInput`).
 
 **Example:** `nozzle::specific_impulse(1.5, 1500.0)` gives 229.4 s (1.5 * 1500 / 9.80665).
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/nozzle.md#specific_impulse`.
 
@@ -3203,6 +3399,8 @@ Use the input ranges and units of `isentropic_temperature_ratio` for each lane.
 
 **Method:** Apply the scalar relation in stack chunks of at most 64 lanes, with optional SIMD arithmetic.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Same method as `isentropic_temperature_ratio`.
 
 ### normal_shock_pressure_ratio_batch
@@ -3223,6 +3421,8 @@ Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
 
 **Method:** Apply the scalar relation in stack chunks of at most 64 lanes, with optional SIMD arithmetic.
 
+**Uncertain form:** none. This function takes plain numbers only.
+
 **Sources:** Same method as `normal_shock_pressure_ratio`.
 
 ### batch_kernel
@@ -3242,6 +3442,8 @@ Use the input ranges and units of `normal_shock_pressure_ratio` for each lane.
 **Method:** Check the compiled features and processor support, then select the available batch kernel.
 
 With default features this returns `"scalar"`. With `simd`, it can return `"avx2"` or `"neon"` when the processor supports that implementation.
+
+**Uncertain form:** none. This function takes plain numbers only.
 
 **Sources:** Kind: definition. Derivation or definition: `docs/methods/batch.md#batch_kernel`.
 
