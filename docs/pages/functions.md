@@ -3024,7 +3024,7 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **C names:** `rm_comp_pipeline_flow`, `rm_comp_pipeline_flow_all` (eight flows), `rm_comp_pipeline_inlet_pressure`, `rm_comp_pipeline_outlet_pressure`, `rm_comp_pipeline_length`, `rm_comp_pipeline_diameter`, each with an `_f32` twin. The input is the struct `rm_comp_pipeline_input` (fields as in Rust). The formula is an integer code in C (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT) and a name in Python (`weymouth`, `panhandle_a` and so on), with the input as keywords.
 
-**Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, Go and Ada have the plain nozzle, pipeline and compression functions (see their pages); WebAssembly, JavaScript, C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel and the pyo3 layer do not have these functions yet.
+**Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, Go, Ada, WebAssembly and JavaScript, and the Excel add-in have the plain nozzle, pipeline and compression functions (see their pages); C#, Java, Perl, MATLAB, R, Fortran, COBOL, the XLL add-in and the pyo3 layer do not have these functions yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
