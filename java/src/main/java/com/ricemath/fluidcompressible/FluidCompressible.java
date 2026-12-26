@@ -3655,7 +3655,6 @@ public final class FluidCompressible {
      * @param mach input value, as in the double form
      * @param k input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleMassFlowParameter(float mach, float k) {
         return compute(H_NOZZLE_MASS_FLOW_PARAMETER_F32, true, mach, k).floatValue();
@@ -3675,7 +3674,6 @@ public final class FluidCompressible {
      * Computes nozzle choked flow parameter in float precision. See the double form for the units.
      * @param k input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleChokedFlowParameter(float k) {
         return compute(H_NOZZLE_CHOKED_FLOW_PARAMETER_F32, true, k).floatValue();
@@ -3705,7 +3703,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param r input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleMassFlow(float area, float mach, float p0, float t0, float k, float r) {
         return compute(H_NOZZLE_MASS_FLOW_F32, true, area, mach, p0, t0, k, r).floatValue();
@@ -3733,7 +3730,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param r input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleChokedMassFlow(float throatArea, float p0, float t0, float k, float r) {
         return compute(H_NOZZLE_CHOKED_MASS_FLOW_F32, true, throatArea, p0, t0, k, r).floatValue();
@@ -3761,7 +3757,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param r input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleThroatAreaForMassFlow(float mdot, float p0, float t0, float k, float r) {
         return compute(H_NOZZLE_THROAT_AREA_FOR_MASS_FLOW_F32, true, mdot, p0, t0, k, r).floatValue();
@@ -3781,7 +3776,6 @@ public final class FluidCompressible {
      * Computes nozzle critical pressure ratio in float precision. See the double form for the units.
      * @param k input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleCriticalPressureRatio(float k) {
         return compute(H_NOZZLE_CRITICAL_PRESSURE_RATIO_F32, true, k).floatValue();
@@ -3805,7 +3799,6 @@ public final class FluidCompressible {
      * @param ambientPressureRatio input value, as in the double form
      * @param k input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleThrustCoefficient(float areaRatio, float ambientPressureRatio, float k) {
         return compute(H_NOZZLE_THRUST_COEFFICIENT_F32, true, areaRatio, ambientPressureRatio, k).floatValue();
@@ -3829,7 +3822,6 @@ public final class FluidCompressible {
      * @param p0 input value, as in the double form
      * @param coefficient input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleThrust(float throatArea, float p0, float coefficient) {
         return compute(H_NOZZLE_THRUST_F32, true, throatArea, p0, coefficient).floatValue();
@@ -3853,7 +3845,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param r input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleCharacteristicVelocity(float t0, float k, float r) {
         return compute(H_NOZZLE_CHARACTERISTIC_VELOCITY_F32, true, t0, k, r).floatValue();
@@ -3875,7 +3866,6 @@ public final class FluidCompressible {
      * @param thrustCoefficient input value, as in the double form
      * @param characteristicVelocity input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float nozzleSpecificImpulse(float thrustCoefficient, float characteristicVelocity) {
         return compute(H_NOZZLE_SPECIFIC_IMPULSE_F32, true, thrustCoefficient, characteristicVelocity).floatValue();
@@ -3907,7 +3897,6 @@ public final class FluidCompressible {
      * @param r input value, as in the double form
      * @param dischargeCoefficient input value, as in the double form
      * @return computed values
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float[] nozzleDischargeMassFlow(float area, float p0, float t0, float backPressure, float k, float r, float dischargeCoefficient) {
         return computeMany32(H_NOZZLE_DISCHARGE_MASS_FLOW_F32, 2, area, p0, t0, backPressure, k, r, dischargeCoefficient);
@@ -3929,7 +3918,6 @@ public final class FluidCompressible {
      * @param areaRatio input value, as in the double form
      * @param k input value, as in the double form
      * @return computed values
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float[] nozzlePressureRatios(float areaRatio, float k) {
         return computeMany32(H_NOZZLE_PRESSURE_RATIOS_F32, 3, areaRatio, k);
@@ -3953,7 +3941,6 @@ public final class FluidCompressible {
      * @param backPressureRatio input value, as in the double form
      * @param k input value, as in the double form
      * @return computed values
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float[] nozzleShockLocation(float areaRatio, float backPressureRatio, float k) {
         return computeMany32(H_NOZZLE_SHOCK_LOCATION_F32, 4, areaRatio, backPressureRatio, k);
@@ -3979,7 +3966,6 @@ public final class FluidCompressible {
      * @param t input value, as in the double form
      * @param z input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float isothermalWorkCompression(float p1, float p2, float t, float z) {
         return compute(H_ISOTHERMAL_WORK_COMPRESSION_F32, true, p1, p2, t, z).floatValue();
@@ -4009,7 +3995,6 @@ public final class FluidCompressible {
      * @param z input value, as in the double form
      * @param eta input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float isentropicWorkCompression(float t1, float k, float p1, float p2, float z, float eta) {
         return compute(H_ISENTROPIC_WORK_COMPRESSION_F32, true, t1, k, p1, p2, z, eta).floatValue();
@@ -4037,7 +4022,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param eta input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float isentropicTRiseCompression(float t1, float p1, float p2, float k, float eta) {
         return compute(H_ISENTROPIC_T_RISE_COMPRESSION_F32, true, t1, p1, p2, k, eta).floatValue();
@@ -4059,7 +4043,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param etaP input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float polytropicExponent(float k, float etaP) {
         return compute(H_POLYTROPIC_EXPONENT_F32, true, k, etaP).floatValue();
@@ -4081,7 +4064,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param n input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float polytropicEfficiencyFromExponent(float k, float n) {
         return compute(H_POLYTROPIC_EFFICIENCY_FROM_EXPONENT_F32, true, k, n).floatValue();
@@ -4105,7 +4087,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param etaP input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float isentropicEfficiencyFromPolytropic(float pressureRatio, float k, float etaP) {
         return compute(H_ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC_F32, true, pressureRatio, k, etaP).floatValue();
@@ -4129,7 +4110,6 @@ public final class FluidCompressible {
      * @param k input value, as in the double form
      * @param etaS input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float polytropicEfficiencyFromIsentropic(float pressureRatio, float k, float etaS) {
         return compute(H_POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC_F32, true, pressureRatio, k, etaS).floatValue();
@@ -4151,7 +4131,6 @@ public final class FluidCompressible {
      * @param workPerMol input value, as in the double form
      * @param molarFlow input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float compressionPower(float workPerMol, float molarFlow) {
         return compute(H_COMPRESSION_POWER_F32, true, workPerMol, molarFlow).floatValue();
@@ -4175,7 +4154,6 @@ public final class FluidCompressible {
      * @param molarMass input value, as in the double form
      * @param massFlow input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float compressionPowerMass(float workPerMol, float molarMass, float massFlow) {
         return compute(H_COMPRESSION_POWER_MASS_F32, true, workPerMol, molarMass, massFlow).floatValue();
@@ -4199,7 +4177,6 @@ public final class FluidCompressible {
      * @param backPressureRatio input value, as in the double form
      * @param k input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static int nozzleRegime(float areaRatio, float backPressureRatio, float k) {
         return computeInt(H_NOZZLE_REGIME_F32, areaRatio, backPressureRatio, k);
@@ -4221,7 +4198,6 @@ public final class FluidCompressible {
      * @param formula input value, as in the double form
      * @param input input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineFlow(int formula, PipelineInputF32 input) {
         return ((float[]) pipelineCall(H_PIPELINE_FLOW_F32, true, 1, Integer.valueOf(formula), input.fields(), null))[0];
@@ -4241,7 +4217,6 @@ public final class FluidCompressible {
      * Computes pipeline flow all in float precision. See the double form for the units.
      * @param input input value, as in the double form
      * @return computed values
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float[] pipelineFlowAll(PipelineInputF32 input) {
         return (float[]) pipelineCall(H_PIPELINE_FLOW_ALL_F32, true, 8, null, input.fields(), null);
@@ -4265,7 +4240,6 @@ public final class FluidCompressible {
      * @param input input value, as in the double form
      * @param q input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineInletPressure(int formula, PipelineInputF32 input, float q) {
         return ((float[]) pipelineCall(H_PIPELINE_INLET_PRESSURE_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
@@ -4289,7 +4263,6 @@ public final class FluidCompressible {
      * @param input input value, as in the double form
      * @param q input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineOutletPressure(int formula, PipelineInputF32 input, float q) {
         return ((float[]) pipelineCall(H_PIPELINE_OUTLET_PRESSURE_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
@@ -4313,7 +4286,6 @@ public final class FluidCompressible {
      * @param input input value, as in the double form
      * @param q input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineLength(int formula, PipelineInputF32 input, float q) {
         return ((float[]) pipelineCall(H_PIPELINE_LENGTH_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];
@@ -4337,7 +4309,6 @@ public final class FluidCompressible {
      * @param input input value, as in the double form
      * @param q input value, as in the double form
      * @return computed value
-     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
      */
     public static float pipelineDiameter(int formula, PipelineInputF32 input, float q) {
         return ((float[]) pipelineCall(H_PIPELINE_DIAMETER_F32, true, 1, Integer.valueOf(formula), input.fields(), Double.valueOf(q)))[0];

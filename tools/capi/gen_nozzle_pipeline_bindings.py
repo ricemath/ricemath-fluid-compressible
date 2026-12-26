@@ -276,7 +276,8 @@ def java_function(name, params):
         lines += doc_lines(name, ins, single, "     * ")
         result = RESULTS[name].rstrip(".")
         lines.append(f"     * @return {result[:1].lower() + result[1:]}" if not single else "     * @return computed value" + ("s" if name in COUNTS else ""))
-        lines.append("     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value")
+        if not single:
+            lines.append("     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value")
         lines.append("     */")
         ret = java_ret(name, out_kind, single)
         lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{")
