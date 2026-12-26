@@ -4,6 +4,8 @@ Use this page when an input is a measurement with a known error. For example, a 
 that you know to within 0.02. You get the result and the standard deviation of the result.
 You do not need this page for the plain calls. Every other page works without it.
 
+In Rust, `Measured` is the type shared by the ricemath libraries (`ricemath_core::measured`). A measured number of another ricemath library goes into a `_u` function with no conversion. This API change is for release 0.2.0.
+
 ## When to use it and what std_dev means
 
 Use an uncertain call when you want to know how much an error in an input changes the result.

@@ -4705,6 +4705,8 @@ We did not compare the results with the printed tables of NACA Report 1135 or wi
 Use this section when an input is a measurement with a known error. The plain calls above do not change.
 Each input is then one `Measured` number (a value and a `std_dev`), in the order of the plain function.
 
+In Rust the `Measured` type is shared by the ricemath libraries (`ricemath_core::measured`, re-exported as `uncertain::Measured`): a `Measured` value made for another ricemath library goes into these functions with no conversion, and `Measured::from_fraction` makes an exact input from a fraction. This Rust API change is for release 0.2.0.
+
 ```rust
 let plain = isentropic_pressure_ratio(1.4_f64, 2.0)?;
 let gamma = Measured::exact(1.4_f64);
