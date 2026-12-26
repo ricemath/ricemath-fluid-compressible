@@ -16,16 +16,16 @@ const ARITY: [usize; 23] = [
     2, 1, 6, 5, 5, 1, 7, 2, 3, 3, 3, 3, 3, 2, 4, 6, 5, 2, 2, 3, 3, 2, 3,
 ];
 
-fn row<T: Float, const N: usize>(values: [T; N]) -> Out {
+fn row<T: Float, const N: usize>(values: [T; N]) -> ([f64; 6], usize) {
     let mut out = [f64::NAN; 6];
     for (slot, v) in out.iter_mut().zip(values) {
         *slot = v.to_f64();
     }
-    Ok((out, N))
+    (out, N)
 }
 
 fn one<T: Float>(r: Result<T, Error>) -> Out {
-    row([r?])
+    Ok(row([r?]))
 }
 
 fn regime_code(r: NozzleRegime) -> f64 {
@@ -64,16 +64,16 @@ fn np<T: Float>(number: u32, a: &[f64]) -> Out {
         5 => one(n::critical_pressure_ratio(a0)),
         6 => {
             let (mdot, choked) = n::discharge_mass_flow(a0, a1, a2, a3, a4, a5, a6)?;
-            row([mdot.to_f64(), if choked { 1.0 } else { 0.0 }])
+            Ok(row([mdot.to_f64(), if choked { 1.0 } else { 0.0 }]))
         }
         7 => {
             let (r1, r2, r3) = n::nozzle_pressure_ratios(a0, a1)?;
-            row([r1, r2, r3])
+            Ok(row([r1, r2, r3]))
         }
-        8 => row([regime_code(n::nozzle_regime(a0, a1, a2)?)]),
+        8 => Ok(row([regime_code(n::nozzle_regime(a0, a1, a2)?)])),
         9 => {
             let (ms, a_s, me, pt) = n::nozzle_shock_location(a0, a1, a2)?;
-            row([ms, a_s, me, pt])
+            Ok(row([ms, a_s, me, pt]))
         }
         10 => one(n::thrust_coefficient(a0, a1, a2)),
         11 => one(n::thrust(a0, a1, a2)),
@@ -146,7 +146,7 @@ fn finish(out: Out) -> i32 {
     }
 }
 
-fn used<'a>(args: &'a [f64], count: u32) -> Result<&'a [f64], Error> {
+fn used(args: &[f64], count: u32) -> Result<&[f64], Error> {
     usize::try_from(count)
         .ok()
         .and_then(|c| args.get(..c))
