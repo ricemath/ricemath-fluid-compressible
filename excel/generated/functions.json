@@ -48,6 +48,58 @@
       }
     },
     {
+      "id": "COMPRESSION_POWER",
+      "name": "COMPRESSION_POWER",
+      "description": "Tells you the power of a compressor from the work per mole and the molar flow.",
+      "parameters": [
+        {
+          "name": "work_per_mol",
+          "description": "The compression work per mole (J mol^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_flow",
+          "description": "The molar flow (mol s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMPRESSION_POWER_MASS",
+      "name": "COMPRESSION_POWER_MASS",
+      "description": "Tells you the power of a compressor from the work per mole, the molar mass and the mass flow.",
+      "parameters": [
+        {
+          "name": "work_per_mol",
+          "description": "The compression work per mole (J mol^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "molar_mass",
+          "description": "The molar mass of the gas (kg mol^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_flow",
+          "description": "The mass flow (kg s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL",
       "name": "CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL",
       "description": "Flow on a cone behind a conical shock (Taylor-Maccoll). The result is one row: cone angle (radians), surface Mach number and pressure ratio p_cone/p1.",
@@ -954,6 +1006,35 @@
       }
     },
     {
+      "id": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
+      "name": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
+      "description": "Tells you the isentropic efficiency of a compressor from its polytropic efficiency and its pressure ratio.",
+      "parameters": [
+        {
+          "name": "pressure_ratio",
+          "description": "The outlet pressure divided by the inlet pressure (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_p",
+          "description": "The polytropic efficiency (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ISENTROPIC_MACH_FROM_AREA_RATIO",
       "name": "ISENTROPIC_MACH_FROM_AREA_RATIO",
       "description": "Mach number from isentropic area ratio.",
@@ -1256,6 +1337,47 @@
       }
     },
     {
+      "id": "ISENTROPIC_T_RISE_COMPRESSION",
+      "name": "ISENTROPIC_T_RISE_COMPRESSION",
+      "description": "Tells you how much the gas temperature rises in a compressor.",
+      "parameters": [
+        {
+          "name": "t1",
+          "description": "The gas temperature at the inlet (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The pressure at the outlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "The isentropic efficiency of the compressor (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "ISENTROPIC_TEMPERATURE_RATIO",
       "name": "ISENTROPIC_TEMPERATURE_RATIO",
       "description": "Stagnation temperature ratio T0/T in isentropic flow.",
@@ -1311,6 +1433,53 @@
       "result": {
         "type": "any",
         "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISENTROPIC_WORK_COMPRESSION",
+      "name": "ISENTROPIC_WORK_COMPRESSION",
+      "description": "Tells you the work to compress one mole of gas in a compressor with an isentropic efficiency.",
+      "parameters": [
+        {
+          "name": "t1",
+          "description": "The gas temperature at the inlet (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The pressure at the outlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "The compressibility factor of the gas (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta",
+          "description": "The isentropic efficiency of the compressor (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -1480,6 +1649,41 @@
         {
           "name": "diameter",
           "description": "Inner diameter (m), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISOTHERMAL_WORK_COMPRESSION",
+      "name": "ISOTHERMAL_WORK_COMPRESSION",
+      "description": "Tells you the work to compress one mole of gas at constant temperature.",
+      "parameters": [
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The pressure at the outlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t",
+          "description": "The gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "The compressibility factor of the gas (no unit), finite and greater than 0.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -2168,6 +2372,436 @@
       }
     },
     {
+      "id": "NOZZLE_CHARACTERISTIC_VELOCITY",
+      "name": "NOZZLE_CHARACTERISTIC_VELOCITY",
+      "description": "Tells you the characteristic velocity c* of a perfect gas in a choked nozzle.",
+      "parameters": [
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_CHOKED_FLOW_PARAMETER",
+      "name": "NOZZLE_CHOKED_FLOW_PARAMETER",
+      "description": "Tells you the mass flow parameter at Mach 1, the largest one.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_CHOKED_MASS_FLOW",
+      "name": "NOZZLE_CHOKED_MASS_FLOW",
+      "description": "Tells you the mass flow of a choked nozzle (Mach 1 in the throat).",
+      "parameters": [
+        {
+          "name": "throat_area",
+          "description": "The area of the nozzle throat (m^2), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "The total (stagnation) pressure (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_CRITICAL_PRESSURE_RATIO",
+      "name": "NOZZLE_CRITICAL_PRESSURE_RATIO",
+      "description": "Tells you the ratio of the back pressure to the total pressure at which the throat chokes.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_DISCHARGE_MASS_FLOW",
+      "name": "NOZZLE_DISCHARGE_MASS_FLOW",
+      "description": "Tells you the mass flow out of a vessel through an opening, for a given back pressure.",
+      "parameters": [
+        {
+          "name": "area",
+          "description": "The flow area (m^2), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "The total (stagnation) pressure (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_pressure",
+          "description": "The pressure outside the nozzle (pascal), finite, greater than 0 and at most p0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "discharge_coefficient",
+          "description": "The discharge coefficient of the nozzle (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOZZLE_MASS_FLOW",
+      "name": "NOZZLE_MASS_FLOW",
+      "description": "Tells you the mass flow of a perfect gas through a section of a nozzle where the Mach number is known.",
+      "parameters": [
+        {
+          "name": "area",
+          "description": "The flow area (m^2), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "The Mach number of the flow (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "The total (stagnation) pressure (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_MASS_FLOW_PARAMETER",
+      "name": "NOZZLE_MASS_FLOW_PARAMETER",
+      "description": "Tells you the mass flow of a perfect gas through a nozzle section as a number without unit, for one Mach number.",
+      "parameters": [
+        {
+          "name": "mach",
+          "description": "The Mach number of the flow (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_PRESSURE_RATIOS",
+      "name": "NOZZLE_PRESSURE_RATIOS",
+      "description": "Tells you the three back pressure ratios that limit the regimes of a converging-diverging nozzle.",
+      "parameters": [
+        {
+          "name": "area_ratio",
+          "description": "The exit area divided by the throat area (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOZZLE_REGIME",
+      "name": "NOZZLE_REGIME",
+      "description": "Tells you in which regime a converging-diverging nozzle works for a back pressure.",
+      "parameters": [
+        {
+          "name": "area_ratio",
+          "description": "The exit area divided by the throat area (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_pressure_ratio",
+          "description": "The back pressure divided by the total pressure (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_SHOCK_LOCATION",
+      "name": "NOZZLE_SHOCK_LOCATION",
+      "description": "Tells you where the normal shock stands in the diverging part of a nozzle.",
+      "parameters": [
+        {
+          "name": "area_ratio",
+          "description": "The exit area divided by the throat area (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "back_pressure_ratio",
+          "description": "The back pressure divided by the total pressure (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOZZLE_SPECIFIC_IMPULSE",
+      "name": "NOZZLE_SPECIFIC_IMPULSE",
+      "description": "Tells you the specific impulse from the thrust coefficient and the characteristic velocity.",
+      "parameters": [
+        {
+          "name": "thrust_coefficient",
+          "description": "The thrust coefficient (no unit), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "characteristic_velocity",
+          "description": "The characteristic velocity c* (m s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_THROAT_AREA_FOR_MASS_FLOW",
+      "name": "NOZZLE_THROAT_AREA_FOR_MASS_FLOW",
+      "description": "Tells you the throat area that gives a wanted mass flow in a choked nozzle.",
+      "parameters": [
+        {
+          "name": "mdot",
+          "description": "The mass flow (kg s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "The total (stagnation) pressure (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_THRUST",
+      "name": "NOZZLE_THRUST",
+      "description": "Tells you the thrust from the throat area, the chamber pressure and the thrust coefficient.",
+      "parameters": [
+        {
+          "name": "throat_area",
+          "description": "The area of the nozzle throat (m^2), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p0",
+          "description": "The total (stagnation) pressure (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "coefficient",
+          "description": "The thrust coefficient (no unit), finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOZZLE_THRUST_COEFFICIENT",
+      "name": "NOZZLE_THRUST_COEFFICIENT",
+      "description": "Tells you the thrust coefficient of a nozzle for an ambient pressure.",
+      "parameters": [
+        {
+          "name": "area_ratio",
+          "description": "The exit area divided by the throat area (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ambient_pressure_ratio",
+          "description": "The ambient pressure divided by the total pressure (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "OBLIQUE_SHOCK_DEFLECTION",
       "name": "OBLIQUE_SHOCK_DEFLECTION",
       "description": "Flow deflection from an oblique shock wave angle.",
@@ -2672,6 +3306,597 @@
       "result": {
         "type": "any",
         "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPELINE_DIAMETER",
+      "name": "PIPELINE_DIAMETER",
+      "description": "Tells you the inner diameter that gives the flow `q`, with the formula that you name.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "The name of the pipeline formula, as text (no unit), one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "The volume flow at the standard state (m^3 s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIPELINE_FLOW",
+      "name": "PIPELINE_FLOW",
+      "description": "Tells you the volume flow of natural gas in a long pipe from the pressures at both ends, with the formula that you name.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "The name of the pipeline formula, as text (no unit), one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIPELINE_FLOW_ALL",
+      "name": "PIPELINE_FLOW_ALL",
+      "description": "Tells you the volume flow of the eight pipeline formulas for the same input.",
+      "parameters": [
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PIPELINE_INLET_PRESSURE",
+      "name": "PIPELINE_INLET_PRESSURE",
+      "description": "Tells you the inlet pressure that gives the flow `q`, with the formula that you name.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "The name of the pipeline formula, as text (no unit), one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "The volume flow at the standard state (m^3 s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIPELINE_LENGTH",
+      "name": "PIPELINE_LENGTH",
+      "description": "Tells you the length of the pipe that gives the flow `q`, with the formula that you name.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "The name of the pipeline formula, as text (no unit), one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "The volume flow at the standard state (m^3 s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PIPELINE_OUTLET_PRESSURE",
+      "name": "PIPELINE_OUTLET_PRESSURE",
+      "description": "Tells you the outlet pressure that gives the flow `q`, with the formula that you name.",
+      "parameters": [
+        {
+          "name": "formula",
+          "description": "The name of the pipeline formula, as text (no unit), one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sg",
+          "description": "The gas density relative to air (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_avg",
+          "description": "The mean gas temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The length of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "diameter",
+          "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p1",
+          "description": "The pressure at the inlet (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p2",
+          "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_avg",
+          "description": "The mean compressibility factor (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "The efficiency factor of the pipeline (no unit), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "viscosity",
+          "description": "The gas viscosity (Pa s), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_std",
+          "description": "The standard temperature (288.7 for the usual state) (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p_std",
+          "description": "The standard pressure (101325 for the usual state) (pascal), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "The volume flow at the standard state (m^3 s^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYTROPIC_EFFICIENCY_FROM_EXPONENT",
+      "name": "POLYTROPIC_EFFICIENCY_FROM_EXPONENT",
+      "description": "Tells you the polytropic efficiency for a polytropic exponent.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "The polytropic exponent (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC",
+      "name": "POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC",
+      "description": "Tells you the polytropic efficiency of a compressor from its isentropic efficiency and its pressure ratio.",
+      "parameters": [
+        {
+          "name": "pressure_ratio",
+          "description": "The outlet pressure divided by the inlet pressure (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_s",
+          "description": "The isentropic efficiency (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POLYTROPIC_EXPONENT",
+      "name": "POLYTROPIC_EXPONENT",
+      "description": "Tells you the polytropic exponent for a polytropic efficiency.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_p",
+          "description": "The polytropic efficiency (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {

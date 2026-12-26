@@ -1,0 +1,2 @@
+- Plan: resolve merge conflicts in docs/excel.md, excel/generated/functions.json, excel/src/register.ts, excel/tests/addin.test.ts keeping both sides.
+- Then fix review findings: ruff baseline mismatch, C# tests Program.cs missing UncertainCallsTests.
