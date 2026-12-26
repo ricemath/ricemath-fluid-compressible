@@ -81,7 +81,7 @@ fn real_tree_is_complete() {
 fn user_page_names_each_function() {
     // Given docs/ada.md, When compared with the forms in ada/, Then each is named.
     let page = fs::read_to_string("docs/ada.md").unwrap();
-    let start = page.find("All 50 functions have a measured form").unwrap();
+    let start = page.find("All 62 functions have a measured form").unwrap();
     let section = &page[start..];
     let mut count = 0;
     // Each page heading is one function; the list must name every one.
@@ -93,7 +93,7 @@ fn user_page_names_each_function() {
             }
         }
     }
-    assert_eq!(count, 50);
+    assert_eq!(count, 62);
 }
 
 #[test]
