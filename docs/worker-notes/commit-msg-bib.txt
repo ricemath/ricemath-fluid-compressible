@@ -1,7 +1,0 @@
-COMPRESSIBLE-MEASURED-1: remove bibliography entries for Measured, now in ricemath-core
-
-Measured::new, Measured::exact and Measured::* no longer exist in src/, so the
-register check failed. Deleted the three entries and regenerated README.md
-with tools/bibliography.py --write. The check now prints "bibliography: ok".
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
