@@ -237,6 +237,9 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -279,6 +282,9 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// Do not use this wave angle as the maximum flow deflection.
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
 ///
 /// # Errors
 ///
@@ -325,6 +331,9 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
 ///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for nonfinite inputs, `gamma <= 1`, or `mach < 1`.
@@ -368,6 +377,9 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// Do not confuse this turning angle with the sonic wave angle.
 ///
 /// Precision: computes in the caller precision `T` (`f32` or `f64`), with no `f64` step inside; an `f32` result is rounded at each step, not once from `f64`.
+///
+/// At a Mach number so large that `mach^4` overflows the type (f32 near Mach 2^32 and above), the
+/// result uses the form with `1 / mach^2`, so it is finite and correct instead of 0 or `pi/2`.
 ///
 /// # Errors
 ///

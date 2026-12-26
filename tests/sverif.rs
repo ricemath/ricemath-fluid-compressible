@@ -118,7 +118,7 @@ fn fresh_points_worst_error_in_bound_units() {
     }
 }
 
-/// Finding F3 (open): at Mach 2^40 + 2^18 the f32 maximum and sonic deflections give 0 and their
+/// Finding F3 (closed): at Mach 2^40 + 2^18 the f32 maximum and sonic deflections gave 0 and their
 /// wave angles pi/2, while f64 gives a deflection near pi/2 (an intermediate power of M overflows
 /// f32). The test compares f32 with the f64 result of the crate, so it types no oracle value.
 #[test]
