@@ -432,6 +432,12 @@ fn dp2_of<T: Float>(i: &PipelineInput<T>) -> T {
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: published. Method: `docs/methods/pipeline.md#pipeline_flow`.
+/// - see-also: P. M. Coelho, Considerations about equations for steady state flow in natural gas pipelines (2007); locator missing; read: nobody read it; the work is named only.
+/// - Gap: empirical formulas; the paper cited by the fluids page was not read.
 pub fn pipeline_flow<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -463,6 +469,11 @@ pub fn pipeline_flow<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Same method as `pipeline_flow`.
+/// - Gap: same as `pipeline_flow`, which has no source that was read.
 pub fn pipeline_flow_all<T: Float>(
     input: &PipelineInput<T>,
     out: &mut [T; 8],
@@ -508,6 +519,10 @@ fn dp2_for_flow<T: Float>(f: PipelineFormula, i: &PipelineInput<T>, q: T) -> Res
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_inlet_pressure`.
 pub fn pipeline_inlet_pressure<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -543,6 +558,10 @@ pub fn pipeline_inlet_pressure<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_outlet_pressure`.
 pub fn pipeline_outlet_pressure<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -583,6 +602,10 @@ pub fn pipeline_outlet_pressure<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_length`.
 pub fn pipeline_length<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -620,6 +643,10 @@ pub fn pipeline_length<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_diameter`.
 pub fn pipeline_diameter<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -685,6 +712,11 @@ pub fn pipeline_diameter<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Same method as `pipeline_flow`.
+/// - Gap: empirical formulas; the paper cited by the fluids page was not read.
 pub fn pipeline_flow_propagate<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -752,6 +784,11 @@ pub fn pipeline_flow_propagate<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Same method as `pipeline_flow`.
+/// - Gap: empirical formulas; the paper cited by the fluids page was not read.
 pub fn pipeline_flow_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,
@@ -786,6 +823,10 @@ pub fn pipeline_flow_u<T: Float>(
 /// # See also
 ///
 /// - The other functions of this module; see `docs/expansion/pipeline-formulas-and-compression-rs.md`.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/pipeline.md#pipeline_flow_budget`.
 pub fn pipeline_flow_budget<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<T>,

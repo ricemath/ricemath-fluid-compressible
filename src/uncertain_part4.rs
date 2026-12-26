@@ -621,6 +621,10 @@ fn polar_p_all<T: Float>(
 /// # See also
 ///
 /// [`shock_polar_velocity_propagate`] and the plain function [`shock_polar_velocity`].
+///
+/// # References
+///
+/// - Same method as `shock_polar_velocity`.
 pub fn shock_polar_velocity_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -659,6 +663,10 @@ pub fn shock_polar_velocity_u<T: Float>(
 /// # See also
 ///
 /// [`shock_polar_velocity_u`] and the plain function [`shock_polar_velocity`].
+///
+/// # References
+///
+/// - Same method as `shock_polar_velocity`.
 pub fn shock_polar_velocity_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -699,6 +707,10 @@ pub fn shock_polar_velocity_propagate<T: Float>(
 /// # See also
 ///
 /// [`shock_polar_pressure_propagate`] and the plain function [`shock_polar_pressure`].
+///
+/// # References
+///
+/// - Same method as `shock_polar_pressure`.
 pub fn shock_polar_pressure_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -740,6 +752,10 @@ pub fn shock_polar_pressure_u<T: Float>(
 /// # See also
 ///
 /// [`shock_polar_pressure_u`] and the plain function [`shock_polar_pressure`].
+///
+/// # References
+///
+/// - Same method as `shock_polar_pressure`.
 pub fn shock_polar_pressure_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -897,6 +913,10 @@ fn refl_all<T: Float>(
 /// # See also
 ///
 /// [`oblique_shock_regular_reflection_propagate`] and the plain function [`oblique_shock_regular_reflection`].
+///
+/// # References
+///
+/// - Same method as `oblique_shock_regular_reflection`.
 pub fn oblique_shock_regular_reflection_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -952,6 +972,10 @@ pub fn oblique_shock_regular_reflection_u<T: Float>(
 /// # See also
 ///
 /// [`oblique_shock_regular_reflection_u`] and the plain function [`oblique_shock_regular_reflection`].
+///
+/// # References
+///
+/// - Same method as `oblique_shock_regular_reflection`.
 pub fn oblique_shock_regular_reflection_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -1263,6 +1287,10 @@ fn vshock_all<T: Float>(
 /// # See also
 ///
 /// [`vibrational_normal_shock_propagate`] and the plain function [`vibrational_normal_shock`].
+///
+/// # References
+///
+/// - Same method as `vibrational_normal_shock`.
 pub fn vibrational_normal_shock_u<T: Float>(
     gamma: Measured<T>,
     theta_v: Measured<T>,
@@ -1317,6 +1345,10 @@ pub fn vibrational_normal_shock_u<T: Float>(
 /// # See also
 ///
 /// [`vibrational_normal_shock_u`] and the plain function [`vibrational_normal_shock`].
+///
+/// # References
+///
+/// - Same method as `vibrational_normal_shock`.
 pub fn vibrational_normal_shock_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],

@@ -232,6 +232,11 @@ fn wave_propagate<T: Float>(
 /// let r = oblique_shock_wave_angle_u(g, m, t, ShockBranch::Weak).unwrap();
 /// assert!(r.std_dev > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `oblique_shock_wave_angle`.
+/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 pub fn oblique_shock_wave_angle_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -273,6 +278,11 @@ pub fn oblique_shock_wave_angle_u<T: Float>(
 ///     .unwrap();
 /// assert_eq!(p.output.std_dev, 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `oblique_shock_wave_angle`.
+/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 pub fn oblique_shock_wave_angle_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

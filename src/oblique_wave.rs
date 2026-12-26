@@ -91,6 +91,12 @@ fn mach_angle<T: Float>(mach: T) -> T {
 /// interval on one side of the maximum-turn wave angle. The [Illinois false-position
 /// method](https://en.wikipedia.org/wiki/Regula_falsi) supplies the method. A turn above the
 /// attached-shock limit has no solution, and accuracy is sensitive to the input near that limit.
+///
+/// # References
+///
+/// - Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 pub fn oblique_shock_wave_angle<T: Float>(
     gamma: T,
     mach: T,
