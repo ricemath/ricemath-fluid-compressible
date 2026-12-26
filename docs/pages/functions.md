@@ -4,6 +4,8 @@
 
 For measured numbers with an uncertainty, read the [guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md). Each function below has a line on its uncertain form.
 
+In Rust the `Measured` type of the `_u` functions is shared by the ricemath libraries (`ricemath_core::measured`); this API change is for release 0.2.0.
+
 ## In plain words
 
 This library does the arithmetic of gas flow at high speed. It gives you ready formulas for air that rushes through nozzles, ducts and shock fronts.

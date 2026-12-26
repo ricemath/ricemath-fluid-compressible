@@ -88,9 +88,9 @@ package body Ricemath_Normal_Shock_Inverse is
    end Temperature_Case;
    function Compute (G, R : Real; Op : Positive) return F.Result;
    function Compute (G, R : Real; Op : Positive) return F.Result is
-      D    : constant Real := G - 1.0;
-      C    : constant Real := G + 1.0;
-      Res  : constant F.Result := Screen (G, R, Op);
+      D   : constant Real := G - 1.0;
+      C   : constant Real := G + 1.0;
+      Res : constant F.Result := Screen (G, R, Op);
    begin
       if not Res.Ok or else R = 1.0 then
          return Res;
