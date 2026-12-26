@@ -94,7 +94,7 @@ for my $case (
     [ isothermal_choke_pressure_ratio => -1 ],
     [ isothermal_outlet_pressure      => 5e5, 100,    300, 287.05, 0.02,   100, 0 ],
     [ isothermal_inlet_pressure       => 4e5, 100,    300, 287.05, 0.02,   -1,  0.05 ],
-    [ adiabatic_mass_flux             => 0.5, 3e5,    300, 2e5,    287.05, 5 ],
+    [ adiabatic_mass_flux             => 0.5, 3e5,    300, 2e5,    287.05,  5 ],
     [ volumetric_flow_at_reference    => 1,   287.05, 0,   300 ],
     )
 {
