@@ -17,6 +17,7 @@ impl Arg {
         let s = s.trim();
         match s.strip_prefix('\'') {
             Some(w) => Arg::Word(w.trim_end_matches('\'').to_lowercase()),
+            None if s.starts_with('$') => Arg::Word(s.to_string()),
             None => Arg::Num(
                 s.parse().unwrap_or_else(|_| panic!("number expected: {s}")),
                 s.parse().unwrap_or_else(|_| panic!("number expected: {s}")),
@@ -108,6 +109,7 @@ macro_rules! branch {
 
 fn call(name: &str, a: &[Arg], single: bool) -> Result<f64, Error> {
     call_x28(name, a, single)
+        .or_else(|| call_nozzle(name, a, single))
         .or_else(|| call_pipe(name, a, single))
         .or_else(|| call_isentropic(name, a, single))
         .or_else(|| call_fanno(name, a, single))
@@ -145,6 +147,98 @@ macro_rules! seven {
             ))
         }
     };
+}
+
+/// The record that the Perl examples of the pipeline functions call `$in`.
+fn example_input<T: Float>() -> pipeline::PipelineInput<T> {
+    let c = T::from_f64;
+    pipeline::PipelineInput {
+        sg: c(0.693),
+        t_avg: c(277.15),
+        length: c(160_000.0),
+        diameter: c(0.34),
+        p1: c(9.0e6),
+        p2: c(2.0e6),
+        z_avg: c(1.0),
+        efficiency: c(1.0),
+        viscosity: c(1e-5),
+        t_std: c(288.7),
+        p_std: c(101_325.0),
+    }
+}
+
+/// Nozzle, compressor and pipeline functions. A list gives its first number, as `(f(...))[0]` does in Perl.
+fn nozzle_generic<T: Float + Into<f64>>(name: &str, v: &[T]) -> Option<Result<f64, Error>> {
+    use ricemath_fluid_compressible::{compression as c, nozzle as z, pipeline as p};
+    let formula = || p::PIPELINE_FORMULAS[v[0].to_f64() as usize];
+    let r = |x: Result<T, Error>| x.map(Into::into);
+    Some(match name {
+        "nozzle_mass_flow_parameter" => r(z::mass_flow_parameter(v[0], v[1])),
+        "nozzle_choked_flow_parameter" => r(z::choked_flow_parameter(v[0])),
+        "nozzle_mass_flow" => r(z::mass_flow(v[0], v[1], v[2], v[3], v[4], v[5])),
+        "nozzle_choked_mass_flow" => r(z::choked_mass_flow(v[0], v[1], v[2], v[3], v[4])),
+        "nozzle_throat_area_for_mass_flow" => {
+            r(z::throat_area_for_mass_flow(v[0], v[1], v[2], v[3], v[4]))
+        }
+        "nozzle_critical_pressure_ratio" => r(z::critical_pressure_ratio(v[0])),
+        "nozzle_thrust_coefficient" => r(z::thrust_coefficient(v[0], v[1], v[2])),
+        "nozzle_thrust" => r(z::thrust(v[0], v[1], v[2])),
+        "nozzle_characteristic_velocity" => r(z::characteristic_velocity(v[0], v[1], v[2])),
+        "nozzle_specific_impulse" => r(z::specific_impulse(v[0], v[1])),
+        "nozzle_discharge_mass_flow" => {
+            z::discharge_mass_flow(v[0], v[1], v[2], v[3], v[4], v[5], v[6]).map(|x| x.0.into())
+        }
+        "nozzle_pressure_ratios" => z::nozzle_pressure_ratios(v[0], v[1]).map(|x| x.0.into()),
+        "nozzle_shock_location" => z::nozzle_shock_location(v[0], v[1], v[2]).map(|x| x.0.into()),
+        "nozzle_regime" => z::nozzle_regime(v[0], v[1], v[2]).map(|x| match x {
+            z::NozzleRegime::Subsonic => 0.0,
+            z::NozzleRegime::ShockInside => 1.0,
+            z::NozzleRegime::Overexpanded => 2.0,
+            z::NozzleRegime::Design => 3.0,
+            _ => 4.0,
+        }),
+        "isothermal_work_compression" => r(c::isothermal_work_compression(v[0], v[1], v[2], v[3])),
+        "isentropic_work_compression" => {
+            r(c::isentropic_work_compression(v[0], v[1], v[2], v[3], v[4], v[5]))
+        }
+        "isentropic_t_rise_compression" => {
+            r(c::isentropic_t_rise_compression(v[0], v[1], v[2], v[3], v[4]))
+        }
+        "polytropic_exponent" => r(c::polytropic_exponent(v[0], v[1])),
+        "polytropic_efficiency_from_exponent" => {
+            r(c::polytropic_efficiency_from_exponent(v[0], v[1]))
+        }
+        "isentropic_efficiency_from_polytropic" => {
+            r(c::isentropic_efficiency_from_polytropic(v[0], v[1], v[2]))
+        }
+        "polytropic_efficiency_from_isentropic" => {
+            r(c::polytropic_efficiency_from_isentropic(v[0], v[1], v[2]))
+        }
+        "compression_power" => r(c::compression_power(v[0], v[1])),
+        "compression_power_mass" => r(c::compression_power_mass(v[0], v[1], v[2])),
+        "pipeline_flow" => r(p::pipeline_flow(formula(), &example_input())),
+        "pipeline_flow_all" => {
+            let mut out = [T::ZERO; 8];
+            p::pipeline_flow_all(&example_input(), &mut out).map(|()| out[0].into())
+        }
+        "pipeline_inlet_pressure" => r(p::pipeline_inlet_pressure(formula(), &example_input(), v[2])),
+        "pipeline_outlet_pressure" => {
+            r(p::pipeline_outlet_pressure(formula(), &example_input(), v[2]))
+        }
+        "pipeline_length" => r(p::pipeline_length(formula(), &example_input(), v[2])),
+        "pipeline_diameter" => r(p::pipeline_diameter(formula(), &example_input(), v[2])),
+        _ => return None,
+    })
+}
+
+fn call_nozzle(name: &str, a: &[Arg], single: bool) -> Option<Result<f64, Error>> {
+    if single {
+        let v: Vec<f32> = a.iter().map(|x| if let Arg::Word(_) = x { 0.0 } else { x.f() }).collect();
+        nozzle_generic(name, &v)
+    } else {
+        let v: Vec<f64> = a.iter().map(|x| if let Arg::Word(_) = x { 0.0 } else { x.n() }).collect();
+        nozzle_generic(name, &v)
+    }
 }
 
 /// Pipe-flow functions that return a list give the first number of it, as `(f(...))[0]` does in Perl.
@@ -523,9 +617,9 @@ fn every_perl_example_prints_what_the_page_shows() {
 
 #[test]
 fn every_function_has_a_section_with_an_example() {
-    // Given the 67 functions, when the page is read, then each has a section and an f64 and f32 example call.
+    // Given the 96 functions, when the page is read, then each has a section and an f64 and f32 example call.
     let page = std::fs::read_to_string(PAGE).expect("page");
-    assert_eq!(page.matches("\n### `").count(), 67);
+    assert_eq!(page.matches("\n### `").count(), 96);
     for block in page.split("\n### `").skip(1) {
         let name = block.split('`').next().expect("name");
         let listed = |f: &str, p: &str| {

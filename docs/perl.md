@@ -2622,8 +2622,11 @@ printf "f32: %.6f\n", nozzle_mass_flow_parameter_f32(0.3, 1.1);
 ```
 
 ```text
-0.300153
+f64: 0.300153
+f32: 0.300153
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_choked_flow_parameter`
 
@@ -2646,8 +2649,11 @@ printf "f32: %.6f\n", nozzle_choked_flow_parameter_f32(1.1);
 ```
 
 ```text
-0.628360
+f64: 0.628360
+f32: 0.628360
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_mass_flow`
 
@@ -2675,8 +2681,11 @@ printf "f32: %.6f\n", nozzle_mass_flow_f32(0.001, 1.0, 1000000.0, 300, 1.4, 287.
 ```
 
 ```text
-2.333355
+f64: 2.333355
+f32: 2.333355
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_choked_mass_flow`
 
@@ -2703,8 +2712,11 @@ printf "f32: %.6f\n", nozzle_choked_mass_flow_f32(0.001, 1000000.0, 300, 1.4, 28
 ```
 
 ```text
-2.333355
+f64: 2.333355
+f32: 2.333355
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_throat_area_for_mass_flow`
 
@@ -2731,8 +2743,11 @@ printf "f32: %.6f\n", nozzle_throat_area_for_mass_flow_f32(2.333355315510635, 10
 ```
 
 ```text
-0.001000
+f64: 0.001000
+f32: 0.001000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_critical_pressure_ratio`
 
@@ -2755,8 +2770,11 @@ printf "f32: %.6f\n", nozzle_critical_pressure_ratio_f32(1.1);
 ```
 
 ```text
-0.584679
+f64: 0.584679
+f32: 0.584680
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_thrust_coefficient`
 
@@ -2781,8 +2799,11 @@ printf "f32: %.6f\n", nozzle_thrust_coefficient_f32(2.0, 0.01, 1.4);
 ```
 
 ```text
-1.437600
+f64: 1.437600
+f32: 1.437600
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_thrust`
 
@@ -2807,8 +2828,11 @@ printf "f32: %.6f\n", nozzle_thrust_f32(0.001, 1000000.0, 1.5);
 ```
 
 ```text
-1500.000000
+f64: 1500.000000
+f32: 1500.000122
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_characteristic_velocity`
 
@@ -2833,8 +2857,11 @@ printf "f32: %.6f\n", nozzle_characteristic_velocity_f32(3000, 1.2, 400);
 ```
 
 ```text
-1689.117138
+f64: 1689.117138
+f32: 1689.117188
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_specific_impulse`
 
@@ -2858,8 +2885,11 @@ printf "f32: %.6f\n", nozzle_specific_impulse_f32(1.5, 1689.117138066511);
 ```
 
 ```text
-258.363020
+f64: 258.363020
+f32: 258.363037
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_discharge_mass_flow`
 
@@ -2888,8 +2918,11 @@ printf "f32: %.6f\n", (nozzle_discharge_mass_flow_f32(0.001, 1000000.0, 300, 800
 ```
 
 ```text
-1.719505
+f64: 1.719505
+f32: 1.719505
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_pressure_ratios`
 
@@ -2913,8 +2946,11 @@ printf "f32: %.6f\n", (nozzle_pressure_ratios_f32(2.0, 1.4))[0];
 ```
 
 ```text
-0.937163
+f64: 0.937163
+f32: 0.937163
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_shock_location`
 
@@ -2939,8 +2975,11 @@ printf "f32: %.6f\n", (nozzle_shock_location_f32(2.0, 0.6, 1.4))[0];
 ```
 
 ```text
-2.047157
+f64: 2.047157
+f32: 2.047158
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `isothermal_work_compression`
 
@@ -2966,8 +3005,11 @@ printf "f32: %.6f\n", isothermal_work_compression_f32(100000.0, 1000000.0, 300, 
 ```
 
 ```text
-5743.427304
+f64: 5743.427304
+f32: 5743.427734
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `isentropic_work_compression`
 
@@ -2995,8 +3037,11 @@ printf "f32: %.6f\n", isentropic_work_compression_f32(300, 1.4, 100000.0, 100000
 ```
 
 ```text
-10416.876986
+f64: 10416.876986
+f32: 10416.877930
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `isentropic_t_rise_compression`
 
@@ -3023,8 +3068,11 @@ printf "f32: %.6f\n", isentropic_t_rise_compression_f32(286.8, 54050, 432400, 1.
 ```
 
 ```text
-585.162941
+f64: 585.162941
+f32: 585.162903
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `polytropic_exponent`
 
@@ -3048,8 +3096,11 @@ printf "f32: %.6f\n", polytropic_exponent_f32(1.4, 0.78);
 ```
 
 ```text
-1.578035
+f64: 1.578035
+f32: 1.578035
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `polytropic_efficiency_from_exponent`
 
@@ -3073,8 +3124,11 @@ printf "f32: %.6f\n", polytropic_efficiency_from_exponent_f32(1.4, 1.57803468208
 ```
 
 ```text
-0.780000
+f64: 0.780000
+f32: 0.780000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `isentropic_efficiency_from_polytropic`
 
@@ -3099,8 +3153,11 @@ printf "f32: %.6f\n", isentropic_efficiency_from_polytropic_f32(10, 1.4, 0.78);
 ```
 
 ```text
-0.702761
+f64: 0.702761
+f32: 0.702761
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `polytropic_efficiency_from_isentropic`
 
@@ -3125,8 +3182,11 @@ printf "f32: %.6f\n", polytropic_efficiency_from_isentropic_f32(10, 1.4, 0.70276
 ```
 
 ```text
-0.780000
+f64: 0.780000
+f32: 0.780000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `compression_power`
 
@@ -3150,8 +3210,11 @@ printf "f32: %.6f\n", compression_power_f32(5000, 3);
 ```
 
 ```text
-15000.000000
+f64: 15000.000000
+f32: 15000.000000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `compression_power_mass`
 
@@ -3176,8 +3239,11 @@ printf "f32: %.6f\n", compression_power_mass_f32(5000, 0.016, 2);
 ```
 
 ```text
-625000.000000
+f64: 625000.000000
+f32: 625000.000000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `nozzle_regime`
 
@@ -3202,8 +3268,11 @@ printf "f32: %.6f\n", nozzle_regime_f32(2.0, 0.6, 1.4);
 ```
 
 ```text
-1
+f64: 1.000000
+f32: 1.000000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_flow`
 
@@ -3228,8 +3297,11 @@ printf "f32: %.6f\n", pipeline_flow_f32(0, $in);
 ```
 
 ```text
-34.866620
+f64: 34.866620
+f32: 34.866619
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_flow_all`
 
@@ -3253,8 +3325,11 @@ printf "f32: %.6f\n", (pipeline_flow_all_f32($in))[0];
 ```
 
 ```text
-34.866620
+f64: 34.866620
+f32: 34.866619
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_inlet_pressure`
 
@@ -3280,8 +3355,11 @@ printf "f32: %.6f\n", pipeline_inlet_pressure_f32(0, $in, 30.0);
 ```
 
 ```text
-7810574.714970
+f64: 7810574.714970
+f32: 7810576.500000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_outlet_pressure`
 
@@ -3307,8 +3385,11 @@ printf "f32: %.6f\n", pipeline_outlet_pressure_f32(0, $in, 30.0);
 ```
 
 ```text
-4898461.250421
+f64: 4898461.250421
+f32: 4898458.000000
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_length`
 
@@ -3334,8 +3415,11 @@ printf "f32: %.6f\n", pipeline_length_f32(0, $in, 30.0);
 ```
 
 ```text
-216121.099499
+f64: 216121.099499
+f32: 216121.093750
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ### `pipeline_diameter`
 
@@ -3361,8 +3445,11 @@ printf "f32: %.6f\n", pipeline_diameter_f32(0, $in, 30.0);
 ```
 
 ```text
-0.321365
+f64: 0.321365
+f32: 0.321365
 ```
+
+- **Method:** The call goes to the C library, which runs the Rust function.
 
 ## Measured inputs
 
