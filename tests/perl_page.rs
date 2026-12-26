@@ -170,7 +170,18 @@ fn example_input<T: Float>() -> pipeline::PipelineInput<T> {
 /// Nozzle, compressor and pipeline functions. A list gives its first number, as `(f(...))[0]` does in Perl.
 fn nozzle_generic<T: Float + Into<f64>>(name: &str, v: &[T]) -> Option<Result<f64, Error>> {
     use ricemath_fluid_compressible::{compression as c, nozzle as z, pipeline as p};
-    let formula = || p::PIPELINE_FORMULAS[v[0].to_f64() as usize];
+    let formula = || {
+        let want = v[0].to_f64();
+        let mut index = 0.0_f64;
+        let mut found = p::PIPELINE_FORMULAS[0];
+        for f in p::PIPELINE_FORMULAS {
+            if (index - want).abs() < 0.5 {
+                found = f;
+            }
+            index += 1.0;
+        }
+        found
+    };
     let r = |x: Result<T, Error>| x.map(Into::into);
     Some(match name {
         "nozzle_mass_flow_parameter" => r(z::mass_flow_parameter(v[0], v[1])),
