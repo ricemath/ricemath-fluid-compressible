@@ -28,23 +28,16 @@ package body Ricemath_Normal_Shock_Inverse is
    begin
       return Solve (R, Supersonic);
    end Total;
-   function Compute (G, R : Real; Op : Positive) return F.Result;
-   function Compute (G, R : Real; Op : Positive) return F.Result is
-      D, C, Denom, Gap, Rm1, Nb, Disc : Real;
-      Name                            : constant String :=
-        (if Op = 4 then "mach2" else "ratio");
-      Density_Limit                   : constant String :=
-        "a density ratio at or above (gamma + 1) / (gamma - 1) "
-        & "is not a normal shock";
+   function Screen (G, R : Real; Op : Positive) return F.Result;
+   function Screen (G, R : Real; Op : Positive) return F.Result is
+      Name : constant String := (if Op = 4 then "mach2" else "ratio");
+      D    : constant Real := G - 1.0;
    begin
       if not F.Is_Finite (G) or else G <= 1.0 then
          return Failure ("must be finite and greater than 1", "gamma");
       elsif not F.Is_Finite (R) or else R < 0.0 then
          return Failure ("must be finite and at least 0", Name);
-      end if;
-      D := G - 1.0;
-      C := G + 1.0;
-      if Op <= 3 and R < 1.0 then
+      elsif Op <= 3 and R < 1.0 then
          return
            Failure
              ("a "
@@ -62,29 +55,54 @@ package body Ricemath_Normal_Shock_Inverse is
          return
            Failure
              ("a total pressure ratio of 0 or above 1 is not a normal shock");
-      elsif R = 1.0 then
-         return Value (1.0);
+      end if;
+      return Value (1.0);
+   end Screen;
+   function Density_Case (G, R : Real) return F.Result;
+   function Density_Case (G, R : Real) return F.Result is
+      D             : constant Real := G - 1.0;
+      C             : constant Real := G + 1.0;
+      Denom         : constant Real := C - D * R;
+      Rm1           : constant Real := R - 1.0;
+      Gap           : constant Real := 2.0 - D * Rm1;
+      Density_Limit : constant String :=
+        "a density ratio at or above (gamma + 1) / (gamma - 1) "
+        & "is not a normal shock";
+   begin
+      if Denom <= C * F.Epsilon then
+         if (R + 1.0) / Rm1 > G and Gap > 0.0 then
+            return Value (F.Sqrt (2.0 * R / Gap));
+         end if;
+         return Failure (Density_Limit);
+      end if;
+      return Value (F.Sqrt (2.0 * R / Denom));
+   end Density_Case;
+   function Temperature_Case (G, R : Real) return F.Result;
+   function Temperature_Case (G, R : Real) return F.Result is
+      D    : constant Real := G - 1.0;
+      C    : constant Real := G + 1.0;
+      Nb   : constant Real := 2.0 * (D * D) + (R - 1.0) * (C * C);
+      Disc : constant Real := Nb * Nb + 16.0 * G * (D * D);
+   begin
+      return Value (F.Sqrt ((Nb + F.Sqrt (Disc)) / (4.0 * G * D)));
+   end Temperature_Case;
+   function Compute (G, R : Real; Op : Positive) return F.Result;
+   function Compute (G, R : Real; Op : Positive) return F.Result is
+      D   : constant Real := G - 1.0;
+      C   : constant Real := G + 1.0;
+      Res : constant F.Result := Screen (G, R, Op);
+   begin
+      if not Res.Ok or else R = 1.0 then
+         return Res;
       end if;
       if Op = 1 then
          return Value (F.Sqrt (1.0 + C / (2.0 * G) * (R - 1.0)));
       elsif Op = 2 then
-         Denom := C - D * R;
-         if Denom <= C * F.Epsilon then
-            Rm1 := R - 1.0;
-            Gap := 2.0 - D * Rm1;
-            if (R + 1.0) / Rm1 > G and Gap > 0.0 then
-               return Value (F.Sqrt (2.0 * R / Gap));
-            end if;
-            return Failure (Density_Limit);
-         end if;
-         return Value (F.Sqrt (2.0 * R / Denom));
+         return Density_Case (G, R);
       elsif Op = 3 then
-         Nb := 2.0 * (D * D) + (R - 1.0) * (C * C);
-         Disc := Nb * Nb + 16.0 * G * (D * D);
-         return Value (F.Sqrt ((Nb + F.Sqrt (Disc)) / (4.0 * G * D)));
+         return Temperature_Case (G, R);
       elsif Op = 4 then
          return Value (F.Sqrt ((2.0 + D * (R * R)) / (2.0 * G * (R * R) - D)));
-
       else
          return Total (G, R);
       end if;

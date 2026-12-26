@@ -865,6 +865,10 @@ rm -rf "$go_tmp"
 
 # Ada tools are optional. All generated files stay outside ada/.
 ada_skip() { printf '%s: %s\n' SKIPPED "$1"; }
+# gnatcheck lives in a folder that is not on the default PATH; the GitHub runner has none (SKIPPED stays there).
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH
+fi
 export ADA_BUILD_DIR="$PWD/target/ada"
 mkdir -p "$ADA_BUILD_DIR/bin" "$ADA_BUILD_DIR/tests"
 step "Ada: gate contract tests"
@@ -920,7 +924,7 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
   for (const pattern of [/gnatformat --check/,
-    /gnatcheck .*-rules -from=ada\/gnatcheck.rules/,
+    /gnatcheck .*-rules -from=.*ada\/gnatcheck.rules/,
     /gnatprove .*--level=2 --mode=silver/,
     /--checks-as-errors=on --warnings=error/,
     /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
@@ -955,8 +959,16 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck_rc=0
   nice -n 10 gnatcheck -P ada/ricemath_fluid_compressible.gpr -U \
-    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from=ada/gnatcheck.rules
+    -o "$ADA_BUILD_DIR/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || gnatcheck_rc=$?
+  if [ "$gnatcheck_rc" -ne 0 ]; then
+    echo "gnatcheck failed with exit code $gnatcheck_rc" >&2
+    for f in "$ADA_BUILD_DIR/gnatcheck.out" "$ADA_BUILD_DIR/obj/gnatcheck.out"; do
+      if [ -f "$f" ]; then printf "%s\n" "$(<"$f")" >&2; fi
+    done
+    exit "$gnatcheck_rc"
+  fi
 else
   ada_skip gnatcheck
 fi
