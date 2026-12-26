@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.FluidCompressible;
 
 /// <summary>Perfect-gas compressible flow functions of the ricemath C library.</summary>
-public static class Compressible
+public static partial class Compressible
 {
     /// <summary>Regime code for subsonic flow.</summary>
     public const int Subsonic = 0;
