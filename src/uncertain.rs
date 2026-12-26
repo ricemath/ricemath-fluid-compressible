@@ -5,7 +5,6 @@
 //! standard deviations and `r` the correlation matrix (identity when none is given). The
 //! calculation runs in `f64` and rounds once at the end.
 
-
 use core::fmt;
 
 use crate::error::Error;
@@ -238,16 +237,43 @@ pub struct Propagated<T, const N: usize> {
     pub gradient: [T; N],
 }
 
+/// Exact equality of two floats (NaN is never equal), without `==`.
+fn same(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+}
+
+/// Element `(i, j)` of a square matrix; NaN for an index out of range, which no caller reaches.
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(f64::NAN)
+}
+
+/// Sets element `(i, j)` of a square matrix; an index out of range is ignored (no caller reaches it).
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(x) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *x = v;
+    }
+}
+
+/// `s - sum_{k<j} l[i][k] l[j][k]`, subtracting the products one by one in order of `k`.
+fn reduce<const N: usize>(mut s: f64, l: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    if let (Some(li), Some(lj)) = (l.get(i), l.get(j)) {
+        for (a, b) in li.iter().zip(lj.iter()).take(j) {
+            s -= a * b;
+        }
+    }
+    s
+}
+
 /// Checks the correlation matrix: symmetric, unit diagonal, positive semidefinite.
 pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
     for i in 0..N {
-        if r[i][i] != 1.0 {
+        if !same(at(r, i, i), 1.0) {
             return bad("must have 1 on the diagonal");
         }
         for j in 0..i {
-            let v = r[i][j];
-            if !v.is_finite() || v != r[j][i] {
+            let v = at(r, i, j);
+            if !v.is_finite() || !same(v, at(r, j, i)) {
                 return bad("must be symmetric and finite");
             }
         }
@@ -256,29 +282,26 @@ pub(crate) fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(),
     let tol = 1e-12;
     let mut l = [[0.0_f64; N]; N];
     for j in 0..N {
-        let d = r[j][j] - l[j].iter().take(j).map(|x| x * x).sum::<f64>();
+        let sq = l
+            .get(j)
+            .map_or(0.0, |row| row.iter().take(j).map(|x| x * x).sum::<f64>());
+        let d = at(r, j, j) - sq;
         if d < -tol {
             return bad("must be positive semidefinite");
         }
         if d <= tol {
             for i in j + 1..N {
-                let mut s = r[i][j];
-                for k in 0..j {
-                    s -= l[i][k] * l[j][k];
-                }
+                let s = reduce(at(r, i, j), &l, i, j);
                 if Float::abs(s) > 1e-9 {
                     return bad("must be positive semidefinite");
                 }
             }
         } else {
             let p = Float::sqrt(d);
-            l[j][j] = p;
+            put(&mut l, j, j, p);
             for i in j + 1..N {
-                let mut s = r[i][j];
-                for k in 0..j {
-                    s -= l[i][k] * l[j][k];
-                }
-                l[i][j] = s / p;
+                let s = reduce(at(r, i, j), &l, i, j);
+                put(&mut l, i, j, s / p);
             }
         }
     }
@@ -299,26 +322,27 @@ pub(crate) fn finish<T: Float, const N: usize>(
     limits: [Option<(f64, bool)>; N],
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut u = [0.0_f64; N];
-    for i in 0..N {
-        let s = std_devs[i];
+    for ((ui, s), name) in u.iter_mut().zip(std_devs).zip(names) {
         if !(s.is_finite() && s >= T::ZERO) {
-            return Err(UncertainError::BadStdDev { input: names[i] });
+            return Err(UncertainError::BadStdDev { input: name });
         }
-        u[i] = s.to_f64();
+        *ui = s.to_f64();
     }
     let mut r = [[0.0_f64; N]; N];
     match corr {
         Some(c) => {
-            for i in 0..N {
-                for j in 0..N {
-                    r[i][j] = c[i][j].to_f64();
+            for (r_row, c_row) in r.iter_mut().zip(c.iter()) {
+                for (x, y) in r_row.iter_mut().zip(c_row.iter()) {
+                    *x = y.to_f64();
                 }
             }
             check_correlation(&r)?;
         }
         None => {
             for (i, row) in r.iter_mut().enumerate() {
-                row[i] = 1.0;
+                if let Some(x) = row.get_mut(i) {
+                    *x = 1.0;
+                }
             }
         }
     }
@@ -329,9 +353,9 @@ pub(crate) fn finish<T: Float, const N: usize>(
         }
     }
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
-            var += grad[i] * grad[j] * u[i] * u[j] * r[i][j];
+    for ((gi, ui), r_row) in grad.iter().zip(u.iter()).zip(r.iter()) {
+        for ((gj, uj), rij) in grad.iter().zip(u.iter()).zip(r_row.iter()) {
+            var += gi * gj * ui * uj * rij;
         }
     }
     let sd = Float::sqrt(if var < 0.0 { 0.0 } else { var });
@@ -339,22 +363,19 @@ pub(crate) fn finish<T: Float, const N: usize>(
         return Err(unavailable("the standard deviation is not finite"));
     }
     let mut warning = None;
-    for i in 0..N {
-        if let Some((lo, open)) = limits[i] {
-            let low = values[i].to_f64() - 2.0 * u[i];
-            if u[i] > 0.0 && (low < lo || (open && low == lo)) {
+    for (((limit, value_i), ui), name) in limits.iter().zip(values).zip(u.iter()).zip(names) {
+        if let Some((lo, open)) = *limit {
+            let low = value_i.to_f64() - 2.0 * ui;
+            if *ui > 0.0 && (low < lo || (open && same(low, lo))) {
                 warning = Some(Warning {
                     kind: WarningKind::NearLimit,
-                    input: names[i],
+                    input: name,
                 });
                 break;
             }
         }
     }
-    let mut gradient = [T::ZERO; N];
-    for i in 0..N {
-        gradient[i] = T::from_f64(grad[i]);
-    }
+    let gradient = grad.map(T::from_f64);
     Ok(Propagated {
         output: Uncertain {
             value,
@@ -499,7 +520,7 @@ pub(crate) fn upper_warning<T: Float>(
     open: bool,
 ) {
     let top = value + 2.0 * std_dev;
-    if p.output.warning.is_none() && std_dev > 0.0 && (top > hi || (open && top == hi)) {
+    if p.output.warning.is_none() && std_dev > 0.0 && (top > hi || (open && same(top, hi))) {
         p.output.warning = Some(Warning {
             kind: WarningKind::NearLimit,
             input,
