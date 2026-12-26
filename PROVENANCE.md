@@ -47,3 +47,4 @@ may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of `fluids` while writing this repository. Nothing was downloaded.
+| https://ntrs.nasa.gov/api/citations/19930091059/downloads/19930091059.pdf | 2026-12-26 | 1971643025181d1216b0b0a359d2a5a3adf5d254d3e158e19ba880b368b86e53 | not kept: docs/sources/naca-report-1135.pdf |
