@@ -27,7 +27,10 @@ const ids = meta.functions.filter((f) => f.id.endsWith("_U")).map((f) => f.id);
 for (const f of meta.functions.filter((f) => f.id.endsWith("_U"))) {
   const plainId = f.id.slice(0, -2);
   const plain = body(plainId);
-  const words = /\*\*In plain words:\*\* (.*)/.exec(plain)[1];
+  const page = readFileSync(resolve(root, "docs/pages/functions.md"), "utf8");
+  const at = page.indexOf(`\n### ${f.id.toLowerCase()}\n`);
+  // The paragraph is the one of docs/pages/functions.md, word for word.
+  const words = /\*\*In plain words:\*\* (.*)/.exec(page.slice(at))[1];
   const rows = [...plain.matchAll(/^ {2}\| `(\w+)` \|.*$/gm)].map((m) => m[0]);
   const names = rows.map((r) => /`(\w+)`/.exec(r)[1]);
   const example = /=COMPRESSIBLE\.\w+\(([^)]*)\)/.exec(
@@ -58,7 +61,7 @@ for (const f of meta.functions.filter((f) => f.id.endsWith("_U"))) {
   sections += `
 ### \`${f.id}\`
 
-**In plain words:** ${words} This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** ${words}
 
 - **Call:** \`=COMPRESSIBLE.${f.id}(${callNames})\`
 - **Inputs:**

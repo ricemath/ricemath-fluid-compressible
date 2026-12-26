@@ -1850,7 +1850,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `EXPANSION_FAN_MACH_U`
 
-**In plain words:** Tells you the Mach number after a flow turns around a convex corner. You need it to find the speed after the corner. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [expansion_fan_mach](#expansion_fan_mach) (the Mach number after an expansion turn) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, turn are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.EXPANSION_FAN_MACH_U(gamma, mach, turn, gamma_std_dev, mach_std_dev, turn_std_dev)`
 - **Inputs:**
@@ -1878,7 +1878,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_DENSITY_RATIO_U`
 
-**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with friction. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same density ratio as [fanno_density_ratio](#fanno_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -1904,7 +1904,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_FRICTION_PARAMETER_U`
 
-**In plain words:** Tells you how much duct (friction length over diameter) the flow needs to reach Mach 1 from a given Mach number. You need it to find the longest duct that does not choke the flow. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same friction parameter as [fanno_friction_parameter](#fanno_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_FRICTION_PARAMETER_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -1930,7 +1930,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_MACH_FROM_FRICTION_PARAMETER_U`
 
-**In plain words:** Tells you the Mach number at a place in a duct when you know how much friction length is left before Mach 1. One value fits two Mach numbers, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the friction parameter is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER_U(gamma, value, gamma_std_dev, value_std_dev, regime)`
 - **Inputs:**
@@ -1957,7 +1957,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_MACH_FROM_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the pressure ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -1983,7 +1983,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_MACH_FROM_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the temperature compared with its value at Mach 1. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the temperature ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2009,7 +2009,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the total pressure ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
 - **Inputs:**
@@ -2036,7 +2036,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with friction. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same pressure ratio as [fanno_pressure_ratio](#fanno_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2062,7 +2062,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how the gas temperature compares with its value at Mach 1 in a duct with friction. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same temperature ratio as [fanno_temperature_ratio](#fanno_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2088,7 +2088,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with friction. It shows how much pressure friction has taken. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same total pressure ratio as [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2114,7 +2114,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `FANNO_VELOCITY_RATIO_U`
 
-**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with friction. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same velocity ratio as [fanno_velocity_ratio](#fanno_velocity_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_VELOCITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2140,7 +2140,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_AREA_RATIO_U`
 
-**In plain words:** Tells you how large the flow area must be at a given Mach number, compared with the narrowest area (the throat, where the Mach number is 1). You need it to size a nozzle. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same area ratio as [isentropic_area_ratio](#isentropic_area_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_AREA_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2166,7 +2166,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_DENSITY_RATIO_U`
 
-**In plain words:** Tells you how much less dense the moving gas is than the same gas at rest. You need it to find the gas density along a flow. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same density ratio as [isentropic_density_ratio](#isentropic_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2192,7 +2192,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_MACH_FROM_AREA_RATIO_U`
 
-**In plain words:** Tells you the Mach number at a place in a nozzle when you know its area compared with the throat. One area ratio fits two Mach numbers, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) (isentropic mach from area ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
 - **Inputs:**
@@ -2219,7 +2219,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_MACH_FROM_DENSITY_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the ratio of tank density to local density. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [isentropic_mach_from_density_ratio](#isentropic_mach_from_density_ratio) (isentropic mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2245,7 +2245,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the ratio of tank pressure to local pressure. You need it when you measure two pressures and want the speed. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) and also the standard deviation from the standard deviations of gamma and of the pressure ratio p0/p. The slope is exact and is not finite at ratio = 1, where the call gives an error.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2271,7 +2271,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the ratio of tank temperature to local temperature. You need it when you measure two temperatures and want the speed. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same Mach number as [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the stagnation temperature ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2297,7 +2297,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how much lower the pressure is in the moving gas than in the same gas at rest. You need it to find the pressure along a nozzle from the pressure in the tank. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same pressure ratio as [isentropic_pressure_ratio](#isentropic_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2323,7 +2323,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `ISENTROPIC_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how much colder the moving gas is than the same gas at rest. You need it to find the gas temperature from the temperature in the tank. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same temperature ratio as [isentropic_temperature_ratio](#isentropic_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2349,7 +2349,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `MACH_ANGLE_U`
 
-**In plain words:** Tells you the angle of the faint wave that a supersonic flow makes. You need it to see how far a disturbance reaches. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [mach_angle](#mach_angle) (the Mach angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.MACH_ANGLE_U(mach, mach_std_dev)`
 - **Inputs:**
@@ -2373,7 +2373,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_DENSITY_RATIO_U`
 
-**In plain words:** Tells you how much denser the gas gets across a straight shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_density_ratio](#normal_shock_density_ratio) (density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2399,7 +2399,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U`
 
-**In plain words:** Tells you how fast the flow was before a straight shock, when you know the density jump. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach_from_density_ratio](#normal_shock_mach_from_density_ratio) (normal shock mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2425,7 +2425,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U`
 
-**In plain words:** Tells you how fast the flow was before a straight shock, when you know its Mach number after the shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach_from_downstream_mach](#normal_shock_mach_from_downstream_mach) (normal shock mach from downstream mach) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach2 are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U(gamma, mach2, gamma_std_dev, mach2_std_dev)`
 - **Inputs:**
@@ -2451,7 +2451,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how fast the flow was before a straight shock, when you know the pressure jump. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach_from_pressure_ratio](#normal_shock_mach_from_pressure_ratio) (normal shock mach from pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2477,7 +2477,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how fast the flow was before a straight shock, when you know the temperature jump. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach_from_temperature_ratio](#normal_shock_mach_from_temperature_ratio) (normal shock mach from temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2503,7 +2503,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how fast the flow was before a straight shock, when you know how much stagnation pressure it lost. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach_from_total_pressure_ratio](#normal_shock_mach_from_total_pressure_ratio) (normal shock mach from total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2529,7 +2529,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_MACH_U`
 
-**In plain words:** Tells you how fast the gas moves after a straight shock, as a Mach number. You need it to know the flow behind a shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_mach](#normal_shock_mach) (downstream Mach number) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2555,7 +2555,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_PITOT_RATIO_U`
 
-**In plain words:** Tells you what a Pitot tube (a probe that faces the flow) reads behind a shock, compared with the pressure before the shock. You need it to turn a Pitot reading into a Mach number. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_pitot_ratio](#normal_shock_pitot_ratio) (Pitot pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2581,7 +2581,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how much the pressure rises across a straight shock. You need it to find the load on a surface behind a shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) (static pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2607,7 +2607,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how much hotter the gas gets across a straight shock. Use absolute temperatures with the result. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_temperature_ratio](#normal_shock_temperature_ratio) (temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2633,7 +2633,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how much of the stagnation pressure a straight shock destroys. A value near 1 means a small loss. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [normal_shock_total_pressure_ratio](#normal_shock_total_pressure_ratio) (total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2659,7 +2659,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_DEFLECTION_U`
 
-**In plain words:** Tells you how far a slanted shock turns the flow, when you know the angle of the shock. You need it to find the wedge angle behind a shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_deflection](#oblique_shock_deflection) (deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DEFLECTION_U(gamma, mach, beta, gamma_std_dev, mach_std_dev, beta_std_dev)`
 - **Inputs:**
@@ -2687,7 +2687,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_DOWNSTREAM_MACH_U`
 
-**In plain words:** Tells you how fast the gas moves behind a slanted shock, when you know the angle of the shock. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_downstream_mach](#oblique_shock_downstream_mach) (downstream mach) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, beta are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_DOWNSTREAM_MACH_U(gamma, mach, beta, gamma_std_dev, mach_std_dev, beta_std_dev)`
 - **Inputs:**
@@ -2715,7 +2715,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_MAX_DEFLECTION_U`
 
-**In plain words:** Tells you the largest turn that an attached slanted shock can make at a given Mach number. A wedge that turns the flow more makes a detached shock (a curved shock that stands off the wedge). This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_max_deflection](#oblique_shock_max_deflection) (largest attached deflection (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2741,7 +2741,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U`
 
-**In plain words:** Tells you the angle of the shock when the turn is the largest one possible. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_max_deflection_wave_angle](#oblique_shock_max_deflection_wave_angle) (the wave angle of the largest attached deflection (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_MAX_DEFLECTION_WAVE_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2767,7 +2767,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_SONIC_DEFLECTION_U`
 
-**In plain words:** Tells you the turn at which the flow behind a slanted shock is exactly at Mach 1. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_sonic_deflection](#oblique_shock_sonic_deflection) (the deflection at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_DEFLECTION_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2793,7 +2793,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U`
 
-**In plain words:** Tells you the shock angle at which the flow behind the shock is exactly at Mach 1. A steeper shock gives subsonic flow behind it. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_sonic_wave_angle](#oblique_shock_sonic_wave_angle) (the wave angle at which the flow behind the shock is at Mach 1 (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_SONIC_WAVE_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2819,7 +2819,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `OBLIQUE_SHOCK_WAVE_ANGLE_U`
 
-**In plain words:** Tells you the angle of the shock that a wedge makes, when you know the wedge turn. One turn fits two shocks, a weak one and a strong one, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [oblique_shock_wave_angle](#oblique_shock_wave_angle) (the wave angle (radians) for a deflection) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, theta are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.OBLIQUE_SHOCK_WAVE_ANGLE_U(gamma, mach, theta, gamma_std_dev, mach_std_dev, theta_std_dev, branch)`
 - **Inputs:**
@@ -2848,7 +2848,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `PRANDTL_MEYER_ANGLE_U`
 
-**In plain words:** Tells you how far a flow has turned from Mach 1 to reach a given Mach number in an expansion. You need it to compute the speed after a corner. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [prandtl_meyer_angle](#prandtl_meyer_angle) (the Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_ANGLE_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2874,7 +2874,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `PRANDTL_MEYER_MACH_U`
 
-**In plain words:** Tells you the Mach number that goes with a given Prandtl-Meyer angle. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [prandtl_meyer_mach](#prandtl_meyer_mach) (the Mach number for a Prandtl-Meyer angle) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, nu are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MACH_U(gamma, nu, gamma_std_dev, nu_std_dev)`
 - **Inputs:**
@@ -2900,7 +2900,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `PRANDTL_MEYER_MAX_ANGLE_U`
 
-**In plain words:** Tells you the largest angle that an expansion can turn a flow from Mach 1, for the gas that you give. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [prandtl_meyer_max_angle](#prandtl_meyer_max_angle) (the largest Prandtl-Meyer angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.PRANDTL_MEYER_MAX_ANGLE_U(gamma, gamma_std_dev)`
 - **Inputs:**
@@ -2924,7 +2924,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_DENSITY_RATIO_U`
 
-**In plain words:** Tells you how the density compares with its value at Mach 1 in a duct with heating. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_density_ratio](#rayleigh_density_ratio) (the density ratio rho/rho*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -2950,7 +2950,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the pressure compared with its value at Mach 1. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_mach_from_pressure_ratio](#rayleigh_mach_from_pressure_ratio) (the Mach number from the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
 - **Inputs:**
@@ -2976,7 +2976,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know the stagnation pressure compared with its value at Mach 1. One value fits two Mach numbers, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_pressure_ratio](#rayleigh_mach_from_total_pressure_ratio) (the Mach number from the total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
 - **Inputs:**
@@ -3003,7 +3003,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you the Mach number when you know how close the stagnation temperature is to its value at Mach 1. One value fits two Mach numbers, so you choose one. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_mach_from_total_temperature_ratio](#rayleigh_mach_from_total_temperature_ratio) (the Mach number from the total temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_MACH_FROM_TOTAL_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
 - **Inputs:**
@@ -3030,7 +3030,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how the pressure compares with its value at Mach 1 in a duct with heating. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_pressure_ratio](#rayleigh_pressure_ratio) (the pressure ratio p/p*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -3056,7 +3056,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how the temperature compares with its value at Mach 1 in a duct with heating. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_temperature_ratio](#rayleigh_temperature_ratio) (the temperature ratio T/T*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -3082,7 +3082,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_TOTAL_PRESSURE_RATIO_U`
 
-**In plain words:** Tells you how the stagnation pressure compares with its value at Mach 1 in a duct with heating. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_total_pressure_ratio](#rayleigh_total_pressure_ratio) (the total pressure ratio p0/p0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -3108,7 +3108,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U`
 
-**In plain words:** Tells you how much heat the flow can still take before it reaches Mach 1. It compares the stagnation temperature with its value at Mach 1. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_total_temperature_ratio](#rayleigh_total_temperature_ratio) (the total temperature ratio T0/T0*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_TOTAL_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
@@ -3134,7 +3134,7 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 
 ### `RAYLEIGH_VELOCITY_RATIO_U`
 
-**In plain words:** Tells you how the gas speed compares with its value at Mach 1 in a duct with heating. This form also tells you how far the result can be off, from the standard deviation of each input.
+**In plain words:** Gives the same result as [rayleigh_velocity_ratio](#rayleigh_velocity_ratio) (the velocity ratio V/V*) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.RAYLEIGH_VELOCITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
 - **Inputs:**
