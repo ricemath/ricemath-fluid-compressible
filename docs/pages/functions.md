@@ -3149,6 +3149,8 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **C names:** `rm_comp_pipeline_flow`, `rm_comp_pipeline_flow_all` (eight flows), `rm_comp_pipeline_inlet_pressure`, `rm_comp_pipeline_outlet_pressure`, `rm_comp_pipeline_length`, `rm_comp_pipeline_diameter`, each with an `_f32` twin. The input is the struct `rm_comp_pipeline_input` (fields as in Rust). The formula is an integer code in C (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT) and a name in Python (`weymouth`, `panhandle_a` and so on), with the input as keywords.
 
+**Pipe flow with friction in other languages:** the six pipe-flow functions (`isothermal_choke_pressure_ratio`, `isothermal_mass_flux`, `isothermal_outlet_pressure`, `isothermal_inlet_pressure`, `adiabatic_mass_flux`, `volumetric_flow_at_reference`) are also in Fortran and MATLAB, in `f64` and `f32`.
+
 **Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, and C#, Java, Perl, MATLAB, R, Fortran, COBOL, Excel and the pyo3 layer do not have these functions yet.
 
 ---
