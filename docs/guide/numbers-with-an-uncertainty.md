@@ -80,11 +80,20 @@ import pyrmathfluidcompressible as flow
 
 
 class Measured:
-    """A number with a standard deviation."""
+    """A number with a standard deviation; it supports the few operators the package uses."""
 
     def __init__(self, nominal, std_dev):
         self.nominal = nominal
         self.std_dev = std_dev
+
+    def __sub__(self, other):
+        return Measured(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, scale):
+        return Measured(scale * self.nominal, abs(scale) * self.std_dev)
+
+    def __radd__(self, other):
+        return Measured(other + self.nominal, self.std_dev)
 
 
 plain = flow.isentropic_pressure_ratio(1.4, 2.0)
@@ -137,11 +146,25 @@ Uncertain measured = FluidCompressible.isentropicPressureRatio(
 // measured.value() equals plain; measured.stdDev() is the standard deviation
 ```
 
-### Perl and MATLAB
+### Perl
 
-Perl and MATLAB treat the inputs as independent. Pass a number for an exact input.
-In Perl, pass a hash with `value` and `std_dev`; in MATLAB, pass a struct with `value` and `std_dev`.
-See the [Perl page](../perl.md) and the [MATLAB page](../matlab.md).
+The inputs count as independent. A plain number is exact.
+
+```perl
+my $plain = isentropic_pressure_ratio( 1.4, 2 );
+my $r = isentropic_pressure_ratio( 1.4, { value => 2, std_dev => 0.02 } );
+# $r->{value} is the same as $plain; $r->{std_dev} is the standard deviation
+```
+
+### MATLAB and Octave
+
+The inputs count as independent. A plain number is exact.
+
+```matlab
+plain = ricemath.fluidcompressible.isentropic_pressure_ratio(1.4, 2);
+r = ricemath.fluidcompressible.isentropic_pressure_ratio(1.4, struct('value', 2, 'std_dev', 0.02));
+% r.value is the same as plain; r.std_dev is the standard deviation
+```
 
 ### Other languages
 
@@ -163,7 +186,8 @@ leaves the range of that input. A value that is outside the range is an error, a
 | Python | a `NearLimitWarning` from the `warnings` module |
 | JavaScript | an entry in `r.warnings` and a `console.warn` line |
 | Go | `measured.Warning` is not nil |
-| Java | the `Uncertain` result holds the warning |
+| Perl | a `near_limit` message from `carp` that names the input |
+| MATLAB and Octave | a `near_limit` warning that names the input |
 
 Near a corner, the formula changes within 2 standard deviations of the value. The call gives the
 `near_limit` warning and the larger `std_dev` of the two sides, plus the size of the step across the corner.
