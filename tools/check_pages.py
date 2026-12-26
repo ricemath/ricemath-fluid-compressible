@@ -185,7 +185,7 @@ def run(root: Path) -> int:
                 page_funcs, page_ref = funcs, ref
                 if rel in NOZZLE_PAGES:
                     page_funcs = funcs + NOZZLE_NAMES
-                    page_ref = dict(ref)
+                    page_ref = ref.copy()
                     for n in NOZZLE_NAMES:
                         short = norm(n.removeprefix("nozzle_"))
                         if short in ref:
