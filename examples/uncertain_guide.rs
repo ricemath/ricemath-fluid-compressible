@@ -1,26 +1,26 @@
 //! The Rust example of docs/guide/numbers-with-an-uncertainty.md.
 
-#![allow(
-    clippy::print_stdout,
-    clippy::expect_used,
-    clippy::float_cmp,
-    reason = "a printed example"
-)]
+use std::io::Write;
 
-use ricemath_fluid_compressible::uncertain::{Measured, UncertainError};
+use ricemath_fluid_compressible::uncertain::Measured;
 use ricemath_fluid_compressible::{isentropic_pressure_ratio, isentropic_pressure_ratio_u};
 
-fn main() -> Result<(), UncertainError> {
-    let plain = isentropic_pressure_ratio(1.4_f64, 2.0).expect("valid input");
+fn main() -> Result<(), Box<dyn core::error::Error>> {
+    let mut out = std::io::stdout().lock();
+    let plain = isentropic_pressure_ratio(1.4_f64, 2.0)?;
     let result = isentropic_pressure_ratio_u(Measured::exact(1.4_f64), Measured::new(2.0, 0.02)?)?;
-    println!("plain     = {plain:.6}");
-    println!("value     = {:.6}", result.value);
-    println!("std_dev   = {:.6}", result.std_dev);
-    println!("same bits = {}", result.value == plain);
+    writeln!(out, "plain     = {plain:.6}")?;
+    writeln!(out, "value     = {:.6}", result.value)?;
+    writeln!(out, "std_dev   = {:.6}", result.std_dev)?;
+    writeln!(
+        out,
+        "same bits = {}",
+        result.value.to_bits() == plain.to_bits()
+    )?;
     let near = isentropic_pressure_ratio_u(Measured::exact(1.4_f64), Measured::new(0.03, 0.02)?)?;
     match near.warning {
-        Some(warning) => println!("warning   = {warning}"),
-        None => println!("warning   = none"),
+        Some(warning) => writeln!(out, "warning   = {warning}")?,
+        None => writeln!(out, "warning   = none")?,
     }
     Ok(())
 }
