@@ -52,6 +52,7 @@ PAGES = [
     "docs/*.md",
 ]
 PAGES += ["docs/pages/*.md"]
+UNCERTAIN_GUIDE = "docs/guide/numbers-with-an-uncertainty.md"
 
 
 
@@ -142,6 +143,18 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
     return faults
 
 
+def check_uncertain_guide(text: str) -> list[str]:
+    """Check the uncertainty guide: banned text, and the second section is the no-change section."""
+    faults = [f"banned text {b!r}" for b in BANNED if b in text]
+    sections = re.findall(r"^## (.+)$", text, re.MULTILINE)
+    if len(sections) < 2 or sections[1] != "Without uncertainty nothing changes":
+        faults.append("the second section must be 'Without uncertainty nothing changes'")
+    for need in ("Rust", "Python", "Java", "JavaScript", "independent", "first order"):
+        if need not in text:
+            faults.append(f"the guide does not mention {need}")
+    return faults
+
+
 def run(root: Path) -> int:
     """Check functions.md and every user page; print each fault."""
     funcs = crate_functions((root / "src/lib.rs").read_text())
@@ -155,6 +168,12 @@ def run(root: Path) -> int:
             if rel not in seen:
                 seen.add(rel)
                 faults += [(rel, f) for f in check_user_page(rel, path.read_text(), funcs, ref)]
+    guide = root / UNCERTAIN_GUIDE
+    if not guide.is_file():
+        faults.append((UNCERTAIN_GUIDE, "the page is missing"))
+    else:
+        faults += [(UNCERTAIN_GUIDE, f) for f in check_uncertain_guide(guide.read_text())]
+        seen.add(UNCERTAIN_GUIDE)
     for page, fault in faults:
         print(f"FAIL {page}: {fault}")
     if not faults:
@@ -194,6 +213,11 @@ def self_test() -> int:
     }
     for case, text in bad.items():
         assert check_user_page("a.md", text, funcs, ref), case
+    guide_ok = "# T\n\n## One\n\n## Without uncertainty nothing changes\n\nRust Python Java JavaScript"
+    guide_ok += " independent first order"
+    assert not check_uncertain_guide(guide_ok)
+    assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
+    assert check_uncertain_guide(guide_ok + " PLAN.md")
     no_notes = good.replace("## Release notes", "## News")
     assert not check_user_page("functions.md", no_notes, funcs, ref)
     lib = "pub use a::{x_one, Y, z};\npub use b::w_two;\npub use error::Error;"

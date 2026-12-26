@@ -186,6 +186,7 @@ leaves the range of that input. A value that is outside the range is an error, a
 | Python | a `NearLimitWarning` from the `warnings` module |
 | JavaScript | an entry in `r.warnings` and a `console.warn` line |
 | Go | `measured.Warning` is not nil |
+| Java | `measured.warnings()` lists a `near_limit` warning that names the input |
 | Perl | a `near_limit` message from `carp` that names the input |
 | MATLAB and Octave | a `near_limit` warning that names the input |
 
