@@ -295,6 +295,192 @@ for g in [GAMMAS[1], *HARD_GAMMAS]:
                 s_compare("oblique_shock_wave_angle", o, s, scales[0])
                 emit("oblique_shock_wave_angle", (g, br, m, th), o, scales)
 
+# ---- Families added since 2026-12-07 (docs/sverif/dod.md, "Scope added since 2026-12-07") ----
+# Each row carries all its inputs in the column `more` (separated by ';'), rounded to the f32 grid.
+# Expected values are mpmath at 50 digits (formulas written here from spec/*.yaml, not from src/).
+# Families not generated here (pipeline formulas, conical, reflection, adiabatic pipe flow, thrust
+# coefficient, specific impulse, discharge flow) are SKIPPED "not checked in this row".
+mp.mp.dps = 50
+RGAS = mp.mpf("8.31446261815324")
+NEW_ROWS = []
+
+
+def known_tokens() -> set[float]:
+    """Every number in the fixture folders of the new families (the freshness check)."""
+    toks: set[float] = set()
+    for sub in ("tests/fixtures", "tests/data", "tests/pipeline", "tests/pipe_flow", "tests/expansion_x28"):
+        for path in (ROOT / sub).rglob("*"):
+            if path.is_file() and path.suffix in {".tsv", ".rs", ".csv", ".txt"}:
+                for t in __import__("re").findall(r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?", path.read_text(errors="ignore")):
+                    with contextlib.suppress(ValueError):
+                        toks.add(float(t))
+    return toks
+
+
+KNOWN = known_tokens()
+SKIPPED_KNOWN = [0]
+
+
+def new_row(name: str, args: list[float], o: object) -> None:
+    """Append a row of a new family; skip it when all its inputs are fixture numbers."""
+    args = [r32(a) for a in args]
+    if isinstance(o, mp.mpc) or not mp.isfinite(o) or abs(o) > mp.mpf("1e37") or (o != 0 and abs(o) < mp.mpf("1e-30")):
+        return
+    if all(a in KNOWN for a in args):
+        SKIPPED_KNOWN[0] += 1
+        return
+    ov = mp.nstr(o, 17)
+    NEW_ROWS.append([name, "-", "-", "-", "-", ov, ov.lstrip("-"), ov.lstrip("-"), "-", ";".join(repr(a) for a in args)])
+
+
+def compression_family() -> None:
+    mpf = mp.mpf
+    prs = [1.0 + 2.0**-20, 1.03, 2.7, 10.0, 77.0, 1234.5]
+    for i, pr in enumerate(prs):
+        p1, t, z, k, eta = [3.1e5, 1.2e5, 7.7e4][i % 3], [288.7, 310.25, 4.5e2][i % 3], [0.93, 1.0, 0.71][i % 3], [1.19, 1.4, 1.67, 1.31][i % 4], [0.97, 0.78, 0.5, 1.0, 0.61, 0.9][i]
+        p1, t, z, k, eta, pr = map(r32, (p1, t, z, k, eta, pr))
+        p2 = r32(p1 * pr)
+        q = mpf(p2) / mpf(p1)
+        new_row("isothermal_work_compression", [p1, p2, t, z], mpf(z) * RGAS * mpf(t) * mp.log(q))
+        ex = (mpf(k) - 1) / mpf(k)
+        w = mpf(k) / (mpf(k) - 1) * mpf(z) * RGAS * mpf(t) * (q**ex - 1) / mpf(eta)
+        new_row("isentropic_work_compression", [t, k, p1, p2, z, eta], w)
+        new_row("isentropic_t_rise_compression", [t, p1, p2, k, eta], mpf(t) * (q**ex - 1) / mpf(eta))
+        new_row("compression_power", [r32(w), r32(0.37 + i)], mpf(r32(w)) * mpf(r32(0.37 + i)))
+        mm = r32(0.0160425 + 0.001 * i)
+        new_row("compression_power_mass", [r32(w), mm, r32(2.5 + i)], mpf(r32(w)) * mpf(r32(2.5 + i)) / mpf(mm))
+        n = mpf(k) * mpf(eta) / (1 - mpf(k) * (1 - mpf(eta)))
+        new_row("polytropic_exponent", [k, eta], n)
+        if abs(1 - mpf(k) * (1 - mpf(eta))) > 0.01:
+            nr = r32(float(n))
+            if nr > 1:
+                new_row("polytropic_efficiency_from_exponent", [k, nr], mpf(nr) * (mpf(k) - 1) / (mpf(k) * (mpf(nr) - 1)))
+        if pr > 1.0001 and eta < 1.0:
+            es = (q**ex - 1) / (q ** (ex / mpf(eta)) - 1)
+            new_row("isentropic_efficiency_from_polytropic", [pr, k, eta], es)
+            esr = r32(float(es))
+            if esr < 1:
+                # eta_p from eta_s: solve q^(ex/eta_p) = 1 + (q^ex - 1)/eta_s for eta_p
+                etap = ex * mp.log(q) / mp.log(1 + (q**ex - 1) / mpf(esr))
+                new_row("polytropic_efficiency_from_isentropic", [pr, k, esr], etap)
+
+
+def nozzle_family() -> None:
+    mpf = mp.mpf
+    for i, k in enumerate([1.05, 1.1, 1.2857142, 1.4, 1.667, 1.3, 1.0 + 2.0**-12]):
+        k = r32(k)
+        kk = mpf(k)
+        crit = (2 / (kk + 1)) ** (kk / (kk - 1))
+        new_row("critical_pressure_ratio", [k], crit)
+        for j, m in enumerate([0.05, 0.37, 0.93, 1.0 - 2.0**-10, 1.0 + 2.0**-10, 1.73, 4.1, 12.5]):
+            m = r32(m)
+            mm = mpf(m)
+            area, p0, t0 = r32(2.3e-3 * (1 + i)), r32(1.7e6 + 1e5 * j), r32(512.5 + 13 * i)
+            ff = mm * (1 + (kk - 1) / 2 * mm * mm) ** (-(kk + 1) / (2 * (kk - 1)))
+            mdot = mpf(area) * mpf(p0) * mp.sqrt(kk / (RGAS * mpf(t0))) * ff
+            new_row("mass_flow", [area, m, p0, t0, k, float(RGAS)], mdot)
+        chk = mp.sqrt(kk / (RGAS * mpf(t0))) * (2 / (kk + 1)) ** ((kk + 1) / (2 * (kk - 1)))
+        new_row("choked_mass_flow", [area, p0, t0, k, float(RGAS)], mpf(area) * mpf(p0) * chk)
+        mdr = r32(float(mpf(area) * mpf(p0) * chk) * 0.83)
+        new_row("throat_area_for_mass_flow", [mdr, p0, t0, k, float(RGAS)], mpf(mdr) / (mpf(p0) * chk))
+        new_row("characteristic_velocity", [t0, k, float(RGAS)],
+                mp.sqrt(RGAS * mpf(t0) / kk) * ((kk + 1) / 2) ** ((kk + 1) / (2 * (kk - 1))))
+        # pressure ratios of a convergent-divergent nozzle (supersonic exit, subsonic exit, shock at exit)
+        # are checked by the identities of tests/sverif.rs, not by a fresh row.
+
+
+def isothermal_family() -> None:
+    mpf = mp.mpf
+    cases = [(1.5e6, 1.2e6, 288.7, 518.3, 0.012, 1.0e4, 0.35), (2.2e5, 2.0e5, 300.1, 287.05, 0.02, 5.0, 0.05),
+             (7.7e6, 3.1e6, 280.5, 518.3, 0.009, 2.5e4, 0.5), (1.1e5, 1.0e5 + 2.0**-3, 305.5, 287.05, 0.03, 120.0, 0.1)]
+    for p1, p2, t, r, f, ln, d in cases:
+        p1, p2, t, r, f, ln, d = map(r32, (p1, p2, t, r, f, ln, d))
+        loss = mpf(f) * mpf(ln) / mpf(d)
+        rt = mpf(r) * mpf(t)
+        # choke ratio rr = p1 / p2*: loss + 2 ln rr = rr^2 - 1
+        rr = mp.findroot(lambda x: loss + 2 * mp.log(x) - x * x + 1, mp.sqrt(loss + 1) + 1)
+        gstar = mpf(p1) / (rr * mp.sqrt(rt))
+        new_row("isothermal_choke_pressure_ratio", [float(loss)], rr)
+        for pp in (p2, r32(float(mpf(p1) / rr) * 1.05), r32(float(mpf(p1) / rr) * 0.9)):
+            if pp >= p1:
+                continue
+            g2 = (mpf(p1) ** 2 - mpf(pp) ** 2) / (rt * (loss + 2 * mp.log(mpf(p1) / mpf(pp))))
+            g = mp.sqrt(g2) if mpf(pp) >= mpf(p1) / rr else gstar
+            new_row("isothermal_mass_flux_value", [p1, pp, t, r, f, ln, d], g)
+            if mpf(pp) > mpf(p1) / rr * 1.001:
+                gr = r32(float(g))
+                # outlet pressure for the flux gr from the inlet pressure p1 (root of the flux equation)
+                gg = mpf(gr)
+                fun = lambda x: gg**2 * rt * (loss + 2 * mp.log(mpf(p1) / x)) - (mpf(p1) ** 2 - x * x)
+                o2 = mp.findroot(fun, (mpf(p1) / rr * 1.0000001, mpf(p1) * 0.9999999), solver="anderson", tol=mpf(10) ** -40)
+                if abs(fun(o2)) < mpf(10) ** -20 * mpf(p1) ** 2:
+                    new_row("isothermal_outlet_pressure", [p1, gr, t, r, f, ln, d], o2)
+        q = r32(0.0123 * p1 / 1e5)
+        new_row("volumetric_flow_at_reference", [q, r, r32(101325.0), r32(288.15)], mpf(q) * mpf(r) * mpf(288.15) / mpf(r32(101325.0)))
+
+
+def vibrational_family() -> None:
+    mpf = mp.mpf
+    for g in (1.4, 1.2857142, 1.667, 1.0 + 2.0**-12):
+        for theta, temp in ((3056.5, 300.0), (3056.5, 1500.0), (3056.5, 9000.0), (2230.0, 0.8 * 2230.0),
+                            (2230.0, 2230.0 * 2.0**-8), (2230.0, 2230.0 * 2.0**6), (800.0, 5.5)):
+            theta, temp, g = r32(theta), r32(temp), r32(g)
+            x = mpf(theta) / mpf(temp)
+            cp = mpf(g) / (mpf(g) - 1) + x * x * mp.exp(x) / (mp.exp(x) - 1) ** 2
+            new_row("vibrational_gamma", [g, theta, temp], cp / (cp - 1))
+
+
+def shock_polar_family() -> None:
+    mpf = mp.mpf
+    for g in (1.4, 1.667):
+        for m in (1.05, 1.73, 7.9):
+            mu = mp.asin(1 / mpf(r32(m)))
+            for fr in (0.001, 0.55, 0.999):
+                beta = r32(float(mu + fr * (mp.pi / 2 - mu)))
+                g_, m_ = r32(g), r32(m)
+                mn2 = (mpf(m_) * mp.sin(mpf(beta))) ** 2
+                gm = mpf(g_)
+                rho = (gm + 1) * mn2 / ((gm - 1) * mn2 + 2)
+                loss = 1 - 1 / rho
+                s, c = mp.sin(mpf(beta)), mp.cos(mpf(beta))
+                new_row("shock_polar_velocity_u", [g_, m_, beta], 1 - loss * s * s)
+                new_row("shock_polar_velocity_v", [g_, m_, beta], loss * s * c)
+                theta = mp.atan(2 / mp.tan(mpf(beta)) * (mn2 - 1) / (mpf(m_) ** 2 * (gm + mp.cos(2 * mpf(beta))) + 2))
+                new_row("shock_polar_pressure_theta", [g_, m_, beta], theta)
+                new_row("shock_polar_pressure_p", [g_, m_, beta], 1 + 2 * gm / (gm + 1) * (mn2 - 1))
+
+
+def uncertain_family() -> None:
+    """Standard deviation of the _u forms: first-order propagation with mpmath derivatives."""
+    mpf = mp.mpf
+    pts = [(3.1e5, 1.2e6, 288.7, 0.93), (2.2e5, 2.0e5 * 1.0000305, 300.1, 1.0), (1.0e5, 7.7e6, 410.5, 0.71)]
+    for p1, p2, t, z in pts:
+        vals = [r32(v) for v in (p1, p2, t, z)]
+        sds = [r32(v * 0.01) for v in vals]
+        f = lambda a, b, c, d: d * RGAS * c * mp.log(b / a)
+        var = mpf(0)
+        for i in range(4):
+            dv = mp.diff(lambda x, i=i: f(*[x if j == i else mpf(vals[j]) for j in range(4)]), mpf(vals[i]))
+            var += (dv * mpf(sds[i])) ** 2
+        new_row("isothermal_work_compression_u_std", vals + sds, mp.sqrt(var))
+    for k, eta in ((1.4, 0.78), (1.2, 0.9)):
+        vals = [r32(v) for v in (300.0, k, 1e5, 7.5e5, 0.97, eta)]
+        sds = [r32(v * 0.005) for v in vals]
+        def f(t1, kk, a, b, z, e):
+            return kk / (kk - 1) * z * RGAS * t1 * ((b / a) ** ((kk - 1) / kk) - 1) / e
+        var = mpf(0)
+        for i in range(6):
+            dv = mp.diff(lambda x, i=i: f(*[x if j == i else mpf(vals[j]) for j in range(6)]), mpf(vals[i]))
+            var += (dv * mpf(sds[i])) ** 2
+        new_row("isentropic_work_compression_u_std", vals + sds, mp.sqrt(var))
+
+
+for fam in (compression_family, nozzle_family, isothermal_family, vibrational_family, shock_polar_family, uncertain_family):
+    fam()
+rows.extend(NEW_ROWS)
+print(f"new families: {len(NEW_ROWS)} rows, {SKIPPED_KNOWN[0]} skipped because every input is in a fixture folder")
+mp.mp.dps = 70
+
 rows.sort(key=operator.itemgetter(0))
 head = (
     f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date().isoformat()} "
