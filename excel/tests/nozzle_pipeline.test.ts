@@ -68,6 +68,9 @@ await test("Given the nozzle reference rows, when the functions run, then they a
     close(row?.[1], r[3], tol);
     close(row?.[2], r[4], tol);
   }
+});
+
+await test("Given the regime, shock and discharge rows, when the functions run, then they agree with tests/nozzle.rs", (): void => {
   for (const r of rows("regime")) {
     assert.equal(np.nozzle_regime(r[1] ?? 0, r[2] ?? 0, r[0] ?? 0), Math.round(r[3] ?? -1));
   }
@@ -125,23 +128,12 @@ await test("Given the pipeline cases, when flow and the inverses run, then they 
     close(np.pipeline_length(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), l, 1e-10);
     close(np.pipeline_diameter(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), d, 1e-10);
   }
-  const all = np.pipeline_flow_all(
-    0.693,
-    277.15,
-    160000,
-    0.34,
-    9e6,
-    2e6,
-    1,
-    1,
-    1e-5,
-    288.7,
-    101325,
-  )[0];
-  assert.equal(all?.length, 8);
+  const all =
+    np.pipeline_flow_all(0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325)[0] ?? [];
+  assert.equal(all.length, 8);
   names.forEach((name, i): void => {
     assert.equal(
-      all?.[i],
+      all[i],
       np.pipeline_flow(name, 0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325),
     );
   });
