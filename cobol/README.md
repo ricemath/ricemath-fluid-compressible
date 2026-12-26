@@ -1757,9 +1757,7 @@ CALL STATIC "rm_comp_vibrational_normal_shock" USING BY VALUE WS-GAMMA BY VALUE 
 
   | Name | Unit |
   | --- | --- |
-  | `mach` | no unit |
-  | `k` | no unit |
-
+`mach` no unit; `k` no unit
 - **Result:** The dimensionless mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1782,8 +1780,7 @@ CALL STATIC "rm_comp_nozzle_mass_flow_parameter" USING BY VALUE D-1 D-2 BY REFER
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The dimensionless choked mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1805,13 +1802,7 @@ CALL STATIC "rm_comp_nozzle_choked_flow_parameter" USING BY VALUE D-1 BY REFEREN
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `mach` | no unit |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`area` m^2; `mach` no unit; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1838,12 +1829,7 @@ CALL STATIC "rm_comp_nozzle_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-6 BY
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`throat_area` m^2; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1869,12 +1855,7 @@ CALL STATIC "rm_comp_nozzle_choked_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 D-5
 
   | Name | Unit |
   | --- | --- |
-  | `mdot` | kg/s |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`mdot` kg/s; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The throat area in m^2.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1900,8 +1881,7 @@ CALL STATIC "rm_comp_nozzle_throat_area_for_mass_flow" USING BY VALUE D-1 D-2 D-
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The critical ratio p*/p0 (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1923,10 +1903,7 @@ CALL STATIC "rm_comp_nozzle_critical_pressure_ratio" USING BY VALUE D-1 BY REFER
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `ambient_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `ambient_pressure_ratio` no unit; `k` no unit
 - **Result:** The thrust coefficient (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1950,10 +1927,7 @@ CALL STATIC "rm_comp_nozzle_thrust_coefficient" USING BY VALUE D-1 D-2 D-3 BY RE
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `coefficient` | 1 |
-
+`throat_area` m^2; `p0` Pa; `coefficient` 1
 - **Result:** The thrust in N.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1977,10 +1951,7 @@ CALL STATIC "rm_comp_nozzle_thrust" USING BY VALUE D-1 D-2 D-3 BY REFERENCE OUT-
 
   | Name | Unit |
   | --- | --- |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The characteristic velocity in m/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2004,9 +1975,7 @@ CALL STATIC "rm_comp_nozzle_characteristic_velocity" USING BY VALUE D-1 D-2 D-3 
 
   | Name | Unit |
   | --- | --- |
-  | `thrust_coefficient` | 1 |
-  | `characteristic_velocity` | m/s |
-
+`thrust_coefficient` 1; `characteristic_velocity` m/s
 - **Result:** The specific impulse in seconds.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2029,14 +1998,7 @@ CALL STATIC "rm_comp_nozzle_specific_impulse" USING BY VALUE D-1 D-2 BY REFERENC
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `back_pressure` | Pa |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-  | `discharge_coefficient` | no unit |
-
+`area` m^2; `p0` Pa; `t0` K; `back_pressure` Pa; `k` no unit; `r` J/(kg K); `discharge_coefficient` no unit
 - **Result:** The pair (mass flow in kg/s, choked). `out` holds 2 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2064,9 +2026,7 @@ CALL STATIC "rm_comp_nozzle_discharge_mass_flow" USING BY VALUE D-1 D-2 D-3 D-4 
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `k` no unit
 - **Result:** The triple (r1, r2, r3) (no unit). `out` holds 3 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2089,10 +2049,7 @@ CALL STATIC "rm_comp_nozzle_pressure_ratios" USING BY VALUE D-1 D-2 BY REFERENCE
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock). `out` holds 4 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2116,11 +2073,7 @@ CALL STATIC "rm_comp_nozzle_shock_location" USING BY VALUE D-1 D-2 D-3 BY REFERE
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `t` | K |
-  | `z` | no unit |
-
+`p1` Pa; `p2` Pa; `t` K; `z` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2145,13 +2098,7 @@ CALL STATIC "rm_comp_isothermal_work_compression" USING BY VALUE D-1 D-2 D-3 D-4
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `k` | no unit |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `k` no unit; `p1` Pa; `p2` Pa; `z` no unit; `eta` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2178,12 +2125,7 @@ CALL STATIC "rm_comp_isentropic_work_compression" USING BY VALUE D-1 D-2 D-3 D-4
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `k` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `p1` Pa; `p2` Pa; `k` no unit; `eta` no unit
 - **Result:** Outlet temperature in K.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2209,9 +2151,7 @@ CALL STATIC "rm_comp_isentropic_t_rise_compression" USING BY VALUE D-1 D-2 D-3 D
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`k` no unit; `eta_p` no unit
 - **Result:** The exponent `n`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2234,9 +2174,7 @@ CALL STATIC "rm_comp_polytropic_exponent" USING BY VALUE D-1 D-2 BY REFERENCE OU
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `n` | no unit |
-
+`k` no unit; `n` no unit
 - **Result:** `eta_p` in (0, 1].
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2259,10 +2197,7 @@ CALL STATIC "rm_comp_polytropic_efficiency_from_exponent" USING BY VALUE D-1 D-2
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_p` no unit
 - **Result:** `eta_s`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2286,10 +2221,7 @@ CALL STATIC "rm_comp_isentropic_efficiency_from_polytropic" USING BY VALUE D-1 D
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_s` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_s` no unit
 - **Result:** `eta_p`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2313,9 +2245,7 @@ CALL STATIC "rm_comp_polytropic_efficiency_from_isentropic" USING BY VALUE D-1 D
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_flow` | mol/s |
-
+`work_per_mol` J/mol; `molar_flow` mol/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2338,10 +2268,7 @@ CALL STATIC "rm_comp_compression_power" USING BY VALUE D-1 D-2 BY REFERENCE OUT-
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_mass` | kg/mol |
-  | `mass_flow` | kg/s |
-
+`work_per_mol` J/mol; `molar_mass` kg/mol; `mass_flow` kg/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2365,10 +2292,7 @@ CALL STATIC "rm_comp_compression_power_mass" USING BY VALUE D-1 D-2 D-3 BY REFER
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** A `NozzleRegime` value. The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2392,19 +2316,7 @@ CALL STATIC "rm_comp_nozzle_regime" USING BY VALUE D-1 D-2 D-3 BY REFERENCE OUT-
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The volume flow in m^3/s at the standard state.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2425,18 +2337,7 @@ CALL STATIC "rm_comp_pipeline_flow" USING BY VALUE WS-FORMULA BY REFERENCE PIPE-
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa
 - **Result:** `out` holds the eight flows in m^3/s. `out` holds 8 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2457,20 +2358,7 @@ CALL STATIC "rm_comp_pipeline_flow_all" USING BY REFERENCE PIPE-IN BY REFERENCE 
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The inlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2491,20 +2379,7 @@ CALL STATIC "rm_comp_pipeline_inlet_pressure" USING BY VALUE WS-FORMULA BY REFER
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The outlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2525,20 +2400,7 @@ CALL STATIC "rm_comp_pipeline_outlet_pressure" USING BY VALUE WS-FORMULA BY REFE
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The length in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2559,20 +2421,7 @@ CALL STATIC "rm_comp_pipeline_length" USING BY VALUE WS-FORMULA BY REFERENCE PIP
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The diameter in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2593,8 +2442,7 @@ CALL STATIC "rm_comp_pipeline_diameter" USING BY VALUE WS-FORMULA BY REFERENCE P
 
   | Name | Unit |
   | --- | --- |
-  | `loss` | 1 |
-
+`loss` 1
 - **Result:** The ratio `p1 / p2*` (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2616,14 +2464,7 @@ CALL STATIC "rm_comp_isothermal_choke_pressure_ratio" USING BY VALUE D-1 BY REFE
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p1` Pa; `p2` Pa; `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** `IsothermalFlow` with `mass_flux` (kg/(m^2 s)), `outlet_pressure` (Pa) and `choked`. `out` holds 3 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2651,14 +2492,7 @@ CALL STATIC "rm_comp_isothermal_mass_flux" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `mass_flux` | kg/(m^2 s) |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p1` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** The outlet pressure `p2` (Pa).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2686,14 +2520,7 @@ CALL STATIC "rm_comp_isothermal_outlet_pressure" USING BY VALUE D-1 D-2 D-3 D-4 
 
   | Name | Unit |
   | --- | --- |
-  | `p2` | Pa |
-  | `mass_flux` | kg/(m^2 s) |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p2` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** The inlet pressure `p1` (Pa).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2721,13 +2548,7 @@ CALL STATIC "rm_comp_isothermal_inlet_pressure" USING BY VALUE D-1 D-2 D-3 D-4 D
 
   | Name | Unit |
   | --- | --- |
-  | `gamma` | 1 |
-  | `p1` | Pa |
-  | `t1` | K |
-  | `p2` | Pa |
-  | `gas_constant` | J/(kg K) |
-  | `loss` | 1 |
-
+`gamma` 1; `p1` Pa; `t1` K; `p2` Pa; `gas_constant` J/(kg K); `loss` 1
 - **Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`. `out` holds 6 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -2754,11 +2575,7 @@ CALL STATIC "rm_comp_adiabatic_mass_flux" USING BY VALUE D-1 D-2 D-3 D-4 D-5 D-6
 
   | Name | Unit |
   | --- | --- |
-  | `mass_flow` | kg/s |
-  | `gas_constant` | J/(kg K) |
-  | `reference_pressure` | Pa |
-  | `reference_temperature` | K |
-
+`mass_flow` kg/s; `gas_constant` J/(kg K); `reference_pressure` Pa; `reference_temperature` K
 - **Result:** The volume flow in m^3/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.

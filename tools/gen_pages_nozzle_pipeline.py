@@ -119,9 +119,9 @@ def main() -> None:
             numbers = [a for t, a in args]
             values = example
         count = len(results)
-        units = "".join(f"  | `{n}` | {xg.UNITS.get(n, 'no unit')} |\n" for n in numbers)
-        if pipeline:
-            units += "  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |\n" if name != "pipeline_flow_all" else ""
+        units = "; ".join(f"`{n}` {xg.UNITS.get(n, 'no unit')}" for n in numbers)
+        if pipeline and name != "pipeline_flow_all":
+            units += "; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)"
         shown = ", ".join(num(r) for r in results)
         arrnote = f" `out` holds {count} numbers, in the order of the C header." if count > 1 else ""
         if out_type == "int32_t":

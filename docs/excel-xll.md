@@ -363,9 +363,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `mach` | no unit |
-  | `k` | no unit |
-
+`mach` no unit; `k` no unit
 - **Result:** The dimensionless mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -386,8 +384,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The dimensionless choked mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -408,13 +405,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `mach` | no unit |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`area` m^2; `mach` no unit; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -435,12 +426,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`throat_area` m^2; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -461,12 +447,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `mdot` | kg/s |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`mdot` kg/s; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The throat area in m^2.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -487,8 +468,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The critical ratio p*/p0 (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -509,10 +489,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `ambient_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `ambient_pressure_ratio` no unit; `k` no unit
 - **Result:** The thrust coefficient (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -533,10 +510,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `coefficient` | 1 |
-
+`throat_area` m^2; `p0` Pa; `coefficient` 1
 - **Result:** The thrust in N.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -557,10 +531,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The characteristic velocity in m/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -581,9 +552,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `thrust_coefficient` | 1 |
-  | `characteristic_velocity` | m/s |
-
+`thrust_coefficient` 1; `characteristic_velocity` m/s
 - **Result:** The specific impulse in seconds.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -604,14 +573,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `back_pressure` | Pa |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-  | `discharge_coefficient` | no unit |
-
+`area` m^2; `p0` Pa; `t0` K; `back_pressure` Pa; `k` no unit; `r` J/(kg K); `discharge_coefficient` no unit
 - **Result:** The pair (mass flow in kg/s, choked). `out` holds 2 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -632,9 +594,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `k` no unit
 - **Result:** The triple (r1, r2, r3) (no unit). `out` holds 3 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -655,10 +615,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock). `out` holds 4 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -679,11 +636,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `t` | K |
-  | `z` | no unit |
-
+`p1` Pa; `p2` Pa; `t` K; `z` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -704,13 +657,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `k` | no unit |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `k` no unit; `p1` Pa; `p2` Pa; `z` no unit; `eta` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -731,12 +678,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `k` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `p1` Pa; `p2` Pa; `k` no unit; `eta` no unit
 - **Result:** Outlet temperature in K.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -757,9 +699,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`k` no unit; `eta_p` no unit
 - **Result:** The exponent `n`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -780,9 +720,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `n` | no unit |
-
+`k` no unit; `n` no unit
 - **Result:** `eta_p` in (0, 1].
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -803,10 +741,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_p` no unit
 - **Result:** `eta_s`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -827,10 +762,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_s` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_s` no unit
 - **Result:** `eta_p`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -851,9 +783,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_flow` | mol/s |
-
+`work_per_mol` J/mol; `molar_flow` mol/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -874,10 +804,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_mass` | kg/mol |
-  | `mass_flow` | kg/s |
-
+`work_per_mol` J/mol; `molar_mass` kg/mol; `mass_flow` kg/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -898,10 +825,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** A `NozzleRegime` value. The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -922,19 +846,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The volume flow in m^3/s at the standard state.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -955,18 +867,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa
 - **Result:** `out` holds the eight flows in m^3/s. `out` holds 8 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -987,20 +888,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The inlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1021,20 +909,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The outlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1055,20 +930,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The length in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1089,20 +951,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The diameter in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1123,8 +972,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `loss` | 1 |
-
+`loss` 1
 - **Result:** The ratio `p1 / p2*` (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1145,14 +993,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p1` Pa; `p2` Pa; `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** `IsothermalFlow` with `mass_flux` (kg/(m^2 s)), `outlet_pressure` (Pa) and `choked`. `out` holds 3 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1173,14 +1014,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `mass_flux` | kg/(m^2 s) |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p1` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** The outlet pressure `p2` (Pa).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1201,14 +1035,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `p2` | Pa |
-  | `mass_flux` | kg/(m^2 s) |
-  | `temperature` | K |
-  | `gas_constant` | J/(kg K) |
-  | `friction_factor` | 1 |
-  | `length` | m |
-  | `diameter` | m |
-
+`p2` Pa; `mass_flux` kg/(m^2 s); `temperature` K; `gas_constant` J/(kg K); `friction_factor` 1; `length` m; `diameter` m
 - **Result:** The inlet pressure `p1` (Pa).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1229,13 +1056,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `gamma` | 1 |
-  | `p1` | Pa |
-  | `t1` | K |
-  | `p2` | Pa |
-  | `gas_constant` | J/(kg K) |
-  | `loss` | 1 |
-
+`gamma` 1; `p1` Pa; `t1` K; `p2` Pa; `gas_constant` J/(kg K); `loss` 1
 - **Result:** `AdiabaticFlow` with `mass_flux`, `mach1`, `mach2`, `temperature2` (K), `outlet_pressure` and `choked`. `out` holds 6 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1256,11 +1077,7 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 
   | Name | Unit |
   | --- | --- |
-  | `mass_flow` | kg/s |
-  | `gas_constant` | J/(kg K) |
-  | `reference_pressure` | Pa |
-  | `reference_temperature` | K |
-
+`mass_flow` kg/s; `gas_constant` J/(kg K); `reference_pressure` Pa; `reference_temperature` K
 - **Result:** The volume flow in m^3/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.

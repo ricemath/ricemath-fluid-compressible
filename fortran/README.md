@@ -1046,9 +1046,7 @@ Each call below also accepts a last argument `detail`.
 
   | Name | Unit |
   | --- | --- |
-  | `mach` | no unit |
-  | `k` | no unit |
-
+`mach` no unit; `k` no unit
 - **Result:** The dimensionless mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1069,8 +1067,7 @@ call nozzle_mass_flow_parameter(2_c_double, 1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The dimensionless choked mass flow (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1091,13 +1088,7 @@ call nozzle_choked_flow_parameter(1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `mach` | no unit |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`area` m^2; `mach` no unit; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1118,12 +1109,7 @@ call nozzle_mass_flow(0.001_c_double, 1_c_double, 1000000_c_double, 300_c_double
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`throat_area` m^2; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The mass flow in kg/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1144,12 +1130,7 @@ call nozzle_choked_mass_flow(0.001_c_double, 1000000_c_double, 300_c_double, 1.4
 
   | Name | Unit |
   | --- | --- |
-  | `mdot` | kg/s |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`mdot` kg/s; `p0` Pa; `t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The throat area in m^2.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1170,8 +1151,7 @@ call nozzle_throat_area_for_mass_flow(2_c_double, 1000000_c_double, 300_c_double
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-
+`k` no unit
 - **Result:** The critical ratio p*/p0 (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1192,10 +1172,7 @@ call nozzle_critical_pressure_ratio(1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `ambient_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `ambient_pressure_ratio` no unit; `k` no unit
 - **Result:** The thrust coefficient (no unit).
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1216,10 +1193,7 @@ call nozzle_thrust_coefficient(2_c_double, 0.05_c_double, 1.4_c_double, out, sta
 
   | Name | Unit |
   | --- | --- |
-  | `throat_area` | m^2 |
-  | `p0` | Pa |
-  | `coefficient` | 1 |
-
+`throat_area` m^2; `p0` Pa; `coefficient` 1
 - **Result:** The thrust in N.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1240,10 +1214,7 @@ call nozzle_thrust(0.001_c_double, 1000000_c_double, 1.5_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `t0` | K |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-
+`t0` K; `k` no unit; `r` J/(kg K)
 - **Result:** The characteristic velocity in m/s.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1264,9 +1235,7 @@ call nozzle_characteristic_velocity(3000_c_double, 1.2_c_double, 400_c_double, o
 
   | Name | Unit |
   | --- | --- |
-  | `thrust_coefficient` | 1 |
-  | `characteristic_velocity` | m/s |
-
+`thrust_coefficient` 1; `characteristic_velocity` m/s
 - **Result:** The specific impulse in seconds.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1287,14 +1256,7 @@ call nozzle_specific_impulse(1.5_c_double, 1689_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `area` | m^2 |
-  | `p0` | Pa |
-  | `t0` | K |
-  | `back_pressure` | Pa |
-  | `k` | no unit |
-  | `r` | J/(kg K) |
-  | `discharge_coefficient` | no unit |
-
+`area` m^2; `p0` Pa; `t0` K; `back_pressure` Pa; `k` no unit; `r` J/(kg K); `discharge_coefficient` no unit
 - **Result:** The pair (mass flow in kg/s, choked). `out` holds 2 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1315,9 +1277,7 @@ call nozzle_discharge_mass_flow(0.001_c_double, 1000000_c_double, 300_c_double, 
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `k` no unit
 - **Result:** The triple (r1, r2, r3) (no unit). `out` holds 3 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1338,10 +1298,7 @@ call nozzle_pressure_ratios(2_c_double, 1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** The tuple (shock Mach number, shock area ratio A/A*, exit Mach number, total pressure ratio across the shock). `out` holds 4 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1362,11 +1319,7 @@ call nozzle_shock_location(2_c_double, 0.6_c_double, 1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `t` | K |
-  | `z` | no unit |
-
+`p1` Pa; `p2` Pa; `t` K; `z` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1387,13 +1340,7 @@ call isothermal_work_compression(100000_c_double, 1000000_c_double, 300_c_double
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `k` | no unit |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `k` no unit; `p1` Pa; `p2` Pa; `z` no unit; `eta` no unit
 - **Result:** Work in J/mol.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1414,12 +1361,7 @@ call isentropic_work_compression(300_c_double, 1.4_c_double, 100000_c_double, 10
 
   | Name | Unit |
   | --- | --- |
-  | `t1` | K |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `k` | no unit |
-  | `eta` | no unit |
-
+`t1` K; `p1` Pa; `p2` Pa; `k` no unit; `eta` no unit
 - **Result:** Outlet temperature in K.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1440,9 +1382,7 @@ call isentropic_t_rise_compression(286.8_c_double, 54050_c_double, 432400_c_doub
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`k` no unit; `eta_p` no unit
 - **Result:** The exponent `n`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1463,9 +1403,7 @@ call polytropic_exponent(1.4_c_double, 0.78_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `k` | no unit |
-  | `n` | no unit |
-
+`k` no unit; `n` no unit
 - **Result:** `eta_p` in (0, 1].
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1486,10 +1424,7 @@ call polytropic_efficiency_from_exponent(1.4_c_double, 1.5_c_double, out, status
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_p` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_p` no unit
 - **Result:** `eta_s`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1510,10 +1445,7 @@ call isentropic_efficiency_from_polytropic(10_c_double, 1.4_c_double, 0.78_c_dou
 
   | Name | Unit |
   | --- | --- |
-  | `pressure_ratio` | no unit |
-  | `k` | no unit |
-  | `eta_s` | no unit |
-
+`pressure_ratio` no unit; `k` no unit; `eta_s` no unit
 - **Result:** `eta_p`.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1534,9 +1466,7 @@ call polytropic_efficiency_from_isentropic(10_c_double, 1.4_c_double, 0.7_c_doub
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_flow` | mol/s |
-
+`work_per_mol` J/mol; `molar_flow` mol/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1557,10 +1487,7 @@ call compression_power(5000_c_double, 3_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `work_per_mol` | J/mol |
-  | `molar_mass` | kg/mol |
-  | `mass_flow` | kg/s |
-
+`work_per_mol` J/mol; `molar_mass` kg/mol; `mass_flow` kg/s
 - **Result:** Power in W.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1581,10 +1508,7 @@ call compression_power_mass(5000_c_double, 0.016_c_double, 2_c_double, out, stat
 
   | Name | Unit |
   | --- | --- |
-  | `area_ratio` | no unit |
-  | `back_pressure_ratio` | no unit |
-  | `k` | no unit |
-
+`area_ratio` no unit; `back_pressure_ratio` no unit; `k` no unit
 - **Result:** A `NozzleRegime` value. The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1605,19 +1529,7 @@ call nozzle_regime(2_c_double, 0.6_c_double, 1.4_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The volume flow in m^3/s at the standard state.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1640,18 +1552,7 @@ call pipeline_flow(0_c_int32_t, input, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa
 - **Result:** `out` holds the eight flows in m^3/s. `out` holds 8 numbers, in the order of the C header.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1674,20 +1575,7 @@ call pipeline_flow_all(input, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The inlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1710,20 +1598,7 @@ call pipeline_inlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, st
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The outlet pressure in Pa.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1746,20 +1621,7 @@ call pipeline_outlet_pressure(0_c_int32_t, input, 34.8666199205_c_double, out, s
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The length in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
@@ -1782,20 +1644,7 @@ call pipeline_length(0_c_int32_t, input, 34.8666199205_c_double, out, status)
 
   | Name | Unit |
   | --- | --- |
-  | `sg` | 1 |
-  | `t_avg` | K |
-  | `length` | m |
-  | `diameter` | m |
-  | `p1` | Pa |
-  | `p2` | Pa |
-  | `z_avg` | no unit |
-  | `efficiency` | no unit |
-  | `viscosity` | Pa s |
-  | `t_std` | K |
-  | `p_std` | Pa |
-  | `q` | m^3/s |
-  | `formula` | no unit; 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT |
-
+`sg` 1; `t_avg` K; `length` m; `diameter` m; `p1` Pa; `p2` Pa; `z_avg` no unit; `efficiency` no unit; `viscosity` Pa s; `t_std` K; `p_std` Pa; `q` m^3/s; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)
 - **Result:** The diameter in m.
 - **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel).
   - An input is outside its allowed range (invalid input). Correct the input and call again.
