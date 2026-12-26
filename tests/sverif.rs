@@ -73,7 +73,11 @@ fn fresh_worst<T: Float>() -> (Vec<String>, usize, (f64, String)) {
     let f64_type = T::MANTISSA_DIGITS == 53;
     let cs = t.col(["scale_f32", "scale_f64"][usize::from(f64_type)]);
     let mut failures = Vec::new();
+    let cm = t.col("more");
     for r in &t.rows {
+        if field(r, cm) != "-" {
+            continue; // rows of the families added since 2026-12-07: `fresh_new`
+        }
         let name = field(r, cf);
         let (o, scale) = (num(field(r, co)), num(field(r, cs)));
         let bound = k_of(&fixture, name) * T::EPSILON.to_f64() * scale;
@@ -105,6 +109,95 @@ fn fresh_worst<T: Float>() -> (Vec<String>, usize, (f64, String)) {
         }
     }
     (failures, t.rows.len(), worst)
+}
+
+type S<T> = Result<T, String>;
+
+/// One function of the families added since 2026-12-07 (D1.18 to D1.27), at the type of `a`.
+fn call_new<T: Float>(name: &str, a: &[T]) -> S<T> {
+    fn e<X: core::fmt::Debug>(r: Result<X, impl core::fmt::Debug>) -> S<X> {
+        r.map_err(|x| format!("{x:?}"))
+    }
+    use ricemath_fluid_compressible::{compression as c, nozzle as n, pipe_flow as p, vibrational as v};
+    let (n6, n7) = (<[T; 6]>::try_from(&a[..a.len().min(6)]), a.len() == 7);
+    match name {
+        "isothermal_work_compression" => e(c::isothermal_work_compression(a[0], a[1], a[2], a[3])),
+        "isentropic_work_compression" => e(c::isentropic_work_compression(a[0], a[1], a[2], a[3], a[4], a[5])),
+        "isentropic_t_rise_compression" => e(c::isentropic_t_rise_compression(a[0], a[1], a[2], a[3], a[4])),
+        "polytropic_exponent" => e(c::polytropic_exponent(a[0], a[1])),
+        "polytropic_efficiency_from_exponent" => e(c::polytropic_efficiency_from_exponent(a[0], a[1])),
+        "isentropic_efficiency_from_polytropic" => e(c::isentropic_efficiency_from_polytropic(a[0], a[1], a[2])),
+        "polytropic_efficiency_from_isentropic" => e(c::polytropic_efficiency_from_isentropic(a[0], a[1], a[2])),
+        "compression_power" => e(c::compression_power(a[0], a[1])),
+        "compression_power_mass" => e(c::compression_power_mass(a[0], a[1], a[2])),
+        "isothermal_work_compression_u_std" => {
+            e(c::isothermal_work_compression_u([a[0], a[1], a[2], a[3]], [a[4], a[5], a[6], a[7]]).map(|u| u.std_dev))
+        }
+        "isentropic_work_compression_u_std" if n6.is_ok() => {
+            let sd = [a[6], a[7], a[8], a[9], a[10], a[11]];
+            e(c::isentropic_work_compression_u(n6.unwrap(), sd).map(|u| u.std_dev))
+        }
+        "mass_flow" => e(n::mass_flow(a[0], a[1], a[2], a[3], a[4], a[5])),
+        "choked_mass_flow" => e(n::choked_mass_flow(a[0], a[1], a[2], a[3], a[4])),
+        "throat_area_for_mass_flow" => e(n::throat_area_for_mass_flow(a[0], a[1], a[2], a[3], a[4])),
+        "critical_pressure_ratio" => e(n::critical_pressure_ratio(a[0])),
+        "characteristic_velocity" => e(n::characteristic_velocity(a[0], a[1], a[2])),
+        "isothermal_choke_pressure_ratio" => e(p::isothermal_choke_pressure_ratio(a[0])),
+        "isothermal_mass_flux_value" if n7 => {
+            e(p::isothermal_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5], a[6]).map(|f| f.mass_flux))
+        }
+        "isothermal_outlet_pressure" if n7 => {
+            e(p::isothermal_outlet_pressure(a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
+        }
+        "volumetric_flow_at_reference" => e(p::volumetric_flow_at_reference(a[0], a[1], a[2], a[3])),
+        "vibrational_gamma" => e(v::vibrational_gamma(a[0], a[1], a[2])),
+        "shock_polar_velocity_u" => e(shock_polar::shock_polar_velocity(a[0], a[1], a[2]).map(|x| x.0)),
+        "shock_polar_velocity_v" => e(shock_polar::shock_polar_velocity(a[0], a[1], a[2]).map(|x| x.1)),
+        "shock_polar_pressure_theta" => e(shock_polar::shock_polar_pressure(a[0], a[1], a[2]).map(|x| x.0)),
+        "shock_polar_pressure_p" => e(shock_polar::shock_polar_pressure(a[0], a[1], a[2]).map(|x| x.1)),
+        _ => panic!("unknown function {name}"),
+    }
+}
+
+/// D7.7: every row of the new families (column `more` is not `-`) against its mpmath value. The
+/// bound is `TOL_F64` or `TOL_F32` of the value; the failures are returned with the worst ratio.
+fn fresh_new<T: Float>(tol: f64) -> (Vec<String>, usize, f64) {
+    let t = Table::read_file("../sverif/generated/fresh_points.tsv");
+    let (cf, co, cm) = (t.col("function"), t.col("o"), t.col("more"));
+    let (mut failures, mut n, mut worst) = (Vec::new(), 0, 0.0_f64);
+    for r in &t.rows {
+        if field(r, cm) == "-" {
+            continue;
+        }
+        n += 1;
+        let (name, o) = (field(r, cf), num(field(r, co)));
+        let a: Vec<T> = field(r, cm).split(';').map(|x| T::from_f64(num(x))).collect();
+        match call_new::<T>(name, &a) {
+            Err(e) => failures.push(format!("{name} {}: expected {o:e}, got {e}", field(r, cm))),
+            Ok(y) => {
+                let ratio = (y.to_f64() - o).abs() / (tol * o.abs());
+                worst = worst.max(ratio);
+                if ratio > 1.0 {
+                    failures.push(format!("{name} {}: got {:e} oracle {o:e} ({ratio:.2} bounds)", field(r, cm), y.to_f64()));
+                }
+            }
+        }
+    }
+    (failures, n, worst)
+}
+
+#[test]
+fn fresh_points_new_f64() {
+    let (failures, n, worst) = fresh_new::<f64>(1e-10);
+    println!("f64: {n} rows, worst {worst:.3} bounds");
+    assert!(n >= 100 && failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
+}
+
+#[test]
+fn fresh_points_new_f32() {
+    let (failures, n, worst) = fresh_new::<f32>(2e-5);
+    println!("f32: {n} rows, worst {worst:.3} bounds");
+    assert!(n >= 100 && failures.is_empty(), "{} failures:\n{}", failures.len(), failures.join("\n"));
 }
 
 /// D7.3: the largest fresh-row error is inside the C9 bound; `--nocapture` prints it in bound units.
