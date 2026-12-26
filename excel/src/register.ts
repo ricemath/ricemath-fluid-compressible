@@ -12,7 +12,10 @@ declare const CustomFunctions: {
 };
 
 export const registrations = Object.fromEntries(
-  Object.entries({ ...functions, ...highSpeed, ...nozzlePipeline }).map(([name, fn]) => [name.toUpperCase(), fn]),
+  Object.entries({ ...functions, ...highSpeed, ...nozzlePipeline }).map(([name, fn]) => [
+    name.toUpperCase(),
+    fn,
+  ]),
 );
 
 export async function register(): Promise<void> {

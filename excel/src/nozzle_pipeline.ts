@@ -127,7 +127,15 @@ export function nozzle_discharge_mass_flow(
   discharge_coefficient: number,
 ): number[][] {
   return call((): number[][] => {
-    const flow = engine().nozzle.f64.dischargeMassFlow(area, p0, t0, back_pressure, k, r, discharge_coefficient);
+    const flow = engine().nozzle.f64.dischargeMassFlow(
+      area,
+      p0,
+      t0,
+      back_pressure,
+      k,
+      r,
+      discharge_coefficient,
+    );
     return [[flow.massFlow, flow.choked ? 1 : 0]];
   });
 }
@@ -168,7 +176,9 @@ export function nozzle_shock_location(
   back_pressure_ratio: number,
   k: number,
 ): number[][] {
-  return call((): number[][] => [Object.values(engine().nozzle.f64.shockLocation(area_ratio, back_pressure_ratio, k))]);
+  return call((): number[][] => [
+    Object.values(engine().nozzle.f64.shockLocation(area_ratio, back_pressure_ratio, k)),
+  ]);
 }
 
 /** Tells you the thrust coefficient of a nozzle for an ambient pressure.
@@ -183,7 +193,9 @@ export function nozzle_thrust_coefficient(
   ambient_pressure_ratio: number,
   k: number,
 ): number {
-  return call((): number => engine().nozzle.f64.thrustCoefficient(area_ratio, ambient_pressure_ratio, k));
+  return call((): number =>
+    engine().nozzle.f64.thrustCoefficient(area_ratio, ambient_pressure_ratio, k),
+  );
 }
 
 /** Tells you the thrust from the throat area, the chamber pressure and the thrust coefficient.
@@ -218,7 +230,9 @@ export function nozzle_specific_impulse(
   thrust_coefficient: number,
   characteristic_velocity: number,
 ): number {
-  return call((): number => engine().nozzle.f64.specificImpulse(thrust_coefficient, characteristic_velocity));
+  return call((): number =>
+    engine().nozzle.f64.specificImpulse(thrust_coefficient, characteristic_velocity),
+  );
 }
 
 /** Tells you the work to compress one mole of gas at constant temperature.
@@ -251,7 +265,9 @@ export function isentropic_work_compression(
   z: number,
   eta: number,
 ): number {
-  return call((): number => engine().compression.f64.isentropicWorkCompression(t1, k, p1, p2, z, eta));
+  return call((): number =>
+    engine().compression.f64.isentropicWorkCompression(t1, k, p1, p2, z, eta),
+  );
 }
 
 /** Tells you how much the gas temperature rises in a compressor.
@@ -270,7 +286,9 @@ export function isentropic_t_rise_compression(
   k: number,
   eta: number,
 ): number {
-  return call((): number => engine().compression.f64.isentropicTRiseCompression(t1, p1, p2, k, eta));
+  return call((): number =>
+    engine().compression.f64.isentropicTRiseCompression(t1, p1, p2, k, eta),
+  );
 }
 
 /** Tells you the polytropic exponent for a polytropic efficiency.
@@ -305,7 +323,9 @@ export function isentropic_efficiency_from_polytropic(
   k: number,
   eta_p: number,
 ): number {
-  return call((): number => engine().compression.f64.isentropicEfficiencyFromPolytropic(pressure_ratio, k, eta_p));
+  return call((): number =>
+    engine().compression.f64.isentropicEfficiencyFromPolytropic(pressure_ratio, k, eta_p),
+  );
 }
 
 /** Tells you the polytropic efficiency of a compressor from its isentropic efficiency and its pressure ratio.
@@ -320,7 +340,9 @@ export function polytropic_efficiency_from_isentropic(
   k: number,
   eta_s: number,
 ): number {
-  return call((): number => engine().compression.f64.polytropicEfficiencyFromIsentropic(pressure_ratio, k, eta_s));
+  return call((): number =>
+    engine().compression.f64.polytropicEfficiencyFromIsentropic(pressure_ratio, k, eta_s),
+  );
 }
 
 /** Tells you the power of a compressor from the work per mole and the molar flow.
@@ -345,7 +367,9 @@ export function compression_power_mass(
   molar_mass: number,
   mass_flow: number,
 ): number {
-  return call((): number => engine().compression.f64.compressionPowerMass(work_per_mol, molar_mass, mass_flow));
+  return call((): number =>
+    engine().compression.f64.compressionPowerMass(work_per_mol, molar_mass, mass_flow),
+  );
 }
 
 /** Tells you the volume flow of natural gas in a long pipe from the pressures at both ends, with the formula that you name.
@@ -378,7 +402,21 @@ export function pipeline_flow(
   t_std: number,
   p_std: number,
 ): number {
-  return call((): number => engine().pipeline.f64.flow(formulaName(formula), { sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }));
+  return call((): number =>
+    engine().pipeline.f64.flow(formulaName(formula), {
+      sg: sg,
+      tAvg: t_avg,
+      length: length,
+      diameter: diameter,
+      p1: p1,
+      p2: p2,
+      zAvg: z_avg,
+      efficiency: efficiency,
+      viscosity: viscosity,
+      tStd: t_std,
+      pStd: p_std,
+    }),
+  );
 }
 
 /** Tells you the volume flow of the eight pipeline formulas for the same input.
@@ -409,7 +447,23 @@ export function pipeline_flow_all(
   t_std: number,
   p_std: number,
 ): number[][] {
-  return call((): number[][] => [Object.values(engine().pipeline.f64.flowAll({ sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }))]);
+  return call((): number[][] => [
+    Object.values(
+      engine().pipeline.f64.flowAll({
+        sg: sg,
+        tAvg: t_avg,
+        length: length,
+        diameter: diameter,
+        p1: p1,
+        p2: p2,
+        zAvg: z_avg,
+        efficiency: efficiency,
+        viscosity: viscosity,
+        tStd: t_std,
+        pStd: p_std,
+      }),
+    ),
+  ]);
 }
 
 /** Tells you the inlet pressure that gives the flow `q`, with the formula that you name.
@@ -445,7 +499,23 @@ export function pipeline_inlet_pressure(
   q: number,
 ): number {
   return call((): number =>
-    engine().pipeline.f64.inletPressure(formulaName(formula), { sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }, q),
+    engine().pipeline.f64.inletPressure(
+      formulaName(formula),
+      {
+        sg: sg,
+        tAvg: t_avg,
+        length: length,
+        diameter: diameter,
+        p1: p1,
+        p2: p2,
+        zAvg: z_avg,
+        efficiency: efficiency,
+        viscosity: viscosity,
+        tStd: t_std,
+        pStd: p_std,
+      },
+      q,
+    ),
   );
 }
 
@@ -482,7 +552,23 @@ export function pipeline_outlet_pressure(
   q: number,
 ): number {
   return call((): number =>
-    engine().pipeline.f64.outletPressure(formulaName(formula), { sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }, q),
+    engine().pipeline.f64.outletPressure(
+      formulaName(formula),
+      {
+        sg: sg,
+        tAvg: t_avg,
+        length: length,
+        diameter: diameter,
+        p1: p1,
+        p2: p2,
+        zAvg: z_avg,
+        efficiency: efficiency,
+        viscosity: viscosity,
+        tStd: t_std,
+        pStd: p_std,
+      },
+      q,
+    ),
   );
 }
 
@@ -519,7 +605,23 @@ export function pipeline_length(
   q: number,
 ): number {
   return call((): number =>
-    engine().pipeline.f64.length(formulaName(formula), { sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }, q),
+    engine().pipeline.f64.length(
+      formulaName(formula),
+      {
+        sg: sg,
+        tAvg: t_avg,
+        length: length,
+        diameter: diameter,
+        p1: p1,
+        p2: p2,
+        zAvg: z_avg,
+        efficiency: efficiency,
+        viscosity: viscosity,
+        tStd: t_std,
+        pStd: p_std,
+      },
+      q,
+    ),
   );
 }
 
@@ -556,6 +658,22 @@ export function pipeline_diameter(
   q: number,
 ): number {
   return call((): number =>
-    engine().pipeline.f64.diameter(formulaName(formula), { sg: sg, tAvg: t_avg, length: length, diameter: diameter, p1: p1, p2: p2, zAvg: z_avg, efficiency: efficiency, viscosity: viscosity, tStd: t_std, pStd: p_std }, q),
+    engine().pipeline.f64.diameter(
+      formulaName(formula),
+      {
+        sg: sg,
+        tAvg: t_avg,
+        length: length,
+        diameter: diameter,
+        p1: p1,
+        p2: p2,
+        zAvg: z_avg,
+        efficiency: efficiency,
+        viscosity: viscosity,
+        tStd: t_std,
+        pStd: p_std,
+      },
+      q,
+    ),
   );
 }

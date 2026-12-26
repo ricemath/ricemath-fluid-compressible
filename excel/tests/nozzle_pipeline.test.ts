@@ -10,7 +10,9 @@ assert.ok(path, "RICEMATH_FLUID_COMPRESSIBLE_WASM must name the wasm module");
 setEngine(await load(await readFile(path)));
 
 // The reference files of tests/ are read in place.
-const nozzle = (await readFile(new URL("../../tests/data/nozzle_reference.tsv", import.meta.url), "utf8"))
+const nozzle = (
+  await readFile(new URL("../../tests/data/nozzle_reference.tsv", import.meta.url), "utf8")
+)
   .split("\n")
   .filter((line): boolean => line !== "" && !line.startsWith("#"))
   .map((line): string[] => line.split("\t"));
@@ -23,13 +25,21 @@ for (const raw of refs.split("\n")) {
   const line = raw.trim();
   if (line.includes("const CASES:")) inside = true;
   else if (inside && line.startsWith("[")) {
-    cases.push(line.replace(/^\[|\],?$/g, "").split(",").map((x): number => Number(x.replaceAll("_", ""))));
+    cases.push(
+      line
+        .replace(/^\[|\],?$/g, "")
+        .split(",")
+        .map((x): number => Number(x.replaceAll("_", ""))),
+    );
   } else if (inside && line.startsWith("]")) inside = false;
 }
 
 function close(got: number | undefined, want: number | undefined, tol: number): void {
   assert.ok(got !== undefined && want !== undefined);
-  assert.ok(Math.abs(got - want) <= tol * Math.abs(want), `got ${String(got)}, want ${String(want)}`);
+  assert.ok(
+    Math.abs(got - want) <= tol * Math.abs(want),
+    `got ${String(got)}, want ${String(want)}`,
+  );
 }
 const names = [
   "weymouth",
@@ -43,8 +53,10 @@ const names = [
 ];
 
 await test("Given the nozzle reference rows, when the functions run, then they agree with tests/nozzle.rs", (): void => {
-  for (const r of rows("critical")) close(np.nozzle_critical_pressure_ratio(r[0] ?? 0), r[1], 1e-11);
-  for (const r of rows("param")) close(np.nozzle_mass_flow_parameter(r[1] ?? 0, r[0] ?? 0), r[2], 1e-11);
+  for (const r of rows("critical"))
+    close(np.nozzle_critical_pressure_ratio(r[0] ?? 0), r[1], 1e-11);
+  for (const r of rows("param"))
+    close(np.nozzle_mass_flow_parameter(r[1] ?? 0, r[0] ?? 0), r[2], 1e-11);
   for (const r of rows("cf")) {
     const tol = (r[1] ?? 0) < 1.01 ? 1e-8 : 1e-11;
     close(np.nozzle_thrust_coefficient(r[1] ?? 0, r[2] ?? 0, r[0] ?? 0), r[3], tol);
@@ -86,19 +98,52 @@ await test("Given the pipeline cases, when flow and the inverses run, then they 
   assert.equal(cases.length, 60);
   for (const r of cases) {
     const [f, sg, t, l, d, p1, p2, z, e, v, want] = r as [
-      number, number, number, number, number, number, number, number, number, number, number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
     ];
     const name = names[f] ?? "";
     close(np.pipeline_flow(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325), want, 1e-12);
-    close(np.pipeline_inlet_pressure(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), p1, 1e-10);
-    close(np.pipeline_outlet_pressure(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), p2, 1e-10);
+    close(
+      np.pipeline_inlet_pressure(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want),
+      p1,
+      1e-10,
+    );
+    close(
+      np.pipeline_outlet_pressure(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want),
+      p2,
+      1e-10,
+    );
     close(np.pipeline_length(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), l, 1e-10);
     close(np.pipeline_diameter(name, sg, t, l, d, p1, p2, z, e, v, 288.7, 101325, want), d, 1e-10);
   }
-  const all = np.pipeline_flow_all(0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325)[0];
+  const all = np.pipeline_flow_all(
+    0.693,
+    277.15,
+    160000,
+    0.34,
+    9e6,
+    2e6,
+    1,
+    1,
+    1e-5,
+    288.7,
+    101325,
+  )[0];
   assert.equal(all?.length, 8);
   names.forEach((name, i): void => {
-    assert.equal(all?.[i], np.pipeline_flow(name, 0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325));
+    assert.equal(
+      all?.[i],
+      np.pipeline_flow(name, 0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325),
+    );
   });
 });
 
@@ -117,11 +162,26 @@ await test("Given invalid input, when a function runs, then the cell gets #NUM! 
   assert.throws((): unknown => np.nozzle_shock_location(2, 0.95, 1.4), /#NUM!/);
   assert.throws((): unknown => np.compression_power(0, 1), /#NUM!/);
   assert.throws(
-    (): unknown => np.pipeline_flow("weymouth", 0, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325),
+    (): unknown =>
+      np.pipeline_flow("weymouth", 0, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325),
     /#NUM!/,
   );
   assert.throws(
-    (): unknown => np.pipeline_flow("no_such_formula", 0.693, 277.15, 160000, 0.34, 9e6, 2e6, 1, 1, 1e-5, 288.7, 101325),
+    (): unknown =>
+      np.pipeline_flow(
+        "no_such_formula",
+        0.693,
+        277.15,
+        160000,
+        0.34,
+        9e6,
+        2e6,
+        1,
+        1,
+        1e-5,
+        288.7,
+        101325,
+      ),
     /#VALUE!/,
   );
 });

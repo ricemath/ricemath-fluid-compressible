@@ -141,7 +141,9 @@ await test("Given the guide, when each example is replayed, then the shown resul
       const out = fn(
         ...args
           .split(",")
-          .map((x): number => (x.startsWith('"') ? (x.slice(1, -1) as unknown as number) : Number(x))),
+          .map((x): number =>
+            x.startsWith('"') ? (x.slice(1, -1) as unknown as number) : Number(x),
+          ),
       );
       // A function that returns one row is shown as its numbers, separated by a comma and a space.
       actual = Array.isArray(out)
