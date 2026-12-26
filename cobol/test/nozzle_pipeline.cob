@@ -551,7 +551,7 @@ INVALID-INPUTS.
     CALL STATIC "rm_comp_nozzle_critical_pressure_ratio" USING BY VALUE V (7)
         BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS
     PERFORM CHECK-INVALID
-    IF RM-FIELD (1:1) NOT = "k"
+    IF RM-FIELD (1:5) NOT = "gamma"
         ADD 1 TO WS-FAILURES
         DISPLAY "FAIL bad k is not named"
     END-IF
