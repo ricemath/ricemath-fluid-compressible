@@ -189,99 +189,106 @@ def java_ret(name, out_kind, single):
     return kind + ("[]" if name in COUNTS else "")
 
 
+JAVA_PRELUDE = [
+    "    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasFormula, boolean hasQ) {",
+    "        java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;",
+    "        List<java.lang.foreign.MemoryLayout> layouts = new ArrayList<>();",
+    "        if (hasFormula) layouts.add(ValueLayout.JAVA_INT);",
+    "        layouts.add(ValueLayout.ADDRESS);",
+    "        if (hasQ) layouts.add(number);",
+    "        layouts.add(ValueLayout.ADDRESS);",
+    "        layouts.add(ValueLayout.ADDRESS);",
+    "        return NativeLibrary.bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));",
+    "    }",
+    "",
+    "    private static Object pipelineCall(MethodHandle handle, boolean single, int count, Integer formula,",
+    "            double[] fields, Double q) {",
+    "        try (Arena arena = Arena.ofConfined()) {",
+    "            long width = single ? 4L : 8L;",
+    "            MemorySegment input = arena.allocate(width * fields.length, 8);",
+    "            for (int i = 0; i < fields.length; i++) {",
+    "                if (single) input.setAtIndex(ValueLayout.JAVA_FLOAT, i, (float) fields[i]);",
+    "                else input.setAtIndex(ValueLayout.JAVA_DOUBLE, i, fields[i]);",
+    "            }",
+    "            MemorySegment out = arena.allocate(width * count, 8);",
+    "            MemorySegment detail = arena.allocate(208, 8);",
+    "            List<Object> args = new ArrayList<>();",
+    "            if (formula != null) args.add(formula);",
+    "            args.add(input);",
+    "            if (q != null) args.add(single ? (Object) (float) q.doubleValue() : (Object) q);",
+    "            args.add(out);",
+    "            args.add(detail);",
+    "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
+    "            if (status != 0) throw new FluidCompressibleException(status, detail);",
+    "            return single ? out.toArray(ValueLayout.JAVA_FLOAT) : out.toArray(ValueLayout.JAVA_DOUBLE);",
+    "        }",
+    "    }",
+    "",
+    "    private static int computeInt(MethodHandle handle, Object... inputs) {",
+    "        try (Arena arena = Arena.ofConfined()) {",
+    "            MemorySegment out = arena.allocate(ValueLayout.JAVA_INT);",
+    "            MemorySegment detail = arena.allocate(208, 8);",
+    "            List<Object> args = new ArrayList<>(List.of(inputs));",
+    "            args.add(out);",
+    "            args.add(detail);",
+    "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
+    "            if (status != 0) throw new FluidCompressibleException(status, detail);",
+    "            return out.get(ValueLayout.JAVA_INT, 0);",
+    "        }",
+    "    }",
+    "",
+]
+
+
+def java_body(name, ins, single, const, count):
+    num = "float" if single else "double"
+    args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
+    if any(d.startswith("rm_comp_pipeline_input") for d, _ in ins):
+        q = "Double.valueOf(q)" if any(i == "q" for _, i in ins) else "null"
+        formula = "Integer.valueOf(formula)" if any(i == "formula" for _, i in ins) else "null"
+        call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
+        return f"        return (({num}[]) {call})[0];" if count == 1 else f"        return ({num}[]) {call};"
+    if name == "nozzle_regime":
+        return f"        return computeInt({const}, {args});"
+    if count > 1:
+        return f"        return {'computeMany32' if single else 'computeMany'}({const}, {count}, {args});"
+    return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
+
+
+def java_function(name, params):
+    lines = []
+    ins, out_kind = split(params)
+    pipeline = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
+    count = COUNTS.get(name, 1)
+    title = name.replace("_", " ")
+    for single in (False, True):
+        suffix = "_f32" if single else ""
+        sym = f"rm_comp_{name}{suffix}"
+        const = f"H_{name.upper()}{suffix.upper()}"
+        if pipeline:
+            has_q = any(i == "q" for _, i in ins)
+            has_f = any(i == "formula" for _, i in ins)
+            lines.append(f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});')
+        else:
+            lines.append(f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);')
+        lines.append("    /**")
+        lines.append(f"     * Computes {title} in {'float' if single else 'double'} precision." + (" See the double form for the units." if single else ""))
+        lines += doc_lines(name, ins, single, "     * ")
+        result = RESULTS[name].rstrip(".")
+        lines.append(f"     * @return {result[:1].lower() + result[1:]}" if not single else "     * @return computed value" + ("s" if name in COUNTS else ""))
+        lines.append("     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value")
+        lines.append("     */")
+        ret = java_ret(name, out_kind, single)
+        lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{")
+        lines.append(java_body(name, ins, single, const, count))
+        lines.append("    }")
+    return lines
+
+
 def java_block(base):
-    lines = [BEGIN, ""]
-    lines += [
-        "    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasFormula, boolean hasQ) {",
-        "        java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;",
-        "        List<java.lang.foreign.MemoryLayout> layouts = new ArrayList<>();",
-        "        if (hasFormula) layouts.add(ValueLayout.JAVA_INT);",
-        "        layouts.add(ValueLayout.ADDRESS);",
-        "        if (hasQ) layouts.add(number);",
-        "        layouts.add(ValueLayout.ADDRESS);",
-        "        layouts.add(ValueLayout.ADDRESS);",
-        "        return NativeLibrary.bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));",
-        "    }",
-        "",
-        "    private static Object pipelineCall(MethodHandle handle, boolean single, int count, Integer formula,",
-        "            double[] fields, Double q) {",
-        "        try (Arena arena = Arena.ofConfined()) {",
-        "            long width = single ? 4L : 8L;",
-        "            MemorySegment input = arena.allocate(width * fields.length, 8);",
-        "            for (int i = 0; i < fields.length; i++) {",
-        "                if (single) input.setAtIndex(ValueLayout.JAVA_FLOAT, i, (float) fields[i]);",
-        "                else input.setAtIndex(ValueLayout.JAVA_DOUBLE, i, fields[i]);",
-        "            }",
-        "            MemorySegment out = arena.allocate(width * count, 8);",
-        "            MemorySegment detail = arena.allocate(208, 8);",
-        "            List<Object> args = new ArrayList<>();",
-        "            if (formula != null) args.add(formula);",
-        "            args.add(input);",
-        "            if (q != null) args.add(single ? (Object) (float) q.doubleValue() : (Object) q);",
-        "            args.add(out);",
-        "            args.add(detail);",
-        "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
-        "            if (status != 0) throw new FluidCompressibleException(status, detail);",
-        "            return single ? out.toArray(ValueLayout.JAVA_FLOAT) : out.toArray(ValueLayout.JAVA_DOUBLE);",
-        "        }",
-        "    }",
-        "",
-        "    private static int computeInt(MethodHandle handle, Object... inputs) {",
-        "        try (Arena arena = Arena.ofConfined()) {",
-        "            MemorySegment out = arena.allocate(ValueLayout.JAVA_INT);",
-        "            MemorySegment detail = arena.allocate(208, 8);",
-        "            List<Object> args = new ArrayList<>(List.of(inputs));",
-        "            args.add(out);",
-        "            args.add(detail);",
-        "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
-        "            if (status != 0) throw new FluidCompressibleException(status, detail);",
-        "            return out.get(ValueLayout.JAVA_INT, 0);",
-        "        }",
-        "    }",
-        "",
-    ]
+    lines = [BEGIN, "", *JAVA_PRELUDE]
     for name, params in base.items():
-        ins, out_kind = split(params)
-        pipeline = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
-        count = COUNTS.get(name, 1)
-        title = name.replace("_", " ")
-        for single in (False, True):
-            suffix = "_f32" if single else ""
-            sym = f"rm_comp_{name}{suffix}"
-            const = f"H_{name.upper()}{suffix.upper()}"
-            if pipeline:
-                has_q = any(i == "q" for _, i in ins)
-                has_f = any(i == "formula" for _, i in ins)
-                lines.append(f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});')
-            else:
-                lines.append(f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);')
-            lines.append("    /**")
-            lines.append(f"     * Computes {title} in {'float' if single else 'double'} precision." + (" See the double form for the units." if single else ""))
-            lines += doc_lines(name, ins, single, "     * ")
-            result = RESULTS[name].rstrip(".")
-            lines.append(f"     * @return {result[:1].lower() + result[1:]}" if not single else "     * @return computed value" + ("s" if name in COUNTS else ""))
-            lines.append("     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value")
-            lines.append("     */")
-            ret = java_ret(name, out_kind, single)
-            lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{")
-            args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
-            if pipeline:
-                has_q = any(i == "q" for _, i in ins)
-                q = "Double.valueOf(q)" if has_q else "null"
-                formula = "Integer.valueOf(formula)" if any(i == "formula" for _, i in ins) else "null"
-                call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
-                if count == 1:
-                    lines.append(f"        return (({'float' if single else 'double'}[]) {call})[0];")
-                else:
-                    lines.append(f"        return ({'float' if single else 'double'}[]) {call};")
-            elif name == "nozzle_regime":
-                lines.append(f"        return computeInt({const}, {args});")
-            elif count > 1:
-                helper = "computeMany32" if single else "computeMany"
-                lines.append(f"        return {helper}({const}, {count}, {args});")
-            else:
-                lines.append(f"        return compute({const}, {str(single).lower()}, {args}).{'float' if single else 'double'}Value();")
-            lines.append("    }")
+        lines += java_function(name, params)
     lines += ["", END]
     return "\n".join(lines) + "\n"
 
@@ -378,8 +385,7 @@ def cs_api(base):
             else:
                 call_args.append(f"out {num} result")
             call_args.append("ref detail")
-            out.append(f"        int status = Native.{sym}({', '.join(call_args)});")
-            out.append("        Check(status, in detail);")
+            out.append(f"        Check(Native.{sym}({', '.join(call_args)}), in detail);")
             out.append("        return result;")
             out.append("    }")
     out += ["}", ""]
@@ -401,15 +407,12 @@ def section(name, params, plain, lang):
         if name == "nozzle_regime":
             return "int"
         return num + ("[]" if count > 1 else "")
-    lines = [f"### {fn}", "", f"`{fn}({sig(False)})` → `{ret(False)}`.", f"`{fn}({sig(True)})` → `{ret(True)}`.", ""]
+    lines = [f"### {fn}", "", f"`{fn}({sig(False)})` → `{ret(False)}`; the `float` form `{fn}({sig(True)})` → `{ret(True)}`.", ""]
     lines += [plain, "", "**Inputs:**"]
     for d, i in ins:
         meaning, unit = PARAMS[i]
         lines.append(f"- `{camel(i)}` ({unit}): {meaning}.")
-    kind = "FluidCompressibleException.Kind.INVALID_INPUT" if java else "ErrorKind.InvalidInput"
-    nov = "FluidCompressibleException.Kind.NO_VALUE" if java else "ErrorKind.NoValue"
-    lines += ["", f"**Result:** {RESULTS[name]}", "",
-              f"**It fails when:** an input is outside its range (`{kind}`), or the result is not finite or has no solution (`{nov}`).", ""]
+    lines += ["", f"**Result:** {RESULTS[name]}", ""]
     return lines, fn
 
 
@@ -437,9 +440,9 @@ def example(name, params, lang):
     if lang == "java":
         pre = "PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n" if pipe else ""
         ret = "int" if name == "nozzle_regime" else "double" + ("[]" if count > 1 else "")
-        return ["**Example:**", "", "```java", (pre + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});").rstrip(), "```", ""]
+        return ["**Example:**", "```java", (pre + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});").rstrip(), "```", ""]
     pre = "var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n" if pipe else ""
-    return ["**Example:**", "", "```csharp", (pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});").rstrip(), "```", ""]
+    return ["**Example:**", "```csharp", (pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});").rstrip(), "```", ""]
 
 
 def readme_sections(base, words, lang):
