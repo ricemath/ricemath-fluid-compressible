@@ -82,5 +82,15 @@ internal static class UncertainCallsTests
         Uncertain u = Compressible.IsentropicTemperatureRatio(new Measured(1.4, 0.002), new Measured(0.3, 0.003));
         Check(BitConverter.DoubleToInt64Bits(u.Value) == BitConverter.DoubleToInt64Bits(plain), "value bits differ");
         Check(Compressible.IsentropicTemperatureRatio(Measured.Exact(1.4), Measured.Exact(0.3)).StdDev == 0.0, "exact inputs give std_dev 0");
+        Check(u.ToString().Contains("isentropicTemperatureRatio", StringComparison.Ordinal), "ToString names the output");
+        try
+        {
+            _ = Compressible.IsentropicTemperatureRatio(new Measured(1.4, -1.0), Measured.Exact(0.3));
+            Check(false, "a negative std_dev was accepted");
+        }
+        catch (FluidCompressibleException e)
+        {
+            Check(e.Field == "std_dev" || e.Message.Contains("std_dev", StringComparison.Ordinal), "the error names std_dev: " + e.Message);
+        }
     }
 }
