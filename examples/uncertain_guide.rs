@@ -1,5 +1,7 @@
 //! The Rust example of docs/guide/numbers-with-an-uncertainty.md.
 
+#![allow(clippy::print_stdout, clippy::expect_used, clippy::float_cmp, reason = "a printed example")]
+
 use ricemath_fluid_compressible::uncertain::{Measured, UncertainError};
 use ricemath_fluid_compressible::{isentropic_pressure_ratio, isentropic_pressure_ratio_u};
 

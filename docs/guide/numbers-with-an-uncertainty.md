@@ -41,6 +41,8 @@ The program is `examples/uncertain_guide.rs`. It prints the plain result, the va
 `std_dev` of the uncertain result, and a warning:
 
 ```rust
+#![allow(clippy::print_stdout, clippy::expect_used, clippy::float_cmp, reason = "a printed example")]
+
 use ricemath_fluid_compressible::uncertain::{Measured, UncertainError};
 use ricemath_fluid_compressible::{isentropic_pressure_ratio, isentropic_pressure_ratio_u};
 
