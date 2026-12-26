@@ -6,7 +6,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 ## Unreleased
 
 - CI: the GitHub gate runs only for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; task branches are gated on the local machine before merge. Runs of the same ref cancel the older run, except for tags and release branches.
-
+- New guide page `docs/guide/numbers-with-an-uncertainty.md`: when to use measured numbers, what `std_dev` means, a worked example for each language, warnings, unavailable outputs, correlated inputs. Plain calls do not change. `docs/pages/functions.md` has a line on the uncertain form of each function, and `README.md` has a later section with the plain and the uncertain call side by side.
 - Excel (Office add-in): the `_U` form of 50 functions (inputs in the plain order, then one standard deviation for each input; gives one row: value, std_dev, note). The 11 X28 functions have no `_U` form in this add-in yet. Existing formulas do not change.
 - Rust, Go and Ada: f32 maximum and sonic oblique shock deflection and wave angle are now correct at very large Mach (for example 2^40 + 2^18); before, an overflow gave 0 and `pi/2`. Results that were correct keep their bits.
 - Go and Ada: the plain nozzle-flow, pipeline-formula and compressor-work functions (31 functions, native ports of the Rust code), with replay tests on the shared reference files and an invalid-input test. WebAssembly and JavaScript (`m.nozzle`, `m.compression`, `m.pipeline`) have the plain functions too. The Excel add-in (29 functions, formula by name as text) has them too.
