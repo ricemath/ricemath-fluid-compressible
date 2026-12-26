@@ -787,3 +787,51 @@ vibrational_normal_shock <- function(gamma, theta_v, mach, temperature) {
 vibrational_normal_shock_f32 <- function(gamma, theta_v, mach, temperature) {
   stats::setNames(rm_result(.Call(r_vibrational_normal_shock_f32, rm_number(gamma, "gamma"), rm_number(theta_v, "theta_v"), rm_number(mach, "mach"), rm_number(temperature, "temperature")), c("gamma", "theta_v", "mach", "temperature")), c("pressure_ratio", "density_ratio", "temperature_ratio"))
 }
+
+isothermal_choke_pressure_ratio <- function(loss) {
+  rm_result(.Call(r_isothermal_choke_pressure_ratio, rm_number(loss, "loss")), c("loss"))
+}
+
+isothermal_mass_flux <- function(p1, p2, temperature, gas_constant, friction_factor, length, diameter) {
+  stats::setNames(rm_result(.Call(r_isothermal_mass_flux, rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p1", "p2", "temperature", "gas_constant", "friction_factor", "length", "diameter")), c("mass_flux", "outlet_pressure", "choked"))
+}
+
+isothermal_outlet_pressure <- function(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter) {
+  rm_result(.Call(r_isothermal_outlet_pressure, rm_number(p1, "p1"), rm_number(mass_flux, "mass_flux"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p1", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter"))
+}
+
+isothermal_inlet_pressure <- function(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter) {
+  rm_result(.Call(r_isothermal_inlet_pressure, rm_number(p2, "p2"), rm_number(mass_flux, "mass_flux"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p2", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter"))
+}
+
+adiabatic_mass_flux <- function(gamma, p1, t1, p2, gas_constant, loss) {
+  stats::setNames(rm_result(.Call(r_adiabatic_mass_flux, rm_number(gamma, "gamma"), rm_number(p1, "p1"), rm_number(t1, "t1"), rm_number(p2, "p2"), rm_number(gas_constant, "gas_constant"), rm_number(loss, "loss")), c("gamma", "p1", "t1", "p2", "gas_constant", "loss")), c("mass_flux", "mach_1", "mach_2", "temperature_2", "outlet_pressure", "choked"))
+}
+
+volumetric_flow_at_reference <- function(mass_flow, gas_constant, reference_pressure, reference_temperature) {
+  rm_result(.Call(r_volumetric_flow_at_reference, rm_number(mass_flow, "mass_flow"), rm_number(gas_constant, "gas_constant"), rm_number(reference_pressure, "reference_pressure"), rm_number(reference_temperature, "reference_temperature")), c("mass_flow", "gas_constant", "reference_pressure", "reference_temperature"))
+}
+
+isothermal_choke_pressure_ratio_f32 <- function(loss) {
+  rm_result(.Call(r_isothermal_choke_pressure_ratio_f32, rm_number(loss, "loss")), c("loss"))
+}
+
+isothermal_mass_flux_f32 <- function(p1, p2, temperature, gas_constant, friction_factor, length, diameter) {
+  stats::setNames(rm_result(.Call(r_isothermal_mass_flux_f32, rm_number(p1, "p1"), rm_number(p2, "p2"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p1", "p2", "temperature", "gas_constant", "friction_factor", "length", "diameter")), c("mass_flux", "outlet_pressure", "choked"))
+}
+
+isothermal_outlet_pressure_f32 <- function(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter) {
+  rm_result(.Call(r_isothermal_outlet_pressure_f32, rm_number(p1, "p1"), rm_number(mass_flux, "mass_flux"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p1", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter"))
+}
+
+isothermal_inlet_pressure_f32 <- function(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter) {
+  rm_result(.Call(r_isothermal_inlet_pressure_f32, rm_number(p2, "p2"), rm_number(mass_flux, "mass_flux"), rm_number(temperature, "temperature"), rm_number(gas_constant, "gas_constant"), rm_number(friction_factor, "friction_factor"), rm_number(length, "length"), rm_number(diameter, "diameter")), c("p2", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter"))
+}
+
+adiabatic_mass_flux_f32 <- function(gamma, p1, t1, p2, gas_constant, loss) {
+  stats::setNames(rm_result(.Call(r_adiabatic_mass_flux_f32, rm_number(gamma, "gamma"), rm_number(p1, "p1"), rm_number(t1, "t1"), rm_number(p2, "p2"), rm_number(gas_constant, "gas_constant"), rm_number(loss, "loss")), c("gamma", "p1", "t1", "p2", "gas_constant", "loss")), c("mass_flux", "mach_1", "mach_2", "temperature_2", "outlet_pressure", "choked"))
+}
+
+volumetric_flow_at_reference_f32 <- function(mass_flow, gas_constant, reference_pressure, reference_temperature) {
+  rm_result(.Call(r_volumetric_flow_at_reference_f32, rm_number(mass_flow, "mass_flow"), rm_number(gas_constant, "gas_constant"), rm_number(reference_pressure, "reference_pressure"), rm_number(reference_temperature, "reference_temperature")), c("mass_flow", "gas_constant", "reference_pressure", "reference_temperature"))
+}

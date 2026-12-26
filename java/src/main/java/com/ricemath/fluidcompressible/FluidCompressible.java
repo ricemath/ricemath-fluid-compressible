@@ -1392,10 +1392,530 @@ public final class FluidCompressible {
         return NativeLibrary.string((MemorySegment) NativeLibrary.invoke(H_VERSION));
     }
 
+    private static Object computeManyRaw(MethodHandle handle, boolean single, int count, Object... inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate((single ? 4L : 8L) * count, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(inputs));
+            args.add(out);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            if (single) return out.toArray(ValueLayout.JAVA_FLOAT);
+            return out.toArray(ValueLayout.JAVA_DOUBLE);
+        }
+    }
+
+    private static double[] computeMany(MethodHandle handle, int count, Object... inputs) {
+        return (double[]) computeManyRaw(handle, false, count, inputs);
+    }
+
+    private static float[] computeMany32(MethodHandle handle, int count, Object... inputs) {
+        return (float[]) computeManyRaw(handle, true, count, inputs);
+    }
+
+    private static final MethodHandle H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL = NativeLibrary.bindCompute("rm_comp_conical_shock_flow_taylor_maccoll", false, 3, false);
+    /**
+     * Computes conical shock flow taylor maccoll in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @param beta shock wave angle (radian)
+     * @return 3 numbers in this order: cone angle (radian), surface Mach number, pressure ratio p_cone/p1
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] conicalShockFlowTaylorMaccoll(double gamma, double mach, double beta) {
+        return computeMany(H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL, 3, gamma, mach, beta);
+    }
+    private static final MethodHandle H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_flow_taylor_maccoll_f32", true, 3, false);
+    /**
+     * Computes conical shock flow taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] conicalShockFlowTaylorMaccoll(float gamma, float mach, float beta) {
+        return computeMany32(H_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_F32, 3, gamma, mach, beta);
+    }
+    private static final MethodHandle H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL = NativeLibrary.bindCompute("rm_comp_conical_shock_max_cone_angle_taylor_maccoll", false, 2, false);
+    /**
+     * Computes conical shock max cone angle taylor maccoll in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double conicalShockMaxConeAngleTaylorMaccoll(double gamma, double mach) {
+        return compute(H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL, false, gamma, mach).doubleValue();
+    }
+    private static final MethodHandle H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32", true, 2, false);
+    /**
+     * Computes conical shock max cone angle taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float conicalShockMaxConeAngleTaylorMaccoll(float gamma, float mach) {
+        return compute(H_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_F32, true, gamma, mach).floatValue();
+    }
+    private static final MethodHandle H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL = NativeLibrary.bindCompute("rm_comp_conical_shock_wave_angle_taylor_maccoll", false, 3, true);
+    /**
+     * Computes conical shock wave angle taylor maccoll in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @param theta cone angle (radian)
+     * @param branch shock branch code, WEAK or STRONG
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double conicalShockWaveAngleTaylorMaccoll(double gamma, double mach, double theta, int branch) {
+        return compute(H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL, false, gamma, mach, theta, branch).doubleValue();
+    }
+    private static final MethodHandle H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_F32 = NativeLibrary.bindCompute("rm_comp_conical_shock_wave_angle_taylor_maccoll_f32", true, 3, true);
+    /**
+     * Computes conical shock wave angle taylor maccoll in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param theta input value, as in the double form
+     * @param branch input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float conicalShockWaveAngleTaylorMaccoll(float gamma, float mach, float theta, int branch) {
+        return compute(H_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_F32, true, gamma, mach, theta, branch).floatValue();
+    }
+    private static final MethodHandle H_SHOCK_POLAR_VELOCITY = NativeLibrary.bindCompute("rm_comp_shock_polar_velocity", false, 3, false);
+    /**
+     * Computes shock polar velocity in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @param beta shock wave angle (radian)
+     * @return 2 numbers in this order: u/V1, v/V1
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] shockPolarVelocity(double gamma, double mach, double beta) {
+        return computeMany(H_SHOCK_POLAR_VELOCITY, 2, gamma, mach, beta);
+    }
+    private static final MethodHandle H_SHOCK_POLAR_VELOCITY_F32 = NativeLibrary.bindCompute("rm_comp_shock_polar_velocity_f32", true, 3, false);
+    /**
+     * Computes shock polar velocity in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] shockPolarVelocity(float gamma, float mach, float beta) {
+        return computeMany32(H_SHOCK_POLAR_VELOCITY_F32, 2, gamma, mach, beta);
+    }
+    private static final MethodHandle H_SHOCK_POLAR_PRESSURE = NativeLibrary.bindCompute("rm_comp_shock_polar_pressure", false, 3, false);
+    /**
+     * Computes shock polar pressure in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @param beta shock wave angle (radian)
+     * @return 2 numbers in this order: deflection (radian), pressure ratio p2/p1
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] shockPolarPressure(double gamma, double mach, double beta) {
+        return computeMany(H_SHOCK_POLAR_PRESSURE, 2, gamma, mach, beta);
+    }
+    private static final MethodHandle H_SHOCK_POLAR_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_shock_polar_pressure_f32", true, 3, false);
+    /**
+     * Computes shock polar pressure in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] shockPolarPressure(float gamma, float mach, float beta) {
+        return computeMany32(H_SHOCK_POLAR_PRESSURE_F32, 2, gamma, mach, beta);
+    }
+    private static final MethodHandle H_OBLIQUE_SHOCK_REGULAR_REFLECTION = NativeLibrary.bindCompute("rm_comp_oblique_shock_regular_reflection", false, 3, true);
+    /**
+     * Computes oblique shock regular reflection in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @param beta shock wave angle (radian)
+     * @param branch shock branch code, WEAK or STRONG
+     * @return 6 numbers in this order: deflection (radian), intermediate Mach number, reflected wave angle (radian), wall angle (radian), downstream Mach number, pressure ratio p3/p1
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] obliqueShockRegularReflection(double gamma, double mach, double beta, int branch) {
+        return computeMany(H_OBLIQUE_SHOCK_REGULAR_REFLECTION, 6, gamma, mach, beta, branch);
+    }
+    private static final MethodHandle H_OBLIQUE_SHOCK_REGULAR_REFLECTION_F32 = NativeLibrary.bindCompute("rm_comp_oblique_shock_regular_reflection_f32", true, 3, true);
+    /**
+     * Computes oblique shock regular reflection in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param beta input value, as in the double form
+     * @param branch input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] obliqueShockRegularReflection(float gamma, float mach, float beta, int branch) {
+        return computeMany32(H_OBLIQUE_SHOCK_REGULAR_REFLECTION_F32, 6, gamma, mach, beta, branch);
+    }
+    private static final MethodHandle H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO = NativeLibrary.bindCompute("rm_comp_end_wall_reflected_shock_pressure_ratio", false, 2, false);
+    /**
+     * Computes end wall reflected shock pressure ratio in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param mach Mach number (no unit)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double endWallReflectedShockPressureRatio(double gamma, double mach) {
+        return compute(H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO, false, gamma, mach).doubleValue();
+    }
+    private static final MethodHandle H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_end_wall_reflected_shock_pressure_ratio_f32", true, 2, false);
+    /**
+     * Computes end wall reflected shock pressure ratio in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param mach input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float endWallReflectedShockPressureRatio(float gamma, float mach) {
+        return compute(H_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_F32, true, gamma, mach).floatValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_GAMMA = NativeLibrary.bindCompute("rm_comp_vibrational_gamma", false, 3, false);
+    /**
+     * Computes vibrational gamma in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param thetaV vibrational temperature (K)
+     * @param temperature static temperature (K)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double vibrationalGamma(double gamma, double thetaV, double temperature) {
+        return compute(H_VIBRATIONAL_GAMMA, false, gamma, thetaV, temperature).doubleValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_GAMMA_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_gamma_f32", true, 3, false);
+    /**
+     * Computes vibrational gamma in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float vibrationalGamma(float gamma, float thetaV, float temperature) {
+        return compute(H_VIBRATIONAL_GAMMA_F32, true, gamma, thetaV, temperature).floatValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_MACH = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_mach", false, 4, false);
+    /**
+     * Computes vibrational isentropic mach in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param thetaV vibrational temperature (K)
+     * @param totalTemperature total temperature (K)
+     * @param temperature static temperature (K)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double vibrationalIsentropicMach(double gamma, double thetaV, double totalTemperature, double temperature) {
+        return compute(H_VIBRATIONAL_ISENTROPIC_MACH, false, gamma, thetaV, totalTemperature, temperature).doubleValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_MACH_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_mach_f32", true, 4, false);
+    /**
+     * Computes vibrational isentropic mach in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param totalTemperature input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float vibrationalIsentropicMach(float gamma, float thetaV, float totalTemperature, float temperature) {
+        return compute(H_VIBRATIONAL_ISENTROPIC_MACH_F32, true, gamma, thetaV, totalTemperature, temperature).floatValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_pressure_ratio", false, 4, false);
+    /**
+     * Computes vibrational isentropic pressure ratio in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param thetaV vibrational temperature (K)
+     * @param totalTemperature total temperature (K)
+     * @param temperature static temperature (K)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double vibrationalIsentropicPressureRatio(double gamma, double thetaV, double totalTemperature, double temperature) {
+        return compute(H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO, false, gamma, thetaV, totalTemperature, temperature).doubleValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_isentropic_pressure_ratio_f32", true, 4, false);
+    /**
+     * Computes vibrational isentropic pressure ratio in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param totalTemperature input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float vibrationalIsentropicPressureRatio(float gamma, float thetaV, float totalTemperature, float temperature) {
+        return compute(H_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_F32, true, gamma, thetaV, totalTemperature, temperature).floatValue();
+    }
+    private static final MethodHandle H_VIBRATIONAL_NORMAL_SHOCK = NativeLibrary.bindCompute("rm_comp_vibrational_normal_shock", false, 4, false);
+    /**
+     * Computes vibrational normal shock in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param thetaV vibrational temperature (K)
+     * @param mach Mach number (no unit)
+     * @param temperature static temperature (K)
+     * @return 3 numbers in this order: pressure ratio, density ratio, temperature ratio
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] vibrationalNormalShock(double gamma, double thetaV, double mach, double temperature) {
+        return computeMany(H_VIBRATIONAL_NORMAL_SHOCK, 3, gamma, thetaV, mach, temperature);
+    }
+    private static final MethodHandle H_VIBRATIONAL_NORMAL_SHOCK_F32 = NativeLibrary.bindCompute("rm_comp_vibrational_normal_shock_f32", true, 4, false);
+    /**
+     * Computes vibrational normal shock in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param thetaV input value, as in the double form
+     * @param mach input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] vibrationalNormalShock(float gamma, float thetaV, float mach, float temperature) {
+        return computeMany32(H_VIBRATIONAL_NORMAL_SHOCK_F32, 3, gamma, thetaV, mach, temperature);
+    }
+    private static final MethodHandle H_ISOTHERMAL_CHOKE_PRESSURE_RATIO = NativeLibrary.bindCompute("rm_comp_isothermal_choke_pressure_ratio", false, 1, false);
+    /**
+     * Computes isothermal choke pressure ratio in double precision.
+     * @param loss friction loss f L / D (no unit)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isothermalChokePressureRatio(double loss) {
+        return compute(H_ISOTHERMAL_CHOKE_PRESSURE_RATIO, false, loss).doubleValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_CHOKE_PRESSURE_RATIO_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_choke_pressure_ratio_f32", true, 1, false);
+    /**
+     * Computes isothermal choke pressure ratio in float precision. See the double form for the units.
+     * @param loss input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isothermalChokePressureRatio(float loss) {
+        return compute(H_ISOTHERMAL_CHOKE_PRESSURE_RATIO_F32, true, loss).floatValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_MASS_FLUX = NativeLibrary.bindCompute("rm_comp_isothermal_mass_flux", false, 7, false);
+    /**
+     * Computes isothermal mass flux in double precision.
+     * @param p1 inlet pressure (Pa)
+     * @param p2 outlet pressure (Pa)
+     * @param temperature static temperature (K)
+     * @param gasConstant gas constant (J/(kg K))
+     * @param frictionFactor Darcy friction factor (no unit)
+     * @param length pipe length (m)
+     * @param diameter pipe inner diameter (m)
+     * @return 3 numbers in this order: mass flux (kg/(m^2 s)), outlet pressure (Pa), choked (1.0 or 0.0)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] isothermalMassFlux(double p1, double p2, double temperature, double gasConstant, double frictionFactor, double length, double diameter) {
+        return computeMany(H_ISOTHERMAL_MASS_FLUX, 3, p1, p2, temperature, gasConstant, frictionFactor, length, diameter);
+    }
+    private static final MethodHandle H_ISOTHERMAL_MASS_FLUX_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_mass_flux_f32", true, 7, false);
+    /**
+     * Computes isothermal mass flux in float precision. See the double form for the units.
+     * @param p1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] isothermalMassFlux(float p1, float p2, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
+        return computeMany32(H_ISOTHERMAL_MASS_FLUX_F32, 3, p1, p2, temperature, gasConstant, frictionFactor, length, diameter);
+    }
+    private static final MethodHandle H_ISOTHERMAL_OUTLET_PRESSURE = NativeLibrary.bindCompute("rm_comp_isothermal_outlet_pressure", false, 7, false);
+    /**
+     * Computes isothermal outlet pressure in double precision.
+     * @param p1 inlet pressure (Pa)
+     * @param massFlux mass flux (kg/(m^2 s))
+     * @param temperature static temperature (K)
+     * @param gasConstant gas constant (J/(kg K))
+     * @param frictionFactor Darcy friction factor (no unit)
+     * @param length pipe length (m)
+     * @param diameter pipe inner diameter (m)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isothermalOutletPressure(double p1, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter) {
+        return compute(H_ISOTHERMAL_OUTLET_PRESSURE, false, p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter).doubleValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_OUTLET_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_outlet_pressure_f32", true, 7, false);
+    /**
+     * Computes isothermal outlet pressure in float precision. See the double form for the units.
+     * @param p1 input value, as in the double form
+     * @param massFlux input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isothermalOutletPressure(float p1, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
+        return compute(H_ISOTHERMAL_OUTLET_PRESSURE_F32, true, p1, massFlux, temperature, gasConstant, frictionFactor, length, diameter).floatValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_INLET_PRESSURE = NativeLibrary.bindCompute("rm_comp_isothermal_inlet_pressure", false, 7, false);
+    /**
+     * Computes isothermal inlet pressure in double precision.
+     * @param p2 outlet pressure (Pa)
+     * @param massFlux mass flux (kg/(m^2 s))
+     * @param temperature static temperature (K)
+     * @param gasConstant gas constant (J/(kg K))
+     * @param frictionFactor Darcy friction factor (no unit)
+     * @param length pipe length (m)
+     * @param diameter pipe inner diameter (m)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double isothermalInletPressure(double p2, double massFlux, double temperature, double gasConstant, double frictionFactor, double length, double diameter) {
+        return compute(H_ISOTHERMAL_INLET_PRESSURE, false, p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter).doubleValue();
+    }
+    private static final MethodHandle H_ISOTHERMAL_INLET_PRESSURE_F32 = NativeLibrary.bindCompute("rm_comp_isothermal_inlet_pressure_f32", true, 7, false);
+    /**
+     * Computes isothermal inlet pressure in float precision. See the double form for the units.
+     * @param p2 input value, as in the double form
+     * @param massFlux input value, as in the double form
+     * @param temperature input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param frictionFactor input value, as in the double form
+     * @param length input value, as in the double form
+     * @param diameter input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float isothermalInletPressure(float p2, float massFlux, float temperature, float gasConstant, float frictionFactor, float length, float diameter) {
+        return compute(H_ISOTHERMAL_INLET_PRESSURE_F32, true, p2, massFlux, temperature, gasConstant, frictionFactor, length, diameter).floatValue();
+    }
+    private static final MethodHandle H_ADIABATIC_MASS_FLUX = NativeLibrary.bindCompute("rm_comp_adiabatic_mass_flux", false, 6, false);
+    /**
+     * Computes adiabatic mass flux in double precision.
+     * @param gamma ratio of specific heats, finite and greater than one (no unit)
+     * @param p1 inlet pressure (Pa)
+     * @param t1 inlet temperature (K)
+     * @param p2 outlet pressure (Pa)
+     * @param gasConstant gas constant (J/(kg K))
+     * @param loss friction loss f L / D (no unit)
+     * @return 6 numbers in this order: mass flux (kg/(m^2 s)), Mach 1, Mach 2, outlet temperature (K), outlet pressure (Pa), choked (1.0 or 0.0)
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double[] adiabaticMassFlux(double gamma, double p1, double t1, double p2, double gasConstant, double loss) {
+        return computeMany(H_ADIABATIC_MASS_FLUX, 6, gamma, p1, t1, p2, gasConstant, loss);
+    }
+    private static final MethodHandle H_ADIABATIC_MASS_FLUX_F32 = NativeLibrary.bindCompute("rm_comp_adiabatic_mass_flux_f32", true, 6, false);
+    /**
+     * Computes adiabatic mass flux in float precision. See the double form for the units.
+     * @param gamma input value, as in the double form
+     * @param p1 input value, as in the double form
+     * @param t1 input value, as in the double form
+     * @param p2 input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param loss input value, as in the double form
+     * @return computed values
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float[] adiabaticMassFlux(float gamma, float p1, float t1, float p2, float gasConstant, float loss) {
+        return computeMany32(H_ADIABATIC_MASS_FLUX_F32, 6, gamma, p1, t1, p2, gasConstant, loss);
+    }
+    private static final MethodHandle H_VOLUMETRIC_FLOW_AT_REFERENCE = NativeLibrary.bindCompute("rm_comp_volumetric_flow_at_reference", false, 4, false);
+    /**
+     * Computes volumetric flow at reference in double precision.
+     * @param massFlow mass flow (kg/s)
+     * @param gasConstant gas constant (J/(kg K))
+     * @param referencePressure reference pressure (Pa)
+     * @param referenceTemperature reference temperature (K)
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static double volumetricFlowAtReference(double massFlow, double gasConstant, double referencePressure, double referenceTemperature) {
+        return compute(H_VOLUMETRIC_FLOW_AT_REFERENCE, false, massFlow, gasConstant, referencePressure, referenceTemperature).doubleValue();
+    }
+    private static final MethodHandle H_VOLUMETRIC_FLOW_AT_REFERENCE_F32 = NativeLibrary.bindCompute("rm_comp_volumetric_flow_at_reference_f32", true, 4, false);
+    /**
+     * Computes volumetric flow at reference in float precision. See the double form for the units.
+     * @param massFlow input value, as in the double form
+     * @param gasConstant input value, as in the double form
+     * @param referencePressure input value, as in the double form
+     * @param referenceTemperature input value, as in the double form
+     * @return computed value
+     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value
+     */
+    public static float volumetricFlowAtReference(float massFlow, float gasConstant, float referencePressure, float referenceTemperature) {
+        return compute(H_VOLUMETRIC_FLOW_AT_REFERENCE_F32, true, massFlow, gasConstant, referencePressure, referenceTemperature).floatValue();
+    }
     // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)
 
     private static FluidCompressibleException bad(int status, String field, String reason) {
         return new FluidCompressibleException(status, field, reason);
+    }
+
+    private static Uncertain[] propagateRecord(MethodHandle handle, String[] outputs, String[] inputs,
+            double[] values, double[] stdDevs, double[][] correlation, boolean branch, int code) {
+        int n = inputs.length;
+        int k = outputs.length;
+        if (values == null || stdDevs == null) {
+            throw bad(4, values == null ? "values" : "std_devs", "the array is null");
+        }
+        if (values.length != n) {
+            throw bad(1, "values", "expected " + n + " values, found " + values.length);
+        }
+        if (stdDevs.length != n) {
+            throw bad(1, "std_devs", "expected " + n + " standard deviations, found " + stdDevs.length);
+        }
+        double[] flat = null;
+        if (correlation != null) {
+            flat = new double[n * n];
+            if (correlation.length != n) {
+                throw bad(8, "correlation", "expected " + n + " rows, found " + correlation.length);
+            }
+            for (int i = 0; i < n; i++) {
+                if (correlation[i] == null || correlation[i].length != n) {
+                    throw bad(8, "correlation", "row " + i + " must have " + n + " numbers");
+                }
+                System.arraycopy(correlation[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment v = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, values);
+            MemorySegment s = arena.allocateFrom(ValueLayout.JAVA_DOUBLE, stdDevs);
+            MemorySegment r = flat == null ? MemorySegment.NULL
+                    : arena.allocateFrom(ValueLayout.JAVA_DOUBLE, flat);
+            MemorySegment out = arena.allocate(24L * k, 8);
+            MemorySegment grad = arena.allocate(8L * k * n, 8);
+            MemorySegment cov = arena.allocate(8L * k * k, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> args = new ArrayList<>(List.of(v, s, r));
+            if (branch) args.add(code);
+            args.add(out);
+            args.add(grad);
+            args.add(cov);
+            args.add(detail);
+            int status = (int) NativeLibrary.invoke(handle, args.toArray());
+            if (status != 0) throw new FluidCompressibleException(status, detail);
+            double[] g = grad.toArray(ValueLayout.JAVA_DOUBLE);
+            Uncertain[] result = new Uncertain[k];
+            for (int a = 0; a < k; a++) {
+                long base = 24L * a;
+                result[a] = UncertainSupport.decode(outputs[a],
+                        out.get(ValueLayout.JAVA_DOUBLE, base), out.get(ValueLayout.JAVA_DOUBLE, base + 8),
+                        out.get(ValueLayout.JAVA_INT, base + 16), inputs,
+                        java.util.Arrays.copyOfRange(g, a * n, (a + 1) * n));
+            }
+            return result;
+        }
     }
 
     private static Uncertain propagate(MethodHandle handle, String output, String[] inputs,
@@ -2758,6 +3278,313 @@ public final class FluidCompressible {
      */
     public static Uncertain obliqueShockWaveAnglePropagate(double[] values, double[] stdDevs, double[][] correlation, int branch) {
         return propagate(HP_OBLIQUE_SHOCK_WAVE_ANGLE, "obliqueShockWaveAngle", HP_OBLIQUE_SHOCK_WAVE_ANGLE_INPUTS, values, stdDevs, correlation, true, branch);
+    }
+
+    private static final MethodHandle HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL = NativeLibrary.bindPropagateRecord("rm_comp_conical_shock_flow_taylor_maccoll_propagate", false);
+    private static final String[] HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_INPUTS = {"gamma", "mach", "beta"};
+    private static final String[] HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_OUTPUTS = {"cone_angle", "surface_mach", "surface_pressure_ratio"};
+
+    /**
+     * Computes conicalShockFlowTaylorMaccoll from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @return 3 values in the order of the plain result (cone_angle, surface_mach, surface_pressure_ratio), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] conicalShockFlowTaylorMaccoll(Measured gamma, Measured mach, Measured beta) {
+        return conicalShockFlowTaylorMaccollPropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null);
+    }
+
+    /**
+     * Computes conicalShockFlowTaylorMaccoll from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return 3 values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] conicalShockFlowTaylorMaccollPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagateRecord(HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL, HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_OUTPUTS, HP_CONICAL_SHOCK_FLOW_TAYLOR_MACCOLL_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL = NativeLibrary.bindPropagate("rm_comp_conical_shock_max_cone_angle_taylor_maccoll_propagate", false);
+    private static final String[] HP_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes conicalShockMaxConeAngleTaylorMaccoll from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain conicalShockMaxConeAngleTaylorMaccoll(Measured gamma, Measured mach) {
+        return conicalShockMaxConeAngleTaylorMaccollPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes conicalShockMaxConeAngleTaylorMaccoll from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain conicalShockMaxConeAngleTaylorMaccollPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL, "conicalShockMaxConeAngleTaylorMaccoll", HP_CONICAL_SHOCK_MAX_CONE_ANGLE_TAYLOR_MACCOLL_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL = NativeLibrary.bindPropagate("rm_comp_conical_shock_wave_angle_taylor_maccoll_propagate", true);
+    private static final String[] HP_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_INPUTS = {"gamma", "mach", "theta"};
+
+    /**
+     * Computes conicalShockWaveAngleTaylorMaccoll from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param theta measured input, same position as in the plain call
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain conicalShockWaveAngleTaylorMaccoll(Measured gamma, Measured mach, Measured theta, int branch) {
+        return conicalShockWaveAngleTaylorMaccollPropagate(new double[] {gamma.value(), mach.value(), theta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), theta.stdDev()}, null, branch);
+    }
+
+    /**
+     * Computes conicalShockWaveAngleTaylorMaccoll from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain conicalShockWaveAngleTaylorMaccollPropagate(double[] values, double[] stdDevs, double[][] correlation, int branch) {
+        return propagate(HP_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL, "conicalShockWaveAngleTaylorMaccoll", HP_CONICAL_SHOCK_WAVE_ANGLE_TAYLOR_MACCOLL_INPUTS, values, stdDevs, correlation, true, branch);
+    }
+
+    private static final MethodHandle HP_SHOCK_POLAR_VELOCITY = NativeLibrary.bindPropagateRecord("rm_comp_shock_polar_velocity_propagate", false);
+    private static final String[] HP_SHOCK_POLAR_VELOCITY_INPUTS = {"gamma", "mach", "beta"};
+    private static final String[] HP_SHOCK_POLAR_VELOCITY_OUTPUTS = {"u", "v"};
+
+    /**
+     * Computes shockPolarVelocity from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @return 2 values in the order of the plain result (u, v), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] shockPolarVelocity(Measured gamma, Measured mach, Measured beta) {
+        return shockPolarVelocityPropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null);
+    }
+
+    /**
+     * Computes shockPolarVelocity from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return 2 values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] shockPolarVelocityPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagateRecord(HP_SHOCK_POLAR_VELOCITY, HP_SHOCK_POLAR_VELOCITY_OUTPUTS, HP_SHOCK_POLAR_VELOCITY_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_SHOCK_POLAR_PRESSURE = NativeLibrary.bindPropagateRecord("rm_comp_shock_polar_pressure_propagate", false);
+    private static final String[] HP_SHOCK_POLAR_PRESSURE_INPUTS = {"gamma", "mach", "beta"};
+    private static final String[] HP_SHOCK_POLAR_PRESSURE_OUTPUTS = {"deflection", "pressure_ratio"};
+
+    /**
+     * Computes shockPolarPressure from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @return 2 values in the order of the plain result (deflection, pressure_ratio), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] shockPolarPressure(Measured gamma, Measured mach, Measured beta) {
+        return shockPolarPressurePropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null);
+    }
+
+    /**
+     * Computes shockPolarPressure from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return 2 values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] shockPolarPressurePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagateRecord(HP_SHOCK_POLAR_PRESSURE, HP_SHOCK_POLAR_PRESSURE_OUTPUTS, HP_SHOCK_POLAR_PRESSURE_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_OBLIQUE_SHOCK_REGULAR_REFLECTION = NativeLibrary.bindPropagateRecord("rm_comp_oblique_shock_regular_reflection_propagate", true);
+    private static final String[] HP_OBLIQUE_SHOCK_REGULAR_REFLECTION_INPUTS = {"gamma", "mach", "beta"};
+    private static final String[] HP_OBLIQUE_SHOCK_REGULAR_REFLECTION_OUTPUTS = {"deflection", "intermediate_mach", "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"};
+
+    /**
+     * Computes obliqueShockRegularReflection from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param beta measured input, same position as in the plain call
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return 6 values in the order of the plain result (deflection, intermediate_mach, reflected_wave_angle, wall_angle, downstream_mach, pressure_ratio), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] obliqueShockRegularReflection(Measured gamma, Measured mach, Measured beta, int branch) {
+        return obliqueShockRegularReflectionPropagate(new double[] {gamma.value(), mach.value(), beta.value()}, new double[] {gamma.stdDev(), mach.stdDev(), beta.stdDev()}, null, branch);
+    }
+
+    /**
+     * Computes obliqueShockRegularReflection from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @param branch explicit branch or regime code, as in the plain call (never uncertain)
+     * @return 6 values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] obliqueShockRegularReflectionPropagate(double[] values, double[] stdDevs, double[][] correlation, int branch) {
+        return propagateRecord(HP_OBLIQUE_SHOCK_REGULAR_REFLECTION, HP_OBLIQUE_SHOCK_REGULAR_REFLECTION_OUTPUTS, HP_OBLIQUE_SHOCK_REGULAR_REFLECTION_INPUTS, values, stdDevs, correlation, true, branch);
+    }
+
+    private static final MethodHandle HP_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_end_wall_reflected_shock_pressure_ratio_propagate", false);
+    private static final String[] HP_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_INPUTS = {"gamma", "mach"};
+
+    /**
+     * Computes endWallReflectedShockPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain endWallReflectedShockPressureRatio(Measured gamma, Measured mach) {
+        return endWallReflectedShockPressureRatioPropagate(new double[] {gamma.value(), mach.value()}, new double[] {gamma.stdDev(), mach.stdDev()}, null);
+    }
+
+    /**
+     * Computes endWallReflectedShockPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain endWallReflectedShockPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO, "endWallReflectedShockPressureRatio", HP_END_WALL_REFLECTED_SHOCK_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_VIBRATIONAL_GAMMA = NativeLibrary.bindPropagate("rm_comp_vibrational_gamma_propagate", false);
+    private static final String[] HP_VIBRATIONAL_GAMMA_INPUTS = {"gamma", "theta_v", "temperature"};
+
+    /**
+     * Computes vibrationalGamma from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param theta_v measured input, same position as in the plain call
+     * @param temperature measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain vibrationalGamma(Measured gamma, Measured theta_v, Measured temperature) {
+        return vibrationalGammaPropagate(new double[] {gamma.value(), theta_v.value(), temperature.value()}, new double[] {gamma.stdDev(), theta_v.stdDev(), temperature.stdDev()}, null);
+    }
+
+    /**
+     * Computes vibrationalGamma from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain vibrationalGammaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_VIBRATIONAL_GAMMA, "vibrationalGamma", HP_VIBRATIONAL_GAMMA_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_VIBRATIONAL_ISENTROPIC_MACH = NativeLibrary.bindPropagate("rm_comp_vibrational_isentropic_mach_propagate", false);
+    private static final String[] HP_VIBRATIONAL_ISENTROPIC_MACH_INPUTS = {"gamma", "theta_v", "total_temperature", "temperature"};
+
+    /**
+     * Computes vibrationalIsentropicMach from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param theta_v measured input, same position as in the plain call
+     * @param total_temperature measured input, same position as in the plain call
+     * @param temperature measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain vibrationalIsentropicMach(Measured gamma, Measured theta_v, Measured total_temperature, Measured temperature) {
+        return vibrationalIsentropicMachPropagate(new double[] {gamma.value(), theta_v.value(), total_temperature.value(), temperature.value()}, new double[] {gamma.stdDev(), theta_v.stdDev(), total_temperature.stdDev(), temperature.stdDev()}, null);
+    }
+
+    /**
+     * Computes vibrationalIsentropicMach from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain vibrationalIsentropicMachPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_VIBRATIONAL_ISENTROPIC_MACH, "vibrationalIsentropicMach", HP_VIBRATIONAL_ISENTROPIC_MACH_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO = NativeLibrary.bindPropagate("rm_comp_vibrational_isentropic_pressure_ratio_propagate", false);
+    private static final String[] HP_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_INPUTS = {"gamma", "theta_v", "total_temperature", "temperature"};
+
+    /**
+     * Computes vibrationalIsentropicPressureRatio from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param theta_v measured input, same position as in the plain call
+     * @param total_temperature measured input, same position as in the plain call
+     * @param temperature measured input, same position as in the plain call
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if the native call fails or the output has no correct standard deviation
+     */
+    public static Uncertain vibrationalIsentropicPressureRatio(Measured gamma, Measured theta_v, Measured total_temperature, Measured temperature) {
+        return vibrationalIsentropicPressureRatioPropagate(new double[] {gamma.value(), theta_v.value(), total_temperature.value(), temperature.value()}, new double[] {gamma.stdDev(), theta_v.stdDev(), total_temperature.stdDev(), temperature.stdDev()}, null);
+    }
+
+    /**
+     * Computes vibrationalIsentropicPressureRatio from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return value, standard deviation, gradient in input order and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain vibrationalIsentropicPressureRatioPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagate(HP_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO, "vibrationalIsentropicPressureRatio", HP_VIBRATIONAL_ISENTROPIC_PRESSURE_RATIO_INPUTS, values, stdDevs, correlation, false, 0);
+    }
+
+    private static final MethodHandle HP_VIBRATIONAL_NORMAL_SHOCK = NativeLibrary.bindPropagateRecord("rm_comp_vibrational_normal_shock_propagate", false);
+    private static final String[] HP_VIBRATIONAL_NORMAL_SHOCK_INPUTS = {"gamma", "theta_v", "mach", "temperature"};
+    private static final String[] HP_VIBRATIONAL_NORMAL_SHOCK_OUTPUTS = {"pressure_ratio", "density_ratio", "temperature_ratio"};
+
+    /**
+     * Computes vibrationalNormalShock from measured inputs with native uncertainty propagation; independent inputs.
+     * @param gamma measured input, same position as in the plain call
+     * @param theta_v measured input, same position as in the plain call
+     * @param mach measured input, same position as in the plain call
+     * @param temperature measured input, same position as in the plain call
+     * @return 3 values in the order of the plain result (pressure_ratio, density_ratio, temperature_ratio), each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if the native call fails
+     */
+    public static Uncertain[] vibrationalNormalShock(Measured gamma, Measured theta_v, Measured mach, Measured temperature) {
+        return vibrationalNormalShockPropagate(new double[] {gamma.value(), theta_v.value(), mach.value(), temperature.value()}, new double[] {gamma.stdDev(), theta_v.stdDev(), mach.stdDev(), temperature.stdDev()}, null);
+    }
+
+    /**
+     * Computes vibrationalNormalShock from arrays with native uncertainty propagation.
+     * @param values nominal inputs in plain-call order
+     * @param stdDevs standard deviations of the inputs, same order
+     * @param correlation row-major correlation matrix of the inputs as rows, or null for the identity
+     * @return 3 values in the order of the plain result, each with standard deviation, gradient and warnings
+     * @throws FluidCompressibleException if an array is invalid or the native call fails
+     */
+    public static Uncertain[] vibrationalNormalShockPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return propagateRecord(HP_VIBRATIONAL_NORMAL_SHOCK, HP_VIBRATIONAL_NORMAL_SHOCK_OUTPUTS, HP_VIBRATIONAL_NORMAL_SHOCK_INPUTS, values, stdDevs, correlation, false, 0);
     }
 
     // END GENERATED UNCERTAIN

@@ -4,6 +4,7 @@
 #include <R_ext/Rdynload.h>
 #include <string.h>
 #include "ricemath_fluid_compressible_x28.h"
+#include "ricemath_fluid_compressible_pipe_flow.h"
 #include "ricemath_fluid_compressible_uncertain_calls.h"
 
 /* list(value, code, argument position, kind name, reason) */
@@ -2938,6 +2939,102 @@ static SEXP r_vibrational_normal_shock_f32(SEXP gamma, SEXP theta_v, SEXP mach, 
   return answer_x(out, 3, code, &detail, 1);
 }
 
+static SEXP r_isothermal_choke_pressure_ratio(SEXP loss) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_choke_pressure_ratio((double)Rf_asReal(loss), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isothermal_mass_flux(SEXP p1, SEXP p2, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  double out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_mass_flux((double)Rf_asReal(p1), (double)Rf_asReal(p2), (double)Rf_asReal(temperature), (double)Rf_asReal(gas_constant), (double)Rf_asReal(friction_factor), (double)Rf_asReal(length), (double)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 3, code, &detail, 0);
+}
+
+static SEXP r_isothermal_outlet_pressure(SEXP p1, SEXP mass_flux, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_outlet_pressure((double)Rf_asReal(p1), (double)Rf_asReal(mass_flux), (double)Rf_asReal(temperature), (double)Rf_asReal(gas_constant), (double)Rf_asReal(friction_factor), (double)Rf_asReal(length), (double)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isothermal_inlet_pressure(SEXP p2, SEXP mass_flux, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_inlet_pressure((double)Rf_asReal(p2), (double)Rf_asReal(mass_flux), (double)Rf_asReal(temperature), (double)Rf_asReal(gas_constant), (double)Rf_asReal(friction_factor), (double)Rf_asReal(length), (double)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_adiabatic_mass_flux(SEXP gamma, SEXP p1, SEXP t1, SEXP p2, SEXP gas_constant, SEXP loss) {
+  double out[6] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_adiabatic_mass_flux((double)Rf_asReal(gamma), (double)Rf_asReal(p1), (double)Rf_asReal(t1), (double)Rf_asReal(p2), (double)Rf_asReal(gas_constant), (double)Rf_asReal(loss), out, &detail);
+  return answer_x(out, 6, code, &detail, 0);
+}
+
+static SEXP r_volumetric_flow_at_reference(SEXP mass_flow, SEXP gas_constant, SEXP reference_pressure, SEXP reference_temperature) {
+  double out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_volumetric_flow_at_reference((double)Rf_asReal(mass_flow), (double)Rf_asReal(gas_constant), (double)Rf_asReal(reference_pressure), (double)Rf_asReal(reference_temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 0);
+}
+
+static SEXP r_isothermal_choke_pressure_ratio_f32(SEXP loss) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_choke_pressure_ratio_f32((float)Rf_asReal(loss), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_isothermal_mass_flux_f32(SEXP p1, SEXP p2, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  float out[3] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_mass_flux_f32((float)Rf_asReal(p1), (float)Rf_asReal(p2), (float)Rf_asReal(temperature), (float)Rf_asReal(gas_constant), (float)Rf_asReal(friction_factor), (float)Rf_asReal(length), (float)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 3, code, &detail, 1);
+}
+
+static SEXP r_isothermal_outlet_pressure_f32(SEXP p1, SEXP mass_flux, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_outlet_pressure_f32((float)Rf_asReal(p1), (float)Rf_asReal(mass_flux), (float)Rf_asReal(temperature), (float)Rf_asReal(gas_constant), (float)Rf_asReal(friction_factor), (float)Rf_asReal(length), (float)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_isothermal_inlet_pressure_f32(SEXP p2, SEXP mass_flux, SEXP temperature, SEXP gas_constant, SEXP friction_factor, SEXP length, SEXP diameter) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_isothermal_inlet_pressure_f32((float)Rf_asReal(p2), (float)Rf_asReal(mass_flux), (float)Rf_asReal(temperature), (float)Rf_asReal(gas_constant), (float)Rf_asReal(friction_factor), (float)Rf_asReal(length), (float)Rf_asReal(diameter), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
+static SEXP r_adiabatic_mass_flux_f32(SEXP gamma, SEXP p1, SEXP t1, SEXP p2, SEXP gas_constant, SEXP loss) {
+  float out[6] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_adiabatic_mass_flux_f32((float)Rf_asReal(gamma), (float)Rf_asReal(p1), (float)Rf_asReal(t1), (float)Rf_asReal(p2), (float)Rf_asReal(gas_constant), (float)Rf_asReal(loss), out, &detail);
+  return answer_x(out, 6, code, &detail, 1);
+}
+
+static SEXP r_volumetric_flow_at_reference_f32(SEXP mass_flow, SEXP gas_constant, SEXP reference_pressure, SEXP reference_temperature) {
+  float out[1] = {0};
+  rm_comp_error_detail detail;
+  memset(&detail, 0, sizeof detail);
+  int32_t code = rm_comp_volumetric_flow_at_reference_f32((float)Rf_asReal(mass_flow), (float)Rf_asReal(gas_constant), (float)Rf_asReal(reference_pressure), (float)Rf_asReal(reference_temperature), out, &detail);
+  return answer_x(out, 1, code, &detail, 1);
+}
+
 static SEXP r_version(void) { return Rf_mkString(rm_comp_version()); }
 static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_comp_error_kind(Rf_asInteger(code))); }
 static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_comp_error_kind_name(Rf_asInteger(code))); }
@@ -3166,6 +3263,18 @@ static const R_CallMethodDef calls[] = {
   {"r_vibrational_isentropic_pressure_ratio_f32", (DL_FUNC)&r_vibrational_isentropic_pressure_ratio_f32, 4},
   {"r_vibrational_normal_shock", (DL_FUNC)&r_vibrational_normal_shock, 4},
   {"r_vibrational_normal_shock_f32", (DL_FUNC)&r_vibrational_normal_shock_f32, 4},
+  {"r_isothermal_choke_pressure_ratio", (DL_FUNC)&r_isothermal_choke_pressure_ratio, 1},
+  {"r_isothermal_mass_flux", (DL_FUNC)&r_isothermal_mass_flux, 7},
+  {"r_isothermal_outlet_pressure", (DL_FUNC)&r_isothermal_outlet_pressure, 7},
+  {"r_isothermal_inlet_pressure", (DL_FUNC)&r_isothermal_inlet_pressure, 7},
+  {"r_adiabatic_mass_flux", (DL_FUNC)&r_adiabatic_mass_flux, 6},
+  {"r_volumetric_flow_at_reference", (DL_FUNC)&r_volumetric_flow_at_reference, 4},
+  {"r_isothermal_choke_pressure_ratio_f32", (DL_FUNC)&r_isothermal_choke_pressure_ratio_f32, 1},
+  {"r_isothermal_mass_flux_f32", (DL_FUNC)&r_isothermal_mass_flux_f32, 7},
+  {"r_isothermal_outlet_pressure_f32", (DL_FUNC)&r_isothermal_outlet_pressure_f32, 7},
+  {"r_isothermal_inlet_pressure_f32", (DL_FUNC)&r_isothermal_inlet_pressure_f32, 7},
+  {"r_adiabatic_mass_flux_f32", (DL_FUNC)&r_adiabatic_mass_flux_f32, 6},
+  {"r_volumetric_flow_at_reference_f32", (DL_FUNC)&r_volumetric_flow_at_reference_f32, 4},
   {"r_version", (DL_FUNC)&r_version, 0},
   {"r_error_kind", (DL_FUNC)&r_error_kind, 1},
   {"r_error_kind_name", (DL_FUNC)&r_error_kind_name, 1},

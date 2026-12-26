@@ -16,6 +16,16 @@ public final class UncertainTest {
         if (!condition) throw new AssertionError(message);
     }
 
+    private static final String X28_HEADER = x28Header();
+
+    private static String x28Header() {
+        try {
+            return Files.readString(Path.of("capi/include/ricemath_fluid_compressible_uncertain_x28.h"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     private static boolean close(double a, double b) {
         return Math.abs(a - b) <= 1e-9 * Math.abs(b) + 1e-13;
     }
@@ -105,6 +115,8 @@ public final class UncertainTest {
             if (c.length == 11 || c[0].contains(":")) continue;
             String name = camel(c[0]);
             if (find(name + "Propagate", 3, double[].class, true) == null) continue;
+            // The X28 functions have finite-difference gradients: UncertainX28Test replays them.
+            if (X28_HEADER.contains("rm_comp_" + c[0] + "_propagate(")) continue;
             List<Double> v = new ArrayList<>();
             double[] u;
             double value;
