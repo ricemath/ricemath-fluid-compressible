@@ -7,6 +7,8 @@
 #include <winnls.h>
 #include "ricemath_fluid_compressible.h"
 #include "ricemath_fluid_compressible_x28.h" // IWYU pragma: keep
+#include "ricemath_fluid_compressible_nozzle_pipeline.h" // IWYU pragma: keep
+#include "ricemath_fluid_compressible_pipe_flow.h" // IWYU pragma: keep
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
