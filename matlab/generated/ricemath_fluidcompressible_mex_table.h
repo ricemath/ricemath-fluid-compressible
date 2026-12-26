@@ -7,9 +7,10 @@
 
 #include "ricemath_fluid_compressible.h"
 #include "ricemath_fluid_compressible_x28.h"
+#include "ricemath_fluid_compressible_pipe_flow.h"
 #include "ricemath_fluid_compressible_uncertain_calls.h"
 
-#define RMX_MAX_ARGS 4
+#define RMX_MAX_ARGS 7
 #define RMX_MAX_OUT 6
 
 typedef int32_t (*rmx_call64)(const double *a, int32_t k, double *out,
@@ -741,6 +742,78 @@ static int32_t rmx_vibrational_normal_shock_f32(const float *a, int32_t k, float
     (void)k;
     return rm_comp_vibrational_normal_shock_f32(a[0], a[1], a[2], a[3], out, detail);
 }
+static int32_t rmx_isothermal_choke_pressure_ratio(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_choke_pressure_ratio(a[0], out, detail);
+}
+static int32_t rmx_isothermal_choke_pressure_ratio_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_choke_pressure_ratio_f32(a[0], out, detail);
+}
+static int32_t rmx_isothermal_mass_flux(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_isothermal_mass_flux_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_mass_flux_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_isothermal_outlet_pressure(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_outlet_pressure(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_isothermal_outlet_pressure_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_outlet_pressure_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_isothermal_inlet_pressure(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_inlet_pressure(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_isothermal_inlet_pressure_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_isothermal_inlet_pressure_f32(a[0], a[1], a[2], a[3], a[4], a[5], a[6], out, detail);
+}
+static int32_t rmx_adiabatic_mass_flux(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_adiabatic_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_adiabatic_mass_flux_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_adiabatic_mass_flux_f32(a[0], a[1], a[2], a[3], a[4], a[5], out, detail);
+}
+static int32_t rmx_volumetric_flow_at_reference(const double *a, int32_t k, double *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_volumetric_flow_at_reference(a[0], a[1], a[2], a[3], out, detail);
+}
+static int32_t rmx_volumetric_flow_at_reference_f32(const float *a, int32_t k, float *out,
+    rm_comp_error_detail *detail)
+{
+    (void)k;
+    return rm_comp_volumetric_flow_at_reference_f32(a[0], a[1], a[2], a[3], out, detail);
+}
 
 static const rmx_entry rmx_table[] = {
     {"isentropic_temperature_ratio", 2, 0, 1, rmx_isentropic_temperature_ratio, rmx_isentropic_temperature_ratio_f32},
@@ -804,6 +877,12 @@ static const rmx_entry rmx_table[] = {
     {"vibrational_isentropic_mach", 4, 0, 1, rmx_vibrational_isentropic_mach, rmx_vibrational_isentropic_mach_f32},
     {"vibrational_isentropic_pressure_ratio", 4, 0, 1, rmx_vibrational_isentropic_pressure_ratio, rmx_vibrational_isentropic_pressure_ratio_f32},
     {"vibrational_normal_shock", 4, 0, 3, rmx_vibrational_normal_shock, rmx_vibrational_normal_shock_f32},
+    {"isothermal_choke_pressure_ratio", 1, 0, 1, rmx_isothermal_choke_pressure_ratio, rmx_isothermal_choke_pressure_ratio_f32},
+    {"isothermal_mass_flux", 7, 0, 3, rmx_isothermal_mass_flux, rmx_isothermal_mass_flux_f32},
+    {"isothermal_outlet_pressure", 7, 0, 1, rmx_isothermal_outlet_pressure, rmx_isothermal_outlet_pressure_f32},
+    {"isothermal_inlet_pressure", 7, 0, 1, rmx_isothermal_inlet_pressure, rmx_isothermal_inlet_pressure_f32},
+    {"adiabatic_mass_flux", 6, 0, 6, rmx_adiabatic_mass_flux, rmx_adiabatic_mass_flux_f32},
+    {"volumetric_flow_at_reference", 4, 0, 1, rmx_volumetric_flow_at_reference, rmx_volumetric_flow_at_reference_f32},
 };
 
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])

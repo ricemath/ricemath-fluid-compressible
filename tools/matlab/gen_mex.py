@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
 HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
+HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow.h"
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
 PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"
@@ -21,7 +22,10 @@ PROTO_X28 = re.compile(
 )
 SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
+SECTION_PIPE = "Pipe flow with friction"
 NOUT = {
+    "isothermal_mass_flux": 3,
+    "adiabatic_mass_flux": 6,
     "conical_shock_flow_taylor_maccoll": 3,
     "shock_polar_velocity": 2,
     "shock_polar_pressure": 2,
@@ -29,6 +33,18 @@ NOUT = {
     "vibrational_normal_shock": 3,
 }
 DOC = {
+    "loss": "friction loss f L / D, Darcy friction factor times length over diameter (no unit)",
+    "p1": "inlet pressure (Pa)",
+    "p2": "outlet pressure (Pa)",
+    "t1": "inlet temperature (K)",
+    "gas_constant": "specific gas constant (J/(kg K))",
+    "friction_factor": "Darcy friction factor (no unit)",
+    "length": "pipe length (m)",
+    "diameter": "pipe diameter (m)",
+    "mass_flux": "mass flux (kg/(m^2 s))",
+    "mass_flow": "mass flow (kg/s)",
+    "reference_pressure": "reference pressure (Pa)",
+    "reference_temperature": "reference temperature (K)",
     "gamma": "ratio of specific heats (no unit)",
     "mach": "Mach number (no unit)",
     "ratio": "ratio (no unit)",
@@ -70,6 +86,12 @@ def parse() -> list[tuple]:
             rows.append(
                 (proto.group(1), SECTION_X28, floats, ints[0] if ints else None)
             )
+    for line in HEADER_PIPE.read_text().splitlines():
+        proto = PROTO.match(line)
+        if proto and not proto.group(1).endswith("_f32"):
+            names = [a.split()[-1].lstrip("*") for a in proto.group(2).split(", ")]
+            floats = [n for n in names if n != "out"]
+            rows.append((proto.group(1), SECTION_PIPE, floats, None))
     return rows
 
 
@@ -138,6 +160,7 @@ def table(rows: list[tuple]) -> str:
         "#define RICEMATH_FLUIDCOMPRESSIBLE_MEX_TABLE_H\n\n"
         "#include <stddef.h>\n#include <stdint.h>\n\n"
         '#include "ricemath_fluid_compressible.h"\n#include "ricemath_fluid_compressible_x28.h"\n'
+        '#include "ricemath_fluid_compressible_pipe_flow.h"\n'
         '#include "ricemath_fluid_compressible_uncertain_calls.h"\n\n'
         f"#define RMX_MAX_ARGS {max(len(r[2]) for r in rows)}\n"
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
