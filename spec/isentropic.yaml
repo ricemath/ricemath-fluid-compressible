@@ -18,6 +18,7 @@ citations:
     locator: "missing"
     read: none
   - source: "NACA Report 1135 (public domain; not on this machine)"
+    work: nacareport1135
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause), numpy 2.3.5"

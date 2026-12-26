@@ -85,6 +85,11 @@ use crate::float::Float;
 /// balances mass, momentum and energy on the two sides. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The upstream Mach number must be at least one, and Mach 1 gives no change.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -135,6 +140,11 @@ pub fn normal_shock_mach<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
 /// measures how far the squared upstream Mach number is above one. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. Mach 1 gives a ratio of one, and larger upstream Mach numbers raise the pressure.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -184,6 +194,11 @@ pub fn normal_shock_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Err
 /// compression to the upstream Mach number and gamma. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The density ratio approaches a finite upper limit as the upstream Mach number grows.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -234,6 +249,11 @@ pub fn normal_shock_density_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Erro
 /// perfect-gas law. The [normal-shock
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. Mach 1 gives a ratio of one, and large results must fit the number type.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -286,6 +306,11 @@ pub fn normal_shock_temperature_ratio<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// the compression with the loss that prevents the gas from returning to its original state. The
 /// [normal-shock relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions)
 /// supplies the method. A very small result can round to zero.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;
@@ -355,6 +380,11 @@ pub fn normal_shock_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<
 /// relations](https://en.wikipedia.org/wiki/Rankine%E2%80%93Hugoniot_conditions) supplies the
 /// method. The upstream Mach number must be at least one, so this call describes the supersonic
 /// probe relation.
+///
+/// # References
+///
+/// - Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`.
+/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
 pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     check_gamma(gamma)?;
     check_at_least_one("mach", mach)?;

@@ -1,0 +1,17 @@
+# The works that the register names. Form: docs/bibliography/README.md.
+
+[nacareport1135]
+kind = "report"
+authors = ["NACA"]
+title = "NACA Report 1135"
+year = "n.d."
+publisher = "National Advisory Committee for Aeronautics"
+checked = "no"
+
+[taylor1933]
+kind = "paper"
+authors = ["G. I. Taylor", "J. W. Maccoll"]
+title = "The air pressure on a cone moving at high speeds"
+year = "1933"
+container = "Proceedings of the Royal Society A"
+checked = "no"

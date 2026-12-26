@@ -1,0 +1,81 @@
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+PipelineInput::new	next part
+PipelineStdDev::exact	next part
+adiabatic_mass_flux	next part
+conical_shock_flow_taylor_maccoll	the Taylor-Maccoll paper was not read; steps not written
+conical_shock_flow_taylor_maccoll_propagate	next part
+conical_shock_flow_taylor_maccoll_u	next part
+conical_shock_max_cone_angle_taylor_maccoll	the Taylor-Maccoll paper was not read; steps not written
+conical_shock_wave_angle_taylor_maccoll	the Taylor-Maccoll paper was not read; steps not written
+conical_shock_wave_angle_taylor_maccoll_propagate	next part
+conical_shock_wave_angle_taylor_maccoll_u	next part
+discharge_mass_flow	no source read for the method; numeric solution or derivation not written
+discharge_mass_flow_u	no source read for the method; numeric solution or derivation not written
+end_wall_reflected_shock_pressure_ratio	next part
+expansion_fan_mach	next part
+fanno_friction_parameter	no source read for the method; numeric solution or derivation not written
+fanno_mach_from_friction_parameter	no source read for the method; numeric solution or derivation not written
+fanno_mach_from_total_pressure_ratio	no source read for the method; numeric solution or derivation not written
+isentropic_mach_from_area_ratio	no source read for the method; numeric solution or derivation not written
+isentropic_mach_from_area_ratio_propagate	next part
+isentropic_mach_from_area_ratio_u	next part
+isothermal_choke_pressure_ratio	next part
+isothermal_inlet_pressure	next part
+isothermal_mass_flux	next part
+isothermal_outlet_pressure	next part
+mach_angle	next part
+normal_shock_mach_from_total_pressure_ratio	no source read for the method; numeric solution or derivation not written
+nozzle_pressure_ratios	no source read for the method; numeric solution or derivation not written
+nozzle_regime	no source read for the method; numeric solution or derivation not written
+nozzle_shock_location	no source read for the method; numeric solution or derivation not written
+oblique_shock_deflection	next part
+oblique_shock_downstream_mach	next part
+oblique_shock_max_deflection	next part
+oblique_shock_max_deflection_wave_angle	next part
+oblique_shock_regular_reflection	next part
+oblique_shock_regular_reflection_propagate	next part
+oblique_shock_regular_reflection_u	next part
+oblique_shock_sonic_deflection	next part
+oblique_shock_sonic_wave_angle	next part
+oblique_shock_wave_angle	next part
+oblique_shock_wave_angle_propagate	next part
+oblique_shock_wave_angle_u	next part
+pipeline_diameter	next part
+pipeline_flow	next part
+pipeline_flow_all	next part
+pipeline_flow_budget	next part
+pipeline_flow_propagate	next part
+pipeline_flow_u	next part
+pipeline_inlet_pressure	next part
+pipeline_length	next part
+pipeline_outlet_pressure	next part
+polytropic_efficiency_from_isentropic	no source read for the method; numeric solution or derivation not written
+prandtl_meyer_angle	next part
+prandtl_meyer_mach	next part
+prandtl_meyer_max_angle	next part
+rayleigh_density_ratio	next part
+rayleigh_mach_from_pressure_ratio	next part
+rayleigh_mach_from_total_pressure_ratio	next part
+rayleigh_mach_from_total_temperature_ratio	next part
+rayleigh_pressure_ratio	next part
+rayleigh_temperature_ratio	next part
+rayleigh_total_pressure_ratio	next part
+rayleigh_total_temperature_ratio	next part
+rayleigh_velocity_ratio	next part
+shock_polar_pressure	next part
+shock_polar_pressure_propagate	next part
+shock_polar_pressure_u	next part
+shock_polar_velocity	next part
+shock_polar_velocity_propagate	next part
+shock_polar_velocity_u	next part
+thrust_coefficient	no source read for the method; numeric solution or derivation not written
+vibrational_gamma	next part
+vibrational_isentropic_mach	next part
+vibrational_isentropic_pressure_ratio	next part
+vibrational_normal_shock	next part
+vibrational_normal_shock_propagate	next part
+vibrational_normal_shock_u	next part
+volumetric_flow_at_reference	next part
