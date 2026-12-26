@@ -870,6 +870,7 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH
 fi
 export ADA_BUILD_DIR="$PWD/target/ada"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 mkdir -p "$ADA_BUILD_DIR/bin" "$ADA_BUILD_DIR/tests"
 step "Ada: gate contract tests"
 node --input-type=module <<'JS_ADA_GATE'
@@ -891,7 +892,7 @@ ada_skip() { printf '%s: %s\\n' SKIPPED "$1"; }
 export ADA_BUILD_DIR="$PWD/target/ada"
 command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
-gprls() { [[ "$*" == "-P ada/tests/tests.gpr --closure" && "$AUNIT" == yes ]]; }
+gprls() { [[ "$*" == "-P aunit" && "$AUNIT" == yes ]]; }
 timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
 ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
@@ -917,6 +918,13 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     assert.doesNotMatch(failed.stdout, /GATE GREEN/);
     if (tool === "gprbuild") continue;
     const missing = run({ missing: [tool] });
+    if (tool === "AUnit") {
+      // With gprbuild present, a missing AUnit is a failure that names it, not a SKIPPED line.
+      assert.equal(missing.status, 1, missing.stderr);
+      assert.match(missing.stderr, /AUnit/);
+      assert.doesNotMatch(missing.stdout, /SKIPPED/);
+      continue;
+    }
     assert.equal(missing.status, 0, missing.stderr);
     assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
   }
@@ -980,8 +988,12 @@ else
   ada_skip gnatprove
 fi
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && command -v gprls >/dev/null 2>&1 && \
-   gprls -P ada/tests/tests.gpr --closure >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  # Only the test library is asked for here; a fault in the test sources is shown by the build below.
+  if ! gprls -P aunit >/dev/null 2>&1; then
+    echo "AUnit is missing: gprls -P aunit finds no AUnit project (install AUnit; GPR_PROJECT_PATH must reach its .gpr)" >&2
+    exit 1
+  fi
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 "$ADA_BUILD_DIR/bin/run_tests"
 else
