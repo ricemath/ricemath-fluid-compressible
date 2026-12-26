@@ -12,7 +12,7 @@ HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
 HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
 sys.path.insert(0, str(ROOT / "tools"))
-from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC  # noqa: E402
+from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
 
 PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"

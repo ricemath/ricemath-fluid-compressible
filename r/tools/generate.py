@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "r"
 sys.path.insert(0, str(ROOT / "tools"))
-from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC  # noqa: E402
+from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
 REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
 MADE = "Made by r/tools/generate.py. Do not edit."
 # Results of the X28 functions: the names of the numbers in the returned vector (one name: a plain number).
