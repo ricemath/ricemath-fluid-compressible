@@ -2027,6 +2027,265 @@ console.log(m.pipeline.f64.flow("weymouth", { sg: 0.693, tAvg: 277.15, length: 1
 console.log(m.compression.f64.polytropicExponent(1.4, 0.78)); // 1.5780346820809246
 ```
 
+### `nozzleMassFlowParameter`
+
+**In plain words:** Gives the dimensionless mass flow of the gas at a Mach number. Multiply it by the area and the stagnation pressure and divide by the square root of R times T0 to get kg/s.
+
+**Call:** `m.nozzle.f64.massFlowParameter(...)`; `m.nozzle.f32.massFlowParameter` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `mach` (no unit): finite and at least 0.
+- `k` (no unit): ratio of specific heats, finite and greater than 1.
+
+**Result:** The dimensionless mass flow (no unit).
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- `k` or `mach` is outside its range (`CompressibleError`, code `invalidInput`).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.massFlowParameter(1.0, 1.4)); // 0.6847314563772704
+```
+
+### `nozzleChokedFlowParameter`
+
+**In plain words:** Gives the dimensionless mass flow of a throat at Mach 1.
+
+**Call:** `m.nozzle.f64.chokedFlowParameter(...)`; `m.nozzle.f32.chokedFlowParameter` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `k` (no unit): finite and greater than 1.
+
+**Result:** The dimensionless choked mass flow (no unit).
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- `k` is outside its range (`CompressibleError`, code `invalidInput`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.chokedFlowParameter(1.4)); // 0.6847314563772704
+```
+
+### `nozzleMassFlow`
+
+**In plain words:** Gives the mass flow through an area at a Mach number.
+
+**Call:** `m.nozzle.f64.massFlow(...)`; `m.nozzle.f32.massFlow` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `area` (m^2), `p0` (Pa), `t0` (K): greater than 0.
+- `mach` (no unit): at least 0.
+- `k` (no unit): greater than 1; `r` (J/(kg K)): greater than 0.
+
+**Result:** The mass flow in kg/s.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`, named by the argument).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.massFlow(0.001, 1.0, 1e6, 300.0, 1.4, 287.05)); // 2.333355315510635 kg/s
+```
+
+### `nozzleChokedMassFlow`
+
+**In plain words:** Gives the mass flow of a choked throat: the largest flow that the stagnation state and the throat area allow.
+
+**Call:** `m.nozzle.f64.chokedMassFlow(...)`; `m.nozzle.f32.chokedMassFlow` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `throatArea` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The mass flow in kg/s.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.chokedMassFlow(0.001, 1e6, 300.0, 1.4, 287.05)); // 2.333355315510635 kg/s
+```
+
+### `nozzleThroatAreaForMassFlow`
+
+**In plain words:** Gives the throat area that passes a wanted choked mass flow.
+
+**Call:** `m.nozzle.f64.throatAreaForMassFlow(...)`; `m.nozzle.f32.throatAreaForMassFlow` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `mdot` (kg/s), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The throat area in m^2.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.throatAreaForMassFlow(2.333355315510635, 1e6, 300.0, 1.4, 287.05)); // 0.001 m^2
+```
+
+### `nozzleCriticalPressureRatio`
+
+**In plain words:** Gives the pressure ratio p/p0 at which a nozzle chokes.
+
+**Call:** `m.nozzle.f64.criticalPressureRatio(...)`; `m.nozzle.f32.criticalPressureRatio` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `k` (no unit): greater than 1.
+
+**Result:** The critical ratio p*/p0 (no unit).
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- `k` is outside its range (`CompressibleError`, code `invalidInput`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.criticalPressureRatio(1.4)); // 0.5282817877171742
+```
+
+### `nozzleDischargeMassFlow`
+
+**In plain words:** Gives the mass flow of a convergent nozzle or an orifice from the back pressure, and tells whether it is choked.
+
+**Call:** `m.nozzle.f64.dischargeMassFlow(...)`; `m.nozzle.f32.dischargeMassFlow` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `area` (m^2), `p0` (Pa), `t0` (K), `r` (J/(kg K)): greater than 0.
+- `backPressure` (Pa): greater than 0 and at most `p0`.
+- `k` (no unit): greater than 1; `dischargeCoefficient`: greater than 0 (1 for the ideal nozzle).
+
+**Result:** The pair (mass flow in kg/s, choked).
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.dischargeMassFlow(0.001, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0)); // { massFlow: 1.910561223890074, choked: false }
+```
+
+### `nozzleThrustCoefficient`
+
+**In plain words:** Gives the thrust coefficient F/(p0 A*) of a nozzle with the supersonic design solution.
+
+**Call:** `m.nozzle.f64.thrustCoefficient(...)`; `m.nozzle.f32.thrustCoefficient` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `areaRatio` (no unit): at least 1.
+- `ambientPressureRatio` (no unit): pa/p0, at least 0 (0 is vacuum).
+- `k` (no unit): greater than 1.
+
+**Result:** The thrust coefficient (no unit).
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.thrustCoefficient(2.0, 0.0, 1.4)); // 1.4576000969485472
+```
+
+### `nozzleThrust`
+
+**In plain words:** Gives the thrust from the thrust coefficient.
+
+**Call:** `m.nozzle.f64.thrust(...)`; `m.nozzle.f32.thrust` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `throatArea` (m^2) and `p0` (Pa): greater than 0.
+- `coefficient` (no unit): finite.
+
+**Result:** The thrust in N.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+- The result is not finite (`CompressibleError`, code `noValue`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.thrust(0.001, 1e6, 1.5)); // 1500.0 N
+```
+
+### `nozzleCharacteristicVelocity`
+
+**In plain words:** Gives the characteristic velocity c* of the gas in the chamber.
+
+**Call:** `m.nozzle.f64.characteristicVelocity(...)`; `m.nozzle.f32.characteristicVelocity` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `t0` (K), `r` (J/(kg K)): greater than 0.
+- `k` (no unit): greater than 1.
+
+**Result:** The characteristic velocity in m/s.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.characteristicVelocity(3000.0, 1.2, 400.0)); // 1689.1171380665114 m/s
+```
+
+### `nozzleSpecificImpulse`
+
+**In plain words:** Gives the specific impulse in seconds from the thrust coefficient and the characteristic velocity.
+
+**Call:** `m.nozzle.f64.specificImpulse(...)`; `m.nozzle.f32.specificImpulse` takes the same arguments and gives a 32-bit result.
+
+**Inputs:**
+- `thrustCoefficient` (no unit): finite.
+- `characteristicVelocity` (m/s): greater than 0.
+
+**Result:** The specific impulse in seconds.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is outside its range (`CompressibleError`, code `invalidInput`).
+
+**Example:**
+
+```js
+console.log(m.nozzle.f64.specificImpulse(1.5, 1500.0)); // 229.4 s
+```
+
+### `pipelineFlowAll`
+
+**In plain words:** Gives the flow of all eight formulas at once, in the order of the enum, so you see how far they differ.
+
+**Call:** `m.pipeline.f64.flowAll(input)`; `m.pipeline.f32.flowAll` takes the same input and gives 32-bit results.
+
+**Inputs:**
+- `input`: an object `{ sg, tAvg, length, diameter, p1, p2 }` with the optional `zAvg` (1), `efficiency` (1), `viscosity` (1e-5 Pa s), `tStd` (288.7 K) and `pStd` (101325 Pa). Each value is finite and above 0, and `p2` is below `p1`.
+
+**Result:** An object with the eight flows in m^3/s: `weymouth`, `panhandleA`, `panhandleB`, `spitzglassHigh`, `oliphant`, `fritzsche`, `muller` and `igt`.
+
+**Errors:** Each error is a thrown `CompressibleError`.
+- An input is not finite or not above 0, or `p2` is not below `p1` (`CompressibleError`, code `invalid_input`, with the name of the input).
+- The result is not finite (`CompressibleError`, code `no_value`).
+
+**Example:**
+
+```js
+console.log(m.pipeline.f64.flowAll({ sg: 0.693, tAvg: 277.15, length: 160000, diameter: 0.340, p1: 9.0e6, p2: 2.0e6 }).weymouth); // 34.86661992053716
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
