@@ -1,6 +1,7 @@
 lib/Math/RiceMath/FluidCompressible/Error.pm
 lib/Math/RiceMath/FluidCompressible/FFI.pm
 lib/Math/RiceMath/FluidCompressible/X28.pm
+lib/Math/RiceMath/FluidCompressible/NozzlePipeline.pm
 lib/Math/RiceMath/FluidCompressible/PipeFlow.pm
 t/07-pipe-flow.t
 lib/Math/RiceMath/FluidCompressible.pm
