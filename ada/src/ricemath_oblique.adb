@@ -108,7 +108,9 @@ package body Ricemath_Oblique is
          begin
             if Sonic then
                Root :=
-                 X * F.Sqrt (C * ((C - 2.0 * (Three - G) * R) + (G + Nine) * R * R));
+                 X
+                 * F.Sqrt
+                     (C * ((C - 2.0 * (Three - G) * R) + (G + Nine) * R * R));
             else
                Root :=
                  X
