@@ -1,0 +1,4 @@
+# Worker notes for demand-0d95645c24ea4068acbceb25583bac2b
+
+- Goal: Resolve review finding on `tools/gate.sh` (`check_lints: tools/lint/ruff-baseline.toml: file/code pairs differ from strict Ruff findings`) and verify all Fortran and MATLAB additions and coverage/docs requirements for `COMPRESSIBLE-MORE-FUNCTIONS-IN-FORTRAN-MATLAB`.
+- Plan: Inspect git log/diff from base `7d781789058716e6d177c66d3fa12ecd17a0dae6`, run `check_lints` to see exact Ruff discrepancy, fix it, verify Fortran/MATLAB tests and coverage/page checks, and commit.
