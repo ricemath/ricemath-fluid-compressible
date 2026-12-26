@@ -8,8 +8,11 @@ Each subroutine takes its inputs, then out (a scalar, or an array when the C fun
 several numbers), status and an optional detail, like the subroutines of the main module.
 """
 
-import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_fortran_x28 as x28  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # Count of numbers that the C function writes to out.
@@ -25,31 +28,11 @@ KIND = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "intege
 
 
 def header_functions() -> list[tuple[str, list[tuple[str, str]]]]:
-    """Return (name, [(c_type, argument)]) of the double functions, without out and detail."""
-    text = (ROOT / "capi/include/ricemath_fluid_compressible_pipe_flow.h").read_text()
-    pattern = (
-        r"^int32_t rm_comp_(\w+)\((.*), (?:double|float) \*out, "
-        r"rm_comp_error_detail \*detail\);"
-    )
-    found = []
-    for match in re.finditer(pattern, text, re.MULTILINE):
-        args = [tuple(a.strip().rsplit(" ", 1)) for a in match[2].split(",")]
-        found.append((match[1], args))
-    return found
+    """Return the double functions of the pipe flow header (shared parser of the x28 generator)."""
+    return x28.header_functions("capi/include/ricemath_fluid_compressible_pipe_flow.h")
 
 
-def declarations(args: list[tuple[str, str]], real: str, count: int) -> list[str]:
-    """Return the dummy argument declarations of a subroutine."""
-    lines = [f"{KIND[t if t == 'int32_t' else real]}, intent(in) :: {a}" for t, a in args]
-    shape = f"({count})" if count > 1 else ""
-    lines.extend(
-        (
-            f"{KIND[real]}, intent(out) :: out{shape}",
-            "integer(c_int32_t), intent(out) :: status",
-            "type(error_detail), intent(out), optional :: detail",
-        )
-    )
-    return lines
+declarations = x28.declarations
 
 
 def wrap(line: str, limit: int = 110) -> str:
