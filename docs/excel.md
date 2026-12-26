@@ -1810,7 +1810,766 @@ Arguments:
 
 - **Method:** Q = m R T / p of an ideal gas.
 
-<<<<<<< HEAD
+### `NOZZLE_MASS_FLOW_PARAMETER`
+
+**In plain words:** Tells you the mass flow of a perfect gas through a nozzle section as a number without unit, for one Mach number.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_MASS_FLOW_PARAMETER(mach, k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mach` | number | no unit | The Mach number of the flow. | finite and at least 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** The parameter mdot sqrt(R T0) / (A p0) (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_MASS_FLOW_PARAMETER(1,1.4) = 0.684731456377
+  ```
+
+- **Method:** Isentropic relations of a perfect gas.
+
+### `NOZZLE_CHOKED_FLOW_PARAMETER`
+
+**In plain words:** Tells you the mass flow parameter at Mach 1, the largest one.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_CHOKED_FLOW_PARAMETER(k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** The parameter at Mach 1 (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_CHOKED_FLOW_PARAMETER(1.4) = 0.684731456377
+  ```
+
+- **Method:** The mass flow parameter at Mach 1.
+
+### `NOZZLE_MASS_FLOW`
+
+**In plain words:** Tells you the mass flow of a perfect gas through a section of a nozzle where the Mach number is known.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_MASS_FLOW(area, mach, p0, t0, k, r)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area` | number | m^2 | The flow area. | finite and greater than 0. |
+  | `mach` | number | no unit | The Mach number of the flow. | finite and at least 0. |
+  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
+  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+
+- **Result:** The mass flow in kg/s.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_MASS_FLOW(0.001,1,1000000,300,1.4,287.05) = 2.33335531551
+  ```
+
+- **Method:** Mass flow = flow parameter times A p0 / sqrt(R T0).
+
+### `NOZZLE_CHOKED_MASS_FLOW`
+
+**In plain words:** Tells you the mass flow of a choked nozzle (Mach 1 in the throat).
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_CHOKED_MASS_FLOW(throat_area, p0, t0, k, r)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `throat_area` | number | m^2 | The area of the nozzle throat. | finite and greater than 0. |
+  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
+  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+
+- **Result:** The mass flow in kg/s.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_CHOKED_MASS_FLOW(0.001,1000000,300,1.4,287.05) = 2.33335531551
+  ```
+
+- **Method:** The mass flow at Mach 1.
+
+### `NOZZLE_THROAT_AREA_FOR_MASS_FLOW`
+
+**In plain words:** Tells you the throat area that gives a wanted mass flow in a choked nozzle.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_THROAT_AREA_FOR_MASS_FLOW(mdot, p0, t0, k, r)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `mdot` | number | kg s^-1 | The mass flow. | finite and greater than 0. |
+  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
+  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+
+- **Result:** The throat area in m^2.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_THROAT_AREA_FOR_MASS_FLOW(2.333355315510635,1000000,300,1.4,287.05) = 0.00100000000000
+  ```
+
+- **Method:** The inverse of the choked mass flow.
+
+### `NOZZLE_CRITICAL_PRESSURE_RATIO`
+
+**In plain words:** Tells you the ratio of the back pressure to the total pressure at which the throat chokes.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_CRITICAL_PRESSURE_RATIO(k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** The ratio p*/p0 (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_CRITICAL_PRESSURE_RATIO(1.4) = 0.528281787717
+  ```
+
+- **Method:** (2 / (k + 1))^(k / (k - 1)).
+
+### `NOZZLE_DISCHARGE_MASS_FLOW`
+
+**In plain words:** Tells you the mass flow out of a vessel through an opening, for a given back pressure. It gives one row of two numbers.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_DISCHARGE_MASS_FLOW(area, p0, t0, back_pressure, k, r, discharge_coefficient)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area` | number | m^2 | The flow area. | finite and greater than 0. |
+  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
+  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
+  | `back_pressure` | number | pascal | The pressure outside the nozzle. | finite, greater than 0 and at most p0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+  | `discharge_coefficient` | number | no unit | The discharge coefficient of the nozzle. | finite and greater than 0. |
+
+- **Result:** One row of two numbers. First the mass flow (kg/s), then 1 if the flow is choked and 0 if not.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_DISCHARGE_MASS_FLOW(0.001,1000000,300,200000,1.4,287.05,0.9) = 2.10001978396, 1.00000000000
+  ```
+
+- **Method:** Isentropic flow, choked below the critical pressure ratio, times the discharge coefficient.
+
+### `NOZZLE_PRESSURE_RATIOS`
+
+**In plain words:** Tells you the three back pressure ratios that limit the regimes of a converging-diverging nozzle. It gives one row of three numbers.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_PRESSURE_RATIOS(area_ratio, k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** One row of three numbers: r1 (subsonic flow with a choked throat), r2 (a normal shock at the exit) and r3 (the design ratio), each as p/p0.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_PRESSURE_RATIOS(2,1.4) = 0.937162502432, 0.513400727996, 0.0939326457328
+  ```
+
+- **Method:** Isentropic and normal shock relations.
+
+### `NOZZLE_REGIME`
+
+**In plain words:** Tells you in which regime a converging-diverging nozzle works for a back pressure.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_REGIME(area_ratio, back_pressure_ratio, k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
+  | `back_pressure_ratio` | number | no unit | The back pressure divided by the total pressure. | finite, greater than 0 and at most 1. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** A code: 0 subsonic, 1 shock inside the nozzle, 2 overexpanded, 3 design, 4 underexpanded.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_REGIME(2,0.7,1.4) = 1.00000000000
+  ```
+
+- **Method:** Comparison of the back pressure ratio with the three limits.
+
+### `NOZZLE_SHOCK_LOCATION`
+
+**In plain words:** Tells you where the normal shock stands in the diverging part of a nozzle. It gives one row of four numbers.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_SHOCK_LOCATION(area_ratio, back_pressure_ratio, k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
+  | `back_pressure_ratio` | number | no unit | The back pressure divided by the total pressure. | finite, greater than 0 and at most 1. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** One row of four numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio over the shock.
+- **Errors:**
+  - The regime has no shock inside the nozzle (cell `#NUM!`), or an input is outside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_SHOCK_LOCATION(2,0.7,1.4) = 1.86271252677, 1.51009469752, 0.406688087094, 0.784450358998
+  ```
+
+- **Method:** Root of the area-ratio relation with the normal shock relations.
+
+### `NOZZLE_THRUST_COEFFICIENT`
+
+**In plain words:** Tells you the thrust coefficient of a nozzle for an ambient pressure.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_THRUST_COEFFICIENT(area_ratio, ambient_pressure_ratio, k)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
+  | `ambient_pressure_ratio` | number | no unit | The ambient pressure divided by the total pressure. | finite and at least 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+
+- **Result:** The thrust coefficient (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_THRUST_COEFFICIENT(2,0.01,1.4) = 1.43760009695
+  ```
+
+- **Method:** Momentum and pressure thrust over p0 times the throat area.
+
+### `NOZZLE_THRUST`
+
+**In plain words:** Tells you the thrust from the throat area, the chamber pressure and the thrust coefficient.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_THRUST(throat_area, p0, coefficient)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `throat_area` | number | m^2 | The area of the nozzle throat. | finite and greater than 0. |
+  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
+  | `coefficient` | number | no unit | The thrust coefficient. | finite. |
+
+- **Result:** The thrust in N.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_THRUST(0.001,1000000,1.5) = 1500.00000000
+  ```
+
+- **Method:** Thrust = coefficient times p0 times throat area.
+
+### `NOZZLE_CHARACTERISTIC_VELOCITY`
+
+**In plain words:** Tells you the characteristic velocity c* of a perfect gas in a choked nozzle.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_CHARACTERISTIC_VELOCITY(t0, k, r)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
+
+- **Result:** The velocity c* in m/s.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_CHARACTERISTIC_VELOCITY(3000,1.2,400) = 1689.11713807
+  ```
+
+- **Method:** c* = sqrt(R T0) / choked flow parameter.
+
+### `NOZZLE_SPECIFIC_IMPULSE`
+
+**In plain words:** Tells you the specific impulse from the thrust coefficient and the characteristic velocity.
+
+- **Call:** `=COMPRESSIBLE.NOZZLE_SPECIFIC_IMPULSE(thrust_coefficient, characteristic_velocity)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `thrust_coefficient` | number | no unit | The thrust coefficient. | finite. |
+  | `characteristic_velocity` | number | m s^-1 | The characteristic velocity c*. | finite and greater than 0. |
+
+- **Result:** The specific impulse in s.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.NOZZLE_SPECIFIC_IMPULSE(1.5,1800) = 275.323377504
+  ```
+
+- **Method:** Isp = coefficient times c* / g0, with g0 = 9.80665 m/s^2.
+
+### `ISOTHERMAL_WORK_COMPRESSION`
+
+**In plain words:** Tells you the work to compress one mole of gas at constant temperature.
+
+- **Call:** `=COMPRESSIBLE.ISOTHERMAL_WORK_COMPRESSION(p1, p2, t, z)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
+  | `t` | number | kelvin | The gas temperature. | finite and greater than 0. |
+  | `z` | number | no unit | The compressibility factor of the gas. | finite and greater than 0. |
+
+- **Result:** The work in J/mol.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISOTHERMAL_WORK_COMPRESSION(100000,1000000,300,1) = 5743.42730424
+  ```
+
+- **Method:** W = z R T ln(p2/p1).
+
+### `ISENTROPIC_WORK_COMPRESSION`
+
+**In plain words:** Tells you the work to compress one mole of gas in a compressor with an isentropic efficiency.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_WORK_COMPRESSION(t1, k, p1, p2, z, eta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t1` | number | kelvin | The gas temperature at the inlet. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
+  | `z` | number | no unit | The compressibility factor of the gas. | finite and greater than 0. |
+  | `eta` | number | no unit | The isentropic efficiency of the compressor. | finite, greater than 0 and at most 1. |
+
+- **Result:** The work in J/mol.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_WORK_COMPRESSION(300,1.4,100000,1000000,1,0.78) = 10416.8769864
+  ```
+
+- **Method:** Isentropic work of a perfect gas divided by the efficiency.
+
+### `ISENTROPIC_T_RISE_COMPRESSION`
+
+**In plain words:** Tells you how much the gas temperature rises in a compressor.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_T_RISE_COMPRESSION(t1, p1, p2, k, eta)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `t1` | number | kelvin | The gas temperature at the inlet. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `eta` | number | no unit | The isentropic efficiency of the compressor. | finite, greater than 0 and at most 1. |
+
+- **Result:** The temperature rise in K.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_T_RISE_COMPRESSION(286.8,54050,432400,1.4,0.78) = 585.162940797
+  ```
+
+- **Method:** The isentropic rise divided by the efficiency.
+
+### `POLYTROPIC_EXPONENT`
+
+**In plain words:** Tells you the polytropic exponent for a polytropic efficiency.
+
+- **Call:** `=COMPRESSIBLE.POLYTROPIC_EXPONENT(k, eta_p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `eta_p` | number | no unit | The polytropic efficiency. | finite, greater than 0 and at most 1. |
+
+- **Result:** The exponent n (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.POLYTROPIC_EXPONENT(1.4,0.78) = 1.57803468208
+  ```
+
+- **Method:** n = k eta_p / (k eta_p - k + 1).
+
+### `POLYTROPIC_EFFICIENCY_FROM_EXPONENT`
+
+**In plain words:** Tells you the polytropic efficiency for a polytropic exponent.
+
+- **Call:** `=COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_EXPONENT(k, n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `n` | number | no unit | The polytropic exponent. | finite and greater than 1. |
+
+- **Result:** The efficiency (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_EXPONENT(1.4,1.5780346820809246) = 0.780000000000
+  ```
+
+- **Method:** The algebraic inverse of POLYTROPIC_EXPONENT.
+
+### `ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC`
+
+**In plain words:** Tells you the isentropic efficiency of a compressor from its polytropic efficiency and its pressure ratio.
+
+- **Call:** `=COMPRESSIBLE.ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC(pressure_ratio, k, eta_p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `pressure_ratio` | number | no unit | The outlet pressure divided by the inlet pressure. | finite and greater than 1. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `eta_p` | number | no unit | The polytropic efficiency. | finite, greater than 0 and at most 1. |
+
+- **Result:** The efficiency (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC(10,1.4,0.78) = 0.702761419126
+  ```
+
+- **Method:** eta_s = (PR^((k-1)/k) - 1) / (PR^((k-1)/(k eta_p)) - 1).
+
+### `POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC`
+
+**In plain words:** Tells you the polytropic efficiency of a compressor from its isentropic efficiency and its pressure ratio.
+
+- **Call:** `=COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC(pressure_ratio, k, eta_s)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `pressure_ratio` | number | no unit | The outlet pressure divided by the inlet pressure. | finite and greater than 1. |
+  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
+  | `eta_s` | number | no unit | The isentropic efficiency. | finite, greater than 0 and at most 1. |
+
+- **Result:** The efficiency (no unit).
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC(10,1.4,0.8) = 0.852544479167
+  ```
+
+- **Method:** The inverse of ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC.
+
+### `COMPRESSION_POWER`
+
+**In plain words:** Tells you the power of a compressor from the work per mole and the molar flow.
+
+- **Call:** `=COMPRESSIBLE.COMPRESSION_POWER(work_per_mol, molar_flow)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `work_per_mol` | number | J mol^-1 | The compression work per mole. | finite and greater than 0. |
+  | `molar_flow` | number | mol s^-1 | The molar flow. | finite and greater than 0. |
+
+- **Result:** The power in W.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.COMPRESSION_POWER(100,2) = 200.000000000
+  ```
+
+- **Method:** Power = work times molar flow.
+
+### `COMPRESSION_POWER_MASS`
+
+**In plain words:** Tells you the power of a compressor from the work per mole, the molar mass and the mass flow.
+
+- **Call:** `=COMPRESSIBLE.COMPRESSION_POWER_MASS(work_per_mol, molar_mass, mass_flow)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `work_per_mol` | number | J mol^-1 | The compression work per mole. | finite and greater than 0. |
+  | `molar_mass` | number | kg mol^-1 | The molar mass of the gas. | finite and greater than 0. |
+  | `mass_flow` | number | kg s^-1 | The mass flow. | finite and greater than 0. |
+
+- **Result:** The power in W.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.COMPRESSION_POWER_MASS(100,0.02,4) = 20000.0000000
+  ```
+
+- **Method:** Power = work times mass flow / molar mass.
+
+### `PIPELINE_FLOW`
+
+**In plain words:** Tells you the volume flow of natural gas in a long pipe from the pressures at both ends, with the formula that you name.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_FLOW(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+
+- **Result:** The volume flow in m^3/s at the standard state.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_FLOW("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325) = 34.8666199205
+  ```
+
+- **Method:** An empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions.
+
+### `PIPELINE_FLOW_ALL`
+
+**In plain words:** Tells you the volume flow of the eight pipeline formulas for the same input. It gives one row of eight numbers.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_FLOW_ALL(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+
+- **Result:** One row of eight flows in m^3/s, in this order: weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_FLOW_ALL(0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325) = 34.8666199205, 46.2617605856, 46.0365878585, 29.4267024628, 28.8515145314, 39.4214938440, 60.4575872166, 48.9234691619
+  ```
+
+- **Method:** The eight formulas of PIPELINE_FLOW.
+
+### `PIPELINE_INLET_PRESSURE`
+
+**In plain words:** Tells you the inlet pressure that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_INLET_PRESSURE(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
+
+- **Result:** The inlet pressure in Pa.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_INLET_PRESSURE("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 9000000.00000
+  ```
+
+- **Method:** Solves the formula for the inlet pressure with a bisection.
+
+### `PIPELINE_OUTLET_PRESSURE`
+
+**In plain words:** Tells you the outlet pressure that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_OUTLET_PRESSURE(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
+
+- **Result:** The outlet pressure in Pa.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_OUTLET_PRESSURE("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 2000000.00000
+  ```
+
+- **Method:** Solves the formula for the outlet pressure with a bisection.
+
+### `PIPELINE_LENGTH`
+
+**In plain words:** Tells you the length of the pipe that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_LENGTH(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
+
+- **Result:** The length of the pipe in m.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_LENGTH("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 160000.000000
+  ```
+
+- **Method:** Solves the formula for the length of the pipe with a bisection.
+
+### `PIPELINE_DIAMETER`
+
+**In plain words:** Tells you the inner diameter that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
+
+- **Call:** `=COMPRESSIBLE.PIPELINE_DIAMETER(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
+  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
+  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
+  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
+  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
+  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
+  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
+  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
+  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
+  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
+  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
+  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
+  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
+
+- **Result:** The inner diameter in m.
+- **Errors:**
+  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
+- **Example:**
+
+  ```text
+  =COMPRESSIBLE.PIPELINE_DIAMETER("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 0.340000000000
+  ```
+
+- **Method:** Solves the formula for the inner diameter with a bisection.
+
 <!-- uncertain:start -->
 ## Uncertainty
 
@@ -1883,18 +2642,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [expansion_fan_mach](#expansion_fan_mach) (the Mach number after an expansion turn) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach, turn are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.EXPANSION_FAN_MACH_U(gamma, mach, turn, gamma_std_dev, mach_std_dev, turn_std_dev)`
-=======
-### `NOZZLE_MASS_FLOW_PARAMETER`
-
-**In plain words:** Tells you the mass flow of a perfect gas through a nozzle section as a number without unit, for one Mach number.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_MASS_FLOW_PARAMETER(mach, k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The Mach number before the corner. | finite and at least 1. |
   | `turn` | number | radians | The angle of the corner. | finite, at least 0; prandtl_meyer_angle + turn below its limit. |
@@ -1919,32 +2670,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same density ratio as [fanno_density_ratio](#fanno_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `mach` | number | no unit | The Mach number of the flow. | finite and at least 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** The parameter mdot sqrt(R T0) / (A p0) (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_MASS_FLOW_PARAMETER(1,1.4) = 0.684731456377
-  ```
-
-- **Method:** Isentropic relations of a perfect gas.
-
-### `NOZZLE_CHOKED_FLOW_PARAMETER`
-
-**In plain words:** Tells you the mass flow parameter at Mach 1, the largest one.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_CHOKED_FLOW_PARAMETER(k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -1967,31 +2696,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same friction parameter as [fanno_friction_parameter](#fanno_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_FRICTION_PARAMETER_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** The parameter at Mach 1 (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_CHOKED_FLOW_PARAMETER(1.4) = 0.684731456377
-  ```
-
-- **Method:** The mass flow parameter at Mach 1.
-
-### `NOZZLE_MASS_FLOW`
-
-**In plain words:** Tells you the mass flow of a perfect gas through a section of a nozzle where the Mach number is known.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_MASS_FLOW(area, mach, p0, t0, k, r)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2014,36 +2722,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [fanno_mach_from_friction_parameter](#fanno_mach_from_friction_parameter) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the friction parameter is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_FRICTION_PARAMETER_U(gamma, value, gamma_std_dev, value_std_dev, regime)`
-=======
-  | `area` | number | m^2 | The flow area. | finite and greater than 0. |
-  | `mach` | number | no unit | The Mach number of the flow. | finite and at least 0. |
-  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
-  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-
-- **Result:** The mass flow in kg/s.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_MASS_FLOW(0.001,1,1000000,300,1.4,287.05) = 2.33335531551
-  ```
-
-- **Method:** Mass flow = flow parameter times A p0 / sqrt(R T0).
-
-### `NOZZLE_CHOKED_MASS_FLOW`
-
-**In plain words:** Tells you the mass flow of a choked nozzle (Mach 1 in the throat).
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_CHOKED_MASS_FLOW(throat_area, p0, t0, k, r)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `value` | number | no unit | The friction parameter. | finite and at least 0; on the supersonic branch below (gamma + 1)/(2 gamma) ln((gamma + 1)/(gamma - 1)) - 1/gamma. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2067,35 +2749,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [fanno_mach_from_pressure_ratio](#fanno_mach_from_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the pressure ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `throat_area` | number | m^2 | The area of the nozzle throat. | finite and greater than 0. |
-  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
-  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-
-- **Result:** The mass flow in kg/s.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_CHOKED_MASS_FLOW(0.001,1000000,300,1.4,287.05) = 2.33335531551
-  ```
-
-- **Method:** The mass flow at Mach 1.
-
-### `NOZZLE_THROAT_AREA_FOR_MASS_FLOW`
-
-**In plain words:** Tells you the throat area that gives a wanted mass flow in a choked nozzle.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_THROAT_AREA_FOR_MASS_FLOW(mdot, p0, t0, k, r)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | P/p*, the pressure over that at Mach 1. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2118,35 +2775,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [fanno_mach_from_temperature_ratio](#fanno_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the temperature ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `mdot` | number | kg s^-1 | The mass flow. | finite and greater than 0. |
-  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
-  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-
-- **Result:** The throat area in m^2.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_THROAT_AREA_FOR_MASS_FLOW(2.333355315510635,1000000,300,1.4,287.05) = 0.00100000000000
-  ```
-
-- **Method:** The inverse of the choked mass flow.
-
-### `NOZZLE_CRITICAL_PRESSURE_RATIO`
-
-**In plain words:** Tells you the ratio of the back pressure to the total pressure at which the throat chokes.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_CRITICAL_PRESSURE_RATIO(k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | T/T*, the temperature over that at Mach 1. | finite, greater than 0, at most (gamma + 1)/2. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2169,31 +2801,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [fanno_mach_from_total_pressure_ratio](#fanno_mach_from_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the total pressure ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
-=======
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** The ratio p*/p0 (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_CRITICAL_PRESSURE_RATIO(1.4) = 0.528281787717
-  ```
-
-- **Method:** (2 / (k + 1))^(k / (k - 1)).
-
-### `NOZZLE_DISCHARGE_MASS_FLOW`
-
-**In plain words:** Tells you the mass flow out of a vessel through an opening, for a given back pressure. It gives one row of two numbers.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_DISCHARGE_MASS_FLOW(area, p0, t0, back_pressure, k, r, discharge_coefficient)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | P0/p0*, the stagnation pressure over that at Mach 1. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2217,37 +2828,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same pressure ratio as [fanno_pressure_ratio](#fanno_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `area` | number | m^2 | The flow area. | finite and greater than 0. |
-  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
-  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
-  | `back_pressure` | number | pascal | The pressure outside the nozzle. | finite, greater than 0 and at most p0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-  | `discharge_coefficient` | number | no unit | The discharge coefficient of the nozzle. | finite and greater than 0. |
-
-- **Result:** One row of two numbers. First the mass flow (kg/s), then 1 if the flow is choked and 0 if not.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_DISCHARGE_MASS_FLOW(0.001,1000000,300,200000,1.4,287.05,0.9) = 2.10001978396, 1.00000000000
-  ```
-
-- **Method:** Isentropic flow, choked below the critical pressure ratio, times the discharge coefficient.
-
-### `NOZZLE_PRESSURE_RATIOS`
-
-**In plain words:** Tells you the three back pressure ratios that limit the regimes of a converging-diverging nozzle. It gives one row of three numbers.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_PRESSURE_RATIOS(area_ratio, k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2270,32 +2854,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same temperature ratio as [fanno_temperature_ratio](#fanno_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** One row of three numbers: r1 (subsonic flow with a choked throat), r2 (a normal shock at the exit) and r3 (the design ratio), each as p/p0.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_PRESSURE_RATIOS(2,1.4) = 0.937162502432, 0.513400727996, 0.0939326457328
-  ```
-
-- **Method:** Isentropic and normal shock relations.
-
-### `NOZZLE_REGIME`
-
-**In plain words:** Tells you in which regime a converging-diverging nozzle works for a back pressure.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_REGIME(area_ratio, back_pressure_ratio, k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2318,33 +2880,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same total pressure ratio as [fanno_total_pressure_ratio](#fanno_total_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_TOTAL_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
-  | `back_pressure_ratio` | number | no unit | The back pressure divided by the total pressure. | finite, greater than 0 and at most 1. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** A code: 0 subsonic, 1 shock inside the nozzle, 2 overexpanded, 3 design, 4 underexpanded.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_REGIME(2,0.7,1.4) = 1.00000000000
-  ```
-
-- **Method:** Comparison of the back pressure ratio with the three limits.
-
-### `NOZZLE_SHOCK_LOCATION`
-
-**In plain words:** Tells you where the normal shock stands in the diverging part of a nozzle. It gives one row of four numbers.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_SHOCK_LOCATION(area_ratio, back_pressure_ratio, k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2367,33 +2906,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same velocity ratio as [fanno_velocity_ratio](#fanno_velocity_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.FANNO_VELOCITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
-  | `back_pressure_ratio` | number | no unit | The back pressure divided by the total pressure. | finite, greater than 0 and at most 1. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** One row of four numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio over the shock.
-- **Errors:**
-  - The regime has no shock inside the nozzle (cell `#NUM!`), or an input is outside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_SHOCK_LOCATION(2,0.7,1.4) = 1.86271252677, 1.51009469752, 0.406688087094, 0.784450358998
-  ```
-
-- **Method:** Root of the area-ratio relation with the normal shock relations.
-
-### `NOZZLE_THRUST_COEFFICIENT`
-
-**In plain words:** Tells you the thrust coefficient of a nozzle for an ambient pressure.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_THRUST_COEFFICIENT(area_ratio, ambient_pressure_ratio, k)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2416,33 +2932,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same area ratio as [isentropic_area_ratio](#isentropic_area_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_AREA_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `area_ratio` | number | no unit | The exit area divided by the throat area. | finite and at least 1. |
-  | `ambient_pressure_ratio` | number | no unit | The ambient pressure divided by the total pressure. | finite and at least 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-
-- **Result:** The thrust coefficient (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_THRUST_COEFFICIENT(2,0.01,1.4) = 1.43760009695
-  ```
-
-- **Method:** Momentum and pressure thrust over p0 times the throat area.
-
-### `NOZZLE_THRUST`
-
-**In plain words:** Tells you the thrust from the throat area, the chamber pressure and the thrust coefficient.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_THRUST(throat_area, p0, coefficient)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and greater than 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2465,33 +2958,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same density ratio as [isentropic_density_ratio](#isentropic_density_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `throat_area` | number | m^2 | The area of the nozzle throat. | finite and greater than 0. |
-  | `p0` | number | pascal | The total (stagnation) pressure. | finite and greater than 0. |
-  | `coefficient` | number | no unit | The thrust coefficient. | finite. |
-
-- **Result:** The thrust in N.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_THRUST(0.001,1000000,1.5) = 1500.00000000
-  ```
-
-- **Method:** Thrust = coefficient times p0 times throat area.
-
-### `NOZZLE_CHARACTERISTIC_VELOCITY`
-
-**In plain words:** Tells you the characteristic velocity c* of a perfect gas in a choked nozzle.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_CHARACTERISTIC_VELOCITY(t0, k, r)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2514,33 +2984,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [isentropic_mach_from_area_ratio](#isentropic_mach_from_area_ratio) (isentropic mach from area ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_AREA_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev, regime)`
-=======
-  | `t0` | number | kelvin | The total (stagnation) temperature. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `r` | number | J kg^-1 K^-1 | The specific gas constant of the gas (287.05 for air). | finite and greater than 0. |
-
-- **Result:** The velocity c* in m/s.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_CHARACTERISTIC_VELOCITY(3000,1.2,400) = 1689.11713807
-  ```
-
-- **Method:** c* = sqrt(R T0) / choked flow parameter.
-
-### `NOZZLE_SPECIFIC_IMPULSE`
-
-**In plain words:** Tells you the specific impulse from the thrust coefficient and the characteristic velocity.
-
-- **Call:** `=COMPRESSIBLE.NOZZLE_SPECIFIC_IMPULSE(thrust_coefficient, characteristic_velocity)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | A/A*, the flow area over the throat area. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2564,32 +3011,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [isentropic_mach_from_density_ratio](#isentropic_mach_from_density_ratio) (isentropic mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `thrust_coefficient` | number | no unit | The thrust coefficient. | finite. |
-  | `characteristic_velocity` | number | m s^-1 | The characteristic velocity c*. | finite and greater than 0. |
-
-- **Result:** The specific impulse in s.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.NOZZLE_SPECIFIC_IMPULSE(1.5,1800) = 275.323377504
-  ```
-
-- **Method:** Isp = coefficient times c* / g0, with g0 = 9.80665 m/s^2.
-
-### `ISOTHERMAL_WORK_COMPRESSION`
-
-**In plain words:** Tells you the work to compress one mole of gas at constant temperature.
-
-- **Call:** `=COMPRESSIBLE.ISOTHERMAL_WORK_COMPRESSION(p1, p2, t, z)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | Rho0/rho, the stagnation density over the local density. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2612,34 +3037,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [isentropic_mach_from_pressure_ratio](#isentropic_mach_from_pressure_ratio) (isentropic mach from pressure ratio) and also the standard deviation from the standard deviations of gamma and of the pressure ratio p0/p. The slope is exact and is not finite at ratio = 1, where the call gives an error.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
-  | `t` | number | kelvin | The gas temperature. | finite and greater than 0. |
-  | `z` | number | no unit | The compressibility factor of the gas. | finite and greater than 0. |
-
-- **Result:** The work in J/mol.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.ISOTHERMAL_WORK_COMPRESSION(100000,1000000,300,1) = 5743.42730424
-  ```
-
-- **Method:** W = z R T ln(p2/p1).
-
-### `ISENTROPIC_WORK_COMPRESSION`
-
-**In plain words:** Tells you the work to compress one mole of gas in a compressor with an isentropic efficiency.
-
-- **Call:** `=COMPRESSIBLE.ISENTROPIC_WORK_COMPRESSION(t1, k, p1, p2, z, eta)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | P0/p, the stagnation pressure over the local pressure. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2662,36 +3063,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same Mach number as [isentropic_mach_from_temperature_ratio](#isentropic_mach_from_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the stagnation temperature ratio is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `t1` | number | kelvin | The gas temperature at the inlet. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
-  | `z` | number | no unit | The compressibility factor of the gas. | finite and greater than 0. |
-  | `eta` | number | no unit | The isentropic efficiency of the compressor. | finite, greater than 0 and at most 1. |
-
-- **Result:** The work in J/mol.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.ISENTROPIC_WORK_COMPRESSION(300,1.4,100000,1000000,1,0.78) = 10416.8769864
-  ```
-
-- **Method:** Isentropic work of a perfect gas divided by the efficiency.
-
-### `ISENTROPIC_T_RISE_COMPRESSION`
-
-**In plain words:** Tells you how much the gas temperature rises in a compressor.
-
-- **Call:** `=COMPRESSIBLE.ISENTROPIC_T_RISE_COMPRESSION(t1, p1, p2, k, eta)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | T0/T, the stagnation temperature over the local temperature. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2714,35 +3089,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same pressure ratio as [isentropic_pressure_ratio](#isentropic_pressure_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `t1` | number | kelvin | The gas temperature at the inlet. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The pressure at the outlet. | finite and greater than 0. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `eta` | number | no unit | The isentropic efficiency of the compressor. | finite, greater than 0 and at most 1. |
-
-- **Result:** The temperature rise in K.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.ISENTROPIC_T_RISE_COMPRESSION(286.8,54050,432400,1.4,0.78) = 585.162940797
-  ```
-
-- **Method:** The isentropic rise divided by the efficiency.
-
-### `POLYTROPIC_EXPONENT`
-
-**In plain words:** Tells you the polytropic exponent for a polytropic efficiency.
-
-- **Call:** `=COMPRESSIBLE.POLYTROPIC_EXPONENT(k, eta_p)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2765,32 +3115,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same temperature ratio as [isentropic_temperature_ratio](#isentropic_temperature_ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma or the Mach number is a measured number.
 
 - **Call:** `=COMPRESSIBLE.ISENTROPIC_TEMPERATURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `eta_p` | number | no unit | The polytropic efficiency. | finite, greater than 0 and at most 1. |
-
-- **Result:** The exponent n (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.POLYTROPIC_EXPONENT(1.4,0.78) = 1.57803468208
-  ```
-
-- **Method:** n = k eta_p / (k eta_p - k + 1).
-
-### `POLYTROPIC_EFFICIENCY_FROM_EXPONENT`
-
-**In plain words:** Tells you the polytropic efficiency for a polytropic exponent.
-
-- **Call:** `=COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_EXPONENT(k, n)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 0. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2813,32 +3141,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [mach_angle](#mach_angle) (the Mach angle (radians)) and also the standard deviation that the standard deviations of the inputs cause. Use it when mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.MACH_ANGLE_U(mach, mach_std_dev)`
-=======
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `n` | number | no unit | The polytropic exponent. | finite and greater than 1. |
-
-- **Result:** The efficiency (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_EXPONENT(1.4,1.5780346820809246) = 0.780000000000
-  ```
-
-- **Method:** The algebraic inverse of POLYTROPIC_EXPONENT.
-
-### `ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC`
-
-**In plain words:** Tells you the isentropic efficiency of a compressor from its polytropic efficiency and its pressure ratio.
-
-- **Call:** `=COMPRESSIBLE.ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC(pressure_ratio, k, eta_p)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `mach` | number | no unit | The flow speed divided by the speed of sound. | finite and at least 1. |
   | `mach_std_dev` | number | same as `mach` | The standard deviation of `mach`. An empty cell counts as 0. | finite and at least 0. |
 
@@ -2859,33 +3165,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_density_ratio](#normal_shock_density_ratio) (density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_DENSITY_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `pressure_ratio` | number | no unit | The outlet pressure divided by the inlet pressure. | finite and greater than 1. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `eta_p` | number | no unit | The polytropic efficiency. | finite, greater than 0 and at most 1. |
-
-- **Result:** The efficiency (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC(10,1.4,0.78) = 0.702761419126
-  ```
-
-- **Method:** eta_s = (PR^((k-1)/k) - 1) / (PR^((k-1)/(k eta_p)) - 1).
-
-### `POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC`
-
-**In plain words:** Tells you the polytropic efficiency of a compressor from its isentropic efficiency and its pressure ratio.
-
-- **Call:** `=COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC(pressure_ratio, k, eta_s)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2908,33 +3191,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach_from_density_ratio](#normal_shock_mach_from_density_ratio) (normal shock mach from density ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DENSITY_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `pressure_ratio` | number | no unit | The outlet pressure divided by the inlet pressure. | finite and greater than 1. |
-  | `k` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
-  | `eta_s` | number | no unit | The isentropic efficiency. | finite, greater than 0 and at most 1. |
-
-- **Result:** The efficiency (no unit).
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.POLYTROPIC_EFFICIENCY_FROM_ISENTROPIC(10,1.4,0.8) = 0.852544479167
-  ```
-
-- **Method:** The inverse of ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC.
-
-### `COMPRESSION_POWER`
-
-**In plain words:** Tells you the power of a compressor from the work per mole and the molar flow.
-
-- **Call:** `=COMPRESSIBLE.COMPRESSION_POWER(work_per_mol, molar_flow)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | Rho2/rho1, the density after the shock over that before it. | finite and at least 1; below (gamma + 1)/(gamma - 1). |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -2957,32 +3217,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach_from_downstream_mach](#normal_shock_mach_from_downstream_mach) (normal shock mach from downstream mach) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach2 are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_DOWNSTREAM_MACH_U(gamma, mach2, gamma_std_dev, mach2_std_dev)`
-=======
-  | `work_per_mol` | number | J mol^-1 | The compression work per mole. | finite and greater than 0. |
-  | `molar_flow` | number | mol s^-1 | The molar flow. | finite and greater than 0. |
-
-- **Result:** The power in W.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.COMPRESSION_POWER(100,2) = 200.000000000
-  ```
-
-- **Method:** Power = work times molar flow.
-
-### `COMPRESSION_POWER_MASS`
-
-**In plain words:** Tells you the power of a compressor from the work per mole, the molar mass and the mass flow.
-
-- **Call:** `=COMPRESSIBLE.COMPRESSION_POWER_MASS(work_per_mol, molar_mass, mass_flow)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach2` | number | no unit | The Mach number after the shock. | finite, sqrt((gamma - 1)/(2 gamma)) < mach2 <= 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3005,33 +3243,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach_from_pressure_ratio](#normal_shock_mach_from_pressure_ratio) (normal shock mach from pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `work_per_mol` | number | J mol^-1 | The compression work per mole. | finite and greater than 0. |
-  | `molar_mass` | number | kg mol^-1 | The molar mass of the gas. | finite and greater than 0. |
-  | `mass_flow` | number | kg s^-1 | The mass flow. | finite and greater than 0. |
-
-- **Result:** The power in W.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.COMPRESSION_POWER_MASS(100,0.02,4) = 20000.0000000
-  ```
-
-- **Method:** Power = work times mass flow / molar mass.
-
-### `PIPELINE_FLOW`
-
-**In plain words:** Tells you the volume flow of natural gas in a long pipe from the pressures at both ends, with the formula that you name.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_FLOW(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | P2/p1, the pressure after the shock over that before it. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3054,42 +3269,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach_from_temperature_ratio](#normal_shock_mach_from_temperature_ratio) (normal shock mach from temperature ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TEMPERATURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-
-- **Result:** The volume flow in m^3/s at the standard state.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_FLOW("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325) = 34.8666199205
-  ```
-
-- **Method:** An empirical formula for natural gas in the turbulent range; the constants are rounded unit conversions.
-
-### `PIPELINE_FLOW_ALL`
-
-**In plain words:** Tells you the volume flow of the eight pipeline formulas for the same input. It gives one row of eight numbers.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_FLOW_ALL(sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | T2/T1, the temperature after the shock over that before it (absolute temperatures). | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3112,41 +3295,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach_from_total_pressure_ratio](#normal_shock_mach_from_total_pressure_ratio) (normal shock mach from total pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, ratio are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_FROM_TOTAL_PRESSURE_RATIO_U(gamma, ratio, gamma_std_dev, ratio_std_dev)`
-=======
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-
-- **Result:** One row of eight flows in m^3/s, in this order: weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_FLOW_ALL(0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325) = 34.8666199205, 46.2617605856, 46.0365878585, 29.4267024628, 28.8515145314, 39.4214938440, 60.4575872166, 48.9234691619
-  ```
-
-- **Method:** The eight formulas of PIPELINE_FLOW.
-
-### `PIPELINE_INLET_PRESSURE`
-
-**In plain words:** Tells you the inlet pressure that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_INLET_PRESSURE(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `ratio` | number | no unit | P02/p01, the stagnation pressure after the shock over that before it. | finite, 0 < ratio <= 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3169,43 +3321,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_mach](#normal_shock_mach) (downstream Mach number) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_MACH_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
-
-- **Result:** The inlet pressure in Pa.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_INLET_PRESSURE("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 9000000.00000
-  ```
-
-- **Method:** Solves the formula for the inlet pressure with a bisection.
-
-### `PIPELINE_OUTLET_PRESSURE`
-
-**In plain words:** Tells you the outlet pressure that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_OUTLET_PRESSURE(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3228,43 +3347,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_pitot_ratio](#normal_shock_pitot_ratio) (Pitot pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PITOT_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
-
-- **Result:** The outlet pressure in Pa.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_OUTLET_PRESSURE("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 2000000.00000
-  ```
-
-- **Method:** Solves the formula for the outlet pressure with a bisection.
-
-### `PIPELINE_LENGTH`
-
-**In plain words:** Tells you the length of the pipe that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_LENGTH(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3287,43 +3373,10 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 **In plain words:** Gives the same result as [normal_shock_pressure_ratio](#normal_shock_pressure_ratio) (static pressure ratio) and also the standard deviation that the standard deviations of the inputs cause. Use it when gamma, mach are measured numbers.
 
 - **Call:** `=COMPRESSIBLE.NORMAL_SHOCK_PRESSURE_RATIO_U(gamma, mach, gamma_std_dev, mach_std_dev)`
-=======
-  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
-
-- **Result:** The length of the pipe in m.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_LENGTH("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 160000.000000
-  ```
-
-- **Method:** Solves the formula for the length of the pipe with a bisection.
-
-### `PIPELINE_DIAMETER`
-
-**In plain words:** Tells you the inner diameter that gives the flow `q`, with the formula that you name. The input that is solved for is ignored.
-
-- **Call:** `=COMPRESSIBLE.PIPELINE_DIAMETER(formula, sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, q)`
->>>>>>> origin/dev-002
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   | --- | --- | --- | --- | --- |
-<<<<<<< HEAD
   | `gamma` | number | no unit | The ratio of specific heats of the gas. | finite and greater than 1. |
   | `mach` | number | no unit | The flow speed divided by the speed of sound, before the shock. | finite and at least 1. |
   | `gamma_std_dev` | number | same as `gamma` | The standard deviation of `gamma`. An empty cell counts as 0. | finite and at least 0. |
@@ -3895,32 +3948,6 @@ The functions without an uncertain form in this add-in (the conical shock, shock
 - **Method:** First-order propagation of the standard deviations with the partial derivatives of `RAYLEIGH_VELOCITY_RATIO`.
 
 <!-- uncertain:end -->
-=======
-  | `formula` | text | no unit | The name of the pipeline formula, as text. | one of weymouth, panhandle_a, panhandle_b, spitzglass_high, oliphant, fritzsche, muller, igt. |
-  | `sg` | number | no unit | The gas density relative to air. | finite and greater than 0. |
-  | `t_avg` | number | kelvin | The mean gas temperature. | finite and greater than 0. |
-  | `length` | number | metre | The length of the pipe. | finite and greater than 0. |
-  | `diameter` | number | metre | The inner diameter of the pipe. | finite and greater than 0. |
-  | `p1` | number | pascal | The pressure at the inlet. | finite and greater than 0. |
-  | `p2` | number | pascal | The absolute pressure at the outlet. | finite, greater than 0 and below p1. |
-  | `z_avg` | number | no unit | The mean compressibility factor. | finite and greater than 0. |
-  | `efficiency` | number | no unit | The efficiency factor of the pipeline. | finite and greater than 0. |
-  | `viscosity` | number | Pa s | The gas viscosity. | finite and greater than 0. |
-  | `t_std` | number | kelvin | The standard temperature (288.7 for the usual state). | finite and greater than 0. |
-  | `p_std` | number | pascal | The standard pressure (101325 for the usual state). | finite and greater than 0. |
-  | `q` | number | m^3 s^-1 | The volume flow at the standard state. | finite and greater than 0. |
-
-- **Result:** The inner diameter in m.
-- **Errors:**
-  - An input is outside its allowed range (cell `#NUM!`). Change the input so that it is inside its limits.
-- **Example:**
-
-  ```text
-  =COMPRESSIBLE.PIPELINE_DIAMETER("weymouth",0.693,277.15,160000,0.34,9000000,2000000,1,1,0.00001,288.7,101325,34.86661992053716) = 0.340000000000
-  ```
-
-- **Method:** Solves the formula for the inner diameter with a bisection.
->>>>>>> origin/dev-002
 
 ## Errors
 
@@ -3947,13 +3974,7 @@ The library results were compared with the same formulas computed by the mpmath 
 
 The batch functions and `batch_kernel` are in the Rust library only.
 
-<<<<<<< HEAD
-Not in this language: mass_flow_parameter, choked_flow_parameter, mass_flow, choked_mass_flow, throat_area_for_mass_flow, critical_pressure_ratio, discharge_mass_flow, nozzle_pressure_ratios, nozzle_regime, nozzle_shock_location, thrust_coefficient, thrust, characteristic_velocity, specific_impulse, isothermal_work_compression, isentropic_work_compression, isentropic_t_rise_compression, polytropic_exponent, polytropic_efficiency_from_exponent, isentropic_efficiency_from_polytropic, polytropic_efficiency_from_isentropic, compression_power, compression_power_mass. The add-in gets these 23 functions, and the pipeline formulas, after the WebAssembly module, in a later release.
-
 Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_propagate, isentropic_density_ratio_propagate, isentropic_area_ratio_propagate, fanno_temperature_ratio_propagate, fanno_pressure_ratio_propagate, fanno_density_ratio_propagate, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_density_ratio_propagate, normal_shock_density_ratio_propagate, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_propagate, normal_shock_pitot_ratio_propagate, normal_shock_pressure_ratio_propagate, normal_shock_temperature_ratio_propagate, normal_shock_total_pressure_ratio_propagate, oblique_shock_deflection_propagate, oblique_shock_downstream_mach_propagate, oblique_shock_max_deflection_propagate, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_propagate, expansion_fan_mach_propagate, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
-=======
-Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_shock_pressure_ratio_batch, isentropic_temperature_ratio_u, isentropic_temperature_ratio_propagate, isentropic_pressure_ratio_u, isentropic_pressure_ratio_propagate, isentropic_density_ratio_u, isentropic_density_ratio_propagate, isentropic_area_ratio_u, isentropic_area_ratio_propagate, fanno_temperature_ratio_u, fanno_temperature_ratio_propagate, fanno_pressure_ratio_u, fanno_pressure_ratio_propagate, fanno_density_ratio_u, fanno_density_ratio_propagate, fanno_velocity_ratio_u, fanno_velocity_ratio_propagate, fanno_total_pressure_ratio_u, fanno_total_pressure_ratio_propagate, fanno_friction_parameter_u, fanno_friction_parameter_propagate, fanno_mach_from_friction_parameter_u, fanno_mach_from_friction_parameter_propagate, fanno_mach_from_total_pressure_ratio_u, fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_temperature_ratio_u, fanno_mach_from_temperature_ratio_propagate, fanno_mach_from_pressure_ratio_u, fanno_mach_from_pressure_ratio_propagate, isentropic_mach_from_temperature_ratio_u, isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_area_ratio_propagate, isentropic_mach_from_area_ratio_u, isentropic_mach_from_density_ratio_propagate, isentropic_mach_from_density_ratio_u, normal_shock_density_ratio_propagate, normal_shock_density_ratio_u, normal_shock_mach_from_density_ratio_propagate, normal_shock_mach_from_density_ratio_u, normal_shock_mach_from_downstream_mach_propagate, normal_shock_mach_from_downstream_mach_u, normal_shock_mach_from_pressure_ratio_propagate, normal_shock_mach_from_pressure_ratio_u, normal_shock_mach_from_temperature_ratio_propagate, normal_shock_mach_from_temperature_ratio_u, normal_shock_mach_from_total_pressure_ratio_propagate, normal_shock_mach_from_total_pressure_ratio_u, normal_shock_mach_propagate, normal_shock_mach_u, normal_shock_pitot_ratio_propagate, normal_shock_pitot_ratio_u, normal_shock_pressure_ratio_propagate, normal_shock_pressure_ratio_u, normal_shock_temperature_ratio_propagate, normal_shock_temperature_ratio_u, normal_shock_total_pressure_ratio_propagate, normal_shock_total_pressure_ratio_u, oblique_shock_deflection_propagate, oblique_shock_deflection_u, oblique_shock_downstream_mach_propagate, oblique_shock_downstream_mach_u, oblique_shock_max_deflection_propagate, oblique_shock_max_deflection_u, rayleigh_pressure_ratio_u, rayleigh_pressure_ratio_propagate, rayleigh_temperature_ratio_u, rayleigh_temperature_ratio_propagate, rayleigh_density_ratio_u, rayleigh_density_ratio_propagate, rayleigh_velocity_ratio_u, rayleigh_velocity_ratio_propagate, prandtl_meyer_angle_u, prandtl_meyer_angle_propagate, prandtl_meyer_max_angle_u, prandtl_meyer_max_angle_propagate, prandtl_meyer_mach_u, prandtl_meyer_mach_propagate, expansion_fan_mach_u, expansion_fan_mach_propagate, mach_angle_u, mach_angle_propagate, oblique_shock_max_deflection_wave_angle_u, oblique_shock_max_deflection_wave_angle_propagate, oblique_shock_sonic_wave_angle_u, oblique_shock_sonic_wave_angle_propagate, oblique_shock_sonic_deflection_u, oblique_shock_sonic_deflection_propagate, oblique_shock_wave_angle_u, oblique_shock_wave_angle_propagate, conical_shock_flow_taylor_maccoll_u, conical_shock_flow_taylor_maccoll_propagate, conical_shock_max_cone_angle_taylor_maccoll_u, conical_shock_max_cone_angle_taylor_maccoll_propagate, conical_shock_wave_angle_taylor_maccoll_u, conical_shock_wave_angle_taylor_maccoll_propagate, isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_pressure_ratio_propagate, rayleigh_total_temperature_ratio_u, rayleigh_total_temperature_ratio_propagate, rayleigh_total_pressure_ratio_u, rayleigh_total_pressure_ratio_propagate, rayleigh_mach_from_total_temperature_ratio_u, rayleigh_mach_from_total_temperature_ratio_propagate, rayleigh_mach_from_total_pressure_ratio_u, rayleigh_mach_from_total_pressure_ratio_propagate, rayleigh_mach_from_pressure_ratio_u, rayleigh_mach_from_pressure_ratio_propagate, oblique_shock_regular_reflection_u, oblique_shock_regular_reflection_propagate, end_wall_reflected_shock_pressure_ratio_u, end_wall_reflected_shock_pressure_ratio_propagate, shock_polar_velocity_u, shock_polar_velocity_propagate, shock_polar_pressure_u, shock_polar_pressure_propagate, vibrational_gamma_u, vibrational_gamma_propagate, vibrational_isentropic_mach_u, vibrational_isentropic_mach_propagate, vibrational_isentropic_pressure_ratio_u, vibrational_isentropic_pressure_ratio_propagate, vibrational_normal_shock_u, vibrational_normal_shock_propagate
->>>>>>> origin/dev-002
 
 The six pipe-flow functions are in the Office add-in (rows above): `ISOTHERMAL_MASS_FLUX` and `ADIABATIC_MASS_FLUX` give one row of numbers (the last number is 1 for a choked flow). The XLL add-in (C library) does not have them yet.
 

@@ -971,7 +971,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "ISENTROPIC_DENSITY_RATIO_U",
       "name": "ISENTROPIC_DENSITY_RATIO_U",
       "description": "Stagnation density ratio rho0/rho in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
@@ -979,31 +978,16 @@
         {
           "name": "gamma",
           "description": "Ratio of specific heats (no unit), finite and greater than 1.",
-=======
-      "id": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
-      "name": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
-      "description": "Tells you the isentropic efficiency of a compressor from its polytropic efficiency and its pressure ratio.",
-      "parameters": [
-        {
-          "name": "pressure_ratio",
-          "description": "The outlet pressure divided by the inlet pressure (no unit), finite and greater than 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
           "name": "mach",
           "description": "Mach number (no unit), finite and at least 0.",
-=======
-          "name": "k",
-          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
           "name": "gamma_std_dev",
           "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
@@ -1012,22 +996,42 @@
         {
           "name": "mach_std_dev",
           "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
-=======
-          "name": "eta_p",
-          "description": "The polytropic efficiency (no unit), finite, greater than 0 and at most 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
-<<<<<<< HEAD
         "type": "any",
         "dimensionality": "matrix"
-=======
+      }
+    },
+    {
+      "id": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
+      "name": "ISENTROPIC_EFFICIENCY_FROM_POLYTROPIC",
+      "description": "Tells you the isentropic efficiency of a compressor from its polytropic efficiency and its pressure ratio.",
+      "parameters": [
+        {
+          "name": "pressure_ratio",
+          "description": "The outlet pressure divided by the inlet pressure (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "eta_p",
+          "description": "The polytropic efficiency (no unit), finite, greater than 0 and at most 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
         "type": "number",
         "dimensionality": "scalar"
->>>>>>> origin/dev-002
       }
     },
     {
@@ -1298,7 +1302,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "ISENTROPIC_PRESSURE_RATIO_U",
       "name": "ISENTROPIC_PRESSURE_RATIO_U",
       "description": "Stagnation pressure ratio p0/p in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
@@ -1306,7 +1309,34 @@
         {
           "name": "gamma",
           "description": "Ratio of specific heats (no unit), finite and greater than 1.",
-=======
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_T_RISE_COMPRESSION",
       "name": "ISENTROPIC_T_RISE_COMPRESSION",
       "description": "Tells you how much the gas temperature rises in a compressor.",
@@ -1314,37 +1344,22 @@
         {
           "name": "t1",
           "description": "The gas temperature at the inlet (kelvin), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach",
-          "description": "Mach number (no unit), finite and at least 0.",
-=======
           "name": "p1",
           "description": "The pressure at the inlet (pascal), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
-=======
           "name": "p2",
           "description": "The pressure at the outlet (pascal), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach_std_dev",
-          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
-=======
           "name": "k",
           "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
           "type": "number",
@@ -1353,19 +1368,13 @@
         {
           "name": "eta",
           "description": "The isentropic efficiency of the compressor (no unit), finite, greater than 0 and at most 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
-<<<<<<< HEAD
-        "type": "any",
-        "dimensionality": "matrix"
-=======
         "type": "number",
         "dimensionality": "scalar"
->>>>>>> origin/dev-002
       }
     },
     {
@@ -1392,7 +1401,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "ISENTROPIC_TEMPERATURE_RATIO_U",
       "name": "ISENTROPIC_TEMPERATURE_RATIO_U",
       "description": "An empty standard deviation cell counts as 0. */ function pair(value: number, stdDev: number): MeasuredInput { const empty = (stdDev as unknown) === null || (stdDev as unknown) === \"\"; return { value, stdDev: empty ? 0 : stdDev }; } function row(result: { value: number; stdDev: number; warnings: { kind: string; input: string }[]; unavailable: Record<string, string>; }): Row { const reasons = Object.values(result.unavailable); if (reasons.length > 0) return [[noValue(), noValue(), reasons.join(\"; \")]]; const note = result.warnings.map((w) => `${w.kind}: ${w.input}`).join(\"; \"); return [[result.value, result.stdDev, note]]; } /** Stagnation temperature ratio T0/T in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
@@ -1400,7 +1408,34 @@
         {
           "name": "gamma",
           "description": "Ratio of specific heats (no unit), finite and greater than 1.",
-=======
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ISENTROPIC_WORK_COMPRESSION",
       "name": "ISENTROPIC_WORK_COMPRESSION",
       "description": "Tells you the work to compress one mole of gas in a compressor with an isentropic efficiency.",
@@ -1408,37 +1443,22 @@
         {
           "name": "t1",
           "description": "The gas temperature at the inlet (kelvin), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach",
-          "description": "Mach number (no unit), finite and at least 0.",
-=======
           "name": "k",
           "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
-=======
           "name": "p1",
           "description": "The pressure at the inlet (pascal), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach_std_dev",
-          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
-=======
           "name": "p2",
           "description": "The pressure at the outlet (pascal), finite and greater than 0.",
           "type": "number",
@@ -1453,19 +1473,13 @@
         {
           "name": "eta",
           "description": "The isentropic efficiency of the compressor (no unit), finite, greater than 0 and at most 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
-<<<<<<< HEAD
-        "type": "any",
-        "dimensionality": "matrix"
-=======
         "type": "number",
         "dimensionality": "scalar"
->>>>>>> origin/dev-002
       }
     },
     {
@@ -2323,7 +2337,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U",
       "name": "NORMAL_SHOCK_TOTAL_PRESSURE_RATIO_U",
       "description": "Total pressure ratio p02/p01 across a normal shock, with uncertainty. The result is one row: value, std_dev and note.",
@@ -2331,31 +2344,16 @@
         {
           "name": "gamma",
           "description": "Ratio of specific heats (no unit), finite and greater than 1.",
-=======
-      "id": "NOZZLE_CHARACTERISTIC_VELOCITY",
-      "name": "NOZZLE_CHARACTERISTIC_VELOCITY",
-      "description": "Tells you the characteristic velocity c* of a perfect gas in a choked nozzle.",
-      "parameters": [
-        {
-          "name": "t0",
-          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
           "name": "mach",
           "description": "Upstream Mach number (no unit), finite and at least 1.",
-=======
-          "name": "k",
-          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
           "name": "gamma_std_dev",
           "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
           "type": "number",
@@ -2364,18 +2362,40 @@
         {
           "name": "mach_std_dev",
           "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
-=======
-          "name": "r",
-          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
-<<<<<<< HEAD
         "type": "any",
-=======
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NOZZLE_CHARACTERISTIC_VELOCITY",
+      "name": "NOZZLE_CHARACTERISTIC_VELOCITY",
+      "description": "Tells you the characteristic velocity c* of a perfect gas in a choked nozzle.",
+      "parameters": [
+        {
+          "name": "t0",
+          "description": "The total (stagnation) temperature (kelvin), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "The ratio of specific heats of the gas (no unit), finite and greater than 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r",
+          "description": "The specific gas constant of the gas (287.05 for air) (J kg^-1 K^-1), finite and greater than 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
         "type": "number",
         "dimensionality": "scalar"
       }
@@ -2505,13 +2525,10 @@
       ],
       "result": {
         "type": "number",
->>>>>>> origin/dev-002
         "dimensionality": "matrix"
       }
     },
     {
-<<<<<<< HEAD
-=======
       "id": "NOZZLE_MASS_FLOW",
       "name": "NOZZLE_MASS_FLOW",
       "description": "Tells you the mass flow of a perfect gas through a section of a nozzle where the Mach number is known.",
@@ -2785,7 +2802,6 @@
       }
     },
     {
->>>>>>> origin/dev-002
       "id": "OBLIQUE_SHOCK_DEFLECTION",
       "name": "OBLIQUE_SHOCK_DEFLECTION",
       "description": "Flow deflection from an oblique shock wave angle.",
@@ -3240,7 +3256,6 @@
       }
     },
     {
-<<<<<<< HEAD
       "id": "OBLIQUE_SHOCK_WAVE_ANGLE_U",
       "name": "OBLIQUE_SHOCK_WAVE_ANGLE_U",
       "description": "Wave angle for an attached oblique shock on the chosen branch, with uncertainty. The result is one row: value, std_dev and note.",
@@ -3248,7 +3263,52 @@
         {
           "name": "gamma",
           "description": "Ratio of specific heats (no unit), finite and greater than 1.",
-=======
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach",
+          "description": "Mach number (no unit), finite and at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta",
+          "description": "Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gamma_std_dev",
+          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mach_std_dev",
+          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "theta_std_dev",
+          "description": "Standard deviation of theta (same unit as theta), finite and at least 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "branch",
+          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PIPELINE_DIAMETER",
       "name": "PIPELINE_DIAMETER",
       "description": "Tells you the inner diameter that gives the flow `q`, with the formula that you name.",
@@ -3262,70 +3322,40 @@
         {
           "name": "sg",
           "description": "The gas density relative to air (no unit), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach",
-          "description": "Mach number (no unit), finite and at least 1.",
-=======
           "name": "t_avg",
           "description": "The mean gas temperature (kelvin), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "theta",
-          "description": "Deflection (radians), finite, at least 0, at most oblique_shock_max_deflection.",
-=======
           "name": "length",
           "description": "The length of the pipe (metre), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "gamma_std_dev",
-          "description": "Standard deviation of gamma (same unit as gamma), finite and at least 0.",
-=======
           "name": "diameter",
           "description": "The inner diameter of the pipe (metre), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "mach_std_dev",
-          "description": "Standard deviation of mach (same unit as mach), finite and at least 0.",
-=======
           "name": "p1",
           "description": "The pressure at the inlet (pascal), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "theta_std_dev",
-          "description": "Standard deviation of theta (same unit as theta), finite and at least 0.",
-=======
           "name": "p2",
           "description": "The absolute pressure at the outlet (pascal), finite, greater than 0 and below p1.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         },
         {
-<<<<<<< HEAD
-          "name": "branch",
-          "description": "Shock branch (no unit): 0 weak, 1 strong; finite whole number.",
-=======
           "name": "z_avg",
           "description": "The mean compressibility factor (no unit), finite and greater than 0.",
           "type": "number",
@@ -3358,15 +3388,11 @@
         {
           "name": "q",
           "description": "The volume flow at the standard state (m^3 s^-1), finite and greater than 0.",
->>>>>>> origin/dev-002
           "type": "number",
           "dimensionality": "scalar"
         }
       ],
       "result": {
-<<<<<<< HEAD
-        "type": "any",
-=======
         "type": "number",
         "dimensionality": "scalar"
       }
@@ -3528,13 +3554,10 @@
       ],
       "result": {
         "type": "number",
->>>>>>> origin/dev-002
         "dimensionality": "matrix"
       }
     },
     {
-<<<<<<< HEAD
-=======
       "id": "PIPELINE_INLET_PRESSURE",
       "name": "PIPELINE_INLET_PRESSURE",
       "description": "Tells you the inlet pressure that gives the flow `q`, with the formula that you name.",
@@ -3877,7 +3900,6 @@
       }
     },
     {
->>>>>>> origin/dev-002
       "id": "PRANDTL_MEYER_ANGLE",
       "name": "PRANDTL_MEYER_ANGLE",
       "description": "Prandtl-Meyer angle from Mach number.",
