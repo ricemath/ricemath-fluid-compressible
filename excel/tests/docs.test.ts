@@ -125,6 +125,10 @@ await test("Given the guide, when each example is replayed, then the shown resul
       string,
       (...args: number[]) => number | number[][]
     >),
+    ...((await import("../src/nozzle_pipeline.ts")) as unknown as Record<
+      string,
+      (...args: number[]) => number | number[][]
+    >),
   };
   setEngine(await load(readFileSync(module)));
   const document = guide().split("\n## Technical notes\n")[0] ?? "";
@@ -137,7 +141,14 @@ await test("Given the guide, when each example is replayed, then the shown resul
     assert.ok(fn, `${id} is not a function`);
     let actual: string;
     try {
-      const out = fn(...args.split(",").map(Number));
+      // A text argument is in double quotes.
+      const out = fn(
+        ...args
+          .split(",")
+          .map((x): number =>
+            x.startsWith('"') ? (x.slice(1, -1) as unknown as number) : Number(x),
+          ),
+      );
       // A function that returns one row is shown as its numbers, separated by a comma and a space.
       actual = Array.isArray(out)
         ? (out[0] ?? [])
