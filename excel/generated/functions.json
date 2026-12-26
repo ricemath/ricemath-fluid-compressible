@@ -1281,7 +1281,7 @@
     {
       "id": "ISENTROPIC_TEMPERATURE_RATIO_U",
       "name": "ISENTROPIC_TEMPERATURE_RATIO_U",
-      "description": "An empty standard deviation cell counts as 0. */ function pair(value: number, stdDev: number): MeasuredInput { const empty = (stdDev as unknown) === null || (stdDev as unknown) === \"\" || stdDev === undefined; return { value, stdDev: empty ? 0 : stdDev }; } function row(result: { value: number; stdDev: number; warnings: { kind: string; input: string }[]; unavailable: Record<string, string>; }): Row { const reasons = Object.values(result.unavailable); if (reasons.length > 0) return [[noValue(), noValue(), reasons.join(\"; \")]]; const note = result.warnings.map((w) => `${w.kind}: ${w.input}`).join(\"; \"); return [[result.value, result.stdDev, note]]; } /** Stagnation temperature ratio T0/T in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
+      "description": "An empty standard deviation cell counts as 0. */ function pair(value: number, stdDev: number): MeasuredInput { const empty = (stdDev as unknown) === null || (stdDev as unknown) === \"\"; return { value, stdDev: empty ? 0 : stdDev }; } function row(result: { value: number; stdDev: number; warnings: { kind: string; input: string }[]; unavailable: Record<string, string>; }): Row { const reasons = Object.values(result.unavailable); if (reasons.length > 0) return [[noValue(), noValue(), reasons.join(\"; \")]]; const note = result.warnings.map((w) => `${w.kind}: ${w.input}`).join(\"; \"); return [[result.value, result.stdDev, note]]; } /** Stagnation temperature ratio T0/T in isentropic flow, with uncertainty. The result is one row: value, std_dev and note.",
       "parameters": [
         {
           "name": "gamma",
