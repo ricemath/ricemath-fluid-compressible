@@ -2,3 +2,4 @@ Plan: inspect fortran/cobol/excel-xll gen tools, add 35 funcs via generators, te
 turn ~8: Fortran has pipe_flow module via tools/gen_fortran_pipe_flow.py; plan: add generator for nozzle_pipeline module, then COBOL, XLL, tests, docs
 turn ~20: Fortran module generated+committed; next: fortran test, cobol, xll, docs
 turn ~28: fortran module+test pass, committed. next: cobol, xll, docs, changelog
+- 2026-12-26T09:03:22Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-9ba33eccb3dc43079c2cbc9e9399d986.md, fortran/src/ricemath_fluid_compressible_nozzle_pipeline.f90, fortran/test/nozzle_pipeline.f90, tools/gen_fortran_nozzle_pipeline.py.
