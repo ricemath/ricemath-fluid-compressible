@@ -337,6 +337,8 @@ static void nozzle_line(HMODULE module, const char *tag, const double *v) {
         (void)nozzle_one(module, "nozzle_choked_mass_flow", v, 5, v + 5, 1);
         const double a[5] = {v[5], v[1], v[2], v[3], v[4]};
         (void)nozzle_one(module, "nozzle_throat_area_for_mass_flow", a, 5, v, 1);
+        const double m[6] = {v[0], 1.0, v[1], v[2], v[3], v[4]};
+        (void)nozzle_one(module, "nozzle_mass_flow", m, 6, v + 5, 1);
     }
     else if (strcmp(tag, "discharge") == 0) { (void)nozzle_one(module, "nozzle_discharge_mass_flow", v, 7, v + 7, 2); }
     else if (strcmp(tag, "cstar") == 0) { (void)nozzle_one(module, "nozzle_characteristic_velocity", v, 3, v + 3, 1); }
@@ -357,6 +359,8 @@ static void replay_nozzle(HMODULE module) {
     }
     harness_check(ferror(file) == 0, "read nozzle table"); harness_check(fclose(file) == 0, "close nozzle table");
     harness_check(rows >= 80, "nozzle table has 80 rows or more");
+    const double thrust[3] = {0.001, 1.0e6, 1.5};
+    (void)nozzle_one(module, "nozzle_thrust", thrust, 3, (const double[]){1500.0}, 1);
 }
 static void replay_pipeline(HMODULE module) {
     const double in[11] = {0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6, 1.0, 1.0, 1.0e-5, 288.7, 101325.0};

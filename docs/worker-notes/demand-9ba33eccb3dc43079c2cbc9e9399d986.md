@@ -6,3 +6,4 @@ turn ~28: fortran module+test pass, committed. next: cobol, xll, docs, changelog
 turn ~36: cobol test written (needs README sections); next xll + docs generation
 - 2026-12-26T09:05:23Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: cobol/test/nozzle_pipeline.cob, docs/worker-notes/demand-9ba33eccb3dc43079c2cbc9e9399d986.md, fortran/src/ricemath_fluid_compressible_nozzle_pipeline.f90, fortran/test/nozzle_pipeline.f90, tools/gen_fortran_nozzle_pipeline.py.
 turn ~42: cobol test committed; doing XLL via tools/gen_xll_nozzle_pipeline.py (udf list + doc table), then README sections gen
+turn ~46: XLL code+replay written, compiling next
