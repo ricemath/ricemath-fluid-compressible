@@ -12,7 +12,9 @@ use ricemath_fluid_compressible::{
 type Out = Result<([f64; 6], usize), Error>;
 
 /// Argument count of each function number.
-const ARITY: [usize; 23] = [2, 1, 6, 5, 5, 1, 7, 2, 3, 3, 3, 3, 3, 2, 4, 6, 5, 2, 2, 3, 3, 2, 3];
+const ARITY: [usize; 23] = [
+    2, 1, 6, 5, 5, 1, 7, 2, 3, 3, 3, 3, 3, 2, 4, 6, 5, 2, 2, 3, 3, 2, 3,
+];
 
 fn row<T: Float, const N: usize>(values: [T; N]) -> Out {
     let mut out = [f64::NAN; 6];
@@ -37,11 +39,17 @@ fn regime_code(r: NozzleRegime) -> f64 {
 }
 
 fn bad(reason: &'static str) -> Error {
-    Error::InvalidInput { name: "call", reason }
+    Error::InvalidInput {
+        name: "call",
+        reason,
+    }
 }
 
 fn np<T: Float>(number: u32, a: &[f64]) -> Out {
-    let want = usize::try_from(number).ok().and_then(|i| ARITY.get(i)).ok_or(bad("unknown function number"))?;
+    let want = usize::try_from(number)
+        .ok()
+        .and_then(|i| ARITY.get(i))
+        .ok_or(bad("unknown function number"))?;
     if a.len() != *want {
         return Err(bad("wrong argument count"));
     }
@@ -92,7 +100,10 @@ fn pipe<T: Float>(formula: u32, op: u32, a: &[f64]) -> Out {
     let f = usize::try_from(formula)
         .ok()
         .and_then(|i| PIPELINE_FORMULAS.get(i).copied())
-        .ok_or(Error::InvalidInput { name: "formula", reason: "must be 0 to 7" })?;
+        .ok_or(Error::InvalidInput {
+            name: "formula",
+            reason: "must be 0 to 7",
+        })?;
     let v: [T; 12] = core::array::from_fn(|i| T::from_f64(a.get(i).copied().unwrap_or(0.0)));
     let input = PipelineInput {
         sg: v[0],
@@ -136,7 +147,10 @@ fn finish(out: Out) -> i32 {
 }
 
 fn used<'a>(args: &'a [f64], count: u32) -> Result<&'a [f64], Error> {
-    usize::try_from(count).ok().and_then(|c| args.get(..c)).ok_or(bad("bad argument count"))
+    usize::try_from(count)
+        .ok()
+        .and_then(|c| args.get(..c))
+        .ok_or(bad("bad argument count"))
 }
 
 /// Calls nozzle or compression function `n` on the first `count` of `a0` to `a6`, in `f32` if `single` is not 0.
