@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kotlin package: generated files, build, tests and the example of the page.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "${BASH_SOURCE[0]%/*}/.."
 command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
 for tool in java javac python3 cargo; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: Kotlin: $tool is not installed"; exit 1; }
