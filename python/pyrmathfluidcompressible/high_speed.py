@@ -27,28 +27,28 @@ _backend = "ctypes" if _pyo3 is None else "pyo3"
 class ConeFlow(NamedTuple):
     """Cone angle, surface Mach number and surface pressure ratio p_cone / p1."""
 
-    cone_angle: float
-    surface_mach: float
-    surface_pressure_ratio: float
+    cone_angle: float  # noqa: V107
+    surface_mach: float  # noqa: V107
+    surface_pressure_ratio: float  # noqa: V107
 
 
 class RegularReflection(NamedTuple):
     """Regular reflection of an oblique shock; `pressure_ratio` is p3 / p1."""
 
-    deflection: float
-    intermediate_mach: float
-    reflected_wave_angle: float
-    wall_angle: float
-    downstream_mach: float
-    pressure_ratio: float
+    deflection: float  # noqa: V107
+    intermediate_mach: float  # noqa: V107
+    reflected_wave_angle: float  # noqa: V107
+    wall_angle: float  # noqa: V107
+    downstream_mach: float  # noqa: V107
+    pressure_ratio: float  # noqa: V107
 
 
 class VibrationalShock(NamedTuple):
     """Ratios across a normal shock in a thermally perfect gas."""
 
-    pressure_ratio: float
-    density_ratio: float
-    temperature_ratio: float
+    pressure_ratio: float  # noqa: V107
+    density_ratio: float  # noqa: V107
+    temperature_ratio: float  # noqa: V107
 
 
 _Scalar = Callable[..., float]
