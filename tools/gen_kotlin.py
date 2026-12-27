@@ -282,7 +282,7 @@ def pipeline_input_text() -> str:
 def render_main(methods: list[Method], constants: list[tuple[str, str, str]]) -> str:
     """Write the file Compressible.kt."""
     head = [
-        HEAD + "@file:JvmName(\"Compressible\")\n",
+        HEAD + '@file:JvmName("Compressible")\n',
         PACKAGE,
         "import com.ricemath.fluidcompressible.FluidCompressible as J\n",
         "import com.ricemath.fluidcompressible.FluidCompressibleException as JException\n",
@@ -379,6 +379,8 @@ def table_rows(methods: list[Method]) -> list[str]:
         by_name.setdefault(m.name, []).append(m)
     rows = ["| Function | Inputs | Result | Forms |", "| --- | --- | --- | --- |"]
     for name, group in by_name.items():
+        if name.endswith("Propagate") and name.removesuffix("Propagate") in by_name:
+            continue
         plain = next((m for m in group if "double" in m.ret or m.ret == "int"), group[0])
         kinds = {t for m in group for t, _ in m.params} | {m.ret for m in group}
         forms = ["`Double`"]
@@ -390,7 +392,7 @@ def table_rows(methods: list[Method]) -> list[str]:
             f"`{camel(n)}`" + (f" ({u})" if (u := unit_of(plain.param_docs.get(n, ""))) else "")
             for _, n in plain.params
         )
-        res = plain.ret_doc if plain.ret_doc else "see the function"
+        res = plain.ret_doc or "see the function"
         cls = result_class(plain)
         text = f"fields of `{cls}`: {', '.join(FIELDS[name])}" if cls else res
         rows.append(f"| `{name}` | {ins or 'none'} | {text} | {', '.join(forms)} |")
@@ -454,7 +456,11 @@ def main(argv: list[str]) -> int:
     """Write the files, or with --check compare them."""
     files = outputs()
     if argv == ["--check"]:
-        stale = [str(p.relative_to(ROOT)) for p, t in files.items() if not p.is_file() or p.read_text() != t]
+        stale = [
+            str(p.relative_to(ROOT))
+            for p, t in files.items()
+            if not p.is_file() or p.read_text() != t
+        ]
         for name in stale:
             sys.stderr.write(f"gen_kotlin: {name} differs; run tools/gen_kotlin.py\n")
         return 1 if stale else 0
