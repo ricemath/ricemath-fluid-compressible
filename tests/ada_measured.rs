@@ -5,7 +5,11 @@
 pub mod tool_present;
 use std::path::Path;
 use std::process::Command;
+use std::sync::Mutex;
 use tool_present::tool_present;
+
+/// Both tests may run in parallel; only one may run gprbuild into target/ada at a time.
+static BUILD_LOCK: Mutex<()> = Mutex::new(());
 
 #[test]
 fn ada_measured_matches_reference_table() {
@@ -41,6 +45,10 @@ fn build_examples_or_skip(bin: &Path) -> bool {
     if !tool_present("gprbuild", "--version") {
         eprintln!("SKIPPED: gprbuild is not installed");
         return false;
+    }
+    let _guard = BUILD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if bin.exists() {
+        return true;
     }
     let status = Command::new("nice")
         .args([
