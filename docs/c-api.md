@@ -28,6 +28,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_fluid_compressib
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library records only its short name (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it through an rpath or a standard folder, not through the build folder. Use `-Wl,-rpath,<folder>` or copy the library to a standard folder.
+
 Supported platforms: Linux is checked on every change. The release workflow also builds the static library and runs a C smoke test on macOS (Apple arm64), Windows (x86_64 MSVC) and Linux aarch64. The commands above are for Linux. The C library uses Rust `std`; a build without `std` for microcontrollers does not exist yet.
 
 In your program, write this import line:
