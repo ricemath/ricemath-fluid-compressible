@@ -2433,11 +2433,14 @@ The newest release is first. The full list is in [CHANGELOG.md](https://github.c
 ### Unreleased
 
 - COBOL page: install, one example with its real output, how to read an error, and every function with inputs, units and result.
-- The gate builds and runs the COBOL tests.
 
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
+
+## Technical notes
+
+- The gate builds and runs the COBOL tests.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

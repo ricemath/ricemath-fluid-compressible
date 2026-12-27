@@ -56,6 +56,9 @@ test("build-npm.sh puts the module and the licence files in wasm/js", () => {
   for (const file of ["compressible.wasm", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
     assert.ok(existsSync(join(PACKAGE, file)), `${file} is missing`);
   }
+  for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.equal(readFileSync(join(PACKAGE, file), "utf8"), readFileSync(join(ROOT, file), "utf8"), file);
+  }
 });
 
 test("package.json is publishable and its version is the crate version", () => {
@@ -98,6 +101,13 @@ test("the tarball holds the .wasm file and no file outside the files list", () =
   const paths = packed.map((f) => f.path).sort();
   assert.ok(paths.includes("compressible.wasm"));
   assert.deepEqual(paths, [...manifest.files, "package.json"].sort());
+});
+
+test("the npm tarball carries the root licence files unchanged", () => {
+  for (const file of ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]) {
+    assert.ok(packed.some((entry) => entry.path === file), `${file} is missing from npm pack`);
+    assert.equal(readFileSync(join(PACKAGE, file), "utf8"), readFileSync(join(ROOT, file), "utf8"), file);
+  }
 });
 
 test("load() with no argument and load(bytes) give the recorded result", async () => {

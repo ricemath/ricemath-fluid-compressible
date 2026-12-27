@@ -384,6 +384,10 @@ PY_PACKAGE_TEST
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "compiled package licence texts match Cargo dependencies"
+python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
+
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -446,6 +450,12 @@ fi
 
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+
+step "Python: every public name has a complete type (pyright --verifytypes)"
+if ! command -v pyright >/dev/null 2>&1; then
+  fail "pyright is not installed; the type completeness step of the Python package cannot run"
+fi
+PYTHONPATH=python pyright --verifytypes pyrmathfluidcompressible --ignoreexternal
 
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
@@ -737,19 +747,36 @@ find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-*.whl' -delete
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 if python3 -m maturin --version >/dev/null 2>&1; then
   # The build backend of python/pyproject.toml.
+  bash tools/python/stage_licences.sh
   mkdir -p python/pyrmathfluidcompressible/_lib
   cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
   (cd python && python3 -m maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
+  python3 -I tools/python/check_wheel_licences.py target/wheels
 else
   # maturin is not installed on the offline gate boxes: the same wheel layout from cargo.
   echo "maturin is not installed: tools/python/build_wheel.py writes the maturin layout"
   cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$WHEEL_TARGET"
+  bash tools/python/stage_licences.sh
   python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
     target/release/libricemath_fluid_compressible_capi.so target/wheels
+  python3 -I tools/python/check_wheel_licences.py target/wheels
 fi
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="$GATE_ROOT/${WHEELS[0]}"
+python3 -I - "$WHEEL" <<'PY_WHEEL_LICENCES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for source in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        candidates = [name for name in names if name.endswith("/licenses/" + source)]
+        if len(candidates) != 1 or wheel.read(candidates[0]) != Path(source).read_bytes():
+            sys.exit(f"wheel licence copy differs from root {source}")
+print("wheel licence files match root files")
+PY_WHEEL_LICENCES
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
@@ -893,7 +920,9 @@ export ADA_BUILD_DIR="$PWD/target/ada"
 command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P aunit" && "$AUNIT" == yes ]]; }
-timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
+cat() { printf '%s\\n' "$(<"$1")"; }
+grep() { [[ "$FAIL" != NOFAILS ]]; }
+timeout() { printf 'RUN %s\\n' "$*"; if [[ "$*" == *check_measured* && "$FAIL" != NOFAILS ]]; then printf '0 failures\\n'; fi; [[ "$FAIL" != AUnit ]]; }
 ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
 `;
@@ -928,6 +957,10 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     assert.equal(missing.status, 0, missing.stderr);
     assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
   }
+  // A check program that prints no "0 failures" line makes the gate fail.
+  const noFailures = run({ fail: "NOFAILS" });
+  assert.equal(noFailures.status, 1, noFailures.stderr);
+  assert.doesNotMatch(noFailures.stdout, /GATE GREEN/);
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
@@ -935,7 +968,12 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     /gnatcheck .*-rules -from=.*ada\/gnatcheck.rules/,
     /gnatprove .*--level=2 --mode=silver/,
     /--checks-as-errors=on --warnings=error/,
-    /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
+    /RUN 60 .*target\/ada\/bin\/run_tests/,
+    /CALL gprbuild -p -j2 -P ada\/examples\/examples.gpr/,
+    /RUN 60 .*target\/ada\/bin\/check_measured tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/check_measured_more tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/show_example/,
+    /RUN 60 .*target\/ada\/bin\/example_measured/]) assert.match(result.stdout, pattern);
 });
 test("Given project paths, when built, then output stays under target/ada", () => {
   const project = readFileSync("ada/ricemath_fluid_compressible.gpr", "utf8");
@@ -956,6 +994,16 @@ JS_ADA_GATE
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
+  step "Ada: measured examples"
+  nice -n 10 gprbuild -p -j2 -P ada/examples/examples.gpr
+  for check in check_measured check_measured_more; do
+    check_out="$ADA_BUILD_DIR/$check.out"
+    timeout 60 "$ADA_BUILD_DIR/bin/$check" tests/data/uncertain_reference.tsv >"$check_out"
+    cat "$check_out"
+    grep -q '0 failures' "$check_out" || { echo "$check: no '0 failures' line" >&2; exit 1; }
+  done
+  timeout 60 "$ADA_BUILD_DIR/bin/show_example"
+  timeout 60 "$ADA_BUILD_DIR/bin/example_measured"
 else
   ada_skip gprbuild
 fi

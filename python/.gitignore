@@ -4,3 +4,6 @@
 /pyrmathfluidcompressible/_lib/
 /pyrmathfluidcompressible/_native_pyo3*.so
 /pyrmathfluidcompressible/_native_pyo3*.pyd
+/LICENSE-MIT
+/LICENSE-APACHE
+/NOTICE

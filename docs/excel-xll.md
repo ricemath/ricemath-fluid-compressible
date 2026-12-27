@@ -4,12 +4,29 @@ The main Excel page, with a section for every function, is
 [Excel](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md).
 This page keeps the install and technical text of the XLL add-in.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
 published. It exposes all 50 compressible-flow functions as double-precision
 worksheet functions over the Rust C library. It also has the 11 X28 functions and the
 `_U` form (value, std_dev and note) of every function that has an uncertain form in the C library. No separate C-library DLL is needed.
+
+Do these steps by hand on your computer, on Windows with 64-bit desktop Excel:
+
+1. Copy `ricemath_fluidcompressible.xll` to a trusted folder that will keep it.
+2. For a downloaded file, right-click the XLL, choose **Properties**, tick
+   **Unblock**, then choose **Apply** and **OK**. If Unblock is absent, the file
+   may not carry a download block.
+3. In Excel, choose **File > Options > Add-ins**. Select **Excel Add-ins** in
+   Manage, choose **Go**, then **Browse**, and select the unblocked XLL. Keep its
+   entry checked. Unload the Office.js route first if it provides the same names.
+4. Enter a formula from the example below in a cell (prepend `=`). Local Excel
+   settings may use semicolons in place of commas as argument separators.
+
+The add-in is **never code-signed**. Windows SmartScreen or
+Excel may warn about an unsigned add-in. Unblocking does not sign the file and
+an organization policy may still prevent loading it; consult the
+administrator of your organization rather than disabling security controls globally.
 
 ## Which route
 
@@ -238,103 +255,6 @@ invalid regime or branch. `#VALUE!` means no convergence, a null output pointer,
 a caught panic or an unknown C-library error. Excel can also reject or coerce a
 cell value before calling the UDF. The XLL maps C status kinds; it does not return
 the C error-detail text to cells. See [C status rules](c-api.md#status-and-output-rules).
-
-## Build
-
-From the repository root on a host with Rust's `x86_64-pc-windows-gnu` target,
-mingw-w64 (`x86_64-w64-mingw32-gcc`) and Wine, run the declared project gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The final line must be `GATE GREEN`. Check that the XLL steps actually ran:
-the gate reports `SKIPPED` if the compiler, target or Wine is absent. It builds
-`target/xll/ricemath_fluidcompressible.xll` and `target/xll/harness.exe`.
-The XLL steps use these commands (with the warning flags described below):
-
-```sh
-XLL_CC=x86_64-w64-mingw32-gcc
-XLL_TARGET=x86_64-pc-windows-gnu
-XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_compressible_capi.a"
-cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi
-NATIVE=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
-NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-mkdir -p target/xll
-$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidcompressible.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
-```
-
-Run standalone commands under `nice -n 10` as well. There is no signing step or
-certificate placeholder in the build.
-
-## Install and unblock (owner steps)
-
-The owner performs these steps on Windows with 64-bit desktop Excel:
-
-1. Copy `ricemath_fluidcompressible.xll` to a trusted folder that will keep it.
-2. For a downloaded file, right-click the XLL, choose **Properties**, tick
-   **Unblock**, then choose **Apply** and **OK**. If Unblock is absent, the file
-   may not carry a download block.
-3. In Excel, choose **File > Options > Add-ins**. Select **Excel Add-ins** in
-   Manage, choose **Go**, then **Browse**, and select the unblocked XLL. Keep its
-   entry checked. Unload the Office.js route first if it provides the same names.
-4. Enter a formula from the example below in a cell (prepend `=`). Local Excel
-   settings may use semicolons in place of commas as argument separators.
-
-The add-in is **never code-signed** (owner decision D55). Windows SmartScreen or
-Excel may warn about an unsigned add-in. Unblocking does not sign the file and
-an organization policy may still prevent loading it; consult the owner or the
-organization's administrator rather than disabling security controls globally.
-
-## The declarations
-
-[xll_abi.h](../excel-xll/src/xll_abi.h) contains this project's own minimal
-interface declarations for the public Excel C interface. The declarations and
-explanations are original project text, licensed under the repository's
-`MIT OR Apache-2.0` terms. No Microsoft Excel SDK file is in the tree, fetched,
-or copied. Windows platform headers come from the mingw-w64 toolchain.
-
-Compile-time size checks pin the Win64 layout: `XLOPER12` is 32 bytes, `xltype`
-is at byte offset 24, and `XCHAR` is a 2-byte UTF-16 code unit. The harness also
-checks callback numbers, registration metadata, thread-safe registration and
-lifecycle behavior. These checks cover the interface used here; the harness
-emulates Excel callbacks under Wine and does not replace an owner test in Excel.
-
-## Lint and tests
-
-`tools/gate.sh` defines the build flags as follows; set this variable before the
-standalone build commands above:
-
-```sh
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
-```
-
-The gate runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
-`x86_64-w64-mingw32` target and the mingw include directory as a system include.
-It runs cppcheck with `--platform=win64`, `--std=c11`,
-`--enable=warning,style,performance,portability`, `--error-exitcode=1` and
-`--inline-suppr`. Both analyze `src/xll.c` and `tests/harness.c` under
-`excel-xll/`; the latter includes `replay.c` and `docs.c` so they are checked too.
-An exception is written only as `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`.
-
-The gate generates reference results from the existing fixtures, then runs:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidcompressible.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
-`mshtml`. Run from the repository root so fixture and document paths resolve.
-The harness loads the built XLL, checks all 50 registrations, replays every f64
-fixture result with equal bits, and tests invalid branch inputs. The core's f32
-fixtures are not XLL inputs. The document check requires every registered ID
-exactly once in the function table. It prints the example via exported UDFs and
-compares it with the marked block below, reporting the first differing line.
-Removing the guide, changing an example line, or dropping a table ID fails the
-harness. Fixtures are generated by `tools/oracle`; do not edit them by hand.
 
 ## Example
 
@@ -914,3 +834,89 @@ COMPRESSIBLE.ISENTROPIC_PRESSURE_RATIO(1,2) = #NUM!
 = 0.773823908216
 ```
 
+## Technical notes
+
+For maintainers.
+
+### Build
+
+From the repository root on a host with Rust's `x86_64-pc-windows-gnu` target,
+mingw-w64 (`x86_64-w64-mingw32-gcc`) and Wine, run the declared project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The final line must be `GATE GREEN`. Check that the XLL steps actually ran:
+the gate reports `SKIPPED` if the compiler, target or Wine is absent. It builds
+`target/xll/ricemath_fluidcompressible.xll` and `target/xll/harness.exe`.
+The XLL steps use these commands (with the warning flags described below):
+
+```sh
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_LIB="target/$XLL_TARGET/release/libricemath_fluid_compressible_capi.a"
+cargo build --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi
+NATIVE=$(cargo rustc --offline --locked -j 2 --release --target "$XLL_TARGET" -p ricemath-fluid-compressible-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+mkdir -p target/xll
+$XLL_CC $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_fluidcompressible.xll
+$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+```
+
+Run standalone commands under `nice -n 10` as well. There is no signing step or
+certificate placeholder in the build.
+
+### The declarations
+
+[xll_abi.h](../excel-xll/src/xll_abi.h) contains this project's own minimal
+interface declarations for the public Excel C interface. The declarations and
+explanations are original project text, licensed under the repository's
+`MIT OR Apache-2.0` terms. No Microsoft Excel SDK file is in the tree, fetched,
+or copied. Windows platform headers come from the mingw-w64 toolchain.
+
+Compile-time size checks pin the Win64 layout: `XLOPER12` is 32 bytes, `xltype`
+is at byte offset 24, and `XCHAR` is a 2-byte UTF-16 code unit. The harness also
+checks callback numbers, registration metadata, thread-safe registration and
+lifecycle behavior. These checks cover the interface used here; the harness
+emulates Excel callbacks under Wine and does not replace an owner test in Excel.
+
+### Lint and tests
+
+`tools/gate.sh` defines the build flags as follows; set this variable before the
+standalone build commands above:
+
+```sh
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy`, warnings as errors, the
+`x86_64-w64-mingw32` target and the mingw include directory as a system include.
+It runs cppcheck with `--platform=win64`, `--std=c11`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1` and
+`--inline-suppr`. Both analyze `src/xll.c` and `tests/harness.c` under
+`excel-xll/`; the latter includes `replay.c` and `docs.c` so they are checked too.
+An exception is written only as `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The gate generates reference results from the existing fixtures, then runs:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-fluid-compressible-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_fluidcompressible.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The Wine prefix is `target/xll/wine`; the DLL overrides disable `mscoree` and
+`mshtml`. Run from the repository root so fixture and document paths resolve.
+The harness loads the built XLL, checks all 50 registrations, replays every f64
+fixture result with equal bits, and tests invalid branch inputs. The core's f32
+fixtures are not XLL inputs. The document check requires every registered ID
+exactly once in the function table. It prints the example via exported UDFs and
+compares it with the marked block below, reporting the first differing line.
+Removing the guide, changing an example line, or dropping a table ID fails the
+harness. Fixtures are generated by `tools/oracle`; do not edit them by hand.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
