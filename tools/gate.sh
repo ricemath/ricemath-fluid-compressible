@@ -386,6 +386,7 @@ python3 -I tools/check_fixtures.py
 
 step "compiled package licence texts match Cargo dependencies"
 python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
 
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test

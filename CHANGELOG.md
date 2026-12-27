@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Licences: `NOTICE` ends with the licence texts of the crates that the wheel, the npm package and the C archive contain. `tools/third_party_notices.py --write` builds that section and the gate runs `--check`. `libm` is listed as MIT only. The wheel, npm and C packages carry the same `NOTICE`, checked by `tools/check_notice_copies.py`. The copies of `LICENSE-MIT` and `LICENSE-APACHE` in `python/` are no longer tracked in git; the build copies them.
 - Python: every public name of `pyrmathfluidcompressible` now has a complete type (`pyright --verifytypes` reports 100 percent, and the gate runs it). The result types `ConeFlow`, `RegularReflection`, `VibrationalShock`, `IsothermalFlow` and `AdiabaticFlow` are `NamedTuple` classes with typed fields; the function names carry a declared callable type. No behaviour and no name changes.
 - The gate's Ada step now checks the measured-overload programs against `tests/data/uncertain_reference.tsv` and fails unless each prints `0 failures`.
 - `tests/ada_measured.rs` builds `ada/examples/examples.gpr` when `gprbuild` is present, serialized so parallel tests do not race.
