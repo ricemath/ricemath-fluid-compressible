@@ -447,6 +447,12 @@ fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 
+step "Python: every public name has a complete type (pyright --verifytypes)"
+if ! command -v pyright >/dev/null 2>&1; then
+  fail "pyright is not installed; the type completeness step of the Python package cannot run"
+fi
+PYTHONPATH=python pyright --verifytypes pyrmathfluidcompressible --ignoreexternal
+
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
