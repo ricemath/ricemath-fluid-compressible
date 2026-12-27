@@ -12,7 +12,7 @@ The package is in this repository. It is in no package registry, no File Exchang
 
 **Supported versions and platforms:**
 
-- Octave 8 or newer, with `mkoctfile`. The gate builds and tests it on Linux.
+- Octave 8 or newer, with `mkoctfile`. It is built and tested on Linux.
 - MATLAB with its own `mex` command (the build uses `-R2018a`). The build command below is for Linux. Other platforms need other compiler and library options.
 - Both need a C compiler and Rust (to build the C library).
 - Python 3 (standard library only) is needed only to build the Octave package archive.
@@ -2466,7 +2466,7 @@ A call with a wrong type, for example an integer or complex array, throws `ricem
 - Octave can install the package with `pkg`. MATLAB has no package builder here.
 - MATLAB has `import ricemath.fluidcompressible.*`. Octave needs the full name.
 - The text of host errors, for example the shape error, is not the same.
-- The tests of this repository run in Octave only. The code style check `checkcode` of MATLAB is a manual step of the owner.
+- The tests of this repository run in Octave only. You can run the MATLAB code style check `checkcode` by hand.
 
 ## Number types
 

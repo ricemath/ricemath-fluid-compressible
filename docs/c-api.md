@@ -4,7 +4,7 @@
 
 This library does the arithmetic of gas flow at high speed. Think of air that rushes through a rocket nozzle, a jet engine inlet or a supersonic wind tunnel. At such speeds the air gets squeezed and heated, and simple rules do not work. The library gives you the right formulas, ready to call from your own program. Engineers, students and hobby builders use it. For example, air moves at twice the speed of sound. You call `isentropic_pressure_ratio` and learn that the pressure in the tank that feeds this flow is about 7.8 times the pressure in the flow. The library assumes a perfect gas (a gas with simple, constant properties). Each function checks its inputs and returns an error when an input makes no sense.
 
-This page is for the C library `capi/`. It is a static and a shared library with one header. Every function exists for `double` (`f64`) and for `float` (`f32`). The header also works in C++: it has `extern "C"` guards, and the gate compiles it as C++11.
+This page is for the C library `capi/`. It is a static and a shared library with one header. Every function exists for `double` (`f64`) and for `float` (`f32`). The header also works in C++: it has `extern "C"` guards, and it compiles as C++11.
 
 ## Install
 
@@ -40,7 +40,7 @@ The header is [capi/include/ricemath_fluid_compressible.h](https://github.com/ri
 
 ## Quick start
 
-Each program below is complete. The text after it is its real output. The gate compiles and runs each block and compares the output.
+Each program below is complete. The text after it is its real output.
 
 ### A result
 
@@ -109,8 +109,6 @@ cc -std=c99 -I capi/include capi/examples/example.c target/release/libricemath_f
 ./target/capi/example
 ```
 
-The gate creates `target/capi`, compiles the example against both static and
-shared libraries, and compares each output with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
@@ -2685,6 +2683,8 @@ For maintainers.
 - `unsafe` is used only at the C boundary, each time with a `// SAFETY:` comment. The core Rust crate has no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - The core error name is matched exactly against the C argument names, with no aliases. An unmatched name gives no position. No-value and no-convergence errors have no argument name.
 - The gate builds the library, compiles `capi/tests/smoke.c` as C99 with `-Wall -Wextra -Werror -pedantic`, compiles the header as C++11, and compiles `capi/examples/example.c` against the static and the shared library. It compares each output with the block of the larger example above.
+- The gate creates `target/capi`, compiles the example against both static and shared libraries, and compares each output with the block below.
+- The gate compiles and runs each block of the page programs and compares the output.
 - `capi/tests/c_page_examples.rs` compiles every block that follows a `<!-- c-example -->` line, runs it and compares its output with the block after it.
 
 ---
