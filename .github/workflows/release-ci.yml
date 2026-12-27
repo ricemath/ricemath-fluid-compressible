@@ -165,4 +165,8 @@ jobs:
           export CARGO_BUILD_TARGET='${{ matrix.target }}'
           export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
           cross build --release --locked -p "$LIB_CAPI_PACKAGE" --target '${{ matrix.target }}'
-          cross test --release --locked -p "$LIB_CAPI_PACKAGE" --target '${{ matrix.target }}'
+          # exception: c_page_examples needs a C compiler that targets the emulated architecture.
+          # exception: uncertain_abi links C and C++ probes to the emulated static library.
+          # exception: uncertain_calls links and runs a C99 probe against the emulated static library.
+          # exception: uncertain_release links C probes against the emulated static library.
+          cross test --release --locked -p "$LIB_CAPI_PACKAGE" --test threads --test replay --test nozzle_pipeline --test pipe_flow --test c_release_workflow --test release_ci_unpacked_package --test uncertain_x28 --test x28 --target '${{ matrix.target }}'

@@ -36,9 +36,11 @@ fn missing(workflow: &str, stems: &[String]) -> Vec<String> {
             && !words.contains(&"--test")
     });
     let excepted = |name: &str| {
-        workflow
-            .lines()
-            .any(|l| l.trim().starts_with(&format!("# exception: {name}:")))
+        workflow.lines().any(|line| {
+            line.trim()
+                .strip_prefix(&format!("# exception: {name}:"))
+                .is_some_and(|reason| !reason.trim().is_empty())
+        })
     };
     stems
         .iter()
@@ -87,9 +89,8 @@ fn every_capi_test_file_runs_in_a_job_or_is_excepted() {
 }
 
 #[test]
-fn every_platform_job_runs_the_unfiltered_c_package_tests_after_building_the_library() {
-    // Given each platform job, when its C package test command runs, then it includes every test
-    // target and has built the static library in the same target directory first.
+fn platform_jobs_build_the_c_library_before_running_covered_tests() {
+    // Given each platform job, when its C package tests run, then its library is built first.
     let wf = workflow();
     for name in ["native", "musl", "emulated"] {
         let text = job(&wf, name);
@@ -98,16 +99,46 @@ fn every_platform_job_runs_the_unfiltered_c_package_tests_after_building_the_lib
             .expect("C library build");
         let test = text
             .find("test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            .expect("unfiltered C package tests");
+            .expect("C package tests");
         assert!(build < test, "{name}: build must precede tests");
-        assert!(
-            !text[test..]
-                .lines()
-                .next()
-                .unwrap_or_default()
-                .contains("--test "),
-            "{name}: test command must include every target"
-        );
+        let command = text[test..].lines().next().unwrap_or_default();
+        if name == "emulated" {
+            for exception in [
+                "c_page_examples",
+                "uncertain_abi",
+                "uncertain_calls",
+                "uncertain_release",
+            ] {
+                assert!(
+                    text.contains(&format!("# exception: {exception}:")),
+                    "{name}: missing reason for {exception}"
+                );
+                assert!(
+                    !command.contains(&format!("--test {exception}")),
+                    "{name}: excepted target {exception} is still selected"
+                );
+            }
+            for included in [
+                "threads",
+                "replay",
+                "nozzle_pipeline",
+                "pipe_flow",
+                "c_release_workflow",
+                "release_ci_unpacked_package",
+                "uncertain_x28",
+                "x28",
+            ] {
+                assert!(
+                    command.contains(&format!("--test {included}")),
+                    "{name}: missing {included}"
+                );
+            }
+        } else {
+            assert!(
+                !command.contains("--test "),
+                "{name}: test command must include every target"
+            );
+        }
     }
 }
 
