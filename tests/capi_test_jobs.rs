@@ -20,11 +20,19 @@ fn capi_test_stems() -> Vec<String> {
     out
 }
 
-/// Returns the test files that are in neither place: no `--test <name>` in the workflow text and no
+/// Returns the test files that are in neither place: no package-wide or named test invocation and no
 /// `# exception: <name>:` line in it.
 fn missing(workflow: &str, stems: &[String]) -> Vec<String> {
     let tokens: Vec<&str> = workflow.split_whitespace().collect();
     let runs = |name: &str| tokens.windows(2).any(|w| w[0] == "--test" && w[1] == name);
+    let runs_all = workflow.lines().any(|line| {
+        let words: Vec<&str> = line.split_whitespace().collect();
+        words.len() >= 6
+            && matches!(words[0], "cargo" | "cross")
+            && words[1] == "test"
+            && words.windows(2).any(|w| w[0] == "-p" && w[1] == "\"$LIB_CAPI_PACKAGE\"")
+            && !words.contains(&"--test")
+    });
     let excepted = |name: &str| {
         workflow
             .lines()
@@ -32,13 +40,34 @@ fn missing(workflow: &str, stems: &[String]) -> Vec<String> {
     };
     stems
         .iter()
-        .filter(|s| !runs(s) && !excepted(s))
+        .filter(|s| !runs_all && !runs(s) && !excepted(s))
         .cloned()
         .collect()
 }
 
 fn workflow() -> String {
     fs::read_to_string(root().join(".github/workflows/release-ci.yml")).expect("workflow exists")
+}
+
+/// Text of one workflow job, from its top-level key to the next top-level key.
+fn job(workflow: &str, name: &str) -> String {
+    let head = format!("  {name}:");
+    let mut inside = false;
+    let mut text = String::new();
+    for line in workflow.lines() {
+        let top = line.starts_with("  ") && !line.starts_with("   ") && line.ends_with(':');
+        if line == head {
+            inside = true;
+        } else if inside && (top || (!line.starts_with(' ') && !line.is_empty())) {
+            break;
+        }
+        if inside {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    assert!(!text.is_empty(), "job {name} missing");
+    text
 }
 
 /// The native test line of the workflow before this change: four test files only.
@@ -53,6 +82,27 @@ fn every_capi_test_file_runs_in_a_job_or_is_excepted() {
         "expected the capi test files, got {stems:?}"
     );
     assert_eq!(missing(&workflow(), &stems), Vec::<String>::new());
+}
+
+#[test]
+fn every_platform_job_runs_the_unfiltered_c_package_tests_after_building_the_library() {
+    // Given each platform job, when its C package test command runs, then it includes every test
+    // target and has built the static library in the same target directory first.
+    let wf = workflow();
+    for name in ["native", "musl", "emulated"] {
+        let text = job(&wf, name);
+        let build = text
+            .find("build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            .expect("C library build");
+        let test = text
+            .find("test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            .expect("unfiltered C package tests");
+        assert!(build < test, "{name}: build must precede tests");
+        assert!(
+            !text[test..].lines().next().unwrap_or_default().contains("--test "),
+            "{name}: test command must include every target"
+        );
+    }
 }
 
 #[test]
