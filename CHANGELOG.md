@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- Python: every public name of `pyrmathfluidcompressible` now has a complete type (`pyright --verifytypes` reports 100 percent, and the gate runs it). The result types `ConeFlow`, `RegularReflection`, `VibrationalShock`, `IsothermalFlow` and `AdiabaticFlow` are `NamedTuple` classes with typed fields; the function names carry a declared callable type. No behaviour and no name changes.
 - The gate's Ada step now checks the measured-overload programs against `tests/data/uncertain_reference.tsv` and fails unless each prints `0 failures`.
 - `tests/ada_measured.rs` builds `ada/examples/examples.gpr` when `gprbuild` is present, serialized so parallel tests do not race.
 - Release CI: the native and musl jobs now name every test file of `capi/tests/` that they can run (the emulated jobs test only the root crate, as before). The native and musl jobs build the C library before they test it. `uncertain_release` runs on Linux and macOS only (it calls `cc`, which the Windows runner lacks). `tests/capi_test_jobs.rs` fails when a test file is in neither a job nor an `# exception:` line of `.github/workflows/release-ci.yml`. The run here was offline: the workflow itself has not been started.

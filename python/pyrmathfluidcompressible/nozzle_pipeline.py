@@ -121,6 +121,55 @@ def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[...
     return make(False), make(True)
 
 
+_Scalar = Callable[..., float]
+_Tuple3 = Callable[..., tuple[float, float, float]]
+_Tuple4 = Callable[..., tuple[float, float, float, float]]
+
+nozzle_mass_flow_parameter: _Scalar
+nozzle_mass_flow_parameter_f32: _Scalar
+nozzle_choked_flow_parameter: _Scalar
+nozzle_choked_flow_parameter_f32: _Scalar
+nozzle_mass_flow: _Scalar
+nozzle_mass_flow_f32: _Scalar
+nozzle_choked_mass_flow: _Scalar
+nozzle_choked_mass_flow_f32: _Scalar
+nozzle_throat_area_for_mass_flow: _Scalar
+nozzle_throat_area_for_mass_flow_f32: _Scalar
+nozzle_critical_pressure_ratio: _Scalar
+nozzle_critical_pressure_ratio_f32: _Scalar
+nozzle_thrust_coefficient: _Scalar
+nozzle_thrust_coefficient_f32: _Scalar
+nozzle_thrust: _Scalar
+nozzle_thrust_f32: _Scalar
+nozzle_characteristic_velocity: _Scalar
+nozzle_characteristic_velocity_f32: _Scalar
+nozzle_specific_impulse: _Scalar
+nozzle_specific_impulse_f32: _Scalar
+nozzle_pressure_ratios: _Tuple3
+nozzle_pressure_ratios_f32: _Tuple3
+nozzle_shock_location: _Tuple4
+nozzle_shock_location_f32: _Tuple4
+_discharge: Callable[..., tuple[float, float]]
+_discharge_f32: Callable[..., tuple[float, float]]
+isothermal_work_compression: _Scalar
+isothermal_work_compression_f32: _Scalar
+isentropic_work_compression: _Scalar
+isentropic_work_compression_f32: _Scalar
+isentropic_t_rise_compression: _Scalar
+isentropic_t_rise_compression_f32: _Scalar
+polytropic_exponent: _Scalar
+polytropic_exponent_f32: _Scalar
+polytropic_efficiency_from_exponent: _Scalar
+polytropic_efficiency_from_exponent_f32: _Scalar
+isentropic_efficiency_from_polytropic: _Scalar
+isentropic_efficiency_from_polytropic_f32: _Scalar
+polytropic_efficiency_from_isentropic: _Scalar
+polytropic_efficiency_from_isentropic_f32: _Scalar
+compression_power: _Scalar
+compression_power_f32: _Scalar
+compression_power_mass: _Scalar
+compression_power_mass_f32: _Scalar
+
 (nozzle_mass_flow_parameter, nozzle_mass_flow_parameter_f32) = _simple("nozzle_mass_flow_parameter")
 (nozzle_choked_flow_parameter, nozzle_choked_flow_parameter_f32) = _simple("nozzle_choked_flow_parameter")
 (nozzle_mass_flow, nozzle_mass_flow_f32) = _simple("nozzle_mass_flow")
@@ -157,7 +206,9 @@ def nozzle_discharge_mass_flow(area: float, p0: float, t0: float, back_pressure:
     return _discharge_flow(_discharge, area, p0, t0, back_pressure, k, r, discharge_coefficient)
 
 
-nozzle_discharge_mass_flow_f32 = functools.partial(_discharge_flow, _discharge_f32)
+nozzle_discharge_mass_flow_f32: Callable[..., tuple[float, bool]] = functools.partial(
+    _discharge_flow, _discharge_f32
+)
 
 
 def nozzle_regime(area_ratio: float, back_pressure_ratio: float, k: float, *, single: bool = False) -> str:
@@ -225,7 +276,8 @@ def _solver(name: str) -> Callable[..., float]:
     return function
 
 
-pipeline_inlet_pressure = _solver("inlet_pressure")
-pipeline_outlet_pressure = _solver("outlet_pressure")
-pipeline_length = _solver("length")
-pipeline_diameter = _solver("diameter")
+_Solver = Callable[..., float]
+pipeline_inlet_pressure: _Solver = _solver("inlet_pressure")
+pipeline_outlet_pressure: _Solver = _solver("outlet_pressure")
+pipeline_length: _Solver = _solver("length")
+pipeline_diameter: _Solver = _solver("diameter")

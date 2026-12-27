@@ -9,20 +9,33 @@ the loss number is `f L / D`. A core error raises the same error class as the ot
 import ctypes
 import functools
 import inspect
-from collections import namedtuple
 from collections.abc import Callable
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import _errors
 from ._native import Detail, load
 
-# Isothermal flux; `choked` is True when the flow is at its maximum.
-IsothermalFlow = namedtuple("IsothermalFlow", "mass_flux outlet_pressure choked")
-# Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1.
-AdiabaticFlow = namedtuple(
-    "AdiabaticFlow", "mass_flux mach1 mach2 temperature2 outlet_pressure choked"
-)
 
+class IsothermalFlow(NamedTuple):
+    """Isothermal flux; `choked` is True when the flow is at its maximum."""
+
+    mass_flux: float
+    outlet_pressure: float
+    choked: bool
+
+
+class AdiabaticFlow(NamedTuple):
+    """Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1."""
+
+    mass_flux: float
+    mach1: float
+    mach2: float
+    temperature2: float
+    outlet_pressure: float
+    choked: bool
+
+
+_Scalar = Callable[..., float]
 
 _ISO = "temperature gas_constant friction_factor length diameter"
 # Float parameter names, number of values that C writes, and the result type (None: one float).
@@ -87,20 +100,20 @@ def _make(name: str, *, single: bool) -> Callable[..., Any]:
     return function
 
 
-isothermal_choke_pressure_ratio = _make("isothermal_choke_pressure_ratio", single=False)
-isothermal_choke_pressure_ratio_f32 = _make(
+isothermal_choke_pressure_ratio: _Scalar = _make("isothermal_choke_pressure_ratio", single=False)
+isothermal_choke_pressure_ratio_f32: _Scalar = _make(
     "isothermal_choke_pressure_ratio", single=True
 )
-isothermal_mass_flux = _make("isothermal_mass_flux", single=False)
-isothermal_mass_flux_f32 = _make("isothermal_mass_flux", single=True)
-isothermal_outlet_pressure = _make("isothermal_outlet_pressure", single=False)
-isothermal_outlet_pressure_f32 = _make("isothermal_outlet_pressure", single=True)
-isothermal_inlet_pressure = _make("isothermal_inlet_pressure", single=False)
-isothermal_inlet_pressure_f32 = _make("isothermal_inlet_pressure", single=True)
-adiabatic_mass_flux = _make("adiabatic_mass_flux", single=False)
-adiabatic_mass_flux_f32 = _make("adiabatic_mass_flux", single=True)
-volumetric_flow_at_reference = _make("volumetric_flow_at_reference", single=False)
-volumetric_flow_at_reference_f32 = _make("volumetric_flow_at_reference", single=True)
+isothermal_mass_flux: Callable[..., IsothermalFlow] = _make("isothermal_mass_flux", single=False)
+isothermal_mass_flux_f32: Callable[..., IsothermalFlow] = _make("isothermal_mass_flux", single=True)
+isothermal_outlet_pressure: _Scalar = _make("isothermal_outlet_pressure", single=False)
+isothermal_outlet_pressure_f32: _Scalar = _make("isothermal_outlet_pressure", single=True)
+isothermal_inlet_pressure: _Scalar = _make("isothermal_inlet_pressure", single=False)
+isothermal_inlet_pressure_f32: _Scalar = _make("isothermal_inlet_pressure", single=True)
+adiabatic_mass_flux: Callable[..., AdiabaticFlow] = _make("adiabatic_mass_flux", single=False)
+adiabatic_mass_flux_f32: Callable[..., AdiabaticFlow] = _make("adiabatic_mass_flux", single=True)
+volumetric_flow_at_reference: _Scalar = _make("volumetric_flow_at_reference", single=False)
+volumetric_flow_at_reference_f32: _Scalar = _make("volumetric_flow_at_reference", single=True)
 
 __all__ = [
     "AdiabaticFlow",
