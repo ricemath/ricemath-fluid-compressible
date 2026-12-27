@@ -97,11 +97,11 @@ fn platform_jobs_build_the_c_library_before_running_covered_tests() {
         let build = text
             .find("build --release --locked -p \"$LIB_CAPI_PACKAGE\"")
             .expect("C library build");
-        let test = text
+        let test_pos = text
             .find("test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
             .expect("C package tests");
-        assert!(build < test, "{name}: build must precede tests");
-        let command = text[test..].lines().next().unwrap_or_default();
+        assert!(build < test_pos, "{name}: build must precede tests");
+        let command = text[test_pos..].lines().next().unwrap_or_default();
         if name == "emulated" {
             for exception in [
                 "c_page_examples",
