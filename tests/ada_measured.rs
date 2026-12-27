@@ -46,7 +46,7 @@ fn build_examples_or_skip(bin: &Path) -> bool {
         eprintln!("SKIPPED: gprbuild is not installed");
         return false;
     }
-    let _guard = BUILD_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let _guard = BUILD_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     if bin.exists() {
         return true;
     }
