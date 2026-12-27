@@ -14,8 +14,6 @@ env:
   LIB_WASM_PACKAGE: ricemath-fluid-compressible-wasm
   LIB_PYTHON_PACKAGE: pyrmathfluidcompressible
   LIB_CAPI_FILE: ricemath_fluid_compressible_capi
-  LIB_HEADER: ricemath_fluid_compressible.h
-  LIB_UNCERTAIN_HEADERS: ricemath_fluid_compressible_uncertain.h ricemath_fluid_compressible_uncertain_calls.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
@@ -127,8 +125,9 @@ jobs:
           if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
-          cp capi/include/"$LIB_HEADER" "$package/include/"
-          for header in $LIB_UNCERTAIN_HEADERS; do cp capi/include/"$header" "$package/include/"; done
+          # Every public header ships: the glob takes each capi/include/*.h, so a new header cannot be left out.
+          # The tests in capi/tests/ and tests/c_archive_headers.rs fail when a header is not copied.
+          cp capi/include/*.h "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cmp LICENSE-MIT "$package/LICENSE-MIT"
           cmp LICENSE-APACHE "$package/LICENSE-APACHE"
@@ -151,6 +150,25 @@ jobs:
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-smoke-shared
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/uncertain_smoke.c "$PACKAGE/lib/$STATIC" "${libs[@]}" -o target/capi-uncertain-static
           cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" capi/tests/uncertain_smoke.c -L "$PACKAGE/lib" "-l${LIB_CAPI_FILE}" "${libs[@]}" -o target/capi-uncertain-shared
+          # Each public header alone and all together, in C99 and C++11, then linked with the static library.
+          mkdir -p target/header-checks
+          all="target/header-checks/all-headers"
+          : > "$all.c"
+          for header in capi/include/*.h; do
+            file=$(basename "$header")
+            name="target/header-checks/${file%.h}"
+            printf '#include "%s"\nint main(void) { return 0; }\n' "$file" > "$name.c"
+            cp "$name.c" "$name.cpp"
+            cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "$name.c" -o "$name.o"
+            c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "$name.cpp" -o "$name.cpp.o"
+            printf '#include "%s"\n' "$file" >> "$all.c"
+          done
+          printf 'int main(void) { return 0; }\n' >> "$all.c"
+          cp "$all.c" "$all.cpp"
+          cc -std=c99 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "$all.c" -o "$all.o"
+          c++ -std=c++11 -Wall -Wextra -Werror -pedantic "${flags[@]}" -I "$PACKAGE/include" -c "$all.cpp" -o "$all.cpp.o"
+          cc "$all.o" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o "$all-static"
+          c++ "$all.cpp.o" "$PACKAGE/lib/$STATIC" "${libs[@]}" -o "$all-static-cpp"
           if [[ "$TARGET" != x86_64-apple-darwin && "$RUN_ARCHIVE" == yes ]]; then
             target/capi-smoke-static
             LD_LIBRARY_PATH="$PWD/$PACKAGE/lib" DYLD_LIBRARY_PATH="$PWD/$PACKAGE/lib" target/capi-smoke-shared
@@ -223,8 +241,9 @@ jobs:
               *.zip) python -m zipfile -l "$f" > listing.txt ;;
               *) tar -tzf "$f" > listing.txt ;;
             esac
-            grep -q "include/$LIB_HEADER" listing.txt
-            for header in $LIB_UNCERTAIN_HEADERS; do grep -q "include/$header" listing.txt; done
+            for header in capi/include/*.h; do
+              grep -q "include/$(basename "$header")\$" listing.txt || { echo "ERROR: $f lacks include/$(basename "$header")" >&2; exit 1; }
+            done
             grep -q "LICENSE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt

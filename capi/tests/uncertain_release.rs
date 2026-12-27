@@ -33,19 +33,13 @@ mod tests {
     }
 
     fn workflow_headers() -> Vec<String> {
-        let wf = read(".github/workflows/c-release.yml");
-        let mut names = Vec::new();
-        for key in ["LIB_HEADER:", "LIB_UNCERTAIN_HEADERS:"] {
-            let line = wf
-                .lines()
-                .find(|l| l.trim_start().starts_with(key))
-                .expect("env line");
-            names.extend(
-                line.trim_start()[key.len()..]
-                    .split_whitespace()
-                    .map(str::to_string),
-            );
-        }
+        // The workflow copies every capi/include/*.h, so the archive names are the directory list.
+        let mut names: Vec<String> = std::fs::read_dir(root().join("capi/include"))
+            .expect("capi/include")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".h"))
+            .collect();
+        names.sort();
         names
     }
 
@@ -114,7 +108,7 @@ mod tests {
             &work.join("measured"),
         );
         let wf = read(".github/workflows/c-release.yml");
-        assert!(wf.contains("uncertain_smoke.c") && wf.contains("LIB_UNCERTAIN_HEADERS"));
+        assert!(wf.contains("uncertain_smoke.c") && wf.contains("capi/include/*.h"));
         let _ = std::fs::remove_dir_all(&work);
     }
 
