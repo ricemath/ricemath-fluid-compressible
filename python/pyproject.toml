@@ -8,7 +8,7 @@ version = "0.1.2"
 description = "Calculate high-speed gas flow in Python: nozzles, shock waves, friction and heating."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 keywords = [

@@ -384,6 +384,10 @@ PY_PACKAGE_TEST
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "compiled package licence texts match Cargo dependencies"
+python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
+
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
@@ -743,6 +747,7 @@ find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-*.whl' -delete
 cargo build --offline --locked $J --release -p ricemath-fluid-compressible-capi
 if python3 -m maturin --version >/dev/null 2>&1; then
   # The build backend of python/pyproject.toml.
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   mkdir -p python/pyrmathfluidcompressible/_lib
   cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
   (cd python && python3 -m maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
@@ -750,12 +755,26 @@ else
   # maturin is not installed on the offline gate boxes: the same wheel layout from cargo.
   echo "maturin is not installed: tools/python/build_wheel.py writes the maturin layout"
   cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$WHEEL_TARGET"
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" \
     target/release/libricemath_fluid_compressible_capi.so target/wheels
 fi
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl' | sort)
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="$GATE_ROOT/${WHEELS[0]}"
+python3 -I - "$WHEEL" <<'PY_WHEEL_LICENCES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = wheel.namelist()
+    for source in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        candidates = [name for name in names if name.endswith("/licenses/" + source)]
+        if len(candidates) != 1 or wheel.read(candidates[0]) != Path(source).read_bytes():
+            sys.exit(f"wheel licence copy differs from root {source}")
+print("wheel licence files match root files")
+PY_WHEEL_LICENCES
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "$WHEEL"
 mkdir -p target/wheel-run
