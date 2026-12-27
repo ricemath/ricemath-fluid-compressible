@@ -15,4 +15,5 @@ __pycache__/
 /scratch/
 # Python build output
 /python/build/
+/python/*.egg-info/
 octave-workspace
