@@ -77,11 +77,11 @@ foreach (get_class_methods(FluidCompressible::class) as $method) {
     $base = preg_replace('/(F32)?(U|Propagate)?$/', '', $method);
     $plain = preg_replace('/F32$/', '', $method);
     if (!in_array($plain, $replayed, true) && !in_array($base, $replayed, true)) {
-        $without[] = $method;
+        $without[$base] = true;
     }
 }
-echo 'no replay data (the value files hold only the plain functions of the first headers): ', count($without), " methods\n";
-foreach ($without as $method) {
-    echo "  $method: no row in the value files\n";
+echo 'no replay data for ', count($without), " functions (not a failure); each has the reason below\n";
+foreach (array_keys($without) as $method) {
+    echo "  $method: no row in the value files (the files hold only the first 50 functions)\n";
 }
 finish('replay');
