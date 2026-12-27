@@ -53,7 +53,10 @@ fn given_the_stage_step_when_it_runs_then_it_copies_every_header() {
     // Given the staging step, when read, then its copy is a glob over capi/include/*.h.
     let wf = read(".github/workflows/c-release.yml");
     let stage = step(&wf, "Stage the archive files");
-    assert!(stage.contains("cp capi/include/*.h \"$package/include/\""), "{stage}");
+    assert!(
+        stage.contains("cp capi/include/*.h \"$package/include/\""),
+        "{stage}"
+    );
     assert!(left_out(&public_headers(), &public_headers()).is_empty());
 }
 
@@ -64,7 +67,10 @@ fn given_a_copy_list_without_a_header_when_compared_then_the_header_is_left_out(
     let mut copied = all.clone();
     copied.retain(|h| h != "ricemath_fluid_compressible_x28.h");
     let missing = left_out(&all, &copied);
-    assert_eq!(missing, vec![&"ricemath_fluid_compressible_x28.h".to_string()]);
+    assert_eq!(
+        missing,
+        vec![&"ricemath_fluid_compressible_x28.h".to_string()]
+    );
 }
 
 #[test]
@@ -81,8 +87,14 @@ fn given_the_compile_step_when_it_runs_then_each_header_compiles_alone_and_toget
     // Given the compile step, when read, then it builds each header in C99 and C++11 and links all.
     let wf = read(".github/workflows/c-release.yml");
     let compile = step(&wf, "Compile and link the staged Unix libraries");
-    assert!(compile.contains("for header in capi/include/*.h"), "{compile}");
-    assert!(compile.contains("-std=c99 -Wall -Wextra -Werror -pedantic"), "{compile}");
+    assert!(
+        compile.contains("for header in capi/include/*.h"),
+        "{compile}"
+    );
+    assert!(
+        compile.contains("-std=c99 -Wall -Wextra -Werror -pedantic"),
+        "{compile}"
+    );
     assert!(compile.contains("c++ -std=c++11"), "{compile}");
     assert!(compile.contains("-o \"$all-static\""), "{compile}");
 }
@@ -92,6 +104,9 @@ fn given_the_c_api_page_when_read_then_it_names_every_public_header() {
     // Given docs/c-api.md, when read, then each header of capi/include/ is named there.
     let doc = read("docs/c-api.md");
     for header in public_headers() {
-        assert!(doc.contains(&header), "docs/c-api.md does not name {header}");
+        assert!(
+            doc.contains(&header),
+            "docs/c-api.md does not name {header}"
+        );
     }
 }
