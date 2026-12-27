@@ -167,7 +167,7 @@ test("setup fetches every Cargo.lock of the repository", () => {
   assert.equal(result.status, 0, result.stderr);
   const locks = result.stdout.split("\n").filter(Boolean);
   assert.ok(locks.includes("python/pyo3/Cargo.lock"), "pyo3 lock is missing");
-  assert.match(setup, /git ls-files 'Cargo\.lock' '\*\/Cargo\.lock'/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
 });
 
@@ -250,7 +250,6 @@ test("repository workflows pass the gate pin check", () => {
     workflow,
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
   );
-  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
 });
 
 function pythonTest(name, run) {
@@ -396,15 +395,41 @@ test("push and pull request workflow runs the full gate", () => {
   assert.match(workflow, /permissions:\s+contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(
-    workflow,
-    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\s+rustup default 1\.100\.1/,
-  );
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
+  assert.doesNotMatch(workflow, /setup-node|setup-go|rustup|apt-get|npm install/);
   assert.match(
     workflow,
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
+  );
+});
+
+test("gate job runs in the shared image by its sha256 digest", () => {
+  // Given ci.yml, when read, then the gate job uses the ricemath-gate image pinned by digest.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m,
+  );
+  assert.match(
+    workflow,
+    /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
+  );
+});
+
+test("gate job checkout keeps full history", () => {
+  // Given ci.yml, when read, then the checkout step fetches every commit.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /- uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/,
+  );
+});
+
+test("gate job marks the workspace as a safe directory", () => {
+  // Given ci.yml, when read, then git trusts the container workspace before the gate runs.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/,
   );
 });
 

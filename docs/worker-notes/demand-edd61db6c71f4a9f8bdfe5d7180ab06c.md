@@ -4,3 +4,5 @@
 - gate-prerequisites.mjs: drop tool-install cases, add image/checkout/safe.directory/no-install cases.
 - Other gate jobs: grep for tools/gate.sh in workflows; edit only those run steps.
 - Not touching tools/gate.sh. Run node --test on the .mjs file only (no full gate).
+- Edited ci.yml, gate-setup.sh, gate-prerequisites.mjs. Running node --test now.
+- node --test: 98 pass 0 fail. gate.sh untouched. Committing.
