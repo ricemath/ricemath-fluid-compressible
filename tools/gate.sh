@@ -963,8 +963,12 @@ if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
   step "Ada: measured examples"
   nice -n 10 gprbuild -p -j2 -P ada/examples/examples.gpr
-  timeout 60 "$ADA_BUILD_DIR/bin/check_measured" tests/data/uncertain_reference.tsv
-  timeout 60 "$ADA_BUILD_DIR/bin/check_measured_more" tests/data/uncertain_reference.tsv
+  for check in check_measured check_measured_more; do
+    check_out="$ADA_BUILD_DIR/$check.out"
+    timeout 60 "$ADA_BUILD_DIR/bin/$check" tests/data/uncertain_reference.tsv >"$check_out"
+    cat "$check_out"
+    grep -q '0 failures' "$check_out" || { echo "$check: no '0 failures' line" >&2; exit 1; }
+  done
   timeout 60 "$ADA_BUILD_DIR/bin/show_example"
   timeout 60 "$ADA_BUILD_DIR/bin/example_measured"
 else
