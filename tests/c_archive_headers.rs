@@ -3,7 +3,7 @@
 //! new header cannot be forgotten again.
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -18,7 +18,11 @@ fn public_headers() -> Vec<String> {
     let mut names: Vec<String> = fs::read_dir(root().join("capi/include"))
         .expect("capi/include")
         .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".h"))
+        .filter(|n| {
+            Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+        })
         .collect();
     names.sort();
     names
@@ -57,7 +61,10 @@ fn given_the_stage_step_when_it_runs_then_it_copies_every_header() {
         stage.contains("cp capi/include/*.h \"$package/include/\""),
         "{stage}"
     );
-    assert!(left_out(&public_headers(), &public_headers()).is_empty());
+    assert_eq!(
+        left_out(&public_headers(), &public_headers()),
+        Vec::<&String>::new()
+    );
 }
 
 #[test]
