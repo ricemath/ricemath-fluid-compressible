@@ -30,7 +30,9 @@ fn missing(workflow: &str, stems: &[String]) -> Vec<String> {
         words.len() >= 6
             && matches!(words[0], "cargo" | "cross")
             && words[1] == "test"
-            && words.windows(2).any(|w| w[0] == "-p" && w[1] == "\"$LIB_CAPI_PACKAGE\"")
+            && words
+                .windows(2)
+                .any(|w| w[0] == "-p" && w[1] == "\"$LIB_CAPI_PACKAGE\"")
             && !words.contains(&"--test")
     });
     let excepted = |name: &str| {
@@ -99,7 +101,11 @@ fn every_platform_job_runs_the_unfiltered_c_package_tests_after_building_the_lib
             .expect("unfiltered C package tests");
         assert!(build < test, "{name}: build must precede tests");
         assert!(
-            !text[test..].lines().next().unwrap_or_default().contains("--test "),
+            !text[test..]
+                .lines()
+                .next()
+                .unwrap_or_default()
+                .contains("--test "),
             "{name}: test command must include every target"
         );
     }
