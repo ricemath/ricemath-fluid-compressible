@@ -44,7 +44,13 @@ fn build_examples_or_skip(bin: &Path) -> bool {
     }
     let status = Command::new("nice")
         .args([
-            "-n", "10", "gprbuild", "-p", "-j2", "-P", "ada/examples/examples.gpr",
+            "-n",
+            "10",
+            "gprbuild",
+            "-p",
+            "-j2",
+            "-P",
+            "ada/examples/examples.gpr",
         ])
         .status()
         .expect("start gprbuild");
