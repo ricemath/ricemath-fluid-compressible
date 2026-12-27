@@ -6,3 +6,4 @@
 - Not touching tools/gate.sh. Run node --test on the .mjs file only (no full gate).
 - Edited ci.yml, gate-setup.sh, gate-prerequisites.mjs. Running node --test now.
 - node --test: 98 pass 0 fail. gate.sh untouched. Committing.
+- Last: ci.yml/gate-setup.sh were already in wip commit a585ad53; HEAD a04914c1 adds prerequisites tests. Done.
