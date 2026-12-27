@@ -130,6 +130,9 @@ jobs:
           cp capi/include/"$LIB_HEADER" "$package/include/"
           for header in $LIB_UNCERTAIN_HEADERS; do cp capi/include/"$header" "$package/include/"; done
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
+          cmp LICENSE-MIT "$package/LICENSE-MIT"
+          cmp LICENSE-APACHE "$package/LICENSE-APACHE"
+          cmp NOTICE "$package/NOTICE"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then
             cp "target/$TARGET/release/$STATIC" "$package/lib/"
