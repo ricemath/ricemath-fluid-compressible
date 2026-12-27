@@ -11,13 +11,13 @@ out="$(cd "$1" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 aside="$(mktemp -d)"
 restore() {
-  for name in LICENSE-MIT LICENSE-APACHE; do
+  for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
     if [ -f "$aside/$name" ]; then mv "$aside/$name" "$here/python/$name"; fi
   done
   rmdir "$aside"
 }
 trap restore EXIT
-for name in LICENSE-MIT LICENSE-APACHE; do
+for name in LICENSE-MIT LICENSE-APACHE NOTICE; do
   if [ -f "$here/python/$name" ]; then mv "$here/python/$name" "$aside/$name"; fi
 done
 if python3 -m maturin --version >/dev/null 2>&1; then
