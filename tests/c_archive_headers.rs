@@ -88,10 +88,7 @@ fn given_a_copy_list_without_a_header_when_compared_then_it_is_detected() {
     let dropped = all.last().expect("public header").clone();
     copied.retain(|h| h != &dropped);
     let missing = left_out(&all, &copied);
-    assert_eq!(
-        missing,
-        vec![&dropped]
-    );
+    assert_eq!(missing, vec![&dropped]);
 }
 
 #[test]
