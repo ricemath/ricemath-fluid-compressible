@@ -9,6 +9,12 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+/// The workflow, the page and `capi/include/` exist only in the repository checkout. The packaged
+/// crate that `cargo test` runs in the package gate does not ship them, so the checks skip there.
+fn in_checkout() -> bool {
+    root().join(".github/workflows/c-release.yml").exists()
+}
+
 fn read(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
@@ -48,6 +54,9 @@ fn left_out<'a>(all: &'a [String], copied: &[String]) -> Vec<&'a String> {
 #[test]
 fn given_capi_include_when_listed_then_it_has_the_seven_public_headers() {
     // Given the header folder, when listed, then it holds the seven headers named in the plan.
+    if !in_checkout() {
+        return;
+    }
     let headers = public_headers();
     assert_eq!(headers.len(), 7, "headers are {headers:?}");
 }
@@ -55,6 +64,9 @@ fn given_capi_include_when_listed_then_it_has_the_seven_public_headers() {
 #[test]
 fn given_the_stage_step_when_it_runs_then_it_copies_every_header() {
     // Given the staging step, when read, then its copy is a glob over capi/include/*.h.
+    if !in_checkout() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     let stage = step(&wf, "Stage the archive files");
     assert!(
@@ -70,6 +82,9 @@ fn given_the_stage_step_when_it_runs_then_it_copies_every_header() {
 #[test]
 fn given_a_copy_list_without_a_header_when_compared_then_the_header_is_left_out() {
     // Given a copy list that drops one header, when compared, then the dropped header is reported.
+    if !in_checkout() {
+        return;
+    }
     let all = public_headers();
     let mut copied = all.clone();
     copied.retain(|h| h != "ricemath_fluid_compressible_x28.h");
@@ -83,6 +98,9 @@ fn given_a_copy_list_without_a_header_when_compared_then_the_header_is_left_out(
 #[test]
 fn given_the_test_step_when_it_runs_then_it_fails_on_a_missing_header() {
     // Given the archive test step, when read, then it loops over capi/include/*.h and exits on a miss.
+    if !in_checkout() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     let test = step(&wf, "Test the archive and check its size");
     assert!(test.contains("for header in capi/include/*.h"), "{test}");
@@ -92,6 +110,9 @@ fn given_the_test_step_when_it_runs_then_it_fails_on_a_missing_header() {
 #[test]
 fn given_the_compile_step_when_it_runs_then_each_header_compiles_alone_and_together() {
     // Given the compile step, when read, then it builds each header in C99 and C++11 and links all.
+    if !in_checkout() {
+        return;
+    }
     let wf = read(".github/workflows/c-release.yml");
     let compile = step(&wf, "Compile and link the staged Unix libraries");
     assert!(
@@ -109,6 +130,9 @@ fn given_the_compile_step_when_it_runs_then_each_header_compiles_alone_and_toget
 #[test]
 fn given_the_c_api_page_when_read_then_it_names_every_public_header() {
     // Given docs/c-api.md, when read, then each header of capi/include/ is named there.
+    if !in_checkout() {
+        return;
+    }
     let doc = read("docs/c-api.md");
     for header in public_headers() {
         assert!(
