@@ -935,7 +935,12 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     /gnatcheck .*-rules -from=.*ada\/gnatcheck.rules/,
     /gnatprove .*--level=2 --mode=silver/,
     /--checks-as-errors=on --warnings=error/,
-    /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
+    /RUN 60 .*target\/ada\/bin\/run_tests/,
+    /CALL gprbuild -p -j2 -P ada\/examples\/examples.gpr/,
+    /RUN 60 .*target\/ada\/bin\/check_measured tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/check_measured_more tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/show_example/,
+    /RUN 60 .*target\/ada\/bin\/example_measured/]) assert.match(result.stdout, pattern);
 });
 test("Given project paths, when built, then output stays under target/ada", () => {
   const project = readFileSync("ada/ricemath_fluid_compressible.gpr", "utf8");
@@ -956,6 +961,12 @@ JS_ADA_GATE
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
+  step "Ada: measured examples"
+  nice -n 10 gprbuild -p -j2 -P ada/examples/examples.gpr
+  timeout 60 "$ADA_BUILD_DIR/bin/check_measured" tests/data/uncertain_reference.tsv
+  timeout 60 "$ADA_BUILD_DIR/bin/check_measured_more" tests/data/uncertain_reference.tsv
+  timeout 60 "$ADA_BUILD_DIR/bin/show_example"
+  timeout 60 "$ADA_BUILD_DIR/bin/example_measured"
 else
   ada_skip gprbuild
 fi
