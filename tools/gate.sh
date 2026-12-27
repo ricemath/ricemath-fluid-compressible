@@ -893,7 +893,7 @@ export ADA_BUILD_DIR="$PWD/target/ada"
 command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P aunit" && "$AUNIT" == yes ]]; }
-timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
+timeout() { printf 'RUN %s\\n' "$*"; if [[ "$*" == *check_measured* && "$FAIL" != NOFAILS ]]; then printf '0 failures\\n'; fi; [[ "$FAIL" != AUnit ]]; }
 ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
 `;
@@ -916,6 +916,7 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     const failed = run({ fail: tool });
     assert.equal(failed.status, 1, failed.stderr);
     assert.doesNotMatch(failed.stdout, /GATE GREEN/);
+  }
     if (tool === "gprbuild") continue;
     const missing = run({ missing: [tool] });
     if (tool === "AUnit") {
@@ -928,6 +929,10 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     assert.equal(missing.status, 0, missing.stderr);
     assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
   }
+  // A check program that prints no "0 failures" line makes the gate fail.
+  const noFailures = run({ fail: "NOFAILS" });
+  assert.equal(noFailures.status, 1, noFailures.stderr);
+  assert.doesNotMatch(noFailures.stdout, /GATE GREEN/);
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
