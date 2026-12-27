@@ -23,8 +23,6 @@ include = [
     "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**",
     # Reads capi/tests/ and the release workflow, which are not in the package.
     "!/tests/capi_test_jobs.rs",
-    # Reads .github/workflows/c-release.yml, docs/c-api.md and capi/include/, which are not in the package.
-    "!/tests/c_archive_headers.rs",
     "!/tests/wheel_licences.rs",
     "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/features/**",
     "!/tests/c-archives/**", "!/tests/data/plain_api.txt", "!/tests/data/java_plain_api.txt",
