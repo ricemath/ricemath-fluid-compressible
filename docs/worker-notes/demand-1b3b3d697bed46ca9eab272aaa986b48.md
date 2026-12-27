@@ -1,2 +1,3 @@
 - Plan: make release-ci.yml run all capi/tests/*.rs per job via cargo test -p, list exceptions, add a check test in tests/ that fails on old workflow.
 - Started: reading AGENTS.md, workflow, capi/tests.
+- Decided: list all capi test files in one shell array in release-ci.yml (native+musl); Windows excludes uncertain_release (cc). Check test in tests/capi_test_jobs.rs reads that list. Editing now.
