@@ -59,11 +59,10 @@ copy the resulting shared library into `java/src/main/resources/native/<os>-<arc
 then run `mvn -f java/pom.xml package`. The native filename is
 `libricemath_fluid_compressible_capi.so` on Linux, `libricemath_fluid_compressible_capi.dylib` on macOS,
 or `ricemath_fluid_compressible_capi.dll` on Windows.
-The offline gate uses `javac` and `jar` directly and downloads nothing.
 
 The Maven workflow assembles the five native builds into one jar and replays it on every platform.
 A manual run builds and tests. Only a matching `v<version>` tag can publish, through the `maven-central`
-environment. The owner supplies `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `GPG_PRIVATE_KEY`
+environment. The maker of this library supplies `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `GPG_PRIVATE_KEY`
 and `GPG_PASSPHRASE`; missing secrets stop publication with an error. An existing Central version is skipped.
 
 ## Complete example
@@ -2005,17 +2004,6 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 The Rust-only batch kernels have no exports in the named C header.
 
-## Release notes
-
-- Initial Java API: Java 22 FFM calls for all 50 perfect-gas functions in double and float precision. Typed native errors and ordered native-library loading.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured inputs and uncertainty
 
 A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -2034,3 +2022,18 @@ System.out.println(plain);                // 1.8
 System.out.println(measured.value());     // 1.8, the same nominal value
 System.out.println(measured.stdDev());    // the standard deviation of the result
 ```
+
+## Release notes
+
+- Initial Java API: Java 22 FFM calls for all 50 perfect-gas functions in double and float precision. Typed native errors and ordered native-library loading.
+
+## Technical notes
+
+The offline gate uses `javac` and `jar` directly and downloads nothing.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

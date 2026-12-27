@@ -1524,17 +1524,6 @@ The newest release is first. The full list is in [CHANGELOG.md](https://github.c
 - First version of the Fortran module. It has all 50 functions, for both `real(c_double)` and `real(c_float)`.
 - It is in no package registry. Build it from a copy of the source, as the Install section shows.
 
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Measured inputs and uncertainty notes
 
 A worked example in each language is in the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md).
@@ -1567,4 +1556,17 @@ value and `std_dev` are NaN). `note_input` is the 1-based position of the input 
 `rm_bad_correlation`; an output with no usable result gives `rm_unavailable`. After an error the
 components are NaN.
 
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
+
+## Technical notes
+
 The generics are made by `tools/gen_fortran_measured.py` and call the `_propagate` functions of the C library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
