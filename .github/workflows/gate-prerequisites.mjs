@@ -140,60 +140,20 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
   });
 
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
-// The runner image ubuntu-24.04 has these tools: the setup does not install them.
-const imageTools = new Set(
-  "c++ cc g++ gcc node perl prove python3 podchecker rustup cargo go".split(
-    " ",
-  ),
-);
-// Tool name: text that the setup must hold to install it.
-const installedBy = {
-  "clang-tidy": "clang-tidy",
-  cobc: "gnucobol",
-  cppcheck: "cppcheck",
-  fpm: "fpm==",
-  gfortran: "gfortran",
-  gofumpt: "mvdan.cc/gofumpt@v",
-  goimports: "x/tools/cmd/goimports@v",
-  "golangci-lint": "golangci-lint@v",
-  mh_lint: "miss_hit==",
-  mh_metric: "miss_hit==",
-  mh_style: "miss_hit==",
-  mkoctfile: "octave-dev",
-  octave: "octave",
-  perlcritic: "libperl-critic-perl",
-  perltidy: "perltidy",
-  R: "r-base",
-  Rscript: "r-cran-testthat",
-  ruff: "ruff==",
-  staticcheck: "staticcheck@v",
-  tsc: "typescript@5.9.3",
-  wine: "wine",
-  "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64",
-  eslint: "eslint@",
-  prettier: "prettier@",
-};
-for (const tool of [...tools, "eslint", "prettier"])
-  test(`setup installs tool ${tool}`, () => {
-    if (imageTools.has(tool)) return;
-    assert.ok(installedBy[tool], `setup test does not know tool ${tool}`);
-    assert.ok(
-      setup.includes(installedBy[tool]),
-      `setup does not install ${tool}`,
-    );
-  });
-for (const target of targets)
-  test(`setup adds Rust target ${target}`, () =>
-    assert.ok(setup.includes(target), `setup does not add ${target}`));
-for (const [name, pkg] of [
-  ["FFI::Platypus", "libffi-platypus-perl"],
-  ["Test2::V0", "libtest2-suite-perl"],
-])
-  test(`setup installs Perl module ${name}`, () =>
-    assert.ok(setup.includes(pkg), `setup does not install ${name}`));
-test("setup installs pytest, which the gate runs", () => {
-  assert.match(gate, /-m pytest/);
-  assert.match(setup, /pytest==\d/);
+// The shared gate image has every tool: the setup installs none of them.
+test("setup installs no tool", () => {
+  for (const pattern of [
+    /\bapt(-get)?\b/,
+    /\bsudo\b/,
+    /\bnpm\s+(install|i|ci)\b/,
+    /\bpip3?\s+install\b/,
+    /\bgo\s+install\b/,
+    /\brustup\b/,
+    /\bcargo\s+install\b/,
+    /\bcurl\b/,
+    /\bwget\b/,
+  ])
+    assert.doesNotMatch(setup, pattern);
 });
 test("setup fetches every Cargo.lock of the repository", () => {
   const result = spawnSync("git", ["ls-files", "Cargo.lock", "*/Cargo.lock"], {
@@ -207,7 +167,7 @@ test("setup fetches every Cargo.lock of the repository", () => {
   assert.equal(result.status, 0, result.stderr);
   const locks = result.stdout.split("\n").filter(Boolean);
   assert.ok(locks.includes("python/pyo3/Cargo.lock"), "pyo3 lock is missing");
-  assert.match(setup, /git ls-files 'Cargo\.lock' '\*\/Cargo\.lock'/);
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
 });
 
@@ -290,7 +250,6 @@ test("repository workflows pass the gate pin check", () => {
     workflow,
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
   );
-  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
 });
 
 function pythonTest(name, run) {
@@ -436,15 +395,41 @@ test("push and pull request workflow runs the full gate", () => {
   assert.match(workflow, /permissions:\s+contents: read/);
   assert.match(workflow, /runs-on: ubuntu-24\.04/);
   assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(
-    workflow,
-    /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\s+rustup default 1\.100\.1/,
-  );
-  assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\s+cache: false/);
+  assert.doesNotMatch(workflow, /setup-node|setup-go|rustup|apt-get|npm install/);
   assert.match(
     workflow,
     /run: bash \.github\/workflows\/gate-setup\.sh\s+- run: node --test \.github\/workflows\/gate-prerequisites\.mjs\s+- run: nice -n 10 tools\/gate\.sh/,
+  );
+});
+
+test("gate job runs in the shared image by its sha256 digest", () => {
+  // Given ci.yml, when read, then the gate job uses the ricemath-gate image pinned by digest.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /^ {4}container:\n {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m,
+  );
+  assert.match(
+    workflow,
+    /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
+  );
+});
+
+test("gate job checkout keeps full history", () => {
+  // Given ci.yml, when read, then the checkout step fetches every commit.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /- uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n {8}with:\n {10}fetch-depth: 0\n/,
+  );
+});
+
+test("gate job marks the workspace as a safe directory", () => {
+  // Given ci.yml, when read, then git trusts the container workspace before the gate runs.
+  const workflow = readFileSync(new URL("./ci.yml", import.meta.url), "utf8");
+  assert.match(
+    workflow,
+    /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"\n/,
   );
 });
 
