@@ -7,8 +7,9 @@ use std::process::Command;
 const SHORT: &str = "libricemath_fluid_compressible_capi.so";
 
 /// The shared library of this build: the first folder above the test program (or `target/debug`) that holds it.
+/// Returns an empty path when no build is found; the caller's assertion then names the problem.
 fn shared_library() -> PathBuf {
-    let exe = std::env::current_exe().expect("test executable");
+    let exe = std::env::current_exe().unwrap_or_default();
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let mut folders: Vec<PathBuf> = exe.ancestors().skip(1).map(Path::to_path_buf).collect();
     folders.push(manifest.join("../target/debug"));
@@ -17,20 +18,15 @@ fn shared_library() -> PathBuf {
         .into_iter()
         .map(|folder| folder.join(SHORT))
         .find(|lib| lib.is_file())
-        .unwrap_or_else(|| panic!("{SHORT} is missing: build the cdylib first"))
+        .unwrap_or_default()
 }
 
-fn needed_and_soname(file: &Path) -> (Vec<String>, Vec<String>) {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(file)
-        .output()
-        .expect("readelf");
-    assert!(
-        out.status.success(),
-        "readelf -d failed on {}",
-        file.display()
-    );
+/// NEEDED and SONAME entries of `file` as reported by `readelf -d`; `None` when readelf fails.
+fn needed_and_soname(file: &Path) -> Option<(Vec<String>, Vec<String>)> {
+    let out = Command::new("readelf").arg("-d").arg(file).output().ok()?;
+    if !out.status.success() {
+        return None;
+    }
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     let mut needed = Vec::new();
     let mut soname = Vec::new();
@@ -41,7 +37,7 @@ fn needed_and_soname(file: &Path) -> (Vec<String>, Vec<String>) {
             soname.push(bracket(rest));
         }
     }
-    (needed, soname)
+    Some((needed, soname))
 }
 
 fn bracket(rest: &str) -> String {
@@ -55,7 +51,9 @@ fn bracket(rest: &str) -> String {
 #[test]
 fn soname_is_the_short_name() {
     let lib = shared_library();
-    let (_, soname) = needed_and_soname(&lib);
+    assert!(lib.is_file(), "{SHORT} is missing: build the cdylib first");
+    let (_, soname) =
+        needed_and_soname(&lib).unwrap_or_else(|| (Vec::new(), vec!["readelf failed".to_string()]));
     assert_eq!(
         soname,
         vec![SHORT.to_string()],
@@ -67,23 +65,30 @@ fn soname_is_the_short_name() {
 #[test]
 fn program_linked_by_full_path_needs_only_the_short_name() {
     let lib = shared_library();
+    assert!(lib.is_file(), "{SHORT} is missing: build the cdylib first");
     let dir = std::env::temp_dir().join(format!("soname-test-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    let _ = std::fs::create_dir_all(&dir);
     let src = dir.join("main.c");
-    std::fs::write(&src, "int main(void) { return 0; }\n").expect("write source");
+    let wrote = std::fs::write(&src, "int main(void) { return 0; }\n");
+    assert!(wrote.is_ok(), "could not write {}", src.display());
     let prog = dir.join("prog");
+    let lib_dir = lib
+        .parent()
+        .map(|p| p.display().to_string())
+        .unwrap_or_default();
     let status = Command::new("cc")
         .arg(&src)
         .arg("-Wl,--no-as-needed")
         .arg(&lib)
-        .arg("-Wl,-rpath,".to_string() + &lib.parent().unwrap().display().to_string())
+        .arg(format!("-Wl,-rpath,{lib_dir}"))
         .arg("-o")
         .arg(&prog)
-        .status()
-        .expect("cc");
-    assert!(status.success(), "cc failed");
-    let (needed, _) = needed_and_soname(&prog);
+        .status();
+    let built = status.is_ok_and(|s| s.success());
+    assert!(built, "cc failed");
+    let parsed = needed_and_soname(&prog);
     let _ = std::fs::remove_dir_all(&dir);
+    let needed = parsed.map(|(n, _)| n).unwrap_or_default();
     assert!(needed.contains(&SHORT.to_string()), "NEEDED is {needed:?}");
     assert!(
         needed.iter().all(|n| !n.contains('/')),
