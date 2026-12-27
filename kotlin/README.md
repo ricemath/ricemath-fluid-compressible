@@ -57,7 +57,10 @@ java --enable-native-access=ALL-UNNAMED \
 Output:
 
 ```text
-OUTPUT_PLACEHOLDER
+1.0
+4.5
+value 1.7999999999999998, standard deviation 0.07999999999999999
+INVALID_INPUT: gamma
 ```
 
 ## Read an error
