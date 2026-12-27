@@ -15,6 +15,7 @@ from typing import Any, NamedTuple
 from . import _errors
 from ._native import Detail, load
 
+
 class IsothermalFlow(NamedTuple):
     """Isothermal flux; `choked` is True when the flow is at its maximum."""
 
