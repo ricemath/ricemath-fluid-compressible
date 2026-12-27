@@ -17,10 +17,30 @@ The permission notice is the MIT text of LICENSE-MIT."""
 WORKSPACES = (ROOT, ROOT / "python/pyo3")
 
 
-def run(folder: Path, *args: str) -> str:
-    """Run a locked, offline Cargo metadata command."""
+def tree_text(folder: Path) -> str:
+    """Run a locked, offline cargo tree for the workspace in folder."""
     return subprocess.run(
-        ["/usr/bin/env", "cargo", *args, "--locked", "--offline"],
+        [
+            "/usr/bin/env",
+            "cargo",
+            "tree",
+            "--workspace",
+            "--edges=normal,no-proc-macro",
+            "--prefix=none",
+            "--locked",
+            "--offline",
+        ],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def metadata_text(folder: Path) -> str:
+    """Run a locked, offline cargo metadata for the workspace in folder."""
+    return subprocess.run(
+        ["/usr/bin/env", "cargo", "metadata", "--format-version=1", "--locked", "--offline"],
         cwd=folder,
         capture_output=True,
         text=True,
@@ -32,28 +52,29 @@ def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     """Return each registry crate linked into the native, wasm, C, or Python package."""
     found: dict[tuple[str, str], tuple[str, Path]] = {}
     for workspace in WORKSPACES:
-        tree = run(
-            workspace,
-            "tree",
-            "--workspace",
-            "--edges=normal,no-proc-macro",
-            "--prefix=none",
-        )
-        used = {tuple(line.split()[:2]) for line in tree.splitlines() if line.strip()}
-        packages = json.loads(run(workspace, "metadata", "--format-version=1"))["packages"]
+        used = {
+            tuple(line.split()[:2])
+            for line in tree_text(workspace).splitlines()
+            if line.strip()
+        }
+        packages = json.loads(metadata_text(workspace))["packages"]
         for package in packages:
             key = package["name"], package["version"]
             if package["source"] is not None and (key[0], "v" + key[1]) in used:
-                found[key] = (package["license"] or "see the text", Path(package["manifest_path"]).parent)
+                folder = Path(package["manifest_path"]).parent
+                found[key] = (package["license"] or "see the text", folder)
     return found
 
 
 def licence_text(folder: Path) -> str:
     """Return the MIT text when supplied, or the crate's licence and notice files."""
     prefixes = ("LICEN", "COPY", "NOTICE")
-    files = sorted(p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(prefixes))
+    files = sorted(
+        p for p in folder.iterdir() if p.is_file() and p.name.upper().startswith(prefixes)
+    )
     if not files:
-        raise SystemExit(f"third_party_notices: {folder.name} has no licence file; add its text by hand")
+        message = f"third_party_notices: {folder.name} has no licence file; add its text by hand"
+        raise SystemExit(message)
     chosen = [p for p in files if "MIT" in p.name.upper()] or files
     return "\n\n".join(p.read_text(encoding="utf-8").strip() for p in chosen)
 
