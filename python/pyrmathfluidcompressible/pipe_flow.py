@@ -19,20 +19,20 @@ from ._native import Detail, load
 class IsothermalFlow(NamedTuple):
     """Isothermal flux; `choked` is True when the flow is at its maximum."""
 
-    mass_flux: float  # noqa: V107
-    outlet_pressure: float  # noqa: V107
-    choked: bool  # noqa: V107
+    mass_flux: float
+    outlet_pressure: float
+    choked: bool
 
 
 class AdiabaticFlow(NamedTuple):
     """Adiabatic (Fanno) flow, subsonic branch; `choked` is True when `mach2` is 1."""
 
-    mass_flux: float  # noqa: V107
-    mach1: float  # noqa: V107
-    mach2: float  # noqa: V107
-    temperature2: float  # noqa: V107
-    outlet_pressure: float  # noqa: V107
-    choked: bool  # noqa: V107
+    mass_flux: float
+    mach1: float
+    mach2: float
+    temperature2: float
+    outlet_pressure: float
+    choked: bool
 
 
 _Scalar = Callable[..., float]
