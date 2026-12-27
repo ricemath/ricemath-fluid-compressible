@@ -2,3 +2,4 @@
 - Started: reading AGENTS.md, workflow, capi/tests.
 - Decided: list all capi test files in one shell array in release-ci.yml (native+musl); Windows excludes uncertain_release (cc). Check test in tests/capi_test_jobs.rs reads that list. Editing now.
 - Edited release-ci.yml (native+musl lists, cargo build before tests, uncertain_release on non-Windows). Wrote tests/capi_test_jobs.rs. Next: run it in new target dir, CHANGELOG.
+- CHANGELOG done. Running native cargo test list in /tmp/t-capi-native and workflow node test.
