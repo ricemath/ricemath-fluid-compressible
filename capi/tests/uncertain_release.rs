@@ -33,19 +33,17 @@ mod tests {
     }
 
     fn workflow_headers() -> Vec<String> {
-        let wf = read(".github/workflows/c-release.yml");
-        let mut names = Vec::new();
-        for key in ["LIB_HEADER:", "LIB_UNCERTAIN_HEADERS:"] {
-            let line = wf
-                .lines()
-                .find(|l| l.trim_start().starts_with(key))
-                .expect("env line");
-            names.extend(
-                line.trim_start()[key.len()..]
-                    .split_whitespace()
-                    .map(str::to_string),
-            );
-        }
+        // The workflow copies every capi/include/*.h, so the archive names are the directory list.
+        let mut names: Vec<String> = std::fs::read_dir(root().join("capi/include"))
+            .expect("capi/include")
+            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
+            .filter(|n| {
+                Path::new(n)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+            })
+            .collect();
+        names.sort();
         names
     }
 
@@ -81,7 +79,7 @@ mod tests {
         let include = work.join("pkg/include");
         std::fs::create_dir_all(&include).expect("folder");
         let names = workflow_headers();
-        assert_eq!(names.len(), 3, "{names:?}");
+        assert_eq!(names.len(), 7, "{names:?}");
         for n in &names {
             std::fs::copy(root().join("capi/include").join(n), include.join(n))
                 .expect("copy header");
@@ -114,7 +112,7 @@ mod tests {
             &work.join("measured"),
         );
         let wf = read(".github/workflows/c-release.yml");
-        assert!(wf.contains("uncertain_smoke.c") && wf.contains("LIB_UNCERTAIN_HEADERS"));
+        assert!(wf.contains("uncertain_smoke.c") && wf.contains("capi/include/*.h"));
         let _ = std::fs::remove_dir_all(&work);
     }
 

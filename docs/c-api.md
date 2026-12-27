@@ -157,7 +157,7 @@ Use the normal archive unless you need a level build. The level builds use no fu
 
 To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end shows lines such as `x86-64-v3 (supported, searched)`. A program stops on a processor below the level of its archive.
 
-Each archive holds the C99 header in `include`, the shared and static libraries in `lib`, and the license files.
+Each archive holds every public header of the library in `include`, the shared and static libraries in `lib`, and the license files. The headers are `ricemath_fluid_compressible.h`, `ricemath_fluid_compressible_x28.h`, `ricemath_fluid_compressible_pipe_flow.h`, `ricemath_fluid_compressible_nozzle_pipeline.h`, `ricemath_fluid_compressible_uncertain.h`, `ricemath_fluid_compressible_uncertain_calls.h` and `ricemath_fluid_compressible_uncertain_x28.h`. Each one compiles alone and with the others in C99 and C++11. The release check fails when a public header is missing from an archive.
 
 Each release also has the file `SHA256SUMS.txt`. Put the archives and this file in one folder. Then verify the archives:
 
