@@ -5,8 +5,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-fluid-compressible/blob/main/"
-UC = "docs/pages/under-construction.md#"
-_UC = " (under construction)"
 _LANG = """Rust=README.md
 Go=go/README.md
 Python=python/README.md
@@ -16,17 +14,17 @@ R=r/README.md
 Perl=docs/perl.md
 Java=java/README.md
 Ada=docs/ada.md
-Kotlin{u}={c}kotlin
+Kotlin=kotlin/README.md
 Fortran=fortran/README.md
 COBOL=cobol/README.md
 MATLAB and Octave=docs/matlab.md
 C# and .NET=csharp/README.md
 Excel=docs/excel.md
-PHP{u}={c}php
-Swift{u}={c}swift
-Visual Basic{u}={c}vb"""
+PHP=php/README.md
+Swift=swift/README.md
+Visual Basic=vb/README.md"""
 LANGUAGES = "**Languages:** " + " | ".join(
-    f"[{n}]({BASE}{p})" for n, p in (x.format(u=_UC, c=UC).split("=") for x in _LANG.splitlines())
+    f"[{n}]({BASE}{p})" for n, p in (x.split("=") for x in _LANG.splitlines())
 )
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -39,6 +37,7 @@ MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
 SPECIAL = ("functions.md", "under-construction.md")
+PREP = "<!-- package: in preparation -->"
 PAGES = [
     "README.md",
     "python/README.md",
@@ -49,6 +48,10 @@ PAGES = [
     "r/README.md",
     "fortran/README.md",
     "cobol/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "docs/*.md",
 ]
 PAGES += ["docs/pages/*.md"]
@@ -149,7 +152,7 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
         faults.append("the Languages line is missing or changed")
     if FOOTER not in text:
         faults.append("the footer text is missing or changed")
-    special = name.endswith(SPECIAL)
+    special = name.endswith(SPECIAL) or PREP in text
     if not special and "## Release notes" not in text:
         faults.append("## Release notes is missing")
     body = text.split("\n## Technical notes", maxsplit=1)[0]
@@ -242,6 +245,10 @@ def self_test() -> int:
     assert not check_uncertain_guide(guide_ok)
     assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
     assert check_uncertain_guide(guide_ok + " PLAN.md")
+    prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
+    prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
+    assert not check_user_page("kotlin/README.md", prep, funcs, ref)
+    assert check_user_page("kotlin/README.md", prep.replace(PREP + "\n\n", ""), funcs, ref)
     no_notes = good.replace("## Release notes", "## News")
     assert not check_user_page("functions.md", no_notes, funcs, ref)
     lib = "pub use a::{x_one, Y, z};\npub use b::w_two;\npub use error::Error;"

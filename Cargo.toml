@@ -25,6 +25,7 @@ include = [
     "!/tests/capi_test_jobs.rs",
     "!/tests/wheel_licences.rs",
     "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/features/**",
+    "!/kotlin/**", "!/php/**", "!/swift/**", "!/vb/**",
     "!/tests/c-archives/**", "!/tests/data/plain_api.txt", "!/tests/data/java_plain_api.txt",
 ]
 

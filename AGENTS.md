@@ -102,6 +102,9 @@ A new public function comes with its entry in `docs/bibliography/functions.toml`
     Add at most 30 new files. Compile with `--release 22 -Xlint:all -Werror` and run
     plain Java main tests with `--enable-native-access=ALL-UNNAMED`.
 
+14. Kotlin, PHP, Swift and Visual Basic each have a folder with the package, its tests, its page and its own
+    `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
+
 ## 6. Where things are
 
 | Path | Content |

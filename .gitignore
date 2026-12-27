@@ -17,3 +17,8 @@ __pycache__/
 /python/build/
 /python/*.egg-info/
 octave-workspace
+# Language packages in preparation
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
