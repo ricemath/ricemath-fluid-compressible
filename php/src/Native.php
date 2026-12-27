@@ -149,7 +149,7 @@ final class Native
     public static function measuredResult(CData $m): MeasuredResult
     {
         $note = (int) $m->note;
-        $text = FFI::string(self::ffi()->rm_fluid_compressible_note_text($note));
+        $text = self::ffi()->rm_fluid_compressible_note_text($note);
         return new MeasuredResult((float) $m->value, (float) $m->std_dev, $note, $text);
     }
 

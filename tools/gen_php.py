@@ -287,6 +287,8 @@ REAL_COUNTS: dict[str, int] = {}
 def ret_type(p: Proto) -> str:
     """Return the PHP return type."""
     kind = kind_of(p)
+    if p.symbol == "rm_comp_error_kind":
+        return "ErrorKind"
     if kind == "util":
         return "string" if p.ret.startswith("const") else "int"
     if kind == "propagate":
@@ -303,7 +305,7 @@ def sig(p: Proto) -> str:
     """Return the PHP parameter list."""
     parts = []
     for a in inputs(p):
-        if a.stars:
+        if a.stars and not a.ctype.startswith("rm_comp_pipeline_input"):
             optional = a.name == "correlation"
             parts.append(("?array " if optional else "array ") + php_var(a.name))
         else:
@@ -319,8 +321,6 @@ def util_body(p: Proto) -> list[str]:
     call = f"Native::ffi()->{p.symbol}({args})"
     if p.symbol == "rm_comp_error_kind":
         return [f"return ErrorKind::fromNumber({call});"]
-    if p.ret.startswith("const"):
-        return [f"return \\FFI::string({call});"]
     return [f"return {call};"]
 
 

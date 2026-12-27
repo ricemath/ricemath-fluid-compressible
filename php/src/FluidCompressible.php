@@ -1309,7 +1309,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_error_kind`. */
-    public static function errorKind(int $code): int
+    public static function errorKind(int $code): ErrorKind
     {
         return ErrorKind::fromNumber(Native::ffi()->rm_comp_error_kind($code));
     }
@@ -1317,19 +1317,19 @@ final class FluidCompressible
     /** Call `rm_comp_error_kind_name`. */
     public static function errorKindName(int $code): string
     {
-        return \FFI::string(Native::ffi()->rm_comp_error_kind_name($code));
+        return Native::ffi()->rm_comp_error_kind_name($code);
     }
 
     /** Call `rm_comp_status_name`. */
     public static function statusName(int $status): string
     {
-        return \FFI::string(Native::ffi()->rm_comp_status_name($status));
+        return Native::ffi()->rm_comp_status_name($status);
     }
 
     /** Call `rm_comp_version`. */
     public static function version(): string
     {
-        return \FFI::string(Native::ffi()->rm_comp_version());
+        return Native::ffi()->rm_comp_version();
     }
 
     /** Call `rm_comp_nozzle_mass_flow_parameter`. */
@@ -1918,7 +1918,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_flow`. */
-    public static function pipelineFlow(int $formula, array $input): float
+    public static function pipelineFlow(int $formula, PipelineInput $input): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -1932,7 +1932,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_flow_all`. */
-    public static function pipelineFlowAll(array $input): array
+    public static function pipelineFlowAll(PipelineInput $input): array
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -1946,7 +1946,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_inlet_pressure`. */
-    public static function pipelineInletPressure(int $formula, array $input, float $q): float
+    public static function pipelineInletPressure(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -1960,7 +1960,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_outlet_pressure`. */
-    public static function pipelineOutletPressure(int $formula, array $input, float $q): float
+    public static function pipelineOutletPressure(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -1974,7 +1974,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_length`. */
-    public static function pipelineLength(int $formula, array $input, float $q): float
+    public static function pipelineLength(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -1988,7 +1988,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_diameter`. */
-    public static function pipelineDiameter(int $formula, array $input, float $q): float
+    public static function pipelineDiameter(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input');
@@ -2015,7 +2015,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_flow_f32`. */
-    public static function pipelineFlowF32(int $formula, array $input): float
+    public static function pipelineFlowF32(int $formula, PipelineInput $input): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2029,7 +2029,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_flow_all_f32`. */
-    public static function pipelineFlowAllF32(array $input): array
+    public static function pipelineFlowAllF32(PipelineInput $input): array
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2043,7 +2043,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_inlet_pressure_f32`. */
-    public static function pipelineInletPressureF32(int $formula, array $input, float $q): float
+    public static function pipelineInletPressureF32(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2057,7 +2057,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_outlet_pressure_f32`. */
-    public static function pipelineOutletPressureF32(int $formula, array $input, float $q): float
+    public static function pipelineOutletPressureF32(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2071,7 +2071,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_length_f32`. */
-    public static function pipelineLengthF32(int $formula, array $input, float $q): float
+    public static function pipelineLengthF32(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2085,7 +2085,7 @@ final class FluidCompressible
     }
 
     /** Call `rm_comp_pipeline_diameter_f32`. */
-    public static function pipelineDiameterF32(int $formula, array $input, float $q): float
+    public static function pipelineDiameterF32(int $formula, PipelineInput $input, float $q): float
     {
         $ffi = Native::ffi();
         $pi = Native::pipelineInput($input, 'rm_comp_pipeline_input_f32');
@@ -2257,13 +2257,13 @@ final class FluidCompressible
     /** Call `rm_fluid_compressible_note_text`. */
     public static function noteText(int $note): string
     {
-        return \FFI::string(Native::ffi()->rm_fluid_compressible_note_text($note));
+        return Native::ffi()->rm_fluid_compressible_note_text($note);
     }
 
     /** Call `rm_fluid_compressible_u_status_name`. */
     public static function uStatusName(int $status): string
     {
-        return \FFI::string(Native::ffi()->rm_fluid_compressible_u_status_name($status));
+        return Native::ffi()->rm_fluid_compressible_u_status_name($status);
     }
 
     /** Call `rm_comp_isentropic_temperature_ratio_u`. */
