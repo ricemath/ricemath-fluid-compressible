@@ -5,13 +5,16 @@
 pub mod tool_present;
 use std::path::Path;
 use std::process::Command;
+use std::sync::Mutex;
 use tool_present::tool_present;
+
+/// Both tests may run in parallel; only one may run gprbuild into target/ada at a time.
+static BUILD_LOCK: Mutex<()> = Mutex::new(());
 
 #[test]
 fn ada_measured_matches_reference_table() {
     let bin = Path::new("target/ada/bin/check_measured");
-    if !bin.exists() {
-        eprintln!("SKIPPED: Ada check program not built");
+    if !bin.exists() && !build_examples_or_skip(bin) {
         return;
     }
     let out = Command::new(bin)
@@ -26,8 +29,7 @@ fn ada_measured_matches_reference_table() {
 #[test]
 fn ada_measured_more_matches_reference_table() {
     let bin = Path::new("target/ada/bin/check_measured_more");
-    if !bin.exists() {
-        eprintln!("SKIPPED: Ada check program not built");
+    if !bin.exists() && !build_examples_or_skip(bin) {
         return;
     }
     let out = Command::new(bin)
@@ -37,6 +39,34 @@ fn ada_measured_more_matches_reference_table() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{text}");
     assert!(text.contains("0 failures"), "{text}");
+}
+
+fn build_examples_or_skip(bin: &Path) -> bool {
+    if !tool_present("gprbuild", "--version") {
+        eprintln!("SKIPPED: gprbuild is not installed");
+        return false;
+    }
+    let _guard = BUILD_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if bin.exists() {
+        return true;
+    }
+    let status = Command::new("nice")
+        .args([
+            "-n",
+            "10",
+            "gprbuild",
+            "-p",
+            "-j2",
+            "-P",
+            "ada/examples/examples.gpr",
+        ])
+        .status()
+        .expect("start gprbuild");
+    assert!(status.success(), "gprbuild for measured Ada checks failed");
+    assert!(bin.exists(), "gprbuild did not create {}", bin.display());
+    true
 }
 
 #[test]

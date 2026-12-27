@@ -5,6 +5,8 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+- The gate's Ada step now checks the measured-overload programs against `tests/data/uncertain_reference.tsv` and fails unless each prints `0 failures`.
+- `tests/ada_measured.rs` builds `ada/examples/examples.gpr` when `gprbuild` is present, serialized so parallel tests do not race.
 - Tests: the test of the exported C symbols (`capi/tests/uncertain_calls.rs`) reads `nm` through one helper (`capi/tests/nm_symbols/mod.rs`) that takes the defined global names in the Linux form and the macOS form (one leading `_` removed on Apple targets) and also reads the listing after an error exit. The static library is looked up under the build target triple when one is set (as on the musl runs). A missing symbol and an empty listing still fail; the helper is proved on fixed texts. No result changes.
 - Ada: the gate no longer shows a SKIPPED line when the Ada test project is broken. With gprbuild installed, it checks only that AUnit is found (`gprls -P aunit`; exit 1 and a message that names AUnit otherwise), then builds and runs the tests with the compiler's messages visible. Check: a syntax error put in one test file stopped the step with the compiler's message (see the commit message).
 - Ada: the gate now runs gnatcheck (with the tool folder `$HOME/.local/opt/gnatcheck/gate-bin` put on `PATH` when it exists), turns any non-zero exit into a red gate and prints the findings. `ada/gnatcheck.rules` uses the rule name `Goto_Statements` in the spelling the tool accepts. `Compute` in `ricemath_normal_shock_inverse.adb` is split into private helpers to meet the complexity limit of 20; no result changes.

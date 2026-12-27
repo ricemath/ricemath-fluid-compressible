@@ -893,7 +893,9 @@ export ADA_BUILD_DIR="$PWD/target/ada"
 command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P aunit" && "$AUNIT" == yes ]]; }
-timeout() { printf 'RUN %s\\n' "$*"; [[ "$FAIL" != AUnit ]]; }
+cat() { printf '%s\\n' "$(<"$1")"; }
+grep() { [[ "$FAIL" != NOFAILS ]]; }
+timeout() { printf 'RUN %s\\n' "$*"; if [[ "$*" == *check_measured* && "$FAIL" != NOFAILS ]]; then printf '0 failures\\n'; fi; [[ "$FAIL" != AUnit ]]; }
 ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
 `;
@@ -928,6 +930,10 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     assert.equal(missing.status, 0, missing.stderr);
     assert.deepEqual(missing.stdout.match(/SKIPPED\x3a .*/g), [`${"SKIPPED" + ": "}${tool}`]);
   }
+  // A check program that prints no "0 failures" line makes the gate fail.
+  const noFailures = run({ fail: "NOFAILS" });
+  assert.equal(noFailures.status, 1, noFailures.stderr);
+  assert.doesNotMatch(noFailures.stdout, /GATE GREEN/);
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SKIPPED/);
@@ -935,7 +941,12 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     /gnatcheck .*-rules -from=.*ada\/gnatcheck.rules/,
     /gnatprove .*--level=2 --mode=silver/,
     /--checks-as-errors=on --warnings=error/,
-    /RUN 60 .*target\/ada\/bin\/run_tests/]) assert.match(result.stdout, pattern);
+    /RUN 60 .*target\/ada\/bin\/run_tests/,
+    /CALL gprbuild -p -j2 -P ada\/examples\/examples.gpr/,
+    /RUN 60 .*target\/ada\/bin\/check_measured tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/check_measured_more tests\/data\/uncertain_reference.tsv/,
+    /RUN 60 .*target\/ada\/bin\/show_example/,
+    /RUN 60 .*target\/ada\/bin\/example_measured/]) assert.match(result.stdout, pattern);
 });
 test("Given project paths, when built, then output stays under target/ada", () => {
   const project = readFileSync("ada/ricemath_fluid_compressible.gpr", "utf8");
@@ -956,6 +967,16 @@ JS_ADA_GATE
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/ricemath_fluid_compressible.gpr
+  step "Ada: measured examples"
+  nice -n 10 gprbuild -p -j2 -P ada/examples/examples.gpr
+  for check in check_measured check_measured_more; do
+    check_out="$ADA_BUILD_DIR/$check.out"
+    timeout 60 "$ADA_BUILD_DIR/bin/$check" tests/data/uncertain_reference.tsv >"$check_out"
+    cat "$check_out"
+    grep -q '0 failures' "$check_out" || { echo "$check: no '0 failures' line" >&2; exit 1; }
+  done
+  timeout 60 "$ADA_BUILD_DIR/bin/show_example"
+  timeout 60 "$ADA_BUILD_DIR/bin/example_measured"
 else
   ada_skip gprbuild
 fi
