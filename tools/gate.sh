@@ -893,6 +893,8 @@ export ADA_BUILD_DIR="$PWD/target/ada"
 command() { [[ " $MISSING " != *" $2 "* ]]; }
 nice() { shift 2; printf 'CALL %s\\n' "$*"; [[ "$1" != "$FAIL" ]]; }
 gprls() { [[ "$*" == "-P aunit" && "$AUNIT" == yes ]]; }
+cat() { printf '%s\\n' "$(<"$1")"; }
+grep() { [[ "$FAIL" != NOFAILS ]]; }
 timeout() { printf 'RUN %s\\n' "$*"; if [[ "$*" == *check_measured* && "$FAIL" != NOFAILS ]]; then printf '0 failures\\n'; fi; [[ "$FAIL" != AUnit ]]; }
 ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
@@ -916,7 +918,6 @@ test("Given optional tools, when steps run, then skip or fail correctly", () => 
     const failed = run({ fail: tool });
     assert.equal(failed.status, 1, failed.stderr);
     assert.doesNotMatch(failed.stdout, /GATE GREEN/);
-  }
     if (tool === "gprbuild") continue;
     const missing = run({ missing: [tool] });
     if (tool === "AUnit") {
