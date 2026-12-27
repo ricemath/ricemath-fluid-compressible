@@ -42,11 +42,15 @@ fn refusals(text: &str) -> Vec<String> {
         let title = step.lines().next().unwrap_or("").trim().to_string();
         let staged_before = step.find(STAGE).is_some_and(|at| at < build);
         if !staged_before {
-            out.push(format!("no call of {STAGE} before maturin build in: {title}"));
+            out.push(format!(
+                "no call of {STAGE} before maturin build in: {title}"
+            ));
         }
         let checked_after = step[build..].contains(CHECK);
         if !checked_after {
-            out.push(format!("no call of {CHECK} after maturin build in: {title}"));
+            out.push(format!(
+                "no call of {CHECK} after maturin build in: {title}"
+            ));
         }
     }
     out
@@ -61,8 +65,14 @@ fn every_maturin_build_step_stages_and_checks_the_licences() {
 #[test]
 fn the_build_steps_are_the_linux_mac_windows_and_free_threaded_ones() {
     let text = workflow();
-    let builds = steps(&text).iter().filter(|s| s.contains("maturin build")).count();
-    assert_eq!(builds, 3, "expected the image, macOS/Windows and free-threaded build steps and nothing else");
+    let builds = steps(&text)
+        .iter()
+        .filter(|s| s.contains("maturin build"))
+        .count();
+    assert_eq!(
+        builds, 3,
+        "expected the image, macOS/Windows and free-threaded build steps and nothing else"
+    );
 }
 
 #[test]
@@ -72,13 +82,16 @@ fn the_source_package_job_does_not_stage() {
         .into_iter()
         .find(|s| s.contains("Build the source package"))
         .expect("source package step exists");
-    assert!(!source.contains(STAGE), "the source package step must not stage the licences");
+    assert!(
+        !source.contains(STAGE),
+        "the source package step must not stage the licences"
+    );
 }
 
 #[test]
 fn a_changed_copy_of_the_text_is_refused() {
     let text = workflow();
-    assert!(refusals(&text).is_empty());
+    assert_eq!(refusals(&text), Vec::<String>::new());
 
     // The stage call removed from the free-threaded step: the test must refuse it.
     let without_stage = text.replacen(
@@ -92,7 +105,11 @@ fn a_changed_copy_of_the_text_is_refused() {
     assert!(problems[0].contains("no call of"), "{problems:?}");
 
     // The check call removed from the macOS/Windows step: the test must refuse it.
-    let without_check = text.replacen("          python tools/python/check_wheel_licences.py wheelhouse\n", "", 1);
+    let without_check = text.replacen(
+        "          python tools/python/check_wheel_licences.py wheelhouse\n",
+        "",
+        1,
+    );
     assert_ne!(without_check, text, "the edit must change the text");
     let problems = refusals(&without_check);
     assert_eq!(problems.len(), 1, "{problems:?}");

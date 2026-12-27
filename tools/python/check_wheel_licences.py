@@ -28,14 +28,16 @@ def problems_in(wheel: Path, root: Path = ROOT) -> list[str]:
             if not members:
                 found.append(f"{wheel.name}: no *.dist-info/licenses/{name}")
                 continue
-            for member in members:
-                if normal(archive.read(member)) != wanted:
-                    found.append(f"{wheel.name}: {member} differs from the root {name}")
+            found.extend(
+                f"{wheel.name}: {member} differs from the root {name}"
+                for member in members
+                if normal(archive.read(member)) != wanted
+            )
     return found
 
 
 def main(argv: list[str]) -> int:
-    """Check each .whl in the folder given in argv[1]; print each problem; return 1 when there is any."""
+    """Check each .whl in the folder argv[1]; print each problem; return 1 when there is any."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
