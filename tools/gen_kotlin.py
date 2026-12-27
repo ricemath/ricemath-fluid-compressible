@@ -14,6 +14,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_pages import crate_functions
+
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
 HEADERS = ROOT / "capi/include"
@@ -108,11 +111,6 @@ def kname(name: str) -> str:
     """Return a Kotlin identifier for a Java parameter name."""
     word = camel(name)
     return f"`{word}`" if word in KEYWORDS else word
-
-
-def snake(name: str) -> str:
-    """Turn a camelCase name into snake_case."""
-    return re.sub(r"(?<=[a-z0-9])([A-Z])", lambda m: "_" + m.group(1).lower(), name).lower()
 
 
 def clean_doc(text: str) -> str:
@@ -309,9 +307,7 @@ def render_main(methods: list[Method], constants: list[tuple[str, str, str]]) ->
     ]
     for name, value, doc in constants:
         head.append(f"/** {doc} */\nconst val {name}: Int = {value}\n")
-    classes = sorted({result_class(m) for m in methods if result_class(m)})
     bases = sorted({m.name.removesuffix("Propagate") for m in methods if result_class(m)})
-    del classes
     parts = head + [render_result_class(b) for b in bases] + [pipeline_input_text()]
     parts += [render_function(m) for m in methods]
     return "\n".join(parts)
@@ -358,15 +354,6 @@ def plain_words(text: str) -> dict[str, str]:
             out[current.lower().replace("_", "")] = line.strip()
             current = None
     return out
-
-
-def crate_functions(text: str) -> list[str]:
-    """Return the public function names that the crate root re-exports."""
-    names: list[str] = []
-    for found in re.finditer(r"pub use \w+::(\{[^}]*\}|\w+);", text):
-        words = re.findall(r"\w+", found.group(1))
-        names += [w for w in words if re.fullmatch(r"[a-z][a-z0-9_]*", w)]
-    return names
 
 
 def unit_of(text: str) -> str:
