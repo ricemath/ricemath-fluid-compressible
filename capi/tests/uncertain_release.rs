@@ -37,7 +37,11 @@ mod tests {
         let mut names: Vec<String> = std::fs::read_dir(root().join("capi/include"))
             .expect("capi/include")
             .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
-            .filter(|n| n.ends_with(".h"))
+            .filter(|n| {
+                Path::new(n)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("h"))
+            })
             .collect();
         names.sort();
         names
