@@ -8,3 +8,5 @@ Next I am checking the linked crate inventory for all root and pyo3 workspaces b
 The notice generator check passed and the focused npm package test passed all 8 tests in about 31 seconds.
 I added exact comparisons for staged C archive licence files and wheel contents, plus ignore rules for wheel staging copies.
 Next I am running the workflow syntax checks and reviewing only task-scoped changes; full gate is intentionally not run per the task budget.
+Final checks passed: Ruff, workflow line checker, generated NOTICE check, shell syntax, npm package tests, and base diff whitespace check.
+The full tools/gate.sh was not run because the task budget says it can take up to 37 minutes; the factory is expected to run it after this attempt.
