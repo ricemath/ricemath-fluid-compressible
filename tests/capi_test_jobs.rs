@@ -48,7 +48,10 @@ const OLD_LINE: &str = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" -
 fn every_capi_test_file_runs_in_a_job_or_is_excepted() {
     // Given the test files of capi/tests/ and the workflow, when they are compared, then none is missing.
     let stems = capi_test_stems();
-    assert!(stems.len() >= 12, "expected the capi test files, got {stems:?}");
+    assert!(
+        stems.len() >= 12,
+        "expected the capi test files, got {stems:?}"
+    );
     assert_eq!(missing(&workflow(), &stems), Vec::<String>::new());
 }
 
@@ -59,7 +62,10 @@ fn old_workflow_line_leaves_test_files_out() {
     let stems = capi_test_stems();
     let left_out = missing(OLD_LINE, &stems);
     for name in ["uncertain_abi", "uncertain_calls", "uncertain_x28", "x28"] {
-        assert!(left_out.iter().any(|s| s == name), "{name} not reported: {left_out:?}");
+        assert!(
+            left_out.iter().any(|s| s == name),
+            "{name} not reported: {left_out:?}"
+        );
     }
     assert!(!left_out.iter().any(|s| s == "threads"));
 }
@@ -69,13 +75,17 @@ fn new_test_file_in_neither_place_is_a_fault() {
     // Given a new test file that no job runs and no exception names, when it is compared, then it is reported.
     let mut stems = capi_test_stems();
     stems.push("brand_new_probe".into());
-    assert_eq!(missing(&workflow(), &stems), vec!["brand_new_probe".to_string()]);
+    assert_eq!(
+        missing(&workflow(), &stems),
+        vec!["brand_new_probe".to_string()]
+    );
 }
 
 #[test]
 fn exception_line_with_reason_clears_a_test_file() {
     // Given an exception line with a reason, when the file is compared, then it is not reported.
-    let wf = format!("{OLD_LINE}\n# exception: uncertain_abi: needs a C compiler this job lacks.\n");
+    let wf =
+        format!("{OLD_LINE}\n# exception: uncertain_abi: needs a C compiler this job lacks.\n");
     let stems = vec!["uncertain_abi".to_string()];
     assert_eq!(missing(&wf, &stems), Vec::<String>::new());
 }
