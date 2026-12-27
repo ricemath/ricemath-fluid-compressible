@@ -3,6 +3,7 @@
 This file lists what is new for a user of `ricemath-fluid-compressible`. The newest release is first.
 The plain-word description of each function is in [docs/pages/functions.md](docs/pages/functions.md).
 
+## Unreleased
 
 - The gate's Ada step now checks the measured-overload programs against `tests/data/uncertain_reference.tsv` and fails unless each prints `0 failures`.
 - `tests/ada_measured.rs` builds `ada/examples/examples.gpr` when `gprbuild` is present, serialized so parallel tests do not race.
