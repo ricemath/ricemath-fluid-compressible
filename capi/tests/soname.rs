@@ -21,8 +21,16 @@ fn shared_library() -> PathBuf {
 }
 
 fn needed_and_soname(file: &Path) -> (Vec<String>, Vec<String>) {
-    let out = Command::new("readelf").arg("-d").arg(file).output().expect("readelf");
-    assert!(out.status.success(), "readelf -d failed on {}", file.display());
+    let out = Command::new("readelf")
+        .arg("-d")
+        .arg(file)
+        .output()
+        .expect("readelf");
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        file.display()
+    );
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     let mut needed = Vec::new();
     let mut soname = Vec::new();
@@ -37,14 +45,23 @@ fn needed_and_soname(file: &Path) -> (Vec<String>, Vec<String>) {
 }
 
 fn bracket(rest: &str) -> String {
-    rest.split('[').nth(1).and_then(|s| s.split(']').next()).unwrap_or("").to_string()
+    rest.split('[')
+        .nth(1)
+        .and_then(|s| s.split(']').next())
+        .unwrap_or("")
+        .to_string()
 }
 
 #[test]
 fn soname_is_the_short_name() {
     let lib = shared_library();
     let (_, soname) = needed_and_soname(&lib);
-    assert_eq!(soname, vec![SHORT.to_string()], "SONAME of {}", lib.display());
+    assert_eq!(
+        soname,
+        vec![SHORT.to_string()],
+        "SONAME of {}",
+        lib.display()
+    );
 }
 
 #[test]
@@ -68,5 +85,8 @@ fn program_linked_by_full_path_needs_only_the_short_name() {
     let (needed, _) = needed_and_soname(&prog);
     let _ = std::fs::remove_dir_all(&dir);
     assert!(needed.contains(&SHORT.to_string()), "NEEDED is {needed:?}");
-    assert!(needed.iter().all(|n| !n.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
 }
