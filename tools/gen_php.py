@@ -6,6 +6,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from check_pages import crate_functions
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = [
     "ricemath_fluid_compressible.h",
@@ -21,7 +23,6 @@ MARK_WORDS = ("<!-- BEGIN GENERATED: functions -->", "<!-- END GENERATED: functi
 NOT_PHP = "Not in this language:"
 PROTO = re.compile(r"(const char \*|int32_t )\s*(rm_\w+)\(([^)]*)\);")
 TYPEDEF = re.compile(r"typedef struct[^{;]*\{[^}]*\}\s*\w+;")
-FIELD = re.compile(r"^\s*(?:const\s+)?(\w+)\s*(\**)\s*(\w+)\s*$")
 CTYPES = {"double": "double", "float": "float"}
 # Number of values that a call writes, when it is not 1.
 RECORD = {
@@ -410,8 +411,12 @@ def method_lines(p: Proto) -> list[str]:
         opre, oargs = out_buffers(p)
         call_args = [*args, *oargs]
         body = ["$ffi = Native::ffi();", *pre, *opre]
-        body.append("$detail = $ffi->new('rm_comp_error_detail[1]');")
-        body.append(f"$code = $ffi->{p.symbol}({', '.join([*call_args, '$detail'])});")
+        body.extend(
+            (
+                "$detail = $ffi->new('rm_comp_error_detail[1]');",
+                f"$code = $ffi->{p.symbol}({', '.join([*call_args, '$detail'])});",
+            )
+        )
         body += ["if ($code !== 0) {", "    throw Native::error($code, $detail[0]);", "}"]
         body += result_expr(p)
     lines.extend(("        " + line) if line else "" for line in body)
@@ -475,15 +480,6 @@ def table_rows(protos: list[Proto]) -> str:
             f"| `{method_name(main.symbol)}` | {ins} | {result_unit(main)} | {others or 'none'} |",
         )
     return "\n".join(rows)
-
-
-def crate_functions(lib_text: str) -> list[str]:
-    """Return the public function names that the crate root re-exports."""
-    names: list[str] = []
-    for m in re.finditer(r"pub use \w+::(\{[^}]*\}|\w+);", lib_text):
-        found = re.findall(r"\w+", m.group(1))
-        names += [n for n in found if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
-    return names
 
 
 def plain_words(text: str) -> dict[str, str]:
