@@ -6,14 +6,18 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_fluid_compressible_capi.so";
 
-/// The shared library in the target folder of this test build (`target/<profile>/`).
+/// The shared library of this build: the first folder above the test program (or `target/debug`) that holds it.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable");
-    // exe is target/<profile>/deps/<test>-<hash>; the library is in target/<profile>/.
-    let profile = exe.parent().and_then(Path::parent).expect("target profile folder");
-    let lib = profile.join(SHORT);
-    assert!(lib.is_file(), "{} is missing: build the cdylib first", lib.display());
-    lib
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let mut folders: Vec<PathBuf> = exe.ancestors().skip(1).map(Path::to_path_buf).collect();
+    folders.push(manifest.join("../target/debug"));
+    folders.push(manifest.join("../target/release"));
+    folders
+        .into_iter()
+        .map(|folder| folder.join(SHORT))
+        .find(|lib| lib.is_file())
+        .unwrap_or_else(|| panic!("{SHORT} is missing: build the cdylib first"))
 }
 
 fn needed_and_soname(file: &Path) -> (Vec<String>, Vec<String>) {
