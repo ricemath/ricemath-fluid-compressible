@@ -74,7 +74,7 @@ fn given_the_stage_step_when_it_runs_then_it_copies_every_header() {
         "{stage}"
     );
     let copied = public_headers();
-    assert!(left_out(&public_headers(), &copied).is_empty());
+    assert_eq!(left_out(&public_headers(), &copied), Vec::<&String>::new());
 }
 
 #[test]
