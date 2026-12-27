@@ -171,11 +171,14 @@ data class VibrationalNormalShockResult<T>(val pressureRatio: T, val densityRati
  * @return the input record
  */
 fun pipelineInput(
-    sg: Double, tAvg: Double, length: Double, diameter: Double, p1: Double, p2: Double,
-    zAvg: Double = 1.0, efficiency: Double = 1.0, viscosity: Double = 1.0e-5,
+    sg: Double, tAvg: Double, length: Double, diameter: Double,
+    p1: Double, p2: Double, zAvg: Double = 1.0, efficiency: Double = 1.0,
+    viscosity: Double = 1.0e-5,
     tStd: Double = 288.7, pStd: Double = 101325.0,
 ): PipelineInput =
-    PipelineInput(sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, tStd, pStd)
+    PipelineInput(
+        sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, tStd, pStd,
+    )
 
 /**
  * Make a pipeline input in float precision, in SI units.
@@ -193,11 +196,14 @@ fun pipelineInput(
  * @return the input record
  */
 fun pipelineInputF32(
-    sg: Float, tAvg: Float, length: Float, diameter: Float, p1: Float, p2: Float,
-    zAvg: Float = 1.0f, efficiency: Float = 1.0f, viscosity: Float = 1.0e-5f,
+    sg: Float, tAvg: Float, length: Float, diameter: Float,
+    p1: Float, p2: Float, zAvg: Float = 1.0f, efficiency: Float = 1.0f,
+    viscosity: Float = 1.0e-5f,
     tStd: Float = 288.7f, pStd: Float = 101325.0f,
 ): PipelineInputF32 =
-    PipelineInputF32(sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, tStd, pStd)
+    PipelineInputF32(
+        sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, tStd, pStd,
+    )
 
 /**
  * Computes isentropic temperature ratio in double precision.

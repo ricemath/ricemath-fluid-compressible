@@ -28,6 +28,7 @@ HEAD = "// DO NOT EDIT: written by tools/gen_kotlin.py from the Java sources.\n"
 PACKAGE = "package com.ricemath.fluidcompressible.kotlin\n"
 REASON = "the Java package has no call for this C function"
 
+PKG = "com.ricemath.fluidcompressible."
 KOTLIN_TYPES = {
     "double": "Double",
     "float": "Float",
@@ -41,7 +42,7 @@ KOTLIN_TYPES = {
     "Uncertain[]": "Array<Uncertain>",
     "PipelineInput": "PipelineInput",
     "PipelineInputF32": "PipelineInputF32",
-    "FluidCompressibleException.Kind": "com.ricemath.fluidcompressible.FluidCompressibleException.Kind",
+    "FluidCompressibleException.Kind": PKG + "FluidCompressibleException.Kind",
 }
 
 # Names of the numbers in an array result, in the order of the Java array.
@@ -204,7 +205,7 @@ def default_for(method: Method, java_type: str, name: str) -> str:
 def kdoc(method: Method, extra: str = "") -> str:
     """Write the KDoc of a wrapper function."""
     lines = ["/**", f" * {method.summary}{extra}"]
-    for java_type, name in method.params:
+    for _, name in method.params:
         text = method.param_docs.get(name, "input value")
         lines.append(f" * @param {camel(name)} {text}")
     if method.ret_doc:
@@ -269,12 +270,14 @@ def pipeline_input_text() -> str:
             " * @param pStd standard pressure (Pa), default 101325\n"
             " * @return the input record\n */\n"
             f"fun pipelineInput{suffix}(\n"
-            f"    sg: {kind}, tAvg: {kind}, length: {kind}, diameter: {kind}, p1: {kind}, p2: {kind},\n"
-            f"    zAvg: {kind} = {one}, efficiency: {kind} = {one}, viscosity: {kind} = {viscosity},\n"
+            f"    sg: {kind}, tAvg: {kind}, length: {kind}, diameter: {kind},\n"
+            f"    p1: {kind}, p2: {kind}, zAvg: {kind} = {one}, efficiency: {kind} = {one},\n"
+            f"    viscosity: {kind} = {viscosity},\n"
             f"    tStd: {kind} = {tstd}, pStd: {kind} = {pstd},\n"
             f"): PipelineInput{suffix} =\n"
-            f"    PipelineInput{suffix}(sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, "
-            "tStd, pStd)\n"
+            f"    PipelineInput{suffix}(\n"
+            "        sg, tAvg, length, diameter, p1, p2, zAvg, efficiency, viscosity, tStd, pStd,\n"
+            "    )\n"
         )
     return "\n".join(out)
 
@@ -369,7 +372,12 @@ def crate_functions(text: str) -> list[str]:
 def unit_of(text: str) -> str:
     """Return the unit in the last parentheses of a doc text, or an empty text."""
     found = re.search(r"\(([^()]*)\)\s*$", text.strip())
-    return found.group(1) if found else ""
+    if found:
+        return found.group(1)
+    for word in ("radian", "code"):
+        if word in text:
+            return word
+    return "no unit stated"
 
 
 def table_rows(methods: list[Method]) -> list[str]:

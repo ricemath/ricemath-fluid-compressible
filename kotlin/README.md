@@ -83,23 +83,23 @@ All functions are top-level functions of the package. Each has a `Double` form a
 | `isentropicMachFromTemperatureRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `isentropicMachFromPressureRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `isentropicMachFromDensityRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `isentropicMachFromAreaRatio` | `gamma` (no unit), `ratio` (no unit), `regime` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `isentropicMachFromAreaRatio` | `gamma` (no unit), `ratio` (no unit), `regime` (no unit stated) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockMach` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockPressureRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockDensityRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockTemperatureRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockTotalPressureRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `normalShockPitotRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `obliqueShockDeflection` | `gamma` (no unit), `mach` (no unit), `beta` | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
-| `obliqueShockDownstreamMach` | `gamma` (no unit), `mach` (no unit), `beta` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `obliqueShockDeflection` | `gamma` (no unit), `mach` (no unit), `beta` (radian) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
+| `obliqueShockDownstreamMach` | `gamma` (no unit), `mach` (no unit), `beta` (radian) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `obliqueShockMaxDeflection` | `gamma` (no unit), `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `obliqueShockMaxDeflectionWaveAngle` | `gamma` (no unit), `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `obliqueShockSonicWaveAngle` | `gamma` (no unit), `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `obliqueShockSonicDeflection` | `gamma` (no unit), `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `prandtlMeyerAngle` | `gamma` (no unit), `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `prandtlMeyerMaxAngle` | `gamma` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
-| `prandtlMeyerMach` | `gamma` (no unit), `nu` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `expansionFanMach` | `gamma` (no unit), `mach` (no unit), `turn` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `prandtlMeyerMach` | `gamma` (no unit), `nu` (radian) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `expansionFanMach` | `gamma` (no unit), `mach` (no unit), `turn` (radian) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `machAngle` | `mach` (no unit) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
 | `fannoTemperatureRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `fannoPressureRatio` | `gamma` (no unit), `mach` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
@@ -121,43 +121,43 @@ All functions are top-level functions of the package. Each has a `Double` form a
 | `fannoMachFromTemperatureRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `fannoMachFromPressureRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
 | `rayleighMachFromPressureRatio` | `gamma` (no unit), `ratio` (no unit) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `fannoMachFromFrictionParameter` | `gamma` (no unit), `value` (no unit), `regime` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `fannoMachFromTotalPressureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `rayleighMachFromTotalTemperatureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `rayleighMachFromTotalPressureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
-| `obliqueShockWaveAngle` | `gamma` (no unit), `mach` (no unit), `theta`, `branch` | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
-| `errorKind` | `code` | the error kind | `Double` |
-| `errorKindName` | `code` | static name copied to Java | `Double` |
-| `statusName` | `status` | static name copied to Java | `Double` |
+| `fannoMachFromFrictionParameter` | `gamma` (no unit), `value` (no unit), `regime` (no unit stated) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `fannoMachFromTotalPressureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` (no unit stated) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `rayleighMachFromTotalTemperatureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` (no unit stated) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `rayleighMachFromTotalPressureRatio` | `gamma` (no unit), `ratio` (no unit), `regime` (no unit stated) | computed value (no unit) | `Double`, `Float`, `Measured` and `Propagate` |
+| `obliqueShockWaveAngle` | `gamma` (no unit), `mach` (no unit), `theta` (radian), `branch` (no unit stated) | angle in radians | `Double`, `Float`, `Measured` and `Propagate` |
+| `errorKind` | `code` (code) | the error kind | `Double` |
+| `errorKindName` | `code` (code) | static name copied to Java | `Double` |
+| `statusName` | `status` (code) | static name copied to Java | `Double` |
 | `version` | none | version text | `Double` |
 | `conicalShockFlowTaylorMaccoll` | `gamma` (no unit), `mach` (no unit), `beta` (radian) | fields of `ConicalShockFlowTaylorMaccollResult`: coneAngle, surfaceMach, surfacePressureRatio | `Double`, `Float`, `Measured` and `Propagate` |
 | `conicalShockMaxConeAngleTaylorMaccoll` | `gamma` (no unit), `mach` (no unit) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
-| `conicalShockWaveAngleTaylorMaccoll` | `gamma` (no unit), `mach` (no unit), `theta` (radian), `branch` | computed value | `Double`, `Float`, `Measured` and `Propagate` |
+| `conicalShockWaveAngleTaylorMaccoll` | `gamma` (no unit), `mach` (no unit), `theta` (radian), `branch` (code) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
 | `shockPolarVelocity` | `gamma` (no unit), `mach` (no unit), `beta` (radian) | fields of `ShockPolarVelocityResult`: u, v | `Double`, `Float`, `Measured` and `Propagate` |
 | `shockPolarPressure` | `gamma` (no unit), `mach` (no unit), `beta` (radian) | fields of `ShockPolarPressureResult`: deflection, pressureRatio | `Double`, `Float`, `Measured` and `Propagate` |
-| `obliqueShockRegularReflection` | `gamma` (no unit), `mach` (no unit), `beta` (radian), `branch` | fields of `ObliqueShockRegularReflectionResult`: deflection, intermediateMach, reflectedWaveAngle, wallAngle, downstreamMach, pressureRatio | `Double`, `Float`, `Measured` and `Propagate` |
+| `obliqueShockRegularReflection` | `gamma` (no unit), `mach` (no unit), `beta` (radian), `branch` (code) | fields of `ObliqueShockRegularReflectionResult`: deflection, intermediateMach, reflectedWaveAngle, wallAngle, downstreamMach, pressureRatio | `Double`, `Float`, `Measured` and `Propagate` |
 | `endWallReflectedShockPressureRatio` | `gamma` (no unit), `mach` (no unit) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
 | `vibrationalGamma` | `gamma` (no unit), `thetaV` (K), `temperature` (K) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
 | `vibrationalIsentropicMach` | `gamma` (no unit), `thetaV` (K), `totalTemperature` (K), `temperature` (K) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
 | `vibrationalIsentropicPressureRatio` | `gamma` (no unit), `thetaV` (K), `totalTemperature` (K), `temperature` (K) | computed value | `Double`, `Float`, `Measured` and `Propagate` |
 | `vibrationalNormalShock` | `gamma` (no unit), `thetaV` (K), `mach` (no unit), `temperature` (K) | fields of `VibrationalNormalShockResult`: pressureRatio, densityRatio, temperatureRatio | `Double`, `Float`, `Measured` and `Propagate` |
 | `isothermalChokePressureRatio` | `loss` (no unit) | computed value | `Double`, `Float` |
-| `isothermalMassFlux` | `p1` (Pa), `p2` (Pa), `temperature` (K), `gasConstant`, `frictionFactor` (no unit), `length` (m), `diameter` (m) | fields of `IsothermalMassFluxResult`: massFlux, outletPressure, choked | `Double`, `Float` |
-| `isothermalOutletPressure` | `p1` (Pa), `massFlux`, `temperature` (K), `gasConstant`, `frictionFactor` (no unit), `length` (m), `diameter` (m) | computed value | `Double`, `Float` |
-| `isothermalInletPressure` | `p2` (Pa), `massFlux`, `temperature` (K), `gasConstant`, `frictionFactor` (no unit), `length` (m), `diameter` (m) | computed value | `Double`, `Float` |
-| `adiabaticMassFlux` | `gamma` (no unit), `p1` (Pa), `t1` (K), `p2` (Pa), `gasConstant`, `loss` (no unit) | fields of `AdiabaticMassFluxResult`: massFlux, mach1, mach2, outletTemperature, outletPressure, choked | `Double`, `Float` |
-| `volumetricFlowAtReference` | `massFlow` (kg/s), `gasConstant`, `referencePressure` (Pa), `referenceTemperature` (K) | computed value | `Double`, `Float` |
+| `isothermalMassFlux` | `p1` (Pa), `p2` (Pa), `temperature` (K), `gasConstant` (no unit stated), `frictionFactor` (no unit), `length` (m), `diameter` (m) | fields of `IsothermalMassFluxResult`: massFlux, outletPressure, choked | `Double`, `Float` |
+| `isothermalOutletPressure` | `p1` (Pa), `massFlux` (no unit stated), `temperature` (K), `gasConstant` (no unit stated), `frictionFactor` (no unit), `length` (m), `diameter` (m) | computed value | `Double`, `Float` |
+| `isothermalInletPressure` | `p2` (Pa), `massFlux` (no unit stated), `temperature` (K), `gasConstant` (no unit stated), `frictionFactor` (no unit), `length` (m), `diameter` (m) | computed value | `Double`, `Float` |
+| `adiabaticMassFlux` | `gamma` (no unit), `p1` (Pa), `t1` (K), `p2` (Pa), `gasConstant` (no unit stated), `loss` (no unit) | fields of `AdiabaticMassFluxResult`: massFlux, mach1, mach2, outletTemperature, outletPressure, choked | `Double`, `Float` |
+| `volumetricFlowAtReference` | `massFlow` (kg/s), `gasConstant` (no unit stated), `referencePressure` (Pa), `referenceTemperature` (K) | computed value | `Double`, `Float` |
 | `nozzleMassFlowParameter` | `mach` (no unit), `k` (no unit) | the mass flow parameter at the Mach number (no unit) | `Double`, `Float` |
 | `nozzleChokedFlowParameter` | `k` (no unit) | the mass flow parameter at Mach 1 (no unit) | `Double`, `Float` |
-| `nozzleMassFlow` | `area` (m^2), `mach` (no unit), `p0` (Pa), `t0` (K), `k` (no unit), `r` | the mass flow (kg/s) | `Double`, `Float` |
-| `nozzleChokedMassFlow` | `throatArea` (m^2), `p0` (Pa), `t0` (K), `k` (no unit), `r` | the mass flow of the choked throat (kg/s) | `Double`, `Float` |
-| `nozzleThroatAreaForMassFlow` | `mdot` (kg/s), `p0` (Pa), `t0` (K), `k` (no unit), `r` | the throat area that passes the mass flow when choked (m^2) | `Double`, `Float` |
+| `nozzleMassFlow` | `area` (m^2), `mach` (no unit), `p0` (Pa), `t0` (K), `k` (no unit), `r` (no unit stated) | the mass flow (kg/s) | `Double`, `Float` |
+| `nozzleChokedMassFlow` | `throatArea` (m^2), `p0` (Pa), `t0` (K), `k` (no unit), `r` (no unit stated) | the mass flow of the choked throat (kg/s) | `Double`, `Float` |
+| `nozzleThroatAreaForMassFlow` | `mdot` (kg/s), `p0` (Pa), `t0` (K), `k` (no unit), `r` (no unit stated) | the throat area that passes the mass flow when choked (m^2) | `Double`, `Float` |
 | `nozzleCriticalPressureRatio` | `k` (no unit) | the critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit) | `Double`, `Float` |
 | `nozzleThrustCoefficient` | `areaRatio` (no unit), `ambientPressureRatio` (no unit), `k` (no unit) | the thrust coefficient (no unit) | `Double`, `Float` |
 | `nozzleThrust` | `throatArea` (m^2), `p0` (Pa), `coefficient` (no unit) | the thrust (N) | `Double`, `Float` |
-| `nozzleCharacteristicVelocity` | `t0` (K), `k` (no unit), `r` | the characteristic velocity (m/s) | `Double`, `Float` |
+| `nozzleCharacteristicVelocity` | `t0` (K), `k` (no unit), `r` (no unit stated) | the characteristic velocity (m/s) | `Double`, `Float` |
 | `nozzleSpecificImpulse` | `thrustCoefficient` (no unit), `characteristicVelocity` (m/s) | the specific impulse (s) | `Double`, `Float` |
-| `nozzleDischargeMassFlow` | `area` (m^2), `p0` (Pa), `t0` (K), `backPressure` (Pa), `k` (no unit), `r`, `dischargeCoefficient` (no unit) | fields of `NozzleDischargeMassFlowResult`: massFlow, choked | `Double`, `Float` |
+| `nozzleDischargeMassFlow` | `area` (m^2), `p0` (Pa), `t0` (K), `backPressure` (Pa), `k` (no unit), `r` (no unit stated), `dischargeCoefficient` (no unit) | fields of `NozzleDischargeMassFlowResult`: massFlow, choked | `Double`, `Float` |
 | `nozzlePressureRatios` | `areaRatio` (no unit), `k` (no unit) | fields of `NozzlePressureRatiosResult`: r1, r2, r3 | `Double`, `Float` |
 | `nozzleShockLocation` | `areaRatio` (no unit), `backPressureRatio` (no unit), `k` (no unit) | fields of `NozzleShockLocationResult`: shockMach, shockAreaRatio, exitMach, totalPressureRatio | `Double`, `Float` |
 | `isothermalWorkCompression` | `p1` (Pa), `p2` (Pa), `t` (K), `z` (no unit) | the isothermal work per mole (J/mol) | `Double`, `Float` |
