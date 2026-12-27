@@ -11,8 +11,7 @@ use tool_present::tool_present;
 fn ada_measured_matches_reference_table() {
     let bin = Path::new("target/ada/bin/check_measured");
     if !bin.exists() {
-        eprintln!("SKIPPED: Ada check program not built");
-        return;
+        build_examples_or_skip(bin);
     }
     let out = Command::new(bin)
         .arg("tests/data/uncertain_reference.tsv")
@@ -27,8 +26,7 @@ fn ada_measured_matches_reference_table() {
 fn ada_measured_more_matches_reference_table() {
     let bin = Path::new("target/ada/bin/check_measured_more");
     if !bin.exists() {
-        eprintln!("SKIPPED: Ada check program not built");
-        return;
+        build_examples_or_skip(bin);
     }
     let out = Command::new(bin)
         .arg("tests/data/uncertain_reference.tsv")
@@ -37,6 +35,21 @@ fn ada_measured_more_matches_reference_table() {
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{text}");
     assert!(text.contains("0 failures"), "{text}");
+}
+
+fn build_examples_or_skip(bin: &Path) {
+    if !tool_present("gprbuild", "--version") {
+        eprintln!("SKIPPED: gprbuild is not installed");
+        return;
+    }
+    let status = Command::new("nice")
+        .args([
+            "-n", "10", "gprbuild", "-p", "-j2", "-P", "ada/examples/examples.gpr",
+        ])
+        .status()
+        .expect("start gprbuild");
+    assert!(status.success(), "gprbuild for measured Ada checks failed");
+    assert!(bin.exists(), "gprbuild did not create {}", bin.display());
 }
 
 #[test]
