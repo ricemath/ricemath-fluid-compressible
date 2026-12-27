@@ -3,10 +3,11 @@
 [nacareport1135]
 kind = "report"
 authors = ["NACA"]
-title = "NACA Report 1135"
-year = "n.d."
+title = "Equations, Tables, and Charts for Compressible Flow (NACA Report 1135)"
+year = "1953"
 publisher = "National Advisory Committee for Aeronautics"
-checked = "no"
+url = "https://ntrs.nasa.gov/api/citations/19930091059/downloads/19930091059.pdf"
+checked = "read by the keeper copy of the PDF (SHA-256 1971643025181d1216b0b0a359d2a5a3adf5d254d3e158e19ba880b368b86e53), 2026-12-27"
 
 [taylor1933]
 kind = "paper"

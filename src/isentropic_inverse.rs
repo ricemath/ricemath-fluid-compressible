@@ -93,7 +93,7 @@ fn checked_ratio<T: Float>(gamma: T, ratio: T) -> Result<(), Error> {
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (43), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let q = (ratio - T::ONE) * T::TWO / (gamma - T::ONE);
@@ -154,7 +154,7 @@ pub fn isentropic_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> R
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (44), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) / gamma * ratio.ln();
@@ -214,7 +214,7 @@ pub fn isentropic_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Resu
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (45), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     checked_ratio(gamma, ratio)?;
     let exponent = (gamma - T::ONE) * ratio.ln();
@@ -280,8 +280,7 @@ pub fn isentropic_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Resul
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`.
-/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: no source read for the method; numeric solution or derivation not written.
+/// - formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (80), p. 618 (PDF p. 7), inverted for M by the solver; read: the author of the register read it.
 pub fn isentropic_mach_from_area_ratio<T: Float>(
     gamma: T,
     ratio: T,

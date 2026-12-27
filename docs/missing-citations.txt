@@ -12,20 +12,9 @@ end_wall_reflected_shock_pressure_ratio	derivation of the reflected-shock relati
 fanno_friction_parameter	no source read for the method; numeric solution or derivation not written
 fanno_mach_from_friction_parameter	no source read for the method; numeric solution or derivation not written
 fanno_mach_from_total_pressure_ratio	no source read for the method; numeric solution or derivation not written
-isentropic_mach_from_area_ratio	no source read for the method; numeric solution or derivation not written
-isentropic_mach_from_area_ratio_propagate	no source read for the method; numeric solution or derivation not written
-isentropic_mach_from_area_ratio_u	no source read for the method; numeric solution or derivation not written
-normal_shock_mach_from_total_pressure_ratio	no source read for the method; numeric solution or derivation not written
 nozzle_pressure_ratios	no source read for the method; numeric solution or derivation not written
 nozzle_regime	no source read for the method; numeric solution or derivation not written
 nozzle_shock_location	no source read for the method; numeric solution or derivation not written
-oblique_shock_max_deflection	closed form not derived; no source read
-oblique_shock_max_deflection_wave_angle	closed form not derived; no source read
-oblique_shock_sonic_deflection	closed form not derived; no source read
-oblique_shock_sonic_wave_angle	closed form not derived; no source read
-oblique_shock_wave_angle	numeric root whose bracket needs the maximum-deflection angle (not derived); no source read
-oblique_shock_wave_angle_propagate	numeric root whose bracket needs the maximum-deflection angle (not derived); no source read
-oblique_shock_wave_angle_u	numeric root whose bracket needs the maximum-deflection angle (not derived); no source read
 pipeline_flow	empirical formulas; the paper cited by the fluids page was not read
 pipeline_flow_all	same as `pipeline_flow`, which has no source that was read
 pipeline_flow_propagate	empirical formulas; the paper cited by the fluids page was not read

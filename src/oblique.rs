@@ -277,8 +277,7 @@ pub fn oblique_shock_downstream_mach<T: Float>(gamma: T, mach: T, beta: T) -> Re
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: closed form not derived; no source read.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (168) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10); approximation Eq. (170); read: the author of the register read it.
 pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.1)
 }
@@ -330,8 +329,7 @@ pub fn oblique_shock_max_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Er
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: closed form not derived; no source read.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (168), p. 624 (PDF p. 13); read: the author of the register read it.
 pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, false)?.0)
 }
@@ -384,8 +382,7 @@ pub fn oblique_shock_max_deflection_wave_angle<T: Float>(gamma: T, mach: T) -> R
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: closed form not derived; no source read.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (167), p. 624 (PDF p. 13); read: the author of the register read it.
 pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.0)
 }
@@ -436,8 +433,7 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: closed form not derived; no source read.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (167) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10); read: the author of the register read it.
 pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.1)
 }

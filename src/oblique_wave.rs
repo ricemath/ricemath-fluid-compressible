@@ -95,8 +95,7 @@ fn mach_angle<T: Float>(mach: T) -> T {
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (138), p. 621 (PDF p. 10) and Eq. (150a-b), p. 622 (PDF p. 11); read: the author of the register read it.
 pub fn oblique_shock_wave_angle<T: Float>(
     gamma: T,
     mach: T,

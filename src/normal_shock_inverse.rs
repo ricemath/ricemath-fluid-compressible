@@ -93,7 +93,7 @@ fn no_value(reason: &'static str) -> Error {
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (105), p. 620 (PDF p. 9); read: the author of the register read it.
 pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -153,7 +153,7 @@ pub fn normal_shock_mach_from_pressure_ratio<T: Float>(gamma: T, ratio: T) -> Re
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (94), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -229,7 +229,7 @@ pub fn normal_shock_mach_from_density_ratio<T: Float>(gamma: T, ratio: T) -> Res
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (95), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) -> Result<T, Error> {
     inputs(gamma, "ratio", ratio)?;
     if ratio < T::ONE {
@@ -298,7 +298,7 @@ pub fn normal_shock_mach_from_temperature_ratio<T: Float>(gamma: T, ratio: T) ->
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (96), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> Result<T, Error> {
     inputs(gamma, "mach2", mach2)?;
     let gm1 = gamma - T::ONE;
@@ -366,8 +366,7 @@ pub fn normal_shock_mach_from_downstream_mach<T: Float>(gamma: T, mach2: T) -> R
 /// # References
 ///
 /// - Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`.
-/// - formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
-/// - Gap: no source read for the method; numeric solution or derivation not written.
+/// - formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (99), p. 619 (PDF p. 8), inverted for M1 by the solver; read: the author of the register read it.
 pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     gamma: T,
     ratio: T,
