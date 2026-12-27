@@ -236,7 +236,6 @@ fn wave_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as `oblique_shock_wave_angle`.
-/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 pub fn oblique_shock_wave_angle_u<T: Float>(
     gamma: Measured<T>,
     mach: Measured<T>,
@@ -282,7 +281,6 @@ pub fn oblique_shock_wave_angle_u<T: Float>(
 /// # References
 ///
 /// - Same method as `oblique_shock_wave_angle`.
-/// - Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
 pub fn oblique_shock_wave_angle_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

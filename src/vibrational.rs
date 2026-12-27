@@ -76,7 +76,7 @@ fn check_gas<T: Float>(gamma: T, theta_v: T) -> Result<(), Error> {
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (180) with Eq. (178), p. 627 (PDF p. 16); read: the author of the register read it.
 pub fn vibrational_gamma<T: Float>(gamma: T, theta_v: T, temperature: T) -> Result<T, Error> {
     check_gas(gamma, theta_v)?;
     check_positive("value", temperature)?;
@@ -138,7 +138,7 @@ fn check_states<T: Float>(gamma: T, theta_v: T, total: T, static_: T) -> Result<
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (186), p. 628 (PDF p. 17); read: the author of the register read it.
 pub fn vibrational_isentropic_mach<T: Float>(
     gamma: T,
     theta_v: T,
@@ -190,7 +190,7 @@ pub fn vibrational_isentropic_mach<T: Float>(
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (189), p. 628 (PDF p. 17); read: the author of the register read it.
 pub fn vibrational_isentropic_pressure_ratio<T: Float>(
     gamma: T,
     theta_v: T,
@@ -252,7 +252,7 @@ pub struct VibrationalShock<T> {
 /// # References
 ///
 /// - Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`.
-/// - see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+/// - see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eqs. (84), (85), p. 618 and Eq. (193), p. 629 (PDF p. 7, 18); read: the author of the register read it.
 pub fn vibrational_normal_shock<T: Float>(
     gamma: T,
     theta_v: T,

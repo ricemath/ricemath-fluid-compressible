@@ -64,61 +64,71 @@ of = "discharge_mass_flow"
 kind = "derived"
 method = "docs/methods/fanno.md#fanno_density_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_friction_parameter"]
 kind = "textbook"
 method = "docs/methods/fanno.md#fanno_friction_parameter"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_mach_from_friction_parameter"]
 kind = "algorithm"
 method = "docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_mach_from_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_mach_from_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_mach_from_total_pressure_ratio"]
 kind = "algorithm"
 method = "docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/fanno.md#fanno_pressure_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/fanno.md#fanno_temperature_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_total_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/fanno.md#fanno_total_pressure_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["fanno_velocity_ratio"]
 kind = "derived"
 method = "docs/methods/fanno.md#fanno_velocity_ratio"
 refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+note = "NACA Report 1135 (the Ames report) has no Fanno-flow (friction in a constant-area duct) equation: the text of the report was searched and the word does not appear. No place is written; the gap stays."
 
 ["isentropic_area_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic.md#isentropic_area_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (80), p. 618 (PDF p. 7), the reciprocal A*/A", read = "direct", role = "see-also" }]
 
 ["isentropic_density_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic.md#isentropic_density_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (45), p. 616 (PDF p. 5)", read = "direct", role = "see-also" }]
 
 ["isentropic_efficiency_from_polytropic"]
 kind = "derived"
@@ -128,27 +138,27 @@ note = "No source was read; the derivation in the method section is the basis."
 ["isentropic_mach_from_area_ratio"]
 kind = "algorithm"
 method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (80), p. 618 (PDF p. 7), inverted for M by the solver", read = "direct", role = "formula" }]
 
 ["isentropic_mach_from_density_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (45), p. 616 (PDF p. 5), solved for M", read = "direct", role = "see-also" }]
 
 ["isentropic_mach_from_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (44), p. 616 (PDF p. 5), solved for M", read = "direct", role = "see-also" }]
 
 ["isentropic_mach_from_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (43), p. 616 (PDF p. 5), solved for M", read = "direct", role = "see-also" }]
 
 ["isentropic_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic.md#isentropic_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (44), p. 616 (PDF p. 5)", read = "direct", role = "see-also" }]
 
 ["isentropic_t_rise_compression"]
 kind = "derived"
@@ -158,7 +168,7 @@ note = "No source was read; the derivation in the method section is the basis."
 ["isentropic_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/isentropic.md#isentropic_temperature_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (43), p. 616 (PDF p. 5)", read = "direct", role = "see-also" }]
 
 ["isentropic_temperature_ratio_batch"]
 kind = "same-as"
@@ -203,47 +213,47 @@ note = "No source was read; the derivation in the method section is the basis."
 ["normal_shock_density_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_density_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (94), p. 619 (PDF p. 8)", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_mach"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (96), p. 619 (PDF p. 8)", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach_from_density_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (94), p. 619 (PDF p. 8), solved for M1", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach_from_downstream_mach"]
 kind = "derived"
 method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (96), p. 619 (PDF p. 8), solved for M1", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach_from_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (105), p. 620 (PDF p. 9)", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach_from_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (95), p. 619 (PDF p. 8), solved for M1", read = "direct", role = "see-also" }]
 
 ["normal_shock_mach_from_total_pressure_ratio"]
 kind = "algorithm"
 method = "docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "formula" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (99), p. 619 (PDF p. 8), inverted for M1 by the solver", read = "direct", role = "formula" }]
 
 ["normal_shock_pitot_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_pitot_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (100), p. 619 (PDF p. 8), Rayleigh pitot formula", read = "direct", role = "see-also" }]
 
 ["normal_shock_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (93), p. 619 (PDF p. 8)", read = "direct", role = "see-also" }]
 
 ["normal_shock_pressure_ratio_batch"]
 kind = "same-as"
@@ -252,12 +262,12 @@ of = "normal_shock_pressure_ratio"
 ["normal_shock_temperature_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_temperature_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (95), p. 619 (PDF p. 8)", read = "direct", role = "see-also" }]
 
 ["normal_shock_total_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/normal_shock.md#normal_shock_total_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (99), p. 619 (PDF p. 8)", read = "direct", role = "see-also" }]
 
 ["nozzle_pressure_ratios"]
 kind = "algorithm"
@@ -324,31 +334,31 @@ note = "The derivation in the method section is the basis; no source was read."
 ["oblique_shock_max_deflection"]
 kind = "algorithm"
 method = "docs/methods/oblique.md#oblique_shock_max_deflection"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
-note = "Closed form of the code; its derivation is not written and no source was read."
+refs = [{ work = "nacareport1135", locator = "Eq. (168) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10); approximation Eq. (170)", read = "direct", role = "see-also" }]
+note = "The report gives the wave angle of maximum deflection, Eq. (168), and the deflection relation, Eq. (138); the exact maximum deflection is their combination. Eq. (170) is only an approximation. The code form is the same relation rearranged."
 
 ["oblique_shock_max_deflection_wave_angle"]
 kind = "algorithm"
 method = "docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
-note = "Closed form of the code; its derivation is not written and no source was read."
+refs = [{ work = "nacareport1135", locator = "Eq. (168), p. 624 (PDF p. 13)", read = "direct", role = "see-also" }]
+note = "Eq. (168) compared with the code root terms and checked at three Mach numbers: same sin^2(beta); no difference."
 
 ["oblique_shock_sonic_wave_angle"]
 kind = "algorithm"
 method = "docs/methods/oblique.md#oblique_shock_sonic_wave_angle"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
-note = "Closed form of the code; its derivation is not written and no source was read."
+refs = [{ work = "nacareport1135", locator = "Eq. (167), p. 624 (PDF p. 13)", read = "direct", role = "see-also" }]
+note = "Eq. (167) compared with the code root terms and checked at three Mach numbers: same sin^2(beta); no difference."
 
 ["oblique_shock_sonic_deflection"]
 kind = "algorithm"
 method = "docs/methods/oblique.md#oblique_shock_sonic_deflection"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
-note = "Closed form of the code; its derivation is not written and no source was read."
+refs = [{ work = "nacareport1135", locator = "Eq. (167) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10)", read = "direct", role = "see-also" }]
+note = "The report gives the sonic wave angle, Eq. (167), and the deflection relation, Eq. (138); it gives no closed form of the deflection at that point. The code form (cos^2 input) is the same relation rearranged."
 
 ["oblique_shock_wave_angle"]
 kind = "algorithm"
 method = "docs/methods/oblique_wave.md#oblique_shock_wave_angle"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (138), p. 621 (PDF p. 10) and Eq. (150a-b), p. 622 (PDF p. 11)", read = "direct", role = "see-also" }]
 note = "Numeric root of the deflection formula; the bracket uses the maximum-deflection angle, which is not derived."
 
 ["oblique_shock_wave_angle_u"]
@@ -588,23 +598,23 @@ method = "docs/methods/pipeline.md#pipelinestddevexact"
 ["vibrational_gamma"]
 kind = "derived"
 method = "docs/methods/vibrational.md#vibrational_gamma"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (180) with Eq. (178), p. 627 (PDF p. 16)", read = "direct", role = "see-also" }]
 note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
 
 ["vibrational_isentropic_mach"]
 kind = "derived"
 method = "docs/methods/vibrational.md#vibrational_isentropic_mach"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (186), p. 628 (PDF p. 17)", read = "direct", role = "see-also" }]
 note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
 
 ["vibrational_isentropic_pressure_ratio"]
 kind = "derived"
 method = "docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eq. (189), p. 628 (PDF p. 17)", read = "direct", role = "see-also" }]
 note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."
 
 ["vibrational_normal_shock"]
 kind = "derived"
 method = "docs/methods/vibrational.md#vibrational_normal_shock"
-refs = [{ work = "nacareport1135", locator = "missing", read = "none", role = "see-also" }]
+refs = [{ work = "nacareport1135", locator = "Eqs. (84), (85), p. 618 and Eq. (193), p. 629 (PDF p. 7, 18)", read = "direct", role = "see-also" }]
 note = "The one-mode harmonic-oscillator heat capacity is the stated model; NACA Report 1135 is cited by the spec and was not read."

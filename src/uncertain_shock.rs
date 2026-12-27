@@ -469,7 +469,6 @@ inv_forms!(
 /// # References
 ///
 /// - Same method as `isentropic_mach_from_area_ratio`.
-/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn isentropic_mach_from_area_ratio_u<T: Float>(
     gamma: Measured<T>,
     ratio: Measured<T>,
@@ -514,7 +513,6 @@ pub fn isentropic_mach_from_area_ratio_u<T: Float>(
 /// # References
 ///
 /// - Same method as `isentropic_mach_from_area_ratio`.
-/// - Gap: no source read for the method; numeric solution or derivation not written.
 pub fn isentropic_mach_from_area_ratio_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],

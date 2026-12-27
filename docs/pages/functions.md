@@ -120,7 +120,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Uncertain form:** [isentropic_temperature_ratio_u](#isentropic_temperature_ratio_u) takes measured numbers; [isentropic_temperature_ratio_propagate](#isentropic_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (43), p. 616 (PDF p. 5); read: the author of the register read it.
 
 ### isentropic_pressure_ratio
 
@@ -144,7 +144,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Uncertain form:** [isentropic_pressure_ratio_u](#isentropic_pressure_ratio_u) takes measured numbers; [isentropic_pressure_ratio_propagate](#isentropic_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (44), p. 616 (PDF p. 5); read: the author of the register read it.
 
 ### isentropic_density_ratio
 
@@ -168,7 +168,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Uncertain form:** [isentropic_density_ratio_u](#isentropic_density_ratio_u) takes measured numbers; [isentropic_density_ratio_propagate](#isentropic_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_density_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (45), p. 616 (PDF p. 5); read: the author of the register read it.
 
 ### isentropic_area_ratio
 
@@ -192,7 +192,7 @@ Isentropic flow is flow with no friction, no heat exchange and no shock. Here th
 
 **Uncertain form:** [isentropic_area_ratio_u](#isentropic_area_ratio_u) takes measured numbers; [isentropic_area_ratio_propagate](#isentropic_area_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: the area ratio has slope 0 at Mach 1, and every output is available.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic.md#isentropic_area_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (80), p. 618 (PDF p. 7), the reciprocal A*/A; read: the author of the register read it.
 
 ### isentropic_temperature_ratio_u
 
@@ -387,7 +387,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** [isentropic_mach_from_temperature_ratio_u](#isentropic_mach_from_temperature_ratio_u) takes measured numbers; [isentropic_mach_from_temperature_ratio_propagate](#isentropic_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range (ratio at least 1). At ratio 1 (Mach 0) the slope is not finite: an error. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (43), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 
 ### isentropic_mach_from_temperature_ratio_u
 
@@ -419,7 +419,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn isentropic_mach_from_area_ratio_propagate<T: Float>(     values: [T; 2],     std_devs: [T; 2],     correlation: Option<&[[T; 2]; 2]>,     regime: Regime, ) -> Result<Propagated<T, 2>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Same method as `isentropic_mach_from_area_ratio`. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Same method as `isentropic_mach_from_area_ratio`.
 
 ### isentropic_mach_from_area_ratio_u
 
@@ -427,7 +427,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn isentropic_mach_from_area_ratio_u<T: Float>(     gamma: Measured<T>,     ratio: Measured<T>,     regime: Regime, ) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Same method as `isentropic_mach_from_area_ratio`. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Same method as `isentropic_mach_from_area_ratio`.
 
 ### isentropic_mach_from_density_ratio_propagate
 
@@ -975,7 +975,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn oblique_shock_wave_angle_propagate<T: Float>(values: [T; 3], std_devs: [T; 3], correlation: Option<&[[T; 3]; 3]>, branch: ShockBranch) -> Result<Propagated<T, 3>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
 
-**Sources:** Same method as `oblique_shock_wave_angle`. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+**Sources:** Same method as `oblique_shock_wave_angle`.
 
 ### oblique_shock_wave_angle_u
 
@@ -983,7 +983,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** `pub fn oblique_shock_wave_angle_u<T: Float>(gamma: Measured<T>, mach: Measured<T>, theta: Measured<T>, branch: ShockBranch) -> Result<Uncertain<T>, UncertainError>`. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
 
-**Sources:** Same method as `oblique_shock_wave_angle`. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+**Sources:** Same method as `oblique_shock_wave_angle`.
 
 ### isentropic_mach_from_pressure_ratio
 
@@ -1006,7 +1006,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** [isentropic_mach_from_pressure_ratio_u](#isentropic_mach_from_pressure_ratio_u) takes measured numbers; [isentropic_mach_from_pressure_ratio_propagate](#isentropic_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. 
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (44), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 
 ### isentropic_mach_from_density_ratio
 
@@ -1029,7 +1029,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** [isentropic_mach_from_density_ratio_u](#isentropic_mach_from_density_ratio_u) takes measured numbers; [isentropic_mach_from_density_ratio_propagate](#isentropic_mach_from_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/isentropic_inverse.md#isentropic_mach_from_density_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (45), p. 616 (PDF p. 5), solved for M; read: the author of the register read it.
 
 ### isentropic_mach_from_area_ratio
 
@@ -1054,7 +1054,7 @@ These functions go the other way. You give a ratio and they give the Mach number
 
 **Uncertain form:** [isentropic_mach_from_area_ratio_u](#isentropic_mach_from_area_ratio_u) takes measured numbers; [isentropic_mach_from_area_ratio_propagate](#isentropic_mach_from_area_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/isentropic_inverse.md#isentropic_mach_from_area_ratio`. formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (80), p. 618 (PDF p. 7), inverted for M by the solver; read: the author of the register read it.
 
 ## Normal shock
 
@@ -1082,7 +1082,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_mach_u](#normal_shock_mach_u) takes measured numbers; [normal_shock_mach_propagate](#normal_shock_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_mach`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (96), p. 619 (PDF p. 8); read: the author of the register read it.
 
 ### normal_shock_pressure_ratio
 
@@ -1106,7 +1106,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_pressure_ratio_u](#normal_shock_pressure_ratio_u) takes measured numbers; [normal_shock_pressure_ratio_propagate](#normal_shock_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (93), p. 619 (PDF p. 8); read: the author of the register read it.
 
 ### normal_shock_density_ratio
 
@@ -1130,7 +1130,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_density_ratio_u](#normal_shock_density_ratio_u) takes measured numbers; [normal_shock_density_ratio_propagate](#normal_shock_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_density_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (94), p. 619 (PDF p. 8); read: the author of the register read it.
 
 ### normal_shock_temperature_ratio
 
@@ -1154,7 +1154,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_temperature_ratio_u](#normal_shock_temperature_ratio_u) takes measured numbers; [normal_shock_temperature_ratio_propagate](#normal_shock_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (95), p. 619 (PDF p. 8); read: the author of the register read it.
 
 ### normal_shock_total_pressure_ratio
 
@@ -1178,7 +1178,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_total_pressure_ratio_u](#normal_shock_total_pressure_ratio_u) takes measured numbers; [normal_shock_total_pressure_ratio_propagate](#normal_shock_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The plain function changes its expression at Mach 1e6 and at gamma 1.01; within 2 standard deviations of such a seam a small step gives the result with the warning and a raised std_dev, and a large step makes the output unavailable with a reason (a function with one output gives an error).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_total_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (99), p. 619 (PDF p. 8); read: the author of the register read it.
 
 ### normal_shock_pitot_ratio
 
@@ -1202,7 +1202,7 @@ A normal shock is a thin front that stands square to a supersonic flow. The flow
 
 **Uncertain form:** [normal_shock_pitot_ratio_u](#normal_shock_pitot_ratio_u) takes measured numbers; [normal_shock_pitot_ratio_propagate](#normal_shock_pitot_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock.md#normal_shock_pitot_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (100), p. 619 (PDF p. 8), Rayleigh pitot formula; read: the author of the register read it.
 
 ## Normal shock inverses
 
@@ -1229,7 +1229,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Uncertain form:** [normal_shock_mach_from_pressure_ratio_u](#normal_shock_mach_from_pressure_ratio_u) takes measured numbers; [normal_shock_mach_from_pressure_ratio_propagate](#normal_shock_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (105), p. 620 (PDF p. 9); read: the author of the register read it.
 
 ### normal_shock_mach_from_density_ratio
 
@@ -1252,7 +1252,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Uncertain form:** [normal_shock_mach_from_density_ratio_u](#normal_shock_mach_from_density_ratio_u) takes measured numbers; [normal_shock_mach_from_density_ratio_propagate](#normal_shock_mach_from_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_density_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (94), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 
 ### normal_shock_mach_from_temperature_ratio
 
@@ -1275,7 +1275,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Uncertain form:** [normal_shock_mach_from_temperature_ratio_u](#normal_shock_mach_from_temperature_ratio_u) takes measured numbers; [normal_shock_mach_from_temperature_ratio_propagate](#normal_shock_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (95), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 
 ### normal_shock_mach_from_downstream_mach
 
@@ -1298,7 +1298,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Uncertain form:** [normal_shock_mach_from_downstream_mach_u](#normal_shock_mach_from_downstream_mach_u) takes measured numbers; [normal_shock_mach_from_downstream_mach_propagate](#normal_shock_mach_from_downstream_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_downstream_mach`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (96), p. 619 (PDF p. 8), solved for M1; read: the author of the register read it.
 
 ### normal_shock_mach_from_total_pressure_ratio
 
@@ -1322,7 +1322,7 @@ These functions give the Mach number before a straight shock when you know a res
 
 **Uncertain form:** [normal_shock_mach_from_total_pressure_ratio_u](#normal_shock_mach_from_total_pressure_ratio_u) takes measured numbers; [normal_shock_mach_from_total_pressure_ratio_propagate](#normal_shock_mach_from_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At ratio 1 the slope is infinite: `_u` gives the plain value with std_dev 0 when the ratio is exact and an error otherwise; `_propagate` gives an error.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/normal_shock_inverse.md#normal_shock_mach_from_total_pressure_ratio`. formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (99), p. 619 (PDF p. 8), inverted for M1 by the solver; read: the author of the register read it.
 
 ## Oblique shock
 
@@ -1400,7 +1400,7 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Uncertain form:** [oblique_shock_max_deflection_u](#oblique_shock_max_deflection_u) takes measured numbers; [oblique_shock_max_deflection_propagate](#oblique_shock_max_deflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (168) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10); approximation Eq. (170); read: the author of the register read it.
 
 ### oblique_shock_max_deflection_wave_angle
 
@@ -1424,7 +1424,7 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Uncertain form:** [oblique_shock_max_deflection_wave_angle_u](#oblique_shock_max_deflection_wave_angle_u) takes measured numbers; [oblique_shock_max_deflection_wave_angle_propagate](#oblique_shock_max_deflection_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_max_deflection_wave_angle`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (168), p. 624 (PDF p. 13); read: the author of the register read it.
 
 ### oblique_shock_sonic_wave_angle
 
@@ -1448,7 +1448,7 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Uncertain form:** [oblique_shock_sonic_wave_angle_u](#oblique_shock_sonic_wave_angle_u) takes measured numbers; [oblique_shock_sonic_wave_angle_propagate](#oblique_shock_sonic_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At Mach 1 the slope in Mach is infinite: an uncertain Mach number there gives no result. The formula has no seam.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_wave_angle`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (167), p. 624 (PDF p. 13); read: the author of the register read it.
 
 ### oblique_shock_sonic_deflection
 
@@ -1472,7 +1472,7 @@ An oblique shock is a slanted shock front. It forms when supersonic flow meets a
 
 **Uncertain form:** [oblique_shock_sonic_deflection_u](#oblique_shock_sonic_deflection_u) takes measured numbers; [oblique_shock_sonic_deflection_propagate](#oblique_shock_sonic_deflection_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The formula has no seam; at Mach 1 the slope is 0. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: closed form not derived; no source read.
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique.md#oblique_shock_sonic_deflection`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (167) with Eq. (138), p. 624 and p. 621 (PDF p. 13, 10); read: the author of the register read it.
 
 ## Oblique shock wave angle
 
@@ -1503,7 +1503,7 @@ This function finds the shock angle from the turn. It is the usual design questi
 
 **Uncertain form:** [oblique_shock_wave_angle_u](#oblique_shock_wave_angle_u) takes measured numbers; [oblique_shock_wave_angle_propagate](#oblique_shock_wave_angle_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The derivative is the implicit derivative of the equation that is solved. The range of theta ends at the largest attached deflection; nearer than 2 standard deviations gives the warning. The formula has no seam; the branch stays a plain argument.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: numeric root whose bracket needs the maximum-deflection angle (not derived); no source read.
+**Sources:** Kind: algorithm. Method: `docs/methods/oblique_wave.md#oblique_shock_wave_angle`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (138), p. 621 (PDF p. 10) and Eq. (150a-b), p. 622 (PDF p. 11); read: the author of the register read it.
 
 ## Prandtl-Meyer expansion
 
@@ -1656,7 +1656,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_temperature_ratio_u](#fanno_temperature_ratio_u) takes measured numbers; [fanno_temperature_ratio_propagate](#fanno_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_pressure_ratio
 
@@ -1680,7 +1680,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_pressure_ratio_u](#fanno_pressure_ratio_u) takes measured numbers; [fanno_pressure_ratio_propagate](#fanno_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_density_ratio
 
@@ -1704,7 +1704,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_density_ratio_u](#fanno_density_ratio_u) takes measured numbers; [fanno_density_ratio_propagate](#fanno_density_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_density_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_density_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_velocity_ratio
 
@@ -1728,7 +1728,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_velocity_ratio_u](#fanno_velocity_ratio_u) takes measured numbers; [fanno_velocity_ratio_propagate](#fanno_velocity_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_velocity_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_velocity_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_total_pressure_ratio
 
@@ -1752,7 +1752,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_total_pressure_ratio_u](#fanno_total_pressure_ratio_u) takes measured numbers; [fanno_total_pressure_ratio_propagate](#fanno_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_total_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno.md#fanno_total_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_friction_parameter
 
@@ -1776,7 +1776,7 @@ Fanno flow is flow in a constant-area duct with wall friction and no heat exchan
 
 **Uncertain form:** [fanno_friction_parameter_u](#fanno_friction_parameter_u) takes measured numbers; [fanno_friction_parameter_propagate](#fanno_friction_parameter_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `mach` plus or minus 2 standard deviations leaves its range. There is no corner and no jump: every output is available (the slope is 0 at Mach 1 for the total pressure ratio and the friction parameter).
 
-**Sources:** Kind: textbook. Method: `docs/methods/fanno.md#fanno_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: textbook. Method: `docs/methods/fanno.md#fanno_friction_parameter`. formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ## Fanno inverses
 
@@ -1805,7 +1805,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Uncertain form:** [fanno_mach_from_friction_parameter_u](#fanno_mach_from_friction_parameter_u) takes measured numbers; [fanno_mach_from_friction_parameter_propagate](#fanno_mach_from_friction_parameter_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `value` plus or minus 2 standard deviations leaves its range, also `value` near the supersonic limit. At Mach 1 (value 0) the slope is not finite: an error, as there is one output. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_friction_parameter`. formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_total_pressure_ratio
 
@@ -1830,7 +1830,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Uncertain form:** [fanno_mach_from_total_pressure_ratio_u](#fanno_mach_from_total_pressure_ratio_u) takes measured numbers; [fanno_mach_from_total_pressure_ratio_propagate](#fanno_mach_from_total_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `value` plus or minus 2 standard deviations leaves its range. At ratio 1 (Mach 1) the slope is not finite: an error, as there is one output. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
-**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio`. formula: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
+**Sources:** Kind: algorithm. Method: `docs/methods/fanno_inverse.md#fanno_mach_from_total_pressure_ratio`. formula: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only. Gap: no source read for the method; numeric solution or derivation not written.
 
 ### fanno_mach_from_temperature_ratio
 
@@ -1853,7 +1853,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Uncertain form:** [fanno_mach_from_temperature_ratio_u](#fanno_mach_from_temperature_ratio_u) takes measured numbers; [fanno_mach_from_temperature_ratio_propagate](#fanno_mach_from_temperature_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range (ratio between 0 and (gamma + 1) / 2). At the upper limit (Mach 0) the slope is not finite: an error. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_temperature_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ### fanno_mach_from_pressure_ratio
 
@@ -1876,7 +1876,7 @@ These functions give the Mach number when you know a Fanno result.
 
 **Uncertain form:** [fanno_mach_from_pressure_ratio_u](#fanno_mach_from_pressure_ratio_u) takes measured numbers; [fanno_mach_from_pressure_ratio_propagate](#fanno_mach_from_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when `gamma` or `ratio` plus or minus 2 standard deviations leaves its range. There is no corner and no jump. Exact inputs at such a point give the plain value with standard deviation 0.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/fanno_inverse.md#fanno_mach_from_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator missing; read: nobody read it; the work is named only.
 
 ## Rayleigh flow
 
@@ -2950,7 +2950,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Uncertain form:** [vibrational_gamma_u](#vibrational_gamma_u) takes measured numbers; [vibrational_gamma_propagate](#vibrational_gamma_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. Every output is available; there is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_gamma`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (180) with Eq. (178), p. 627 (PDF p. 16); read: the author of the register read it.
 
 ### vibrational_isentropic_mach
 
@@ -2970,7 +2970,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Uncertain form:** [vibrational_isentropic_mach_u](#vibrational_isentropic_mach_u) takes measured numbers; [vibrational_isentropic_mach_propagate](#vibrational_isentropic_mach_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. At equal temperatures the Mach number is 0 and its slope is infinite: with exact inputs the plain value with standard deviation 0 comes back, otherwise the output is unavailable and the reason names the input. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_mach`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (186), p. 628 (PDF p. 17); read: the author of the register read it.
 
 ### vibrational_isentropic_pressure_ratio
 
@@ -2990,7 +2990,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Uncertain form:** [vibrational_isentropic_pressure_ratio_u](#vibrational_isentropic_pressure_ratio_u) takes measured numbers; [vibrational_isentropic_pressure_ratio_propagate](#vibrational_isentropic_pressure_ratio_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The result has the warning `near_limit` when the temperature comes within 2 standard deviations of the total temperature. There is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_isentropic_pressure_ratio`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eq. (189), p. 628 (PDF p. 17); read: the author of the register read it.
 
 ### vibrational_normal_shock
 
@@ -3010,7 +3010,7 @@ The vibration model allows heat storage to change with temperature.
 
 **Uncertain form:** [vibrational_normal_shock_u](#vibrational_normal_shock_u) takes measured numbers; [vibrational_normal_shock_propagate](#vibrational_normal_shock_propagate) takes arrays and a correlation matrix. The value has the same bits as the plain result. The result has the warning `near_limit` when an input plus or minus 2 standard deviations leaves its range. The slope is the implicit derivative of the energy equation. At Mach 1 the slope is the physical right derivative. There is no corner and no jump.
 
-**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`. see-also: NACA, NACA Report 1135 (n.d.); locator missing; read: nobody read it; the work is named only.
+**Sources:** Kind: derived. Derivation or definition: `docs/methods/vibrational.md#vibrational_normal_shock`. see-also: NACA, Equations, Tables, and Charts for Compressible Flow (NACA Report 1135) (1953); locator Eqs. (84), (85), p. 618 and Eq. (193), p. 629 (PDF p. 7, 18); read: the author of the register read it.
 
 ## Nozzle flow (Rust module `nozzle`)
 
