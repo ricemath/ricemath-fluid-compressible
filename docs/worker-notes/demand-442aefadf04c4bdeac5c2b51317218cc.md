@@ -5,3 +5,4 @@ Plan: gen_swift.py generates Swift wrappers from C headers; gate.sh; tests; page
 - gen_swift.py written, generates Swift. Next: compile (swift build), fix, then tests/gate/page.
 - 2026-12-28T00:04:52Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: .gitignore, docs/worker-notes/demand-442aefadf04c4bdeac5c2b51317218cc.md, swift/Package.swift, swift/Sources/CRiceMathFluidCompressible/module.modulemap, swift/Sources/RiceMathFluidCompressible/Dispatch.swift, swift/Sources/RiceMathFluidCompressible/Functions.swift, swift/Sources/RiceMathFluidCompressible/Support.swift, swift/Sources/RiceMathFluidCompressible/Uncertain.swift, swift/Sources/RiceMathFluidCompressibleExample/main.swift, swift/not-in-this-package.tsv, swift/tests/RiceMathFluidCompressibleTests/T.swift, tools/gen_swift.py.
 - tests written (swift/tests/...). Next: run swift test, gate.sh, page.
+- page done, check_pages ok; running swift/gate.sh
