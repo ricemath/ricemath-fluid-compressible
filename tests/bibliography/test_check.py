@@ -1,5 +1,6 @@
 """Tests of tools/bibliography.py --check on a small sample tree (standard library; runs in under 1
-s)."""
+s).
+"""
 
 import importlib.util
 import shutil

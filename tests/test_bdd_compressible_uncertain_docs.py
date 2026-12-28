@@ -6,6 +6,7 @@ target/release (build with the gate's cargo command). The R example runs only wh
 installed package are available through R_LIBS.
 """
 
+import asyncio
 import importlib
 import os
 import re
@@ -13,8 +14,52 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import TypedDict, Unpack
 
 import pytest
+
+
+class _CommandOptions(TypedDict, total=False):
+    """Options used by the shell-free command runner."""
+
+    cwd: Path | str
+    env: dict[str, str]
+    timeout: float
+    check: bool
+    capture_output: bool
+    text: bool
+
+
+def _run_command(
+    command: list[str | Path], **options: Unpack[_CommandOptions]
+) -> subprocess.CompletedProcess[str]:
+    """Run an argument vector without a shell and collect decoded output."""
+
+    async def execute() -> subprocess.CompletedProcess[str]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            cwd=options.get("cwd"),
+            env=options.get("env"),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=options.get("timeout")
+            )
+        except TimeoutError as error:
+            process.kill()
+            await process.communicate()
+            raise subprocess.TimeoutExpired(command, options.get("timeout")) from error
+        result = subprocess.CompletedProcess(
+            command, process.returncode, stdout.decode(), stderr.decode()
+        )
+        if options.get("check"):
+            result.check_returncode()
+        return result
+
+    return asyncio.run(execute())
+
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "target/release/libricemath_fluid_compressible_capi.so"
@@ -56,7 +101,7 @@ def test_examples_and_binding_coverage_agree() -> None:
     code = code_match[1]
     expected = expected_match[1]
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
-    done = subprocess.run(
+    done = _run_command(
         [sys.executable, "-c", code],
         cwd=tempfile.gettempdir(),
         env=env,
@@ -95,7 +140,7 @@ def test_r_example_output_matches_page() -> None:
     out_start = lines.index("<!-- uncertainty output -->") + 2
     expected = lines[out_start : out_start + lines[out_start:].index("```")]
     try:
-        done = subprocess.run(
+        done = _run_command(
             ["Rscript", "-e", code],
             capture_output=True,
             text=True,
@@ -114,7 +159,7 @@ def test_generated_pages_meet_repository_standards() -> None:
     """Scenario: Generated pages meet repository standards."""
     before = text("r/README.md")
     for command in (["r/tools/generate.py"], ["tools/check_pages.py"]):
-        done = subprocess.run(
+        done = _run_command(
             [sys.executable, "-I", *command],
             cwd=ROOT,
             capture_output=True,
@@ -129,27 +174,27 @@ def test_generated_pages_meet_repository_standards() -> None:
 def test_combined_changes_respect_owner_guardrails() -> None:
     """Scenario: Combined changes respect owner guardrails."""
     git = ["git", "-C", str(ROOT)]
-    probe = subprocess.run([*git, "cat-file", "-e", BASE], capture_output=True, check=False)
+    probe = _run_command([*git, "cat-file", "-e", BASE], capture_output=True, check=False)
     if probe.returncode != 0:
         pytest.skip("the base commit is not in this checkout")
-    stat = subprocess.run(
+    stat = _run_command(
         [*git, "diff", "--numstat", BASE], capture_output=True, text=True, check=True
     ).stdout.splitlines()
     added = sum(int(row.split("\t")[0]) for row in stat if not row.startswith("-"))
-    new_files = subprocess.run(
+    new_files = _run_command(
         [*git, "diff", "--diff-filter=A", "--name-only", BASE],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.split()
-    patch = subprocess.run(
+    patch = _run_command(
         [*git, "diff", "-U0", BASE], capture_output=True, text=True, check=True
     ).stdout
     functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.MULTILINE))
     assert added <= 3000
     assert len(new_files) <= 30
     assert functions <= 50
-    changed = subprocess.run(
+    changed = _run_command(
         [*git, "diff", "--name-only", BASE], capture_output=True, text=True, check=True
     ).stdout.split()
     assert not [p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()]

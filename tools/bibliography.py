@@ -220,7 +220,7 @@ def check(root: Path, srcnames: dict[str, str] | None = None) -> list[str]:
             )
     for name in sorted(funcs):
         if exists(name, names):
-            bad += entry_faults(name, funcs[name], names, works, root, cache)
+            bad += entry_faults(name, funcs[name], names, (works, root, cache))
         else:
             bad.append(f"{name}: the function does not exist in src/; delete the entry")
     bad += gap_faults(names, reg, root, cache)
@@ -373,7 +373,8 @@ def bibliography_page(works: dict, funcs: dict) -> str:
     """Return the text of docs/pages/bibliography.md."""
     users: dict[str, list[tuple[str, str]]] = {k: [] for k in works}
     for n, e in funcs.items():
-        users[r["work"]].extend((n, r["read"]) for r in e.get("refs", []))
+        for r in e.get("refs", []):
+            users[r["work"]].append((n, r["read"]))
     page = [
         "# Bibliography",
         "",

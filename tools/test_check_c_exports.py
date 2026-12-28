@@ -3,11 +3,56 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
+import asyncio
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import TypedDict, Unpack
+
+
+class _CommandOptions(TypedDict, total=False):
+    """Options used by the shell-free command runner."""
+
+    cwd: Path | str
+    env: dict[str, str]
+    timeout: float
+    check: bool
+    capture_output: bool
+    text: bool
+
+
+def _run_command(
+    command: list[str | Path], **options: Unpack[_CommandOptions]
+) -> subprocess.CompletedProcess[str]:
+    """Run an argument vector without a shell and collect decoded output."""
+
+    async def execute() -> subprocess.CompletedProcess[str]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            cwd=options.get("cwd"),
+            env=options.get("env"),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=options.get("timeout")
+            )
+        except TimeoutError as error:
+            process.kill()
+            await process.communicate()
+            raise subprocess.TimeoutExpired(command, options.get("timeout")) from error
+        result = subprocess.CompletedProcess(
+            command, process.returncode, stdout.decode(), stderr.decode()
+        )
+        if options.get("check"):
+            result.check_returncode()
+        return result
+
+    return asyncio.run(execute())
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -103,7 +148,7 @@ class CommandLineTest(unittest.TestCase):
 
     def run_check(self, headers: list[Path] | tuple[Path, ...]) -> subprocess.CompletedProcess[str]:
         """Return run check."""
-        return subprocess.run(
+        return _run_command(
             [
                 sys.executable,
                 "-I",

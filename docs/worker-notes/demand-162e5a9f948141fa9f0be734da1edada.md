@@ -6,3 +6,4 @@ Run focused gate steps within the session budget; the factory runs the full gate
 Initial Ruff fixes and formatting applied; Go discarded errors now checked and gamma subtraction preserved. Next: focused tests and remaining annotations.
 Added concrete parameter/return annotations and behavior docstrings to the listed generators and tests; first Go test run started.
 Go error checks compiled after correcting a redeclaration; generator string wrapping is being checked for exact output preservation. Bibliography and export tests started.
+Go tests pass (14.5 s). Bibliography test suite passes (11 tests); export parser passes with two native-library skips. Remaining work is concentrated in long templates and helper interfaces.

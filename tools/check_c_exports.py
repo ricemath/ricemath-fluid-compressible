@@ -12,11 +12,56 @@ Prints each name in one list only and exits 1. Also exits 1 when a list is empty
 Standard library only.
 """
 
+import asyncio
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import TypedDict, Unpack
+
+
+class _CommandOptions(TypedDict, total=False):
+    """Options used by the shell-free command runner."""
+
+    cwd: Path | str
+    env: dict[str, str]
+    timeout: float
+    check: bool
+    capture_output: bool
+    text: bool
+
+
+def _run_command(
+    command: list[str | Path], **options: Unpack[_CommandOptions]
+) -> subprocess.CompletedProcess[str]:
+    """Run an argument vector without a shell and collect decoded output."""
+
+    async def execute() -> subprocess.CompletedProcess[str]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            cwd=options.get("cwd"),
+            env=options.get("env"),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=options.get("timeout")
+            )
+        except TimeoutError as error:
+            process.kill()
+            await process.communicate()
+            raise subprocess.TimeoutExpired(command, options.get("timeout")) from error
+        result = subprocess.CompletedProcess(
+            command, process.returncode, stdout.decode(), stderr.decode()
+        )
+        if options.get("check"):
+            result.check_returncode()
+        return result
+
+    return asyncio.run(execute())
+
 
 NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 
@@ -26,7 +71,7 @@ def exported_names(library: str, platform: str | None = None) -> set[str]:
     if shutil.which("nm") is None:
         msg = "nm is not installed"
         raise RuntimeError(msg)
-    result = subprocess.run(
+    result = _run_command(
         ["nm", "-g", "--defined-only", library],
         capture_output=True,
         text=True,
@@ -89,7 +134,8 @@ def _matching_close(text: str, open_index: int) -> int | None:
 
 def _is_declaration(clean: str, match: re.Match[str]) -> bool:
     """Return True when the rm_ call at match is a file-level declaration, not a typedef, static
-    function or definition."""
+    function or definition.
+    """
     pos = match.start()
     prefix = clean[:pos]
     if prefix.count("(") != prefix.count(")") or prefix.count("{") != prefix.count("}"):

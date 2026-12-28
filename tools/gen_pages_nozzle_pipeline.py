@@ -10,7 +10,8 @@ functions.md; the example
 results are computed by the C library, never typed.
 
 Run from the repository root after cargo build --release -p ricemath-fluid-compressible-capi:
-python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)"""
+python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)
+"""
 
 import ctypes
 import re
@@ -352,9 +353,8 @@ def main() -> None:
     texts = {k: p.read_text() for k, p in pages.items()}
     new = {k: [] for k in pages}
     for name, args, out_type in xg.functions():
-        new[key].extend(
-            sec for (key, sec) in sections(lib, ref, texts, name, args, out_type).items()
-        )
+        for key, sec in sections(lib, ref, texts, name, args, out_type).items():
+            new[key].append(sec)
     for key, path in pages.items():
         add = "".join(new[key])
         if add:

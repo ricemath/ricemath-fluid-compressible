@@ -8,7 +8,8 @@ Run from anywhere: python3 tools/gen_xll_nozzle_pipeline.py   (standard library 
 Shape text: B number, I regime or formula code, N integer result, M<n> count of results. A
 pipeline
 function takes the 11 numbers of the input struct, then its flow q if it has one, then the
-formula code."""
+formula code.
+"""
 
 import re
 import sys
