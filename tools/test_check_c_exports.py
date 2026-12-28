@@ -89,27 +89,15 @@ class CommandLineTest(unittest.TestCase):
     """Runs the script on the real library, when it is built, and on a copy of a header."""
 
     ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    LIBRARY = os.path.join(
-        ROOT, "target", "release", "libricemath_fluid_compressible_capi.a"
-    )
+    LIBRARY = os.path.join(ROOT, "target", "release", "libricemath_fluid_compressible_capi.a")
     HEADERS = (
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible.h"),
-        os.path.join(
-            ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain.h"
-        ),
-        os.path.join(
-            ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_calls.h"
-        ),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain.h"),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_calls.h"),
         os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h"),
-        os.path.join(
-            ROOT, "capi", "include", "ricemath_fluid_compressible_nozzle_pipeline.h"
-        ),
-        os.path.join(
-            ROOT, "capi", "include", "ricemath_fluid_compressible_pipe_flow.h"
-        ),
-        os.path.join(
-            ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_x28.h"
-        ),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_nozzle_pipeline.h"),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_pipe_flow.h"),
+        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_x28.h"),
     )
 
     def run_check(self, headers: list[Path] | tuple[Path, ...]) -> subprocess.CompletedProcess[str]:
@@ -140,16 +128,10 @@ class CommandLineTest(unittest.TestCase):
         """Check one removed declaration exits 1."""
         import tempfile
 
-        source = os.path.join(
-            self.ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h"
-        )
+        source = os.path.join(self.ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h")
         with open(source, encoding="utf-8") as handle:
             lines = handle.readlines()
-        kept = [
-            line
-            for line in lines
-            if "rm_comp_vibrational_normal_shock(double" not in line
-        ]
+        kept = [line for line in lines if "rm_comp_vibrational_normal_shock(double" not in line]
         assert len(lines) - len(kept) == 1
         with tempfile.TemporaryDirectory() as directory:
             copy = os.path.join(directory, "x28_copy.h")

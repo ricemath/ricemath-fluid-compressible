@@ -32,9 +32,7 @@ def test_isothermal_replays_reference() -> None:
         flow = pipe_flow.isothermal_mass_flux(p1, p2, t, r, f, length, d)
         assert not flow.choked
         _close(flow.mass_flux, g, 1e-9)
-        _close(
-            pipe_flow.isothermal_outlet_pressure(p1, g, t, r, f, length, d), p2, 1e-9
-        )
+        _close(pipe_flow.isothermal_outlet_pressure(p1, g, t, r, f, length, d), p2, 1e-9)
         _close(pipe_flow.isothermal_inlet_pressure(p2, g, t, r, f, length, d), p1, 1e-9)
 
 
@@ -42,9 +40,7 @@ def test_adiabatic_replays_reference() -> None:
     """Given an adiabatic row, when called, then Mach numbers and T2 agree to 1e-8."""
     r, t1, p1, d, f = 287.05, 300.0, 3.0e5, 0.05, 0.02
     for gamma, m1, n, m2, pr, tr in _rows("ADI"):
-        flow = pipe_flow.adiabatic_mass_flux(
-            gamma, p1, t1, p1 * pr, r, f * (n * d / f) / d
-        )
+        flow = pipe_flow.adiabatic_mass_flux(gamma, p1, t1, p1 * pr, r, f * (n * d / f) / d)
         assert not flow.choked
         _close(flow.mach1, m1, 1e-8)
         _close(flow.mach2, m2, 1e-8)

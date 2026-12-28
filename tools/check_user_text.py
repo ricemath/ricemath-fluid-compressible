@@ -37,7 +37,7 @@ def problems(line: str) -> list[str]:
     return found
 
 
-def scan_lines(lines: list[str], name: str, keep: Callable[[str], bool] | None=None) -> list[str]:
+def scan_lines(lines: list[str], name: str, keep: Callable[[str], bool] | None = None) -> list[str]:
     """Return scan lines."""
     bad = []
     in_code = False
@@ -79,26 +79,18 @@ def check_repo() -> list[str]:
             bad += scan_lines(lines, rel(path))
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        bad += scan_lines(
-            lines, rel(path), lambda line: CITATION.match(line) is not None
-        )
+        bad += scan_lines(lines, rel(path), lambda line: CITATION.match(line) is not None)
     for path in sorted((ROOT / "src").rglob("*.rs")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        bad += scan_lines(
-            lines, rel(path), lambda line: DOC_COMMENT.match(line) is not None
-        )
+        bad += scan_lines(lines, rel(path), lambda line: DOC_COMMENT.match(line) is not None)
     return bad
 
 
 def self_test() -> None:
     """Return self test."""
     assert problems("see the plan row FLUID-3"), "plan row must fail"
-    assert problems("Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`"), (
-        "task name must fail"
-    )
-    assert problems("the task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS"), (
-        "task word must fail"
-    )
+    assert problems("Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`"), "task name must fail"
+    assert problems("the task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS"), "task word must fail"
     assert problems("the Row COMPRESSIBLE-PIPE-FLOW"), "Row word must fail"
     assert not problems("RM-IF-OK names a COBOL routine"), "a COBOL name must pass"
     assert not problems("NACA Report 1135 (public domain; not on this machine)"), (

@@ -201,35 +201,25 @@ compression_power_f32: _Scalar
 compression_power_mass: _Scalar
 compression_power_mass_f32: _Scalar
 
-(nozzle_mass_flow_parameter, nozzle_mass_flow_parameter_f32) = _simple(
-    "nozzle_mass_flow_parameter"
-)
+(nozzle_mass_flow_parameter, nozzle_mass_flow_parameter_f32) = _simple("nozzle_mass_flow_parameter")
 (nozzle_choked_flow_parameter, nozzle_choked_flow_parameter_f32) = _simple(
     "nozzle_choked_flow_parameter"
 )
 (nozzle_mass_flow, nozzle_mass_flow_f32) = _simple("nozzle_mass_flow")
-(nozzle_choked_mass_flow, nozzle_choked_mass_flow_f32) = _simple(
-    "nozzle_choked_mass_flow"
-)
+(nozzle_choked_mass_flow, nozzle_choked_mass_flow_f32) = _simple("nozzle_choked_mass_flow")
 (nozzle_throat_area_for_mass_flow, nozzle_throat_area_for_mass_flow_f32) = _simple(
     "nozzle_throat_area_for_mass_flow"
 )
 (nozzle_critical_pressure_ratio, nozzle_critical_pressure_ratio_f32) = _simple(
     "nozzle_critical_pressure_ratio"
 )
-(nozzle_thrust_coefficient, nozzle_thrust_coefficient_f32) = _simple(
-    "nozzle_thrust_coefficient"
-)
+(nozzle_thrust_coefficient, nozzle_thrust_coefficient_f32) = _simple("nozzle_thrust_coefficient")
 (nozzle_thrust, nozzle_thrust_f32) = _simple("nozzle_thrust")
 (nozzle_characteristic_velocity, nozzle_characteristic_velocity_f32) = _simple(
     "nozzle_characteristic_velocity"
 )
-(nozzle_specific_impulse, nozzle_specific_impulse_f32) = _simple(
-    "nozzle_specific_impulse"
-)
-(nozzle_pressure_ratios, nozzle_pressure_ratios_f32) = _simple(
-    "nozzle_pressure_ratios", 3
-)
+(nozzle_specific_impulse, nozzle_specific_impulse_f32) = _simple("nozzle_specific_impulse")
+(nozzle_pressure_ratios, nozzle_pressure_ratios_f32) = _simple("nozzle_pressure_ratios", 3)
 (nozzle_shock_location, nozzle_shock_location_f32) = _simple("nozzle_shock_location", 4)
 (_discharge, _discharge_f32) = _simple("nozzle_discharge_mass_flow", 2)
 (isothermal_work_compression, isothermal_work_compression_f32) = _simple(
@@ -242,14 +232,14 @@ compression_power_mass_f32: _Scalar
     "isentropic_t_rise_compression"
 )
 (polytropic_exponent, polytropic_exponent_f32) = _simple("polytropic_exponent")
-(polytropic_efficiency_from_exponent, polytropic_efficiency_from_exponent_f32) = (
-    _simple("polytropic_efficiency_from_exponent")
+(polytropic_efficiency_from_exponent, polytropic_efficiency_from_exponent_f32) = _simple(
+    "polytropic_efficiency_from_exponent"
 )
-(isentropic_efficiency_from_polytropic, isentropic_efficiency_from_polytropic_f32) = (
-    _simple("isentropic_efficiency_from_polytropic")
+(isentropic_efficiency_from_polytropic, isentropic_efficiency_from_polytropic_f32) = _simple(
+    "isentropic_efficiency_from_polytropic"
 )
-(polytropic_efficiency_from_isentropic, polytropic_efficiency_from_isentropic_f32) = (
-    _simple("polytropic_efficiency_from_isentropic")
+(polytropic_efficiency_from_isentropic, polytropic_efficiency_from_isentropic_f32) = _simple(
+    "polytropic_efficiency_from_isentropic"
 )
 (compression_power, compression_power_f32) = _simple("compression_power")
 (compression_power_mass, compression_power_mass_f32) = _simple("compression_power_mass")
@@ -271,9 +261,7 @@ def nozzle_discharge_mass_flow(
     discharge_coefficient: float,
 ) -> tuple[float, bool]:
     """Return the mass flow in kg/s and whether the nozzle is choked."""
-    return _discharge_flow(
-        _discharge, area, p0, t0, back_pressure, k, r, discharge_coefficient
-    )
+    return _discharge_flow(_discharge, area, p0, t0, back_pressure, k, r, discharge_coefficient)
 
 
 nozzle_discharge_mass_flow_f32: Callable[..., tuple[float, bool]] = functools.partial(
@@ -368,12 +356,8 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
 
 
 def _solver(name: str) -> Callable[..., float]:
-    def function(
-        formula: str, q: float, *, single: bool = False, **inputs: float
-    ) -> float:
-        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single)[
-            0
-        ]
+    def function(formula: str, q: float, *, single: bool = False, **inputs: float) -> float:
+        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single)[0]
 
     return function
 

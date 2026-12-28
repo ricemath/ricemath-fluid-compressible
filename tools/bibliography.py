@@ -43,9 +43,7 @@ def scan_file(text: str, rel: str, found: dict[str, str]) -> None:
     for line in text.splitlines():
         if line.startswith(("mod tests", "#[cfg(test)]")):
             break
-        m = re.match(
-            r"impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*(?:where.*)?\{?\s*$", line
-        )
+        m = re.match(r"impl(?:<[^>]*>)?\s+(\w+)(?:<[^>]*>)?\s*(?:where.*)?\{?\s*$", line)
         if m:
             owner = m.group(1)
         elif line.startswith(("impl", "}")):
@@ -78,11 +76,7 @@ def load(root: Path) -> dict:
         if line.strip():
             name, _, reason = line.partition("\t")
             gaps[name] = reason
-    first = {
-        n.strip()
-        for n in (bib / "first-gaps.txt").read_text().splitlines()
-        if n.strip()
-    }
+    first = {n.strip() for n in (bib / "first-gaps.txt").read_text().splitlines() if n.strip()}
     return {
         "works": tomllib.loads((bib / "works.toml").read_text()),
         "funcs": tomllib.loads((bib / "functions.toml").read_text()),
@@ -149,17 +143,11 @@ def ref_faults(name: str, r: dict, works: dict) -> list[str]:
     """Faults of one ref of a function."""
     bad = []
     if r.get("work") not in works:
-        bad.append(
-            f"{name}: the ref names no work: {r.get('work')!r}; add it to works.toml"
-        )
+        bad.append(f"{name}: the ref names no work: {r.get('work')!r}; add it to works.toml")
     if r.get("read") not in READS or r.get("role") not in ROLES:
-        bad.append(
-            f"{name}: a ref needs read in {sorted(READS)} and role in {sorted(ROLES)}"
-        )
+        bad.append(f"{name}: a ref needs read in {sorted(READS)} and role in {sorted(ROLES)}")
     if r.get("read") == "via" and r.get("via") not in works:
-        bad.append(
-            f"{name}: read = via needs `via` = the key of the work that was read"
-        )
+        bad.append(f"{name}: read = via needs `via` = the key of the work that was read")
     if r.get("read") in ("direct", "via") and r.get("locator", "missing") in (
         "",
         "missing",
@@ -200,13 +188,9 @@ def gap_faults(names: dict, reg: dict, root: Path, cache: dict) -> list[str]:
             continue
         done = complete(name, reg, root, cache)
         if name in gaps and done:
-            bad.append(
-                f"{name}: complete, so delete its line from missing-citations.txt"
-            )
+            bad.append(f"{name}: complete, so delete its line from missing-citations.txt")
         if name not in gaps and not done:
-            bad.append(
-                f"{name}: not complete, so write its line in missing-citations.txt"
-            )
+            bad.append(f"{name}: not complete, so write its line in missing-citations.txt")
     for name in sorted(gaps):
         if name not in reg["first"]:
             bad.append(
@@ -220,9 +204,7 @@ def gap_faults(names: dict, reg: dict, root: Path, cache: dict) -> list[str]:
 def exists(name: str, names: dict) -> bool:
     """True when a register name matches a function of src/."""
     base = name.split("::", maxsplit=1)[0]
-    return name in names or (
-        name.endswith("::*") and any(n.startswith(base + "::") for n in names)
-    )
+    return name in names or (name.endswith("::*") and any(n.startswith(base + "::") for n in names))
 
 
 def check(root: Path, srcnames: dict[str, str] | None = None) -> list[str]:
@@ -253,9 +235,7 @@ def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
     """A spec citation with `work:` may not say more than the register."""
     bad = []
     for spec in sorted((root / "spec").glob("*.yaml")):
-        for m in re.finditer(
-            r"^  - source: .*\n(?:    .*\n)*", spec.read_text(), re.MULTILINE
-        ):
+        for m in re.finditer(r"^  - source: .*\n(?:    .*\n)*", spec.read_text(), re.MULTILINE):
             block = m.group(0)
             w = re.search(r"^    work: (\S+)", block, re.MULTILINE)
             r = re.search(r"^    read: (\S+)", block, re.MULTILINE)
@@ -299,9 +279,7 @@ def cite(w: dict) -> str:
 
 def bibtex(key: str, w: dict) -> str:
     """One BibTeX record."""
-    kind = {"paper": "article", "book": "book", "report": "techreport"}.get(
-        w["kind"], "misc"
-    )
+    kind = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
     lines = [f"@{kind}{{{key},", f"  author = {{{' and '.join(w['authors'])}}},"]
     lines += [f"  title = {{{w['title']}}},", f"  year = {{{w['year']}}},"]
     names = (
@@ -363,21 +341,15 @@ def rustdoc(lines: list[str], n: str, text: list[str]) -> None:
         while block and block[-1] == "///":
             block.pop()
     if block:
-        lines[start:end] = (
-            block + ["///", REF_HEAD, "///"] + ["/// - " + t for t in text]
-        )
+        lines[start:end] = block + ["///", REF_HEAD, "///"] + ["/// - " + t for t in text]
 
 
 def readme_text(root: Path, line: str) -> str:
     """The README with the register line set."""
     readme = (root / "README.md").read_text()
     if re.search(r"^Source register: .*$", readme, re.MULTILINE):
-        return re.sub(
-            r"^Source register: .*$", lambda _m: line, readme, flags=re.MULTILINE
-        )
-    return readme.replace(
-        "\n\n## Release notes", "\n" + line + "\n\n## Release notes", 1
-    )
+        return re.sub(r"^Source register: .*$", lambda _m: line, readme, flags=re.MULTILINE)
+    return readme.replace("\n\n## Release notes", "\n" + line + "\n\n## Release notes", 1)
 
 
 def functions_page(text: str, names: dict, reg: dict) -> str:
@@ -434,15 +406,12 @@ def rustdoc_files(root: Path, reg: dict, names: dict[str, str]) -> dict[str, str
     return out
 
 
-def outputs(
-    root: Path, reg: dict, names: dict[str, str], cache: dict
-) -> dict[str, str]:
+def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[str, str]:
     """Return path -> new text of each written file."""
     works, funcs = reg["works"], reg["funcs"]
     head = "% Written by tools/bibliography.py --write.\n"
     out: dict[str, str] = {
-        "docs/bibliography/works.bib": head
-        + "\n".join(starmap(bibtex, sorted(works.items()))),
+        "docs/bibliography/works.bib": head + "\n".join(starmap(bibtex, sorted(works.items()))),
         "docs/pages/bibliography.md": bibliography_page(works, funcs),
     }
     done = sum(1 for n in names if complete(n, reg, root, cache))

@@ -20,10 +20,6 @@ for m in re.finditer(
     r"public static (double|float|int|long|boolean|String|void|FluidCompressibleException\.Kind) (\w+)\(([^)]*)\)",
     text,
 ):
-    params = ",".join(
-        p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip()
-    )
+    params = ",".join(p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip())
     rows.append(f"{m.group(1).rsplit('.', 1)[-1]} {m.group(2)}({params})")
-Path("tests/data/java_plain_api.txt").write_text(
-    "".join(r + "\n" for r in sorted(rows))
-)
+Path("tests/data/java_plain_api.txt").write_text("".join(r + "\n" for r in sorted(rows)))

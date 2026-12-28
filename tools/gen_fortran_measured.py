@@ -185,9 +185,7 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
         s.append("    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
         s.append("    cp = c_null_ptr")
         s.append("    if (present(correlation)) then")
-        s.append(
-            f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then"
-        )
+        s.append(f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then")
         s.append("        status = rm_bad_correlation")
         s.append("        return")
         s.append("      end if")

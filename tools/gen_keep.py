@@ -36,9 +36,7 @@ def header_names() -> list[str]:
         text = path.read_text(encoding="utf-8")
         text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
         text = re.sub(r"//[^\n]*", " ", text)
-        text = "\n".join(
-            line for line in text.split("\n") if not line.lstrip().startswith("#")
-        )
+        text = "\n".join(line for line in text.split("\n") if not line.lstrip().startswith("#"))
         for match in NAME.finditer(text):
             before = text[: match.start()].rstrip()
             if (
@@ -80,9 +78,7 @@ def render() -> str:
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
     for name in names:
-        lines.append(
-            f"    AtomicPtr::new({CRATE}::{module_of(name)}{name} as *mut ()),"
-        )
+        lines.append(f"    AtomicPtr::new({CRATE}::{module_of(name)}{name} as *mut ()),")
     lines.append("];")
     return "\n".join(lines) + "\n"
 
@@ -95,9 +91,7 @@ def main(argv: list[str]) -> int:
         target = Path(argv[argv.index("--file") + 1])
     if "--check" in argv:
         if not target.is_file() or target.read_text(encoding="utf-8") != text:
-            print(
-                "gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py"
-            )
+            print("gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py")
             return 1
         print("gen_keep: keep.rs is current")
         return 0

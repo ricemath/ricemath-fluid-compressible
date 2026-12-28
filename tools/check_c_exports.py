@@ -20,7 +20,7 @@ import sys
 NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 
 
-def exported_names(library: str, platform: str=None) -> set[str]:
+def exported_names(library: str, platform: str = None) -> set[str]:
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
         msg = "nm is not installed"
@@ -104,11 +104,7 @@ def _is_declaration(clean: str, match: re.Match[str]) -> bool:
 def declared_names(text: str) -> set[str]:
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
-    return {
-        match.group(1)
-        for match in NAME_CALL.finditer(clean)
-        if _is_declaration(clean, match)
-    }
+    return {match.group(1) for match in NAME_CALL.finditer(clean) if _is_declaration(clean, match)}
 
 
 def header_names(paths: list[str]) -> set[str]:

@@ -163,6 +163,4 @@ def source() -> str:
 
 
 if __name__ == "__main__":
-    (ROOT / "fortran/src/ricemath_fluid_compressible_nozzle_pipeline.f90").write_text(
-        source()
-    )
+    (ROOT / "fortran/src/ricemath_fluid_compressible_nozzle_pipeline.f90").write_text(source())

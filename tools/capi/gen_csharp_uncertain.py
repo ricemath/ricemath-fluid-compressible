@@ -76,9 +76,7 @@ def main() -> None:
         ]
         pas = pascal(name)
         names = ", ".join(f'"{r}"' for r in reals)
-        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (
-            f", int {code}" if code else ""
-        )
+        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (f", int {code}" if code else "")
         vals = ", ".join(f"{camel(r)}.Value" for r in reals)
         sds = ", ".join(f"{camel(r)}.StdDev" for r in reals)
         ret = "Uncertain[]" if rec else "Uncertain"

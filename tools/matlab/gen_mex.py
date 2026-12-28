@@ -10,9 +10,7 @@ HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
 HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
 HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow.h"
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
-HEADER_NOZZLE = (
-    ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
-)
+HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
 sys.path.insert(0, str(ROOT / "tools"))
 from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
 
@@ -23,9 +21,7 @@ CR = "%   Copyright (c) 2026 Kevin J. Rice"
 PROTO = re.compile(r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);$")
 SECTION = re.compile(r"^/\* (.*)\. \*/$")
 ARG = re.compile(r"^(double|float|int32_t) \*?(\w+)$")
-PROTO_X28 = re.compile(
-    r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);"
-)
+PROTO_X28 = re.compile(r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);")
 SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
 SECTION_PIPE = "Pipe flow with friction"
@@ -117,9 +113,7 @@ def parse() -> list[tuple]:
             args = [a.split() for a in proto.group(2).split(", ")]
             ints = [n for t, n in args if t == "int32_t"]
             floats = [n for t, n in args if t == "T"]
-            rows.append(
-                (proto.group(1), SECTION_X28, floats, ints[0] if ints else None)
-            )
+            rows.append((proto.group(1), SECTION_X28, floats, ints[0] if ints else None))
     for line in HEADER_PIPE.read_text().splitlines():
         proto = PROTO.match(line)
         if proto and not proto.group(1).endswith("_f32"):
@@ -132,9 +126,7 @@ def parse() -> list[tuple]:
             continue
         parts = proto.group(2).split(", ")
         if any("pipeline_input" in p for p in parts):
-            floats = PIPE_FIELDS.copy() + (
-                ["q"] if any(p.endswith(" q") for p in parts) else []
-            )
+            floats = PIPE_FIELDS.copy() + (["q"] if any(p.endswith(" q") for p in parts) else [])
             ints = ["formula"] if any("formula" in p for p in parts) else []
         else:
             args = [ARG.match(p) for p in parts]
@@ -145,9 +137,7 @@ def parse() -> list[tuple]:
     return rows
 
 
-def adapter(
-    name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str
-) -> list[str]:
+def adapter(name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str) -> list[str]:
     """Return the C adapter that gives every export the same call shape."""
     pipeline = floats[:11] == PIPE_FIELDS
     args = [f"a[{i}]" for i in range(len(floats))] + (["k"] if int_name else [])
@@ -157,11 +147,7 @@ def adapter(
         struct = "rm_comp_pipeline_input" + sfx
         body = ["    (void)k;"] * (not int_name) + [f"    {struct} in;"]
         body += [f"    in.{f} = a[{i}];" for i, f in enumerate(PIPE_FIELDS)]
-        args = (
-            (["k"] if int_name else [])
-            + ["&in"]
-            + (["a[11]"] if len(floats) > 11 else [])
-        )
+        args = (["k"] if int_name else []) + ["&in"] + (["a[11]"] if len(floats) > 11 else [])
     call = ", ".join([*args, "out", "detail"])
     if name == "nozzle_regime":
         return [
@@ -344,11 +330,7 @@ def check() -> int:
                 f"{path} (generated)",
                 lineterm="",
             )
-    bad += [
-        f"stale file: {p}"
-        for p in sorted(OUT.rglob("*"))
-        if p.is_file() and p not in want
-    ]
+    bad += [f"stale file: {p}" for p in sorted(OUT.rglob("*")) if p.is_file() and p not in want]
     print("\n".join(bad))
     return int(bool(bad))
 

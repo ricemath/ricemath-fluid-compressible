@@ -89,9 +89,7 @@ def test_invalid_input() -> None:
     with pytest.raises(FluidCompressibleError):
         np_.nozzle_choked_flow_parameter(-1.0)
     with pytest.raises(ValueError):
-        np_.pipeline_flow(
-            "nope", sg=0.7, t_avg=280.0, length=1e5, diameter=0.3, p1=5e6, p2=2e6
-        )
+        np_.pipeline_flow("nope", sg=0.7, t_avg=280.0, length=1e5, diameter=0.3, p1=5e6, p2=2e6)
     with pytest.raises(FluidCompressibleError):
         np_.pipeline_flow(
             "weymouth", sg=-1.0, t_avg=280.0, length=1e5, diameter=0.3, p1=5e6, p2=2e6

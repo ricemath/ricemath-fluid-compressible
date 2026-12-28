@@ -35,9 +35,7 @@ RECORDS = {
         "temperature_ratio",
     ],
 }
-TARGET = Path(
-    "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
-)
+TARGET = Path("java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java")
 BEGIN = "    // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)"
 END = "    // END GENERATED UNCERTAIN"
 
@@ -160,7 +158,9 @@ def camel(c_name: str) -> str:
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
-def emit_record(c_name: str, name: str, reals: list[str], code: str, const: str, outs: list[str]) -> str:
+def emit_record(
+    c_name: str, name: str, reals: list[str], code: str, const: str, outs: list[str]
+) -> str:
     """Return emit record."""
     names = ", ".join('"' + r + '"' for r in reals)
     onames = ", ".join('"' + o + '"' for o in outs)
@@ -169,8 +169,7 @@ def emit_record(c_name: str, name: str, reals: list[str], code: str, const: str,
     vals = ", ".join(f"{r}.value()" for r in reals)
     sds = ", ".join(f"{r}.stdDev()" for r in reals)
     pdoc = "\n".join(
-        f"     * @param {r} measured input, same position as in the plain call"
-        for r in reals
+        f"     * @param {r} measured input, same position as in the plain call" for r in reals
     )
     cdoc = (
         f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)"
@@ -243,14 +242,11 @@ def main() -> None:
             f'    private static final MethodHandle {const} = NativeLibrary.bindPropagate("{c_name}_propagate", {"true" if code else "false"});'
         )
         out.append(f"    private static final String[] {const}_INPUTS = {{{names}}};\n")
-        sig = ", ".join(f"Measured {r}" for r in reals) + (
-            f", int {code}" if code else ""
-        )
+        sig = ", ".join(f"Measured {r}" for r in reals) + (f", int {code}" if code else "")
         vals = ", ".join(f"{r}.value()" for r in reals)
         sds = ", ".join(f"{r}.stdDev()" for r in reals)
         pdoc = "\n".join(
-            f"     * @param {r} measured input, same position as in the plain call"
-            for r in reals
+            f"     * @param {r} measured input, same position as in the plain call" for r in reals
         )
         cdoc = (
             f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)"

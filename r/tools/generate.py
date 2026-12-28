@@ -124,9 +124,7 @@ def header_functions() -> list[tuple[str, list[tuple[str, ...]]]]:
     text = (ROOT / "capi/include/ricemath_fluid_compressible.h").read_text()
     text += (ROOT / "capi/include/ricemath_fluid_compressible_x28.h").read_text()
     text += (ROOT / "capi/include/ricemath_fluid_compressible_pipe_flow.h").read_text()
-    text += (
-        ROOT / "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h"
-    ).read_text()
+    text += (ROOT / "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h").read_text()
     found = []
     pattern = r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);"
     for match in re.finditer(pattern, text, re.MULTILINE):
@@ -246,9 +244,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
                 for t, a in args
             )
             if any(t == "input_struct" for t, _ in args):
-                struct = (
-                    "rm_comp_pipeline_input_f32" if single else "rm_comp_pipeline_input"
-                )
+                struct = "rm_comp_pipeline_input_f32" if single else "rm_comp_pipeline_input"
                 fields = [
                     "sg",
                     "t_avg",
@@ -269,10 +265,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
                     "  rm_comp_error_detail detail;",
                     "  memset(&detail, 0, sizeof detail);",
                     '  if (!Rf_isReal(input) || Rf_length(input) != 11) Rf_error("input: need 11 numbers");',
-                    *[
-                        f"  in.{f} = ({kind})REAL(input)[{i}];"
-                        for i, f in enumerate(fields)
-                    ],
+                    *[f"  in.{f} = ({kind})REAL(input)[{i}];" for i, f in enumerate(fields)],
                     f"  int32_t code = rm_comp_{name}({passed}, out, &detail);",
                     f"  return answer_x(out, {count}, code, &detail, {1 if single else 0});",
                     "}",
@@ -306,9 +299,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             entries.append((name, len(args)))
             continue
         passed = ", ".join(
-            f"(int32_t)Rf_asInteger({a})"
-            if t == "int32_t"
-            else f"({kind})Rf_asReal({a})"
+            f"(int32_t)Rf_asInteger({a})" if t == "int32_t" else f"({kind})Rf_asReal({a})"
             for t, a in args
         )
         out += [
@@ -324,9 +315,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         entries.append((name, len(args)))
         codes = [a for t, a in args if t == "int32_t"]
         count = len(args) - len(codes)
-        params = ", ".join(
-            f"SEXP {a}" for a in ["values", "std_devs", "correlation", *codes]
-        )
+        params = ", ".join(f"SEXP {a}" for a in ["values", "std_devs", "correlation", *codes])
         extra = "".join(f"(int32_t)Rf_asInteger({a}), " for a in codes)
         mtype = "rm_measured_out_f32" if single else "rm_measured_out"
         out += [
@@ -415,8 +404,7 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             continue
         test = " || ".join(f"is.object({a}) || is.list({a})" for a in reals)
         code_list = ", ".join(
-            f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))'
-            for a in codes
+            f'rm_choice({a}, "{a}", c("{CHOICES[a][0]}", "{CHOICES[a][1]}"))' for a in codes
         )
         quoted_reals = ", ".join(f'"{a}"' for a in reals)
         out += [
@@ -514,9 +502,7 @@ def user_page(
 
 def link_languages() -> None:
     """Point the R entry of each Languages line at r/README.md."""
-    old = (
-        f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)"
-    )
+    old = f"[R (under construction)]({REPO}/blob/main/docs/pages/under-construction.md#r)"
     new = f"[R]({REPO}/blob/main/r/README.md)"
     for pattern in (
         "README.md",
@@ -552,11 +538,7 @@ def main() -> None:
             plain = docs[name][0]
             lines = "\n".join(f"- `{a}` : {X28_ARGS[a]}" for _, a in args)
             labels = ", ".join(X28[name])
-            what = (
-                f"A named vector of numbers: {labels}."
-                if len(X28[name]) > 1
-                else "A number."
-            )
+            what = f"A named vector of numbers: {labels}." if len(X28[name]) > 1 else "A number."
             docs[name] = (plain, lines, what)
         if not name.endswith("_f32"):
             (R / f"man/{name}.Rd").write_text(help_page(name, args, docs[name]))

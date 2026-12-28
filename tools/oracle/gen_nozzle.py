@@ -28,9 +28,7 @@ def pr(k: mpf, m: mpf) -> mpf:  # p/p0
 
 def arat(k: mpf, m: mpf) -> mpf:
     """Return arat."""
-    return (1 / m) * ((2 / (k + 1)) * (1 + (k - 1) / 2 * m * m)) ** (
-        (k + 1) / (2 * (k - 1))
-    )
+    return (1 / m) * ((2 / (k + 1)) * (1 + (k - 1) / 2 * m * m)) ** ((k + 1) / (2 * (k - 1)))
 
 
 def ptr(k: mpf, m: mpf) -> mpf:
@@ -75,9 +73,7 @@ def cf(k: mpf, ar: mpf, amb: mpf) -> mpf:
 
 def fmt(*v: mpf | int | str) -> str:
     """Return fmt."""
-    return "\t".join(
-        str(x) if isinstance(x, (str, int)) else str(mp.nstr(x, 25)) for x in v
-    )
+    return "\t".join(str(x) if isinstance(x, (str, int)) else str(mp.nstr(x, 25)) for x in v)
 
 
 def shock_row(k: mpf, ar: mpf, x: mpf) -> tuple[str, str]:
@@ -133,16 +129,12 @@ def flow_rows() -> list[tuple[str, str]]:
         rows.append(("cstar", fmt(t0, k, r, cstar)))
         rows.append(("isp", fmt(mpf("1.5"), cstar, mpf("1.5") * cstar / G0)))
     k, r, a, p0, t0 = mpf("1.4"), mpf("287.05"), mpf("0.001"), mpf(10) ** 6, mpf(300)
-    rows.append(
-        ("choked_mdot", fmt(a, p0, t0, k, r, a * p0 * fpar(k, 1) / sqrt(r * t0)))
-    )
+    rows.append(("choked_mdot", fmt(a, p0, t0, k, r, a * p0 * fpar(k, 1) / sqrt(r * t0))))
     crit = (2 / (k + 1)) ** (k / (k - 1))
     for x in (mpf("0.8"), mpf("0.6"), mpf("0.5"), mpf("0.2")):
         m = mpf(1) if x <= crit else sqrt(2 / (k - 1) * (x ** (-(k - 1) / k) - 1))
         md = a * p0 * fpar(k, m) / sqrt(r * t0) * mpf("0.9")
-        rows.append(
-            ("discharge", fmt(a, p0, t0, x * p0, k, r, mpf("0.9"), md, int(x <= crit)))
-        )
+        rows.append(("discharge", fmt(a, p0, t0, x * p0, k, r, mpf("0.9"), md, int(x <= crit))))
     return rows
 
 
@@ -155,9 +147,7 @@ def main(path: Path) -> None:
     rows.append(shock_row(mpf("1.4"), mpf(2), mpf("0.7")))
     rows.extend(flow_rows())
     with Path(path).open("w") as fh:
-        fh.write(
-            "# Made by tools/oracle/gen_nozzle.py (mpmath, 30 digits). Do not edit by hand.\n"
-        )
+        fh.write("# Made by tools/oracle/gen_nozzle.py (mpmath, 30 digits). Do not edit by hand.\n")
         fh.writelines(name + "\t" + body + "\n" for name, body in rows)
     print(len(rows), "rows")
 

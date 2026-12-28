@@ -99,9 +99,7 @@ def section_of(text: str, name: str) -> str | None:
 def field(section: str | None, key: str, default: str) -> str:
     """Return a bold field of a functions.md section."""
     if section:
-        m = re.search(
-            rf"^\*\*{key}:\*\*\s*(.*?)(?=\n\n)", section, re.MULTILINE | re.DOTALL
-        )
+        m = re.search(rf"^\*\*{key}:\*\*\s*(.*?)(?=\n\n)", section, re.MULTILINE | re.DOTALL)
         if m:
             return " ".join(m[1].split())
     return default
@@ -113,9 +111,7 @@ def evaluate(
     """Call the C function and return its results."""
     fn = getattr(lib, f"rm_comp_{name}")
     count = xg.COUNT.get(name, 1)
-    out = (
-        (ctypes.c_int32 * 1)() if out_type == "int32_t" else (ctypes.c_double * count)()
-    )
+    out = (ctypes.c_int32 * 1)() if out_type == "int32_t" else (ctypes.c_double * count)()
     types, values = [], []
     pipeline = name.startswith("pipeline_")
     if pipeline:
@@ -143,11 +139,19 @@ def num(x: float) -> str:
     return f"{x:.12g}"
 
 
-def body(head: str, inputs: str, units: str, result: str, arrnote: str, call: str, example_block: str, lang_note: str) -> str:
+def body(
+    head: str,
+    inputs: str,
+    units: str,
+    result: str,
+    arrnote: str,
+    call: str,
+    example_block: str,
+    lang_note: str,
+) -> str:
     """Return one page section."""
     return (
-        head
-        + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
+        head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
         f"- **Result:** {result}{arrnote}\n"
         "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.\n"
         f"- **Example:**\n\n{example_block}\n\n"
@@ -162,11 +166,7 @@ def fortran_block(
         inp = ", ".join(f"{num(v)}_c_double" for v in PAGE_INPUT)
         lines = ["type(pipeline_input) :: input", f"input = pipeline_input({inp})"]
         extra_arg = f", {num(example[0])}_c_double" if example else ""
-        fa = (
-            ("" if name == "pipeline_flow_all" else "0_c_int32_t, ")
-            + "input"
-            + extra_arg
-        )
+        fa = ("" if name == "pipeline_flow_all" else "0_c_int32_t, ") + "input" + extra_arg
         call_line = f"call {name}({fa}, out, status)"
         return "`call " + call_line[5:] + "`", "```fortran\n" + "\n".join(
             [*lines, call_line]
@@ -252,12 +252,8 @@ def sections(
     """Return the new sections of one function, for each page that lacks it."""
     pipeline = name.startswith("pipeline_")
     section = section_of(ref, name)
-    words = field(
-        section, "In plain words", f"Gives the result of {name.replace('_', ' ')}."
-    )
-    inputs = field(
-        section, "Inputs", "The inputs of the C function, in the order of the table."
-    )
+    words = field(section, "In plain words", f"Gives the result of {name.replace('_', ' ')}.")
+    inputs = field(section, "Inputs", "The inputs of the C function, in the order of the table.")
     result = field(section, "Result", "The result of the C function.")
     example, results, numbers, values = example_of(lib, name, args, out_type)
     count = len(results)
@@ -265,11 +261,7 @@ def sections(
     if pipeline and name != "pipeline_flow_all":
         units += "; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)"
     shown = ", ".join(num(r) for r in results)
-    arrnote = (
-        f" `out` holds {count} numbers, in the order of the C header."
-        if count > 1
-        else ""
-    )
+    arrnote = f" `out` holds {count} numbers, in the order of the C header." if count > 1 else ""
     if out_type == "int32_t":
         arrnote = " The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded."
     head = f"### {name}\n\n**In plain words:** {words}\n\n"
@@ -288,12 +280,8 @@ def sections(
             ". Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.",
         )
     if mark not in texts["cobol"]:
-        block, note = cobol_block(
-            name, pipeline, example, values, out_type, count, shown
-        )
-        new["cobol"] = make(
-            f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note
-        )
+        block, note = cobol_block(name, pipeline, example, values, out_type, count, shown)
+        new["cobol"] = make(f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note)
     if mark not in texts["xll"]:
         args_text = ",".join(num(v) for v in values) + (
             ",0" if pipeline and name != "pipeline_flow_all" else ""
@@ -312,24 +300,16 @@ def sections(
             if pipeline
             else "the inputs in the order of the table above"
         )
-        new["xll"] = make(
-            f"`=COMPRESSIBLE.{name.upper()}(...)` with {order}", xblock, ""
-        )
+        new["xll"] = make(f"`=COMPRESSIBLE.{name.upper()}(...)` with {order}", xblock, "")
     return new
 
 
 def insert(key: str, text: str, add: str) -> str:
     """Return a page text with the new sections inserted."""
     if key == "xll":
-        return (
-            text.rstrip("\n")
-            + "\n\n## Nozzle, compression and pipeline functions\n\n"
-            + add
-        )
+        return text.rstrip("\n") + "\n\n## Nozzle, compression and pipeline functions\n\n" + add
     if key == "cobol":
-        text = re.sub(
-            r"^The pipe-flow functions \(.*\n\n", "", text, flags=re.MULTILINE
-        )
+        text = re.sub(r"^The pipe-flow functions \(.*\n\n", "", text, flags=re.MULTILINE)
         return text.replace("## Measured calls", add + "## Measured calls", 1)
     m = re.search(r"^Not in this language:", text, re.MULTILINE)
     return text[: m.start()] + add + text[m.start() :]
@@ -337,9 +317,7 @@ def insert(key: str, text: str, add: str) -> str:
 
 def main() -> None:
     """Run the generator or checker."""
-    lib = ctypes.CDLL(
-        str(ROOT / "target/release/libricemath_fluid_compressible_capi.so")
-    )
+    lib = ctypes.CDLL(str(ROOT / "target/release/libricemath_fluid_compressible_capi.so"))
     ref = (ROOT / "docs/pages/functions.md").read_text()
     pages = {
         "fortran": ROOT / "fortran/README.md",

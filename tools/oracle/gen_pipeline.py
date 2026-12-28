@@ -92,12 +92,7 @@ def lit(v: str) -> str:
         groups.insert(0, whole[-3:])
         whole = whole[:-3]
     groups.insert(0, whole)
-    out = (
-        sign
-        + "_".join(groups)
-        + "."
-        + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
-    )
+    out = sign + "_".join(groups) + "." + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
     return out + ("e" + exp if exp else "")
 
 
@@ -122,9 +117,7 @@ def write() -> None:
         vals = dict(zip(keys, page_in, strict=True))
         q = flow(i, vals | {"e": mpf(e)})
         lines.append(
-            f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(
-                f"{e}.0", lit(mpf(e))
-            )
+            f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(f"{e}.0", lit(mpf(e)))
         )
     lines += [
         "];",
@@ -172,10 +165,7 @@ def write() -> None:
     iso = 1 * R * 300 * mpmath.log(mpf(10))
     a = (k - 1) / k
     work = k / (k - 1) * R * 300 * (mpf(10) ** a - 1) / mpf("0.78")
-    t_rise = [
-        286.8 * (1 + ((mpf(432400) / 54050) ** a - 1) / e)
-        for e in (mpf(1), mpf("0.78"))
-    ]
+    t_rise = [286.8 * (1 + ((mpf(432400) / 54050) ** a - 1) / e) for e in (mpf(1), mpf("0.78"))]
     nexp = k * mpf("0.78") / (1 - k * (1 - mpf("0.78")))
     etas = (mpf(10) ** a - 1) / (mpf(10) ** (a / mpf("0.78")) - 1)
     lines += [
