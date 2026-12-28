@@ -1,1 +1,0 @@
-- fixed gate-prerequisites nuget test to match build-only nuget.yml
