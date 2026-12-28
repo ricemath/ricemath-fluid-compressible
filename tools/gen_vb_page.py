@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_pages import crate_functions, norm, plain_words  # noqa: E402
+from check_pages import crate_functions, norm, plain_words
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "vb/README.md"
