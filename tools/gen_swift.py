@@ -804,12 +804,14 @@ def page_block(funcs: list[Func]) -> str:
     lines = [*table_rows(funcs), ""]
     seen: set[str] = set()
     for func in funcs:
-        if func.kind not in {"plain", "pipeline"} or func.base in seen:
+        if func.f32 or func.kind == "utility":
             continue
-        seen.add(func.base)
-        key = func.base.replace("_", "")
-        if key in words:
-            lines += [f"### {camel(func.base)}", "", words[key], ""]
+        suffix = {"measured": "_u", "propagate": "_propagate"}.get(func.kind, "")
+        name = func.base + suffix
+        key = name.replace("_", "")
+        if name not in seen and key in words:
+            seen.add(name)
+            lines += [f"### {camel(name)}", "", words[key], ""]
     return "\n".join(lines)
 
 
