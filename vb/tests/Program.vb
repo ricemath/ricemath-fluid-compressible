@@ -36,9 +36,9 @@ Module Program
     End Function
 
     ' The rows of one function of the replay data, split in columns.
-    Private Function Rows(root As String, file As String, name As String) As List(Of String())
+    Private Function Rows(root As String, fileName As String, name As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each line As String In File.ReadLines(Path.Combine(root, "tests/fixtures", file))
+        For Each line As String In File.ReadLines(Path.Combine(root, "tests/fixtures", fileName))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse String.IsNullOrWhiteSpace(line) Then
                 Continue For
             End If
