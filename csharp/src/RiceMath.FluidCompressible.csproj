@@ -20,8 +20,8 @@
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <None Include="$(NativeStage)runtimes/**/native/*" Pack="true" PackagePath="runtimes" Link="native/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
-  <!-- NativeDir is &lt;rid&gt;/native/&lt;file&gt;, the folder csharp/pack.sh passes. A single star does not set RecursiveDir, so the recursive wildcard keeps the rid directory. -->
+  <!-- NativeDir is &lt;rid&gt;/native/&lt;file&gt;, the folder csharp/pack.sh passes. RecursiveDir already ends with native/. -->
   <ItemGroup Condition="'$(NativeDir)' != ''">
-    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Link="nativedir/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Link="nativedir/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
