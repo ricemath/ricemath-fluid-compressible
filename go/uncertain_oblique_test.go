@@ -47,6 +47,11 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			t.Errorf("case %d std_dev %g want %g", i, r.StdDev, want)
 		}
 	}
+}
+
+// TestObliqueCriticalUncertainMatchesDifference checks critical angles.
+func TestObliqueCriticalUncertainMatchesDifference(t *testing.T) {
+	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	for i, p := range []func(g, mm float64) (float64, error){ObliqueShockMaxDeflection[float64], ObliqueShockMaxDeflectionWaveAngle[float64], ObliqueShockSonicWaveAngle[float64], ObliqueShockSonicDeflection[float64]} {
 		us := []func(g, mm Measured[float64]) (Uncertain[float64], error){ObliqueShockMaxDeflectionU[float64], ObliqueShockMaxDeflectionWaveAngleU[float64], ObliqueShockSonicWaveAngleU[float64], ObliqueShockSonicDeflectionU[float64]}
 		r, err := us[i](m(1.4, 0.01), m(2, 0.01))

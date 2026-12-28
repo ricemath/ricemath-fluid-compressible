@@ -11,3 +11,4 @@ Generator long templates now split into adjacent literals with expression order 
 Most Python findings cleared; checked Go errors, pointer-based smooth gradient inputs, and preserved seam arithmetic. Focused validation is now running.
 Generator output comparison started using captured writes only. Public discharge signature and seeded oracle RNG retained to preserve compatibility and reference generation.
 Initial source comparison was blocked by the git-show wrapper truncating large blobs; use complete blob reads for byte comparison. No fixture data changed.
+Ruff baseline reduced to the actual residual pairs; strict listed tools/tests pass except the pre-existing seeded-RNG warning. Generator outputs compared with complete base blobs.
