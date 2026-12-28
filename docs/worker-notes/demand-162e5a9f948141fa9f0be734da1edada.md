@@ -3,3 +3,4 @@ I will remove duplicate command runners and unnecessary helper functions, and fi
 I will run focused lint, generator checks, and affected tests; the factory will run the full gate.
 Read the project plan and targeted findings; five identical async runners cause duplicate and optional-type failures. Consolidating them in the existing C export checker and reusing name converters next.
 Focused header-checker and bibliography suites pass (10 and 11 tests). Removed four copied runners and reused converter functions; checking mpmath typing and generator byte equality next.
+Pyright reports zero errors for all reported files. Focused pytest had 8 pass/1 skip; replay needs its gate environment and historical guardrail test encounters truncated Git-wrapper output. Preparing replay environment and generator comparisons.
