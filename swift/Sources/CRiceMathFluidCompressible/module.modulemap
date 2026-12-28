@@ -1,0 +1,11 @@
+module CRiceMathFluidCompressible [system] {
+    header "../../../capi/include/ricemath_fluid_compressible.h"
+    header "../../../capi/include/ricemath_fluid_compressible_nozzle_pipeline.h"
+    header "../../../capi/include/ricemath_fluid_compressible_pipe_flow.h"
+    header "../../../capi/include/ricemath_fluid_compressible_uncertain.h"
+    header "../../../capi/include/ricemath_fluid_compressible_uncertain_calls.h"
+    header "../../../capi/include/ricemath_fluid_compressible_uncertain_x28.h"
+    header "../../../capi/include/ricemath_fluid_compressible_x28.h"
+    link "ricemath_fluid_compressible_capi"
+    export *
+}
