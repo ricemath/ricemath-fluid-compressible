@@ -3,3 +3,4 @@ I will inspect the existing lint refactor and reuse shared helpers where possibl
 I will run focused lint and tests for the changed files; the factory will run the full gate.
 - 2026-12-28T16:25:33Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-162e5a9f948141fa9f0be734da1edada.md, go/nozzle_pipeline_example_test.go, go/uncertain_conical.go, go/uncertain_flow_test.go, go/uncertain_inverse_test.go, go/uncertain_ns_total.go, go/uncertain_oblique_test.go, go/uncertain_polar_test.go, go/uncertain_ray_total_test.go, go/uncertain_regime_test.go, go/uncertain_scope_test.go, go/uncertain_smooth.go.
 Post-check inspection: shared command helper already reused; baseline unit tests pass. Inspecting complete base blobs to identify functions counted as additions.
+Consolidated repeated header and bibliography tests as named subtests, preserving their cases; running focused Ruff and unittest checks.

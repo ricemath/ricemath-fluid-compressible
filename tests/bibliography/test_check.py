@@ -12,17 +12,14 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-_SPEC = importlib.util.spec_from_file_location(
-    "bibliography", ROOT / "tools/bibliography.py"
-)
+_SPEC = importlib.util.spec_from_file_location("bibliography", ROOT / "tools/bibliography.py")
 assert _SPEC is not None
 assert _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
 WORKS = (
-    '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\n'
-    'year = "2000"\nchecked = "no"\n'
+    '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\nyear = "2000"\nchecked = "no"\n'
 )
 SRC = "pub fn alpha<T>() {}\npub fn beta<T>() {}\n"
 METHOD = "# Methods\n\n## alpha\n\nText.\n"
@@ -80,57 +77,71 @@ class CheckTest(unittest.TestCase):
         """Check good sample passes."""
         assert not self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n")
 
-    def test_function_without_entry_fails_and_names_it(self) -> None:
-        """Check function without entry fails and names it."""
-        bad = self.run_sample(ALPHA)
-        assert any(b.startswith("beta: no entry") for b in bad), bad
-
-    def test_incomplete_function_must_be_in_gap_list(self) -> None:
-        """Check incomplete function must be in gap list."""
-        bad = self.run_sample(ALPHA + BETA)
-        assert any(b.startswith("beta: not complete") for b in bad), bad
-
-    def test_complete_function_in_gap_list_fails(self) -> None:
-        """Check complete function in gap list fails."""
-        bad = self.run_sample(ALPHA + BETA, "alpha\tx\nbeta\tx\n", "alpha\nbeta\n")
-        assert any(b.startswith("alpha: complete") for b in bad), bad
-
-    def test_gap_name_not_in_first_gaps_fails(self) -> None:
-        """Check gap name not in first gaps fails."""
-        bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "")
-        assert any("not in first-gaps.txt" in b for b in bad), bad
-
-    def test_name_not_in_src_fails(self) -> None:
-        """Check name not in src fails."""
-        bad = self.run_sample(
-            ALPHA + BETA + '["gamma"]\nkind = "derived"\nmethod = "x.md#y"\n',
-            "beta\tx\n",
-            "beta\n",
+    def test_invalid_registers_name_the_fault(self) -> None:
+        """Check each invalid register reports its expected function and fault."""
+        cases = (
+            ("missing entry", (ALPHA,), {}, "beta: no entry"),
+            ("missing gap", (ALPHA + BETA,), {}, "beta: not complete"),
+            (
+                "complete gap",
+                (ALPHA + BETA, "alpha\tx\nbeta\tx\n", "alpha\nbeta\n"),
+                {},
+                "alpha: complete",
+            ),
+            (
+                "missing first gap",
+                (ALPHA + BETA, "beta\tx\n", ""),
+                {},
+                "not in first-gaps.txt",
+            ),
+            (
+                "unknown function",
+                (
+                    ALPHA + BETA + '["gamma"]\nkind = "derived"\nmethod = "x.md#y"\n',
+                    "beta\tx\n",
+                    "beta\n",
+                ),
+                {},
+                "gamma: the function does not exist",
+            ),
+            (
+                "unknown work",
+                (
+                    ALPHA + BETA + 'refs = [{ work = "nope", locator = "p. 1", '
+                    'read = "none", role = "formula" }]\n',
+                    "beta\tx\n",
+                    "beta\n",
+                ),
+                {},
+                "names no work",
+            ),
+            (
+                "missing via",
+                (
+                    ALPHA + BETA + 'refs = [{ work = "w1", locator = "p. 1", '
+                    'read = "via", role = "formula" }]\n',
+                    "beta\tx\n",
+                    "beta\n",
+                ),
+                {},
+                "needs `via`",
+            ),
+            (
+                "missing heading",
+                (ALPHA + BETA, "beta\tx\n", "beta\n"),
+                {"method": "# Methods\n"},
+                "alpha:",
+            ),
         )
-        assert any(b.startswith("gamma: the function does not exist") for b in bad), bad
-
-    def test_ref_without_work_fails(self) -> None:
-        """Check ref without work fails."""
-        beta = (
-            BETA
-            + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
-        )
-        bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
-        assert any("names no work" in b for b in bad), bad
-
-    def test_missing_via_fails(self) -> None:
-        """Check missing via fails."""
-        beta = (
-            BETA
-            + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
-        )
-        bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
-        assert any("needs `via`" in b for b in bad), bad
-
-    def test_missing_heading_fails(self) -> None:
-        """Check missing heading fails."""
-        bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "beta\n", method="# Methods\n")
-        assert any("heading" in b and b.startswith("alpha") for b in bad), bad
+        for name, args, kwargs, expected in cases:
+            with self.subTest(case=name):
+                bad = self.run_sample(*args, **kwargs)
+                if name == "missing heading":
+                    assert any(b.startswith(expected) and "heading" in b for b in bad), bad
+                elif name in {"missing entry", "missing gap", "complete gap", "unknown function"}:
+                    assert any(b.startswith(expected) for b in bad), bad
+                else:
+                    assert any(expected in b for b in bad), bad
 
     def test_direct_ref_without_locator_fails(self) -> None:
         """Check direct ref without locator fails."""
