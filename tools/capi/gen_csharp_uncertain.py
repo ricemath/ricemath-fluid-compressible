@@ -78,8 +78,7 @@ def main() -> None:
             (
                 "    internal static partial int rm_comp_"
                 f"{name}"
-                "_propagate(ref double values, ref double stdDevs, ref "
-                "double correlation, "
+                '_propagate(ref double values, ref double stdDevs, ref double correlation, '
                 f"{branch_decl}"
                 "ref "
                 f"{out_type}"
@@ -127,8 +126,7 @@ def main() -> None:
                 f"{ret}"
                 " "
                 f"{pas}"
-                "Propagate(double[] values, double[] stdDevs, "
-                "double[,]? correlation"
+                'Propagate(double[] values, double[] stdDevs, double[,]? correlation'
                 f"{bdecl}"
                 ")"
             ),
@@ -145,8 +143,7 @@ def main() -> None:
                 (
                     "        int status = Native.rm_comp_"
                     f"{name}"
-                    "_propagate(ref values[0], ref stdDevs[0], ref "
-                    "matrix[0], "
+                    '_propagate(ref values[0], ref stdDevs[0], ref matrix[0], '
                     f"{(code + ', ' if code else '')}"
                     "ref raw[0], ref gradient[0], ref cov[0], ref detail);"
                 ),
@@ -156,8 +153,7 @@ def main() -> None:
                 (
                     "        int status = Native.rm_comp_"
                     f"{name}"
-                    "_propagate(ref values[0], ref stdDevs[0], ref "
-                    "matrix[0], "
+                    '_propagate(ref values[0], ref stdDevs[0], ref matrix[0], '
                     f"{(code + ', ' if code else '')}"
                     "ref raw[0], ref gradient[0], ref detail);"
                 )

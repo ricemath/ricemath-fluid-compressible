@@ -134,7 +134,7 @@ def test_combined_changes_respect_owner_guardrails() -> None:
     """Scenario: Combined changes respect owner guardrails."""
     git = ["git", "-C", str(ROOT)]
     probe = _run_command(
-        [*git, "cat-file", "-e", BASE], capture_output=True, check=False
+        [*git, "cat-file", "-e", BASE], check=False
     )
     if probe.returncode != 0:
         pytest.skip("the base commit is not in this checkout")

@@ -618,12 +618,11 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
             result = RESULTS[name].rstrip(".")
             out.extend(
                 (
-                    "    /// <summary>Calls <c>"
+                    ("    /// <summary>Calls <c>"
                     f"{sym}"
-                    '</c>; throws <see cref="FluidCompressibleException"/> '
-                    "on an error. "
+                    '</c>; throws <see cref="FluidCompressibleException"/> on an error. '
                     f"{result}"
-                    ".</summary>",
+                    ".</summary>"),
                     f"    public static {ret} {pascal(name)}({sig})",
                     "    {",
                     "        var detail = default(NativeDetail);",

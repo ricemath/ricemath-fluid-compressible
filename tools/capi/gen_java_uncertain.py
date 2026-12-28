@@ -183,8 +183,7 @@ def emit_record(
         (
             "\n     * @param "
             f"{code}"
-            " explicit branch or regime code, as in the plain call "
-            "(never uncertain)"
+            ' explicit branch or regime code, as in the plain call (never uncertain)'
         )
         if code
         else ""
@@ -209,8 +208,7 @@ def emit_record(
         f"{onames}"
         "};\n\n    /**\n     * Computes "
         f"{name}"
-        " from measured inputs with native uncertainty "
-        "propagation; independent inputs.\n"
+        ' from measured inputs with native uncertainty propagation; independent inputs.\n'
         f"{pdoc}"
         f"{cdoc}"
         "\n     * @return "
@@ -249,8 +247,7 @@ def emit_record(
         "invalid or the native call fails\n     */\n    public "
         "static Uncertain[] "
         f"{name}"
-        "Propagate(double[] values, double[] stdDevs, "
-        "double[][] correlation"
+        'Propagate(double[] values, double[] stdDevs, double[][] correlation'
         f"{cpar_decl}"
         ") {\n        return propagateRecord("
         f"{const}"
@@ -299,13 +296,13 @@ def main() -> None:
         names = ", ".join('"' + r + '"' for r in reals)
         out.extend(
             (
-                "    private static final MethodHandle "
+                ("    private static final MethodHandle "
                 f"{const}"
                 ' = NativeLibrary.bindPropagate("'
                 f"{c_name}"
                 '_propagate", '
                 f"{('true' if code else 'false')}"
-                ");",
+                ");"),
                 f"    private static final String[] {const}_INPUTS = {{{names}}};\n",
             )
         )
@@ -322,8 +319,7 @@ def main() -> None:
             (
                 "\n     * @param "
                 f"{code}"
-                " explicit branch or regime code, as in the plain call "
-                "(never uncertain)"
+                ' explicit branch or regime code, as in the plain call (never uncertain)'
             )
             if code
             else ""
@@ -334,8 +330,7 @@ def main() -> None:
         out.append(
             "    /**\n     * Computes "
             f"{name}"
-            " from measured inputs with native uncertainty "
-            "propagation; independent inputs.\n"
+            ' from measured inputs with native uncertainty propagation; independent inputs.\n'
             f"{pdoc}"
             f"{cdoc}"
             "\n     * @return value, standard deviation, gradient in "
@@ -369,8 +364,7 @@ def main() -> None:
             "the native call fails\n     */\n    public static "
             "Uncertain "
             f"{name}"
-            "Propagate(double[] values, double[] stdDevs, "
-            "double[][] correlation"
+            'Propagate(double[] values, double[] stdDevs, double[][] correlation'
             f"{cpar_decl}"
             ") {\n        return propagate("
             f"{const}"

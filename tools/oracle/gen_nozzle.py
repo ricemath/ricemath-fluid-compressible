@@ -9,11 +9,12 @@ Relations are derived from mass flow = density * speed * area with the isentropi
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from mpmath import mp, mpf, sqrt
-from mpmath.ctx_mp_python import _mpf
 
-Real = _mpf | int
+# mpmath installs arithmetic methods dynamically; its number type is untyped.
+Real = Any
 
 mp.dps = 30
 G0 = mpf("9.80665")
