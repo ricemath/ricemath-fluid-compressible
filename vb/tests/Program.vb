@@ -102,9 +102,9 @@ Module Program
         Next
         Check(count > 20, "too few array rows")
         Dim plain As Double() = Compressible.ShockPolarVelocity(1.4, 2.0, 0.9)
-        Dim measured As Uncertain() = Compressible.ShockPolarVelocity(New Measured(1.4, 0.0), New Measured(2.0, 0.0), New Measured(0.9, 0.0))
-        Check(plain.Length = 2 AndAlso measured.Length = 2, "result array length")
-        Check(plain(0) = measured(0).Value AndAlso plain(1) = measured(1).Value, "array result differs from measured value")
+        Dim withError As Uncertain() = Compressible.ShockPolarVelocity(New Measured(1.4, 0.0), New Measured(2.0, 0.0), New Measured(0.9, 0.0))
+        Check(plain.Length = 2 AndAlso withError.Length = 2, "result array length")
+        Check(plain(0) = withError(0).Value AndAlso plain(1) = withError(1).Value, "array result differs from measured value")
         Console.WriteLine($"array: {count} rows and one array result")
     End Sub
 
