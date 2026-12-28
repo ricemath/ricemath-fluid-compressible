@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/fluid-compressible",
+    "description": "Compressible gas flow: isentropic flow, shocks, expansion fans, Fanno and Rayleigh flow, nozzles and pipelines, over the C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\FluidCompressible\\": "src/"
+        }
+    }
+}
