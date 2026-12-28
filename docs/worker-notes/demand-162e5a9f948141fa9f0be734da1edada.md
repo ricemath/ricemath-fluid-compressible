@@ -1,0 +1,4 @@
+Task: clear the listed lint findings while preserving behavior and public signatures.
+Read PLAN.md, AGENTS.md and provenance before code changes; use repository lint configuration.
+Fix listed Python, JavaScript and Go sites, then reduce only the corresponding baselines.
+Run focused gate steps within the session budget; the factory runs the full gate.
