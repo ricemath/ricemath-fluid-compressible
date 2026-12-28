@@ -1,7 +1,5 @@
 /* C99 tests of the uncertain calls: reference replay, linked inputs, limits, errors and four threads.
  * Usage: uncertain_calls <path of tests/data/uncertain_reference.tsv>. Exit code 0 when all checks pass. */
-/* The POSIX feature macro is required by pthread.h under -std=c99. The NOLINT stays: the macro name is reserved by C and cannot be renamed, and the build flags of the gate are outside this row. */
-#define _POSIX_C_SOURCE 200809L
 #include <math.h>
 #include <stdint.h>
 #include <pthread.h>
