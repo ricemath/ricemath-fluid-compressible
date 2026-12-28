@@ -638,6 +638,7 @@ dotnet restore csharp/replay/RiceMath.FluidCompressible.Replay.csproj --nologo -
 dotnet build csharp/replay/RiceMath.FluidCompressible.Replay.csproj --no-restore --nologo -v q -warnaserror -p:PackageVersionUnderTest="$version"
 env -u RICEMATH_FLUID_COMPRESSIBLE_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
   timeout 60 dotnet target/csharp/bin/RiceMath.FluidCompressible.Replay/Debug/net10.0/RiceMath.FluidCompressible.Replay.dll
+bash csharp/pack.sh
 
 step "R package: install and test"
 mkdir -p target/r-lib

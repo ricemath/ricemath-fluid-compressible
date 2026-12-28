@@ -6,18 +6,22 @@
     <PackageId>RiceMath.FluidCompressible</PackageId>
     <Version>0.1.2</Version>
     <Description>Perfect-gas compressible flow functions over the ricemath C library.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>compressible-flow;gas-dynamics;aerospace;nozzle;shock</PackageTags>
     <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-compressible</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <!-- Folder with runtimes/&lt;rid&gt;/native/ made by the build of the C library. -->
+    <!-- Folder with runtimes/&lt;rid&gt;/native/ made by the build of the C library. The gate pack uses this and sets no NativeDir. -->
     <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native/</NativeStage>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <None Include="$(NativeStage)runtimes/**/native/*" Pack="true" PackagePath="runtimes" Link="native/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- NativeDir is &lt;rid&gt;/native/&lt;file&gt;, the folder csharp/pack.sh passes. RecursiveDir already ends with native/. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Link="nativedir/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
