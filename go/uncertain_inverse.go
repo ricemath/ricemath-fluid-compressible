@@ -23,7 +23,7 @@ const (
 )
 
 // gradNsPt is [d/dgamma, d/dM] of the normal-shock total pressure ratio with value s.v.
-func gradNsPt(s *smoothTerms) [2]float64 {
+func gradNsPt(s smoothTerms) [2]float64 {
 	w := s.m*s.m - 1
 	p := 1 + 2*s.g/s.gp1*w
 	den := s.gm1 + 2*s.r
@@ -57,7 +57,7 @@ func invForward(k invKind, y, g, m float64) [2]float64 {
 	case iFannoP:
 		return gradFannoP(s)
 	case iNsPt:
-		return gradNsPt(&s)
+		return gradNsPt(s)
 	}
 	return [2]float64{}
 }
