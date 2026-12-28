@@ -10,3 +10,4 @@ Go tests pass (14.5 s). Bibliography test suite passes (11 tests); export parser
 Generator long templates now split into adjacent literals with expression order preserved. Shell-free subprocess helpers added; checking their existing callers.
 Most Python findings cleared; checked Go errors, pointer-based smooth gradient inputs, and preserved seam arithmetic. Focused validation is now running.
 Generator output comparison started using captured writes only. Public discharge signature and seeded oracle RNG retained to preserve compatibility and reference generation.
+Initial source comparison was blocked by the git-show wrapper truncating large blobs; use complete blob reads for byte comparison. No fixture data changed.
