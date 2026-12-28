@@ -694,14 +694,15 @@ test("platform workflows retain the template matrices and library replay", () =>
   );
 });
 
-test("nuget workflow publishes only on a v tag, from the nuget environment, with pinned actions", () => {
-  // Given nuget.yml, when it is read, then only a v* tag publishes and each action has a full commit id.
+test("nuget workflow builds and uploads the artifact only, with pinned actions", () => {
+  // Given nuget.yml, when it is read, then it uploads the artifact nuget-package, has no publish step or key, and each action has a full commit id.
   const text = readFileSync(new URL("./nuget.yml", import.meta.url), "utf8");
   assert.match(text, /tags: \['v\*'\]/);
-  assert.match(text, /ref, 'refs\/tags\/v'/);
-  assert.match(text, /environment: nuget\n/);
-  assert.equal((text.match(/dotnet nuget push/g) ?? []).length, 1);
-  assert.match(text, /secret NUGET_API_KEY is not set/);
+  assert.match(text, /name: nuget-package/);
+  assert.doesNotMatch(text, /nuget push/);
+  assert.doesNotMatch(text, /NUGET_API_KEY/);
+  assert.doesNotMatch(text, /environment:/);
+  assert.doesNotMatch(text, /id-token/);
   assert.doesNotMatch(text, /uses:\s*ricemath\//);
   for (const line of text.split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
     assert.match(line, /@[a-f0-9]{40} # \S/, line);
