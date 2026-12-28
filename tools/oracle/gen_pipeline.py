@@ -40,7 +40,7 @@ POWER = {
 }
 
 
-def flow(i: int, v: dict):
+def flow(i: int, v: dict) -> str:
     """Return Q of formula i (Weymouth first, IGT last) in m^3/s at the standard state."""
     sg, t, length, d, e = v["sg"], v["t"], v["length"], v["d"], v["e"]
     dp2 = v["p1"] ** 2 - v["p2"] ** 2
@@ -80,7 +80,7 @@ def flow(i: int, v: dict):
     )
 
 
-def lit(v) -> str:
+def lit(v: str) -> str:
     """Format a number as a Rust f64 literal with digit groups of three."""
     text = repr(float(v))
     mant, _, exp = text.partition("e")

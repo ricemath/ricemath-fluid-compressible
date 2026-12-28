@@ -23,7 +23,8 @@ METHOD = "# Methods\n\n## alpha\n\nText.\n"
 class Sample:
     """A small repository in a temporary folder."""
 
-    def __init__(self, funcs, gaps="", first="", method=METHOD, works=WORKS):
+    def __init__(self, funcs: str, gaps: str="", first: str="", method: str=METHOD, works: str=WORKS) -> None:
+        """Create a temporary repository containing the sample inputs."""
         self.dir = Path(tempfile.mkdtemp())
         for d in ("src", "spec", "docs/bibliography", "docs/methods", "docs/pages"):
             (self.dir / d).mkdir(parents=True)
@@ -35,7 +36,7 @@ class Sample:
         (self.dir / "docs/bibliography/first-gaps.txt").write_text(first)
         (self.dir / "README.md").write_text("# R\n\nText\n\n## Release notes\n")
 
-    def faults(self):
+    def faults(self) -> list[str]:
         """Faults of the check, with the files that --write makes first written."""
         reg = bib.load(self.dir)
         try:
@@ -46,7 +47,8 @@ class Sample:
             (self.dir / p).write_text(text)
         return bib.check(self.dir)
 
-    def close(self):
+    def close(self) -> None:
+        """Return close."""
         shutil.rmtree(self.dir)
 
 
@@ -55,31 +57,40 @@ BETA = '["beta"]\nkind = "algorithm"\nmethod = "docs/methods/m.md#alpha"\n'
 
 
 class CheckTest(unittest.TestCase):
-    def run_sample(self, *args, **kw):
+    """Represent CheckTest."""
+
+    def run_sample(self, *args: str, **kw: str) -> list[str]:
+        """Return run sample."""
         s = Sample(*args, **kw)
         self.addCleanup(s.close)
         return s.faults()
 
-    def test_good_sample_passes(self):
+    def test_good_sample_passes(self) -> None:
+        """Check good sample passes."""
         assert self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n") == []
 
-    def test_function_without_entry_fails_and_names_it(self):
+    def test_function_without_entry_fails_and_names_it(self) -> None:
+        """Check function without entry fails and names it."""
         bad = self.run_sample(ALPHA)
         assert any(b.startswith("beta: no entry") for b in bad), bad
 
-    def test_incomplete_function_must_be_in_gap_list(self):
+    def test_incomplete_function_must_be_in_gap_list(self) -> None:
+        """Check incomplete function must be in gap list."""
         bad = self.run_sample(ALPHA + BETA)
         assert any(b.startswith("beta: not complete") for b in bad), bad
 
-    def test_complete_function_in_gap_list_fails(self):
+    def test_complete_function_in_gap_list_fails(self) -> None:
+        """Check complete function in gap list fails."""
         bad = self.run_sample(ALPHA + BETA, "alpha\tx\nbeta\tx\n", "alpha\nbeta\n")
         assert any(b.startswith("alpha: complete") for b in bad), bad
 
-    def test_gap_name_not_in_first_gaps_fails(self):
+    def test_gap_name_not_in_first_gaps_fails(self) -> None:
+        """Check gap name not in first gaps fails."""
         bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "")
         assert any("not in first-gaps.txt" in b for b in bad), bad
 
-    def test_name_not_in_src_fails(self):
+    def test_name_not_in_src_fails(self) -> None:
+        """Check name not in src fails."""
         bad = self.run_sample(
             ALPHA + BETA + '["gamma"]\nkind = "derived"\nmethod = "x.md#y"\n',
             "beta\tx\n",
@@ -87,7 +98,8 @@ class CheckTest(unittest.TestCase):
         )
         assert any(b.startswith("gamma: the function does not exist") for b in bad), bad
 
-    def test_ref_without_work_fails(self):
+    def test_ref_without_work_fails(self) -> None:
+        """Check ref without work fails."""
         beta = (
             BETA
             + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
@@ -95,7 +107,8 @@ class CheckTest(unittest.TestCase):
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         assert any("names no work" in b for b in bad), bad
 
-    def test_missing_via_fails(self):
+    def test_missing_via_fails(self) -> None:
+        """Check missing via fails."""
         beta = (
             BETA
             + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
@@ -103,17 +116,20 @@ class CheckTest(unittest.TestCase):
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         assert any("needs `via`" in b for b in bad), bad
 
-    def test_missing_heading_fails(self):
+    def test_missing_heading_fails(self) -> None:
+        """Check missing heading fails."""
         bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "beta\n", method="# Methods\n")
         assert any("heading" in b and b.startswith("alpha") for b in bad), bad
 
-    def test_direct_ref_without_locator_fails(self):
+    def test_direct_ref_without_locator_fails(self) -> None:
+        """Check direct ref without locator fails."""
         for read in ("direct", "via"):
             ref = f'refs = [{{ work = "w1", via = "w1", locator = "missing", read = "{read}", role = "formula" }}]\n'
             bad = self.run_sample(ALPHA + BETA + ref, "beta\tx\n", "beta\n")
             assert any(f"a {read} ref needs a locator" in b for b in bad), bad
 
-    def test_written_file_that_differs_fails(self):
+    def test_written_file_that_differs_fails(self) -> None:
+        """Check written file that differs fails."""
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
         self.addCleanup(s.close)
         assert s.faults() == []

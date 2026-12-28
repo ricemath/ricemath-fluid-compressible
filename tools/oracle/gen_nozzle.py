@@ -7,6 +7,8 @@ Relations are derived from mass flow = density * speed * area with the isentropi
 """
 
 import sys
+from collections.abc import Callable
+from pathlib import Path
 
 from mpmath import mp, mpf, sqrt
 
@@ -14,27 +16,31 @@ mp.dps = 30
 G0 = mpf("9.80665")
 
 
-def fpar(k, m):
+def fpar(k: mpf, m: mpf) -> mpf:
+    """Return fpar."""
     return sqrt(k) * m * (1 + (k - 1) / 2 * m * m) ** (-(k + 1) / (2 * (k - 1)))
 
 
-def pr(k, m):  # p/p0
+def pr(k: mpf, m: mpf) -> mpf:  # p/p0
+    """Return pr."""
     return (1 + (k - 1) / 2 * m * m) ** (-k / (k - 1))
 
 
-def arat(k, m):
+def arat(k: mpf, m: mpf) -> mpf:
+    """Return arat."""
     return (1 / m) * ((2 / (k + 1)) * (1 + (k - 1) / 2 * m * m)) ** (
         (k + 1) / (2 * (k - 1))
     )
 
 
-def ptr(k, m):
+def ptr(k: mpf, m: mpf) -> mpf:
+    """Return ptr."""
     return ((k + 1) * m * m / ((k - 1) * m * m + 2)) ** (k / (k - 1)) * (
         (k + 1) / (2 * k * m * m - (k - 1))
     ) ** (1 / (k - 1))
 
 
-def bisect(f, lo, hi, target, increasing):
+def bisect(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, target: mpf, increasing: bool) -> mpf:
     """Own root finder: f(x) = target on [lo, hi], f monotone."""
     for _ in range(300):
         mid = (lo + hi) / 2
@@ -45,32 +51,37 @@ def bisect(f, lo, hi, target, increasing):
     return (lo + hi) / 2
 
 
-def machs(k, ar):
+def machs(k: mpf, ar: mpf) -> tuple[mpf, mpf]:
+    """Return machs."""
     sub = bisect(lambda m: arat(k, m), mpf("1e-9"), mpf(1), ar, False)
     sup = bisect(lambda m: arat(k, m), mpf(1), mpf(100), ar, True)
     return sub, sup
 
 
-def ratios(k, ar):
+def ratios(k: mpf, ar: mpf) -> tuple[mpf, mpf, mpf, mpf]:
+    """Return ratios."""
     m1, m3 = machs(k, ar)
     r1, r3 = pr(k, m1), pr(k, m3)
     r2 = r3 * (1 + 2 * k / (k + 1) * (m3 * m3 - 1))
     return r1, r2, r3, m3
 
 
-def cf(k, ar, amb):
+def cf(k: mpf, ar: mpf, amb: mpf) -> mpf:
+    """Return cf."""
     _r1, _r2, r3, m3 = ratios(k, ar)
     mom = fpar(k, 1) * m3 * sqrt(k) * (1 + (k - 1) / 2 * m3 * m3) ** (-mpf(1) / 2)
     return mom + (r3 - amb) * ar
 
 
-def fmt(*v):
+def fmt(*v: mpf | int | str) -> str:
+    """Return fmt."""
     return "\t".join(
         str(x) if isinstance(x, (str, int)) else str(mp.nstr(x, 25)) for x in v
     )
 
 
-def shock_row(k, ar, x):
+def shock_row(k: mpf, ar: mpf, x: mpf) -> tuple[str, str]:
+    """Return shock row."""
     me = bisect(
         lambda m: fpar(k, m) / pr(k, m),
         mpf("1e-9"),
@@ -83,7 +94,8 @@ def shock_row(k, ar, x):
     return ("shock", fmt(k, ar, x, ms, arat(k, ms), me, pt))
 
 
-def gas_rows(k, ars):
+def gas_rows(k: mpf, ars: list[mpf]) -> list[tuple[str, str]]:
+    """Return gas rows."""
     rows = []
     crit = (2 / (k + 1)) ** (k / (k - 1))
     rows.append(("critical", fmt(k, crit)))
@@ -109,7 +121,8 @@ def gas_rows(k, ars):
     return rows
 
 
-def flow_rows():
+def flow_rows() -> list[tuple[str, str]]:
+    """Return flow rows."""
     rows = []
     for k, t0, r in (
         (mpf("1.2"), 3000, 400),
@@ -133,14 +146,15 @@ def flow_rows():
     return rows
 
 
-def main(path):
+def main(path: Path) -> None:
+    """Run the generator or checker."""
     rows = []
     ars = [mpf(x) for x in ("1.001", "1.5", "2", "5", "10", "100")]
     for x in ("1.1", "1.2", "1.3", "1.4", "1.5", "1.67"):
         rows.extend(gas_rows(mpf(x), ars))
     rows.append(shock_row(mpf("1.4"), mpf(2), mpf("0.7")))
     rows.extend(flow_rows())
-    with open(path, "w") as fh:
+    with Path(path).open("w") as fh:
         fh.write(
             "# Made by tools/oracle/gen_nozzle.py (mpmath, 30 digits). Do not edit by hand.\n"
         )

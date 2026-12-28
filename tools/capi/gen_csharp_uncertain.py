@@ -15,16 +15,19 @@ HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 RECORDS = {}
 
 
-def pascal(name):
+def pascal(name: str) -> str:
+    """Return pascal."""
     return "".join(p.capitalize() for p in name.split("_"))
 
 
-def camel(name):
+def camel(name: str) -> str:
+    """Return camel."""
     p = pascal(name)
     return p[0].lower() + p[1:]
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     text = HEADER.read_text()
     pattern = re.compile(
         r"int32_t rm_comp_(\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);"

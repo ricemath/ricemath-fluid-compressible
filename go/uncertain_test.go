@@ -109,7 +109,7 @@ func TestUncertainJumpAvailability(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := p
-	err := ApplySeams(&p, Seam{Input: "x", Sides: []SeamSide{{0, []float64{1}}, {0.5, []float64{1}}}})
+	err = ApplySeams(&p, Seam{Input: "x", Sides: []SeamSide{{0, []float64{1}}, {0.5, []float64{1}}}})
 	var ue *UnavailableError
 	require(t, errors.As(err, &ue) && p.Output == before.Output && p.Output.Warning == nil, err)
 

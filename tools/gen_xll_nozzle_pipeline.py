@@ -113,6 +113,7 @@ def arg_text(args: list[tuple[str, str]]) -> str:
 
 
 def main() -> None:
+    """Run the generator or checker."""
     rows, table = [], []
     for name, args, out in functions():
         shape = shape_of(name, args, out)

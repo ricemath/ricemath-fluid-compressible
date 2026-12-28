@@ -75,7 +75,8 @@ RECORD_OUTS = {
 }
 
 
-def parse():
+def parse() -> str:
+    """Return parse."""
     funcs = []
     text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
     for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", text):
@@ -89,7 +90,8 @@ def parse():
     return funcs
 
 
-def render():
+def render() -> str:
+    """Return render."""
     lines = [FIXED.rstrip("\n")]
     for name, n, code in parse():
         c = "RM-" + name.upper().replace("_", "-") + "-U"
@@ -101,7 +103,8 @@ def render():
     return "\n".join(lines) + "\n"
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     text = render()
     if "--check" in sys.argv:
         return 0 if OUT.exists() and OUT.read_text() == text else 1

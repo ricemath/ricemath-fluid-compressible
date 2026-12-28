@@ -8,6 +8,7 @@ are not read. Run `python3 -I tools/check_user_text.py --self-test` for the self
 
 import re
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +25,8 @@ CITATION = re.compile(r"^\s*-?\s*(source|via|read|locator|note):")
 DOC_COMMENT = re.compile(r"^\s*(//!|///)")
 
 
-def problems(line):
+def problems(line: str) -> list[str]:
+    """Return problems."""
     found = []
     if PLAN_ROW.search(line):
         found.append("`plan row` is not allowed in user text")
@@ -35,7 +37,8 @@ def problems(line):
     return found
 
 
-def scan_lines(lines, name, keep=None):
+def scan_lines(lines: list[str], name: str, keep: Callable[[str], bool] | None=None) -> list[str]:
+    """Return scan lines."""
     bad = []
     in_code = False
     for number, line in enumerate(lines, 1):
@@ -49,7 +52,8 @@ def scan_lines(lines, name, keep=None):
     return bad
 
 
-def targets():
+def targets() -> list[Path]:
+    """Return targets."""
     files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
     files += sorted(ROOT.glob("*/README.md"))
     files += sorted((ROOT / "docs").glob("*.md"))
@@ -61,11 +65,13 @@ def targets():
     return [f for f in files if f.is_file() and rel(f) not in WORK_NOTES]
 
 
-def rel(path):
+def rel(path: Path) -> str:
+    """Return rel."""
     return path.relative_to(ROOT).as_posix()
 
 
-def check_repo():
+def check_repo() -> list[str]:
+    """Return check repo."""
     bad = []
     for path in targets():
         if path.suffix in (".md", ".html", ".txt", ".rst", ".yaml"):
@@ -84,7 +90,8 @@ def check_repo():
     return bad
 
 
-def self_test():
+def self_test() -> None:
+    """Return self test."""
     assert problems("see the plan row FLUID-3"), "plan row must fail"
     assert problems("Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`"), (
         "task name must fail"
@@ -100,7 +107,8 @@ def self_test():
     print("check_user_text: self-test passed")
 
 
-def main():
+def main() -> int:
+    """Run the generator or checker."""
     if "--self-test" in sys.argv:
         self_test()
         return 0

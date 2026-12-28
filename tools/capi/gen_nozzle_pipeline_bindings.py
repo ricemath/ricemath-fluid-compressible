@@ -148,16 +148,19 @@ FIELDS = [
 DOC_PLAIN = re.compile(r"^#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)")
 
 
-def camel(name):
+def camel(name: str) -> str:
+    """Return camel."""
     head, *rest = name.split("_")
     return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
-def pascal(name):
+def pascal(name: str) -> str:
+    """Return pascal."""
     return "".join(p[:1].upper() + p[1:] for p in name.split("_"))
 
 
-def parse(text):
+def parse(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Return parse."""
     funcs = {}
     for m in re.finditer(r"int32_t rm_comp_(\w+)\(([^;]*)\);", text):
         name, raw = m.group(1), m.group(2)
@@ -176,7 +179,8 @@ def parse(text):
     return funcs
 
 
-def plain_words():
+def plain_words() -> dict[str, str]:
+    """Return plain words."""
     out, cur = {}, None
     for line in FUNCTIONS.read_text().splitlines():
         h = DOC_PLAIN.match(line)
@@ -188,18 +192,20 @@ def plain_words():
     return out
 
 
-def split(params):
+def split(params: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], str]:
     """Return (scalar inputs, out kind) for a header function."""
     ins = [p for p in params if p[1] not in ("out", "detail")]
     out = next(p for p in params if p[1] == "out")
     return ins, out[0]
 
 
-def build(funcs):
+def build(funcs: dict[str, list[tuple[str, str]]]) -> dict[str, list[tuple[str, str]]]:
+    """Return build."""
     return {n: p for n, p in funcs.items() if not n.endswith("_f32")}
 
 
-def java_params(ins, single):
+def java_params(ins: list[tuple[str, str]], single: bool) -> str:
+    """Return java params."""
     parts = []
     for decl, ident in ins:
         if decl.startswith("rm_comp_pipeline_input"):
@@ -213,7 +219,8 @@ def java_params(ins, single):
     return ", ".join(parts)
 
 
-def doc_lines(name, ins, single, indent):
+def doc_lines(name: str, ins: list[tuple[str, str]], single: bool, indent: str) -> list[str]:
+    """Return doc lines."""
     out = []
     for _decl, ident in ins:
         if single:
@@ -226,7 +233,8 @@ def doc_lines(name, ins, single, indent):
     return out
 
 
-def java_ret(name, out_kind, single):
+def java_ret(name: str, out_kind: str, single: bool) -> str:
+    """Return java ret."""
     if name == "nozzle_regime":
         return "int"
     kind = "float" if single else "double"
@@ -284,7 +292,8 @@ JAVA_PRELUDE = [
 ]
 
 
-def java_body(name, ins, single, const, count):
+def java_body(name: str, ins: list[tuple[str, str]], single: bool, const: str, count: int) -> str:
+    """Return java body."""
     num = "float" if single else "double"
     args = ", ".join(
         camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input")
@@ -311,7 +320,8 @@ def java_body(name, ins, single, const, count):
     )
 
 
-def java_function(name, params):
+def java_function(name: str, params: list[tuple[str, str]]) -> str:
+    """Return java function."""
     lines = []
     ins, out_kind = split(params)
     pipeline = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
@@ -357,7 +367,8 @@ def java_function(name, params):
     return lines
 
 
-def java_block(base):
+def java_block(base: dict[str, list[tuple[str, str]]]) -> str:
+    """Return java block."""
     lines = [BEGIN, "", *JAVA_PRELUDE]
     for name, params in base.items():
         lines += java_function(name, params)
@@ -365,7 +376,8 @@ def java_block(base):
     return "\n".join(lines) + "\n"
 
 
-def cs_type(decl, single):
+def cs_type(decl: str, single: bool) -> str:
+    """Return cs type."""
     if decl.startswith("rm_comp_pipeline_input"):
         return "PipelineInputF32" if single else "PipelineInput"
     if decl == "int32_t":
@@ -373,7 +385,8 @@ def cs_type(decl, single):
     return "float" if single else "double"
 
 
-def cs_native(base):
+def cs_native(base: dict[str, list[tuple[str, str]]]) -> str:
+    """Return cs native."""
     out = [
         "using System.Runtime.InteropServices;",
         "",
@@ -426,7 +439,8 @@ def cs_native(base):
     return "\n".join(out)
 
 
-def cs_api(base):
+def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
+    """Return cs api."""
     out = [
         "namespace RiceMath.FluidCompressible;",
         "",
@@ -498,18 +512,21 @@ def cs_api(base):
     return "\n".join(out)
 
 
-def section(name, params, plain, lang):
+def section(name: str, params: list[tuple[str, str]], plain: dict[str, str], lang: str) -> str:
+    """Return section."""
     ins, _ = split(params)
     java = lang == "java"
     fn = camel(name) if java else pascal(name)
     count = COUNTS.get(name, 1)
 
-    def sig(single):
+    def sig(single: bool) -> str:
+        """Return sig."""
         if java:
             return java_params(ins, single)
         return ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
 
-    def ret(single):
+    def ret(single: bool) -> str:
+        """Return ret."""
         num = "float" if single else "double"
         if name == "nozzle_regime":
             return "int"
@@ -565,7 +582,8 @@ EXAMPLE_ARGS = {
 }
 
 
-def example(name, params, lang):
+def example(name: str, params: list[tuple[str, str]], lang: str) -> str:
+    """Return example."""
     ins, _ = split(params)
     args = []
     for d, i in ins:
@@ -610,7 +628,8 @@ def example(name, params, lang):
     ]
 
 
-def readme_sections(base, words, lang):
+def readme_sections(base: dict[str, list[tuple[str, str]]], words: dict[str, str], lang: str) -> str:
+    """Return readme sections."""
     out = []
     for name, params in base.items():
         plain = words.get(name) or "**In plain words:** " + PLAIN[name]
@@ -620,7 +639,8 @@ def readme_sections(base, words, lang):
     return "\n".join(out)
 
 
-def update_readme(path, base, words, lang, anchor):
+def update_readme(path: Path, base: dict[str, list[tuple[str, str]]], words: dict[str, str], lang: str, anchor: str) -> None:
+    """Return update readme."""
     text = path.read_text()
     # drop old sections of these functions, then insert the new ones before the anchor
     names = [camel(n) if lang == "java" else pascal(n) for n in base]
@@ -630,7 +650,8 @@ def update_readme(path, base, words, lang, anchor):
     at = text.index(anchor)
     text = text[:at] + new + text[at:]
 
-    def fix(m):
+    def fix(m: re.Match[str]) -> str:
+        """Return fix."""
         raw = m.group(1).strip()
         end = "." if raw.endswith(".") else ""
         items = [x.strip() for x in raw.rstrip(".").split(",")]
@@ -641,7 +662,8 @@ def update_readme(path, base, words, lang, anchor):
     path.write_text(text)
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     funcs = parse(HEADER.read_text())
     base = build(funcs)
     words = plain_words()

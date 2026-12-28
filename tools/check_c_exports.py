@@ -20,7 +20,7 @@ import sys
 NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 
 
-def exported_names(library, platform=None):
+def exported_names(library: str, platform: str=None) -> set[str]:
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
         msg = "nm is not installed"
@@ -49,7 +49,7 @@ def exported_names(library, platform=None):
     return names
 
 
-def strip_comments_and_preprocessor(text):
+def strip_comments_and_preprocessor(text: str) -> str:
     """Remove comments, line continuations, and preprocessor lines from C header text."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
@@ -65,7 +65,7 @@ def strip_comments_and_preprocessor(text):
     return text
 
 
-def _statement_start(text, pos):
+def _statement_start(text: str, pos: int) -> int:
     """Index where the statement that contains pos starts (after the last ; { or })."""
     start = 0
     for ch in ";{}":
@@ -73,7 +73,7 @@ def _statement_start(text, pos):
     return start
 
 
-def _matching_close(text, open_index):
+def _matching_close(text: str, open_index: int) -> int | None:
     """Index of the parenthesis that closes the one at open_index, or None."""
     depth = 0
     for index in range(open_index, len(text)):
@@ -86,7 +86,7 @@ def _matching_close(text, open_index):
     return None
 
 
-def _is_declaration(clean, match):
+def _is_declaration(clean: str, match: re.Match[str]) -> bool:
     """Return True when the rm_ call at match is a file-level declaration, not a typedef, static function or definition."""
     pos = match.start()
     prefix = clean[:pos]
@@ -101,7 +101,7 @@ def _is_declaration(clean, match):
     return not clean[end + 1 :].lstrip().startswith("{")
 
 
-def declared_names(text):
+def declared_names(text: str) -> set[str]:
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
     return {
@@ -111,7 +111,8 @@ def declared_names(text):
     }
 
 
-def header_names(paths):
+def header_names(paths: list[str]) -> set[str]:
+    """Return header names."""
     names = set()
     for path in paths:
         with open(path, encoding="utf-8") as handle:
@@ -119,7 +120,8 @@ def header_names(paths):
     return names
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the generator or checker."""
     if len(argv) < 3:
         print(
             "usage: check_c_exports.py <static-library> <header> [<header> ...]",

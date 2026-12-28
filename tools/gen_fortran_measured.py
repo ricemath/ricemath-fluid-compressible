@@ -19,7 +19,8 @@ PROC_BEGIN = "  ! BEGIN GENERATED MEASURED PROCEDURES (tools/gen_fortran_measure
 PROC_END = "  ! END GENERATED MEASURED PROCEDURES"
 
 
-def parse():
+def parse() -> list[tuple[str, list[str], str | None]]:
+    """Return parse."""
     funcs = []
     for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", HEADER.read_text()):
         name, args = m.group(1), m.group(2)
@@ -35,7 +36,8 @@ def parse():
     return funcs
 
 
-def strip(text, begin, end):
+def strip(text: str, begin: str, end: str) -> str:
+    """Return strip."""
     out, skip = [], False
     for line in text.split("\n"):
         if line == begin:
@@ -48,10 +50,12 @@ def strip(text, begin, end):
 
 
 def _lines(text: str) -> list[str]:
+    """Return  lines."""
     return text.split("\n")
 
 
-def spec(funcs):
+def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
+    """Return spec."""
     s = [SPEC_BEGIN]
     s += _lines("""  public :: measured, measured_result, note_text
   integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7
@@ -119,7 +123,8 @@ def spec(funcs):
     return "\n".join(s)
 
 
-def procs(funcs):
+def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
+    """Return procs."""
     s = [PROC_BEGIN]
     s += _lines("""  ! The text of a note (the note component of a measured_result).
   function note_text(note) result(text)
@@ -202,7 +207,8 @@ def procs(funcs):
     return "\n".join(s)
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     funcs = parse()
     text = strip(strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END)
     lines: list[str] = _lines(text)

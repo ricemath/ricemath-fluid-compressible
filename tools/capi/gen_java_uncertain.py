@@ -154,12 +154,14 @@ HELPER = """
 """
 
 
-def camel(c_name):
+def camel(c_name: str) -> str:
+    """Return camel."""
     parts = c_name[len("rm_comp_") :].split("_")
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
-def emit_record(c_name, name, reals, code, const, outs):
+def emit_record(c_name: str, name: str, reals: list[str], code: str, const: str, outs: list[str]) -> str:
+    """Return emit record."""
     names = ", ".join('"' + r + '"' for r in reals)
     onames = ", ".join('"' + o + '"' for o in outs)
     b = "true" if code else "false"
@@ -206,7 +208,8 @@ def emit_record(c_name, name, reals, code, const, outs):
 """
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
     pattern = re.compile(
         r"int32_t (rm_comp_\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);"

@@ -29,7 +29,7 @@ MODULES = {
 }
 
 
-def header_names():
+def header_names() -> list[str]:
     """Return the sorted rm_ names declared in the headers."""
     names = set()
     for path in HEADERS:
@@ -50,7 +50,7 @@ def header_names():
     return sorted(names)
 
 
-def module_of(name):
+def module_of(name: str) -> str:
     """Return the module prefix of the Rust function that has this C name."""
     pattern = re.compile(r"\b" + re.escape(name) + r"\b")
     for file, prefix in MODULES.items():
@@ -61,7 +61,7 @@ def module_of(name):
     raise SystemExit(msg)
 
 
-def render():
+def render() -> str:
     """Return the text of keep.rs."""
     names = header_names()
     if not names:
@@ -87,7 +87,8 @@ def render():
     return "\n".join(lines) + "\n"
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the generator or checker."""
     text = render()
     target = OUT
     if "--file" in argv:

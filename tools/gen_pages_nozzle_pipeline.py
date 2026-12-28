@@ -82,6 +82,8 @@ RUST_NAME = {
 
 
 class Input(ctypes.Structure):
+    """Represent Input."""
+
     _fields_ = [(f, ctypes.c_double) for f in xg.FIELDS]
 
 
@@ -137,10 +139,11 @@ def evaluate(
 
 
 def num(x: float) -> str:
+    """Return num."""
     return f"{x:.12g}"
 
 
-def body(head, inputs, units, result, arrnote, call, example_block, lang_note):
+def body(head: str, inputs: str, units: str, result: str, arrnote: str, call: str, example_block: str, lang_note: str) -> str:
     """Return one page section."""
     return (
         head
@@ -273,7 +276,8 @@ def sections(
     new = {}
     mark = f"### {name}\n"
 
-    def make(call, block, note):
+    def make(call: str, block: str, note: str) -> str:
+        """Return make."""
         return body(head, inputs, units, result, arrnote, call, block, note)
 
     if mark not in texts["fortran"]:
@@ -332,6 +336,7 @@ def insert(key: str, text: str, add: str) -> str:
 
 
 def main() -> None:
+    """Run the generator or checker."""
     lib = ctypes.CDLL(
         str(ROOT / "target/release/libricemath_fluid_compressible_capi.so")
     )
