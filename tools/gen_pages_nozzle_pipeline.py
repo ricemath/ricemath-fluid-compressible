@@ -1,13 +1,16 @@
-"""Write the page sections of the nozzle, compression and pipeline functions for Fortran, COBOL and the XLL.
+"""Write the page sections of the nozzle, compression and pipeline functions for Fortran, COBOL and
+the XLL.
 
-Input: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h, ..._pipe_flow.h, docs/pages/functions.md
-and the built C library (target/release). Output: sections in fortran/README.md, cobol/README.md and
-docs/excel-xll.md (a section that exists is not written again). The words come from functions.md; the example
+Input: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h, ..._pipe_flow.h,
+docs/pages/functions.md
+and the built C library (target/release). Output: sections in fortran/README.md, cobol/README.md
+and
+docs/excel-xll.md (a section that exists is not written again). The words come from
+functions.md; the example
 results are computed by the C library, never typed.
 
 Run from the repository root after cargo build --release -p ricemath-fluid-compressible-capi:
-python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)
-"""
+python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)"""
 
 import ctypes
 import re
@@ -349,8 +352,9 @@ def main() -> None:
     texts = {k: p.read_text() for k, p in pages.items()}
     new = {k: [] for k in pages}
     for name, args, out_type in xg.functions():
-        for key, sec in sections(lib, ref, texts, name, args, out_type).items():
-            new[key].append(sec)
+        new[key].extend(
+            sec for (key, sec) in sections(lib, ref, texts, name, args, out_type).items()
+        )
     for key, path in pages.items():
         add = "".join(new[key])
         if add:

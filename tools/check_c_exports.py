@@ -88,7 +88,8 @@ def _matching_close(text: str, open_index: int) -> int | None:
 
 
 def _is_declaration(clean: str, match: re.Match[str]) -> bool:
-    """Return True when the rm_ call at match is a file-level declaration, not a typedef, static function or definition."""
+    """Return True when the rm_ call at match is a file-level declaration, not a typedef, static
+    function or definition."""
     pos = match.start()
     prefix = clean[:pos]
     if prefix.count("(") != prefix.count(")") or prefix.count("{") != prefix.count("}"):

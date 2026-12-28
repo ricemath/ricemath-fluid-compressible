@@ -1,7 +1,8 @@
-"""Plain words, inputs, results and example values of the nozzle, compressor and pipeline functions.
+"""Plain words, inputs, results and example values of the nozzle, compressor and pipeline
+functions.
 
-Read by r/tools/generate.py. Source of the call lists: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h.
-"""
+Read by r/tools/generate.py. Source of the call lists:
+capi/include/ricemath_fluid_compressible_nozzle_pipeline.h."""
 
 # name: (plain words, [(arg, unit, meaning)], result text, example args)
 P = "pascal"

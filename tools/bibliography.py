@@ -33,7 +33,7 @@ SKIP_FILES = ("src/simd/",)
 
 
 def slug(heading: str) -> str:
-    """The anchor of a heading, as GitHub makes it."""
+    """Return the anchor of a heading, as GitHub makes it."""
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
@@ -99,7 +99,7 @@ def headings(root: Path, method: str, cache: dict) -> set[str] | None:
 
 
 def entry_for(name: str, funcs: dict) -> dict | None:
-    """The entry of a function; Type::* covers the accessors of a type."""
+    """Return the entry of a function; Type::* covers its accessors."""
     if name in funcs:
         return funcs[name]
     if "::" in name:
@@ -108,7 +108,7 @@ def entry_for(name: str, funcs: dict) -> dict | None:
 
 
 def complete(name: str, reg: dict, root: Path, cache: dict, seen: tuple = ()) -> bool:
-    """A function is complete as the task rule says."""
+    """Check whether a function meets the completeness rule."""
     e = entry_for(name, reg["funcs"])
     if e is None or name in seen:
         return False
@@ -156,10 +156,9 @@ def ref_faults(name: str, r: dict, works: dict) -> list[str]:
     return bad
 
 
-def entry_faults(
-    name: str, e: dict, names: dict, works: dict, root: Path, cache: dict
-) -> list[str]:
-    """Faults of one entry of functions.toml."""
+def entry_faults(name: str, e: dict, names: dict, context: tuple[dict, Path, dict]) -> list[str]:
+    """Return faults of one entry of functions.toml."""
+    works, root, cache = context
     bad = []
     if e.get("kind") not in KINDS:
         bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
@@ -202,7 +201,7 @@ def gap_faults(names: dict, reg: dict, root: Path, cache: dict) -> list[str]:
 
 
 def exists(name: str, names: dict) -> bool:
-    """True when a register name matches a function of src/."""
+    """Check whether a register name matches a function of src/."""
     base = name.split("::", maxsplit=1)[0]
     return name in names or (name.endswith("::*") and any(n.startswith(base + "::") for n in names))
 
@@ -232,7 +231,7 @@ def check(root: Path, srcnames: dict[str, str] | None = None) -> list[str]:
 
 
 def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
-    """A spec citation with `work:` may not say more than the register."""
+    """Check that a spec citation with `work:` agrees with the register."""
     bad = []
     for spec in sorted((root / "spec").glob("*.yaml")):
         for m in re.finditer(r"^  - source: .*\n(?:    .*\n)*", spec.read_text(), re.MULTILINE):
@@ -302,7 +301,7 @@ READ_WORDS = {
 
 
 def ref_lines(e: dict, works: dict, reason: str | None) -> list[str]:
-    """The plain lines about the sources of one function."""
+    """Return the plain lines about the sources of one function."""
     kind = e.get("kind")
     if kind == "same-as":
         out = [f"Same method as `{e['of']}`."]
@@ -345,7 +344,7 @@ def rustdoc(lines: list[str], n: str, text: list[str]) -> None:
 
 
 def readme_text(root: Path, line: str) -> str:
-    """The README with the register line set."""
+    """Return the README with the register line set."""
     readme = (root / "README.md").read_text()
     if re.search(r"^Source register: .*$", readme, re.MULTILINE):
         return re.sub(r"^Source register: .*$", lambda _m: line, readme, flags=re.MULTILINE)
@@ -353,7 +352,7 @@ def readme_text(root: Path, line: str) -> str:
 
 
 def functions_page(text: str, names: dict, reg: dict) -> str:
-    """The functions page with a Sources line for each function."""
+    """Return the functions page with a Sources line for each function."""
     for n in names:
         e = entry_for(n, reg["funcs"])
         m = re.search(
@@ -371,11 +370,10 @@ def functions_page(text: str, names: dict, reg: dict) -> str:
 
 
 def bibliography_page(works: dict, funcs: dict) -> str:
-    """The text of docs/pages/bibliography.md."""
+    """Return the text of docs/pages/bibliography.md."""
     users: dict[str, list[tuple[str, str]]] = {k: [] for k in works}
     for n, e in funcs.items():
-        for r in e.get("refs", []):
-            users[r["work"]].append((n, r["read"]))
+        users[r["work"]].extend((n, r["read"]) for r in e.get("refs", []))
     page = [
         "# Bibliography",
         "",

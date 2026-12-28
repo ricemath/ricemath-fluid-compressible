@@ -1,6 +1,7 @@
 """Write matlab/generated/ from the C header. Options: --check (diff on stale files), --list."""
 
 import difflib
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -12,7 +13,13 @@ HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
 HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
 sys.path.insert(0, str(ROOT / "tools"))
-from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
+_spec = importlib.util.spec_from_file_location(
+    "nozzle_pipeline_docs", ROOT / "tools/nozzle_pipeline_docs.py"
+)
+assert _spec is not None and _spec.loader is not None
+_docs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_docs)
+NOZZLE_SPEC = _docs.SPEC
 
 PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"
@@ -201,11 +208,10 @@ def measured_table(rows: list[tuple]) -> list[str]:
             "}",
         ]
     out += ["", "static const rmx_uentry rmx_utable[] = {"]
-    for name, _section, floats, int_name in used:
-        out.append(
-            f'    {{"{name}", "{",".join(floats)}", {len(floats)}, '
-            f"{int(bool(int_name))}, rmxu_{name}}},"
-        )
+    out.extend(
+        f'''    {{"{name}", "{",".join(floats)}", {len(floats)}, {int(bool(int_name))}, rmxu_{name}}},'''
+        for (name, _section, floats, int_name) in used
+    )
     out += ["};", "", "#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])"]
     return out
 
@@ -225,11 +231,10 @@ def table(rows: list[tuple]) -> str:
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
     )
     out = [top]
-    for bits, ctype in (("64", "double"), ("32", "float")):
-        out.append(
-            f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
-            "    rm_comp_error_detail *detail);"
-        )
+    out.extend(
+        f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n    rm_comp_error_detail *detail);"
+        for (bits, ctype) in (("64", "double"), ("32", "float"))
+    )
     out.append(
         "typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
         "    int has_int;\n    int nout;\n    rmx_call64 call64;\n"

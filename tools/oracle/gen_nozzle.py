@@ -96,24 +96,23 @@ def gas_rows(k: mpf, ars: list[mpf]) -> list[tuple[str, str]]:
     crit = (2 / (k + 1)) ** (k / (k - 1))
     rows.append(("critical", fmt(k, crit)))
     rows.append(("choked_param", fmt(k, fpar(k, 1))))
-    for m in (mpf("0.3"), mpf("2.5")):
-        rows.append(("param", fmt(k, m, fpar(k, m))))
+    rows.extend(("param", fmt(k, m, fpar(k, m))) for m in (mpf("0.3"), mpf("2.5")))
     for ar in ars:
         r1, r2, r3, _m3 = ratios(k, ar)
         rows.append(("ratios", fmt(k, ar, r1, r2, r3)))
-        for amb in (mpf(0), r3, mpf("0.05")):
-            rows.append(("cf", fmt(k, ar, amb, cf(k, ar, amb))))
+        rows.extend(("cf", fmt(k, ar, amb, cf(k, ar, amb))) for amb in (mpf(0), r3, mpf("0.05")))
         top = (1 + r1) / 2 if r1 * mpf("1.01") > 1 else r1 * mpf("1.01")
-        for x, code in (
-            (top, 0),
-            ((r1 + r2) / 2, 1),
-            ((r2 + r3) / 2, 2),
-            (r3, 3),
-            (r3 / 2, 4),
-        ):
-            rows.append(("regime", fmt(k, ar, x, code)))
-        for w in (mpf("0.3"), mpf("0.7")):
-            rows.append(shock_row(k, ar, r2 + (r1 - r2) * w))
+        rows.extend(
+            ("regime", fmt(k, ar, x, code))
+            for (x, code) in (
+                (top, 0),
+                ((r1 + r2) / 2, 1),
+                ((r2 + r3) / 2, 2),
+                (r3, 3),
+                (r3 / 2, 4),
+            )
+        )
+        rows.extend(shock_row(k, ar, r2 + (r1 - r2) * w) for w in (mpf("0.3"), mpf("0.7")))
     return rows
 
 

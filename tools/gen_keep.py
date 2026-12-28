@@ -77,8 +77,9 @@ def render() -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    for name in names:
-        lines.append(f"    AtomicPtr::new({CRATE}::{module_of(name)}{name} as *mut ()),")
+    lines.extend(
+        f"    AtomicPtr::new({CRATE}::{module_of(name)}{name} as *mut ())," for name in names
+    )
     lines.append("];")
     return "\n".join(lines) + "\n"
 

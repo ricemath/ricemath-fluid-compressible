@@ -5,9 +5,10 @@ table rows of docs/excel-xll.md (inserted once, after the vibrational_normal_sho
 Input: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h and ..._pipe_flow.h.
 
 Run from anywhere: python3 tools/gen_xll_nozzle_pipeline.py   (standard library only)
-Shape text: B number, I regime or formula code, N integer result, M<n> count of results. A pipeline
-function takes the 11 numbers of the input struct, then its flow q if it has one, then the formula code.
-"""
+Shape text: B number, I regime or formula code, N integer result, M<n> count of results. A
+pipeline
+function takes the 11 numbers of the input struct, then its flow q if it has one, then the
+formula code."""
 
 import re
 import sys

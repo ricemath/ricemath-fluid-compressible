@@ -351,7 +351,7 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
         zip(
             FORMULAS,
             _pipeline("rm_comp_pipeline_flow_all", None, inputs, (), 8, single),
-        )
+        , strict=False)
     )
 
 

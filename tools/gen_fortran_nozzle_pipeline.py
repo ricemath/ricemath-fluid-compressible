@@ -154,8 +154,7 @@ def source() -> str:
         for real, suffix in (("double", "r64"), ("float", "r32")):
             names = ", ".join([a for _, a in args] + ["out", "status", "detail"])
             out.append(f"  subroutine {n}_{suffix}({names})")
-            for t, a in args:
-                out.append(f"    {kind_of(t, real)}, intent(in) :: {a}")
+            out.extend(f"    {kind_of(t, real)}, intent(in) :: {a}" for (t, a) in args)
             dim = f"({COUNT[n]})" if n in COUNT else ""
             out += [
                 f"    {out_kind(n, real)}, intent(out) :: out{dim}",

@@ -49,8 +49,7 @@ def scan_lines(lines: list[str], name: str, keep: Callable[[str], bool] | None =
             continue
         if in_code or (keep is not None and not keep(line)):
             continue
-        for reason in problems(line):
-            bad.append(f"{name}:{number}: {reason}")
+        bad.extend(f"{name}:{number}: {reason}" for reason in problems(line))
     return bad
 
 

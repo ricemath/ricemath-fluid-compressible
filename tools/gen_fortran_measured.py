@@ -213,7 +213,7 @@ def main() -> None:
     lines: list[str] = _lines(text)
     ci = lines.index("contains")
     lines.insert(ci, spec(funcs))
-    ei = max(i for i, l in enumerate(lines) if l.startswith("end module"))
+    ei = max(i for i, line in enumerate(lines) if line.startswith("end module"))
     lines.insert(ei, procs(funcs))
     MODULE.write_text("\n".join(lines))
     print(f"{len(funcs)} measured generics")

@@ -40,7 +40,7 @@ def test_nozzle_rows() -> None:
         )
     for r in rows("shock"):
         out = np_.nozzle_shock_location(r[1], r[2], r[0])
-        for got, want in zip(out, r[3:7]):
+        for got, want in zip(out, r[3:7], strict=False):
             close(got, want, 1e-7 if r[1] < 1.01 else 1e-10)
     for r in rows("discharge"):
         flow, choked = np_.nozzle_discharge_mass_flow(*r[:7])
@@ -76,7 +76,7 @@ def test_pipeline_cases() -> None:
                     "viscosity",
                 ],
                 row[1:10],
-            )
+            , strict=False)
         )
         q = row[10]
         close(np_.pipeline_flow(name, **keys), q, 1e-12)
