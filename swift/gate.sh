@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Gate of the Swift package: generator check, build, XCTest tests, and the example of the page.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here=${BASH_SOURCE[0]%/*}
+[ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+cd "$here/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
 fail() { echo "swift gate: $*" >&2; exit 1; }
