@@ -276,7 +276,7 @@ def nozzle_regime(
         single=single,
         kind=ctypes.c_int32,
     )
-    return REGIMES[out[0]]
+    return REGIMES[int(out[0])]
 
 
 def nozzle_regime_f32(area_ratio: float, back_pressure_ratio: float, k: float) -> str:

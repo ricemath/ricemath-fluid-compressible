@@ -3,59 +3,16 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
-import asyncio
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import TypedDict, Unpack
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_c_exports
+from check_c_exports import _run_command
 
-
-class _CommandOptions(TypedDict, total=False):
-    """Options used by the shell-free command runner."""
-
-    cwd: Path | str
-    env: dict[str, str]
-    timeout: float
-    check: bool
-    capture_output: bool
-    text: bool
-
-
-def _run_command(
-    command: list[str | Path], **options: Unpack[_CommandOptions]
-) -> subprocess.CompletedProcess[str]:
-    """Run an argument vector without a shell and collect decoded output."""
-
-    async def execute() -> subprocess.CompletedProcess[str]:
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            cwd=options.get("cwd"),
-            env=options.get("env"),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=options.get("timeout")
-            )
-        except TimeoutError as error:
-            process.kill()
-            await process.communicate()
-            raise subprocess.TimeoutExpired(command, options.get("timeout")) from error
-        result = subprocess.CompletedProcess(
-            command, process.returncode, stdout.decode(), stderr.decode()
-        )
-        if options.get("check"):
-            result.check_returncode()
-        return result
-
-    return asyncio.run(execute())
 
 
 class HeaderReaderTest(unittest.TestCase):
@@ -68,7 +25,7 @@ class HeaderReaderTest(unittest.TestCase):
     def test_name_in_comment_is_not_a_declaration(self) -> None:
         """Check name in comment is not a declaration."""
         text = "/* rm_comp_ghost(double x) is only a comment */\n// rm_comp_also_ghost(void);\n"
-        assert self.names(text) == set()
+        assert not self.names(text)
 
     def test_callback_parameter_is_not_a_declaration(self) -> None:
         """Check callback parameter is not a declaration."""
@@ -100,7 +57,7 @@ class HeaderReaderTest(unittest.TestCase):
             "typedef void rm_comp_typedef_fn(int32_t);\n"
             "typedef struct { int32_t (*rm_comp_field)(double); } rm_comp_struct;\n"
         )
-        assert self.names(text) == set()
+        assert not self.names(text)
 
     def test_static_inline_function_is_not_a_declaration(self) -> None:
         """Check static inline function is not a declaration."""
@@ -127,7 +84,7 @@ class HeaderReaderTest(unittest.TestCase):
     def test_name_without_rm_prefix_is_ignored(self) -> None:
         """Check name without rm prefix is ignored."""
         text = "int32_t other_function(double x);\n"
-        assert self.names(text) == set()
+        assert not self.names(text)
 
 
 class CommandLineTest(unittest.TestCase):
@@ -155,9 +112,7 @@ class CommandLineTest(unittest.TestCase):
                 self.LIBRARY,
                 *headers,
             ],
-            capture_output=True,
-            text=True,
-            check=False,
+                    check=False,
         )
 
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")

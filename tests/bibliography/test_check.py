@@ -74,7 +74,7 @@ class CheckTest(unittest.TestCase):
 
     def test_good_sample_passes(self) -> None:
         """Check good sample passes."""
-        assert self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n") == []
+        assert not self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n")
 
     def test_function_without_entry_fails_and_names_it(self) -> None:
         """Check function without entry fails and names it."""
@@ -140,7 +140,7 @@ class CheckTest(unittest.TestCase):
         """Check written file that differs fails."""
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
         self.addCleanup(s.close)
-        assert s.faults() == []
+        assert not s.faults()
         (s.dir / "docs/bibliography/works.bib").write_text("changed")
         assert any("works.bib: differs" in b for b in bib.check(s.dir))
 

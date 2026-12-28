@@ -10,7 +10,8 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from mpmath import mp, mpf, sqrt
+from mpmath import mp, sqrt
+from mpmath.ctx_mp_python import mpf
 
 mp.dps = 30
 G0 = mpf("9.80665")
@@ -152,4 +153,4 @@ def main(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(Path(sys.argv[1]))

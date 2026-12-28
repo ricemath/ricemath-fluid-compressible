@@ -334,7 +334,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         entries.append((name, len(args)))
         codes = [a for t, a in args if t == "int32_t"]
         count = len(args) - len(codes)
-        params = ", ".join(f"SEXP {a}" for a in ["values", "std_devs", "correlation", *codes])
+        params = ", ".join(f"SEXP {a}" for a in ("values", "std_devs", "correlation", *codes))
         extra = "".join(f"(int32_t)Rf_asInteger({a}), " for a in codes)
         mtype = "rm_measured_out_f32" if single else "rm_measured_out"
         out += [

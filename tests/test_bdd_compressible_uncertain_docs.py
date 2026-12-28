@@ -6,59 +6,18 @@ target/release (build with the gate's cargo command). The R example runs only wh
 installed package are available through R_LIBS.
 """
 
-import asyncio
 import importlib
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import TypedDict, Unpack
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from check_c_exports import _run_command
 
-class _CommandOptions(TypedDict, total=False):
-    """Options used by the shell-free command runner."""
-
-    cwd: Path | str
-    env: dict[str, str]
-    timeout: float
-    check: bool
-    capture_output: bool
-    text: bool
-
-
-def _run_command(
-    command: list[str | Path], **options: Unpack[_CommandOptions]
-) -> subprocess.CompletedProcess[str]:
-    """Run an argument vector without a shell and collect decoded output."""
-
-    async def execute() -> subprocess.CompletedProcess[str]:
-        process = await asyncio.create_subprocess_exec(
-            *command,
-            cwd=options.get("cwd"),
-            env=options.get("env"),
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE,
-        )
-        try:
-            stdout, stderr = await asyncio.wait_for(
-                process.communicate(), timeout=options.get("timeout")
-            )
-        except TimeoutError as error:
-            process.kill()
-            await process.communicate()
-            raise subprocess.TimeoutExpired(command, options.get("timeout")) from error
-        result = subprocess.CompletedProcess(
-            command, process.returncode, stdout.decode(), stderr.decode()
-        )
-        if options.get("check"):
-            result.check_returncode()
-        return result
-
-    return asyncio.run(execute())
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,8 +64,6 @@ def test_examples_and_binding_coverage_agree() -> None:
         [sys.executable, "-c", code],
         cwd=tempfile.gettempdir(),
         env=env,
-        capture_output=True,
-        text=True,
         timeout=50,
         check=False,
     )
@@ -142,9 +99,7 @@ def test_r_example_output_matches_page() -> None:
     try:
         done = _run_command(
             ["Rscript", "-e", code],
-            capture_output=True,
-            text=True,
-            timeout=50,
+                    timeout=50,
             check=False,
         )
     except FileNotFoundError:
@@ -162,9 +117,7 @@ def test_generated_pages_meet_repository_standards() -> None:
         done = _run_command(
             [sys.executable, "-I", *command],
             cwd=ROOT,
-            capture_output=True,
-            text=True,
-            timeout=50,
+                    timeout=50,
             check=False,
         )
         assert done.returncode == 0, done.stdout + done.stderr
@@ -178,24 +131,22 @@ def test_combined_changes_respect_owner_guardrails() -> None:
     if probe.returncode != 0:
         pytest.skip("the base commit is not in this checkout")
     stat = _run_command(
-        [*git, "diff", "--numstat", BASE], capture_output=True, text=True, check=True
+        [*git, "diff", "--numstat", BASE], check=True
     ).stdout.splitlines()
     added = sum(int(row.split("\t")[0]) for row in stat if not row.startswith("-"))
     new_files = _run_command(
         [*git, "diff", "--diff-filter=A", "--name-only", BASE],
-        capture_output=True,
-        text=True,
         check=True,
     ).stdout.split()
     patch = _run_command(
-        [*git, "diff", "-U0", BASE], capture_output=True, text=True, check=True
+        [*git, "diff", "-U0", BASE], check=True
     ).stdout
     functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.MULTILINE))
     assert added <= 3000
     assert len(new_files) <= 30
     assert functions <= 50
     changed = _run_command(
-        [*git, "diff", "--name-only", BASE], capture_output=True, text=True, check=True
+        [*git, "diff", "--name-only", BASE], check=True
     ).stdout.split()
     assert not [p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()]
 
