@@ -52,7 +52,41 @@ def strip(text: str, begin: str, end: str) -> str:
 def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
     """Return spec."""
     s = [SPEC_BEGIN]
-    s += ["  public :: measured, measured_result, note_text", "  integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7", "  integer(c_int32_t), parameter, public :: rm_bad_correlation = 8", "  integer(c_int32_t), parameter, public :: rm_unavailable = 9", "  integer(c_int32_t), parameter, public :: rm_note_near_limit = 1", "  integer(c_int32_t), parameter, public :: rm_note_unavailable = 2", "", "  ! One measured input: a value and its standard deviation (0 for an exact input).", "  type :: measured", "    real(c_double) :: value = 0", "    real(c_double) :: std_dev = 0", "  end type", "", "  ! One measured output. note is the packed C note (0 for none); note_kind is", "  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the", "  ! input that the note names (0 for none). note_message is the note text, with the", "  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.", "  type :: measured_result", "    real(c_double) :: value = 0", "    real(c_double) :: std_dev = 0", "    integer(c_int32_t) :: note = 0", "    integer(c_int32_t) :: note_kind = 0", "    integer(c_int32_t) :: note_input = 0", "    character(len=:), allocatable :: note_message", "    real(c_double), allocatable :: gradient(:)", "  end type", "", "  type, bind(c) :: c_measured_out", "    real(c_double) :: value = 0", "    real(c_double) :: std_dev = 0", "    integer(c_int32_t) :: note = 0", "  end type", ""]
+    s += [
+        "  public :: measured, measured_result, note_text",
+        "  integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7",
+        "  integer(c_int32_t), parameter, public :: rm_bad_correlation = 8",
+        "  integer(c_int32_t), parameter, public :: rm_unavailable = 9",
+        "  integer(c_int32_t), parameter, public :: rm_note_near_limit = 1",
+        "  integer(c_int32_t), parameter, public :: rm_note_unavailable = 2",
+        "",
+        "  ! One measured input: a value and its standard deviation (0 for an exact input).",
+        "  type :: measured",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "  end type",
+        "",
+        "  ! One measured output. note is the packed C note (0 for none); note_kind is",
+        "  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the",
+        "  ! input that the note names (0 for none). note_message is the note text, with the",
+        "  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.",
+        "  type :: measured_result",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "    integer(c_int32_t) :: note = 0",
+        "    integer(c_int32_t) :: note_kind = 0",
+        "    integer(c_int32_t) :: note_input = 0",
+        "    character(len=:), allocatable :: note_message",
+        "    real(c_double), allocatable :: gradient(:)",
+        "  end type",
+        "",
+        "  type, bind(c) :: c_measured_out",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "    integer(c_int32_t) :: note = 0",
+        "  end type",
+        "",
+    ]
     for name, _, _ in funcs:
         s.extend(
             (
@@ -64,8 +98,10 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
     s.extend(
         (
             "  interface",
-            ("    function c_note_text(note) bind(c, "
-            'name="rm_fluid_compressible_note_text") result(text)'),
+            (
+                "    function c_note_text(note) bind(c, "
+                'name="rm_fluid_compressible_note_text") result(text)'
+            ),
             "      import",
             "      integer(c_int32_t), value :: note",
             "      type(c_ptr) :: text",
@@ -108,8 +144,43 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
 def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
     """Return procs."""
     s = [PROC_BEGIN]
-    s += ["  ! The text of a note (the note component of a measured_result).", "  function note_text(note) result(text)", "    integer(c_int32_t), intent(in) :: note", "    character(len=:), allocatable :: text", "    text = from_c(c_note_text(note))", "  end function", ""]
-    s += ["  ! Copy the C output into a measured_result; names is the comma list of input names.", "  subroutine fill_result(res, g, names, out)", "    type(c_measured_out), intent(in) :: res", "    real(c_double), intent(in) :: g(:)", "    character(len=*), intent(in) :: names", "    type(measured_result), intent(inout) :: out", "    integer :: i, first", "", "    out%value = res%value", "    out%std_dev = res%std_dev", "    out%note = res%note", "    out%note_kind = iand(res%note, 255_c_int32_t)", "    out%note_input = res%note / 256_c_int32_t", "    out%gradient = g", '    out%note_message = ""', "    if (res%note == 0) return", "    out%note_message = note_text(res%note)", "    first = 1", "    do i = 1, out%note_input", "      if (i == out%note_input) then", '        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"', "      end if", '      first = first + index(names(first:), ",")', "    end do", "  end subroutine", ""]
+    s += [
+        "  ! The text of a note (the note component of a measured_result).",
+        "  function note_text(note) result(text)",
+        "    integer(c_int32_t), intent(in) :: note",
+        "    character(len=:), allocatable :: text",
+        "    text = from_c(c_note_text(note))",
+        "  end function",
+        "",
+    ]
+    s += [
+        "  ! Copy the C output into a measured_result; names is the comma list of input names.",
+        "  subroutine fill_result(res, g, names, out)",
+        "    type(c_measured_out), intent(in) :: res",
+        "    real(c_double), intent(in) :: g(:)",
+        "    character(len=*), intent(in) :: names",
+        "    type(measured_result), intent(inout) :: out",
+        "    integer :: i, first",
+        "",
+        "    out%value = res%value",
+        "    out%std_dev = res%std_dev",
+        "    out%note = res%note",
+        "    out%note_kind = iand(res%note, 255_c_int32_t)",
+        "    out%note_input = res%note / 256_c_int32_t",
+        "    out%gradient = g",
+        '    out%note_message = ""',
+        "    if (res%note == 0) return",
+        "    out%note_message = note_text(res%note)",
+        "    first = 1",
+        "    do i = 1, out%note_input",
+        "      if (i == out%note_input) then",
+        '        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"',
+        "      end if",
+        '      first = first + index(names(first:), ",")',
+        "    end do",
+        "  end subroutine",
+        "",
+    ]
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))

@@ -654,7 +654,6 @@ def section(
     ins, _ = split(params)
     java = lang == "java"
     fn = camel(name) if java else pascal(name)
-    count = COUNTS.get(name, 1)
 
     signatures = [
         java_params(ins, single=single)
