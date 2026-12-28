@@ -8,7 +8,6 @@
 //! only seam is the change of expression of the total temperature ratio at `M = 1`: the step is
 //! calculated at run time (it is 0 up to rounding). All derivative work is in `f64`.
 
-
 use core::f64::consts::FRAC_PI_2;
 
 use crate::float::Float;
@@ -168,15 +167,15 @@ fn ray_total_propagate<T: Float>(
         ray_pt(gd, md)
     };
     let mut p = fin(
-plain,
-f.d,
-values,
-std_devs,
-correlation,
-["gamma", "mach"],
-([Some((1.0, true)), Some((0.0, false))], [None, None]),
-strict,
-)?;
+        plain,
+        f.d,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "mach"],
+        ([Some((1.0, true)), Some((0.0, false))], [None, None]),
+        strict,
+    )?;
     let sd = std_devs[1].to_f64();
     if kind == 0 && sd > 0.0 && Float::abs(mf - 1.0) <= 2.0 * sd {
         // The seam M = 1: the step of the value between the two expressions, at run time.
@@ -295,15 +294,15 @@ fn rinv_propagate<T: Float>(
         _ => (Some((0.0, true)), Some((gf + 1.0, false))),
     };
     fin(
-plain,
-grad,
-values,
-std_devs,
-correlation,
-["gamma", "ratio"],
-([Some((1.0, true)), rlo], [None, rhi]),
-false,
-)
+        plain,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "ratio"],
+        ([Some((1.0, true)), rlo], [None, rhi]),
+        false,
+    )
 }
 
 macro_rules! rinv_forms {
@@ -448,15 +447,15 @@ fn end_wall_propagate<T: Float>(
     let r = 1.0 + 2.0 * gd / (gd + 1.0) * w;
     let f = ((3.0 * gd - 1.0) * r - (gd - 1.0)) / ((gd - 1.0) * r + gd + 1.0);
     fin(
-plain,
-f.d,
-values,
-std_devs,
-correlation,
-["gamma", "incident_mach"],
-([Some((1.0, true)), Some((1.0, false))], [None, None]),
-strict,
-)
+        plain,
+        f.d,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "incident_mach"],
+        ([Some((1.0, true)), Some((1.0, false))], [None, None]),
+        strict,
+    )
 }
 forms!(
     2,
@@ -539,15 +538,15 @@ fn polar_vel_all<T: Float>(
     let (lo, hi) = polar_limits(values);
     let run = |plain, f: D<3>| {
         fin(
-plain,
-f.d,
-values,
-std_devs,
-correlation,
-NAMES3,
-(lo, hi),
-strict,
-)
+            plain,
+            f.d,
+            values,
+            std_devs,
+            correlation,
+            NAMES3,
+            (lo, hi),
+            strict,
+        )
     };
     Ok([run(plain_u, u), run(plain_v, v)])
 }
@@ -567,15 +566,15 @@ fn polar_p_all<T: Float>(
     let (lo, hi) = polar_limits(values);
     let run = |plain, f: D<3>| {
         fin(
-plain,
-f.d,
-values,
-std_devs,
-correlation,
-NAMES3,
-(lo, hi),
-strict,
-)
+            plain,
+            f.d,
+            values,
+            std_devs,
+            correlation,
+            NAMES3,
+            (lo, hi),
+            strict,
+        )
     };
     Ok([run(plain_t, theta), run(plain_p, p)])
 }
@@ -835,15 +834,15 @@ fn refl_all<T: Float>(
     let hi: Lim<3> = [None, None, Some((FRAC_PI_2, false))];
     let run = |pv: T, f: D<3>| {
         fin(
-pv,
-f.d,
-values,
-std_devs,
-correlation,
-names,
-(lo, hi),
-strict,
-)
+            pv,
+            f.d,
+            values,
+            std_devs,
+            correlation,
+            names,
+            (lo, hi),
+            strict,
+        )
     };
     let mut out: Six<T> = [
         run(plain.deflection, delta),
@@ -1016,15 +1015,18 @@ fn vib_gamma_propagate<T: Float>(
     let c = vcp(g, th, t);
     let f = c / (c - 1.0);
     fin(
-plain,
-f.d,
-values,
-std_devs,
-correlation,
-["gamma", "theta_v", "temperature"],
-([Some((1.0, true)), Some((0.0, true)), Some((0.0, true))], [None, None, None]),
-strict,
-)
+        plain,
+        f.d,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "theta_v", "temperature"],
+        (
+            [Some((1.0, true)), Some((0.0, true)), Some((0.0, true))],
+            [None, None, None],
+        ),
+        strict,
+    )
 }
 forms!(
     3,
@@ -1088,20 +1090,23 @@ fn vib_states_propagate<T: Float>(
         (ventropy(g, th, big) - ventropy(g, th, t)).exp().d
     };
     let mut p = fin(
-plain,
-grad,
-values,
-std_devs,
-correlation,
-["gamma", "theta_v", "total_temperature", "temperature"],
-([
-            Some((1.0, true)),
-            Some((0.0, true)),
-            Some((0.0, true)),
-            Some((0.0, true)),
-        ], [None, None, None, None]),
-strict,
-)?;
+        plain,
+        grad,
+        values,
+        std_devs,
+        correlation,
+        ["gamma", "theta_v", "total_temperature", "temperature"],
+        (
+            [
+                Some((1.0, true)),
+                Some((0.0, true)),
+                Some((0.0, true)),
+                Some((0.0, true)),
+            ],
+            [None, None, None, None],
+        ),
+        strict,
+    )?;
     vib_states_warning(&mut p, values, std_devs);
     Ok(p)
 }
@@ -1223,15 +1228,15 @@ fn vshock_all<T: Float>(
     ];
     let run = |pv: T, f: D<4>| {
         fin(
-pv,
-f.d,
-values,
-std_devs,
-correlation,
-names,
-(lo, [None; 4]),
-strict,
-)
+            pv,
+            f.d,
+            values,
+            std_devs,
+            correlation,
+            names,
+            (lo, [None; 4]),
+            strict,
+        )
     };
     Ok([
         run(plain.pressure_ratio, dp),

@@ -6,7 +6,6 @@
 //! `prandtl_meyer_angle` changes its expression at `sqrt(M^2 - 1) = 1/2`; the step of the value
 //! across that seam is calculated at run time. All derivative work is in `f64`.
 
-
 use crate::float::Float;
 use crate::prandtl_meyer::{
     expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
@@ -30,7 +29,12 @@ fn lenient<const N: usize, T: Float>(
 ) -> [f64; N] {
     if !strict {
         for (g, s) in grad.iter_mut().zip(std_devs) {
-            if !g.is_finite() && !matches!(s.to_f64().partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
+            if !g.is_finite()
+                && !matches!(
+                    s.to_f64().partial_cmp(&0.0),
+                    Some(core::cmp::Ordering::Greater)
+                )
+            {
                 *g = 0.0;
             }
         }
@@ -203,7 +207,11 @@ fn seam_mach() -> f64 {
 
 /// True when `mach` is within 2 standard deviations (of the branch variable `x`) of the seam.
 fn near_seam(mach: f64, sd_mach: f64) -> bool {
-    if !matches!(sd_mach.partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) || mach <= 1.0 {
+    if !matches!(
+        sd_mach.partial_cmp(&0.0),
+        Some(core::cmp::Ordering::Greater)
+    ) || mach <= 1.0
+    {
         return false;
     }
     let x = Float::sqrt((mach - 1.0) * (mach + 1.0));

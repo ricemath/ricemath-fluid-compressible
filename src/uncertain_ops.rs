@@ -1,9 +1,8 @@
 //! Private helpers of the uncertain forms: forward-mode derivatives, range warnings, corners.
 
-
 use crate::float::Float;
-use core::cmp::Ordering;
 use crate::uncertain::{Propagated, Unavailable, UncertainError, Warning, WarningKind};
+use core::cmp::Ordering;
 
 /// A private value with partial derivatives (forward mode), in `f64`.
 #[derive(Clone, Copy)]

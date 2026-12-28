@@ -11,7 +11,6 @@
 //! formula: the result is smooth across them. Where the slope of the cone angle in the wave angle
 //! is 0 (the largest cone) the slope of the wave angle is infinite and the output is unavailable.
 
-
 use crate::conical::{
     conical_shock_flow_taylor_maccoll, conical_shock_max_cone_angle_taylor_maccoll,
     conical_shock_wave_angle_taylor_maccoll, peak,
