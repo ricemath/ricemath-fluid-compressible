@@ -18,14 +18,10 @@ from check_c_exports import _run_command
 class HeaderReaderTest(unittest.TestCase):
     """Represent HeaderReaderTest."""
 
-    def names(self, text: str) -> set[str]:
-        """Return names."""
-        return check_c_exports.declared_names(text)
-
     def test_name_in_comment_is_not_a_declaration(self) -> None:
         """Check name in comment is not a declaration."""
         text = "/* rm_comp_ghost(double x) is only a comment */\n// rm_comp_also_ghost(void);\n"
-        assert not self.names(text)
+        assert not check_c_exports.declared_names(text)
 
     def test_callback_parameter_is_not_a_declaration(self) -> None:
         """Check callback parameter is not a declaration."""
@@ -33,12 +29,12 @@ class HeaderReaderTest(unittest.TestCase):
             "int32_t rm_comp_real(double x, int32_t (*rm_cb_param)(double), double *out);\n"
             "int32_t rm_comp_with_callback(void (*on_done)(rm_comp_error_detail *detail));\n"
         )
-        assert self.names(text) == {"rm_comp_real", "rm_comp_with_callback"}
+        assert check_c_exports.declared_names(text) == {"rm_comp_real", "rm_comp_with_callback"}
 
     def test_declaration_over_three_lines_is_one_name(self) -> None:
         """Check declaration over three lines is one name."""
         text = "int32_t rm_comp_long_name(\n    double gamma,\n    double mach);\n"
-        assert self.names(text) == {"rm_comp_long_name"}
+        assert check_c_exports.declared_names(text) == {"rm_comp_long_name"}
 
     def test_macro_is_not_a_declaration(self) -> None:
         """Check macro is not a declaration."""
@@ -48,7 +44,7 @@ class HeaderReaderTest(unittest.TestCase):
             "    rm_comp_from_continued_macro(x)\n"
             "int32_t rm_comp_declared(double x);\n"
         )
-        assert self.names(text) == {"rm_comp_declared"}
+        assert check_c_exports.declared_names(text) == {"rm_comp_declared"}
 
     def test_typedef_is_not_a_declaration(self) -> None:
         """Check typedef is not a declaration."""
@@ -57,7 +53,7 @@ class HeaderReaderTest(unittest.TestCase):
             "typedef void rm_comp_typedef_fn(int32_t);\n"
             "typedef struct { int32_t (*rm_comp_field)(double); } rm_comp_struct;\n"
         )
-        assert not self.names(text)
+        assert not check_c_exports.declared_names(text)
 
     def test_static_inline_function_is_not_a_declaration(self) -> None:
         """Check static inline function is not a declaration."""
@@ -66,7 +62,7 @@ class HeaderReaderTest(unittest.TestCase):
             "static int32_t rm_comp_static(double x);\n"
             "int32_t rm_comp_plain(double x);\n"
         )
-        assert self.names(text) == {"rm_comp_plain"}
+        assert check_c_exports.declared_names(text) == {"rm_comp_plain"}
 
     def test_extern_c_block_is_read_as_file_level(self) -> None:
         """Check extern c block is read as file level."""
@@ -79,12 +75,12 @@ class HeaderReaderTest(unittest.TestCase):
             "}\n"
             "#endif\n"
         )
-        assert self.names(text) == {"rm_comp_inside"}
+        assert check_c_exports.declared_names(text) == {"rm_comp_inside"}
 
     def test_name_without_rm_prefix_is_ignored(self) -> None:
         """Check name without rm prefix is ignored."""
         text = "int32_t other_function(double x);\n"
-        assert not self.names(text)
+        assert not check_c_exports.declared_names(text)
 
 
 class CommandLineTest(unittest.TestCase):

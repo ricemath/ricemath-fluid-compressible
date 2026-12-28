@@ -69,7 +69,10 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
         "  ! One measured output. note is the packed C note (0 for none); note_kind is",
         "  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the",
         "  ! input that the note names (0 for none). note_message is the note text, with the",
-        "  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.",
+        (
+        "  ! input name added; empty for no note. gradient holds"
+        " d(output)/d(input) in plain order."
+        ),
         "  type :: measured_result",
         "    real(c_double) :: value = 0",
         "    real(c_double) :: std_dev = 0",
@@ -174,7 +177,11 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
         "    first = 1",
         "    do i = 1, out%note_input",
         "      if (i == out%note_input) then",
-        '        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"',
+        (
+        '        out%note_message = out%note_message // " (input'
+        ' " // names(first:first + index(names(first:) // ",", "'
+        ',") - 2) // ")"'
+        ),
         "      end if",
         '      first = first + index(names(first:), ",")',
         "    end do",
