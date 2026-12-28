@@ -23,7 +23,8 @@ NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 def exported_names(library, platform=None):
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
-        raise RuntimeError("nm is not installed")
+        msg = "nm is not installed"
+        raise RuntimeError(msg)
     result = subprocess.run(
         ["nm", "-g", "--defined-only", library],
         capture_output=True,
@@ -31,7 +32,8 @@ def exported_names(library, platform=None):
         check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"nm failed on {library}: {result.stderr.strip()}")
+        msg = f"nm failed on {library}: {result.stderr.strip()}"
+        raise RuntimeError(msg)
     if platform is None:
         platform = sys.platform
     names = set()

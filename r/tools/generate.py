@@ -12,7 +12,8 @@ R = ROOT / "r"
 _DOCS = importlib.util.spec_from_file_location(
     "nozzle_pipeline_docs", ROOT / "tools" / "nozzle_pipeline_docs.py"
 )
-assert _DOCS is not None and _DOCS.loader is not None
+assert _DOCS is not None
+assert _DOCS.loader is not None
 _MOD = importlib.util.module_from_spec(_DOCS)
 _DOCS.loader.exec_module(_MOD)
 NOZZLE_SPEC = _MOD.SPEC
@@ -324,7 +325,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         codes = [a for t, a in args if t == "int32_t"]
         count = len(args) - len(codes)
         params = ", ".join(
-            f"SEXP {a}" for a in ["values", "std_devs", "correlation"] + codes
+            f"SEXP {a}" for a in ["values", "std_devs", "correlation", *codes]
         )
         extra = "".join(f"(int32_t)Rf_asInteger({a}), " for a in codes)
         mtype = "rm_measured_out_f32" if single else "rm_measured_out"

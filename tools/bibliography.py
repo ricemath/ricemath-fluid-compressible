@@ -120,7 +120,7 @@ def complete(name: str, reg: dict, root: Path, cache: dict, seen: tuple = ()) ->
         return False
     kind = e.get("kind")
     if kind == "same-as":
-        return complete(e.get("of", ""), reg, root, cache, seen + (name,))
+        return complete(e.get("of", ""), reg, root, cache, (*seen, name))
     if kind in ("definition", "derived"):
         method = e.get("method", "")
         hs = headings(root, method, cache) if method else None

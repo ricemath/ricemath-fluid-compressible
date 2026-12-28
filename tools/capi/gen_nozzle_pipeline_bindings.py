@@ -196,8 +196,7 @@ def split(params):
 
 
 def build(funcs):
-    base = {n: p for n, p in funcs.items() if not n.endswith("_f32")}
-    return base
+    return {n: p for n, p in funcs.items() if not n.endswith("_f32")}
 
 
 def java_params(ins, single):
@@ -216,7 +215,7 @@ def java_params(ins, single):
 
 def doc_lines(name, ins, single, indent):
     out = []
-    for decl, ident in ins:
+    for _decl, ident in ins:
         if single:
             out.append(
                 f"{indent}@param {camel(ident)} input value, as in the double form"
@@ -417,7 +416,7 @@ def cs_native(base):
                 res = f"ref {'float' if single else 'double'} result"
             else:
                 res = f"out {'float' if single else 'double'} result"
-            sig = ", ".join(args + [res, "ref NativeDetail detail"])
+            sig = ", ".join([*args, res, "ref NativeDetail detail"])
             entries.append(
                 "    [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]\n"
                 f"    internal static partial int rm_comp_{name}{'_f32' if single else ''}({sig});"
@@ -523,7 +522,7 @@ def section(name, params, plain, lang):
         "",
     ]
     lines += [plain, "", "**Inputs:**"]
-    for d, i in ins:
+    for _d, i in ins:
         meaning, unit = PARAMS[i]
         lines.append(f"- `{camel(i)}` ({unit}): {meaning}.")
     lines += ["", f"**Result:** {RESULTS[name]}", ""]

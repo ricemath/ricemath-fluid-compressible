@@ -83,7 +83,7 @@ def shape_of(name: str, args: list[tuple[str, str]], out: str) -> str:
     """Return the shape text of a function."""
     shape = ""
     formula = False
-    for t, a in args:
+    for t, _a in args:
         if t.startswith("rm_comp_pipeline_input"):
             shape += "B" * 11
         elif t == "int32_t":

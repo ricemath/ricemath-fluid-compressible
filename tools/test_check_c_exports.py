@@ -19,18 +19,18 @@ class HeaderReaderTest(unittest.TestCase):
 
     def test_name_in_comment_is_not_a_declaration(self):
         text = "/* rm_comp_ghost(double x) is only a comment */\n// rm_comp_also_ghost(void);\n"
-        self.assertEqual(self.names(text), set())
+        assert self.names(text) == set()
 
     def test_callback_parameter_is_not_a_declaration(self):
         text = (
             "int32_t rm_comp_real(double x, int32_t (*rm_cb_param)(double), double *out);\n"
             "int32_t rm_comp_with_callback(void (*on_done)(rm_comp_error_detail *detail));\n"
         )
-        self.assertEqual(self.names(text), {"rm_comp_real", "rm_comp_with_callback"})
+        assert self.names(text) == {"rm_comp_real", "rm_comp_with_callback"}
 
     def test_declaration_over_three_lines_is_one_name(self):
         text = "int32_t rm_comp_long_name(\n    double gamma,\n    double mach);\n"
-        self.assertEqual(self.names(text), {"rm_comp_long_name"})
+        assert self.names(text) == {"rm_comp_long_name"}
 
     def test_macro_is_not_a_declaration(self):
         text = (
@@ -39,7 +39,7 @@ class HeaderReaderTest(unittest.TestCase):
             "    rm_comp_from_continued_macro(x)\n"
             "int32_t rm_comp_declared(double x);\n"
         )
-        self.assertEqual(self.names(text), {"rm_comp_declared"})
+        assert self.names(text) == {"rm_comp_declared"}
 
     def test_typedef_is_not_a_declaration(self):
         text = (
@@ -47,7 +47,7 @@ class HeaderReaderTest(unittest.TestCase):
             "typedef void rm_comp_typedef_fn(int32_t);\n"
             "typedef struct { int32_t (*rm_comp_field)(double); } rm_comp_struct;\n"
         )
-        self.assertEqual(self.names(text), set())
+        assert self.names(text) == set()
 
     def test_static_inline_function_is_not_a_declaration(self):
         text = (
@@ -55,7 +55,7 @@ class HeaderReaderTest(unittest.TestCase):
             "static int32_t rm_comp_static(double x);\n"
             "int32_t rm_comp_plain(double x);\n"
         )
-        self.assertEqual(self.names(text), {"rm_comp_plain"})
+        assert self.names(text) == {"rm_comp_plain"}
 
     def test_extern_c_block_is_read_as_file_level(self):
         text = (
@@ -67,11 +67,11 @@ class HeaderReaderTest(unittest.TestCase):
             "}\n"
             "#endif\n"
         )
-        self.assertEqual(self.names(text), {"rm_comp_inside"})
+        assert self.names(text) == {"rm_comp_inside"}
 
     def test_name_without_rm_prefix_is_ignored(self):
         text = "int32_t other_function(double x);\n"
-        self.assertEqual(self.names(text), set())
+        assert self.names(text) == set()
 
 
 class CommandLineTest(unittest.TestCase):
@@ -120,7 +120,7 @@ class CommandLineTest(unittest.TestCase):
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_real_headers_equal_exports(self):
         result = self.run_check(self.HEADERS)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        assert result.returncode == 0, result.stdout + result.stderr
 
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_one_removed_declaration_exits_1(self):
@@ -136,18 +136,15 @@ class CommandLineTest(unittest.TestCase):
             for line in lines
             if "rm_comp_vibrational_normal_shock(double" not in line
         ]
-        self.assertEqual(len(lines) - len(kept), 1)
+        assert len(lines) - len(kept) == 1
         with tempfile.TemporaryDirectory() as directory:
             copy = os.path.join(directory, "x28_copy.h")
             with open(copy, "w", encoding="utf-8") as handle:
                 handle.writelines(kept)
             headers = [h for h in self.HEADERS if not h.endswith("x28.h")] + [copy]
             result = self.run_check(headers)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn(
-            "rm_comp_vibrational_normal_shock: exported, not in the header",
-            result.stdout,
-        )
+        assert result.returncode == 1
+        assert "rm_comp_vibrational_normal_shock: exported, not in the header" in result.stdout
 
 
 if __name__ == "__main__":

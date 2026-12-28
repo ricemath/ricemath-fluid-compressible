@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 _SPEC = importlib.util.spec_from_file_location(
     "bibliography", ROOT / "tools/bibliography.py"
 )
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
@@ -60,23 +61,23 @@ class CheckTest(unittest.TestCase):
         return s.faults()
 
     def test_good_sample_passes(self):
-        self.assertEqual(self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n"), [])
+        assert self.run_sample(ALPHA + BETA, "beta\tno source", "beta\n") == []
 
     def test_function_without_entry_fails_and_names_it(self):
         bad = self.run_sample(ALPHA)
-        self.assertTrue(any(b.startswith("beta: no entry") for b in bad), bad)
+        assert any(b.startswith("beta: no entry") for b in bad), bad
 
     def test_incomplete_function_must_be_in_gap_list(self):
         bad = self.run_sample(ALPHA + BETA)
-        self.assertTrue(any(b.startswith("beta: not complete") for b in bad), bad)
+        assert any(b.startswith("beta: not complete") for b in bad), bad
 
     def test_complete_function_in_gap_list_fails(self):
         bad = self.run_sample(ALPHA + BETA, "alpha\tx\nbeta\tx\n", "alpha\nbeta\n")
-        self.assertTrue(any(b.startswith("alpha: complete") for b in bad), bad)
+        assert any(b.startswith("alpha: complete") for b in bad), bad
 
     def test_gap_name_not_in_first_gaps_fails(self):
         bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "")
-        self.assertTrue(any("not in first-gaps.txt" in b for b in bad), bad)
+        assert any("not in first-gaps.txt" in b for b in bad), bad
 
     def test_name_not_in_src_fails(self):
         bad = self.run_sample(
@@ -84,9 +85,7 @@ class CheckTest(unittest.TestCase):
             "beta\tx\n",
             "beta\n",
         )
-        self.assertTrue(
-            any(b.startswith("gamma: the function does not exist") for b in bad), bad
-        )
+        assert any(b.startswith("gamma: the function does not exist") for b in bad), bad
 
     def test_ref_without_work_fails(self):
         beta = (
@@ -94,7 +93,7 @@ class CheckTest(unittest.TestCase):
             + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
         )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
-        self.assertTrue(any("names no work" in b for b in bad), bad)
+        assert any("names no work" in b for b in bad), bad
 
     def test_missing_via_fails(self):
         beta = (
@@ -102,24 +101,24 @@ class CheckTest(unittest.TestCase):
             + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
         )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
-        self.assertTrue(any("needs `via`" in b for b in bad), bad)
+        assert any("needs `via`" in b for b in bad), bad
 
     def test_missing_heading_fails(self):
         bad = self.run_sample(ALPHA + BETA, "beta\tx\n", "beta\n", method="# Methods\n")
-        self.assertTrue(any("heading" in b and b.startswith("alpha") for b in bad), bad)
+        assert any("heading" in b and b.startswith("alpha") for b in bad), bad
 
     def test_direct_ref_without_locator_fails(self):
         for read in ("direct", "via"):
             ref = f'refs = [{{ work = "w1", via = "w1", locator = "missing", read = "{read}", role = "formula" }}]\n'
             bad = self.run_sample(ALPHA + BETA + ref, "beta\tx\n", "beta\n")
-            self.assertTrue(any(f"a {read} ref needs a locator" in b for b in bad), bad)
+            assert any(f"a {read} ref needs a locator" in b for b in bad), bad
 
     def test_written_file_that_differs_fails(self):
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
         self.addCleanup(s.close)
-        self.assertEqual(s.faults(), [])
+        assert s.faults() == []
         (s.dir / "docs/bibliography/works.bib").write_text("changed")
-        self.assertTrue(any("works.bib: differs" in b for b in bib.check(s.dir)))
+        assert any("works.bib: differs" in b for b in bib.check(s.dir))
 
 
 if __name__ == "__main__":

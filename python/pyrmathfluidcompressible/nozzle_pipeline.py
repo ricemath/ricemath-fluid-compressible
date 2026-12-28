@@ -305,7 +305,8 @@ def _struct(single: bool, values: dict[str, float]) -> Any:
     full = _DEFAULTS | values
     unknown = set(full) - set(_FIELDS)
     if unknown or any(name not in full for name in _FIELDS):
-        raise TypeError(f"the pipeline input needs {_FIELDS}; got {sorted(values)}")
+        msg = f"the pipeline input needs {_FIELDS}; got {sorted(values)}"
+        raise TypeError(msg)
     return (_InputF32 if single else _Input)(**full)
 
 
@@ -313,7 +314,8 @@ def _formula(name: str) -> int:
     try:
         return FORMULAS.index(name.lower())
     except ValueError:
-        raise ValueError(f"formula must be one of {FORMULAS}") from None
+        msg = f"formula must be one of {FORMULAS}"
+        raise ValueError(msg) from None
 
 
 def _pipeline(

@@ -129,7 +129,7 @@ def evaluate(
     else:
         types = [ctypes.c_double] * len(args)
         values = list(args)
-    fn.argtypes = types + [ctypes.c_void_p, ctypes.c_void_p]
+    fn.argtypes = [*types, ctypes.c_void_p, ctypes.c_void_p]
     fn.restype = ctypes.c_int32
     status = fn(*values, ctypes.cast(out, ctypes.c_void_p), None)
     assert status == 0, (name, status)
@@ -166,7 +166,7 @@ def fortran_block(
         )
         call_line = f"call {name}({fa}, out, status)"
         return "`call " + call_line[5:] + "`", "```fortran\n" + "\n".join(
-            lines + [call_line]
+            [*lines, call_line]
         ) + f"\n! out = {shown}\n```"
     fa = ", ".join(f"{num(v)}_c_double" for v in values)
     call_line = f"call {name}({fa}, out, status)"

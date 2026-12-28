@@ -98,7 +98,7 @@ def spec(funcs):
     s.append("      integer(c_int32_t), value :: note")
     s.append("      type(c_ptr) :: text")
     s.append("    end function")
-    for name, reals, code in funcs:
+    for name, _reals, code in funcs:
         s.append(f"    function c_{name}_prop(values, std_devs, correlation, &")
         if code:
             s.append(f"        {code}, &")
