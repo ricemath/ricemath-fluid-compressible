@@ -111,8 +111,8 @@ func IsothermalMassFlux[T Float](p1, p2, temperature, gasConstant, frictionFacto
 	rt := T(gasConstant * temperature)
 	p2Star := p1 / (1 + pipeChokeS(n))
 	if p2 < p2Star {
-		g, err := value(p2Star / sqrt(rt))
-		return IsothermalFlow[T]{MassFlux: g, OutletPressure: p2Star, Choked: true}, err
+		g, fluxErr := value(p2Star / sqrt(rt))
+		return IsothermalFlow[T]{MassFlux: g, OutletPressure: p2Star, Choked: true}, fluxErr
 	}
 	var g T
 	if p2 != p1 {

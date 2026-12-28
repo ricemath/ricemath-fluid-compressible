@@ -89,7 +89,7 @@ def _is_uncertain(value: object) -> bool:
 
 
 def _has_items(value: object) -> bool:
-    """True for a list, tuple or array that holds an uncertain element (plain check failed)."""
+    """Check for an uncertain element in a list, tuple or array after the plain check failed."""
     try:
         return any(_is_uncertain(item) for item in value)  # type: ignore[attr-defined]
     except TypeError:
@@ -214,14 +214,18 @@ def _make(name: str, params: tuple[str, ...], *, single: bool) -> Callable[..., 
         check(code, detail)
         return out.value
 
-    function.__name__ = f"{name}{suffix}"
-    function.__qualname__ = function.__name__
-    function.__module__ = PACKAGE
-    function.__signature__ = signature  # type: ignore[attr-defined]
-    function.__doc__ = (
-        f"Call `{cname}({', '.join(params)}, out, detail)` and return `out`.\n\n"
-        "Raises a `FluidCompressibleError` subclass when the status is not zero."
-    )
+    described = {
+        "__name__": f"{name}{suffix}",
+        "__qualname__": f"{name}{suffix}",
+        "__module__": PACKAGE,
+        "__signature__": signature,
+        "__doc__": (
+            f"Call `{cname}({', '.join(params)}, out, detail)` and return `out`.\n\n"
+            "Raises a `FluidCompressibleError` subclass when the status is not zero."
+        ),
+    }
+    for attribute, value in described.items():
+        setattr(function, attribute, value)
     return function
 
 

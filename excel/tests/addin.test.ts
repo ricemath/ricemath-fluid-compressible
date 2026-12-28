@@ -17,7 +17,8 @@ function sandbox(check: (root: string) => void): void {
 function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(root, "excel/tools/addin.mjs"), ...args], {
     encoding: "utf8",
-    timeout: 10000,
+    // Compilation needs more time than metadata checks when the suite runs concurrently.
+    timeout: args[0] === "build" ? 45000 : 10000,
   });
 }
 await test("Given metadata, when checked, then all 146 functions match", (): void => {
@@ -112,7 +113,13 @@ await test("Given build inputs, when built, then compiled sources and resources 
     cpSync(new URL("../../wasm/js", import.meta.url), join(root, "wasm/js"), { recursive: true });
     const out = join(root, "dist");
     const result = run(root, "build", out);
-    assert.equal(result.status, 0, String(result.stderr));
+    assert.equal(
+      result.status,
+      0,
+      [result.error?.message, result.signal, result.stdout, result.stderr]
+        .filter(Boolean)
+        .join("\n"),
+    );
     for (const file of [
       "excel/src/register.js",
       "excel/src/functions.js",

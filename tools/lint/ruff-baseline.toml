@@ -2,4 +2,3 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/oracle/gen_pipeline.py" = ["S311"]
-"tools/wasm/gen_dts_overloads.py" = ["E501"]
