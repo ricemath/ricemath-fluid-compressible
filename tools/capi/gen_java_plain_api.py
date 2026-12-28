@@ -9,16 +9,12 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from check_c_exports import _run_command
-
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.check_c_exports import _run_command
 
 REV = sys.argv[1] if len(sys.argv) > 1 else "b8ee4c98^"
 PATH = "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
-text = _run_command(
-    ["git", "show", f"{REV}:{PATH}"], check=True
-).stdout
+text = _run_command(["git", "show", f"{REV}:{PATH}"], check=True).stdout
 rows = []
 for m in re.finditer(
     (
@@ -28,6 +24,10 @@ for m in re.finditer(
     ),
     text,
 ):
-    params = ",".join(p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip())
+    params = ",".join(
+        p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip()
+    )
     rows.append(f"{m.group(1).rsplit('.', 1)[-1]} {m.group(2)}({params})")
-Path("tests/data/java_plain_api.txt").write_text("".join(r + "\n" for r in sorted(rows)))
+Path("tests/data/java_plain_api.txt").write_text(
+    "".join(r + "\n" for r in sorted(rows))
+)

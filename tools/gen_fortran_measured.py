@@ -91,36 +91,54 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
   end type
 """)
     for name, _, _ in funcs:
-        s.append(f"  interface {name}")
-        s.append(f"    module procedure {name}_measured")
-        s.append(f"  end interface {name}")
-    s.append("  interface")
-    s.append(
-        "    function c_note_text(note) bind(c, "
-        'name="rm_fluid_compressible_note_text") result(text)'
+        s.extend(
+            (
+                f"  interface {name}",
+                f"    module procedure {name}_measured",
+                f"  end interface {name}",
+            )
+        )
+    s.extend(
+        (
+            "  interface",
+            "    function c_note_text(note) bind(c, "
+            'name="rm_fluid_compressible_note_text") result(text)',
+            "      import",
+            "      integer(c_int32_t), value :: note",
+            "      type(c_ptr) :: text",
+            "    end function",
+        )
     )
-    s.append("      import")
-    s.append("      integer(c_int32_t), value :: note")
-    s.append("      type(c_ptr) :: text")
-    s.append("    end function")
     for name, _reals, code in funcs:
         s.append(f"    function c_{name}_prop(values, std_devs, correlation, &")
         if code:
             s.append(f"        {code}, &")
-        s.append("        out, out_grad, detail) &")
-        s.append(f'        bind(c, name="rm_comp_{name}_propagate") result(code)')
-        s.append("      import")
-        s.append("      real(c_double), intent(in) :: values(*), std_devs(*)")
-        s.append("      type(c_ptr), value :: correlation")
+        s.extend(
+            (
+                "        out, out_grad, detail) &",
+                f'        bind(c, name="rm_comp_{name}_propagate") result(code)',
+                "      import",
+                "      real(c_double), intent(in) :: values(*), std_devs(*)",
+                "      type(c_ptr), value :: correlation",
+            )
+        )
         if code:
             s.append(f"      integer(c_int32_t), value :: {code}")
-        s.append("      type(c_measured_out), intent(inout) :: out")
-        s.append("      real(c_double), intent(inout) :: out_grad(*)")
-        s.append("      type(error_detail), intent(inout), optional :: detail")
-        s.append("      integer(c_int32_t) :: code")
-        s.append("    end function")
-    s.append("  end interface")
-    s.append(SPEC_END)
+        s.extend(
+            (
+                "      type(c_measured_out), intent(inout) :: out",
+                "      real(c_double), intent(inout) :: out_grad(*)",
+                "      type(error_detail), intent(inout), optional :: detail",
+                "      integer(c_int32_t) :: code",
+                "    end function",
+            )
+        )
+    s.extend(
+        (
+            "  end interface",
+            SPEC_END,
+        )
+    )
     return "\n".join(s)
 
 
@@ -158,45 +176,57 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))
-        s.append(f"  subroutine {name}_measured({args}, &")
-        s.append("      out, status, detail, correlation)")
-        s.append(f"    type(measured), intent(in) :: {', '.join(reals)}")
+        s.extend(
+            (
+                f"  subroutine {name}_measured({args}, &",
+                "      out, status, detail, correlation)",
+                f"    type(measured), intent(in) :: {', '.join(reals)}",
+            )
+        )
         if code:
             s.append(f"    integer(c_int32_t), intent(in) :: {code}")
-        s.append("    type(measured_result), intent(out) :: out")
-        s.append("    integer(c_int32_t), intent(out) :: status")
-        s.append("    type(error_detail), intent(out), optional :: detail")
-        s.append("    real(c_double), intent(in), optional :: correlation(:, :)")
-        s.append(f"    real(c_double), target :: v({n}), u({n}), cm({n * n})")
-        s.append(f"    real(c_double) :: g({n})")
-        s.append("    type(c_measured_out) :: res")
-        s.append("    type(c_ptr) :: cp")
-        s.append("")
-        s.append("    out%value = ieee_value(out%value, ieee_quiet_nan)")
-        s.append("    out%std_dev = out%value")
-        s.append(f"    allocate (out%gradient({n}))")
-        s.append("    out%gradient = out%value")
-        s.append('    out%note_message = ""')
-        s.append("    v = [" + ", ".join(f"{r}%value" for r in reals) + "]")
-        s.append("    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
-        s.append("    cp = c_null_ptr")
-        s.append("    if (present(correlation)) then")
-        s.append(f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then")
-        s.append("        status = rm_bad_correlation")
-        s.append("        return")
-        s.append("      end if")
-        s.append("      cm = reshape(transpose(correlation), [size(cm)])")
-        s.append("      cp = c_loc(cm)")
-        s.append("    end if")
+        s.extend(
+            (
+                "    type(measured_result), intent(out) :: out",
+                "    integer(c_int32_t), intent(out) :: status",
+                "    type(error_detail), intent(out), optional :: detail",
+                "    real(c_double), intent(in), optional :: correlation(:, :)",
+                f"    real(c_double), target :: v({n}), u({n}), cm({n * n})",
+                f"    real(c_double) :: g({n})",
+                "    type(c_measured_out) :: res",
+                "    type(c_ptr) :: cp",
+                "",
+                "    out%value = ieee_value(out%value, ieee_quiet_nan)",
+                "    out%std_dev = out%value",
+                f"    allocate (out%gradient({n}))",
+                "    out%gradient = out%value",
+                '    out%note_message = ""',
+                "    v = [" + ", ".join(f"{r}%value" for r in reals) + "]",
+                "    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]",
+                "    cp = c_null_ptr",
+                "    if (present(correlation)) then",
+                f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then",
+                "        status = rm_bad_correlation",
+                "        return",
+                "      end if",
+                "      cm = reshape(transpose(correlation), [size(cm)])",
+                "      cp = c_loc(cm)",
+                "    end if",
+            )
+        )
         call = f"    status = c_{name}_prop(v, u, cp, &"
         s.append(call)
         if code:
             s.append(f"      {code}, &")
-        s.append("      res, g, detail)")
-        s.append("    if (status == rm_ok) then")
-        s.append(f'      call fill_result(res, g, "{",".join(reals)}", out)')
-        s.append("    end if")
-        s.append("  end subroutine")
+        s.extend(
+            (
+                "      res, g, detail)",
+                "    if (status == rm_ok) then",
+                f'      call fill_result(res, g, "{",".join(reals)}", out)',
+                "    end if",
+                "  end subroutine",
+            )
+        )
     s.append(PROC_END)
     return "\n".join(s)
 

@@ -15,10 +15,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from check_c_exports import _run_command
-
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.check_c_exports import _run_command
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "target/release/libricemath_fluid_compressible_capi.so"
@@ -40,10 +38,16 @@ def test_plain_examples_precede_uncertainty_examples() -> None:
         assert HEADING in body, page
         head, section = body.split(HEADING, 1)
         section = section.split("\n## ", 1)[0]
-        assert "uncertain" not in head.split("```", 2)[0].lower() or page == "docs/python.md"
+        assert (
+            "uncertain" not in head.split("```", 2)[0].lower()
+            or page == "docs/python.md"
+        )
         first_call = re.search(r"```(?:python|r)\n", head)
         assert first_call, page
-        assert "uncertain" not in head[first_call.start() : first_call.start() + 1200].lower(), page
+        assert (
+            "uncertain"
+            not in head[first_call.start() : first_call.start() + 1200].lower()
+        ), page
         assert "Plain calls do not change" in section, page
         assert "side by side" in section, page
         names = set(re.findall(r"isentropic_pressure_ratio\(", section))
@@ -70,7 +74,9 @@ def test_examples_and_binding_coverage_agree() -> None:
     assert done.returncode == 0, done.stderr
     assert done.stdout == expected
     names = set(
-        re.findall(r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.MULTILINE)
+        re.findall(
+            r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.MULTILINE
+        )
     )
     sys.path.insert(0, str(ROOT / "python"))
     functions = importlib.import_module("pyrmathfluidcompressible._functions").FUNCTIONS
@@ -99,7 +105,7 @@ def test_r_example_output_matches_page() -> None:
     try:
         done = _run_command(
             ["Rscript", "-e", code],
-                    timeout=50,
+            timeout=50,
             check=False,
         )
     except FileNotFoundError:
@@ -117,7 +123,7 @@ def test_generated_pages_meet_repository_standards() -> None:
         done = _run_command(
             [sys.executable, "-I", *command],
             cwd=ROOT,
-                    timeout=50,
+            timeout=50,
             check=False,
         )
         assert done.returncode == 0, done.stdout + done.stderr
@@ -127,7 +133,9 @@ def test_generated_pages_meet_repository_standards() -> None:
 def test_combined_changes_respect_owner_guardrails() -> None:
     """Scenario: Combined changes respect owner guardrails."""
     git = ["git", "-C", str(ROOT)]
-    probe = _run_command([*git, "cat-file", "-e", BASE], capture_output=True, check=False)
+    probe = _run_command(
+        [*git, "cat-file", "-e", BASE], capture_output=True, check=False
+    )
     if probe.returncode != 0:
         pytest.skip("the base commit is not in this checkout")
     stat = _run_command(
@@ -138,9 +146,7 @@ def test_combined_changes_respect_owner_guardrails() -> None:
         [*git, "diff", "--diff-filter=A", "--name-only", BASE],
         check=True,
     ).stdout.split()
-    patch = _run_command(
-        [*git, "diff", "-U0", BASE], check=True
-    ).stdout
+    patch = _run_command([*git, "diff", "-U0", BASE], check=True).stdout
     functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.MULTILINE))
     assert added <= 3000
     assert len(new_files) <= 30
@@ -148,7 +154,9 @@ def test_combined_changes_respect_owner_guardrails() -> None:
     changed = _run_command(
         [*git, "diff", "--name-only", BASE], check=True
     ).stdout.split()
-    assert not [p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()]
+    assert not [
+        p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()
+    ]
 
 
 def test_complete_repository_gate_passes() -> None:

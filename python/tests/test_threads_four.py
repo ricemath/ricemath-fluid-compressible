@@ -8,10 +8,8 @@ from pathlib import Path
 from .test_replay import read_lines, results_path
 from .test_threads import outcome
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from check_c_exports import _run_command
-
-
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.check_c_exports import _run_command
 
 THREADS = 4
 

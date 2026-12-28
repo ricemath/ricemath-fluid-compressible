@@ -11,7 +11,12 @@ Standard library only.
 """
 
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gen_kotlin import camel
+from gen_vb_page import pascal
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h"
@@ -197,17 +202,6 @@ FIELDS = [
 DOC_PLAIN = re.compile(r"^#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)")
 
 
-def camel(name: str) -> str:
-    """Convert an underscore-separated name to camel case."""
-    head, *rest = name.split("_")
-    return head + "".join(p[:1].upper() + p[1:] for p in rest)
-
-
-def pascal(name: str) -> str:
-    """Convert an underscore-separated name to Pascal case."""
-    return "".join(p[:1].upper() + p[1:] for p in name.split("_"))
-
-
 def parse(text: str) -> dict[str, list[tuple[str, str]]]:
     """Parse function names and parameter declarations from the C header."""
     funcs = {}
@@ -219,7 +213,8 @@ def parse(text: str) -> dict[str, list[tuple[str, str]]]:
             decl, ident = part.rsplit(" ", 1)
             params.append(
                 (
-                    decl.replace("const ", "").strip() + (" *" if ident.startswith("*") else ""),
+                    decl.replace("const ", "").strip()
+                    + (" *" if ident.startswith("*") else ""),
                     ident.lstrip("*"),
                 )
             )
@@ -257,7 +252,9 @@ def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
     parts = []
     for decl, ident in ins:
         if decl.startswith("rm_comp_pipeline_input"):
-            parts.append(("PipelineInputF32 " if single else "PipelineInput ") + "input")
+            parts.append(
+                ("PipelineInputF32 " if single else "PipelineInput ") + "input"
+            )
         elif decl == "int32_t":
             parts.append("int " + camel(ident))
         else:
@@ -265,12 +262,16 @@ def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
     return ", ".join(parts)
 
 
-def doc_lines(_name: str, ins: list[tuple[str, str]], *, single: bool, indent: str) -> list[str]:
+def doc_lines(
+    _name: str, ins: list[tuple[str, str]], *, single: bool, indent: str
+) -> list[str]:
     """Render the Java parameter documentation."""
     out = []
     for _decl, ident in ins:
         if single:
-            out.append(f"{indent}@param {camel(ident)} input value, as in the double form")
+            out.append(
+                f"{indent}@param {camel(ident)} input value, as in the double form"
+            )
         else:
             meaning, unit = PARAMS[ident]
             out.append(f"{indent}@param {camel(ident)} {meaning} ({unit})")
@@ -358,13 +359,17 @@ def java_body(
 ) -> str:
     """Render the Java native invocation and result conversion."""
     num = "float" if single else "double"
-    args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
+    args = ", ".join(
+        camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input")
+    )
     if any(d.startswith("rm_comp_pipeline_input") for d, _ in ins):
         q = "Double.valueOf(q)" if any(i == "q" for _, i in ins) else "null"
-        formula = "Integer.valueOf(formula)" if any(i == "formula" for _, i in ins) else "null"
-        call = (
-            f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
+        formula = (
+            "Integer.valueOf(formula)"
+            if any(i == "formula" for _, i in ins)
+            else "null"
         )
+        call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
         return (
             f"        return (({num}[]) {call})[0];"
             if count == 1
@@ -384,7 +389,9 @@ def java_body(
             f"{args}"
             ");"
         )
-    return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
+    return (
+        f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
+    )
 
 
 def java_function(name: str, params: list[tuple[str, str]]) -> list[str]:
@@ -426,10 +433,12 @@ def java_function(name: str, params: list[tuple[str, str]]) -> list[str]:
                 f"{len(ins)}"
                 ", false);"
             )
-        lines.append("    /**")
-        lines.append(
-            f"     * Computes {title} in {'float' if single else 'double'} precision."
-            + (" See the double form for the units." if single else "")
+        lines.extend(
+            (
+                "    /**",
+                f"     * Computes {title} in {'float' if single else 'double'} precision."
+                + (" See the double form for the units." if single else ""),
+            )
         )
         lines += doc_lines(name, ins, single=single, indent="     * ")
         result = RESULTS[name].rstrip(".")
@@ -445,9 +454,13 @@ def java_function(name: str, params: list[tuple[str, str]]) -> list[str]:
             )
         lines.append("     */")
         ret = java_ret(name, out_kind, single=single)
-        lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single=single)}) {{")
-        lines.append(java_body(name, ins, single=single, const=const, count=count))
-        lines.append("    }")
+        lines.extend(
+            (
+                f"    public static {ret} {camel(name)}({java_params(ins, single=single)}) {{",
+                java_body(name, ins, single=single, const=const, count=count),
+                "    }",
+            )
+        )
     return lines
 
 
@@ -591,24 +604,31 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
         count = COUNTS.get(name, 1)
         for single in (False, True):
             num = "float" if single else "double"
-            ret = "int" if name == "nozzle_regime" else num + ("[]" if name in COUNTS else "")
+            ret = (
+                "int"
+                if name == "nozzle_regime"
+                else num + ("[]" if name in COUNTS else "")
+            )
             sig = ", ".join(f"{cs_type(d, single=single)} {camel(i)}" for d, i in ins)
             call_args = [
-                "in native" if d.startswith("rm_comp_pipeline_input") else camel(i) for d, i in ins
+                "in native" if d.startswith("rm_comp_pipeline_input") else camel(i)
+                for d, i in ins
             ]
             sym = f"rm_comp_{name}{'_f32' if single else ''}"
             result = RESULTS[name].rstrip(".")
-            out.append(
-                "    /// <summary>Calls <c>"
-                f"{sym}"
-                '</c>; throws <see cref="FluidCompressibleException"/> '
-                "on an error. "
-                f"{result}"
-                ".</summary>"
+            out.extend(
+                (
+                    "    /// <summary>Calls <c>"
+                    f"{sym}"
+                    '</c>; throws <see cref="FluidCompressibleException"/> '
+                    "on an error. "
+                    f"{result}"
+                    ".</summary>",
+                    f"    public static {ret} {pascal(name)}({sig})",
+                    "    {",
+                    "        var detail = default(NativeDetail);",
+                )
             )
-            out.append(f"    public static {ret} {pascal(name)}({sig})")
-            out.append("    {")
-            out.append("        var detail = default(NativeDetail);")
             if pipeline:
                 out.append("        var native = input.ToNative();")
             if name in COUNTS:
@@ -619,9 +639,13 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
             else:
                 call_args.append(f"out {num} result")
             call_args.append("ref detail")
-            out.append(f"        Check(Native.{sym}({', '.join(call_args)}), in detail);")
-            out.append("        return result;")
-            out.append("    }")
+            out.extend(
+                (
+                    f"        Check(Native.{sym}({', '.join(call_args)}), in detail);",
+                    "        return result;",
+                    "    }",
+                )
+            )
     out += ["}", ""]
     return "\n".join(out)
 
@@ -729,11 +753,16 @@ def example(name: str, params: list[tuple[str, str]], lang: str) -> list[str]:
             if pipe
             else ""
         )
-        ret = "int" if name == "nozzle_regime" else "double" + ("[]" if count > 1 else "")
+        ret = (
+            "int" if name == "nozzle_regime" else "double" + ("[]" if count > 1 else "")
+        )
         return [
             "**Example:**",
             "```java",
-            (pre + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});").rstrip(),
+            (
+                pre
+                + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});"
+            ).rstrip(),
             "```",
             "",
         ]
@@ -745,7 +774,9 @@ def example(name: str, params: list[tuple[str, str]], lang: str) -> list[str]:
     return [
         "**Example:**",
         "```csharp",
-        (pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});").rstrip(),
+        (
+            pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});"
+        ).rstrip(),
         "```",
         "",
     ]

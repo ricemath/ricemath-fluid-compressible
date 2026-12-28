@@ -35,7 +35,9 @@ RECORDS = {
         "temperature_ratio",
     ],
 }
-TARGET = Path("java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java")
+TARGET = Path(
+    "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
+)
 BEGIN = "    // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)"
 END = "    // END GENERATED UNCERTAIN"
 
@@ -174,7 +176,8 @@ def emit_record(
     vals = ", ".join(f"{r}.value()" for r in reals)
     sds = ", ".join(f"{r}.stdDev()" for r in reals)
     pdoc = "\n".join(
-        f"     * @param {r} measured input, same position as in the plain call" for r in reals
+        f"     * @param {r} measured input, same position as in the plain call"
+        for r in reals
     )
     cdoc = (
         (
@@ -294,21 +297,26 @@ def main() -> None:
             out.append(emit_record(c_name, name, reals, code, (const, outs)))
             continue
         names = ", ".join('"' + r + '"' for r in reals)
-        out.append(
-            "    private static final MethodHandle "
-            f"{const}"
-            ' = NativeLibrary.bindPropagate("'
-            f"{c_name}"
-            '_propagate", '
-            f"{('true' if code else 'false')}"
-            ");"
+        out.extend(
+            (
+                "    private static final MethodHandle "
+                f"{const}"
+                ' = NativeLibrary.bindPropagate("'
+                f"{c_name}"
+                '_propagate", '
+                f"{('true' if code else 'false')}"
+                ");",
+                f"    private static final String[] {const}_INPUTS = {{{names}}};\n",
+            )
         )
-        out.append(f"    private static final String[] {const}_INPUTS = {{{names}}};\n")
-        sig = ", ".join(f"Measured {r}" for r in reals) + (f", int {code}" if code else "")
+        sig = ", ".join(f"Measured {r}" for r in reals) + (
+            f", int {code}" if code else ""
+        )
         vals = ", ".join(f"{r}.value()" for r in reals)
         sds = ", ".join(f"{r}.stdDev()" for r in reals)
         pdoc = "\n".join(
-            f"     * @param {r} measured input, same position as in the plain call" for r in reals
+            f"     * @param {r} measured input, same position as in the plain call"
+            for r in reals
         )
         cdoc = (
             (

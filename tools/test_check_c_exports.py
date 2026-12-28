@@ -3,6 +3,7 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_c_exports
 from check_c_exports import _run_command
-
 
 
 class HeaderReaderTest(unittest.TestCase):
@@ -91,18 +91,37 @@ class CommandLineTest(unittest.TestCase):
     """Runs the script on the real library, when it is built, and on a copy of a header."""
 
     ROOT = Path(__file__).resolve().parents[1]
-    LIBRARY = ROOT / ("target") / ("release") / ("libricemath_fluid_compressible_capi.a")
+    LIBRARY = (
+        ROOT / ("target") / ("release") / ("libricemath_fluid_compressible_capi.a")
+    )
     HEADERS = (
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible.h")),
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain.h")),
-        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain_calls.h")),
+        (
+            ROOT
+            / ("capi")
+            / ("include")
+            / ("ricemath_fluid_compressible_uncertain_calls.h")
+        ),
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_x28.h")),
-        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_nozzle_pipeline.h")),
+        (
+            ROOT
+            / ("capi")
+            / ("include")
+            / ("ricemath_fluid_compressible_nozzle_pipeline.h")
+        ),
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_pipe_flow.h")),
-        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain_x28.h")),
+        (
+            ROOT
+            / ("capi")
+            / ("include")
+            / ("ricemath_fluid_compressible_uncertain_x28.h")
+        ),
     )
 
-    def run_check(self, headers: list[Path] | tuple[Path, ...]) -> subprocess.CompletedProcess[str]:
+    def run_check(
+        self, headers: list[Path] | tuple[Path, ...]
+    ) -> subprocess.CompletedProcess[str]:
         """Return run check."""
         return _run_command(
             [
@@ -112,7 +131,7 @@ class CommandLineTest(unittest.TestCase):
                 self.LIBRARY,
                 *headers,
             ],
-                    check=False,
+            check=False,
         )
 
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
@@ -124,10 +143,16 @@ class CommandLineTest(unittest.TestCase):
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_one_removed_declaration_exits_1(self) -> None:
         """Check one removed declaration exits 1."""
-        source = self.ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_x28.h")
+        source = (
+            self.ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_x28.h")
+        )
         with source.open(encoding="utf-8") as handle:
             lines = handle.readlines()
-        kept = [line for line in lines if "rm_comp_vibrational_normal_shock(double" not in line]
+        kept = [
+            line
+            for line in lines
+            if "rm_comp_vibrational_normal_shock(double" not in line
+        ]
         assert len(lines) - len(kept) == 1
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory) / "x28_copy.h"
@@ -136,7 +161,10 @@ class CommandLineTest(unittest.TestCase):
             headers = [h for h in self.HEADERS if not str(h).endswith("x28.h")] + [copy]
             result = self.run_check(headers)
         assert result.returncode == 1
-        assert "rm_comp_vibrational_normal_shock: exported, not in the header" in result.stdout
+        assert (
+            "rm_comp_vibrational_normal_shock: exported, not in the header"
+            in result.stdout
+        )
 
 
 if __name__ == "__main__":

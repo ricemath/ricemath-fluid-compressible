@@ -100,9 +100,13 @@ def render() -> str:
     lines = [FIXED.rstrip("\n")]
     for name, n, code in parse():
         c = "RM-" + name.upper().replace("_", "-") + "-U"
-        lines.append(f'78 {c} VALUE "rm_comp_{name}_propagate".')
-        lines.append(f"78 {c}-N VALUE {n}.")
-        lines.append(f"78 {c}-CODE VALUE {code}.")
+        lines.extend(
+            (
+                f'78 {c} VALUE "rm_comp_{name}_propagate".',
+                f"78 {c}-N VALUE {n}.",
+                f"78 {c}-CODE VALUE {code}.",
+            )
+        )
         if name in RECORD_OUTS:
             lines.append(f"78 {c}-OUTS VALUE {RECORD_OUTS[name]}.")
     return "\n".join(lines) + "\n"

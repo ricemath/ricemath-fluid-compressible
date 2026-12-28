@@ -10,6 +10,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_csharp_uncertain import camel, pascal
+
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
 # Record functions: outputs in the order of the plain result array.
 RECORDS = {
@@ -34,17 +37,6 @@ RECORDS = {
         "temperature_ratio",
     ],
 }
-
-
-def pascal(name: str) -> str:
-    """Return pascal."""
-    return "".join(p.capitalize() for p in name.split("_"))
-
-
-def camel(name: str) -> str:
-    """Return camel."""
-    p = pascal(name)
-    return p[0].lower() + p[1:]
 
 
 def main() -> None:
@@ -112,7 +104,9 @@ def main() -> None:
         ]
         pas = pascal(name)
         names = ", ".join(f'"{r}"' for r in reals)
-        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (", int branch" if code else "")
+        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (
+            ", int branch" if code else ""
+        )
         vals = ", ".join(f"{camel(r)}.Value" for r in reals)
         sds = ", ".join(f"{camel(r)}.StdDev" for r in reals)
         ret = "Uncertain[]" if rec else "Uncertain"
@@ -129,7 +123,9 @@ def main() -> None:
             }_propagate</c> with independent measured inputs. The {
                 ("results are in the order of the plain result array")
                 if rec
-                else ("result has a value, a standard deviation, a gradient and warnings")
+                else (
+                    "result has a value, a standard deviation, a gradient and warnings"
+                )
             }; throws <see cref="FluidCompressibleException"/> on an error.</summary>',
             f"    public static {ret} {pas}({sig})",
             "    {",

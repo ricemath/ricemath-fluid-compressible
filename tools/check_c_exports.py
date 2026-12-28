@@ -26,7 +26,7 @@ def _run_command(
     cwd: Path | str | None = None,
     env: dict[str, str] | None = None,
     timeout: float | None = None,
-    check: bool = False
+    check: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """Run an argument vector without a shell and collect decoded output."""
 
@@ -144,7 +144,11 @@ def _is_declaration(clean: str, match: re.Match[str]) -> bool:
 def declared_names(text: str) -> set[str]:
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
-    return {match.group(1) for match in NAME_CALL.finditer(clean) if _is_declaration(clean, match)}
+    return {
+        match.group(1)
+        for match in NAME_CALL.finditer(clean)
+        if _is_declaration(clean, match)
+    }
 
 
 def header_names(paths: list[str]) -> set[str]:
