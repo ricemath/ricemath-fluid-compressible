@@ -80,8 +80,8 @@ RECORD_OUTS = {
 }
 
 
-def parse() -> str:
-    """Return parse."""
+def parse() -> list[tuple[str, int, int]]:
+    """Read function names, measured-input counts and branch-code flags."""
     funcs = []
     text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
     for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", text):
