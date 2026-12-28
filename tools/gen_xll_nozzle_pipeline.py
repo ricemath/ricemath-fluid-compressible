@@ -123,9 +123,13 @@ def main() -> None:
     for name, args, out in functions():
         shape = shape_of(name, args, out)
         ident = name.upper()
-        help_text = name.replace("_", " ").capitalize() + " (see the page for the unit)."
+        help_text = (
+            name.replace("_", " ").capitalize() + " (see the page for the unit)."
+        )
         rows.append(f'UDF({name}, {ident}, {shape}, "{help_text}")')
-        table.append(f"| `COMPRESSIBLE.{ident}` | {arg_text(args)} | `rm_comp_{name}` |")
+        table.append(
+            f"| `COMPRESSIBLE.{ident}` | {arg_text(args)} | `rm_comp_{name}` |"
+        )
     (ROOT / "excel-xll/src/udf_list_nozzle_pipeline.h").write_text(
         "/* Made by tools/gen_xll_nozzle_pipeline.py from the C headers. Do not edit. */\n"
         + "\n".join(rows)
@@ -134,7 +138,9 @@ def main() -> None:
     page = ROOT / "docs/excel-xll.md"
     text = page.read_text()
     if "COMPRESSIBLE.NOZZLE_MASS_FLOW`" not in text:
-        marker = re.search(r"^\| `COMPRESSIBLE\.VIBRATIONAL_NORMAL_SHOCK` .*$", text, re.MULTILINE)
+        marker = re.search(
+            r"^\| `COMPRESSIBLE\.VIBRATIONAL_NORMAL_SHOCK` .*$", text, re.MULTILINE
+        )
         assert marker is not None
         text = text[: marker.end()] + "\n" + "\n".join(table) + text[marker.end() :]
         page.write_text(text)
