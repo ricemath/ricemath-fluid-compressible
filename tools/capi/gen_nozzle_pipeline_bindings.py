@@ -626,7 +626,9 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
     return "\n".join(out)
 
 
-def section(name: str, params: list[tuple[str, str]], plain: str, lang: str) -> tuple[list[str], str]:
+def section(
+    name: str, params: list[tuple[str, str]], plain: str, lang: str
+) -> tuple[list[str], str]:
     """Build the documentation lines and heading for one function."""
     ins, _ = split(params)
     java = lang == "java"
