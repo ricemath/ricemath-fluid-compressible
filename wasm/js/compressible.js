@@ -25,7 +25,9 @@ export class CompressibleError extends Error {
 }
 
 /** @typedef {"subsonic" | "supersonic" | "weak" | "strong" | 0 | 1} Branch */
-/** @typedef {{call: (name: string, args: number[], branch?: Branch) => number} & Record<string, (...args: any[]) => number>} Functions */
+/** @typedef {import("./compressible.js").MeasuredInput} MeasuredInput */
+/** @typedef {import("./compressible.js").Measured} Measured */
+/** @typedef {{call: (name: string, args: (number | MeasuredInput)[], branch?: Branch) => number | Measured} & Record<string, (...args: any[]) => number | Measured>} Functions */
 /**
  * @typedef {object} ModuleExports
  * @property {WebAssembly.Memory} memory
@@ -163,7 +165,7 @@ export async function load(source) {
     }
     const out = new Float64Array(abi.memory.buffer, abi.rm_comp_wasm_u_output_ptr(), 7);
     const note = out[5];
-    /** @type {{kind: string, input: string}[]} */
+    /** @type {import("./compressible.js").MeasuredWarning[]} */
     const warnings = [];
     if (note !== 0) {
       warnings.push({ kind: "near_limit", input: names[(note >> 8) - 1] ?? "" });

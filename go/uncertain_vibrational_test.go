@@ -25,16 +25,24 @@ func TestVibrationalUncertainMatchesDifference(t *testing.T) {
 	}
 	gm, err := VibrationalGammaU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[3], sd[3]))
 	require(t, err == nil, err)
-	rel("gamma", gm.StdDev, func(a []float64) float64 { v, _ := VibrationalGamma(a[0], a[1], a[3]); return v }, 2)
+	rel("gamma", gm.StdDev, func(a []float64) float64 {
+		v, callErr := VibrationalGamma(a[0], a[1], a[3])
+		require(t, callErr == nil, callErr)
+		return v
+	}, 2)
 	// the temperature slot is index 3: use a separate check below
 	mach, err := VibrationalIsentropicMachU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[2], sd[2]), m(x[3], sd[3]))
 	require(t, err == nil, err)
-	rel("mach", mach.StdDev, func(a []float64) float64 { v, _ := VibrationalIsentropicMach(a[0], a[1], a[2], a[3]); return v }, 4)
+	rel("mach", mach.StdDev, func(a []float64) float64 {
+		v, callErr := VibrationalIsentropicMach(a[0], a[1], a[2], a[3])
+		require(t, callErr == nil, callErr)
+		return v
+	}, 4)
 	pr, err := VibrationalIsentropicPressureRatioU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[2], sd[2]), m(x[3], sd[3]))
 	require(t, err == nil, err)
 	rel("pressure", pr.StdDev, func(a []float64) float64 {
-		v, err := VibrationalIsentropicPressureRatio(a[0], a[1], a[2], a[3])
-		require(t, err == nil, err)
+		v, callErr := VibrationalIsentropicPressureRatio(a[0], a[1], a[2], a[3])
+		require(t, callErr == nil, callErr)
 		return v
 	}, 4)
 	y := []float64{1.4, 3000, 3, 300}
@@ -43,16 +51,16 @@ func TestVibrationalUncertainMatchesDifference(t *testing.T) {
 	require(t, err == nil, err)
 	sd[2] = 0.05
 	rel("shock p", sh.PressureRatio.StdDev, func(a []float64) float64 {
-		s, err := VibrationalNormalShock(a[0], a[1], a[2], a[3])
-		require(t, err == nil, err)
+		s, callErr := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		require(t, callErr == nil, callErr)
 		return s.PressureRatio
 	}, 4)
 	rel("shock rho", sh.DensityRatio.StdDev, func(a []float64) float64 {
-		s, err := VibrationalNormalShock(a[0], a[1], a[2], a[3])
-		require(t, err == nil, err)
+		s, callErr := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		require(t, callErr == nil, callErr)
 		return s.DensityRatio
 	}, 4)
-	if _, err := VibrationalIsentropicMachPropagate([]float64{1.4, 3000, 300, 300}, []float64{0, 0, 0, 0}, nil); err == nil {
+	if _, callErr := VibrationalIsentropicMachPropagate([]float64{1.4, 3000, 300, 300}, []float64{0, 0, 0, 0}, nil); callErr == nil {
 		t.Error("equal temperatures must be unavailable in Propagate")
 	}
 }

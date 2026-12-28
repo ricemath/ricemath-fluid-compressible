@@ -18,10 +18,26 @@ func TestPolarUncertainMatchesDifference(t *testing.T) {
 		got   float64
 		plain func(a [3]float64) float64
 	}{
-		{vel.U.StdDev, func(a [3]float64) float64 { u, _, _ := ShockPolarVelocity(a[0], a[1], a[2]); return u }},
-		{vel.V.StdDev, func(a [3]float64) float64 { _, v, _ := ShockPolarVelocity(a[0], a[1], a[2]); return v }},
-		{pr.Deflection.StdDev, func(a [3]float64) float64 { th, _, _ := ShockPolarPressure(a[0], a[1], a[2]); return th }},
-		{pr.PressureRatio.StdDev, func(a [3]float64) float64 { _, p, _ := ShockPolarPressure(a[0], a[1], a[2]); return p }},
+		{vel.U.StdDev, func(a [3]float64) float64 {
+			u, _, callErr := ShockPolarVelocity(a[0], a[1], a[2])
+			require(t, callErr == nil, callErr)
+			return u
+		}},
+		{vel.V.StdDev, func(a [3]float64) float64 {
+			_, v, callErr := ShockPolarVelocity(a[0], a[1], a[2])
+			require(t, callErr == nil, callErr)
+			return v
+		}},
+		{pr.Deflection.StdDev, func(a [3]float64) float64 {
+			th, _, callErr := ShockPolarPressure(a[0], a[1], a[2])
+			require(t, callErr == nil, callErr)
+			return th
+		}},
+		{pr.PressureRatio.StdDev, func(a [3]float64) float64 {
+			_, p, callErr := ShockPolarPressure(a[0], a[1], a[2])
+			require(t, callErr == nil, callErr)
+			return p
+		}},
 	}
 	const h = 1e-6
 	for i, o := range outs {
