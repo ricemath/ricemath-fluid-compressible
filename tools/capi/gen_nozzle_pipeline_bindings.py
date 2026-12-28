@@ -198,18 +198,18 @@ DOC_PLAIN = re.compile(r"^#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)")
 
 
 def camel(name: str) -> str:
-    """Return camel."""
+    """Convert an underscore-separated name to camel case."""
     head, *rest = name.split("_")
     return head + "".join(p[:1].upper() + p[1:] for p in rest)
 
 
 def pascal(name: str) -> str:
-    """Return pascal."""
+    """Convert an underscore-separated name to Pascal case."""
     return "".join(p[:1].upper() + p[1:] for p in name.split("_"))
 
 
 def parse(text: str) -> dict[str, list[tuple[str, str]]]:
-    """Return parse."""
+    """Parse function names and parameter declarations from the C header."""
     funcs = {}
     for m in re.finditer(r"int32_t rm_comp_(\w+)\(([^;]*)\);", text):
         name, raw = m.group(1), m.group(2)
@@ -228,7 +228,7 @@ def parse(text: str) -> dict[str, list[tuple[str, str]]]:
 
 
 def plain_words() -> dict[str, str]:
-    """Return plain words."""
+    """Collect the plain-language descriptions from the function reference."""
     out, cur = {}, None
     for line in FUNCTIONS.read_text().splitlines():
         h = DOC_PLAIN.match(line)
@@ -248,12 +248,12 @@ def split(params: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], str]:
 
 
 def build(funcs: dict[str, list[tuple[str, str]]]) -> dict[str, list[tuple[str, str]]]:
-    """Return build."""
+    """Select the double-precision declarations as the base function set."""
     return {n: p for n, p in funcs.items() if not n.endswith("_f32")}
 
 
 def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
-    """Return java params."""
+    """Render the Java parameter declarations."""
     parts = []
     for decl, ident in ins:
         if decl.startswith("rm_comp_pipeline_input"):
@@ -266,7 +266,7 @@ def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
 
 
 def doc_lines(_name: str, ins: list[tuple[str, str]], *, single: bool, indent: str) -> list[str]:
-    """Return doc lines."""
+    """Render the Java parameter documentation."""
     out = []
     for _decl, ident in ins:
         if single:
@@ -278,7 +278,7 @@ def doc_lines(_name: str, ins: list[tuple[str, str]], *, single: bool, indent: s
 
 
 def java_ret(name: str, _out_kind: str, *, single: bool) -> str:
-    """Return java ret."""
+    """Choose the Java return type for the scalar or array output."""
     if name == "nozzle_regime":
         return "int"
     kind = "float" if single else "double"
@@ -356,7 +356,7 @@ JAVA_PRELUDE = [
 def java_body(
     name: str, ins: list[tuple[str, str]], *, single: bool, const: str, count: int
 ) -> str:
-    """Return java body."""
+    """Render the Java native invocation and result conversion."""
     num = "float" if single else "double"
     args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
     if any(d.startswith("rm_comp_pipeline_input") for d, _ in ins):
@@ -387,8 +387,8 @@ def java_body(
     return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
 
 
-def java_function(name: str, params: list[tuple[str, str]]) -> str:
-    """Return java function."""
+def java_function(name: str, params: list[tuple[str, str]]) -> list[str]:
+    """Render both Java precision variants of one function."""
     lines = []
     ins, out_kind = split(params)
     pipeline = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
@@ -452,7 +452,7 @@ def java_function(name: str, params: list[tuple[str, str]]) -> str:
 
 
 def java_block(base: dict[str, list[tuple[str, str]]]) -> str:
-    """Return java block."""
+    """Join the generated Java helpers and function declarations."""
     lines = [BEGIN, "", *JAVA_PRELUDE]
     for name, params in base.items():
         lines += java_function(name, params)
@@ -461,7 +461,7 @@ def java_block(base: dict[str, list[tuple[str, str]]]) -> str:
 
 
 def cs_type(decl: str, *, single: bool) -> str:
-    """Return cs type."""
+    """Map a C declaration to its managed C# type."""
     if decl.startswith("rm_comp_pipeline_input"):
         return "PipelineInputF32" if single else "PipelineInput"
     if decl == "int32_t":
@@ -470,7 +470,7 @@ def cs_type(decl: str, *, single: bool) -> str:
 
 
 def cs_native(base: dict[str, list[tuple[str, str]]]) -> str:
-    """Return cs native."""
+    """Render the C# native function declarations."""
     out = [
         "using System.Runtime.InteropServices;",
         "",
@@ -525,7 +525,7 @@ def cs_native(base: dict[str, list[tuple[str, str]]]) -> str:
 
 
 def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
-    """Return cs api."""
+    """Render the C# public wrapper methods."""
     out = [
         "namespace RiceMath.FluidCompressible;",
         "",
@@ -626,8 +626,8 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
     return "\n".join(out)
 
 
-def section(name: str, params: list[tuple[str, str]], plain: dict[str, str], lang: str) -> str:
-    """Return section."""
+def section(name: str, params: list[tuple[str, str]], plain: str, lang: str) -> tuple[list[str], str]:
+    """Build the documentation lines and heading for one function."""
     ins, _ = split(params)
     java = lang == "java"
     fn = camel(name) if java else pascal(name)
@@ -710,8 +710,8 @@ EXAMPLE_ARGS = {
 }
 
 
-def example(name: str, params: list[tuple[str, str]], lang: str) -> str:
-    """Return example."""
+def example(name: str, params: list[tuple[str, str]], lang: str) -> list[str]:
+    """Render the example call for the selected language."""
     ins, _ = split(params)
     args = []
     for d, i in ins:
@@ -752,7 +752,7 @@ def example(name: str, params: list[tuple[str, str]], lang: str) -> str:
 def readme_sections(
     base: dict[str, list[tuple[str, str]]], words: dict[str, str], lang: str
 ) -> str:
-    """Return readme sections."""
+    """Join the generated function documentation sections."""
     out = []
     for name, params in base.items():
         plain = words.get(name) or "**In plain words:** " + PLAIN[name]

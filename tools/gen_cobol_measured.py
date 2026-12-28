@@ -108,7 +108,7 @@ def render() -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
+def main() -> int:
     """Run the generator or checker."""
     text = render()
     if "--check" in sys.argv:

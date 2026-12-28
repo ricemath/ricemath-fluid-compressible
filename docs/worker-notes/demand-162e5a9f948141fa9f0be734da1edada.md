@@ -16,3 +16,4 @@ Captured generator writes are byte-identical for all ten modified binding/docume
 Go lint reports 0 issues; go vet and go test pass. Native Python focused tests: 12 passed, 1 skipped. Export test exposed a temporary-directory Path conversion, corrected before rerun.
 Clippy workspace/all-targets passed with warnings denied. Oracle arithmetic trees are identical after excluding the newly added union-type annotations. Native fixture replay and full Python suite started.
 Export parser regression tests now pass all 10 cases. Broad Python collection requires the optional pyo3 extension; focused ctypes replay/thread tests are being run separately.
+JavaScript: all 13,262 fixture rows replay with equal bits; nozzle/pipeline reference replay passes. Full page-formatting branches compare byte-identically; oracle numerical operation trees match the base.

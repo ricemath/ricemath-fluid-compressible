@@ -55,7 +55,7 @@ class Sample:
         return bib.check(self.dir)
 
     def close(self) -> None:
-        """Return close."""
+        """Remove the temporary sample repository."""
         shutil.rmtree(self.dir)
 
 
@@ -64,10 +64,10 @@ BETA = '["beta"]\nkind = "algorithm"\nmethod = "docs/methods/m.md#alpha"\n'
 
 
 class CheckTest(unittest.TestCase):
-    """Represent CheckTest."""
+    """Check bibliography validation with valid and invalid sample registers."""
 
     def run_sample(self, *args: str, **kw: str) -> list[str]:
-        """Return run sample."""
+        """Check a sample and register its temporary-directory cleanup."""
         s = Sample(*args, **kw)
         self.addCleanup(s.close)
         return s.faults()
