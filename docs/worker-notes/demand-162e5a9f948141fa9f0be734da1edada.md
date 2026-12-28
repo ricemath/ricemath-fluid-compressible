@@ -12,3 +12,4 @@ Most Python findings cleared; checked Go errors, pointer-based smooth gradient i
 Generator output comparison started using captured writes only. Public discharge signature and seeded oracle RNG retained to preserve compatibility and reference generation.
 Initial source comparison was blocked by the git-show wrapper truncating large blobs; use complete blob reads for byte comparison. No fixture data changed.
 Ruff baseline reduced to the actual residual pairs; strict listed tools/tests pass except the pre-existing seeded-RNG warning. Generator outputs compared with complete base blobs.
+Captured generator writes are byte-identical for all ten modified binding/documentation generators. Lint checker and TypeScript pass; pyright reports 100% completeness. Native tests, Go and Clippy are running.
