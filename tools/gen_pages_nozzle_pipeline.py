@@ -1,4 +1,6 @@
-"""Write the page sections of the nozzle, compression and pipeline functions for Fortran, COBOL and
+"""Write nozzle, compression and pipeline documentation for Fortran, COBOL and the XLL.
+
+Write the page sections of the nozzle, compression and pipeline functions for Fortran, COBOL and
 the XLL.
 
 Input: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h, ..._pipe_flow.h,
@@ -11,6 +13,7 @@ results are computed by the C library, never typed.
 
 Run from the repository root after cargo build --release -p ricemath-fluid-compressible-capi:
 python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)
+
 """
 
 import ctypes
@@ -166,7 +169,7 @@ def body(
 
 
 def fortran_block(
-    name: str, pipeline: bool, example: list, values: list, numbers: list, shown: str
+    name: str, *, pipeline: bool, example: list, values: list, numbers: list, shown: str
 ) -> tuple[str, str]:
     """Return the call shape and the example block of a Fortran section."""
     if pipeline:
@@ -187,6 +190,7 @@ def fortran_block(
 
 def cobol_block(
     name: str,
+    *,
     pipeline: bool,
     example: list,
     values: list,
@@ -301,7 +305,9 @@ def sections(
         return body(head, inputs, units, result, arrnote, call, block, note)
 
     if mark not in texts["fortran"]:
-        shape, block = fortran_block(name, pipeline, example, values, numbers, shown)
+        shape, block = fortran_block(
+            name, pipeline=pipeline, example=example, values=values, numbers=numbers, shown=shown
+        )
         new["fortran"] = make(
             shape,
             block,
@@ -312,7 +318,15 @@ def sections(
             ),
         )
     if mark not in texts["cobol"]:
-        block, note = cobol_block(name, pipeline, example, values, out_type, count, shown)
+        block, note = cobol_block(
+            name,
+            pipeline=pipeline,
+            example=example,
+            values=values,
+            out_type=out_type,
+            count=count,
+            shown=shown,
+        )
         new["cobol"] = make(f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note)
     if mark not in texts["xll"]:
         args_text = ",".join(num(v) for v in values) + (

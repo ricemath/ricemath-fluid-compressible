@@ -60,6 +60,6 @@ def test_f32_and_volume_flow() -> None:
 
 def test_invalid_input_raises() -> None:
     """Given a zero inlet pressure, when called, then the error names `p1`."""
-    with pytest.raises(ValueError) as caught:
+    with pytest.raises(ValueError, match=".+") as caught:
         pipe_flow.isothermal_mass_flux(0.0, 1.0, 300.0, 287.05, 0.02, 100.0, 0.05)
     assert vars(caught.value)["name"] == "p1"

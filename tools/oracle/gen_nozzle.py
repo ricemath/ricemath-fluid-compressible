@@ -38,7 +38,7 @@ def ptr(k: mpf, m: mpf) -> mpf:
     ) ** (1 / (k - 1))
 
 
-def bisect(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, target: mpf, increasing: bool) -> mpf:
+def bisect(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, target: mpf, *, increasing: bool) -> mpf:
     """Own root finder: f(x) = target on [lo, hi], f monotone."""
     for _ in range(300):
         mid = (lo + hi) / 2
@@ -51,8 +51,8 @@ def bisect(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, target: mpf, increasing: b
 
 def machs(k: mpf, ar: mpf) -> tuple[mpf, mpf]:
     """Return machs."""
-    sub = bisect(lambda m: arat(k, m), mpf("1e-9"), mpf(1), ar, False)
-    sup = bisect(lambda m: arat(k, m), mpf(1), mpf(100), ar, True)
+    sub = bisect(lambda m: arat(k, m), mpf("1e-9"), mpf(1), ar, increasing=False)
+    sup = bisect(lambda m: arat(k, m), mpf(1), mpf(100), ar, increasing=True)
     return sub, sup
 
 
@@ -83,10 +83,10 @@ def shock_row(k: mpf, ar: mpf, x: mpf) -> tuple[str, str]:
         mpf("1e-9"),
         mpf(1),
         fpar(k, 1) / (ar * x),
-        True,
+        increasing=True,
     )
     pt = fpar(k, 1) / (ar * fpar(k, me))
-    ms = bisect(lambda m: ptr(k, m), mpf(1), mpf(100), pt, False)
+    ms = bisect(lambda m: ptr(k, m), mpf(1), mpf(100), pt, increasing=False)
     return ("shock", fmt(k, ar, x, ms, arat(k, ms), me, pt))
 
 

@@ -1,5 +1,8 @@
-"""Tests of tools/bibliography.py --check on a small sample tree (standard library; runs in under 1
+"""Check the bibliography against a small temporary repository.
+
+Tests of tools/bibliography.py --check on a small sample tree (standard library; runs in under 1
 s).
+
 """
 
 import importlib.util

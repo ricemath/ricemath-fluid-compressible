@@ -16,18 +16,14 @@ func TestUncertaintyScopeComplete(t *testing.T) {
 		t.Skip("scope document not available:", err)
 	}
 	files, err := filepath.Glob("uncertain*.go")
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	var src strings.Builder
 	for _, f := range files {
 		if strings.HasSuffix(f, "_test.go") {
 			continue
 		}
 		b, err := os.ReadFile(filepath.Clean(f))
-		if err != nil {
-			t.Fatal(err)
-		}
+		require(t, err == nil, err)
 		src.Write(b)
 	}
 	text := src.String()

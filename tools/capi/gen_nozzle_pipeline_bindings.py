@@ -213,8 +213,8 @@ def parse(text: str) -> dict[str, list[tuple[str, str]]]:
     for m in re.finditer(r"int32_t rm_comp_(\w+)\(([^;]*)\);", text):
         name, raw = m.group(1), m.group(2)
         params = []
-        for part in raw.split(", "):
-            part = part.strip()
+        for raw_part in raw.split(", "):
+            part = raw_part.strip()
             decl, ident = part.rsplit(" ", 1)
             params.append(
                 (
@@ -251,7 +251,7 @@ def build(funcs: dict[str, list[tuple[str, str]]]) -> dict[str, list[tuple[str, 
     return {n: p for n, p in funcs.items() if not n.endswith("_f32")}
 
 
-def java_params(ins: list[tuple[str, str]], single: bool) -> str:
+def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
     """Return java params."""
     parts = []
     for decl, ident in ins:
@@ -264,7 +264,7 @@ def java_params(ins: list[tuple[str, str]], single: bool) -> str:
     return ", ".join(parts)
 
 
-def doc_lines(name: str, ins: list[tuple[str, str]], single: bool, indent: str) -> list[str]:
+def doc_lines(_name: str, ins: list[tuple[str, str]], *, single: bool, indent: str) -> list[str]:
     """Return doc lines."""
     out = []
     for _decl, ident in ins:
@@ -276,7 +276,7 @@ def doc_lines(name: str, ins: list[tuple[str, str]], single: bool, indent: str) 
     return out
 
 
-def java_ret(name: str, out_kind: str, single: bool) -> str:
+def java_ret(name: str, _out_kind: str, *, single: bool) -> str:
     """Return java ret."""
     if name == "nozzle_regime":
         return "int"
@@ -352,7 +352,9 @@ JAVA_PRELUDE = [
 ]
 
 
-def java_body(name: str, ins: list[tuple[str, str]], single: bool, const: str, count: int) -> str:
+def java_body(
+    name: str, ins: list[tuple[str, str]], *, single: bool, const: str, count: int
+) -> str:
     """Return java body."""
     num = "float" if single else "double"
     args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
@@ -371,15 +373,15 @@ def java_body(name: str, ins: list[tuple[str, str]], single: bool, const: str, c
         return f"        return computeInt({const}, {args});"
     if count > 1:
         return (
-            '        return '
+            "        return "
             f"{('computeMany32' if single else 'computeMany')}"
-            '('
-            f'{const}'
-            ', '
-            f'{count}'
-            ', '
-            f'{args}'
-            ');'
+            "("
+            f"{const}"
+            ", "
+            f"{count}"
+            ", "
+            f"{args}"
+            ");"
         )
     return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
 
@@ -399,40 +401,36 @@ def java_function(name: str, params: list[tuple[str, str]]) -> str:
             has_q = any(i == "q" for _, i in ins)
             has_f = any(i == "formula" for _, i in ins)
             lines.append(
-                (
-                    '    private static final MethodHandle '
-                    f'{const}'
-                    ' = pipelineHandle("'
-                    f'{sym}'
-                    '", '
-                    f'{str(single).lower()}'
-                    ', '
-                    f'{str(has_f).lower()}'
-                    ', '
-                    f'{str(has_q).lower()}'
-                    ');'
-                )
+                "    private static final MethodHandle "
+                f"{const}"
+                ' = pipelineHandle("'
+                f"{sym}"
+                '", '
+                f"{str(single).lower()}"
+                ", "
+                f"{str(has_f).lower()}"
+                ", "
+                f"{str(has_q).lower()}"
+                ");"
             )
         else:
             lines.append(
-                (
-                    '    private static final MethodHandle '
-                    f'{const}'
-                    ' = NativeLibrary.bindCompute("'
-                    f'{sym}'
-                    '", '
-                    f'{str(single).lower()}'
-                    ', '
-                    f'{len(ins)}'
-                    ', false);'
-                )
+                "    private static final MethodHandle "
+                f"{const}"
+                ' = NativeLibrary.bindCompute("'
+                f"{sym}"
+                '", '
+                f"{str(single).lower()}"
+                ", "
+                f"{len(ins)}"
+                ", false);"
             )
         lines.append("    /**")
         lines.append(
             f"     * Computes {title} in {'float' if single else 'double'} precision."
             + (" See the double form for the units." if single else "")
         )
-        lines += doc_lines(name, ins, single, "     * ")
+        lines += doc_lines(name, ins, single=single, indent="     * ")
         result = RESULTS[name].rstrip(".")
         lines.append(
             f"     * @return {result[:1].lower() + result[1:]}"
@@ -445,9 +443,9 @@ def java_function(name: str, params: list[tuple[str, str]]) -> str:
                 "call rejects the inputs or cannot produce a value"
             )
         lines.append("     */")
-        ret = java_ret(name, out_kind, single)
-        lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{")
-        lines.append(java_body(name, ins, single, const, count))
+        ret = java_ret(name, out_kind, single=single)
+        lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single=single)}) {{")
+        lines.append(java_body(name, ins, single=single, const=const, count=count))
         lines.append("    }")
     return lines
 
@@ -461,7 +459,7 @@ def java_block(base: dict[str, list[tuple[str, str]]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def cs_type(decl: str, single: bool) -> str:
+def cs_type(decl: str, *, single: bool) -> str:
     """Return cs type."""
     if decl.startswith("rm_comp_pipeline_input"):
         return "PipelineInputF32" if single else "PipelineInput"
@@ -507,7 +505,7 @@ def cs_native(base: dict[str, list[tuple[str, str]]]) -> str:
                         else "in NativePipelineInput input"
                     )
                 else:
-                    args.append(f"{cs_type(d, single)} {camel(i)}")
+                    args.append(f"{cs_type(d, single=single)} {camel(i)}")
             if name == "nozzle_regime":
                 res = "out int result"
             elif name in COUNTS:
@@ -593,21 +591,19 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
         for single in (False, True):
             num = "float" if single else "double"
             ret = "int" if name == "nozzle_regime" else num + ("[]" if name in COUNTS else "")
-            sig = ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
+            sig = ", ".join(f"{cs_type(d, single=single)} {camel(i)}" for d, i in ins)
             call_args = [
                 "in native" if d.startswith("rm_comp_pipeline_input") else camel(i) for d, i in ins
             ]
             sym = f"rm_comp_{name}{'_f32' if single else ''}"
             result = RESULTS[name].rstrip(".")
             out.append(
-                (
-                    '    /// <summary>Calls <c>'
-                    f'{sym}'
-                    '</c>; throws <see cref="FluidCompressibleException"/> '
-                    'on an error. '
-                    f'{result}'
-                    '.</summary>'
-                )
+                "    /// <summary>Calls <c>"
+                f"{sym}"
+                '</c>; throws <see cref="FluidCompressibleException"/> '
+                "on an error. "
+                f"{result}"
+                ".</summary>"
             )
             out.append(f"    public static {ret} {pascal(name)}({sig})")
             out.append("    {")
@@ -636,13 +632,13 @@ def section(name: str, params: list[tuple[str, str]], plain: dict[str, str], lan
     fn = camel(name) if java else pascal(name)
     count = COUNTS.get(name, 1)
 
-    def sig(single: bool) -> str:
+    def sig(*, single: bool) -> str:
         """Return sig."""
         if java:
-            return java_params(ins, single)
-        return ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
+            return java_params(ins, single=single)
+        return ", ".join(f"{cs_type(d, single=single)} {camel(i)}" for d, i in ins)
 
-    def ret(single: bool) -> str:
+    def ret(*, single: bool) -> str:
         """Return ret."""
         num = "float" if single else "double"
         if name == "nozzle_regime":
@@ -653,20 +649,21 @@ def section(name: str, params: list[tuple[str, str]], plain: dict[str, str], lan
         f"### {fn}",
         "",
         (
-            '`'
-            f'{fn}'
-            '('
-            f'{sig(False)}'
-            ')` → `'
-            f'{ret(False)}'
-            '`; the `float` form `'
-            f'{fn}'
-            '('
-            f'{sig(True)}'
-            ')` → `'
-            f'{ret(True)}'
-            '`.'
-        )      "",
+            "`"
+            f"{fn}"
+            "("
+            f"{sig(single=False)}"
+            ")` → `"
+            f"{ret(single=False)}"
+            "`; the `float` form `"
+            f"{fn}"
+            "("
+            f"{sig(single=True)}"
+            ")` → `"
+            f"{ret(single=True)}"
+            "`."
+        ),
+        "",
     ]
     lines += [plain, "", "**Inputs:**"]
     for _d, i in ins:

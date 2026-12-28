@@ -25,9 +25,7 @@ func TestFlowFormsGradient(t *testing.T) {
 		p, err := c.prop(c.vals, s, nil)
 		require(t, err == nil, c.name, err)
 		want, err := c.plain(c.vals)
-		if err != nil {
-			t.Fatal(err)
-		}
+		require(t, err == nil, err)
 		require(t, math.Float64bits(p.Output.Value) == math.Float64bits(want), c.name, "bits")
 		for i := range c.vals {
 			h := 1e-6 * math.Max(1, math.Abs(c.vals[i]))
@@ -35,13 +33,9 @@ func TestFlowFormsGradient(t *testing.T) {
 			up[i] += h
 			dn[i] -= h
 			a, err := c.plain(up)
-			if err != nil {
-				t.Fatal(err)
-			}
+			require(t, err == nil, err)
 			b, err := c.plain(dn)
-			if err != nil {
-				t.Fatal(err)
-			}
+			require(t, err == nil, err)
 			require(t, relClose(p.Gradient[i], (a-b)/(2*h), 1e-4), c.name, i, p.Gradient[i], (a-b)/(2*h))
 		}
 	}

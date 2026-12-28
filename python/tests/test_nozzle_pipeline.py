@@ -15,6 +15,7 @@ REFS = (ROOT / "tests/pipeline/refs.rs").read_text(encoding="utf-8")
 
 
 def rows(name: str) -> list[list[float]]:
+    """Read reference rows with the given function name."""
     return [
         [float(x) for x in line.split("\t")[1:]]
         for line in TSV.splitlines()
@@ -23,6 +24,7 @@ def rows(name: str) -> list[list[float]]:
 
 
 def close(got: float, want: float, tol: float) -> None:
+    """Check the result against a relative tolerance."""
     assert abs(got - want) <= tol * abs(want), (got, want)
 
 
@@ -89,7 +91,7 @@ def test_invalid_input() -> None:
     """Given a bad input, when called, then the package error is raised."""
     with pytest.raises(FluidCompressibleError):
         np_.nozzle_choked_flow_parameter(-1.0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=".+"):
         np_.pipeline_flow("nope", sg=0.7, t_avg=280.0, length=1e5, diameter=0.3, p1=5e6, p2=2e6)
     with pytest.raises(FluidCompressibleError):
         np_.pipeline_flow(

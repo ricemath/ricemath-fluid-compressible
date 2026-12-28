@@ -16,7 +16,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 _spec = importlib.util.spec_from_file_location(
     "nozzle_pipeline_docs", ROOT / "tools/nozzle_pipeline_docs.py"
 )
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 _docs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_docs)
 NOZZLE_SPEC = _docs.SPEC
