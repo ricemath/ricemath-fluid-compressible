@@ -4,8 +4,8 @@ Run: python3 -I tools/test_check_c_exports.py
 """
 
 import subprocess
-import tempfile
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 

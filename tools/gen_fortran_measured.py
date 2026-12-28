@@ -96,10 +96,8 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
         s.append(f"  end interface {name}")
     s.append("  interface")
     s.append(
-        (
-            "    function c_note_text(note) bind(c, "
-            'name="rm_fluid_compressible_note_text") result(text)'
-        )
+        "    function c_note_text(note) bind(c, "
+        'name="rm_fluid_compressible_note_text") result(text)'
     )
     s.append("      import")
     s.append("      integer(c_int32_t), value :: note")

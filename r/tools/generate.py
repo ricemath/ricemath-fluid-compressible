@@ -188,8 +188,8 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "",
         "/* list(values, kind, position, kind name, reason) for a result of n numbers */",
         (
-            'static SEXP answer_x(const void *values, int n, int32_t '
-            'code, const rm_comp_error_detail *detail,'
+            "static SEXP answer_x(const void *values, int n, int32_t "
+            "code, const rm_comp_error_detail *detail,"
         ),
         "                     int single) {",
         "  SEXP list = PROTECT(answer(0.0, code, detail));",
@@ -197,8 +197,8 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "  for (int i = 0; i < n; i++)",
         "    REAL(vector)[i] = code != RM_COMP_OK ? NA_REAL",
         (
-            '                      : single ? (double)((const float '
-            '*)values)[i] : ((const double *)values)[i];'
+            "                      : single ? (double)((const float "
+            "*)values)[i] : ((const double *)values)[i];"
         ),
         "  SET_VECTOR_ELT(list, 0, vector);",
         "  UNPROTECT(2);",
@@ -206,8 +206,8 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "}",
         "",
         (
-            '/* list(value, kind, position, kind name, reason, note, '
-            'note text, gradient, std_dev, field) */'
+            "/* list(value, kind, position, kind name, reason, note, "
+            "note text, gradient, std_dev, field) */"
         ),
         "static SEXP answer_u(double value, double std_dev, int32_t note, int32_t code,",
         "                     const rm_comp_error_detail *detail, const double *grad, int n) {",
@@ -225,14 +225,14 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
         "  SET_VECTOR_ELT(list, 1, Rf_ScalarInteger(kind));",
         "  SET_VECTOR_ELT(list, 2, Rf_ScalarInteger((code >> 8) - 1));",
         (
-            '  SET_VECTOR_ELT(list, 3, Rf_mkString(kind >= 7 ? '
-            'rm_fluid_compressible_u_status_name(code)'
+            "  SET_VECTOR_ELT(list, 3, Rf_mkString(kind >= 7 ? "
+            "rm_fluid_compressible_u_status_name(code)"
         ),
         "                                                : rm_comp_error_kind_name(code)));",
         "  SET_VECTOR_ELT(list, 4, Rf_mkString(reason));",
         "  SET_VECTOR_ELT(list, 5, Rf_ScalarInteger(note));",
         (
-            '  SET_VECTOR_ELT(list, 6, Rf_mkString(note ? '
+            "  SET_VECTOR_ELT(list, 6, Rf_mkString(note ? "
             'rm_fluid_compressible_note_text(note) : ""));'
         ),
         "  SET_VECTOR_ELT(list, 7, gradient);",
@@ -280,7 +280,7 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
                     "  rm_comp_error_detail detail;",
                     "  memset(&detail, 0, sizeof detail);",
                     (
-                        '  if (!Rf_isReal(input) || Rf_length(input) != 11) '
+                        "  if (!Rf_isReal(input) || Rf_length(input) != 11) "
                         'Rf_error("input: need 11 numbers");'
                     ),
                     *[f"  in.{f} = ({kind})REAL(input)[{i}];" for i, f in enumerate(fields)],
@@ -354,10 +354,8 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             f"  int32_t code = rm_comp_{name}_propagate(v, s, use_r ? r : NULL, {extra}&out, g, &detail);",
             f"  for (int i = 0; i < {count}; i++) wide[i] = (double)g[i];",
             (
-                (
-                    '  return answer_u((double)out.value, (double)out.std_dev, '
-                    'out.note, code, &detail, wide,'
-                )
+                "  return answer_u((double)out.value, (double)out.std_dev, "
+                "out.note, code, &detail, wide,"
                 f" {count});"
             ),
             "}",

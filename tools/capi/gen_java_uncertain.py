@@ -211,10 +211,8 @@ def main() -> None:
     """Run the generator or checker."""
     text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
     pattern = re.compile(
-        (
-            "int32_t (rm_comp_\\w+?)_u\\(([^;]*?), rm_measured_out \\*out, "
-            "rm_comp_error_detail \\*detail\\);"
-        )
+        "int32_t (rm_comp_\\w+?)_u\\(([^;]*?), rm_measured_out \\*out, "
+        "rm_comp_error_detail \\*detail\\);"
     )
     blocks = []
     for m in pattern.finditer(text):
