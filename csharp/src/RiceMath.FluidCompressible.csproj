@@ -13,11 +13,15 @@
     <PackageTags>compressible-flow;gas-dynamics;aerospace;nozzle;shock</PackageTags>
     <RepositoryUrl>https://github.com/ricemath/ricemath-fluid-compressible</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <!-- Folder with &lt;rid&gt;/native/&lt;file&gt; for each platform, made by the build of the C library. -->
-    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
+    <!-- Folder with runtimes/&lt;rid&gt;/native/ made by the build of the C library. The gate pack uses this and sets no NativeDir. -->
+    <NativeStage Condition="'$(NativeStage)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native/</NativeStage>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Link="native/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(NativeStage)runtimes/**/native/*" Pack="true" PackagePath="runtimes" Link="native/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- NativeDir is &lt;rid&gt;/native/&lt;file&gt;, the folder csharp/pack.sh passes. A single star does not set RecursiveDir, so the recursive wildcard keeps the rid directory. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Link="nativedir/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

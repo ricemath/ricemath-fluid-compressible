@@ -695,14 +695,22 @@ test("platform workflows retain the template matrices and library replay", () =>
 });
 
 test("nuget workflow only builds: no push step, no key, artifact nuget-package, pinned actions", () => {
-  // Given nuget.yml, when it is read, then it uploads the artifact nuget-package, pushes nothing, and each action has a full commit id.
+  // Given nuget.yml, when it is read, then it uploads nuget-package, replays on each platform, and publishes nothing.
   const text = readFileSync(new URL("./nuget.yml", import.meta.url), "utf8");
   assert.match(text, /tags: \['v\*'\]/);
+  assert.match(text, /^permissions:\n {2}contents: read$/m);
   assert.match(text, /name: nuget-package\n/);
   assert.doesNotMatch(text, /nuget push/);
   assert.doesNotMatch(text, /NUGET_API_KEY/);
+  assert.doesNotMatch(text, /secrets\./);
   assert.doesNotMatch(text, /environment:/);
+  assert.doesNotMatch(text, /^ {2}publish:/m);
+  assert.doesNotMatch(text, /: write\b/);
   assert.doesNotMatch(text, /uses:\s*ricemath\//);
+  const packageJob = text.split(/^ {2}package:/m)[1] ?? "";
+  assert.match(packageJob, /bash csharp\/pack\.sh/);
+  for (const os of ["ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025"])
+    assert.match(packageJob, new RegExp(os.replaceAll(".", "\\.")));
   for (const line of text.split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
     assert.match(line, /@[a-f0-9]{40} # \S/, line);
 });
