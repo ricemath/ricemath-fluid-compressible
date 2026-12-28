@@ -2,3 +2,4 @@ Plan: gen_swift.py generates Swift wrappers from C headers; gate.sh; tests; page
 - Read headers + Java replay (tests/fixtures/values*.tsv, bound=f[9]*eps*f[8]). Next: write tools/gen_swift.py, Support, gate.sh, tests, page.
 - 2026-12-28T00:01:18Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-442aefadf04c4bdeac5c2b51317218cc.md.
 - Design: gen_swift.py emits Support/Functions/Uncertain/Dispatch swift + page block (markers). Tests read headers via #filePath.
+- gen_swift.py written, generates Swift. Next: compile (swift build), fix, then tests/gate/page.

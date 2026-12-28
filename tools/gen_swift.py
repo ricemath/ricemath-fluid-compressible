@@ -52,11 +52,12 @@ OUTPUTS = {
     "adiabatic_mass_flux": 6,
     "pipeline_flow_all": 8,
 }
-NO_UNIT = (
-    "gamma mach mach2 ratio k area_ratio ambient_pressure_ratio back_pressure_ratio loss "
-    "friction_factor eta eta_p eta_s z thrust_coefficient coefficient pressure_ratio sg z_avg "
-    "efficiency n value discharge_coefficient"
-).split()
+NO_UNIT = [
+    "gamma", "mach", "mach2", "ratio", "k", "area_ratio", "ambient_pressure_ratio",
+    "back_pressure_ratio", "loss", "friction_factor", "eta", "eta_p", "eta_s", "z",
+    "thrust_coefficient", "coefficient", "pressure_ratio", "sg", "z_avg", "efficiency", "n",
+    "value", "discharge_coefficient",
+]
 UNITS = {
     "beta": "rad",
     "theta": "rad",
@@ -224,7 +225,7 @@ def real_type(func: Func) -> str:
     return "Float" if func.f32 else "Double"
 
 
-def swift_params(func: Func, measured: bool) -> list[tuple[str, str, str]]:
+def swift_params(func: Func, *, measured: bool) -> list[tuple[str, str, str]]:
     """Return (swift name, swift type, C argument) for the inputs of a function."""
     real = real_type(func)
     suffix = "F32" if func.f32 else ""
@@ -238,10 +239,15 @@ def swift_params(func: Func, measured: bool) -> list[tuple[str, str, str]]:
                 out.append((name, "Measured" + suffix, name + ".c"))
             else:
                 out.append((name, real, name))
+        elif p.ctype in {"rm_measured", "rm_measured_f32"}:
+            out.append((name, "Measured" + suffix, name + ".c"))
         elif p.ctype == "int32_t":
             out.append((name, "Int32", name))
         elif "pipeline_input" in p.ctype:
             out.append((name, "PipelineInputF32" if func.f32 else "PipelineInput", "p"))
+        else:
+            message = f"{func.cname}: no wrapper for {p.ctype}; list it in the skip file"
+            raise ValueError(message)
     return out
 
 
@@ -272,19 +278,12 @@ def emit_plain(func: Func) -> str:
     count = out_count(func)
     cexp = f"{func.cname}({args}$0, $1)"
     if out.ctype == "int32_t*":
-        ret, helper = "Int32", "callInt"
+        ret, call = "Int32", f"try callInt {{ {cexp} }}"
     elif count > 1:
-        ret, helper = f"[{real}]", f"callMulti({real}.self, {count}) "
-        helper = helper.replace(") ", ", ") if False else helper
-    else:
-        ret, helper = real, f"callScalar({real}.self)"
-    if count > 1 and out.ctype != "int32_t*":
+        ret = f"[{real}]"
         call = f"try callMulti({real}.self, {count}) {{ {cexp} }}"
-    elif out.ctype == "int32_t*":
-        call = f"try callInt {{ {cexp} }}"
     else:
-        call = f"try callScalar({real}.self) {{ {cexp} }}"
-    del helper
+        ret, call = real, f"try callScalar({real}.self) {{ {cexp} }}"
     name = camel(func.base)
     body = wrap_input(func, call)
     return f"public func {name}({sig(items)}) throws -> {ret} {{\n    {body}\n}}\n"
@@ -482,7 +481,7 @@ public struct MeasuredOutF32: Sendable, Equatable {
     public var noteDescription: String { noteText(note) }
 }
 
-/// Outputs of a propagate call. The gradient has one row for each output, one number for each input.
+/// Outputs of a propagate call. The gradient has one row for each output.
 public struct Propagation: Sendable, Equatable {
     public let outputs: [MeasuredOut]
     public let gradient: [Double]
@@ -642,7 +641,8 @@ def emit_inputs(text: str) -> str:
         f32 = match.group(2).endswith("_f32")
         real, name = ("Float", "PipelineInputF32") if f32 else ("Double", "PipelineInput")
         swift = [camel(f) for f in fields]
-        out += f"/// The input of the pipeline functions, in SI units.\npublic struct {name}: Sendable {{\n"
+        out += "/// The input of the pipeline functions, in SI units.\n"
+        out += f"public struct {name}: Sendable {{\n"
         out += "".join(f"    public var {n}: {real}\n" for n in swift)
         first = swift[:6]
         rest = swift[6:]
@@ -662,7 +662,8 @@ def emit_dispatch(funcs: list[Func]) -> str:
     text = BANNER + "// Calls by name, for tests and tools.\n\n"
     for f32 in (False, True):
         real = "Float" if f32 else "Double"
-        text += f"let scalarCalls{'F32' if f32 else ''}: [String: ([{real}], Int32?) throws -> {real}] = [\n"
+        label = "F32" if f32 else ""
+        text += f"let scalarCalls{label}: [String: ([{real}], Int32?) throws -> {real}] = [\n"
         for func in funcs:
             if func.kind != "plain" or func.f32 != f32 or out_count(func) != 1:
                 continue
@@ -778,7 +779,7 @@ def table_rows(funcs: list[Func]) -> list[str]:
 def page_block(funcs: list[Func]) -> str:
     """Return the text between the two markers of the page."""
     words = plain_words()
-    lines = table_rows(funcs) + [""]
+    lines = [*table_rows(funcs), ""]
     seen: set[str] = set()
     for func in funcs:
         if func.kind not in {"plain", "pipeline"} or func.base in seen:
@@ -801,7 +802,7 @@ def render_page(funcs: list[Func]) -> str:
     return f"{head}{BEGIN}\n{page_block(funcs)}\n{END}{tail}"
 
 
-def run(check: bool) -> int:
+def run(*, check: bool) -> int:
     """Write or check the generated files."""
     skip = read_skip()
     funcs = parse_functions(set(skip))
@@ -822,4 +823,4 @@ def run(check: bool) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(run("--check" in sys.argv[1:]))
+    sys.exit(run(check="--check" in sys.argv[1:]))
