@@ -67,14 +67,17 @@ func TestUncertainRangeBoundaries(t *testing.T) {
 	p, err := Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
 	require(t, err == nil && p.Output.Warning != nil && p.Output.Warning.String() == "near_limit: gamma", err, p)
 	in[0].StdDev = 0.01
-	p, _ = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	p, err = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	require(t, err == nil, err)
 	require(t, p.Output.Warning == nil, p)
 	in[1].StdDev = 1.1
-	p, _ = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	p, err = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	require(t, err == nil, err)
 	require(t, p.Output.Warning != nil && p.Output.Warning.Input == "mach", p)
 	// open limit hit exactly
 	in = []Measured[float64]{{Value: 1.5, StdDev: 0.25}, Exact(1.0)}
-	p, _ = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	p, err = Propagate(0.0, []float64{1, 1}, in, nil, []string{"gamma", "mach"}, lim)
+	require(t, err == nil, err)
 	require(t, p.Output.Warning != nil, p)
 }
 
@@ -95,9 +98,10 @@ func TestUncertainCornersAndSeams(t *testing.T) {
 
 func TestUncertainJumpAvailability(t *testing.T) {
 	in := []Measured[float64]{{Value: 1, StdDev: 0.1}}
-	p, _ := Propagate(0.0, []float64{1}, in, nil, nil, nil)
+	p, err := Propagate(0.0, []float64{1}, in, nil, nil, nil)
+	require(t, err == nil, err)
 	before := p
-	err := ApplySeams(&p, Seam{Input: "x", Sides: []SeamSide{{0, []float64{1}}, {0.5, []float64{1}}}})
+	err = ApplySeams(&p, Seam{Input: "x", Sides: []SeamSide{{0, []float64{1}}, {0.5, []float64{1}}}})
 	var ue *UnavailableError
 	require(t, errors.As(err, &ue) && p.Output == before.Output && p.Output.Warning == nil, err)
 

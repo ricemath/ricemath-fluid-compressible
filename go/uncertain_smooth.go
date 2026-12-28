@@ -30,12 +30,15 @@ const (
 )
 
 // smoothTerms holds the shared sub-expressions of the gradients.
-type smoothTerms struct {
+type smoothTerms = *smoothTermValues
+
+// smoothTermValues stores the shared gradient inputs.
+type smoothTermValues struct {
 	v, g, m, t, tg, tm, c, gm1, gp1, r, dr float64
 }
 
 func newSmoothTerms(v, g, m float64) smoothTerms {
-	return smoothTerms{
+	return &smoothTermValues{
 		v: v, g: g, m: m,
 		t: 1 + (g-1)*m*m*0.5, tg: m * m * 0.5, tm: (g - 1) * m,
 		c: g*0.5 + 0.5, gm1: g - 1, gp1: g + 1,

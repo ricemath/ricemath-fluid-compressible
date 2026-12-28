@@ -70,12 +70,14 @@ func nsTotalPropagate[T Float](pitot bool, values, stdDevs []T, corr [][]T) (Pro
 	nearG := ug > 0 && math.Abs((g-1)-0.01) <= 2*ug
 	if nearM || nearG {
 		high := m >= 1e6
-		small := g-1 < 0.01 && m < 1e6
+		gammaOffset := g - 1
+		small := gammaOffset < 0.01 && m < 1e6
 		ref := p0Variant(g, m, high, small)
 		s := 0.0
 		if nearM {
 			oh := !high
-			s = math.Max(s, math.Abs(p0Variant(g, m, oh, g-1 < 0.01 && !oh)-ref))
+			otherGammaOffset := g - 1
+			s = math.Max(s, math.Abs(p0Variant(g, m, oh, otherGammaOffset < 0.01 && !oh)-ref))
 		}
 		if nearG && !high {
 			s = math.Max(s, math.Abs(p0Variant(g, m, high, !small)-ref))

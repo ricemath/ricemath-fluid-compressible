@@ -5,6 +5,7 @@ writes two marked regions into the module: a specification part before `contains
 procedures before `end module`. Run again to refresh; the regions are replaced. Standard
 library only.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -18,7 +19,8 @@ PROC_BEGIN = "  ! BEGIN GENERATED MEASURED PROCEDURES (tools/gen_fortran_measure
 PROC_END = "  ! END GENERATED MEASURED PROCEDURES"
 
 
-def parse():
+def parse() -> list[tuple[str, list[str], str | None]]:
+    """Return parse."""
     funcs = []
     for m in re.finditer(r"int32_t rm_comp_(\w+)_u\(([^)]*)\);", HEADER.read_text()):
         name, args = m.group(1), m.group(2)
@@ -34,7 +36,8 @@ def parse():
     return funcs
 
 
-def strip(text, begin, end):
+def strip(text: str, begin: str, end: str) -> str:
+    """Return strip."""
     out, skip = [], False
     for line in text.split("\n"):
         if line == begin:
@@ -46,164 +49,212 @@ def strip(text, begin, end):
     return "\n".join(out)
 
 
-def _lines(text: str) -> list[str]:
-    return text.split("\n")
-
-
-def spec(funcs):
+def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
+    """Return spec."""
     s = [SPEC_BEGIN]
-    s += _lines("""  public :: measured, measured_result, note_text
-  integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7
-  integer(c_int32_t), parameter, public :: rm_bad_correlation = 8
-  integer(c_int32_t), parameter, public :: rm_unavailable = 9
-  integer(c_int32_t), parameter, public :: rm_note_near_limit = 1
-  integer(c_int32_t), parameter, public :: rm_note_unavailable = 2
-
-  ! One measured input: a value and its standard deviation (0 for an exact input).
-  type :: measured
-    real(c_double) :: value = 0
-    real(c_double) :: std_dev = 0
-  end type
-
-  ! One measured output. note is the packed C note (0 for none); note_kind is
-  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the
-  ! input that the note names (0 for none). note_message is the note text, with the
-  ! input name added; empty for no note. gradient holds d(output)/d(input) in plain order.
-  type :: measured_result
-    real(c_double) :: value = 0
-    real(c_double) :: std_dev = 0
-    integer(c_int32_t) :: note = 0
-    integer(c_int32_t) :: note_kind = 0
-    integer(c_int32_t) :: note_input = 0
-    character(len=:), allocatable :: note_message
-    real(c_double), allocatable :: gradient(:)
-  end type
-
-  type, bind(c) :: c_measured_out
-    real(c_double) :: value = 0
-    real(c_double) :: std_dev = 0
-    integer(c_int32_t) :: note = 0
-  end type
-""")
+    s += [
+        "  public :: measured, measured_result, note_text",
+        "  integer(c_int32_t), parameter, public :: rm_bad_std_dev = 7",
+        "  integer(c_int32_t), parameter, public :: rm_bad_correlation = 8",
+        "  integer(c_int32_t), parameter, public :: rm_unavailable = 9",
+        "  integer(c_int32_t), parameter, public :: rm_note_near_limit = 1",
+        "  integer(c_int32_t), parameter, public :: rm_note_unavailable = 2",
+        "",
+        "  ! One measured input: a value and its standard deviation (0 for an exact input).",
+        "  type :: measured",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "  end type",
+        "",
+        "  ! One measured output. note is the packed C note (0 for none); note_kind is",
+        "  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the",
+        "  ! input that the note names (0 for none). note_message is the note text, with the",
+        (
+            "  ! input name added; empty for no note. gradient holds"
+            " d(output)/d(input) in plain order."
+        ),
+        "  type :: measured_result",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "    integer(c_int32_t) :: note = 0",
+        "    integer(c_int32_t) :: note_kind = 0",
+        "    integer(c_int32_t) :: note_input = 0",
+        "    character(len=:), allocatable :: note_message",
+        "    real(c_double), allocatable :: gradient(:)",
+        "  end type",
+        "",
+        "  type, bind(c) :: c_measured_out",
+        "    real(c_double) :: value = 0",
+        "    real(c_double) :: std_dev = 0",
+        "    integer(c_int32_t) :: note = 0",
+        "  end type",
+        "",
+    ]
     for name, _, _ in funcs:
-        s.append(f"  interface {name}")
-        s.append(f"    module procedure {name}_measured")
-        s.append(f"  end interface {name}")
-    s.append("  interface")
-    s.append("    function c_note_text(note) bind(c, name=\"rm_fluid_compressible_note_text\") result(text)")
-    s.append("      import")
-    s.append("      integer(c_int32_t), value :: note")
-    s.append("      type(c_ptr) :: text")
-    s.append("    end function")
-    for name, reals, code in funcs:
+        s.extend(
+            (
+                f"  interface {name}",
+                f"    module procedure {name}_measured",
+                f"  end interface {name}",
+            )
+        )
+    s.extend(
+        (
+            "  interface",
+            (
+                "    function c_note_text(note) bind(c, "
+                'name="rm_fluid_compressible_note_text") result(text)'
+            ),
+            "      import",
+            "      integer(c_int32_t), value :: note",
+            "      type(c_ptr) :: text",
+            "    end function",
+        )
+    )
+    for name, _reals, code in funcs:
         s.append(f"    function c_{name}_prop(values, std_devs, correlation, &")
         if code:
             s.append(f"        {code}, &")
-        s.append("        out, out_grad, detail) &")
-        s.append(f"        bind(c, name=\"rm_comp_{name}_propagate\") result(code)")
-        s.append("      import")
-        s.append("      real(c_double), intent(in) :: values(*), std_devs(*)")
-        s.append("      type(c_ptr), value :: correlation")
+        s.extend(
+            (
+                "        out, out_grad, detail) &",
+                f'        bind(c, name="rm_comp_{name}_propagate") result(code)',
+                "      import",
+                "      real(c_double), intent(in) :: values(*), std_devs(*)",
+                "      type(c_ptr), value :: correlation",
+            )
+        )
         if code:
             s.append(f"      integer(c_int32_t), value :: {code}")
-        s.append("      type(c_measured_out), intent(inout) :: out")
-        s.append("      real(c_double), intent(inout) :: out_grad(*)")
-        s.append("      type(error_detail), intent(inout), optional :: detail")
-        s.append("      integer(c_int32_t) :: code")
-        s.append("    end function")
-    s.append("  end interface")
-    s.append(SPEC_END)
+        s.extend(
+            (
+                "      type(c_measured_out), intent(inout) :: out",
+                "      real(c_double), intent(inout) :: out_grad(*)",
+                "      type(error_detail), intent(inout), optional :: detail",
+                "      integer(c_int32_t) :: code",
+                "    end function",
+            )
+        )
+    s.extend(
+        (
+            "  end interface",
+            SPEC_END,
+        )
+    )
     return "\n".join(s)
 
 
-def procs(funcs):
+def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
+    """Return procs."""
     s = [PROC_BEGIN]
-    s += _lines("""  ! The text of a note (the note component of a measured_result).
-  function note_text(note) result(text)
-    integer(c_int32_t), intent(in) :: note
-    character(len=:), allocatable :: text
-    text = from_c(c_note_text(note))
-  end function
-""")
-    s += _lines("""  ! Copy the C output into a measured_result; names is the comma list of input names.
-  subroutine fill_result(res, g, names, out)
-    type(c_measured_out), intent(in) :: res
-    real(c_double), intent(in) :: g(:)
-    character(len=*), intent(in) :: names
-    type(measured_result), intent(inout) :: out
-    integer :: i, first
-
-    out%value = res%value
-    out%std_dev = res%std_dev
-    out%note = res%note
-    out%note_kind = iand(res%note, 255_c_int32_t)
-    out%note_input = res%note / 256_c_int32_t
-    out%gradient = g
-    out%note_message = ""
-    if (res%note == 0) return
-    out%note_message = note_text(res%note)
-    first = 1
-    do i = 1, out%note_input
-      if (i == out%note_input) then
-        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"
-      end if
-      first = first + index(names(first:), ",")
-    end do
-  end subroutine
-""")
+    s += [
+        "  ! The text of a note (the note component of a measured_result).",
+        "  function note_text(note) result(text)",
+        "    integer(c_int32_t), intent(in) :: note",
+        "    character(len=:), allocatable :: text",
+        "    text = from_c(c_note_text(note))",
+        "  end function",
+        "",
+    ]
+    s += [
+        "  ! Copy the C output into a measured_result; names is the comma list of input names.",
+        "  subroutine fill_result(res, g, names, out)",
+        "    type(c_measured_out), intent(in) :: res",
+        "    real(c_double), intent(in) :: g(:)",
+        "    character(len=*), intent(in) :: names",
+        "    type(measured_result), intent(inout) :: out",
+        "    integer :: i, first",
+        "",
+        "    out%value = res%value",
+        "    out%std_dev = res%std_dev",
+        "    out%note = res%note",
+        "    out%note_kind = iand(res%note, 255_c_int32_t)",
+        "    out%note_input = res%note / 256_c_int32_t",
+        "    out%gradient = g",
+        '    out%note_message = ""',
+        "    if (res%note == 0) return",
+        "    out%note_message = note_text(res%note)",
+        "    first = 1",
+        "    do i = 1, out%note_input",
+        "      if (i == out%note_input) then",
+        (
+            '        out%note_message = out%note_message // " (input'
+            ' " // names(first:first + index(names(first:) // ",", "'
+            ',") - 2) // ")"'
+        ),
+        "      end if",
+        '      first = first + index(names(first:), ",")',
+        "    end do",
+        "  end subroutine",
+        "",
+    ]
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))
-        s.append(f"  subroutine {name}_measured({args}, &")
-        s.append("      out, status, detail, correlation)")
-        s.append(f"    type(measured), intent(in) :: {', '.join(reals)}")
+        s.extend(
+            (
+                f"  subroutine {name}_measured({args}, &",
+                "      out, status, detail, correlation)",
+                f"    type(measured), intent(in) :: {', '.join(reals)}",
+            )
+        )
         if code:
             s.append(f"    integer(c_int32_t), intent(in) :: {code}")
-        s.append("    type(measured_result), intent(out) :: out")
-        s.append("    integer(c_int32_t), intent(out) :: status")
-        s.append("    type(error_detail), intent(out), optional :: detail")
-        s.append("    real(c_double), intent(in), optional :: correlation(:, :)")
-        s.append(f"    real(c_double), target :: v({n}), u({n}), cm({n * n})")
-        s.append(f"    real(c_double) :: g({n})")
-        s.append("    type(c_measured_out) :: res")
-        s.append("    type(c_ptr) :: cp")
-        s.append("")
-        s.append("    out%value = ieee_value(out%value, ieee_quiet_nan)")
-        s.append("    out%std_dev = out%value")
-        s.append(f"    allocate (out%gradient({n}))")
-        s.append("    out%gradient = out%value")
-        s.append("    out%note_message = \"\"")
-        s.append("    v = [" + ", ".join(f"{r}%value" for r in reals) + "]")
-        s.append("    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
-        s.append("    cp = c_null_ptr")
-        s.append("    if (present(correlation)) then")
-        s.append(f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then")
-        s.append("        status = rm_bad_correlation")
-        s.append("        return")
-        s.append("      end if")
-        s.append("      cm = reshape(transpose(correlation), [size(cm)])")
-        s.append("      cp = c_loc(cm)")
-        s.append("    end if")
+        s.extend(
+            (
+                "    type(measured_result), intent(out) :: out",
+                "    integer(c_int32_t), intent(out) :: status",
+                "    type(error_detail), intent(out), optional :: detail",
+                "    real(c_double), intent(in), optional :: correlation(:, :)",
+                f"    real(c_double), target :: v({n}), u({n}), cm({n * n})",
+                f"    real(c_double) :: g({n})",
+                "    type(c_measured_out) :: res",
+                "    type(c_ptr) :: cp",
+                "",
+                "    out%value = ieee_value(out%value, ieee_quiet_nan)",
+                "    out%std_dev = out%value",
+                f"    allocate (out%gradient({n}))",
+                "    out%gradient = out%value",
+                '    out%note_message = ""',
+                "    v = [" + ", ".join(f"{r}%value" for r in reals) + "]",
+                "    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]",
+                "    cp = c_null_ptr",
+                "    if (present(correlation)) then",
+                f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then",
+                "        status = rm_bad_correlation",
+                "        return",
+                "      end if",
+                "      cm = reshape(transpose(correlation), [size(cm)])",
+                "      cp = c_loc(cm)",
+                "    end if",
+            )
+        )
         call = f"    status = c_{name}_prop(v, u, cp, &"
         s.append(call)
         if code:
             s.append(f"      {code}, &")
-        s.append("      res, g, detail)")
-        s.append("    if (status == rm_ok) then")
-        s.append(f"      call fill_result(res, g, \"{','.join(reals)}\", out)")
-        s.append("    end if")
-        s.append("  end subroutine")
+        s.extend(
+            (
+                "      res, g, detail)",
+                "    if (status == rm_ok) then",
+                f'      call fill_result(res, g, "{",".join(reals)}", out)',
+                "    end if",
+                "  end subroutine",
+            )
+        )
     s.append(PROC_END)
     return "\n".join(s)
 
 
-def main():
+def main() -> None:
+    """Run the generator or checker."""
     funcs = parse()
-    text = strip(strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END)
-    lines: list[str] = _lines(text)
+    lines = strip(
+        strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END
+    ).split("\n")
     ci = lines.index("contains")
     lines.insert(ci, spec(funcs))
-    ei = max(i for i, l in enumerate(lines) if l.startswith("end module"))
+    ei = max(i for i, line in enumerate(lines) if line.startswith("end module"))
     lines.insert(ei, procs(funcs))
     MODULE.write_text("\n".join(lines))
     print(f"{len(funcs)} measured generics")

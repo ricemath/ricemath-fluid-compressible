@@ -36,8 +36,10 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			a, b := x, x
 			a[k] += h
 			b[k] -= h
-			ya, _ := f.p(a[0], a[1], a[2])
-			yb, _ := f.p(b[0], b[1], b[2])
+			ya, err := f.p(a[0], a[1], a[2])
+			require(t, err == nil, err)
+			yb, err := f.p(b[0], b[1], b[2])
+			require(t, err == nil, err)
 			d := (ya - yb) / (2 * h) * s
 			sum += d * d
 		}
@@ -45,6 +47,11 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			t.Errorf("case %d std_dev %g want %g", i, r.StdDev, want)
 		}
 	}
+}
+
+// TestObliqueCriticalUncertainMatchesDifference checks critical angles.
+func TestObliqueCriticalUncertainMatchesDifference(t *testing.T) {
+	m := func(v, s float64) Measured[float64] { return Measured[float64]{Value: v, StdDev: s} }
 	for i, p := range []func(g, mm float64) (float64, error){ObliqueShockMaxDeflection[float64], ObliqueShockMaxDeflectionWaveAngle[float64], ObliqueShockSonicWaveAngle[float64], ObliqueShockSonicDeflection[float64]} {
 		us := []func(g, mm Measured[float64]) (Uncertain[float64], error){ObliqueShockMaxDeflectionU[float64], ObliqueShockMaxDeflectionWaveAngleU[float64], ObliqueShockSonicWaveAngleU[float64], ObliqueShockSonicDeflectionU[float64]}
 		r, err := us[i](m(1.4, 0.01), m(2, 0.01))
@@ -52,10 +59,14 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			t.Fatal(i, err)
 		}
 		const h = 1e-6
-		a, _ := p(1.4+h, 2)
-		b, _ := p(1.4-h, 2)
-		c, _ := p(1.4, 2+h)
-		d, _ := p(1.4, 2-h)
+		a, err := p(1.4+h, 2)
+		require(t, err == nil, err)
+		b, err := p(1.4-h, 2)
+		require(t, err == nil, err)
+		c, err := p(1.4, 2+h)
+		require(t, err == nil, err)
+		d, err := p(1.4, 2-h)
+		require(t, err == nil, err)
 		want := math.Hypot((a-b)/(2*h)*0.01, (c-d)/(2*h)*0.01)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
 			t.Errorf("crit %d std_dev %g want %g", i, r.StdDev, want)

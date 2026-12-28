@@ -11,13 +11,9 @@ func TestPolarUncertainMatchesDifference(t *testing.T) {
 	x := [3]float64{1.4, 2.5, 0.9}
 	sd := [3]float64{0.01, 0.01, 0.005}
 	vel, err := ShockPolarVelocityU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[2], sd[2]))
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	pr, err := ShockPolarPressureU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[2], sd[2]))
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	outs := []struct {
 		got   float64
 		plain func(a [3]float64) float64
@@ -51,12 +47,11 @@ func TestReflectionUncertainMatchesDifference(t *testing.T) {
 	x := [3]float64{1.4, 4, 0.5}
 	sd := [3]float64{0.01, 0.02, 0.005}
 	r, err := ObliqueShockRegularReflectionU(Measured[float64]{Value: x[0], StdDev: sd[0]}, Measured[float64]{Value: x[1], StdDev: sd[1]}, Measured[float64]{Value: x[2], StdDev: sd[2]}, ShockBranchWeak)
-	if err != nil {
-		t.Fatal(err)
-	}
+	require(t, err == nil, err)
 	got := []float64{r.Deflection.StdDev, r.IntermediateMach.StdDev, r.ReflectedWaveAngle.StdDev, r.WallAngle.StdDev, r.DownstreamMach.StdDev, r.PressureRatio.StdDev}
 	pick := func(a [3]float64, i int) float64 {
-		s, _ := ObliqueShockRegularReflection(a[0], a[1], a[2], ShockBranchWeak)
+		s, err := ObliqueShockRegularReflection(a[0], a[1], a[2], ShockBranchWeak)
+		require(t, err == nil, err)
 		return []float64{s.Deflection, s.IntermediateMach, s.ReflectedWaveAngle, s.WallAngle, s.DownstreamMach, s.PressureRatio}[i]
 	}
 	const h = 1e-6

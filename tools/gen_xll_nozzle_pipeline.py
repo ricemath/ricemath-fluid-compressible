@@ -5,8 +5,10 @@ table rows of docs/excel-xll.md (inserted once, after the vibrational_normal_sho
 Input: capi/include/ricemath_fluid_compressible_nozzle_pipeline.h and ..._pipe_flow.h.
 
 Run from anywhere: python3 tools/gen_xll_nozzle_pipeline.py   (standard library only)
-Shape text: B number, I regime or formula code, N integer result, M<n> count of results. A pipeline
-function takes the 11 numbers of the input struct, then its flow q if it has one, then the formula code.
+Shape text: B number, I regime or formula code, N integer result, M<n> count of results. A
+pipeline
+function takes the 11 numbers of the input struct, then its flow q if it has one, then the
+formula code.
 """
 
 import re
@@ -23,14 +25,42 @@ HEADERS = [
 ]
 COUNT = dict(nz.COUNT)
 COUNT.update({"isothermal_mass_flux": 3, "adiabatic_mass_flux": 6})
-UNITS = {"p0": "Pa", "p1": "Pa", "p2": "Pa", "t0": "K", "t1": "K", "t": "K", "temperature": "K",
-         "back_pressure": "Pa", "area": "m^2", "throat_area": "m^2", "r": "J/(kg K)",
-         "gas_constant": "J/(kg K)", "mdot": "kg/s", "mass_flow": "kg/s", "mass_flux": "kg/(m^2 s)",
-         "length": "m", "diameter": "m", "loss": "1", "friction_factor": "1", "gamma": "1",
-         "t_avg": "K", "t_std": "K", "p_std": "Pa", "viscosity": "Pa s", "sg": "1", "q": "m^3/s",
-         "reference_pressure": "Pa", "reference_temperature": "K", "work_per_mol": "J/mol",
-         "molar_flow": "mol/s", "molar_mass": "kg/mol", "thrust_coefficient": "1",
-         "characteristic_velocity": "m/s", "coefficient": "1"}
+UNITS = {
+    "p0": "Pa",
+    "p1": "Pa",
+    "p2": "Pa",
+    "t0": "K",
+    "t1": "K",
+    "t": "K",
+    "temperature": "K",
+    "back_pressure": "Pa",
+    "area": "m^2",
+    "throat_area": "m^2",
+    "r": "J/(kg K)",
+    "gas_constant": "J/(kg K)",
+    "mdot": "kg/s",
+    "mass_flow": "kg/s",
+    "mass_flux": "kg/(m^2 s)",
+    "length": "m",
+    "diameter": "m",
+    "loss": "1",
+    "friction_factor": "1",
+    "gamma": "1",
+    "t_avg": "K",
+    "t_std": "K",
+    "p_std": "Pa",
+    "viscosity": "Pa s",
+    "sg": "1",
+    "q": "m^3/s",
+    "reference_pressure": "Pa",
+    "reference_temperature": "K",
+    "work_per_mol": "J/mol",
+    "molar_flow": "mol/s",
+    "molar_mass": "kg/mol",
+    "thrust_coefficient": "1",
+    "characteristic_velocity": "m/s",
+    "coefficient": "1",
+}
 FIELDS = nz.FIELDS
 
 
@@ -39,7 +69,10 @@ def functions() -> list[tuple[str, list[tuple[str, str]], str]]:
     found = []
     for header in HEADERS:
         text = (ROOT / header).read_text()
-        pattern = r"^int32_t rm_comp_(\w+)\((.*), (double|float|int32_t) \*out, rm_comp_error_detail \*detail\);"
+        pattern = (
+            "^int32_t rm_comp_(\\w+)\\((.*), (double|float|int32_t) \\*out, "
+            "rm_comp_error_detail \\*detail\\);"
+        )
         for m in re.finditer(pattern, text, re.MULTILINE):
             if m[1].endswith("_f32"):
                 continue
@@ -55,7 +88,7 @@ def shape_of(name: str, args: list[tuple[str, str]], out: str) -> str:
     """Return the shape text of a function."""
     shape = ""
     formula = False
-    for t, a in args:
+    for t, _a in args:
         if t.startswith("rm_comp_pipeline_input"):
             shape += "B" * 11
         elif t == "int32_t":
@@ -85,23 +118,31 @@ def arg_text(args: list[tuple[str, str]]) -> str:
 
 
 def main() -> None:
+    """Run the generator or checker."""
     rows, table = [], []
     for name, args, out in functions():
         shape = shape_of(name, args, out)
         ident = name.upper()
-        help_text = name.replace("_", " ").capitalize() + " (see the page for the unit)."
+        help_text = (
+            name.replace("_", " ").capitalize() + " (see the page for the unit)."
+        )
         rows.append(f'UDF({name}, {ident}, {shape}, "{help_text}")')
-        table.append(f"| `COMPRESSIBLE.{ident}` | {arg_text(args)} | `rm_comp_{name}` |")
+        table.append(
+            f"| `COMPRESSIBLE.{ident}` | {arg_text(args)} | `rm_comp_{name}` |"
+        )
     (ROOT / "excel-xll/src/udf_list_nozzle_pipeline.h").write_text(
         "/* Made by tools/gen_xll_nozzle_pipeline.py from the C headers. Do not edit. */\n"
-        + "\n".join(rows) + "\n"
+        + "\n".join(rows)
+        + "\n"
     )
     page = ROOT / "docs/excel-xll.md"
     text = page.read_text()
     if "COMPRESSIBLE.NOZZLE_MASS_FLOW`" not in text:
-        marker = re.search(r"^\| `COMPRESSIBLE\.VIBRATIONAL_NORMAL_SHOCK` .*$", text, re.MULTILINE)
+        marker = re.search(
+            r"^\| `COMPRESSIBLE\.VIBRATIONAL_NORMAL_SHOCK` .*$", text, re.MULTILINE
+        )
         assert marker is not None
-        text = text[: marker.end()] + "\n" + "\n".join(table) + text[marker.end():]
+        text = text[: marker.end()] + "\n" + "\n".join(table) + text[marker.end() :]
         page.write_text(text)
 
 

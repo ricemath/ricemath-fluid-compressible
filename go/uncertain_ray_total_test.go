@@ -17,18 +17,21 @@ func TestRayleighTotalUncertain(t *testing.T) {
 		for _, m := range []float64{0.5, 2.5} {
 			const g, ug, um, h = 1.4, 0.01, 0.01, 1e-6
 			r, err := f.u(Measured[float64]{g, ug}, Measured[float64]{m, um})
-			if err != nil {
-				t.Fatal(err)
-			}
-			v, _ := f.plain(g, m)
+			require(t, err == nil, err)
+			v, err := f.plain(g, m)
+			require(t, err == nil, err)
 			if math.Float64bits(r.Value) != math.Float64bits(v) {
 				t.Errorf("%d: value bits", i)
 			}
-			a, _ := f.plain(g+h, m)
-			b, _ := f.plain(g-h, m)
+			a, err := f.plain(g+h, m)
+			require(t, err == nil, err)
+			b, err := f.plain(g-h, m)
+			require(t, err == nil, err)
 			dg := (a - b) / (2 * h)
-			a, _ = f.plain(g, m+h)
-			b, _ = f.plain(g, m-h)
+			a, err = f.plain(g, m+h)
+			require(t, err == nil, err)
+			b, err = f.plain(g, m-h)
+			require(t, err == nil, err)
 			dm := (a - b) / (2 * h)
 			want := math.Hypot(dg*ug, dm*um)
 			if math.Abs(r.StdDev-want) > 1e-6*want {

@@ -38,10 +38,14 @@ func TestRegimeInverseUncertainMatchesDifference(t *testing.T) {
 			t.Fatal(c.name, err)
 		}
 		const h = 1e-6
-		a, _ := c.plain(c.g+h, c.y)
-		b, _ := c.plain(c.g-h, c.y)
-		d, _ := c.plain(c.g, c.y+h)
-		e, _ := c.plain(c.g, c.y-h)
+		a, err := c.plain(c.g+h, c.y)
+		require(t, err == nil, err)
+		b, err := c.plain(c.g-h, c.y)
+		require(t, err == nil, err)
+		d, err := c.plain(c.g, c.y+h)
+		require(t, err == nil, err)
+		e, err := c.plain(c.g, c.y-h)
+		require(t, err == nil, err)
 		dg, dy := (a-b)/(2*h), (d-e)/(2*h)
 		want := math.Hypot(dg*0.01, dy*0.001)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
@@ -63,14 +67,16 @@ func TestNormalShockTotalUncertainMatchesDifference(t *testing.T) {
 		u func(g, m Measured[float64]) (Uncertain[float64], error)
 	}{{NormalShockTotalPressureRatio[float64], NormalShockTotalPressureRatioU[float64]}, {NormalShockPitotRatio[float64], NormalShockPitotRatioU[float64]}, {FannoFrictionParameter[float64], FannoFrictionParameterU[float64]}} {
 		r, err := f.u(Measured[float64]{Value: 1.4, StdDev: 0.01}, Measured[float64]{Value: 2, StdDev: 0.01})
-		if err != nil {
-			t.Fatal(err)
-		}
+		require(t, err == nil, err)
 		const h = 1e-6
-		a, _ := f.p(1.4+h, 2)
-		b, _ := f.p(1.4-h, 2)
-		c, _ := f.p(1.4, 2+h)
-		d, _ := f.p(1.4, 2-h)
+		a, err := f.p(1.4+h, 2)
+		require(t, err == nil, err)
+		b, err := f.p(1.4-h, 2)
+		require(t, err == nil, err)
+		c, err := f.p(1.4, 2+h)
+		require(t, err == nil, err)
+		d, err := f.p(1.4, 2-h)
+		require(t, err == nil, err)
 		want := math.Hypot((a-b)/(2*h)*0.01, (c-d)/(2*h)*0.01)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
 			t.Errorf("std_dev %g want %g", r.StdDev, want)

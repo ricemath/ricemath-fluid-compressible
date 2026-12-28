@@ -1,6 +1,7 @@
 """Write matlab/generated/ from the C header. Options: --check (diff on stale files), --list."""
 
 import difflib
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -12,7 +13,14 @@ HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
 HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
 sys.path.insert(0, str(ROOT / "tools"))
-from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
+_spec = importlib.util.spec_from_file_location(
+    "nozzle_pipeline_docs", ROOT / "tools/nozzle_pipeline_docs.py"
+)
+assert _spec is not None
+assert _spec.loader is not None
+_docs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_docs)
+NOZZLE_SPEC = _docs.SPEC
 
 PROPAGATE = re.compile(r"^int32_t rm_comp_(\w+)_propagate\(const double ")
 OUT = ROOT / "matlab" / "generated"
@@ -21,14 +29,24 @@ CR = "%   Copyright (c) 2026 Kevin J. Rice"
 PROTO = re.compile(r"^int32_t rm_comp_(\w+)\((.*), rm_comp_error_detail \*detail\);$")
 SECTION = re.compile(r"^/\* (.*)\. \*/$")
 ARG = re.compile(r"^(double|float|int32_t) \*?(\w+)$")
-PROTO_X28 = re.compile(
-    r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);"
-)
+PROTO_X28 = re.compile(r"^int32_t rm_comp_(\w+)##S\((.*), P out, rm_comp_error_detail \*detail\);")
 SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
 SECTION_PIPE = "Pipe flow with friction"
 SECTION_NOZZLE = "Nozzle flow, compressor work and gas pipelines"
-PIPE_FIELDS = ["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std"]
+PIPE_FIELDS = [
+    "sg",
+    "t_avg",
+    "length",
+    "diameter",
+    "p1",
+    "p2",
+    "z_avg",
+    "efficiency",
+    "viscosity",
+    "t_std",
+    "p_std",
+]
 NOUT = {
     "nozzle_discharge_mass_flow": 2,
     "nozzle_pressure_ratios": 3,
@@ -103,9 +121,7 @@ def parse() -> list[tuple]:
             args = [a.split() for a in proto.group(2).split(", ")]
             ints = [n for t, n in args if t == "int32_t"]
             floats = [n for t, n in args if t == "T"]
-            rows.append(
-                (proto.group(1), SECTION_X28, floats, ints[0] if ints else None)
-            )
+            rows.append((proto.group(1), SECTION_X28, floats, ints[0] if ints else None))
     for line in HEADER_PIPE.read_text().splitlines():
         proto = PROTO.match(line)
         if proto and not proto.group(1).endswith("_f32"):
@@ -129,9 +145,7 @@ def parse() -> list[tuple]:
     return rows
 
 
-def adapter(
-    name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str
-) -> list[str]:
+def adapter(name: str, floats: list[str], int_name: str | None, ctype: str, sfx: str) -> list[str]:
     """Return the C adapter that gives every export the same call shape."""
     pipeline = floats[:11] == PIPE_FIELDS
     args = [f"a[{i}]" for i in range(len(floats))] + (["k"] if int_name else [])
@@ -195,11 +209,22 @@ def measured_table(rows: list[tuple]) -> list[str]:
             "}",
         ]
     out += ["", "static const rmx_uentry rmx_utable[] = {"]
-    for name, _section, floats, int_name in used:
-        out.append(
-            f'    {{"{name}", "{",".join(floats)}", {len(floats)}, '
-            f"{int(bool(int_name))}, rmxu_{name}}},"
+    out.extend(
+        (
+            '    {"'
+            f"{name}"
+            '", "'
+            f"{','.join(floats)}"
+            '", '
+            f"{len(floats)}"
+            ", "
+            f"{int(bool(int_name))}"
+            ", rmxu_"
+            f"{name}"
+            "},"
         )
+        for (name, _section, floats, int_name) in used
+    )
     out += ["};", "", "#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])"]
     return out
 
@@ -219,11 +244,18 @@ def table(rows: list[tuple]) -> str:
         f"#define RMX_MAX_OUT {max(NOUT.values())}\n"
     )
     out = [top]
-    for bits, ctype in (("64", "double"), ("32", "float")):
-        out.append(
-            f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n"
-            "    rm_comp_error_detail *detail);"
+    out.extend(
+        (
+            "typedef int32_t (*rmx_call"
+            f"{bits}"
+            ")(const "
+            f"{ctype}"
+            " *a, int32_t k, "
+            f"{ctype}"
+            " *out,\n    rm_comp_error_detail *detail);"
         )
+        for (bits, ctype) in (("64", "double"), ("32", "float"))
+    )
     out.append(
         "typedef struct rmx_entry {\n    const char *name;\n    int nfloat;\n"
         "    int has_int;\n    int nout;\n    rmx_call64 call64;\n"
@@ -324,11 +356,7 @@ def check() -> int:
                 f"{path} (generated)",
                 lineterm="",
             )
-    bad += [
-        f"stale file: {p}"
-        for p in sorted(OUT.rglob("*"))
-        if p.is_file() and p not in want
-    ]
+    bad += [f"stale file: {p}" for p in sorted(OUT.rglob("*")) if p.is_file() and p not in want]
     print("\n".join(bad))
     return int(bool(bad))
 

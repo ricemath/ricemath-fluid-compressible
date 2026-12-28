@@ -12,24 +12,67 @@ Prints each name in one list only and exits 1. Also exits 1 when a list is empty
 Standard library only.
 """
 
+import asyncio
 import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
+
+
+def _run_command(
+    command: list[str | Path],
+    *,
+    cwd: Path | str | None = None,
+    env: dict[str, str] | None = None,
+    timeout: float | None = None,
+    check: bool = False,
+) -> subprocess.CompletedProcess[str]:
+    """Run an argument vector without a shell and collect decoded output."""
+
+    async def execute() -> subprocess.CompletedProcess[str]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            cwd=cwd,
+            env=env,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(
+                process.communicate(), timeout=timeout
+            )
+        except TimeoutError as error:
+            process.kill()
+            await process.communicate()
+            assert timeout is not None
+            raise subprocess.TimeoutExpired(command, timeout) from error
+        assert process.returncode is not None
+        result = subprocess.CompletedProcess(
+            command, process.returncode, stdout.decode(), stderr.decode()
+        )
+        if check:
+            result.check_returncode()
+        return result
+
+    return asyncio.run(execute())
+
 
 NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 
 
-def exported_names(library, platform=None):
+def exported_names(library: str, platform: str | None = None) -> set[str]:
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
-        raise RuntimeError("nm is not installed")
-    result = subprocess.run(
+        msg = "nm is not installed"
+        raise RuntimeError(msg)
+    result = _run_command(
         ["nm", "-g", "--defined-only", library],
-        capture_output=True, text=True, check=False,
+        check=False,
     )
     if result.returncode != 0:
-        raise RuntimeError(f"nm failed on {library}: {result.stderr.strip()}")
+        msg = f"nm failed on {library}: {result.stderr.strip()}"
+        raise RuntimeError(msg)
     if platform is None:
         platform = sys.platform
     names = set()
@@ -45,23 +88,24 @@ def exported_names(library, platform=None):
     return names
 
 
-def strip_comments_and_preprocessor(text):
+def strip_comments_and_preprocessor(text: str) -> str:
     """Remove comments, line continuations, and preprocessor lines from C header text."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
     text = re.sub(r"\\\n", " ", text)
     kept = ["" if line.lstrip().startswith("#") else line for line in text.split("\n")]
     text = "\n".join(kept)
-    # The C++ linkage block `extern "C" {` is not a declaration scope: remove it and its closing brace.
+    # The C++ linkage block `extern "C" {` is not a declaration scope: remove it and its closing
+    # brace.
     text, opened = re.subn(r'extern\s+"C"\s*\{', " ", text)
     if opened:
         closing = text.rfind("}")
         if closing >= 0:
-            text = text[:closing] + " " + text[closing + 1:]
+            text = text[:closing] + " " + text[closing + 1 :]
     return text
 
 
-def _statement_start(text, pos):
+def _statement_start(text: str, pos: int) -> int:
     """Index where the statement that contains pos starts (after the last ; { or })."""
     start = 0
     for ch in ";{}":
@@ -69,7 +113,7 @@ def _statement_start(text, pos):
     return start
 
 
-def _matching_close(text, open_index):
+def _matching_close(text: str, open_index: int) -> int | None:
     """Index of the parenthesis that closes the one at open_index, or None."""
     depth = 0
     for index in range(open_index, len(text)):
@@ -82,38 +126,47 @@ def _matching_close(text, open_index):
     return None
 
 
-def _is_declaration(clean, match):
-    """Return True when the rm_ call at match is a file-level declaration, not a typedef, static function or definition."""
+def _is_declaration(clean: str, match: re.Match[str]) -> bool:
+    """Check whether the match is a file-level function declaration."""
     pos = match.start()
     prefix = clean[:pos]
     if prefix.count("(") != prefix.count(")") or prefix.count("{") != prefix.count("}"):
         return False
-    tokens = re.findall(r"\w+", clean[_statement_start(clean, pos):pos])
+    tokens = re.findall(r"\w+", clean[_statement_start(clean, pos) : pos])
     if "typedef" in tokens or "static" in tokens:
         return False
     end = _matching_close(clean, match.end() - 1)
     if end is None:
         return False
-    return not clean[end + 1:].lstrip().startswith("{")
+    return not clean[end + 1 :].lstrip().startswith("{")
 
 
-def declared_names(text):
+def declared_names(text: str) -> set[str]:
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
-    return {match.group(1) for match in NAME_CALL.finditer(clean) if _is_declaration(clean, match)}
+    return {
+        match.group(1)
+        for match in NAME_CALL.finditer(clean)
+        if _is_declaration(clean, match)
+    }
 
 
-def header_names(paths):
+def header_names(paths: list[str]) -> set[str]:
+    """Return header names."""
     names = set()
     for path in paths:
-        with open(path, encoding="utf-8") as handle:
+        with Path(path).open(encoding="utf-8") as handle:
             names |= declared_names(handle.read())
     return names
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the generator or checker."""
     if len(argv) < 3:
-        print("usage: check_c_exports.py <static-library> <header> [<header> ...]", file=sys.stderr)
+        print(
+            "usage: check_c_exports.py <static-library> <header> [<header> ...]",
+            file=sys.stderr,
+        )
         return 2
     library, headers = argv[1], argv[2:]
     try:
@@ -123,10 +176,16 @@ def main(argv):
         return 1
     declared = header_names(headers)
     if not exported:
-        print(f"check_c_exports: no rm_ function is exported by {library}", file=sys.stderr)
+        print(
+            f"check_c_exports: no rm_ function is exported by {library}",
+            file=sys.stderr,
+        )
         return 1
     if not declared:
-        print("check_c_exports: no rm_ declaration is found in the headers", file=sys.stderr)
+        print(
+            "check_c_exports: no rm_ declaration is found in the headers",
+            file=sys.stderr,
+        )
         return 1
     problems = 0
     for name in sorted(exported - declared):

@@ -9,12 +9,14 @@ installed package are available through R_LIBS.
 import importlib
 import os
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.check_c_exports import _run_command
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "target/release/libricemath_fluid_compressible_capi.so"
@@ -36,10 +38,16 @@ def test_plain_examples_precede_uncertainty_examples() -> None:
         assert HEADING in body, page
         head, section = body.split(HEADING, 1)
         section = section.split("\n## ", 1)[0]
-        assert "uncertain" not in head.split("```", 2)[0].lower() or page == "docs/python.md"
+        assert (
+            "uncertain" not in head.split("```", 2)[0].lower()
+            or page == "docs/python.md"
+        )
         first_call = re.search(r"```(?:python|r)\n", head)
         assert first_call, page
-        assert "uncertain" not in head[first_call.start() : first_call.start() + 1200].lower(), page
+        assert (
+            "uncertain"
+            not in head[first_call.start() : first_call.start() + 1200].lower()
+        ), page
         assert "Plain calls do not change" in section, page
         assert "side by side" in section, page
         names = set(re.findall(r"isentropic_pressure_ratio\(", section))
@@ -56,19 +64,19 @@ def test_examples_and_binding_coverage_agree() -> None:
     code = code_match[1]
     expected = expected_match[1]
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
-    done = subprocess.run(
+    done = _run_command(
         [sys.executable, "-c", code],
         cwd=tempfile.gettempdir(),
         env=env,
-        capture_output=True,
-        text=True,
         timeout=50,
         check=False,
     )
     assert done.returncode == 0, done.stderr
     assert done.stdout == expected
     names = set(
-        re.findall(r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.MULTILINE)
+        re.findall(
+            r"^\| `(\w+)` \| In scope", text("docs/uncertainty-scope.md"), re.MULTILINE
+        )
     )
     sys.path.insert(0, str(ROOT / "python"))
     functions = importlib.import_module("pyrmathfluidcompressible._functions").FUNCTIONS
@@ -95,8 +103,10 @@ def test_r_example_output_matches_page() -> None:
     out_start = lines.index("<!-- uncertainty output -->") + 2
     expected = lines[out_start : out_start + lines[out_start:].index("```")]
     try:
-        done = subprocess.run(
-            ["Rscript", "-e", code], capture_output=True, text=True, timeout=50, check=False
+        done = _run_command(
+            ["Rscript", "-e", code],
+            timeout=50,
+            check=False,
         )
     except FileNotFoundError:
         pytest.skip("Rscript is missing")
@@ -110,11 +120,9 @@ def test_generated_pages_meet_repository_standards() -> None:
     """Scenario: Generated pages meet repository standards."""
     before = text("r/README.md")
     for command in (["r/tools/generate.py"], ["tools/check_pages.py"]):
-        done = subprocess.run(
+        done = _run_command(
             [sys.executable, "-I", *command],
             cwd=ROOT,
-            capture_output=True,
-            text=True,
             timeout=50,
             check=False,
         )
@@ -125,30 +133,30 @@ def test_generated_pages_meet_repository_standards() -> None:
 def test_combined_changes_respect_owner_guardrails() -> None:
     """Scenario: Combined changes respect owner guardrails."""
     git = ["git", "-C", str(ROOT)]
-    probe = subprocess.run([*git, "cat-file", "-e", BASE], capture_output=True, check=False)
+    probe = _run_command(
+        [*git, "cat-file", "-e", BASE], check=False
+    )
     if probe.returncode != 0:
         pytest.skip("the base commit is not in this checkout")
-    stat = subprocess.run(
-        [*git, "diff", "--numstat", BASE], capture_output=True, text=True, check=True
+    stat = _run_command(
+        [*git, "diff", "--numstat", BASE], check=True
     ).stdout.splitlines()
     added = sum(int(row.split("\t")[0]) for row in stat if not row.startswith("-"))
-    new_files = subprocess.run(
+    new_files = _run_command(
         [*git, "diff", "--diff-filter=A", "--name-only", BASE],
-        capture_output=True,
-        text=True,
         check=True,
     ).stdout.split()
-    patch = subprocess.run(
-        [*git, "diff", "-U0", BASE], capture_output=True, text=True, check=True
-    ).stdout
+    patch = _run_command([*git, "diff", "-U0", BASE], check=True).stdout
     functions = len(re.findall(r"^\+\s*(?:def|fn|pub fn) ", patch, re.MULTILINE))
     assert added <= 3000
     assert len(new_files) <= 30
     assert functions <= 50
-    changed = subprocess.run(
-        [*git, "diff", "--name-only", BASE], capture_output=True, text=True, check=True
+    changed = _run_command(
+        [*git, "diff", "--name-only", BASE], check=True
     ).stdout.split()
-    assert not [p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()]
+    assert not [
+        p for p in changed if p.startswith(("src/", "capi/")) or "petri" in p.lower()
+    ]
 
 
 def test_complete_repository_gate_passes() -> None:

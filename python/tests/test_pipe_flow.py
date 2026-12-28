@@ -51,11 +51,15 @@ def test_f32_and_volume_flow() -> None:
     """Given f32 inputs, when called, then the answer is near the f64 answer."""
     want = pipe_flow.isothermal_choke_pressure_ratio(4.0)
     _close(pipe_flow.isothermal_choke_pressure_ratio_f32(4.0), want, 1e-6)
-    _close(pipe_flow.volumetric_flow_at_reference(2.0, 287.05, 101325.0, 273.15), 2 * 287.05 * 273.15 / 101325.0, 1e-14)
+    _close(
+        pipe_flow.volumetric_flow_at_reference(2.0, 287.05, 101325.0, 273.15),
+        2 * 287.05 * 273.15 / 101325.0,
+        1e-14,
+    )
 
 
 def test_invalid_input_raises() -> None:
     """Given a zero inlet pressure, when called, then the error names `p1`."""
-    with pytest.raises(ValueError) as caught:
+    with pytest.raises(ValueError, match="p1") as caught:
         pipe_flow.isothermal_mass_flux(0.0, 1.0, 300.0, 287.05, 0.02, 100.0, 0.05)
     assert vars(caught.value)["name"] == "p1"
