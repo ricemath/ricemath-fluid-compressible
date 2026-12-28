@@ -16,7 +16,11 @@ func TestConicalUncertainMatchesDifference(t *testing.T) {
 	}
 	got := []float64{fl.ConeAngle.StdDev, fl.SurfaceMach.StdDev, fl.SurfacePressureRatio.StdDev}
 	pick := func(a [3]float64, i int) float64 {
-		f, _ := ConicalShockFlowTaylorMaccoll(a[0], a[1], a[2])
+		t.Helper()
+		f, flowErr := ConicalShockFlowTaylorMaccoll(a[0], a[1], a[2])
+		if flowErr != nil {
+			t.Fatal(flowErr)
+		}
 		return []float64{f.ConeAngle, f.SurfaceMach, f.SurfacePressureRatio}[i]
 	}
 	const h = 1e-5

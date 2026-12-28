@@ -239,7 +239,10 @@ func TestPipelineFlowAllAndInvalid(t *testing.T) {
 		t.Fatal(err)
 	}
 	for k, q := range all {
-		one, _ := PipelineFlow(PipelineFormula(k), i)
+		one, flowErr := PipelineFlow(PipelineFormula(k), i)
+		if flowErr != nil {
+			t.Fatalf("formula %d: %v", k, flowErr)
+		}
 		if q != one {
 			t.Fatalf("formula %d", k)
 		}

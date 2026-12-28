@@ -89,7 +89,7 @@ def _is_uncertain(value: object) -> bool:
 
 
 def _has_items(value: object) -> bool:
-    """True for a list, tuple or array that holds an uncertain element (plain check failed)."""
+    """Check for an uncertain element in a list, tuple or array after the plain check failed."""
     try:
         return any(_is_uncertain(item) for item in value)  # type: ignore[attr-defined]
     except TypeError:

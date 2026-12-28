@@ -223,8 +223,8 @@ func Propagate[T Float](value T, grad []float64, in []Measured[T], corr [][]T, n
 }
 
 // checkInputs validates the standard deviations and the correlation matrix.
-func checkInputs[T Float](in []Measured[T], corr [][]T, name func(int) string) ([]float64, [][]float64, error) {
-	u := make([]float64, len(in))
+func checkInputs[T Float](in []Measured[T], corr [][]T, name func(int) string) (u []float64, r [][]float64, err error) {
+	u = make([]float64, len(in))
 	for i, m := range in {
 		if !isFinite(m.StdDev) || m.StdDev < 0 {
 			return nil, nil, &BadStdDevError{Input: name(i)}
@@ -234,11 +234,11 @@ func checkInputs[T Float](in []Measured[T], corr [][]T, name func(int) string) (
 	if corr == nil {
 		return u, nil, nil
 	}
-	r := make([][]float64, len(corr))
+	r = make([][]float64, len(corr))
 	for i := range corr {
 		r[i] = toF64s(corr[i])
 	}
-	if err := checkCorrelation(r, len(in)); err != nil {
+	if err = checkCorrelation(r, len(in)); err != nil {
 		return nil, nil, err
 	}
 	return u, r, nil

@@ -247,8 +247,8 @@ func NozzleShockLocation[T Float](areaRatio, backPressureRatio, k T) (NozzleShoc
 	fstar := nozzleFlowParam(k, 1)
 	target := fstar / T(areaRatio*backPressureRatio)
 	me, err := solveMonotone(func(m T) (T, error) {
-		s, err := nozzleStaticRatio(k, m)
-		return nozzleFlowParam(k, m) / s, err
+		s, staticErr := nozzleStaticRatio(k, m)
+		return nozzleFlowParam(k, m) / s, staticErr
 	}, 0.5, 1, growDown, target)
 	if err != nil {
 		return zero, err

@@ -13,10 +13,13 @@ from pathlib import Path
 PATH = sys.argv[1] if len(sys.argv) > 1 else "wasm/js/compressible.d.ts"
 PLAIN = re.compile(r"^  ([a-z][A-Za-z0-9]*)\((.*)\): number;$")
 MEASURED = re.compile(r"^  ([a-z][A-Za-z0-9]*)\((.*)\): Measured;$")
-HEADER = """/** A measured input: a value and its standard deviation (independent of the other inputs). */
-export interface MeasuredInput { value: number; stdDev: number }
-/** A note on an input: `near_limit` means that its two-deviation interval leaves the valid range. */
-export interface MeasuredWarning { kind: "near_limit"; input: string }
+HEADER = (
+    "/** A measured input: a value and its standard deviation "
+    "(independent of the other inputs). */\n"
+    "export interface MeasuredInput { value: number; stdDev: number }\n"
+    "/** A note on an input: `near_limit` means that its two-deviation interval "
+    "leaves the valid range. */\n"
+    """export interface MeasuredWarning { kind: "near_limit"; input: string }
 /** Result of a call with at least one measured input; `gradient` is in argument order. */
 export interface Measured {
   value: number;
@@ -26,6 +29,7 @@ export interface Measured {
   unavailable: Record<string, string>;
 }
 """
+)
 
 
 def main() -> None:
