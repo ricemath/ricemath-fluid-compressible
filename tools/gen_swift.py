@@ -681,7 +681,8 @@ def emit_dispatch(funcs: list[Func]) -> str:
     for f32 in (False, True):
         real = "Float" if f32 else "Double"
         label = "F32" if f32 else ""
-        text += f"let scalarCalls{label}: [String: @Sendable ([{real}], Int32?) throws -> {real}] = [\n"
+        kind = f"@Sendable ([{real}], Int32?) throws -> {real}"
+        text += f"let scalarCalls{label}: [String: {kind}] = [\n"
         for func in funcs:
             if func.kind != "plain" or func.f32 != f32 or out_count(func) != 1:
                 continue
