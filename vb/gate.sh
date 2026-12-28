@@ -6,6 +6,9 @@ command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is no
 command -v cargo >/dev/null 2>&1 || { echo "ERROR: Visual Basic: cargo is not installed"; exit 1; }
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: Visual Basic: python3 is not installed"; exit 1; }
 
+echo "Visual Basic: the function table of the page is current"
+python3 -I tools/gen_vb_page.py --check
+
 echo "Visual Basic: build the C library"
 cargo build --release --offline --locked -p ricemath-fluid-compressible-capi
 LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
