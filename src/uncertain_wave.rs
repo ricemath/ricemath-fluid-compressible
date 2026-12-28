@@ -8,10 +8,6 @@
 //! seam; at Mach 1 the slope of a wave angle in Mach is infinite and the output is unavailable
 //! where Mach has a standard deviation.
 
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "exact tests of a range edge; a NaN std_dev must fail the test u > 0"
-)]
 
 use crate::float::Float;
 use crate::oblique::{

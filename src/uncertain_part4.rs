@@ -8,13 +8,6 @@
 //! only seam is the change of expression of the total temperature ratio at `M = 1`: the step is
 //! calculated at run time (it is 0 up to rounding). All derivative work is in `f64`.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::too_many_arguments,
-    clippy::type_complexity,
-    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a range edge; a NaN std_dev must fail the test u > 0; shared helpers take the whole input description"
-)]
 
 use core::f64::consts::FRAC_PI_2;
 
