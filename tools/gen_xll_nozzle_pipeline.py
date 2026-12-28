@@ -67,7 +67,10 @@ def functions() -> list[tuple[str, list[tuple[str, str]], str]]:
     found = []
     for header in HEADERS:
         text = (ROOT / header).read_text()
-        pattern = r"^int32_t rm_comp_(\w+)\((.*), (double|float|int32_t) \*out, rm_comp_error_detail \*detail\);"
+        pattern = (
+            "^int32_t rm_comp_(\\w+)\\((.*), (double|float|int32_t) \\*out, "
+            "rm_comp_error_detail \\*detail\\);"
+        )
         for m in re.finditer(pattern, text, re.MULTILINE):
             if m[1].endswith("_f32"):
                 continue

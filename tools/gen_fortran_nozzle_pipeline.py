@@ -50,7 +50,10 @@ def header_functions(
 ) -> list[tuple[str, bool, list[tuple[str, str]]]]:
     """Return (name, is_f32, [(c_type, argument)]) for each function, without out and detail."""
     text = (ROOT / header).read_text()
-    pattern = r"^int32_t rm_comp_(\w+)\((.*), (double|float|int32_t) \*out, rm_comp_error_detail \*detail\);"
+    pattern = (
+        "^int32_t rm_comp_(\\w+)\\((.*), (double|float|int32_t) \\*out, "
+        "rm_comp_error_detail \\*detail\\);"
+    )
     found = []
     for m in re.finditer(pattern, text, re.MULTILINE):
         args = []
@@ -87,10 +90,22 @@ def source() -> str:
     out = [
         "! Made by tools/gen_fortran_nozzle_pipeline.py from "
         "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h. Do not edit.",
-        "! Nozzle flow, compressor work and gas pipeline formulas. A function with several results gives",
-        "! them in the array out; the order is the order that the C header names. nozzle_regime gives an",
-        "! integer code (0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded); out is -1 on an error.",
-        "! pipeline_input has the fields of the C struct, in this order; pipeline_input_f32 is the 32-bit form.",
+        (
+            "! Nozzle flow, compressor work and gas pipeline formulas. A "
+            "function with several results gives"
+        ),
+        (
+            "! them in the array out; the order is the order that the C "
+            "header names. nozzle_regime gives an"
+        ),
+        (
+            "! integer code (0 subsonic, 1 shock inside, 2 overexpanded, "
+            "3 design, 4 underexpanded); out is -1 on an error."
+        ),
+        (
+            "! pipeline_input has the fields of the C struct, in this "
+            "order; pipeline_input_f32 is the 32-bit form."
+        ),
         "module ricemath_fluid_compressible_nozzle_pipeline",
         "  use, intrinsic :: iso_c_binding",
         "  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan",

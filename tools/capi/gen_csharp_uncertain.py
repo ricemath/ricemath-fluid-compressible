@@ -30,7 +30,10 @@ def main() -> None:
     """Run the generator or checker."""
     text = HEADER.read_text()
     pattern = re.compile(
-        r"int32_t rm_comp_(\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);"
+        (
+            "int32_t rm_comp_(\\w+?)_u\\(([^;]*?), rm_measured_out \\*out, "
+            "rm_comp_error_detail \\*detail\\);"
+        )
     )
     native = [
         "using System.Runtime.InteropServices;",
@@ -70,7 +73,10 @@ def main() -> None:
         out_type = "NativeMeasuredOut"
         native += [
             "    [LibraryImport(Library)]",
-            "    [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]",
+            (
+                "    [UnmanagedCallConv(CallConvs = "
+                "[typeof(System.Runtime.CompilerServices.CallConvCdecl)])]"
+            ),
             f"    internal static partial int rm_comp_{name}_propagate(ref double values, ref double stdDevs, ref double correlation, {branch_decl}ref {out_type} result, ref double gradient, {cov}ref NativeDetail detail);",
             "",
         ]
@@ -88,7 +94,13 @@ def main() -> None:
             f"    private static readonly string[] {pas}Inputs = [{names}];",
             f"    private static readonly string[] {pas}Outputs = [{onames}];",
             "",
-            f'    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with independent measured inputs. The {"results are in the order of the plain result array" if rec else "result has a value, a standard deviation, a gradient and warnings"}; throws <see cref="FluidCompressibleException"/> on an error.</summary>',
+            f'    /// <summary>Calls <c>rm_comp_{
+                name
+            }_propagate</c> with independent measured inputs. The {
+                ("results are in the order of the plain result array")
+                if rec
+                else ("result has a value, a standard deviation, a gradient and warnings")
+            }; throws <see cref="FluidCompressibleException"/> on an error.</summary>',
             f"    public static {ret} {pas}({sig})",
             "    {",
             f"        return {pas}Propagate([{vals}], [{sds}], null{bpass});",

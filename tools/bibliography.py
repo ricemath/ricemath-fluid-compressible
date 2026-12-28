@@ -417,8 +417,11 @@ def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[s
     done = sum(1 for n in names if complete(n, reg, root, cache))
     line = (
         f"Source register: {done} of {len(names)} public functions have a complete source or "
-        "derivation; the others are in docs/missing-citations.txt. "
-        "See [the bibliography](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/bibliography.md)."
+        "derivation; the others are in docs/missing-citations.txt. "(
+            "See [the "
+            "bibliography](https://github.com/ricemath/ricemath-fluid-com"
+            "pressible/blob/main/docs/pages/bibliography.md)."
+        )
     )
     out["README.md"] = readme_text(root, line)
     fpath = root / "docs/pages/functions.md"

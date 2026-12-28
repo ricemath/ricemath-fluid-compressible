@@ -5,3 +5,4 @@ Run focused gate steps within the session budget; the factory runs the full gate
 
 Initial Ruff fixes and formatting applied; Go discarded errors now checked and gamma subtraction preserved. Next: focused tests and remaining annotations.
 Added concrete parameter/return annotations and behavior docstrings to the listed generators and tests; first Go test run started.
+Go error checks compiled after correcting a redeclaration; generator string wrapping is being checked for exact output preservation. Bibliography and export tests started.

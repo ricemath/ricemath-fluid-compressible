@@ -9,7 +9,10 @@ K = "kelvin"
 N = "no unit"
 SPEC = {
     "nozzle_mass_flow_parameter": (
-        "Gives the flow per unit area, scaled by the stagnation state, at one Mach number in a nozzle.",
+        (
+            "Gives the flow per unit area, scaled by the stagnation "
+            "state, at one Mach number in a nozzle."
+        ),
         [("mach", N, "The Mach number."), ("k", N, "The ratio of specific heats.")],
         "one number: the mass flow parameter (no unit).",
         [0.3, 1.1],
@@ -64,7 +67,10 @@ SPEC = {
         [1.1],
     ),
     "nozzle_thrust_coefficient": (
-        "Gives the thrust coefficient of a nozzle from its area ratio and the ambient pressure ratio.",
+        (
+            "Gives the thrust coefficient of a nozzle from its area "
+            "ratio and the ambient pressure ratio."
+        ),
         [
             ("area_ratio", N, "The exit area over the throat area."),
             (
@@ -107,7 +113,11 @@ SPEC = {
         [1.5, 1689.117138066511],
     ),
     "nozzle_discharge_mass_flow": (
-        "Tells you the mass flow of a nozzle for a given back pressure, with a discharge coefficient, and says if it is choked.",
+        (
+            "Tells you the mass flow of a nozzle for a given back "
+            "pressure, with a discharge coefficient, and says if it is "
+            "choked."
+        ),
         [
             ("area", "square metre", "The throat area."),
             ("p0", P, "The stagnation pressure."),
@@ -121,12 +131,18 @@ SPEC = {
         [0.001, 1e6, 300, 8e5, 1.4, 287.05, 0.9],
     ),
     "nozzle_pressure_ratios": (
-        "Gives three characteristic pressure ratios of a converging-diverging nozzle of a given area ratio.",
+        (
+            "Gives three characteristic pressure ratios of a "
+            "converging-diverging nozzle of a given area ratio."
+        ),
         [
             ("area_ratio", N, "The exit area over the throat area."),
             ("k", N, "The ratio of specific heats."),
         ],
-        "a list of 3 numbers: the pressure ratios r1, r2 and r3 (no unit), as the C header defines them.",
+        (
+            "a list of 3 numbers: the pressure ratios r1, r2 and r3 (no "
+            "unit), as the C header defines them."
+        ),
         [2.0, 1.4],
     ),
     "nozzle_shock_location": (
@@ -140,7 +156,12 @@ SPEC = {
             ),
             ("k", N, "The ratio of specific heats."),
         ],
-        "a list of 4 numbers: the Mach number before the shock, the area ratio at the shock, the exit Mach number and the total pressure ratio across the shock. It is an error when the back pressure puts no shock in the nozzle.",
+        (
+            "a list of 4 numbers: the Mach number before the shock, the "
+            "area ratio at the shock, the exit Mach number and the total "
+            "pressure ratio across the shock. It is an error when the "
+            "back pressure puts no shock in the nozzle."
+        ),
         [2.0, 0.6, 1.4],
     ),
     "isothermal_work_compression": (
@@ -227,7 +248,10 @@ SPEC = {
         [5000, 3],
     ),
     "compression_power_mass": (
-        "Gives the power of a compressor from the work for one mole, the molar mass and the mass flow.",
+        (
+            "Gives the power of a compressor from the work for one mole, "
+            "the molar mass and the mass flow."
+        ),
         [
             ("work_per_mol", "J/mol", "The work for one mole."),
             ("molar_mass", "kg/mol", "The molar mass of the gas."),
@@ -251,11 +275,23 @@ SPEC = {
         [2.0, 0.6, 1.4],
     ),
 }
-INPUT_DOC = "The pipeline input: sg (gas specific gravity), t_avg (K), length (m), diameter (m), p1 and p2 (Pa), z_avg, efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). Each is finite; the lengths, pressures and temperatures are above 0."
-FORM_DOC = "The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT."
+INPUT_DOC = (
+    "The pipeline input: sg (gas specific gravity), t_avg (K), "
+    "length (m), diameter (m), p1 and p2 (Pa), z_avg, "
+    "efficiency, viscosity (Pa s), t_std (K) and p_std (Pa). "
+    "Each is finite; the lengths, pressures and temperatures are "
+    "above 0."
+)
+FORM_DOC = (
+    "The formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, "
+    "3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT."
+)
 for n, (words, res, _ex, what) in {
     "pipeline_flow": (
-        "Gives the gas flow of a pipeline from the pressures at its two ends, for one pipeline formula.",
+        (
+            "Gives the gas flow of a pipeline from the pressures at its "
+            "two ends, for one pipeline formula."
+        ),
         "one number: the volume flow at the standard state in m^3/s.",
         None,
         "flow",
@@ -267,7 +303,10 @@ for n, (words, res, _ex, what) in {
         "all",
     ),
     "pipeline_inlet_pressure": (
-        "Gives the inlet pressure that a pipeline needs for a given flow, for one pipeline formula.",
+        (
+            "Gives the inlet pressure that a pipeline needs for a given "
+            "flow, for one pipeline formula."
+        ),
         "one number: the inlet pressure in pascals.",
         None,
         "q",

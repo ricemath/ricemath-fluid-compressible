@@ -17,7 +17,11 @@ text = subprocess.run(
 ).stdout
 rows = []
 for m in re.finditer(
-    r"public static (double|float|int|long|boolean|String|void|FluidCompressibleException\.Kind) (\w+)\(([^)]*)\)",
+    (
+        "public static "
+        "(double|float|int|long|boolean|String|void|FluidCompressible"
+        "Exception\\.Kind) (\\w+)\\(([^)]*)\\)"
+    ),
     text,
 ):
     params = ",".join(p.strip().rsplit(" ", 1)[0] for p in m.group(3).split(",") if p.strip())

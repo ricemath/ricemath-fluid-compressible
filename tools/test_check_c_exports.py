@@ -3,12 +3,13 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
-import os
+import subprocess
+import tempfile
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_c_exports
 
@@ -88,27 +89,25 @@ class HeaderReaderTest(unittest.TestCase):
 class CommandLineTest(unittest.TestCase):
     """Runs the script on the real library, when it is built, and on a copy of a header."""
 
-    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    LIBRARY = os.path.join(ROOT, "target", "release", "libricemath_fluid_compressible_capi.a")
+    ROOT = Path(__file__).resolve().parents[1]
+    LIBRARY = ROOT / ("target") / ("release") / ("libricemath_fluid_compressible_capi.a")
     HEADERS = (
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_calls.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_nozzle_pipeline.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_pipe_flow.h"),
-        os.path.join(ROOT, "capi", "include", "ricemath_fluid_compressible_uncertain_x28.h"),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain_calls.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_x28.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_nozzle_pipeline.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_pipe_flow.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain_x28.h")),
     )
 
     def run_check(self, headers: list[Path] | tuple[Path, ...]) -> subprocess.CompletedProcess[str]:
         """Return run check."""
-        import subprocess
-
         return subprocess.run(
             [
                 sys.executable,
                 "-I",
-                os.path.join(self.ROOT, "tools", "check_c_exports.py"),
+                (self.ROOT / ("tools") / ("check_c_exports.py")),
                 self.LIBRARY,
                 *headers,
             ],
@@ -126,18 +125,16 @@ class CommandLineTest(unittest.TestCase):
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_one_removed_declaration_exits_1(self) -> None:
         """Check one removed declaration exits 1."""
-        import tempfile
-
-        source = os.path.join(self.ROOT, "capi", "include", "ricemath_fluid_compressible_x28.h")
-        with open(source, encoding="utf-8") as handle:
+        source = self.ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_x28.h")
+        with source.open(encoding="utf-8") as handle:
             lines = handle.readlines()
         kept = [line for line in lines if "rm_comp_vibrational_normal_shock(double" not in line]
         assert len(lines) - len(kept) == 1
         with tempfile.TemporaryDirectory() as directory:
-            copy = os.path.join(directory, "x28_copy.h")
-            with open(copy, "w", encoding="utf-8") as handle:
+            copy = directory / ("x28_copy.h")
+            with copy.open("w", encoding="utf-8") as handle:
                 handle.writelines(kept)
-            headers = [h for h in self.HEADERS if not h.endswith("x28.h")] + [copy]
+            headers = [h for h in self.HEADERS if not str(h).endswith("x28.h")] + [copy]
             result = self.run_check(headers)
         assert result.returncode == 1
         assert "rm_comp_vibrational_normal_shock: exported, not in the header" in result.stdout

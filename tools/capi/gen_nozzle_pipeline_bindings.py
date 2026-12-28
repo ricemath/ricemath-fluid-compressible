@@ -70,7 +70,11 @@ PARAMS = {
     "mass_flow": ("the mass flow", "kg/s"),
     "q": ("the volume flow at the standard state", "m^3/s"),
     "formula": (
-        "the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT",
+        (
+            'the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, '
+            '3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 '
+            'Muller, 7 IGT'
+        ),
         "code",
     ),
     "input": (
@@ -85,16 +89,33 @@ RESULTS = {
     "nozzle_choked_flow_parameter": "The mass flow parameter at Mach 1 (no unit).",
     "nozzle_mass_flow": "The mass flow (kg/s).",
     "nozzle_choked_mass_flow": "The mass flow of the choked throat (kg/s).",
-    "nozzle_throat_area_for_mass_flow": "The throat area that passes the mass flow when choked (m^2).",
-    "nozzle_critical_pressure_ratio": "The critical pressure ratio, the throat pressure over the stagnation pressure at which the throat chokes (no unit).",
+    "nozzle_throat_area_for_mass_flow": (
+        'The throat area that passes the mass flow when choked (m^2).'
+    ),
+    "nozzle_critical_pressure_ratio": (
+        'The critical pressure ratio, the throat pressure over the '
+        'stagnation pressure at which the throat chokes (no unit).'
+    ),
     "nozzle_thrust_coefficient": "The thrust coefficient (no unit).",
     "nozzle_thrust": "The thrust (N).",
     "nozzle_characteristic_velocity": "The characteristic velocity (m/s).",
     "nozzle_specific_impulse": "The specific impulse (s).",
-    "nozzle_discharge_mass_flow": "2 numbers in this order: mass flow (kg/s), choked flag (1.0 or 0.0).",
-    "nozzle_pressure_ratios": "3 numbers in this order: r1, r2, r3, the exit pressure ratios p/p0 (no unit).",
-    "nozzle_shock_location": "4 numbers in this order: shock Mach number, shock area ratio, exit Mach number, total pressure ratio.",
-    "nozzle_regime": "An int code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded.",
+    "nozzle_discharge_mass_flow": (
+        '2 numbers in this order: mass flow (kg/s), choked flag (1.0 '
+        'or 0.0).'
+    ),
+    "nozzle_pressure_ratios": (
+        '3 numbers in this order: r1, r2, r3, the exit pressure '
+        'ratios p/p0 (no unit).'
+    ),
+    "nozzle_shock_location": (
+        '4 numbers in this order: shock Mach number, shock area '
+        'ratio, exit Mach number, total pressure ratio.'
+    ),
+    "nozzle_regime": (
+        'An int code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 '
+        'design, 4 underexpanded.'
+    ),
     "isothermal_work_compression": "The isothermal work per mole (J/mol).",
     "isentropic_work_compression": "The isentropic work per mole (J/mol).",
     "isentropic_t_rise_compression": "The temperature rise (K).",
@@ -119,17 +140,51 @@ COUNTS = {
 }
 
 PLAIN = {
-    "nozzle_mass_flow_parameter": "Gives the mass flow parameter of a nozzle at a Mach number. You need it to find the mass flow from the tank state.",
-    "nozzle_choked_flow_parameter": "Gives the mass flow parameter of a nozzle at Mach 1. It is the largest value that the throat can pass.",
-    "nozzle_mass_flow": "Gives the mass flow through a nozzle section from its area, Mach number and tank state.",
-    "nozzle_choked_mass_flow": "Gives the mass flow of a choked throat from its area and the tank state.",
-    "nozzle_throat_area_for_mass_flow": "Gives the throat area that passes a wanted mass flow when the throat is choked.",
-    "nozzle_critical_pressure_ratio": "Gives the pressure ratio at which the throat of a nozzle chokes.",
-    "nozzle_thrust_coefficient": "Gives the thrust coefficient of a nozzle from its area ratio, the ambient pressure ratio and the gas.",
-    "nozzle_thrust": "Gives the thrust of a nozzle from the throat area, the tank pressure and the thrust coefficient.",
-    "nozzle_characteristic_velocity": "Gives the characteristic velocity of a rocket nozzle from the tank temperature and the gas.",
-    "nozzle_specific_impulse": "Gives the specific impulse of a rocket nozzle from the thrust coefficient and the characteristic velocity.",
-    "nozzle_discharge_mass_flow": "Gives the mass flow through a nozzle for a back pressure, with a discharge coefficient, and tells if the throat is choked.",
+    "nozzle_mass_flow_parameter": (
+        'Gives the mass flow parameter of a nozzle at a Mach number. '
+        'You need it to find the mass flow from the tank state.'
+    ),
+    "nozzle_choked_flow_parameter": (
+        'Gives the mass flow parameter of a nozzle at Mach 1. It is '
+        'the largest value that the throat can pass.'
+    ),
+    "nozzle_mass_flow": (
+        'Gives the mass flow through a nozzle section from its area, '
+        'Mach number and tank state.'
+    ),
+    "nozzle_choked_mass_flow": (
+        'Gives the mass flow of a choked throat from its area and '
+        'the tank state.'
+    ),
+    "nozzle_throat_area_for_mass_flow": (
+        'Gives the throat area that passes a wanted mass flow when '
+        'the throat is choked.'
+    ),
+    "nozzle_critical_pressure_ratio": (
+        'Gives the pressure ratio at which the throat of a nozzle '
+        'chokes.'
+    ),
+    "nozzle_thrust_coefficient": (
+        'Gives the thrust coefficient of a nozzle from its area '
+        'ratio, the ambient pressure ratio and the gas.'
+    ),
+    "nozzle_thrust": (
+        'Gives the thrust of a nozzle from the throat area, the tank '
+        'pressure and the thrust coefficient.'
+    ),
+    "nozzle_characteristic_velocity": (
+        'Gives the characteristic velocity of a rocket nozzle from '
+        'the tank temperature and the gas.'
+    ),
+    "nozzle_specific_impulse": (
+        'Gives the specific impulse of a rocket nozzle from the '
+        'thrust coefficient and the characteristic velocity.'
+    ),
+    "nozzle_discharge_mass_flow": (
+        'Gives the mass flow through a nozzle for a back pressure, '
+        'with a discharge coefficient, and tells if the throat is '
+        'choked.'
+    ),
 }
 
 FIELDS = [
@@ -237,18 +292,31 @@ def java_ret(name: str, out_kind: str, single: bool) -> str:
 
 
 JAVA_PRELUDE = [
-    "    private static MethodHandle pipelineHandle(String symbol, boolean single, boolean hasFormula, boolean hasQ) {",
-    "        java.lang.foreign.MemoryLayout number = single ? ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;",
+    (
+        '    private static MethodHandle pipelineHandle(String '
+        'symbol, boolean single, boolean hasFormula, boolean hasQ) {'
+    ),
+    (
+        '        java.lang.foreign.MemoryLayout number = single ? '
+        'ValueLayout.JAVA_FLOAT : ValueLayout.JAVA_DOUBLE;'
+    ),
     "        List<java.lang.foreign.MemoryLayout> layouts = new ArrayList<>();",
     "        if (hasFormula) layouts.add(ValueLayout.JAVA_INT);",
     "        layouts.add(ValueLayout.ADDRESS);",
     "        if (hasQ) layouts.add(number);",
     "        layouts.add(ValueLayout.ADDRESS);",
     "        layouts.add(ValueLayout.ADDRESS);",
-    "        return NativeLibrary.bind(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts.toArray(new java.lang.foreign.MemoryLayout[0])));",
+    (
+        '        return NativeLibrary.bind(symbol, '
+        'FunctionDescriptor.of(ValueLayout.JAVA_INT, '
+        'layouts.toArray(new java.lang.foreign.MemoryLayout[0])));'
+    ),
     "    }",
     "",
-    "    private static Object pipelineCall(MethodHandle handle, boolean single, int count, Integer formula,",
+    (
+        '    private static Object pipelineCall(MethodHandle handle, '
+        'boolean single, int count, Integer formula,'
+    ),
     "            double[] fields, Double q) {",
     "        try (Arena arena = Arena.ofConfined()) {",
     "            long width = single ? 4L : 8L;",
@@ -267,7 +335,11 @@ JAVA_PRELUDE = [
     "            args.add(detail);",
     "            int status = (int) NativeLibrary.invoke(handle, args.toArray());",
     "            if (status != 0) throw new FluidCompressibleException(status, detail);",
-    "            return single ? out.toArray(ValueLayout.JAVA_FLOAT) : out.toArray(ValueLayout.JAVA_DOUBLE);",
+    (
+        '            return single ? '
+        'out.toArray(ValueLayout.JAVA_FLOAT) : '
+        'out.toArray(ValueLayout.JAVA_DOUBLE);'
+    ),
     "        }",
     "    }",
     "",
@@ -344,7 +416,10 @@ def java_function(name: str, params: list[tuple[str, str]]) -> str:
         )
         if not single:
             lines.append(
-                "     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value"
+                (
+                    '     * @throws FluidCompressibleException if the native '
+                    'call rejects the inputs or cannot produce a value'
+                )
             )
         lines.append("     */")
         ret = java_ret(name, out_kind, single)
@@ -418,7 +493,10 @@ def cs_native(base: dict[str, list[tuple[str, str]]]) -> str:
                 res = f"out {'float' if single else 'double'} result"
             sig = ", ".join([*args, res, "ref NativeDetail detail"])
             entries.append(
-                "    [LibraryImport(Library), UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]\n"
+                (
+                    '    [LibraryImport(Library), UnmanagedCallConv(CallConvs = '
+                    '[typeof(System.Runtime.CompilerServices.CallConvCdecl)])]\n'
+                )
                 f"    internal static partial int rm_comp_{name}{'_f32' if single else ''}({sig});"
             )
     out.append("\n".join(entries))
@@ -431,22 +509,53 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
     out = [
         "namespace RiceMath.FluidCompressible;",
         "",
-        "/// <summary>The pipeline input of the double functions: gas, pipe and standard state, in SI units.</summary>",
-        "public readonly record struct PipelineInput(double Sg, double TAvg, double Length, double Diameter, double P1, double P2, double ZAvg, double Efficiency, double Viscosity, double TStd, double PStd)",
+        (
+            '/// <summary>The pipeline input of the double functions: '
+            'gas, pipe and standard state, in SI units.</summary>'
+        ),
+        (
+            'public readonly record struct PipelineInput(double Sg, '
+            'double TAvg, double Length, double Diameter, double P1, '
+            'double P2, double ZAvg, double Efficiency, double '
+            'Viscosity, double TStd, double PStd)'
+        ),
         "{",
-        "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
-        "    public static PipelineInput Create(double sg, double tAvg, double length, double diameter, double p1, double p2) =>",
+        (
+            '    /// <summary>Makes an input with the defaults: Z 1, '
+            'efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K '
+            'and 101325 Pa.</summary>'
+        ),
+        (
+            '    public static PipelineInput Create(double sg, double '
+            'tAvg, double length, double diameter, double p1, double p2) '
+            '=>'
+        ),
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0, 1.0, 1.0e-5, 288.7, 101325.0);",
         "    internal NativePipelineInput ToNative() => new() { "
         + ", ".join(f"{f} = {f}" for f in FIELDS)
         + " };",
         "}",
         "",
-        "/// <summary>The pipeline input of the float functions: gas, pipe and standard state, in SI units.</summary>",
-        "public readonly record struct PipelineInputF32(float Sg, float TAvg, float Length, float Diameter, float P1, float P2, float ZAvg, float Efficiency, float Viscosity, float TStd, float PStd)",
+        (
+            '/// <summary>The pipeline input of the float functions: '
+            'gas, pipe and standard state, in SI units.</summary>'
+        ),
+        (
+            'public readonly record struct PipelineInputF32(float Sg, '
+            'float TAvg, float Length, float Diameter, float P1, float '
+            'P2, float ZAvg, float Efficiency, float Viscosity, float '
+            'TStd, float PStd)'
+        ),
         "{",
-        "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
-        "    public static PipelineInputF32 Create(float sg, float tAvg, float length, float diameter, float p1, float p2) =>",
+        (
+            '    /// <summary>Makes an input with the defaults: Z 1, '
+            'efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K '
+            'and 101325 Pa.</summary>'
+        ),
+        (
+            '    public static PipelineInputF32 Create(float sg, float '
+            'tAvg, float length, float diameter, float p1, float p2) =>'
+        ),
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0f, 1.0f, 1.0e-5f, 288.7f, 101325.0f);",
         "    internal NativePipelineInputF32 ToNative() => new() { "
         + ", ".join(f"{f} = {f}" for f in FIELDS)

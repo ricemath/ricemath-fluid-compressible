@@ -16,11 +16,12 @@ import re
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 
 
-def exported_names(library: str, platform: str = None) -> set[str]:
+def exported_names(library: str, platform: str | None = None) -> set[str]:
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
         msg = "nm is not installed"
@@ -111,7 +112,7 @@ def header_names(paths: list[str]) -> set[str]:
     """Return header names."""
     names = set()
     for path in paths:
-        with open(path, encoding="utf-8") as handle:
+        with Path(path).open(encoding="utf-8") as handle:
             names |= declared_names(handle.read())
     return names
 

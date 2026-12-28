@@ -153,7 +153,12 @@ def body(
     return (
         head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
         f"- **Result:** {result}{arrnote}\n"
-        "- **Errors:** The status is not 0 and the result is not a number (NaN, or #NUM! in Excel): an input is outside its allowed range, or no value exists. Correct the input and call again.\n"
+        (
+            '- **Errors:** The status is not 0 and the result is not a '
+            'number (NaN, or #NUM! in Excel): an input is outside its '
+            'allowed range, or no value exists. Correct the input and '
+            'call again.\n'
+        )
         f"- **Example:**\n\n{example_block}\n\n"
     )
 
@@ -196,7 +201,12 @@ def cobol_block(
         )
         call_line = f'CALL STATIC "rm_comp_{name}" USING {by_value}BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS'
         block = "```cobol\n" + call_line + f"\n*> OUT-D (1..{count}) = {shown}\n```"
-        note = ". PIPE-IN is a group of 11 `COMP-2` items in the order of the C struct `rm_comp_pipeline_input` (passed BY REFERENCE); the formula code is a `PIC S9(9) COMP-5` item BY VALUE."
+        note = (
+            '. PIPE-IN is a group of 11 `COMP-2` items in the order of '
+            'the C struct `rm_comp_pipeline_input` (passed BY '
+            'REFERENCE); the formula code is a `PIC S9(9) COMP-5` item '
+            'BY VALUE.'
+        )
         return block, note
     by_value = " ".join(f"D-{i + 1}" for i in range(len(values)))
     call_line = (
@@ -207,7 +217,10 @@ def cobol_block(
     inits = "\n".join(f"MOVE {num(v)} TO D-{i + 1}" for i, v in enumerate(values))
     block = "```cobol\n" + inits + "\n" + call_line + f"\n*> result = {shown}\n```"
     note = (
-        ". Each `D-n` is a `COMP-2` item, in the order of the Inputs table. The single-precision entry point is `rm_comp_"
+        (
+            '. Each `D-n` is a `COMP-2` item, in the order of the Inputs '
+            'table. The single-precision entry point is `rm_comp_'
+        )
         + name
         + "_f32` (see `cobol/test/rmcall.cob` for the `COMP-1` carrier)."
     )
@@ -259,11 +272,18 @@ def sections(
     count = len(results)
     units = "; ".join(f"`{n}` {xg.UNITS.get(n, 'no unit')}" for n in numbers)
     if pipeline and name != "pipeline_flow_all":
-        units += "; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT)"
+        units += (
+            '; `formula` no unit (0 Weymouth, 1 Panhandle A, 2 Panhandle '
+            'B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 '
+            'IGT)'
+        )
     shown = ", ".join(num(r) for r in results)
     arrnote = f" `out` holds {count} numbers, in the order of the C header." if count > 1 else ""
     if out_type == "int32_t":
-        arrnote = " The result is an integer code: 0 subsonic, 1 shock inside, 2 overexpanded, 3 design, 4 underexpanded."
+        arrnote = (
+            ' The result is an integer code: 0 subsonic, 1 shock inside, '
+            '2 overexpanded, 3 design, 4 underexpanded.'
+        )
     head = f"### {name}\n\n**In plain words:** {words}\n\n"
     new = {}
     mark = f"### {name}\n"
@@ -277,7 +297,11 @@ def sections(
         new["fortran"] = make(
             shape,
             block,
-            ". Add `use ricemath_fluid_compressible_nozzle_pipeline`. Give all numbers as `real(c_double)` or all as `real(c_float)`.",
+            (
+                '. Add `use ricemath_fluid_compressible_nozzle_pipeline`. '
+                'Give all numbers as `real(c_double)` or all as '
+                '`real(c_float)`.'
+            ),
         )
     if mark not in texts["cobol"]:
         block, note = cobol_block(name, pipeline, example, values, out_type, count, shown)
