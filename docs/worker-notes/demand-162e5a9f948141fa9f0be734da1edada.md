@@ -14,3 +14,4 @@ Initial source comparison was blocked by the git-show wrapper truncating large b
 Ruff baseline reduced to the actual residual pairs; strict listed tools/tests pass except the pre-existing seeded-RNG warning. Generator outputs compared with complete base blobs.
 Captured generator writes are byte-identical for all ten modified binding/documentation generators. Lint checker and TypeScript pass; pyright reports 100% completeness. Native tests, Go and Clippy are running.
 Go lint reports 0 issues; go vet and go test pass. Native Python focused tests: 12 passed, 1 skipped. Export test exposed a temporary-directory Path conversion, corrected before rerun.
+Clippy workspace/all-targets passed with warnings denied. Oracle arithmetic trees are identical after excluding the newly added union-type annotations. Native fixture replay and full Python suite started.
