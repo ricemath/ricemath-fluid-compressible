@@ -183,7 +183,7 @@ def emit_record(
         (
             "\n     * @param "
             f"{code}"
-            ' explicit branch or regime code, as in the plain call (never uncertain)'
+            " explicit branch or regime code, as in the plain call (never uncertain)"
         )
         if code
         else ""
@@ -319,7 +319,7 @@ def main() -> None:
             (
                 "\n     * @param "
                 f"{code}"
-                ' explicit branch or regime code, as in the plain call (never uncertain)'
+                " explicit branch or regime code, as in the plain call (never uncertain)"
             )
             if code
             else ""

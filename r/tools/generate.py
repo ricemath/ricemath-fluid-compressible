@@ -449,7 +449,8 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             f"{name} <- function({', '.join(names)}) {{",
             f"  if ({test}) {{",
             (
-                f"    return(rm_propagate(r_{name}_propagate, c({quoted_reals}'), list('{', '.join(reals)}), list({code_list})))"
+                f"    return(rm_propagate(r_{name}_propagate, "
+                f"c({quoted_reals}'), list('{', '.join(reals)}), list({code_list})))"
             ),
             "  }",
             f"  rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))",

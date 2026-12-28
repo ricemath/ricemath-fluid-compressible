@@ -369,7 +369,10 @@ def java_body(
             if any(i == "formula" for _, i in ins)
             else "null"
         )
-        call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
+        call = (
+            f"pipelineCall({const}, {str(single).lower()}, {count}, "
+            f"{formula}, input.fields(), {q})"
+        )
         return (
             f"        return (({num}[]) {call})[0];"
             if count == 1
