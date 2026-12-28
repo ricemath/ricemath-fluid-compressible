@@ -11,7 +11,9 @@ func TestConicalUncertainMatchesDifference(t *testing.T) {
 	x := [3]float64{1.4, 2.5, 0.9}
 	sd := [3]float64{0.01, 0.01, 0.005}
 	fl, err := ConicalShockFlowTaylorMaccollU(m(x[0], sd[0]), m(x[1], sd[1]), m(x[2], sd[2]))
-	require(t, err == nil, err)
+	if err != nil {
+		t.Fatal(err)
+	}
 	got := []float64{fl.ConeAngle.StdDev, fl.SurfaceMach.StdDev, fl.SurfacePressureRatio.StdDev}
 	pick := func(a [3]float64, i int) float64 {
 		f, _ := ConicalShockFlowTaylorMaccoll(a[0], a[1], a[2])

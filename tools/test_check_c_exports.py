@@ -175,7 +175,7 @@ class CommandLineTest(unittest.TestCase):
         kept = [line for line in lines if "rm_comp_vibrational_normal_shock(double" not in line]
         assert len(lines) - len(kept) == 1
         with tempfile.TemporaryDirectory() as directory:
-            copy = directory / ("x28_copy.h")
+            copy = Path(directory) / "x28_copy.h"
             with copy.open("w", encoding="utf-8") as handle:
                 handle.writelines(kept)
             headers = [h for h in self.HEADERS if not str(h).endswith("x28.h")] + [copy]
