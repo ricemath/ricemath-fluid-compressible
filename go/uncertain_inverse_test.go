@@ -37,16 +37,31 @@ func TestInverseUncertainMatchesDifference(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		v, _ := c.plain(g, c.x)
+		v, err := c.plain(g, c.x)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if math.Float64bits(r.Value) != math.Float64bits(v) {
 			t.Errorf("%s: value bits differ", c.name)
 		}
 		h := 1e-6
-		a, _ := c.plain(g+h, c.x)
-		b, _ := c.plain(g-h, c.x)
+		a, err := c.plain(g+h, c.x)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := c.plain(g-h, c.x)
+		if err != nil {
+			t.Fatal(err)
+		}
 		dg := (a - b) / (2 * h)
-		a, _ = c.plain(g, c.x+h)
-		b, _ = c.plain(g, c.x-h)
+		a, err = c.plain(g, c.x+h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err = c.plain(g, c.x-h)
+		if err != nil {
+			t.Fatal(err)
+		}
 		dx := (a - b) / (2 * h)
 		want := math.Hypot(dg*ug, dx*ux)
 		if math.Abs(r.StdDev-want) > 1e-6*want {
@@ -82,7 +97,10 @@ func TestInverseUncertainErrors(t *testing.T) {
 
 func TestFannoTotalPressureUncertain(t *testing.T) {
 	r, err := FannoTotalPressureRatioU(Measured[float64]{1.4, 0.01}, Measured[float64]{2, 0.01})
-	v, _ := FannoTotalPressureRatio(1.4, 2.0)
+	v, err := FannoTotalPressureRatio(1.4, 2.0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(v) || !(r.StdDev > 0) {
 		t.Fatalf("%v %v", r, err)
 	}

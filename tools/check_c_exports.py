@@ -26,7 +26,9 @@ def exported_names(library, platform=None):
         raise RuntimeError("nm is not installed")
     result = subprocess.run(
         ["nm", "-g", "--defined-only", library],
-        capture_output=True, text=True, check=False,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if result.returncode != 0:
         raise RuntimeError(f"nm failed on {library}: {result.stderr.strip()}")
@@ -57,7 +59,7 @@ def strip_comments_and_preprocessor(text):
     if opened:
         closing = text.rfind("}")
         if closing >= 0:
-            text = text[:closing] + " " + text[closing + 1:]
+            text = text[:closing] + " " + text[closing + 1 :]
     return text
 
 
@@ -88,19 +90,23 @@ def _is_declaration(clean, match):
     prefix = clean[:pos]
     if prefix.count("(") != prefix.count(")") or prefix.count("{") != prefix.count("}"):
         return False
-    tokens = re.findall(r"\w+", clean[_statement_start(clean, pos):pos])
+    tokens = re.findall(r"\w+", clean[_statement_start(clean, pos) : pos])
     if "typedef" in tokens or "static" in tokens:
         return False
     end = _matching_close(clean, match.end() - 1)
     if end is None:
         return False
-    return not clean[end + 1:].lstrip().startswith("{")
+    return not clean[end + 1 :].lstrip().startswith("{")
 
 
 def declared_names(text):
     """Return the set of rm_ names declared at file level in header text."""
     clean = strip_comments_and_preprocessor(text)
-    return {match.group(1) for match in NAME_CALL.finditer(clean) if _is_declaration(clean, match)}
+    return {
+        match.group(1)
+        for match in NAME_CALL.finditer(clean)
+        if _is_declaration(clean, match)
+    }
 
 
 def header_names(paths):
@@ -113,7 +119,10 @@ def header_names(paths):
 
 def main(argv):
     if len(argv) < 3:
-        print("usage: check_c_exports.py <static-library> <header> [<header> ...]", file=sys.stderr)
+        print(
+            "usage: check_c_exports.py <static-library> <header> [<header> ...]",
+            file=sys.stderr,
+        )
         return 2
     library, headers = argv[1], argv[2:]
     try:
@@ -123,10 +132,16 @@ def main(argv):
         return 1
     declared = header_names(headers)
     if not exported:
-        print(f"check_c_exports: no rm_ function is exported by {library}", file=sys.stderr)
+        print(
+            f"check_c_exports: no rm_ function is exported by {library}",
+            file=sys.stderr,
+        )
         return 1
     if not declared:
-        print("check_c_exports: no rm_ declaration is found in the headers", file=sys.stderr)
+        print(
+            "check_c_exports: no rm_ declaration is found in the headers",
+            file=sys.stderr,
+        )
         return 1
     problems = 0
     for name in sorted(exported - declared):

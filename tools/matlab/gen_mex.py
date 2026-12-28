@@ -10,7 +10,9 @@ HEADER = ROOT / "capi" / "include" / "ricemath_fluid_compressible.h"
 HEADER_X28 = ROOT / "capi" / "include" / "ricemath_fluid_compressible_x28.h"
 HEADER_PIPE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_pipe_flow.h"
 HEADER_U = ROOT / "capi" / "include" / "ricemath_fluid_compressible_uncertain_calls.h"
-HEADER_NOZZLE = ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
+HEADER_NOZZLE = (
+    ROOT / "capi" / "include" / "ricemath_fluid_compressible_nozzle_pipeline.h"
+)
 sys.path.insert(0, str(ROOT / "tools"))
 from nozzle_pipeline_docs import SPEC as NOZZLE_SPEC
 
@@ -28,7 +30,19 @@ SECTION_X28 = "Conical shocks, shock polars, reflected shocks, vibrational gas"
 # Values written to out by each X28 function (see the header comment); others write one.
 SECTION_PIPE = "Pipe flow with friction"
 SECTION_NOZZLE = "Nozzle flow, compressor work and gas pipelines"
-PIPE_FIELDS = ["sg", "t_avg", "length", "diameter", "p1", "p2", "z_avg", "efficiency", "viscosity", "t_std", "p_std"]
+PIPE_FIELDS = [
+    "sg",
+    "t_avg",
+    "length",
+    "diameter",
+    "p1",
+    "p2",
+    "z_avg",
+    "efficiency",
+    "viscosity",
+    "t_std",
+    "p_std",
+]
 NOUT = {
     "nozzle_discharge_mass_flow": 2,
     "nozzle_pressure_ratios": 3,
@@ -118,7 +132,9 @@ def parse() -> list[tuple]:
             continue
         parts = proto.group(2).split(", ")
         if any("pipeline_input" in p for p in parts):
-            floats = PIPE_FIELDS.copy() + (["q"] if any(p.endswith(" q") for p in parts) else [])
+            floats = PIPE_FIELDS.copy() + (
+                ["q"] if any(p.endswith(" q") for p in parts) else []
+            )
             ints = ["formula"] if any("formula" in p for p in parts) else []
         else:
             args = [ARG.match(p) for p in parts]
@@ -141,7 +157,11 @@ def adapter(
         struct = "rm_comp_pipeline_input" + sfx
         body = ["    (void)k;"] * (not int_name) + [f"    {struct} in;"]
         body += [f"    in.{f} = a[{i}];" for i, f in enumerate(PIPE_FIELDS)]
-        args = (["k"] if int_name else []) + ["&in"] + (["a[11]"] if len(floats) > 11 else [])
+        args = (
+            (["k"] if int_name else [])
+            + ["&in"]
+            + (["a[11]"] if len(floats) > 11 else [])
+        )
     call = ", ".join([*args, "out", "detail"])
     if name == "nozzle_regime":
         return [

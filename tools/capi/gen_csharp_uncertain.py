@@ -5,6 +5,7 @@ names and the regime or branch code) and writes csharp/src/Native.Uncertain.cs a
 csharp/src/Compressible.UncertainCalls.cs. Run it from the repository root:
 python3 tools/capi/gen_csharp_uncertain.py
 """
+
 import re
 import sys
 from pathlib import Path
@@ -25,10 +26,23 @@ def camel(name):
 
 def main():
     text = HEADER.read_text()
-    pattern = re.compile(r"int32_t rm_comp_(\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);")
-    native = ["using System.Runtime.InteropServices;", "", "namespace RiceMath.FluidCompressible;", "",
-              "internal static partial class Native", "{"]
-    pub = ["namespace RiceMath.FluidCompressible;", "", "public static partial class Compressible", "{"]
+    pattern = re.compile(
+        r"int32_t rm_comp_(\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);"
+    )
+    native = [
+        "using System.Runtime.InteropServices;",
+        "",
+        "namespace RiceMath.FluidCompressible;",
+        "",
+        "internal static partial class Native",
+        "{",
+    ]
+    pub = [
+        "namespace RiceMath.FluidCompressible;",
+        "",
+        "public static partial class Compressible",
+        "{",
+    ]
     count = 0
     for m in pattern.finditer(text):
         name = m.group(1)
@@ -55,10 +69,13 @@ def main():
             "    [LibraryImport(Library)]",
             "    [UnmanagedCallConv(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]",
             f"    internal static partial int rm_comp_{name}_propagate(ref double values, ref double stdDevs, ref double correlation, {branch_decl}ref {out_type} result, ref double gradient, {cov}ref NativeDetail detail);",
-            ""]
+            "",
+        ]
         pas = pascal(name)
         names = ", ".join(f'"{r}"' for r in reals)
-        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (f", int {code}" if code else "")
+        sig = ", ".join(f"Measured {camel(r)}" for r in reals) + (
+            f", int {code}" if code else ""
+        )
         vals = ", ".join(f"{camel(r)}.Value" for r in reals)
         sds = ", ".join(f"{camel(r)}.StdDev" for r in reals)
         ret = "Uncertain[]" if rec else "Uncertain"
@@ -70,13 +87,13 @@ def main():
             f"    private static readonly string[] {pas}Inputs = [{names}];",
             f"    private static readonly string[] {pas}Outputs = [{onames}];",
             "",
-            f"    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with independent measured inputs. The {'results are in the order of the plain result array' if rec else 'result has a value, a standard deviation, a gradient and warnings'}; throws <see cref=\"FluidCompressibleException\"/> on an error.</summary>",
+            f'    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with independent measured inputs. The {"results are in the order of the plain result array" if rec else "result has a value, a standard deviation, a gradient and warnings"}; throws <see cref="FluidCompressibleException"/> on an error.</summary>',
             f"    public static {ret} {pas}({sig})",
             "    {",
             f"        return {pas}Propagate([{vals}], [{sds}], null{bpass});",
             "    }",
             "",
-            f"    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with arrays. <paramref name=\"correlation\"/> is a square matrix of the inputs, or null for the identity.</summary>",
+            f'    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with arrays. <paramref name="correlation"/> is a square matrix of the inputs, or null for the identity.</summary>',
             f"    public static {ret} {pas}Propagate(double[] values, double[] stdDevs, double[,]? correlation{bdecl})",
             "    {",
             f"        int n = {len(reals)};",
@@ -86,15 +103,20 @@ def main():
             f"        var gradient = new double[{k} * n];",
         ]
         if rec:
-            pub += [f"        var cov = new double[{k * k}];",
-                    f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref cov[0], ref detail);"]
+            pub += [
+                f"        var cov = new double[{k * k}];",
+                f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref cov[0], ref detail);",
+            ]
         else:
-            pub += [f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref detail);"]
+            pub += [
+                f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref detail);"
+            ]
         pub += [
             "        Check(status, in detail);",
             f"        return DecodeUncertain(raw, gradient, {pas}Inputs, {pas}Outputs){'' if rec else '[0]'};",
             "    }",
-            ""]
+            "",
+        ]
     native.append("}")
     pub.append("}")
     Path("csharp/src/Native.Uncertain.cs").write_text("\n".join(native) + "\n")

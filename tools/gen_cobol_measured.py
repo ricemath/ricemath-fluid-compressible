@@ -7,6 +7,7 @@ each function F it writes three constants: RM-F-U (the C name of F_propagate), R
 correlation, else 0). Run again to refresh; never edit the copybook by hand. Standard
 library only. `--check` exits 1 when the file is not current.
 """
+
 import re
 import sys
 from pathlib import Path

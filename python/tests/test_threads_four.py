@@ -34,6 +34,8 @@ def test_import_keeps_the_gil_off() -> None:
         "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
         "    print('OK')\n"
     )
-    done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [sys.executable, "-c", probe], capture_output=True, text=True, check=False
+    )
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.strip() in {"OK", "SKIP"}

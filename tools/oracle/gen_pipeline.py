@@ -54,12 +54,30 @@ def flow(i: int, v: dict):
         b = dp2 / (length * sg * t * v["z"] * h)
         return mpf("125.1060") * e * r * b ** mpf("0.5") * d ** mpf("2.5")
     if i == 4:
-        return mpf("84.5872") * e * (d ** mpf("2.5") + mpf("0.20915") * d**3) * r * (dp2 / (length * sg * t)) ** mpf("0.5")
+        return (
+            mpf("84.5872")
+            * e
+            * (d ** mpf("2.5") + mpf("0.20915") * d**3)
+            * r
+            * (dp2 / (length * sg * t)) ** mpf("0.5")
+        )
     mu = v["mu"]
     br = dp2 / (t * length * v["z"])
     if i == 6:
-        return mpf("15.7743") * e * r * (d ** mpf("2.725") / (mu ** mpf("0.15") * sg ** mpf("0.425"))) * br ** mpf("0.575")
-    return mpf("24.6241") * e * r * (d ** (mpf(8) / 3) / (mu ** (mpf(1) / 9) * sg ** (mpf(4) / 9))) * br ** (mpf(5) / 9)
+        return (
+            mpf("15.7743")
+            * e
+            * r
+            * (d ** mpf("2.725") / (mu ** mpf("0.15") * sg ** mpf("0.425")))
+            * br ** mpf("0.575")
+        )
+    return (
+        mpf("24.6241")
+        * e
+        * r
+        * (d ** (mpf(8) / 3) / (mu ** (mpf(1) / 9) * sg ** (mpf(4) / 9)))
+        * br ** (mpf(5) / 9)
+    )
 
 
 def lit(v) -> str:
@@ -74,7 +92,12 @@ def lit(v) -> str:
         groups.insert(0, whole[-3:])
         whole = whole[:-3]
     groups.insert(0, whole)
-    out = sign + "_".join(groups) + "." + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    out = (
+        sign
+        + "_".join(groups)
+        + "."
+        + "_".join(frac[i : i + 3] for i in range(0, len(frac), 3))
+    )
     return out + ("e" + exp if exp else "")
 
 
@@ -98,7 +121,11 @@ def write() -> None:
         keys = ("sg", "t", "length", "d", "p1", "p2", "z", "mu")
         vals = dict(zip(keys, page_in, strict=True))
         q = flow(i, vals | {"e": mpf(e)})
-        lines.append(f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(f"{e}.0", lit(mpf(e))))
+        lines.append(
+            f"    [{i}.0, {e}.0, {lit(mpf(printed))}, {lit(q)}],".replace(
+                f"{e}.0", lit(mpf(e))
+            )
+        )
     lines += [
         "];",
         "",
@@ -117,7 +144,20 @@ def write() -> None:
         z = mpf("0.8") + mpf("0.2") * mpf(rng.random())
         e = mpf("0.85") + mpf("0.15") * mpf(rng.random())
         mu = mpf("1e-5") * (1 + mpf(rng.random()))
-        q = flow(i, {"sg": sg, "t": t, "length": length, "d": d, "p1": p1, "p2": p2, "z": z, "e": e, "mu": mu})
+        q = flow(
+            i,
+            {
+                "sg": sg,
+                "t": t,
+                "length": length,
+                "d": d,
+                "p1": p1,
+                "p2": p2,
+                "z": z,
+                "e": e,
+                "mu": mu,
+            },
+        )
         row = [mpf(i), sg, t, length, d, p1, p2, z, e, mu, q]
         lines.append("    [" + ", ".join(lit(v) for v in row) + "],")
     lines += ["];", ""]
@@ -132,7 +172,10 @@ def write() -> None:
     iso = 1 * R * 300 * mpmath.log(mpf(10))
     a = (k - 1) / k
     work = k / (k - 1) * R * 300 * (mpf(10) ** a - 1) / mpf("0.78")
-    t_rise = [286.8 * (1 + ((mpf(432400) / 54050) ** a - 1) / e) for e in (mpf(1), mpf("0.78"))]
+    t_rise = [
+        286.8 * (1 + ((mpf(432400) / 54050) ** a - 1) / e)
+        for e in (mpf(1), mpf("0.78"))
+    ]
     nexp = k * mpf("0.78") / (1 - k * (1 - mpf("0.78")))
     etas = (mpf(10) ** a - 1) / (mpf(10) ** (a / mpf("0.78")) - 1)
     lines += [

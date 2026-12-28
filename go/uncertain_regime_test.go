@@ -38,10 +38,22 @@ func TestRegimeInverseUncertainMatchesDifference(t *testing.T) {
 			t.Fatal(c.name, err)
 		}
 		const h = 1e-6
-		a, _ := c.plain(c.g+h, c.y)
-		b, _ := c.plain(c.g-h, c.y)
-		d, _ := c.plain(c.g, c.y+h)
-		e, _ := c.plain(c.g, c.y-h)
+		a, err := c.plain(c.g+h, c.y)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := c.plain(c.g-h, c.y)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := c.plain(c.g, c.y+h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		e, err := c.plain(c.g, c.y-h)
+		if err != nil {
+			t.Fatal(err)
+		}
 		dg, dy := (a-b)/(2*h), (d-e)/(2*h)
 		want := math.Hypot(dg*0.01, dy*0.001)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
@@ -67,10 +79,22 @@ func TestNormalShockTotalUncertainMatchesDifference(t *testing.T) {
 			t.Fatal(err)
 		}
 		const h = 1e-6
-		a, _ := f.p(1.4+h, 2)
-		b, _ := f.p(1.4-h, 2)
-		c, _ := f.p(1.4, 2+h)
-		d, _ := f.p(1.4, 2-h)
+		a, err := f.p(1.4+h, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := f.p(1.4-h, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := f.p(1.4, 2+h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := f.p(1.4, 2-h)
+		if err != nil {
+			t.Fatal(err)
+		}
 		want := math.Hypot((a-b)/(2*h)*0.01, (c-d)/(2*h)*0.01)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
 			t.Errorf("std_dev %g want %g", r.StdDev, want)

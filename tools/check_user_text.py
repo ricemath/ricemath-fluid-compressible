@@ -5,6 +5,7 @@ Standard library only. Checks the pages a user reads and the citation fields of 
 Code blocks, cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/ and docs/sources/
 are not read. Run `python3 -I tools/check_user_text.py --self-test` for the self-test.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -52,7 +53,11 @@ def targets():
     files = [ROOT / "README.md", ROOT / "CHANGELOG.md"]
     files += sorted(ROOT.glob("*/README.md"))
     files += sorted((ROOT / "docs").glob("*.md"))
-    files += [p for folder in ("docs/pages", "docs/guide", "docs/validation") for p in sorted((ROOT / folder).rglob("*"))]
+    files += [
+        p
+        for folder in ("docs/pages", "docs/guide", "docs/validation")
+        for p in sorted((ROOT / folder).rglob("*"))
+    ]
     return [f for f in files if f.is_file() and rel(f) not in WORK_NOTES]
 
 
@@ -68,20 +73,30 @@ def check_repo():
             bad += scan_lines(lines, rel(path))
     for path in sorted((ROOT / "spec").glob("*.yaml")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        bad += scan_lines(lines, rel(path), lambda line: CITATION.match(line) is not None)
+        bad += scan_lines(
+            lines, rel(path), lambda line: CITATION.match(line) is not None
+        )
     for path in sorted((ROOT / "src").rglob("*.rs")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        bad += scan_lines(lines, rel(path), lambda line: DOC_COMMENT.match(line) is not None)
+        bad += scan_lines(
+            lines, rel(path), lambda line: DOC_COMMENT.match(line) is not None
+        )
     return bad
 
 
 def self_test():
     assert problems("see the plan row FLUID-3"), "plan row must fail"
-    assert problems("Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`"), "task name must fail"
-    assert problems("the task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS"), "task word must fail"
+    assert problems("Task `COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS`"), (
+        "task name must fail"
+    )
+    assert problems("the task COMPRESSIBLE-PIPE-FLOW-WITH-FRICTION-RS"), (
+        "task word must fail"
+    )
     assert problems("the Row COMPRESSIBLE-PIPE-FLOW"), "Row word must fail"
     assert not problems("RM-IF-OK names a COBOL routine"), "a COBOL name must pass"
-    assert not problems("NACA Report 1135 (public domain; not on this machine)"), "clean citation must pass"
+    assert not problems("NACA Report 1135 (public domain; not on this machine)"), (
+        "clean citation must pass"
+    )
     print("check_user_text: self-test passed")
 
 

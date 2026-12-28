@@ -5,6 +5,7 @@ input names and the branch code) and rewrites the block between the BEGIN and EN
 java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java. Run it from the
 repository root: python3 tools/capi/gen_java_uncertain.py
 """
+
 import re
 import sys
 from pathlib import Path
@@ -13,18 +14,34 @@ HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 HEADER_X28 = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
 # Record functions: K outputs in the order of the plain result (ricemath_fluid_compressible_x28.h).
 RECORDS = {
-    "rm_comp_conical_shock_flow_taylor_maccoll": ["cone_angle", "surface_mach", "surface_pressure_ratio"],
+    "rm_comp_conical_shock_flow_taylor_maccoll": [
+        "cone_angle",
+        "surface_mach",
+        "surface_pressure_ratio",
+    ],
     "rm_comp_shock_polar_velocity": ["u", "v"],
     "rm_comp_shock_polar_pressure": ["deflection", "pressure_ratio"],
-    "rm_comp_oblique_shock_regular_reflection": ["deflection", "intermediate_mach",
-        "reflected_wave_angle", "wall_angle", "downstream_mach", "pressure_ratio"],
-    "rm_comp_vibrational_normal_shock": ["pressure_ratio", "density_ratio", "temperature_ratio"],
+    "rm_comp_oblique_shock_regular_reflection": [
+        "deflection",
+        "intermediate_mach",
+        "reflected_wave_angle",
+        "wall_angle",
+        "downstream_mach",
+        "pressure_ratio",
+    ],
+    "rm_comp_vibrational_normal_shock": [
+        "pressure_ratio",
+        "density_ratio",
+        "temperature_ratio",
+    ],
 }
-TARGET = Path("java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java")
+TARGET = Path(
+    "java/src/main/java/com/ricemath/fluidcompressible/FluidCompressible.java"
+)
 BEGIN = "    // BEGIN GENERATED UNCERTAIN (tools/capi/gen_java_uncertain.py; do not edit by hand)"
 END = "    // END GENERATED UNCERTAIN"
 
-HELPER = '''
+HELPER = """
     private static final MethodHandle[] NO_HANDLES = new MethodHandle[0];
 
     private static FluidCompressibleException bad(int status, String field, String reason) {
@@ -134,11 +151,11 @@ HELPER = '''
             return result;
         }
     }
-'''
+"""
 
 
 def camel(c_name):
-    parts = c_name[len("rm_comp_"):].split("_")
+    parts = c_name[len("rm_comp_") :].split("_")
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
@@ -149,12 +166,19 @@ def emit_record(c_name, name, reals, code, const, outs):
     sig = ", ".join(f"Measured {r}" for r in reals) + (f", int {code}" if code else "")
     vals = ", ".join(f"{r}.value()" for r in reals)
     sds = ", ".join(f"{r}.stdDev()" for r in reals)
-    pdoc = "\n".join(f"     * @param {r} measured input, same position as in the plain call" for r in reals)
-    cdoc = f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)" if code else ""
+    pdoc = "\n".join(
+        f"     * @param {r} measured input, same position as in the plain call"
+        for r in reals
+    )
+    cdoc = (
+        f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)"
+        if code
+        else ""
+    )
     cpar = f", {code}" if code else ""
     cpar_decl = f", int {code}" if code else ""
     cpass = f", {code}" if code else ", 0"
-    return f'''    private static final MethodHandle {const} = NativeLibrary.bindPropagateRecord("{c_name}_propagate", {b});
+    return f"""    private static final MethodHandle {const} = NativeLibrary.bindPropagateRecord("{c_name}_propagate", {b});
     private static final String[] {const}_INPUTS = {{{names}}};
     private static final String[] {const}_OUTPUTS = {{{onames}}};
 
@@ -179,12 +203,14 @@ def emit_record(c_name, name, reals, code, const, outs):
     public static Uncertain[] {name}Propagate(double[] values, double[] stdDevs, double[][] correlation{cpar_decl}) {{
         return propagateRecord({const}, {const}_OUTPUTS, {const}_INPUTS, values, stdDevs, correlation, {b}{cpass});
     }}
-'''
+"""
 
 
 def main():
     text = HEADER.read_text() + "\n" + HEADER_X28.read_text()
-    pattern = re.compile(r"int32_t (rm_comp_\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);")
+    pattern = re.compile(
+        r"int32_t (rm_comp_\w+?)_u\(([^;]*?), rm_measured_out \*out, rm_comp_error_detail \*detail\);"
+    )
     blocks = []
     for m in pattern.finditer(text):
         c_name = m.group(1)
@@ -204,23 +230,34 @@ def main():
         blocks.append((c_name, camel(c_name), reals, code))
     out = [BEGIN, HELPER]
     for c_name, name, reals, code in blocks:
-        const = "HP_" + c_name[len("rm_comp_"):].upper()
+        const = "HP_" + c_name[len("rm_comp_") :].upper()
         if c_name in RECORDS:
             outs = RECORDS[c_name]
             out.append(emit_record(c_name, name, reals, code, const, outs))
             continue
         names = ", ".join('"' + r + '"' for r in reals)
-        out.append(f'    private static final MethodHandle {const} = NativeLibrary.bindPropagate("{c_name}_propagate", {"true" if code else "false"});')
-        out.append(f'    private static final String[] {const}_INPUTS = {{{names}}};\n')
-        sig = ", ".join(f"Measured {r}" for r in reals) + (f", int {code}" if code else "")
+        out.append(
+            f'    private static final MethodHandle {const} = NativeLibrary.bindPropagate("{c_name}_propagate", {"true" if code else "false"});'
+        )
+        out.append(f"    private static final String[] {const}_INPUTS = {{{names}}};\n")
+        sig = ", ".join(f"Measured {r}" for r in reals) + (
+            f", int {code}" if code else ""
+        )
         vals = ", ".join(f"{r}.value()" for r in reals)
         sds = ", ".join(f"{r}.stdDev()" for r in reals)
-        pdoc = "\n".join(f"     * @param {r} measured input, same position as in the plain call" for r in reals)
-        cdoc = f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)" if code else ""
+        pdoc = "\n".join(
+            f"     * @param {r} measured input, same position as in the plain call"
+            for r in reals
+        )
+        cdoc = (
+            f"\n     * @param {code} explicit branch or regime code, as in the plain call (never uncertain)"
+            if code
+            else ""
+        )
         cpar = f", {code}" if code else ""
         cpar_decl = f", int {code}" if code else ""
         cpass = f", {code}" if code else ", 0"
-        out.append(f'''    /**
+        out.append(f"""    /**
      * Computes {name} from measured inputs with native uncertainty propagation; independent inputs.
 {pdoc}{cdoc}
      * @return value, standard deviation, gradient in input order and warnings
@@ -241,7 +278,7 @@ def main():
     public static Uncertain {name}Propagate(double[] values, double[] stdDevs, double[][] correlation{cpar_decl}) {{
         return propagate({const}, "{name}", {const}_INPUTS, values, stdDevs, correlation, {"true" if code else "false"}{cpass});
     }}
-''')
+""")
     out.append(END)
     block = "\n".join(out) + "\n"
     src = TARGET.read_text()
@@ -252,7 +289,10 @@ def main():
     else:
         idx = src.rstrip().rfind("}")
         src = src[:idx] + "\n" + block + "}\n"
-    src = src.replace("\n    private static final MethodHandle[] NO_HANDLES = new MethodHandle[0];\n", "")
+    src = src.replace(
+        "\n    private static final MethodHandle[] NO_HANDLES = new MethodHandle[0];\n",
+        "",
+    )
     TARGET.write_text(src)
     print(f"{len(blocks)} functions")
 

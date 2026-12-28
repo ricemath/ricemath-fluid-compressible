@@ -26,8 +26,14 @@ END = "    // END GENERATED nozzle-pipeline"
 
 # Input name: (meaning, unit)
 PARAMS = {
-    "mach": ("the flow speed divided by the speed of sound; finite and at least 0", "no unit"),
-    "k": ("the ratio of specific heats of the gas; finite and greater than 1", "no unit"),
+    "mach": (
+        "the flow speed divided by the speed of sound; finite and at least 0",
+        "no unit",
+    ),
+    "k": (
+        "the ratio of specific heats of the gas; finite and greater than 1",
+        "no unit",
+    ),
     "r": ("the specific gas constant", "J/(kg K)"),
     "area": ("the flow area", "m^2"),
     "p0": ("the stagnation pressure", "Pa"),
@@ -35,13 +41,19 @@ PARAMS = {
     "throat_area": ("the throat area", "m^2"),
     "mdot": ("the mass flow", "kg/s"),
     "area_ratio": ("the exit area over the throat area", "no unit"),
-    "ambient_pressure_ratio": ("the ambient pressure over the stagnation pressure", "no unit"),
+    "ambient_pressure_ratio": (
+        "the ambient pressure over the stagnation pressure",
+        "no unit",
+    ),
     "coefficient": ("the thrust coefficient", "no unit"),
     "thrust_coefficient": ("the thrust coefficient", "no unit"),
     "characteristic_velocity": ("the characteristic velocity", "m/s"),
     "back_pressure": ("the pressure outside the exit plane", "Pa"),
     "discharge_coefficient": ("the discharge coefficient", "no unit"),
-    "back_pressure_ratio": ("the back pressure over the stagnation pressure", "no unit"),
+    "back_pressure_ratio": (
+        "the back pressure over the stagnation pressure",
+        "no unit",
+    ),
     "p1": ("the inlet pressure", "Pa"),
     "p2": ("the outlet pressure", "Pa"),
     "t": ("the gas temperature", "K"),
@@ -57,8 +69,14 @@ PARAMS = {
     "molar_mass": ("the molar mass", "kg/mol"),
     "mass_flow": ("the mass flow", "kg/s"),
     "q": ("the volume flow at the standard state", "m^3/s"),
-    "formula": ("the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT", "code"),
-    "input": ("the pipeline input record with the gas, the pipe and the standard state", "see the record"),
+    "formula": (
+        "the formula code: 0 Weymouth, 1 Panhandle A, 2 Panhandle B, 3 Spitzglass high pressure, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 IGT",
+        "code",
+    ),
+    "input": (
+        "the pipeline input record with the gas, the pipe and the standard state",
+        "see the record",
+    ),
 }
 
 # Function: (result words, doc words of the returned numbers when it returns many, plain words if none in functions.md)
@@ -93,7 +111,12 @@ RESULTS = {
     "pipeline_length": "The pipe length (m).",
     "pipeline_diameter": "The pipe inner diameter (m).",
 }
-COUNTS = {"nozzle_discharge_mass_flow": 2, "nozzle_pressure_ratios": 3, "nozzle_shock_location": 4, "pipeline_flow_all": 8}
+COUNTS = {
+    "nozzle_discharge_mass_flow": 2,
+    "nozzle_pressure_ratios": 3,
+    "nozzle_shock_location": 4,
+    "pipeline_flow_all": 8,
+}
 
 PLAIN = {
     "nozzle_mass_flow_parameter": "Gives the mass flow parameter of a nozzle at a Mach number. You need it to find the mass flow from the tank state.",
@@ -109,7 +132,19 @@ PLAIN = {
     "nozzle_discharge_mass_flow": "Gives the mass flow through a nozzle for a back pressure, with a discharge coefficient, and tells if the throat is choked.",
 }
 
-FIELDS = ["Sg", "TAvg", "Length", "Diameter", "P1", "P2", "ZAvg", "Efficiency", "Viscosity", "TStd", "PStd"]
+FIELDS = [
+    "Sg",
+    "TAvg",
+    "Length",
+    "Diameter",
+    "P1",
+    "P2",
+    "ZAvg",
+    "Efficiency",
+    "Viscosity",
+    "TStd",
+    "PStd",
+]
 DOC_PLAIN = re.compile(r"^#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)")
 
 
@@ -130,7 +165,13 @@ def parse(text):
         for part in raw.split(", "):
             part = part.strip()
             decl, ident = part.rsplit(" ", 1)
-            params.append((decl.replace("const ", "").strip() + (" *" if ident.startswith("*") else ""), ident.lstrip("*")))
+            params.append(
+                (
+                    decl.replace("const ", "").strip()
+                    + (" *" if ident.startswith("*") else ""),
+                    ident.lstrip("*"),
+                )
+            )
         funcs[name] = params
     return funcs
 
@@ -163,7 +204,9 @@ def java_params(ins, single):
     parts = []
     for decl, ident in ins:
         if decl.startswith("rm_comp_pipeline_input"):
-            parts.append(("PipelineInputF32 " if single else "PipelineInput ") + "input")
+            parts.append(
+                ("PipelineInputF32 " if single else "PipelineInput ") + "input"
+            )
         elif decl == "int32_t":
             parts.append("int " + camel(ident))
         else:
@@ -175,7 +218,9 @@ def doc_lines(name, ins, single, indent):
     out = []
     for decl, ident in ins:
         if single:
-            out.append(f"{indent}@param {camel(ident)} input value, as in the double form")
+            out.append(
+                f"{indent}@param {camel(ident)} input value, as in the double form"
+            )
         else:
             meaning, unit = PARAMS[ident]
             out.append(f"{indent}@param {camel(ident)} {meaning} ({unit})")
@@ -242,17 +287,29 @@ JAVA_PRELUDE = [
 
 def java_body(name, ins, single, const, count):
     num = "float" if single else "double"
-    args = ", ".join(camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input"))
+    args = ", ".join(
+        camel(i) for d, i in ins if not d.startswith("rm_comp_pipeline_input")
+    )
     if any(d.startswith("rm_comp_pipeline_input") for d, _ in ins):
         q = "Double.valueOf(q)" if any(i == "q" for _, i in ins) else "null"
-        formula = "Integer.valueOf(formula)" if any(i == "formula" for _, i in ins) else "null"
+        formula = (
+            "Integer.valueOf(formula)"
+            if any(i == "formula" for _, i in ins)
+            else "null"
+        )
         call = f"pipelineCall({const}, {str(single).lower()}, {count}, {formula}, input.fields(), {q})"
-        return f"        return (({num}[]) {call})[0];" if count == 1 else f"        return ({num}[]) {call};"
+        return (
+            f"        return (({num}[]) {call})[0];"
+            if count == 1
+            else f"        return ({num}[]) {call};"
+        )
     if name == "nozzle_regime":
         return f"        return computeInt({const}, {args});"
     if count > 1:
         return f"        return {'computeMany32' if single else 'computeMany'}({const}, {count}, {args});"
-    return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
+    return (
+        f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
+    )
 
 
 def java_function(name, params):
@@ -268,19 +325,34 @@ def java_function(name, params):
         if pipeline:
             has_q = any(i == "q" for _, i in ins)
             has_f = any(i == "formula" for _, i in ins)
-            lines.append(f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});')
+            lines.append(
+                f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});'
+            )
         else:
-            lines.append(f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);')
+            lines.append(
+                f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);'
+            )
         lines.append("    /**")
-        lines.append(f"     * Computes {title} in {'float' if single else 'double'} precision." + (" See the double form for the units." if single else ""))
+        lines.append(
+            f"     * Computes {title} in {'float' if single else 'double'} precision."
+            + (" See the double form for the units." if single else "")
+        )
         lines += doc_lines(name, ins, single, "     * ")
         result = RESULTS[name].rstrip(".")
-        lines.append(f"     * @return {result[:1].lower() + result[1:]}" if not single else "     * @return computed value" + ("s" if name in COUNTS else ""))
+        lines.append(
+            f"     * @return {result[:1].lower() + result[1:]}"
+            if not single
+            else "     * @return computed value" + ("s" if name in COUNTS else "")
+        )
         if not single:
-            lines.append("     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value")
+            lines.append(
+                "     * @throws FluidCompressibleException if the native call rejects the inputs or cannot produce a value"
+            )
         lines.append("     */")
         ret = java_ret(name, out_kind, single)
-        lines.append(f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{")
+        lines.append(
+            f"    public static {ret} {camel(name)}({java_params(ins, single)}) {{"
+        )
         lines.append(java_body(name, ins, single, const, count))
         lines.append("    }")
     return lines
@@ -303,11 +375,26 @@ def cs_type(decl, single):
 
 
 def cs_native(base):
-    out = ["using System.Runtime.InteropServices;", "", "namespace RiceMath.FluidCompressible;", ""]
-    out += ["[StructLayout(LayoutKind.Sequential)]", "internal struct NativePipelineInput", "{"]
+    out = [
+        "using System.Runtime.InteropServices;",
+        "",
+        "namespace RiceMath.FluidCompressible;",
+        "",
+    ]
+    out += [
+        "[StructLayout(LayoutKind.Sequential)]",
+        "internal struct NativePipelineInput",
+        "{",
+    ]
     fields = FIELDS
     out += [f"    public double {f};" for f in fields]
-    out += ["}", "", "[StructLayout(LayoutKind.Sequential)]", "internal struct NativePipelineInputF32", "{"]
+    out += [
+        "}",
+        "",
+        "[StructLayout(LayoutKind.Sequential)]",
+        "internal struct NativePipelineInputF32",
+        "{",
+    ]
     out += [f"    public float {f};" for f in fields]
     out += ["}", "", "internal static partial class Native", "{"]
     entries = []
@@ -317,7 +404,11 @@ def cs_native(base):
             args = []
             for d, i in ins:
                 if d.startswith("rm_comp_pipeline_input"):
-                    args.append("in NativePipelineInputF32 input" if single else "in NativePipelineInput input")
+                    args.append(
+                        "in NativePipelineInputF32 input"
+                        if single
+                        else "in NativePipelineInput input"
+                    )
                 else:
                     args.append(f"{cs_type(d, single)} {camel(i)}")
             if name == "nozzle_regime":
@@ -346,7 +437,9 @@ def cs_api(base):
         "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
         "    public static PipelineInput Create(double sg, double tAvg, double length, double diameter, double p1, double p2) =>",
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0, 1.0, 1.0e-5, 288.7, 101325.0);",
-        "    internal NativePipelineInput ToNative() => new() { " + ", ".join(f"{f} = {f}" for f in FIELDS) + " };",
+        "    internal NativePipelineInput ToNative() => new() { "
+        + ", ".join(f"{f} = {f}" for f in FIELDS)
+        + " };",
         "}",
         "",
         "/// <summary>The pipeline input of the float functions: gas, pipe and standard state, in SI units.</summary>",
@@ -355,7 +448,9 @@ def cs_api(base):
         "    /// <summary>Makes an input with the defaults: Z 1, efficiency 1, viscosity 1e-5 Pa s, standard state 288.7 K and 101325 Pa.</summary>",
         "    public static PipelineInputF32 Create(float sg, float tAvg, float length, float diameter, float p1, float p2) =>",
         "        new(sg, tAvg, length, diameter, p1, p2, 1.0f, 1.0f, 1.0e-5f, 288.7f, 101325.0f);",
-        "    internal NativePipelineInputF32 ToNative() => new() { " + ", ".join(f"{f} = {f}" for f in FIELDS) + " };",
+        "    internal NativePipelineInputF32 ToNative() => new() { "
+        + ", ".join(f"{f} = {f}" for f in FIELDS)
+        + " };",
         "}",
         "",
         "public static partial class Compressible",
@@ -367,12 +462,21 @@ def cs_api(base):
         count = COUNTS.get(name, 1)
         for single in (False, True):
             num = "float" if single else "double"
-            ret = "int" if name == "nozzle_regime" else num + ("[]" if name in COUNTS else "")
+            ret = (
+                "int"
+                if name == "nozzle_regime"
+                else num + ("[]" if name in COUNTS else "")
+            )
             sig = ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
-            call_args = ["in native" if d.startswith("rm_comp_pipeline_input") else camel(i) for d, i in ins]
+            call_args = [
+                "in native" if d.startswith("rm_comp_pipeline_input") else camel(i)
+                for d, i in ins
+            ]
             sym = f"rm_comp_{name}{'_f32' if single else ''}"
             result = RESULTS[name].rstrip(".")
-            out.append(f"    /// <summary>Calls <c>{sym}</c>; throws <see cref=\"FluidCompressibleException\"/> on an error. {result}.</summary>")
+            out.append(
+                f'    /// <summary>Calls <c>{sym}</c>; throws <see cref="FluidCompressibleException"/> on an error. {result}.</summary>'
+            )
             out.append(f"    public static {ret} {pascal(name)}({sig})")
             out.append("    {")
             out.append("        var detail = default(NativeDetail);")
@@ -386,7 +490,9 @@ def cs_api(base):
             else:
                 call_args.append(f"out {num} result")
             call_args.append("ref detail")
-            out.append(f"        Check(Native.{sym}({', '.join(call_args)}), in detail);")
+            out.append(
+                f"        Check(Native.{sym}({', '.join(call_args)}), in detail);"
+            )
             out.append("        return result;")
             out.append("    }")
     out += ["}", ""]
@@ -403,12 +509,19 @@ def section(name, params, plain, lang):
         if java:
             return java_params(ins, single)
         return ", ".join(f"{cs_type(d, single)} {camel(i)}" for d, i in ins)
+
     def ret(single):
         num = "float" if single else "double"
         if name == "nozzle_regime":
             return "int"
         return num + ("[]" if count > 1 else "")
-    lines = [f"### {fn}", "", f"`{fn}({sig(False)})` → `{ret(False)}`; the `float` form `{fn}({sig(True)})` → `{ret(True)}`.", ""]
+
+    lines = [
+        f"### {fn}",
+        "",
+        f"`{fn}({sig(False)})` → `{ret(False)}`; the `float` form `{fn}({sig(True)})` → `{ret(True)}`.",
+        "",
+    ]
     lines += [plain, "", "**Inputs:**"]
     for d, i in ins:
         meaning, unit = PARAMS[i]
@@ -418,13 +531,38 @@ def section(name, params, plain, lang):
 
 
 EXAMPLE_ARGS = {
-    "mach": "1.0", "k": "1.4", "r": "287.05", "area": "1.0e-3", "p0": "1.0e6", "t0": "300.0",
-    "throat_area": "1.0e-3", "mdot": "2.0", "area_ratio": "2.0", "ambient_pressure_ratio": "0.1",
-    "coefficient": "1.5", "thrust_coefficient": "1.5", "characteristic_velocity": "1000.0",
-    "back_pressure": "6.0e5", "discharge_coefficient": "0.9", "back_pressure_ratio": "0.5",
-    "p1": "1.0e5", "p2": "1.0e6", "t": "300.0", "t1": "300.0", "z": "1.0", "eta": "0.78",
-    "eta_p": "0.78", "eta_s": "0.75", "n": "1.5", "pressure_ratio": "10.0", "work_per_mol": "5000.0",
-    "molar_flow": "10.0", "molar_mass": "0.029", "mass_flow": "1.0", "q": "30.0", "formula": "0",
+    "mach": "1.0",
+    "k": "1.4",
+    "r": "287.05",
+    "area": "1.0e-3",
+    "p0": "1.0e6",
+    "t0": "300.0",
+    "throat_area": "1.0e-3",
+    "mdot": "2.0",
+    "area_ratio": "2.0",
+    "ambient_pressure_ratio": "0.1",
+    "coefficient": "1.5",
+    "thrust_coefficient": "1.5",
+    "characteristic_velocity": "1000.0",
+    "back_pressure": "6.0e5",
+    "discharge_coefficient": "0.9",
+    "back_pressure_ratio": "0.5",
+    "p1": "1.0e5",
+    "p2": "1.0e6",
+    "t": "300.0",
+    "t1": "300.0",
+    "z": "1.0",
+    "eta": "0.78",
+    "eta_p": "0.78",
+    "eta_s": "0.75",
+    "n": "1.5",
+    "pressure_ratio": "10.0",
+    "work_per_mol": "5000.0",
+    "molar_flow": "10.0",
+    "molar_mass": "0.029",
+    "mass_flow": "1.0",
+    "q": "30.0",
+    "formula": "0",
 }
 
 
@@ -439,11 +577,38 @@ def example(name, params, lang):
     pipe = any(d.startswith("rm_comp_pipeline_input") for d, _ in ins)
     count = COUNTS.get(name, 1)
     if lang == "java":
-        pre = "PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n" if pipe else ""
-        ret = "int" if name == "nozzle_regime" else "double" + ("[]" if count > 1 else "")
-        return ["**Example:**", "```java", (pre + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});").rstrip(), "```", ""]
-    pre = "var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n" if pipe else ""
-    return ["**Example:**", "```csharp", (pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});").rstrip(), "```", ""]
+        pre = (
+            "PipelineInput input = PipelineInput.of(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n"
+            if pipe
+            else ""
+        )
+        ret = (
+            "int" if name == "nozzle_regime" else "double" + ("[]" if count > 1 else "")
+        )
+        return [
+            "**Example:**",
+            "```java",
+            (
+                pre
+                + f"{ret} result = FluidCompressible.{camel(name)}({', '.join(args)});"
+            ).rstrip(),
+            "```",
+            "",
+        ]
+    pre = (
+        "var input = PipelineInput.Create(0.693, 277.15, 160000.0, 0.34, 9.0e6, 2.0e6);\n"
+        if pipe
+        else ""
+    )
+    return [
+        "**Example:**",
+        "```csharp",
+        (
+            pre + f"var result = Compressible.{pascal(name)}({', '.join(args)});"
+        ).rstrip(),
+        "```",
+        "",
+    ]
 
 
 def readme_sections(base, words, lang):
@@ -498,7 +663,13 @@ def main():
     cs_text = CS_README.read_text()
     at = cs_text.index("### ErrorKindName")
     anchor_at = cs_text.rfind("\n## ", 0, at) + 1
-    update_readme(CS_README, base, words, "csharp", cs_text[anchor_at : cs_text.index("\n", anchor_at)])
+    update_readme(
+        CS_README,
+        base,
+        words,
+        "csharp",
+        cs_text[anchor_at : cs_text.index("\n", anchor_at)],
+    )
     print(f"wrote {len(base)} functions")
 
 

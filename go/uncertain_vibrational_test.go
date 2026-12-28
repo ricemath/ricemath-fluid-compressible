@@ -39,7 +39,10 @@ func TestVibrationalUncertainMatchesDifference(t *testing.T) {
 		t.Fatal(err)
 	}
 	rel("pressure", pr.StdDev, func(a []float64) float64 {
-		v, _ := VibrationalIsentropicPressureRatio(a[0], a[1], a[2], a[3])
+		v, err := VibrationalIsentropicPressureRatio(a[0], a[1], a[2], a[3])
+		if err != nil {
+			t.Fatal(err)
+		}
 		return v
 	}, 4)
 	y := []float64{1.4, 3000, 3, 300}
@@ -50,11 +53,17 @@ func TestVibrationalUncertainMatchesDifference(t *testing.T) {
 	}
 	sd[2] = 0.05
 	rel("shock p", sh.PressureRatio.StdDev, func(a []float64) float64 {
-		s, _ := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		s, err := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		if err != nil {
+			t.Fatal(err)
+		}
 		return s.PressureRatio
 	}, 4)
 	rel("shock rho", sh.DensityRatio.StdDev, func(a []float64) float64 {
-		s, _ := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		s, err := VibrationalNormalShock(a[0], a[1], a[2], a[3])
+		if err != nil {
+			t.Fatal(err)
+		}
 		return s.DensityRatio
 	}, 4)
 	if _, err := VibrationalIsentropicMachPropagate([]float64{1.4, 3000, 300, 300}, []float64{0, 0, 0, 0}, nil); err == nil {

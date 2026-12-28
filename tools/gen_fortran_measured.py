@@ -5,6 +5,7 @@ writes two marked regions into the module: a specification part before `contains
 procedures before `end module`. Run again to refresh; the regions are replaced. Standard
 library only.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -90,7 +91,9 @@ def spec(funcs):
         s.append(f"    module procedure {name}_measured")
         s.append(f"  end interface {name}")
     s.append("  interface")
-    s.append("    function c_note_text(note) bind(c, name=\"rm_fluid_compressible_note_text\") result(text)")
+    s.append(
+        '    function c_note_text(note) bind(c, name="rm_fluid_compressible_note_text") result(text)'
+    )
     s.append("      import")
     s.append("      integer(c_int32_t), value :: note")
     s.append("      type(c_ptr) :: text")
@@ -100,7 +103,7 @@ def spec(funcs):
         if code:
             s.append(f"        {code}, &")
         s.append("        out, out_grad, detail) &")
-        s.append(f"        bind(c, name=\"rm_comp_{name}_propagate\") result(code)")
+        s.append(f'        bind(c, name="rm_comp_{name}_propagate") result(code)')
         s.append("      import")
         s.append("      real(c_double), intent(in) :: values(*), std_devs(*)")
         s.append("      type(c_ptr), value :: correlation")
@@ -172,12 +175,14 @@ def procs(funcs):
         s.append("    out%std_dev = out%value")
         s.append(f"    allocate (out%gradient({n}))")
         s.append("    out%gradient = out%value")
-        s.append("    out%note_message = \"\"")
+        s.append('    out%note_message = ""')
         s.append("    v = [" + ", ".join(f"{r}%value" for r in reals) + "]")
         s.append("    u = [" + ", ".join(f"{r}%std_dev" for r in reals) + "]")
         s.append("    cp = c_null_ptr")
         s.append("    if (present(correlation)) then")
-        s.append(f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then")
+        s.append(
+            f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then"
+        )
         s.append("        status = rm_bad_correlation")
         s.append("        return")
         s.append("      end if")
@@ -190,7 +195,7 @@ def procs(funcs):
             s.append(f"      {code}, &")
         s.append("      res, g, detail)")
         s.append("    if (status == rm_ok) then")
-        s.append(f"      call fill_result(res, g, \"{','.join(reals)}\", out)")
+        s.append(f'      call fill_result(res, g, "{",".join(reals)}", out)')
         s.append("    end if")
         s.append("  end subroutine")
     s.append(PROC_END)

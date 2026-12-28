@@ -36,8 +36,14 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			a, b := x, x
 			a[k] += h
 			b[k] -= h
-			ya, _ := f.p(a[0], a[1], a[2])
-			yb, _ := f.p(b[0], b[1], b[2])
+			ya, err := f.p(a[0], a[1], a[2])
+			if err != nil {
+				t.Fatal(err)
+			}
+			yb, err := f.p(b[0], b[1], b[2])
+			if err != nil {
+				t.Fatal(err)
+			}
 			d := (ya - yb) / (2 * h) * s
 			sum += d * d
 		}
@@ -52,10 +58,22 @@ func TestObliqueUncertainMatchesDifference(t *testing.T) {
 			t.Fatal(i, err)
 		}
 		const h = 1e-6
-		a, _ := p(1.4+h, 2)
-		b, _ := p(1.4-h, 2)
-		c, _ := p(1.4, 2+h)
-		d, _ := p(1.4, 2-h)
+		a, err := p(1.4+h, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := p(1.4-h, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := p(1.4, 2+h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		d, err := p(1.4, 2-h)
+		if err != nil {
+			t.Fatal(err)
+		}
 		want := math.Hypot((a-b)/(2*h)*0.01, (c-d)/(2*h)*0.01)
 		if math.Abs(r.StdDev-want) > 1e-5*want {
 			t.Errorf("crit %d std_dev %g want %g", i, r.StdDev, want)

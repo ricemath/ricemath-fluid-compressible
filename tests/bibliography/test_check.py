@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-_SPEC = importlib.util.spec_from_file_location("bibliography", ROOT / "tools/bibliography.py")
+_SPEC = importlib.util.spec_from_file_location(
+    "bibliography", ROOT / "tools/bibliography.py"
+)
 assert _SPEC is not None and _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
@@ -77,16 +79,28 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(any("not in first-gaps.txt" in b for b in bad), bad)
 
     def test_name_not_in_src_fails(self):
-        bad = self.run_sample(ALPHA + BETA + '["gamma"]\nkind = "derived"\nmethod = "x.md#y"\n', "beta\tx\n", "beta\n")
-        self.assertTrue(any(b.startswith("gamma: the function does not exist") for b in bad), bad)
+        bad = self.run_sample(
+            ALPHA + BETA + '["gamma"]\nkind = "derived"\nmethod = "x.md#y"\n',
+            "beta\tx\n",
+            "beta\n",
+        )
+        self.assertTrue(
+            any(b.startswith("gamma: the function does not exist") for b in bad), bad
+        )
 
     def test_ref_without_work_fails(self):
-        beta = BETA + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
+        beta = (
+            BETA
+            + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
+        )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         self.assertTrue(any("names no work" in b for b in bad), bad)
 
     def test_missing_via_fails(self):
-        beta = BETA + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
+        beta = (
+            BETA
+            + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
+        )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         self.assertTrue(any("needs `via`" in b for b in bad), bad)
 

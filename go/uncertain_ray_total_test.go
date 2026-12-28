@@ -20,15 +20,30 @@ func TestRayleighTotalUncertain(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			v, _ := f.plain(g, m)
+			v, err := f.plain(g, m)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if math.Float64bits(r.Value) != math.Float64bits(v) {
 				t.Errorf("%d: value bits", i)
 			}
-			a, _ := f.plain(g+h, m)
-			b, _ := f.plain(g-h, m)
+			a, err := f.plain(g+h, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := f.plain(g-h, m)
+			if err != nil {
+				t.Fatal(err)
+			}
 			dg := (a - b) / (2 * h)
-			a, _ = f.plain(g, m+h)
-			b, _ = f.plain(g, m-h)
+			a, err = f.plain(g, m+h)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err = f.plain(g, m-h)
+			if err != nil {
+				t.Fatal(err)
+			}
 			dm := (a - b) / (2 * h)
 			want := math.Hypot(dg*ug, dm*um)
 			if math.Abs(r.StdDev-want) > 1e-6*want {

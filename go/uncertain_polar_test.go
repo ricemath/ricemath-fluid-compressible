@@ -56,7 +56,10 @@ func TestReflectionUncertainMatchesDifference(t *testing.T) {
 	}
 	got := []float64{r.Deflection.StdDev, r.IntermediateMach.StdDev, r.ReflectedWaveAngle.StdDev, r.WallAngle.StdDev, r.DownstreamMach.StdDev, r.PressureRatio.StdDev}
 	pick := func(a [3]float64, i int) float64 {
-		s, _ := ObliqueShockRegularReflection(a[0], a[1], a[2], ShockBranchWeak)
+		s, err := ObliqueShockRegularReflection(a[0], a[1], a[2], ShockBranchWeak)
+		if err != nil {
+			t.Fatal(err)
+		}
 		return []float64{s.Deflection, s.IntermediateMach, s.ReflectedWaveAngle, s.WallAngle, s.DownstreamMach, s.PressureRatio}[i]
 	}
 	const h = 1e-6
