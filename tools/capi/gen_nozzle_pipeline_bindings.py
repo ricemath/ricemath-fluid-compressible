@@ -242,11 +242,6 @@ def split(params: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], str]:
     return ins, out[0]
 
 
-def build(funcs: dict[str, list[tuple[str, str]]]) -> dict[str, list[tuple[str, str]]]:
-    """Select the double-precision declarations as the base function set."""
-    return {n: p for n, p in funcs.items() if not n.endswith("_f32")}
-
-
 def java_params(ins: list[tuple[str, str]], *, single: bool) -> str:
     """Render the Java parameter declarations."""
     parts = []
@@ -661,18 +656,12 @@ def section(
     fn = camel(name) if java else pascal(name)
     count = COUNTS.get(name, 1)
 
-    def sig(*, single: bool) -> str:
-        """Return sig."""
-        if java:
-            return java_params(ins, single=single)
-        return ", ".join(f"{cs_type(d, single=single)} {camel(i)}" for d, i in ins)
-
-    def ret(*, single: bool) -> str:
-        """Return ret."""
-        num = "float" if single else "double"
-        if name == "nozzle_regime":
-            return "int"
-        return num + ("[]" if count > 1 else "")
+    signatures = [
+        java_params(ins, single=single)
+        if java
+        else ", ".join(f"{cs_type(d, single=single)} {camel(i)}" for d, i in ins)
+        for single in (False, True)
+    ]
 
     lines = [
         f"### {fn}",
@@ -681,15 +670,15 @@ def section(
             "`"
             f"{fn}"
             "("
-            f"{sig(single=False)}"
+            f"{signatures[0]}"
             ")` → `"
-            f"{ret(single=False)}"
+            f"{java_ret(name, "", single=False)}"
             "`; the `float` form `"
             f"{fn}"
             "("
-            f"{sig(single=True)}"
+            f"{signatures[1]}"
             ")` → `"
-            f"{ret(single=True)}"
+            f"{java_ret(name, "", single=True)}"
             "`."
         ),
         "",
@@ -829,7 +818,7 @@ def update_readme(
 def main() -> None:
     """Run the generator or checker."""
     funcs = parse(HEADER.read_text())
-    base = build(funcs)
+    base = {n: p for n, p in funcs.items() if not n.endswith("_f32")}
     words = plain_words()
     # Java
     jt = JAVA.read_text()

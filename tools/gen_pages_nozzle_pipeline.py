@@ -17,6 +17,7 @@ python3 tools/gen_pages_nozzle_pipeline.py   (standard library only)
 """
 
 import ctypes
+import functools
 import re
 import sys
 from pathlib import Path
@@ -299,9 +300,7 @@ def sections(
     new = {}
     mark = f"### {name}\n"
 
-    def make(call: str, block: str, note: str) -> str:
-        """Return make."""
-        return body((head, inputs, units, result, arrnote), call, block, note)
+    make = functools.partial(body, (head, inputs, units, result, arrnote))
 
     if mark not in texts["fortran"]:
         shape, block = fortran_block(

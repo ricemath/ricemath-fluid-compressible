@@ -10,6 +10,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gen_kotlin import camel
+
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 HEADER_X28 = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
 # Record functions: K outputs in the order of the plain result (ricemath_fluid_compressible_x28.h).
@@ -158,12 +161,6 @@ HELPER = (
 )
 
 
-def camel(c_name: str) -> str:
-    """Return camel."""
-    parts = c_name[len("rm_comp_") :].split("_")
-    return parts[0] + "".join(p.capitalize() for p in parts[1:])
-
-
 def emit_record(
     c_name: str, name: str, reals: list[str], code: str, output: tuple[str, list[str]]
 ) -> str:
@@ -285,7 +282,7 @@ def main() -> None:
                 sys.exit("unknown parameter " + p)
         if f"{c_name}_propagate(" not in text:
             sys.exit("no propagate for " + c_name)
-        blocks.append((c_name, camel(c_name), reals, code))
+        blocks.append((c_name, camel(c_name[len("rm_comp_") :]), reals, code))
     out = [BEGIN, HELPER]
     for c_name, name, reals, code in blocks:
         const = "HP_" + c_name[len("rm_comp_") :].upper()

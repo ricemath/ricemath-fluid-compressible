@@ -10,20 +10,13 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gen_kotlin import camel
+from gen_vb_page import pascal
+
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 # Record functions: outputs in the order of the plain result array.
 RECORDS = {}
-
-
-def pascal(name: str) -> str:
-    """Return pascal."""
-    return "".join(p.capitalize() for p in name.split("_"))
-
-
-def camel(name: str) -> str:
-    """Return camel."""
-    p = pascal(name)
-    return p[0].lower() + p[1:]
 
 
 def main() -> None:
