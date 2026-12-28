@@ -5,3 +5,4 @@ I will run focused lint and tests for the changed files; the factory will run th
 Post-check inspection: shared command helper already reused; baseline unit tests pass. Inspecting complete base blobs to identify functions counted as additions.
 Consolidated repeated header and bibliography tests as named subtests, preserving their cases; running focused Ruff and unittest checks.
 Removed 14 repetitive test functions while retaining all original cases; focused unittest suites and strict Ruff pass. Repository lint, TypeScript, Go, and workspace Clippy checks are running.
+Repository lint standard passes (15 exceptions); TypeScript and workspace Clippy pass; fixture integrity passes. Named tables retain eight header cases and eight bibliography failure cases.
