@@ -19,7 +19,8 @@ _DOCS.loader.exec_module(_MOD)
 NOZZLE_SPEC = _MOD.SPEC
 REPO = "https://github.com/ricemath/ricemath-fluid-compressible"
 MADE = "Made by r/tools/generate.py. Do not edit."
-# Results of the X28 functions: the names of the numbers in the returned vector (one name: a plain number).
+# Results of the X28 functions: the names of the numbers in the returned vector (one name: a
+# plain number).
 X28 = {
     "conical_shock_flow_taylor_maccoll": [
         "cone_angle",

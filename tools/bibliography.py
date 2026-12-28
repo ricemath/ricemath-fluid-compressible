@@ -263,7 +263,7 @@ def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
 def cite(w: dict) -> str:
     """One line that cites a work."""
     parts = [", ".join(w["authors"]), f"{w['title']} ({w['year']})"]
-    for k in (
+    fields = (
         "container",
         "volume",
         "issue",
@@ -272,9 +272,8 @@ def cite(w: dict) -> str:
         "edition",
         "doi",
         "url",
-    ):
-        if k in w:
-            parts.append(f"{k} {w[k]}")
+    )
+    parts.extend(f"{k} {w[k]}" for k in fields if k in w)
     return ". ".join(parts)
 
 

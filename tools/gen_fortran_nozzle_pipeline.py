@@ -88,8 +88,10 @@ def source() -> str:
     allf = header_functions()
     functions = [(n, a) for n, f32, a in allf if not f32]
     out = [
-        "! Made by tools/gen_fortran_nozzle_pipeline.py from "
-        "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h. Do not edit.",
+        (
+            "! Made by tools/gen_fortran_nozzle_pipeline.py from "
+            "capi/include/ricemath_fluid_compressible_nozzle_pipeline.h. Do not edit."
+        ),
         (
             "! Nozzle flow, compressor work and gas pipeline formulas. A "
             "function with several results gives"

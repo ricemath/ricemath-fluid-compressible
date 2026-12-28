@@ -13,7 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Work notes under docs/*.md that no page links to: not user text, so not checked. Each has a reason.
+# Work notes under docs/*.md that no page links to: not user text, so not checked. Each has a
+# reason.
 WORK_NOTES = {
     ("docs/worker-notes/demand-086bde8ffb2f4049864c6ccbb578dd14.md"): (
         "run notes of one factory run; no page links to it"

@@ -163,9 +163,10 @@ def camel(c_name: str) -> str:
 
 
 def emit_record(
-    c_name: str, name: str, reals: list[str], code: str, const: str, outs: list[str]
+    c_name: str, name: str, reals: list[str], code: str, output: tuple[str, list[str]]
 ) -> str:
     """Return emit record."""
+    const, outs = output
     names = ", ".join('"' + r + '"' for r in reals)
     onames = ", ".join('"' + o + '"' for o in outs)
     b = "true" if code else "false"
@@ -290,7 +291,7 @@ def main() -> None:
         const = "HP_" + c_name[len("rm_comp_") :].upper()
         if c_name in RECORDS:
             outs = RECORDS[c_name]
-            out.append(emit_record(c_name, name, reals, code, const, outs))
+            out.append(emit_record(c_name, name, reals, code, (const, outs)))
             continue
         names = ", ".join('"' + r + '"' for r in reals)
         out.append(

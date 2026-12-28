@@ -102,7 +102,8 @@ def strip_comments_and_preprocessor(text: str) -> str:
     text = re.sub(r"\\\n", " ", text)
     kept = ["" if line.lstrip().startswith("#") else line for line in text.split("\n")]
     text = "\n".join(kept)
-    # The C++ linkage block `extern "C" {` is not a declaration scope: remove it and its closing brace.
+    # The C++ linkage block `extern "C" {` is not a declaration scope: remove it and its closing
+    # brace.
     text, opened = re.subn(r'extern\s+"C"\s*\{', " ", text)
     if opened:
         closing = text.rfind("}")

@@ -31,7 +31,8 @@ PAGE = [
 TS, PS = mpf("288.7"), mpf("101325")
 
 
-# Power-law formulas: constant, exponent of Ts/Ps, SG exponent in the bracket, bracket exponent, D exponent.
+# Power-law formulas: constant, exponent of Ts/Ps, SG exponent in the bracket, bracket exponent,
+# D exponent.
 POWER = {
     0: ("137.32958", "1", "1", "0.5", "2.667"),
     1: ("158.02053", "1.0788", "0.8539", "0.5394", "2.6182"),

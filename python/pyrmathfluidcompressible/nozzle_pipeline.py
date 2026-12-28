@@ -116,35 +116,31 @@ class _InputF32(ctypes.Structure):
 
 def _run(
     cname: str,
-    lead: list[Any],
     args: tuple[float, ...],
     count: int,
     *,
     single: bool,
-    kind: Any = None,
-    tail: tuple[Any, ...] = (),
-) -> Any:
+    kind: type[ctypes.c_float] | type[ctypes.c_double] | type[ctypes.c_int32] | None = None,
+) -> list[float | int]:
     real = ctypes.c_float if single else ctypes.c_double
     kind = real if kind is None else kind
     function = getattr(load(), cname + ("_f32" if single else ""))
     out = (kind * count)()
     detail = Detail()
     function.argtypes = [
-        *[ctypes.c_int32] * len(lead),
         *[real] * len(args),
-        *tail,
         ctypes.POINTER(kind),
         ctypes.POINTER(Detail),
     ]
     function.restype = ctypes.c_int32
-    _errors.check(function(*lead, *args, out, ctypes.byref(detail)), detail)
+    _errors.check(function(*args, out, ctypes.byref(detail)), detail)
     return list(out)
 
 
 def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[..., Any]]:
     def make(*, single: bool) -> Callable[..., Any]:
-        def function(*args: float) -> Any:
-            out = _run(f"rm_comp_{name}", [], args, count, single=single)
+        def function(*args: float) -> float | tuple[float, ...]:
+            out = _run(f"rm_comp_{name}", args, count, single=single)
             return out[0] if count == 1 else tuple(out)
 
         return function
@@ -275,7 +271,6 @@ def nozzle_regime(
     """Return the regime name: one of `REGIMES`."""
     out = _run(
         "rm_comp_nozzle_regime",
-        [],
         (area_ratio, back_pressure_ratio, k),
         1,
         single=single,
@@ -289,7 +284,7 @@ def nozzle_regime_f32(area_ratio: float, back_pressure_ratio: float, k: float) -
     return nozzle_regime(area_ratio, back_pressure_ratio, k, single=True)
 
 
-def _struct(*, single: bool, values: dict[str, float]) -> Any:
+def _struct(*, single: bool, values: dict[str, float]) -> _Input | _InputF32:
     full = _DEFAULTS | values
     unknown = set(full) - set(_FIELDS)
     if unknown or any(name not in full for name in _FIELDS):
@@ -310,11 +305,11 @@ def _pipeline(
     cname: str,
     formula: str | None,
     values: dict[str, float],
-    extra: tuple[float, ...],
-    count: int,
+    output: tuple[tuple[float, ...], int],
     *,
     single: bool,
 ) -> list[float]:
+    extra, count = output
     real = ctypes.c_float if single else ctypes.c_double
     function = getattr(load(), cname + ("_f32" if single else ""))
     struct = _InputF32 if single else _Input
@@ -347,7 +342,7 @@ def pipeline_flow(formula: str, *, single: bool = False, **inputs: float) -> flo
     Inputs: sg, t_avg, length, diameter, p1, p2 and optionally z_avg, efficiency, viscosity,
     t_std, p_std (SI).
     """
-    return _pipeline("rm_comp_pipeline_flow", formula, inputs, (), 1, single=single)[0]
+    return _pipeline("rm_comp_pipeline_flow", formula, inputs, ((), 1), single=single)[0]
 
 
 def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, float]:
@@ -355,7 +350,7 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
     return dict(
         zip(
             FORMULAS,
-            _pipeline("rm_comp_pipeline_flow_all", None, inputs, (), 8, single=single),
+            _pipeline("rm_comp_pipeline_flow_all", None, inputs, ((), 8), single=single),
             strict=False,
         )
     )
@@ -363,7 +358,7 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
 
 def _solver(name: str) -> Callable[..., float]:
     def function(formula: str, q: float, *, single: bool = False, **inputs: float) -> float:
-        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single=single)[0]
+        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, ((q,), 1), single=single)[0]
 
     return function
 

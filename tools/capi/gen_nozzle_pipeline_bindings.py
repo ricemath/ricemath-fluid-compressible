@@ -83,7 +83,8 @@ PARAMS = {
     ),
 }
 
-# Function: (result words, doc words of the returned numbers when it returns many, plain words if none in functions.md)
+# Function: (result words, doc words of the returned numbers when it returns many, plain words
+# if none in functions.md)
 RESULTS = {
     "nozzle_mass_flow_parameter": "The mass flow parameter at the Mach number (no unit).",
     "nozzle_choked_flow_parameter": "The mass flow parameter at Mach 1 (no unit).",

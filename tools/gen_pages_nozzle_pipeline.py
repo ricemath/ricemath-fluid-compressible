@@ -147,16 +147,13 @@ def num(x: float) -> str:
 
 
 def body(
-    head: str,
-    inputs: str,
-    units: str,
-    result: str,
-    arrnote: str,
+    context: tuple[str, str, str, str, str],
     call: str,
     example_block: str,
     lang_note: str,
 ) -> str:
     """Return one page section."""
+    head, inputs, units, result, arrnote = context
     return (
         head + f"- **Call:** {call}{lang_note}\n- **Inputs:** {inputs}\n- **Units:** {units}.\n"
         f"- **Result:** {result}{arrnote}\n"
@@ -169,9 +166,10 @@ def body(
 
 
 def fortran_block(
-    name: str, *, pipeline: bool, example: list, values: list, numbers: list, shown: str
+    name: str, *, example: list, values: list, numbers: list, shown: str
 ) -> tuple[str, str]:
     """Return the call shape and the example block of a Fortran section."""
+    pipeline = name.startswith("pipeline_")
     if pipeline:
         inp = ", ".join(f"{num(v)}_c_double" for v in PAGE_INPUT)
         lines = ["type(pipeline_input) :: input", f"input = pipeline_input({inp})"]
@@ -191,14 +189,14 @@ def fortran_block(
 def cobol_block(
     name: str,
     *,
-    pipeline: bool,
-    example: list,
     values: list,
     out_type: str,
     count: int,
     shown: str,
 ) -> tuple[str, str]:
     """Return the example block and the note of a COBOL section."""
+    pipeline = name.startswith("pipeline_")
+    example = values[11:] if pipeline else values
     if pipeline:
         by_value = (
             ("" if name == "pipeline_flow_all" else "BY VALUE WS-FORMULA ")
@@ -272,9 +270,10 @@ def example_of(
 
 
 def sections(
-    lib: ctypes.CDLL, ref: str, texts: dict, name: str, args: list, out_type: str
+    context: tuple[ctypes.CDLL, str, dict], name: str, args: list, out_type: str
 ) -> dict[str, str]:
     """Return the new sections of one function, for each page that lacks it."""
+    lib, ref, texts = context
     pipeline = name.startswith("pipeline_")
     section = section_of(ref, name)
     words = field(section, "In plain words", f"Gives the result of {name.replace('_', ' ')}.")
@@ -302,11 +301,11 @@ def sections(
 
     def make(call: str, block: str, note: str) -> str:
         """Return make."""
-        return body(head, inputs, units, result, arrnote, call, block, note)
+        return body((head, inputs, units, result, arrnote), call, block, note)
 
     if mark not in texts["fortran"]:
         shape, block = fortran_block(
-            name, pipeline=pipeline, example=example, values=values, numbers=numbers, shown=shown
+            name, example=example, values=values, numbers=numbers, shown=shown
         )
         new["fortran"] = make(
             shape,
@@ -320,8 +319,6 @@ def sections(
     if mark not in texts["cobol"]:
         block, note = cobol_block(
             name,
-            pipeline=pipeline,
-            example=example,
             values=values,
             out_type=out_type,
             count=count,
@@ -383,7 +380,7 @@ def main() -> None:
     texts = {k: p.read_text() for k, p in pages.items()}
     new = {k: [] for k in pages}
     for name, args, out_type in xg.functions():
-        for key, sec in sections(lib, ref, texts, name, args, out_type).items():
+        for key, sec in sections((lib, ref, texts), name, args, out_type).items():
             new[key].append(sec)
     for key, path in pages.items():
         add = "".join(new[key])
