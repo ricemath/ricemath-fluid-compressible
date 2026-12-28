@@ -141,7 +141,8 @@ def source() -> str:
                 else:
                     out.append(f"      {kind_of(t, real)}, value :: {a}")
             out += [
-                f"      {(KIND['int32_t'] if n == 'nozzle_regime' else KIND[real])}, intent(inout) :: out{dim}",
+                (f"      {KIND['int32_t'] if n == 'nozzle_regime' else KIND[real]}, "
+                f"intent(inout) :: out{dim}"),
                 "      type(error_detail), intent(inout), optional :: detail",
                 "      integer(c_int32_t) :: code",
                 "    end function",
@@ -154,7 +155,8 @@ def source() -> str:
             out.extend(f"    {kind_of(t, real)}, intent(in) :: {a}" for (t, a) in args)
             dim = f"({COUNT[n]})" if n in COUNT else ""
             out += [
-                f"    {(KIND['int32_t'] if n == 'nozzle_regime' else KIND[real])}, intent(out) :: out{dim}",
+                (f"    {KIND['int32_t'] if n == 'nozzle_regime' else KIND[real]}, "
+                f"intent(out) :: out{dim}"),
                 "    integer(c_int32_t), intent(out) :: status",
                 "    type(error_detail), intent(out), optional :: detail",
                 "",
