@@ -93,13 +93,13 @@ fn flow_dual(gf: f64, mf: f64, bf: f64) -> Option<[D<3>; 3]> {
             let hv = D4::var(high, 3);
             let (radial_end, tangent_end) = step(a, theta, vr, vt, hv);
             let mut dh = [0.0; 3];
-            for (i, x) in dh.iter_mut().enumerate() {
-                *x = -tangent_end.d[i] / tangent_end.d[3];
+            for (x, td) in dh.iter_mut().zip(tangent_end.d) {
+                *x = -td / tangent_end.d[3];
             }
             let fold = |x: D4| -> D4 {
                 let mut d = x.d;
-                for i in 0..3 {
-                    d[i] += x.d[3] * dh[i];
+                for (di, dhi) in d.iter_mut().zip(dh) {
+                    *di += x.d[3] * dhi;
                 }
                 d[3] = 0.0;
                 D { v: x.v, d }
@@ -182,10 +182,10 @@ fn flow_all<T: Float>(
         plain.surface_mach,
         plain.surface_pressure_ratio,
     ];
-    let one = |k: usize| {
+    let one = |val: T, od: [f64; 3]| {
         finish(
-            vals[k],
-            lenient(outs[k].d, &std_devs, strict),
+            val,
+            lenient(od, &std_devs, strict),
             values,
             std_devs,
             correlation,
@@ -208,7 +208,11 @@ fn flow_all<T: Float>(
             p
         })
     };
-    Ok([one(0), one(1), one(2)])
+    Ok([
+        one(vals[0], outs[0].d),
+        one(vals[1], outs[1].d),
+        one(vals[2], outs[2].d),
+    ])
 }
 
 fn keep_hard<T>(r: &Result<Propagated<T, 3>, UncertainError>) -> Result<(), UncertainError> {

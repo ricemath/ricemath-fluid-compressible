@@ -28,7 +28,7 @@ pub(crate) fn lenient<const N: usize, T: Float>(
 ) -> [f64; N] {
     if !strict {
         for (g, s) in grad.iter_mut().zip(std_devs) {
-            if !g.is_finite() && !(s.to_f64() > 0.0) {
+            if !g.is_finite() && !matches!(s.to_f64().partial_cmp(&0.0), Some(core::cmp::Ordering::Greater)) {
                 *g = 0.0;
             }
         }
