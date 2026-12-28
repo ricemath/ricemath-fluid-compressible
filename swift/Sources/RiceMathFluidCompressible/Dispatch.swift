@@ -1,7 +1,7 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C headers.
 // Calls by name, for tests and tools.
 
-let scalarCalls: [String: ([Double], Int32?) throws -> Double] = [
+let scalarCalls: [String: @Sendable ([Double], Int32?) throws -> Double] = [
     "isentropic_temperature_ratio": { a, code in try isentropicTemperatureRatio(a[0], a[1]) },
     "isentropic_pressure_ratio": { a, code in try isentropicPressureRatio(a[0], a[1]) },
     "isentropic_density_ratio": { a, code in try isentropicDensityRatio(a[0], a[1]) },
@@ -83,7 +83,7 @@ let scalarCalls: [String: ([Double], Int32?) throws -> Double] = [
     "vibrational_isentropic_pressure_ratio": { a, code in try vibrationalIsentropicPressureRatio(a[0], a[1], a[2], a[3]) },
 ]
 
-let scalarCallsF32: [String: ([Float], Int32?) throws -> Float] = [
+let scalarCallsF32: [String: @Sendable ([Float], Int32?) throws -> Float] = [
     "isentropic_temperature_ratio": { a, code in try isentropicTemperatureRatio(a[0], a[1]) },
     "isentropic_pressure_ratio": { a, code in try isentropicPressureRatio(a[0], a[1]) },
     "isentropic_density_ratio": { a, code in try isentropicDensityRatio(a[0], a[1]) },

@@ -53,10 +53,29 @@ OUTPUTS = {
     "pipeline_flow_all": 8,
 }
 NO_UNIT = [
-    "gamma", "mach", "mach2", "ratio", "k", "area_ratio", "ambient_pressure_ratio",
-    "back_pressure_ratio", "loss", "friction_factor", "eta", "eta_p", "eta_s", "z",
-    "thrust_coefficient", "coefficient", "pressure_ratio", "sg", "z_avg", "efficiency", "n",
-    "value", "discharge_coefficient",
+    "gamma",
+    "mach",
+    "mach2",
+    "ratio",
+    "k",
+    "area_ratio",
+    "ambient_pressure_ratio",
+    "back_pressure_ratio",
+    "loss",
+    "friction_factor",
+    "eta",
+    "eta_p",
+    "eta_s",
+    "z",
+    "thrust_coefficient",
+    "coefficient",
+    "pressure_ratio",
+    "sg",
+    "z_avg",
+    "efficiency",
+    "n",
+    "value",
+    "discharge_coefficient",
 ]
 UNITS = {
     "beta": "rad",
@@ -325,8 +344,7 @@ def emit_propagate(func: Func, inputs: int) -> str:
     )
     name = camel(func.base) + "Propagate"
     return (
-        f"public func {name}({', '.join(parts)}) throws -> Propagation{suffix} {{\n"
-        f"    {call}\n}}\n"
+        f"public func {name}({', '.join(parts)}) throws -> Propagation{suffix} {{\n    {call}\n}}\n"
     )
 
 
@@ -663,7 +681,7 @@ def emit_dispatch(funcs: list[Func]) -> str:
     for f32 in (False, True):
         real = "Float" if f32 else "Double"
         label = "F32" if f32 else ""
-        text += f"let scalarCalls{label}: [String: ([{real}], Int32?) throws -> {real}] = [\n"
+        text += f"let scalarCalls{label}: [String: @Sendable ([{real}], Int32?) throws -> {real}] = [\n"
         for func in funcs:
             if func.kind != "plain" or func.f32 != f32 or out_count(func) != 1:
                 continue
@@ -681,8 +699,11 @@ def emit_dispatch(funcs: list[Func]) -> str:
 
 def emit_sources(funcs: list[Func], header_text: str) -> dict[str, str]:
     """Return the text of each generated Swift file."""
-    plain_count = {f.base: sum(1 for p in f.params if p.ctype in {"double", "float"})
-                   for f in funcs if f.kind == "plain"}
+    plain_count = {
+        f.base: sum(1 for p in f.params if p.ctype in {"double", "float"})
+        for f in funcs
+        if f.kind == "plain"
+    }
     functions = BANNER + "import CRiceMathFluidCompressible\n\n" + emit_inputs(header_text)
     uncertain = BANNER + "import CRiceMathFluidCompressible\n\n"
     for func in funcs:
