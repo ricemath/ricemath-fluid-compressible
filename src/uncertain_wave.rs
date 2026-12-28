@@ -8,11 +8,6 @@
 //! seam; at Mach 1 the slope of a wave angle in Mach is infinite and the output is unavailable
 //! where Mach has a standard deviation.
 
-#![expect(
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "exact tests of a range edge; a NaN std_dev must fail the test u > 0"
-)]
-
 use crate::float::Float;
 use crate::oblique::{
     oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
@@ -32,7 +27,12 @@ pub(crate) fn lenient<const N: usize, T: Float>(
 ) -> [f64; N] {
     if !strict {
         for (g, s) in grad.iter_mut().zip(std_devs) {
-            if !g.is_finite() && !(s.to_f64() > 0.0) {
+            if !g.is_finite()
+                && !matches!(
+                    s.to_f64().partial_cmp(&0.0),
+                    Some(core::cmp::Ordering::Greater)
+                )
+            {
                 *g = 0.0;
             }
         }

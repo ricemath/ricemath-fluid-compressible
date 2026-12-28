@@ -8,14 +8,6 @@
 //! only seam is the change of expression of the total temperature ratio at `M = 1`: the step is
 //! calculated at run time (it is 0 up to rounding). All derivative work is in `f64`.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::too_many_arguments,
-    clippy::type_complexity,
-    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a range edge; a NaN std_dev must fail the test u > 0; shared helpers take the whole input description"
-)]
-
 use core::f64::consts::FRAC_PI_2;
 
 use crate::float::Float;
@@ -39,6 +31,8 @@ use crate::vibrational::{
     vibrational_isentropic_pressure_ratio, vibrational_normal_shock,
 };
 
+/// One end of an input range: the limit and whether it is open.
+type Edge = Option<(f64, bool)>;
 type Lim<const N: usize> = [Option<(f64, bool)>; N];
 
 fn slope_reason(name: &str) -> &'static str {
@@ -68,23 +62,23 @@ fn fin<T: Float, const N: usize>(
     std_devs: [T; N],
     correlation: Option<&[[T; N]; N]>,
     names: [&'static str; N],
-    lo: Lim<N>,
-    hi: Lim<N>,
+    limits: (Lim<N>, Lim<N>),
     strict: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
+    let (lo, hi) = limits;
     let mut safe = grad;
     let mut bad = None;
-    for i in 0..N {
-        if !grad[i].is_finite() {
-            safe[i] = 0.0;
-            if bad.is_none() && (strict || std_devs[i].to_f64() > 0.0) {
-                bad = Some(i);
+    for (((slot, g), sd), name) in safe.iter_mut().zip(grad).zip(std_devs).zip(names) {
+        if !g.is_finite() {
+            *slot = 0.0;
+            if bad.is_none() && (strict || sd.to_f64() > 0.0) {
+                bad = Some(name);
             }
         }
     }
     let mut p = finish(plain, safe, values, std_devs, correlation, names, [None; N])?;
-    if let Some(i) = bad {
-        return Err(unavailable(slope_reason(names[i])));
+    if let Some(name) = bad {
+        return Err(unavailable(slope_reason(name)));
     }
     add_range_warnings(&mut p, names, values, std_devs, lo, hi);
     Ok(p)
@@ -118,7 +112,7 @@ fn fields<T: Copy, const N: usize, const K: usize>(
     for r in all {
         keep_hard(r)?;
     }
-    let out: [Field<T>; K] = core::array::from_fn(|i| field(&all[i]));
+    let out: [Field<T>; K] = all.each_ref().map(field);
     if out.iter().all(Result::is_err) {
         if let Some(Err(u)) = out.first() {
             return Err(UncertainError::Unavailable(*u));
@@ -179,8 +173,7 @@ fn ray_total_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "mach"],
-        [Some((1.0, true)), Some((0.0, false))],
-        [None, None],
+        ([Some((1.0, true)), Some((0.0, false))], [None, None]),
         strict,
     )?;
     let sd = std_devs[1].to_f64();
@@ -260,10 +253,11 @@ fn rinv_propagate<T: Float>(
         _ => ray_p(gd, md),
     };
     let (fg, fx) = (f.d[0], f.d[1]);
-    let at_one = mf == 1.0 && kind < 2;
-    let edge = at_one || mf == 0.0 || !fx.is_finite() || fx == 0.0;
+    let is = |a: f64, b: f64| a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal);
+    let at_one = is(mf, 1.0) && kind < 2;
+    let edge = at_one || is(mf, 0.0) || !fx.is_finite() || is(fx, 0.0);
     let grad = if edge {
-        let gamma_free = at_one || (mf == 0.0 && kind == 0);
+        let gamma_free = at_one || (is(mf, 0.0) && kind == 0);
         if strict {
             return Err(unavailable(
                 "the slope of the result is infinite at the end of the range of the input",
@@ -280,7 +274,7 @@ fn rinv_propagate<T: Float>(
         [-fg / fx, 1.0 / fx]
     };
     let top = (gf + 1.0) * Float::exp(gf / (gf - 1.0) * Float::ln(2.0 / (gf + 1.0)));
-    let (rlo, rhi): (Option<(f64, bool)>, Option<(f64, bool)>) = match kind {
+    let (rlo, rhi): (Edge, Edge) = match kind {
         0 => (
             if regime == Regime::Subsonic {
                 Some((0.0, false))
@@ -306,8 +300,7 @@ fn rinv_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "ratio"],
-        [Some((1.0, true)), rlo],
-        [None, rhi],
+        ([Some((1.0, true)), rlo], [None, rhi]),
         false,
     )
 }
@@ -460,8 +453,7 @@ fn end_wall_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "incident_mach"],
-        [Some((1.0, true)), Some((1.0, false))],
-        [None, None],
+        ([Some((1.0, true)), Some((1.0, false))], [None, None]),
         strict,
     )
 }
@@ -552,8 +544,7 @@ fn polar_vel_all<T: Float>(
             std_devs,
             correlation,
             NAMES3,
-            lo,
-            hi,
+            (lo, hi),
             strict,
         )
     };
@@ -581,8 +572,7 @@ fn polar_p_all<T: Float>(
             std_devs,
             correlation,
             NAMES3,
-            lo,
-            hi,
+            (lo, hi),
             strict,
         )
     };
@@ -832,8 +822,8 @@ fn refl_all<T: Float>(
     )
     .d;
     let mut db2 = [0.0; 3];
-    for k in 0..3 {
-        db2[k] = (delta.d[k] - p[0] * g.d[k] - p[1] * m2.d[k]) / p[2];
+    for (((x, dd), gd), md) in db2.iter_mut().zip(delta.d).zip(g.d).zip(m2.d) {
+        *x = (dd - p[0] * gd - p[1] * md) / p[2];
     }
     let b2 = D { v: b2f, d: db2 };
     let m3 = ob_dual(1, g, m2, b2);
@@ -850,8 +840,7 @@ fn refl_all<T: Float>(
             std_devs,
             correlation,
             names,
-            lo,
-            hi,
+            (lo, hi),
             strict,
         )
     };
@@ -1032,8 +1021,10 @@ fn vib_gamma_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "theta_v", "temperature"],
-        [Some((1.0, true)), Some((0.0, true)), Some((0.0, true))],
-        [None, None, None],
+        (
+            [Some((1.0, true)), Some((0.0, true)), Some((0.0, true))],
+            [None, None, None],
+        ),
         strict,
     )
 }
@@ -1105,13 +1096,15 @@ fn vib_states_propagate<T: Float>(
         std_devs,
         correlation,
         ["gamma", "theta_v", "total_temperature", "temperature"],
-        [
-            Some((1.0, true)),
-            Some((0.0, true)),
-            Some((0.0, true)),
-            Some((0.0, true)),
-        ],
-        [None, None, None, None],
+        (
+            [
+                Some((1.0, true)),
+                Some((0.0, true)),
+                Some((0.0, true)),
+                Some((0.0, true)),
+            ],
+            [None, None, None, None],
+        ),
         strict,
     )?;
     vib_states_warning(&mut p, values, std_devs);
@@ -1187,7 +1180,7 @@ fn vshock_all<T: Float>(
         D::<4>::var(mf, 2),
         D::<4>::var(tf, 3),
     );
-    let (dp, dr, dt) = if mf == 1.0 {
+    let (dp, dr, dt) = if mf.partial_cmp(&1.0) == Some(core::cmp::Ordering::Equal) {
         // The physical right derivative at the endpoint: the weak-shock limit.
         let c = vcp(g, th, t);
         let ge = (c / (c - 1.0)).v;
@@ -1217,8 +1210,8 @@ fn vshock_all<T: Float>(
         let rise = venthalpy(g5, th5, t5 * tt5) - venthalpy(g5, th5, t5);
         let res = rise - 0.5 * speed5 * t5 * (1.0 - e5) * (1.0 + e5);
         let mut de = [0.0; 4];
-        for k in 0..4 {
-            de[k] = -res.d[k] / res.d[4];
+        for (x, rd) in de.iter_mut().zip(res.d) {
+            *x = -rd / res.d[4];
         }
         let e4 = D::<4> { v: e, d: de };
         let c = vcp(g, th, t);
@@ -1241,8 +1234,7 @@ fn vshock_all<T: Float>(
             std_devs,
             correlation,
             names,
-            lo,
-            [None; 4],
+            (lo, [None; 4]),
             strict,
         )
     };
