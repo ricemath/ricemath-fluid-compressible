@@ -8,7 +8,7 @@ The assembly is `RiceMath.FluidCompressible` for `net10.0`. It uses source-gener
 
 ## Install
 
-The package is not on nuget.org today. The workflow `.github/workflows/nuget.yml` builds and tests it, and `bash csharp/pack.sh` does the same on your platform: it makes `target/csharp/pkg/RiceMath.FluidCompressible.<version>.nupkg`, checks it, and runs the fixture replay against it. Until the package is published, build the library from the source. You need the .NET 10 SDK and Rust. Run these commands from the repository root:
+The package is not on nuget.org today. The workflow `.github/workflows/nuget.yml` builds and tests it, and `bash csharp/pack.sh` does the same on your platform: it makes `target/csharp/pkg/RiceMath.FluidCompressible.<version>.nupkg`, checks it, and runs the test replay against it. Until the package is published, build the library from the source. You need the .NET 10 SDK and Rust. Run these commands from the repository root:
 
 ```text
 cargo build --release -p ricemath-fluid-compressible-capi
