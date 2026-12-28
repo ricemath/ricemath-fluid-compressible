@@ -11,6 +11,10 @@ import unittest
 from pathlib import Path
 from typing import TypedDict, Unpack
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import check_c_exports
+
 
 class _CommandOptions(TypedDict, total=False):
     """Options used by the shell-free command runner."""
@@ -52,11 +56,6 @@ def _run_command(
         return result
 
     return asyncio.run(execute())
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import check_c_exports
 
 
 class HeaderReaderTest(unittest.TestCase):

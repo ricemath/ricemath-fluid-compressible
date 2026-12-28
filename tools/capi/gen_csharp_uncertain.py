@@ -75,7 +75,18 @@ def main() -> None:
                 "    [UnmanagedCallConv(CallConvs = "
                 "[typeof(System.Runtime.CompilerServices.CallConvCdecl)])]"
             ),
-            f"    internal static partial int rm_comp_{name}_propagate(ref double values, ref double stdDevs, ref double correlation, {branch_decl}ref {out_type} result, ref double gradient, {cov}ref NativeDetail detail);",
+            (
+                "    internal static partial int rm_comp_"
+                f"{name}"
+                "_propagate(ref double values, ref double stdDevs, ref "
+                "double correlation, "
+                f"{branch_decl}"
+                "ref "
+                f"{out_type}"
+                " result, ref double gradient, "
+                f"{cov}"
+                "ref NativeDetail detail);"
+            ),
             "",
         ]
         pas = pascal(name)
@@ -104,8 +115,23 @@ def main() -> None:
             f"        return {pas}Propagate([{vals}], [{sds}], null{bpass});",
             "    }",
             "",
-            f'    /// <summary>Calls <c>rm_comp_{name}_propagate</c> with arrays. <paramref name="correlation"/> is a square matrix of the inputs, or null for the identity.</summary>',
-            f"    public static {ret} {pas}Propagate(double[] values, double[] stdDevs, double[,]? correlation{bdecl})",
+            (
+                "    /// <summary>Calls <c>rm_comp_"
+                f"{name}"
+                "_propagate</c> with arrays. <paramref "
+                'name="correlation"/> is a square matrix of the inputs, '
+                "or null for the identity.</summary>"
+            ),
+            (
+                "    public static "
+                f"{ret}"
+                " "
+                f"{pas}"
+                "Propagate(double[] values, double[] stdDevs, "
+                "double[,]? correlation"
+                f"{bdecl}"
+                ")"
+            ),
             "    {",
             f"        int n = {len(reals)};",
             "        double[] matrix = PrepareUncertain(values, stdDevs, correlation, n);",
@@ -116,15 +142,37 @@ def main() -> None:
         if rec:
             pub += [
                 f"        var cov = new double[{k * k}];",
-                f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref cov[0], ref detail);",
+                (
+                    "        int status = Native.rm_comp_"
+                    f"{name}"
+                    "_propagate(ref values[0], ref stdDevs[0], ref "
+                    "matrix[0], "
+                    f"{(code + ', ' if code else '')}"
+                    "ref raw[0], ref gradient[0], ref cov[0], ref detail);"
+                ),
             ]
         else:
             pub += [
-                f"        int status = Native.rm_comp_{name}_propagate(ref values[0], ref stdDevs[0], ref matrix[0], {code + ', ' if code else ''}ref raw[0], ref gradient[0], ref detail);"
+                (
+                    "        int status = Native.rm_comp_"
+                    f"{name}"
+                    "_propagate(ref values[0], ref stdDevs[0], ref "
+                    "matrix[0], "
+                    f"{(code + ', ' if code else '')}"
+                    "ref raw[0], ref gradient[0], ref detail);"
+                )
             ]
         pub += [
             "        Check(status, in detail);",
-            f"        return DecodeUncertain(raw, gradient, {pas}Inputs, {pas}Outputs){'' if rec else '[0]'};",
+            (
+                "        return DecodeUncertain(raw, gradient, "
+                f"{pas}"
+                "Inputs, "
+                f"{pas}"
+                "Outputs)"
+                f"{('' if rec else '[0]')}"
+                ";"
+            ),
             "    }",
             "",
         ]

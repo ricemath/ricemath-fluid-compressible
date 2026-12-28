@@ -134,32 +134,27 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
     text = from_c(c_note_text(note))
   end function
 """)
-    s += _lines("""  ! Copy the C output into a measured_result; names is the comma list of input names.
-  subroutine fill_result(res, g, names, out)
-    type(c_measured_out), intent(in) :: res
-    real(c_double), intent(in) :: g(:)
-    character(len=*), intent(in) :: names
-    type(measured_result), intent(inout) :: out
-    integer :: i, first
-
-    out%value = res%value
-    out%std_dev = res%std_dev
-    out%note = res%note
-    out%note_kind = iand(res%note, 255_c_int32_t)
-    out%note_input = res%note / 256_c_int32_t
-    out%gradient = g
-    out%note_message = ""
-    if (res%note == 0) return
-    out%note_message = note_text(res%note)
-    first = 1
-    do i = 1, out%note_input
-      if (i == out%note_input) then
-        out%note_message = out%note_message // " (input " // names(first:first + index(names(first:) // ",", ",") - 2) // ")"
-      end if
-      first = first + index(names(first:), ",")
-    end do
-  end subroutine
-""")
+    s += _lines(
+        "  ! Copy the C output into a measured_result; names is "
+        "the comma list of input names.\n  subroutine "
+        "fill_result(res, g, names, out)\n    "
+        "type(c_measured_out), intent(in) :: res\n    "
+        "real(c_double), intent(in) :: g(:)\n    "
+        "character(len=*), intent(in) :: names\n    "
+        "type(measured_result), intent(inout) :: out\n    "
+        "integer :: i, first\n\n    out%value = res%value\n    "
+        "out%std_dev = res%std_dev\n    out%note = res%note\n    "
+        "out%note_kind = iand(res%note, 255_c_int32_t)\n    "
+        "out%note_input = res%note / 256_c_int32_t\n    "
+        'out%gradient = g\n    out%note_message = ""\n    if '
+        "(res%note == 0) return\n    out%note_message = "
+        "note_text(res%note)\n    first = 1\n    do i = 1, "
+        "out%note_input\n      if (i == out%note_input) then\n    "
+        '    out%note_message = out%note_message // " (input " '
+        '// names(first:first + index(names(first:) // ",", '
+        '",") - 2) // ")"\n      end if\n      first = first + '
+        'index(names(first:), ",")\n    end do\n  end subroutine\n'
+    )
     for name, reals, code in funcs:
         n = len(reals)
         args = ", ".join(reals + ([code] if code else []))

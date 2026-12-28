@@ -142,14 +142,14 @@ def _run(
 
 
 def _simple(name: str, count: int = 1) -> tuple[Callable[..., Any], Callable[..., Any]]:
-    def make(single: bool) -> Callable[..., Any]:
+    def make(*, single: bool) -> Callable[..., Any]:
         def function(*args: float) -> Any:
             out = _run(f"rm_comp_{name}", [], args, count, single=single)
             return out[0] if count == 1 else tuple(out)
 
         return function
 
-    return make(False), make(True)
+    return make(single=False), make(single=True)
 
 
 _Scalar = Callable[..., float]
@@ -289,7 +289,7 @@ def nozzle_regime_f32(area_ratio: float, back_pressure_ratio: float, k: float) -
     return nozzle_regime(area_ratio, back_pressure_ratio, k, single=True)
 
 
-def _struct(single: bool, values: dict[str, float]) -> Any:
+def _struct(*, single: bool, values: dict[str, float]) -> Any:
     full = _DEFAULTS | values
     unknown = set(full) - set(_FIELDS)
     if unknown or any(name not in full for name in _FIELDS):
@@ -312,6 +312,7 @@ def _pipeline(
     values: dict[str, float],
     extra: tuple[float, ...],
     count: int,
+    *,
     single: bool,
 ) -> list[float]:
     real = ctypes.c_float if single else ctypes.c_double
@@ -330,7 +331,11 @@ def _pipeline(
     detail = Detail()
     first = [] if formula is None else [_formula(formula)]
     code = function(
-        *first, ctypes.byref(_struct(single, values)), *extra, out, ctypes.byref(detail)
+        *first,
+        ctypes.byref(_struct(single=single, values=values)),
+        *extra,
+        out,
+        ctypes.byref(detail),
     )
     _errors.check(code, detail)
     return list(out)
@@ -342,7 +347,7 @@ def pipeline_flow(formula: str, *, single: bool = False, **inputs: float) -> flo
     Inputs: sg, t_avg, length, diameter, p1, p2 and optionally z_avg, efficiency, viscosity,
     t_std, p_std (SI).
     """
-    return _pipeline("rm_comp_pipeline_flow", formula, inputs, (), 1, single)[0]
+    return _pipeline("rm_comp_pipeline_flow", formula, inputs, (), 1, single=single)[0]
 
 
 def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, float]:
@@ -350,7 +355,7 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
     return dict(
         zip(
             FORMULAS,
-            _pipeline("rm_comp_pipeline_flow_all", None, inputs, (), 8, single),
+            _pipeline("rm_comp_pipeline_flow_all", None, inputs, (), 8, single=single),
             strict=False,
         )
     )
@@ -358,7 +363,7 @@ def pipeline_flow_all(*, single: bool = False, **inputs: float) -> dict[str, flo
 
 def _solver(name: str) -> Callable[..., float]:
     def function(formula: str, q: float, *, single: bool = False, **inputs: float) -> float:
-        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single)[0]
+        return _pipeline(f"rm_comp_pipeline_{name}", formula, inputs, (q,), 1, single=single)[0]
 
     return function
 

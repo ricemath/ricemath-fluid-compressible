@@ -201,7 +201,13 @@ def cobol_block(
             + "BY REFERENCE PIPE-IN "
             + ("BY VALUE WS-Q " if example else "")
         )
-        call_line = f'CALL STATIC "rm_comp_{name}" USING {by_value}BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS'
+        call_line = (
+            'CALL STATIC "rm_comp_'
+            f"{name}"
+            '" USING '
+            f"{by_value}"
+            "BY REFERENCE OUT-TAB RM-DETAIL RETURNING WS-STATUS"
+        )
         block = "```cobol\n" + call_line + f"\n*> OUT-D (1..{count}) = {shown}\n```"
         note = (
             ". PIPE-IN is a group of 11 `COMP-2` items in the order of "
@@ -312,7 +318,17 @@ def sections(
         args_text = ",".join(num(v) for v in values) + (
             ",0" if pipeline and name != "pipeline_flow_all" else ""
         )
-        xblock = f"```text\n=COMPRESSIBLE.{name.upper()}({args_text})\n{'(row of ' + str(count) + ' numbers) ' if count > 1 else ''}= {shown}\n```"
+        xblock = (
+            "```text\n=COMPRESSIBLE."
+            f"{name.upper()}"
+            "("
+            f"{args_text}"
+            ")\n"
+            f"{('(row of ' + str(count) + ' numbers) ' if count > 1 else '')}"
+            "= "
+            f"{shown}"
+            "\n```"
+        )
         order = (
             (
                 "the 11 numbers of the pipeline input, "

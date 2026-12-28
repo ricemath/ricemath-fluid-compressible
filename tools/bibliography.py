@@ -193,7 +193,9 @@ def gap_faults(names: dict, reg: dict, root: Path, cache: dict) -> list[str]:
     for name in sorted(gaps):
         if name not in reg["first"]:
             bad.append(
-                f"{name}: in missing-citations.txt but not in first-gaps.txt; the list only gets shorter"
+                f"{name}"
+                ": in missing-citations.txt but not in first-gaps.txt; "
+                "the list only gets shorter"
             )
         if name not in names:
             bad.append(f"{name}: a gap name that does not exist in src/")

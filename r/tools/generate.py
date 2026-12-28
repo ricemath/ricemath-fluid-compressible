@@ -348,10 +348,22 @@ def c_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             f"    s[i] = ({kind})REAL(std_devs)[i];",
             "    g[i] = 0;",
             "  }",
-            f"  for (int i = 0; i < {count * count}; i++) r[i] = use_r ? ({kind})REAL(correlation)[i] : 0;",
+            (
+                "  for (int i = 0; i < "
+                f"{count * count}"
+                "; i++) r[i] = use_r ? ("
+                f"{kind}"
+                ")REAL(correlation)[i] : 0;"
+            ),
             "  memset(&detail, 0, sizeof detail);",
             "  memset(&out, 0, sizeof out);",
-            f"  int32_t code = rm_comp_{name}_propagate(v, s, use_r ? r : NULL, {extra}&out, g, &detail);",
+            (
+                "  int32_t code = rm_comp_"
+                f"{name}"
+                "_propagate(v, s, use_r ? r : NULL, "
+                f"{extra}"
+                "&out, g, &detail);"
+            ),
             f"  for (int i = 0; i < {count}; i++) wide[i] = (double)g[i];",
             (
                 "  return answer_u((double)out.value, (double)out.std_dev, "
@@ -418,7 +430,13 @@ def r_source(functions: list[tuple[str, list[tuple[str, ...]]]]) -> str:
             labels = X28[name.removesuffix("_f32")]
             call = f"rm_result(.Call(r_{name}, {', '.join(passed)}), c({quoted}))"
             if len(labels) > 1:
-                call = f"stats::setNames({call}, c({', '.join(chr(34) + n + chr(34) for n in labels)}))"
+                call = (
+                    "stats::setNames("
+                    f"{call}"
+                    ", c("
+                    f"{', '.join(chr(34) + n + chr(34) for n in labels)}"
+                    "))"
+                )
             out += [f"{name} <- function({', '.join(names)}) {{", f"  {call}", "}", ""]
             continue
         test = " || ".join(f"is.object({a}) || is.list({a})" for a in reals)

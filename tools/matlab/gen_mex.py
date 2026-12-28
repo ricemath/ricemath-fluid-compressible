@@ -209,7 +209,19 @@ def measured_table(rows: list[tuple]) -> list[str]:
         ]
     out += ["", "static const rmx_uentry rmx_utable[] = {"]
     out.extend(
-        f"""    {{"{name}", "{",".join(floats)}", {len(floats)}, {int(bool(int_name))}, rmxu_{name}}},"""
+        (
+            '    {"'
+            f"{name}"
+            '", "'
+            f"{','.join(floats)}"
+            '", '
+            f"{len(floats)}"
+            ", "
+            f"{int(bool(int_name))}"
+            ", rmxu_"
+            f"{name}"
+            "},"
+        )
         for (name, _section, floats, int_name) in used
     )
     out += ["};", "", "#define RMX_UCOUNT (sizeof rmx_utable / sizeof rmx_utable[0])"]
@@ -232,7 +244,15 @@ def table(rows: list[tuple]) -> str:
     )
     out = [top]
     out.extend(
-        f"typedef int32_t (*rmx_call{bits})(const {ctype} *a, int32_t k, {ctype} *out,\n    rm_comp_error_detail *detail);"
+        (
+            "typedef int32_t (*rmx_call"
+            f"{bits}"
+            ")(const "
+            f"{ctype}"
+            " *a, int32_t k, "
+            f"{ctype}"
+            " *out,\n    rm_comp_error_detail *detail);"
+        )
         for (bits, ctype) in (("64", "double"), ("32", "float"))
     )
     out.append(

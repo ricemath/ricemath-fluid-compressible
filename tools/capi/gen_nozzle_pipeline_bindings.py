@@ -370,7 +370,17 @@ def java_body(name: str, ins: list[tuple[str, str]], single: bool, const: str, c
     if name == "nozzle_regime":
         return f"        return computeInt({const}, {args});"
     if count > 1:
-        return f"        return {'computeMany32' if single else 'computeMany'}({const}, {count}, {args});"
+        return (
+            '        return '
+            f"{('computeMany32' if single else 'computeMany')}"
+            '('
+            f'{const}'
+            ', '
+            f'{count}'
+            ', '
+            f'{args}'
+            ');'
+        )
     return f"        return compute({const}, {str(single).lower()}, {args}).{num}Value();"
 
 
@@ -389,11 +399,33 @@ def java_function(name: str, params: list[tuple[str, str]]) -> str:
             has_q = any(i == "q" for _, i in ins)
             has_f = any(i == "formula" for _, i in ins)
             lines.append(
-                f'    private static final MethodHandle {const} = pipelineHandle("{sym}", {str(single).lower()}, {str(has_f).lower()}, {str(has_q).lower()});'
+                (
+                    '    private static final MethodHandle '
+                    f'{const}'
+                    ' = pipelineHandle("'
+                    f'{sym}'
+                    '", '
+                    f'{str(single).lower()}'
+                    ', '
+                    f'{str(has_f).lower()}'
+                    ', '
+                    f'{str(has_q).lower()}'
+                    ');'
+                )
             )
         else:
             lines.append(
-                f'    private static final MethodHandle {const} = NativeLibrary.bindCompute("{sym}", {str(single).lower()}, {len(ins)}, false);'
+                (
+                    '    private static final MethodHandle '
+                    f'{const}'
+                    ' = NativeLibrary.bindCompute("'
+                    f'{sym}'
+                    '", '
+                    f'{str(single).lower()}'
+                    ', '
+                    f'{len(ins)}'
+                    ', false);'
+                )
             )
         lines.append("    /**")
         lines.append(
@@ -568,7 +600,14 @@ def cs_api(base: dict[str, list[tuple[str, str]]]) -> str:
             sym = f"rm_comp_{name}{'_f32' if single else ''}"
             result = RESULTS[name].rstrip(".")
             out.append(
-                f'    /// <summary>Calls <c>{sym}</c>; throws <see cref="FluidCompressibleException"/> on an error. {result}.</summary>'
+                (
+                    '    /// <summary>Calls <c>'
+                    f'{sym}'
+                    '</c>; throws <see cref="FluidCompressibleException"/> '
+                    'on an error. '
+                    f'{result}'
+                    '.</summary>'
+                )
             )
             out.append(f"    public static {ret} {pascal(name)}({sig})")
             out.append("    {")
@@ -613,8 +652,21 @@ def section(name: str, params: list[tuple[str, str]], plain: dict[str, str], lan
     lines = [
         f"### {fn}",
         "",
-        f"`{fn}({sig(False)})` → `{ret(False)}`; the `float` form `{fn}({sig(True)})` → `{ret(True)}`.",
-        "",
+        (
+            '`'
+            f'{fn}'
+            '('
+            f'{sig(False)}'
+            ')` → `'
+            f'{ret(False)}'
+            '`; the `float` form `'
+            f'{fn}'
+            '('
+            f'{sig(True)}'
+            ')` → `'
+            f'{ret(True)}'
+            '`.'
+        )      "",
     ]
     lines += [plain, "", "**Inputs:**"]
     for _d, i in ins:

@@ -124,7 +124,12 @@ class CheckTest(unittest.TestCase):
     def test_direct_ref_without_locator_fails(self) -> None:
         """Check direct ref without locator fails."""
         for read in ("direct", "via"):
-            ref = f'refs = [{{ work = "w1", via = "w1", locator = "missing", read = "{read}", role = "formula" }}]\n'
+            ref = (
+                'refs = [{ work = "w1", via = "w1", locator = '
+                '"missing", read = "'
+                f"{read}"
+                '", role = "formula" }]\n'
+            )
             bad = self.run_sample(ALPHA + BETA + ref, "beta\tx\n", "beta\n")
             assert any(f"a {read} ref needs a locator" in b for b in bad), bad
 
