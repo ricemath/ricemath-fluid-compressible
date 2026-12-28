@@ -101,8 +101,7 @@ final class ReplayTests: XCTestCase {
         let plain = Set(headerNames.map { $0.replacingOccurrences(of: "rm_comp_", with: "") }
             .filter { !$0.hasSuffix("_u") && !$0.hasSuffix("_propagate") && !$0.hasSuffix("_f32") })
         for name in plain.subtracting(replayed).sorted() {
-            print("no replay data: \(name) (reason: no row in the value files or the nozzle data; "
-                  + "the other tests call it)")
+            print("no replay data: \(name) (reason: the value files and the nozzle data have no row for it)")
         }
         XCTAssertFalse(replayed.isEmpty)
     }
