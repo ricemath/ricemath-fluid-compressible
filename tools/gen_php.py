@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_pages import crate_functions
+from gen_kotlin import camel, plain_words
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = [
@@ -221,12 +222,6 @@ def c_param(p: Param) -> str:
     prefix = "const " if p.const else ""
     star = " " + "*" * p.stars if p.stars else ""
     return f"{prefix}{p.ctype}{star} {p.name}".replace("  ", " ")
-
-
-def camel(name: str) -> str:
-    """Return lowerCamelCase for a snake_case name."""
-    first, *rest = name.split("_")
-    return first + "".join(w[:1].upper() + w[1:] for w in rest)
 
 
 def method_name(symbol: str) -> str:
@@ -482,20 +477,6 @@ def table_rows(protos: list[Proto]) -> str:
             f"| `{method_name(main.symbol)}` | {ins} | {result_unit(main)} | {others or 'none'} |",
         )
     return "\n".join(rows)
-
-
-def plain_words(text: str) -> dict[str, str]:
-    """Map a name without case and underscores to its In plain words line."""
-    out: dict[str, str] = {}
-    cur = None
-    for line in text.splitlines():
-        h = re.match(r"#{2,6}\s+`?([A-Za-z_][A-Za-z0-9_]*)", line)
-        if h:
-            cur = h.group(1)
-        elif cur and line.startswith("**In plain words:**"):
-            out[cur.lower().replace("_", "")] = line.strip()
-            cur = None
-    return out
 
 
 def function_sections(protos: list[Proto], funcs: list[str], words: dict[str, str]) -> str:
