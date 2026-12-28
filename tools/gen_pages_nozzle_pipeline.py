@@ -138,7 +138,7 @@ def evaluate(
             values.append(args[0])
     else:
         types = [ctypes.c_double] * len(args)
-        values = list(args)
+        values = args.copy()
     fn.argtypes = [*types, ctypes.c_void_p, ctypes.c_void_p]
     fn.restype = ctypes.c_int32
     status = fn(*values, ctypes.cast(out, ctypes.c_void_p), None)

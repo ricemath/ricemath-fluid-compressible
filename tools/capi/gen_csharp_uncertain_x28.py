@@ -10,9 +10,9 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gen_kotlin import camel
-from gen_vb_page import pascal
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.gen_kotlin import camel
+from tools.gen_vb_page import pascal
 
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
 # Record functions: outputs in the order of the plain result array.

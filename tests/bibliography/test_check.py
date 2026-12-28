@@ -20,7 +20,10 @@ assert _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
-WORKS = '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\nyear = "2000"\nchecked = "no"\n'
+WORKS = (
+    '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\n'
+    'year = "2000"\nchecked = "no"\n'
+)
 SRC = "pub fn alpha<T>() {}\npub fn beta<T>() {}\n"
 METHOD = "# Methods\n\n## alpha\n\nText.\n"
 

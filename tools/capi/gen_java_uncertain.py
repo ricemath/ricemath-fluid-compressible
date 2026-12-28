@@ -10,8 +10,8 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gen_kotlin import camel
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.gen_kotlin import camel
 
 HEADER = Path("capi/include/ricemath_fluid_compressible_uncertain_calls.h")
 HEADER_X28 = Path("capi/include/ricemath_fluid_compressible_uncertain_x28.h")
