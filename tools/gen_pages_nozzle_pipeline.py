@@ -146,11 +146,6 @@ def evaluate(
     return list(out)
 
 
-def num(x: float) -> str:
-    """Return num."""
-    return f"{x:.12g}"
-
-
 def body(
     context: tuple[str, str, str, str, str],
     call: str,
@@ -177,9 +172,9 @@ def fortran_block(
     """Return the call shape and the example block of a Fortran section."""
     pipeline = name.startswith("pipeline_")
     if pipeline:
-        inp = ", ".join(f"{num(v)}_c_double" for v in PAGE_INPUT)
+        inp = ", ".join(f"{(f'{v:.12g}')}_c_double" for v in PAGE_INPUT)
         lines = ["type(pipeline_input) :: input", f"input = pipeline_input({inp})"]
-        extra_arg = f", {num(example[0])}_c_double" if example else ""
+        extra_arg = f", {(f'{example[0]:.12g}')}_c_double" if example else ""
         fa = (
             ("" if name == "pipeline_flow_all" else "0_c_int32_t, ")
             + "input"
@@ -189,7 +184,7 @@ def fortran_block(
         return "`call " + call_line[5:] + "`", "```fortran\n" + "\n".join(
             [*lines, call_line]
         ) + f"\n! out = {shown}\n```"
-    fa = ", ".join(f"{num(v)}_c_double" for v in values)
+    fa = ", ".join(f"{(f'{v:.12g}')}_c_double" for v in values)
     call_line = f"call {name}({fa}, out, status)"
     return "`call " + name + "(" + ", ".join(
         numbers
@@ -234,7 +229,9 @@ def cobol_block(
         + ("OUT-I" if out_type == "int32_t" else "OUT-TAB")
         + " RM-DETAIL RETURNING WS-STATUS"
     )
-    inits = "\n".join(f"MOVE {num(v)} TO D-{i + 1}" for i, v in enumerate(values))
+    inits = "\n".join(
+        f"MOVE {(f'{v:.12g}')} TO D-{i + 1}" for i, v in enumerate(values)
+    )
     block = "```cobol\n" + inits + "\n" + call_line + f"\n*> result = {shown}\n```"
     note = (
         (
@@ -302,7 +299,7 @@ def sections(
             "B, 3 Spitzglass high, 4 Oliphant, 5 Fritzsche, 6 Muller, 7 "
             "IGT)"
         )
-    shown = ", ".join(num(r) for r in results)
+    shown = ", ".join((f"{r:.12g}") for r in results)
     arrnote = (
         f" `out` holds {count} numbers, in the order of the C header."
         if count > 1
@@ -344,7 +341,7 @@ def sections(
             f'`CALL STATIC "rm_comp_{name}"` (see the example)', block, note
         )
     if mark not in texts["xll"]:
-        args_text = ",".join(num(v) for v in values) + (
+        args_text = ",".join((f"{v:.12g}") for v in values) + (
             ",0" if pipeline and name != "pipeline_flow_all" else ""
         )
         xblock = (

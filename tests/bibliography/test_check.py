@@ -12,15 +12,15 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-_SPEC = importlib.util.spec_from_file_location("bibliography", ROOT / "tools/bibliography.py")
+_SPEC = importlib.util.spec_from_file_location(
+    "bibliography", ROOT / "tools/bibliography.py"
+)
 assert _SPEC is not None
 assert _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
-WORKS = (
-    '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\nyear = "2000"\nchecked = "no"\n'
-)
+WORKS = '[w1]\nkind = "paper"\nauthors = ["A. Author"]\ntitle = "T"\nyear = "2000"\nchecked = "no"\n'
 SRC = "pub fn alpha<T>() {}\npub fn beta<T>() {}\n"
 METHOD = "# Methods\n\n## alpha\n\nText.\n"
 
@@ -29,7 +29,12 @@ class Sample:
     """A small repository in a temporary folder."""
 
     def __init__(
-        self, funcs: str, gaps: str = "", first: str = "", method: str = METHOD, works: str = WORKS
+        self,
+        funcs: str,
+        gaps: str = "",
+        first: str = "",
+        method: str = METHOD,
+        works: str = WORKS,
     ) -> None:
         """Create a temporary repository containing the sample inputs."""
         self.dir = Path(tempfile.mkdtemp())
@@ -54,10 +59,6 @@ class Sample:
             (self.dir / p).write_text(text)
         return bib.check(self.dir)
 
-    def close(self) -> None:
-        """Remove the temporary sample repository."""
-        shutil.rmtree(self.dir)
-
 
 ALPHA = '["alpha"]\nkind = "derived"\nmethod = "docs/methods/m.md#alpha"\n'
 BETA = '["beta"]\nkind = "algorithm"\nmethod = "docs/methods/m.md#alpha"\n'
@@ -69,7 +70,7 @@ class CheckTest(unittest.TestCase):
     def run_sample(self, *args: str, **kw: str) -> list[str]:
         """Check a sample and register its temporary-directory cleanup."""
         s = Sample(*args, **kw)
-        self.addCleanup(s.close)
+        self.addCleanup(shutil.rmtree, s.dir)
         return s.faults()
 
     def test_good_sample_passes(self) -> None:
@@ -108,14 +109,18 @@ class CheckTest(unittest.TestCase):
     def test_ref_without_work_fails(self) -> None:
         """Check ref without work fails."""
         beta = (
-            BETA + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
+            BETA
+            + 'refs = [{ work = "nope", locator = "p. 1", read = "none", role = "formula" }]\n'
         )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         assert any("names no work" in b for b in bad), bad
 
     def test_missing_via_fails(self) -> None:
         """Check missing via fails."""
-        beta = BETA + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
+        beta = (
+            BETA
+            + 'refs = [{ work = "w1", locator = "p. 1", read = "via", role = "formula" }]\n'
+        )
         bad = self.run_sample(ALPHA + beta, "beta\tx\n", "beta\n")
         assert any("needs `via`" in b for b in bad), bad
 
@@ -139,7 +144,7 @@ class CheckTest(unittest.TestCase):
     def test_written_file_that_differs_fails(self) -> None:
         """Check written file that differs fails."""
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
-        self.addCleanup(s.close)
+        self.addCleanup(shutil.rmtree, s.dir)
         assert not s.faults()
         (s.dir / "docs/bibliography/works.bib").write_text("changed")
         assert any("works.bib: differs" in b for b in bib.check(s.dir))

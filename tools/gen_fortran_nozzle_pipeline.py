@@ -78,11 +78,6 @@ def kind_of(t: str, real: str) -> str:
     return KIND[real]
 
 
-def out_kind(base: str, real: str) -> str:
-    """Return the Fortran type of out."""
-    return KIND["int32_t"] if base == "nozzle_regime" else KIND[real]
-
-
 def source() -> str:
     """Return the text of the module."""
     allf = header_functions()
@@ -146,7 +141,7 @@ def source() -> str:
                 else:
                     out.append(f"      {kind_of(t, real)}, value :: {a}")
             out += [
-                f"      {out_kind(n, real)}, intent(inout) :: out{dim}",
+                f"      {(KIND['int32_t'] if n == 'nozzle_regime' else KIND[real])}, intent(inout) :: out{dim}",
                 "      type(error_detail), intent(inout), optional :: detail",
                 "      integer(c_int32_t) :: code",
                 "    end function",
@@ -159,7 +154,7 @@ def source() -> str:
             out.extend(f"    {kind_of(t, real)}, intent(in) :: {a}" for (t, a) in args)
             dim = f"({COUNT[n]})" if n in COUNT else ""
             out += [
-                f"    {out_kind(n, real)}, intent(out) :: out{dim}",
+                f"    {(KIND['int32_t'] if n == 'nozzle_regime' else KIND[real])}, intent(out) :: out{dim}",
                 "    integer(c_int32_t), intent(out) :: status",
                 "    type(error_detail), intent(out), optional :: detail",
                 "",

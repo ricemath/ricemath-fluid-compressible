@@ -70,8 +70,8 @@ def spec(funcs: list[tuple[str, list[str], str | None]]) -> str:
         "  ! rm_note_near_limit or rm_note_unavailable; note_input is the 1-based position of the",
         "  ! input that the note names (0 for none). note_message is the note text, with the",
         (
-        "  ! input name added; empty for no note. gradient holds"
-        " d(output)/d(input) in plain order."
+            "  ! input name added; empty for no note. gradient holds"
+            " d(output)/d(input) in plain order."
         ),
         "  type :: measured_result",
         "    real(c_double) :: value = 0",
@@ -178,9 +178,9 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
         "    do i = 1, out%note_input",
         "      if (i == out%note_input) then",
         (
-        '        out%note_message = out%note_message // " (input'
-        ' " // names(first:first + index(names(first:) // ",", "'
-        ',") - 2) // ")"'
+            '        out%note_message = out%note_message // " (input'
+            ' " // names(first:first + index(names(first:) // ",", "'
+            ',") - 2) // ")"'
         ),
         "      end if",
         '      first = first + index(names(first:), ",")',
@@ -249,8 +249,9 @@ def procs(funcs: list[tuple[str, list[str], str | None]]) -> str:
 def main() -> None:
     """Run the generator or checker."""
     funcs = parse()
-    text = strip(strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END)
-    lines: list[str] = (text).split("\n")
+    lines = strip(
+        strip(MODULE.read_text(), SPEC_BEGIN, SPEC_END), PROC_BEGIN, PROC_END
+    ).split("\n")
     ci = lines.index("contains")
     lines.insert(ci, spec(funcs))
     ei = max(i for i, line in enumerate(lines) if line.startswith("end module"))
