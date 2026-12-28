@@ -8,13 +8,13 @@ import "math"
 // partial derivatives at the peak (envelope theorem). The event cell of the march and the peak
 // search are parts of the method, not seams of the formula.
 
-func coneSlopeD(a, theta, vr, vt dual) (dual, dual) {
+func coneSlopeD(a, theta, vr, vt dual) (radial, tangent dual) {
 	c := a.mul(dconst(1).sub(vr.mul(vr)).sub(vt.mul(vt)))
 	cot := theta.cos().div(theta.sin())
 	return vt, vt.mul(vt).mul(vr).sub(c.mul(vr.scale(2).add(vt.mul(cot)))).div(c.sub(vt.mul(vt)))
 }
 
-func coneStepD(a, theta, vr, vt, h dual) (dual, dual) {
+func coneStepD(a, theta, vr, vt, h dual) (radial, tangent dual) {
 	d := dconst(0).sub(h)
 	mid := theta.add(d.scale(0.5))
 	k10, k11 := coneSlopeD(a, theta, vr, vt)
@@ -87,7 +87,7 @@ func coneBisect(a, theta, vr, vt dual, hi float64) float64 {
 }
 
 // coneFold moves the end of the last step onto the surface, where the tangent speed is zero.
-func coneFold(radialEnd, tangentEnd dual) (dual, [3]float64) {
+func coneFold(radialEnd, tangentEnd dual) (radial dual, derivatives [3]float64) {
 	var dh [3]float64
 	for k := range dh {
 		dh[k] = -tangentEnd.d[k] / tangentEnd.d[3]

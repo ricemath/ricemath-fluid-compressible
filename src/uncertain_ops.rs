@@ -1,14 +1,8 @@
 //! Private helpers of the uncertain forms: forward-mode derivatives, range warnings, corners.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "fixed-size arrays indexed by loops of their own length; exact tests of a range edge; a NaN std_dev must fail the test u > 0"
-)]
-
 use crate::float::Float;
 use crate::uncertain::{Propagated, Unavailable, UncertainError, Warning, WarningKind};
+use core::cmp::Ordering;
 
 /// A private value with partial derivatives (forward mode), in `f64`.
 #[derive(Clone, Copy)]
@@ -21,7 +15,9 @@ impl<const N: usize> D<N> {
     /// Input number `i` with value `v`.
     pub(crate) fn var(v: f64, i: usize) -> Self {
         let mut d = [0.0; N];
-        d[i] = 1.0;
+        if let Some(slot) = d.get_mut(i) {
+            *slot = 1.0;
+        }
         Self { v, d }
     }
     /// A constant.
@@ -62,8 +58,8 @@ impl<const N: usize> D<N> {
     pub(crate) fn atan2(self, x: Self) -> Self {
         let den = self.v * self.v + x.v * x.v;
         let mut d = [0.0; N];
-        for (i, di) in d.iter_mut().enumerate() {
-            *di = (x.v * self.d[i] - self.v * x.d[i]) / den;
+        for ((di, sd), xd) in d.iter_mut().zip(self.d).zip(x.d) {
+            *di = (x.v * sd - self.v * xd) / den;
         }
         Self {
             v: Float::atan2(self.v, x.v),
@@ -96,8 +92,8 @@ impl<const N: usize> core::ops::Mul for D<N> {
     type Output = Self;
     fn mul(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for (i, x) in d.iter_mut().enumerate() {
-            *x = self.d[i] * o.v + self.v * o.d[i];
+        for ((x, sd), od) in d.iter_mut().zip(self.d).zip(o.d) {
+            *x = sd * o.v + self.v * od;
         }
         Self { v: self.v * o.v, d }
     }
@@ -106,8 +102,8 @@ impl<const N: usize> core::ops::Div for D<N> {
     type Output = Self;
     fn div(self, o: Self) -> Self {
         let mut d = [0.0; N];
-        for (i, x) in d.iter_mut().enumerate() {
-            *x = (self.d[i] * o.v - self.v * o.d[i]) / (o.v * o.v);
+        for ((x, sd), od) in d.iter_mut().zip(self.d).zip(o.d) {
+            *x = (sd * o.v - self.v * od) / (o.v * o.v);
         }
         Self { v: self.v / o.v, d }
     }
@@ -174,17 +170,29 @@ pub(crate) fn add_range_warnings<T: Float, const N: usize>(
     if p.output.warning.is_some() {
         return;
     }
-    for i in 0..N {
-        let (v, u) = (values[i].to_f64(), std_devs[i].to_f64());
-        if !(u > 0.0) {
+    let limits = lo.into_iter().zip(hi);
+    for ((((value, sd), name), lo_i), hi_i) in values
+        .into_iter()
+        .zip(std_devs)
+        .zip(names)
+        .zip(limits.clone().map(|(l, _)| l))
+        .zip(limits.map(|(_, h)| h))
+    {
+        let (v, u) = (value.to_f64(), sd.to_f64());
+        if !matches!(u.partial_cmp(&0.0), Some(Ordering::Greater)) {
             continue;
         }
-        let below = lo[i].is_some_and(|(l, open)| v - 2.0 * u < l || (open && v - 2.0 * u == l));
-        let above = hi[i].is_some_and(|(h, open)| v + 2.0 * u > h || (open && v + 2.0 * u == h));
+        let (dn, up) = (v - 2.0 * u, v + 2.0 * u);
+        let below = lo_i.is_some_and(|(l, open)| {
+            dn < l || (open && dn.partial_cmp(&l) == Some(Ordering::Equal))
+        });
+        let above = hi_i.is_some_and(|(h, open)| {
+            up > h || (open && up.partial_cmp(&h) == Some(Ordering::Equal))
+        });
         if below || above {
             p.output.warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: names[i],
+                input: name,
             });
             return;
         }

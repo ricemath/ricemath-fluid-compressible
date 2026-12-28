@@ -1,12 +1,15 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Four threads must give the same result bits as one thread, and the import must keep the GIL off."""
+"""Check four-thread result bits and preservation of the disabled GIL."""
 
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from .test_replay import read_lines, results_path
 from .test_threads import outcome
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.check_c_exports import _run_command
 
 THREADS = 4
 
@@ -34,6 +37,6 @@ def test_import_keeps_the_gil_off() -> None:
         "    assert not sys._is_gil_enabled(), 'the import turned the GIL on'\n"
         "    print('OK')\n"
     )
-    done = subprocess.run([sys.executable, "-c", probe], capture_output=True, text=True, check=False)
+    done = _run_command([sys.executable, "-c", probe], check=False)
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.strip() in {"OK", "SKIP"}

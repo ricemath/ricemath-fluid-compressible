@@ -6,12 +6,6 @@
 //! `prandtl_meyer_angle` changes its expression at `sqrt(M^2 - 1) = 1/2`; the step of the value
 //! across that seam is calculated at run time. All derivative work is in `f64`.
 
-#![expect(
-    clippy::float_cmp,
-    clippy::neg_cmp_op_on_partial_ord,
-    reason = "exact tests of a range edge; a NaN std_dev must fail the test u > 0"
-)]
-
 use crate::float::Float;
 use crate::prandtl_meyer::{
     expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
@@ -35,7 +29,12 @@ fn lenient<const N: usize, T: Float>(
 ) -> [f64; N] {
     if !strict {
         for (g, s) in grad.iter_mut().zip(std_devs) {
-            if !g.is_finite() && !(s.to_f64() > 0.0) {
+            if !g.is_finite()
+                && !matches!(
+                    s.to_f64().partial_cmp(&0.0),
+                    Some(core::cmp::Ordering::Greater)
+                )
+            {
                 *g = 0.0;
             }
         }
@@ -208,7 +207,11 @@ fn seam_mach() -> f64 {
 
 /// True when `mach` is within 2 standard deviations (of the branch variable `x`) of the seam.
 fn near_seam(mach: f64, sd_mach: f64) -> bool {
-    if !(sd_mach > 0.0) || mach <= 1.0 {
+    if !matches!(
+        sd_mach.partial_cmp(&0.0),
+        Some(core::cmp::Ordering::Greater)
+    ) || mach <= 1.0
+    {
         return false;
     }
     let x = Float::sqrt((mach - 1.0) * (mach + 1.0));
@@ -309,7 +312,7 @@ fn pm_mach_propagate<T: Float>(
     let (g, nu) = (values[0], values[1]);
     let plain = prandtl_meyer_mach(g, nu)?;
     let (gf, mf) = (g.to_f64(), plain.to_f64());
-    let grad = if mf == 1.0 {
+    let grad = if mf.partial_cmp(&1.0) == Some(core::cmp::Ordering::Equal) {
         // M(gamma, 0) = 1 for every gamma; the slope in nu is infinite.
         [0.0, f64::INFINITY]
     } else {
@@ -369,7 +372,7 @@ fn fan_propagate<T: Float>(
     let (g, m, turn) = (values[0], values[1], values[2]);
     let plain = expansion_fan_mach(g, m, turn)?;
     let (gf, m1, m2) = (g.to_f64(), m.to_f64(), plain.to_f64());
-    let grad = if m2 == 1.0 {
+    let grad = if m2.partial_cmp(&1.0) == Some(core::cmp::Ordering::Equal) {
         // M = 1 and no turn: the output follows M with slope 1; the slope in turn is infinite.
         [0.0, 1.0, f64::INFINITY]
     } else {
