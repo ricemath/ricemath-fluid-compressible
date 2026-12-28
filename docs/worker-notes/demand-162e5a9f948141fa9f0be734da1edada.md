@@ -6,3 +6,5 @@ Post-check inspection: shared command helper already reused; baseline unit tests
 Consolidated repeated header and bibliography tests as named subtests, preserving their cases; running focused Ruff and unittest checks.
 Removed 14 repetitive test functions while retaining all original cases; focused unittest suites and strict Ruff pass. Repository lint, TypeScript, Go, and workspace Clippy checks are running.
 Repository lint standard passes (15 exceptions); TypeScript and workspace Clippy pass; fixture integrity passes. Named tables retain eight header cases and eight bibliography failure cases.
+Final verification: strict Ruff, repository lint policy, fixture hashes, TypeScript, Clippy, Go formatting/vet/lint/tests, and both affected unittest suites pass. The full gate is deferred to the factory as instructed; no production code changed in this follow-up.
+Stopped after all focused checks passed. Follow-up removes fourteen test function definitions while preserving all original cases as named subtests; shared _run_command remains reused rather than copied.
