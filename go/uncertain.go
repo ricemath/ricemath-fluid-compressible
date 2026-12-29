@@ -238,8 +238,8 @@ func checkInputs[T Float](in []Measured[T], corr [][]T, name func(int) string) (
 	for i := range corr {
 		r[i] = toF64s(corr[i])
 	}
-	if err = checkCorrelation(r, len(in)); err != nil {
-		return nil, nil, err
+	if correlationErr := checkCorrelation(r, len(in)); correlationErr != nil {
+		return nil, nil, correlationErr
 	}
 	return u, r, nil
 }
