@@ -184,8 +184,10 @@ export async function load(source) {
         for (let i = 0; i < args.length; i++) {
           if (typeof args[i] !== "number") return measuredCall(name, shape, args, branch, single);
         }
+        // The loop above routes every non-number to measuredCall before this plain call.
+        const numbers = /** @type {number[]} */ (args);
         const code = branchCode(shape.kind, branch);
-        const status = invoke(shape.index, code, args.length, args[0] ?? 0, args[1] ?? 0, args[2] ?? 0);
+        const status = invoke(shape.index, code, args.length, numbers[0] ?? 0, numbers[1] ?? 0, numbers[2] ?? 0);
         if (status === STATUS.OK) return abi.rm_comp_wasm_result();
         fail();
       },

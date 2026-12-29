@@ -7,6 +7,7 @@ functions of the package. The pipeline formula and the nozzle regime are names (
 
 import ctypes
 import functools
+import inspect
 from collections.abc import Callable
 from typing import Any
 
@@ -247,17 +248,34 @@ def _discharge_flow(raw: Callable[..., Any], *args: float) -> tuple[float, bool]
     return flow, choked == 1.0
 
 
-def nozzle_discharge_mass_flow(
-    area: float,
-    p0: float,
-    t0: float,
-    back_pressure: float,
-    k: float,
-    r: float,
-    discharge_coefficient: float,
-) -> tuple[float, bool]:
-    """Return the mass flow in kg/s and whether the nozzle is choked."""
-    return _discharge_flow(_discharge, area, p0, t0, back_pressure, k, r, discharge_coefficient)
+def _make_discharge_flow() -> Callable[..., tuple[float, bool]]:
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for name in ("area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient")
+        ],
+        return_annotation=tuple[float, bool],
+    )
+
+    def function(*args: float, **kwargs: float) -> tuple[float, bool]:
+        return _discharge_flow(_discharge, *signature.bind(*args, **kwargs).args)
+
+    described = {
+        "__name__": "nozzle_discharge_mass_flow",
+        "__qualname__": "nozzle_discharge_mass_flow",
+        "__signature__": signature,
+        "__annotations__": {
+            **dict.fromkeys(signature.parameters, float),
+            "return": tuple[float, bool],
+        },
+        "__doc__": "Return the mass flow in kg/s and whether the nozzle is choked.",
+    }
+    for attribute, value in described.items():
+        setattr(function, attribute, value)
+    return function
+
+
+nozzle_discharge_mass_flow: Callable[..., tuple[float, bool]] = _make_discharge_flow()
 
 
 nozzle_discharge_mass_flow_f32: Callable[..., tuple[float, bool]] = functools.partial(
