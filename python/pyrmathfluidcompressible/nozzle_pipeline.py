@@ -252,7 +252,7 @@ def _make_discharge_flow() -> Callable[..., tuple[float, bool]]:
     signature = inspect.Signature(
         [
             inspect.Parameter(name, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-            for name in "area p0 t0 back_pressure k r discharge_coefficient".split()
+            for name in ["area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient"]
         ],
         return_annotation=tuple[float, bool],
     )
