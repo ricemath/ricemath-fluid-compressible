@@ -3,7 +3,10 @@
 //! Tests only read `tests/data/plain_api.txt`; the generator owns all writes.
 
 use ricemath_fluid_compressible::*;
-use ricemath_fluid_compressible::{conical::*, reflection::*, shock_polar::*, vibrational::*};
+use ricemath_fluid_compressible::{
+    compression::*, conical::*, nozzle::*, pipe_flow::*, pipeline::*, reflection::*,
+    shock_polar::*, vibrational::*,
+};
 use std::{collections::BTreeMap, fs, io::Write, path::Path};
 
 type Rows = BTreeMap<String, String>;
@@ -121,8 +124,20 @@ fn scalar_rows() -> Rows {
     let mut rows = Rows::new();
     scalar_group_0(&mut rows);
     scalar_group_1(&mut rows);
+    scalar_group_2(&mut rows);
+    scalar_group_3(&mut rows);
+    pipeline_rows::<f64>(&mut rows, "f64");
+    pipeline_rows::<f32>(&mut rows, "f32");
     rows
 }
+
+// Names of the C header that are not plain Rust functions of their own (the pins of the Rust function
+// cover the same code): error_kind, error_kind_name, status_name and version are C-only helpers;
+// nozzle_mass_flow, nozzle_choked_mass_flow, nozzle_choked_flow_parameter, nozzle_mass_flow_parameter,
+// nozzle_critical_pressure_ratio, nozzle_discharge_mass_flow, nozzle_throat_area_for_mass_flow,
+// nozzle_thrust, nozzle_thrust_coefficient, nozzle_characteristic_velocity and nozzle_specific_impulse
+// are the C names of the nozzle functions with the same ending; exact is `PipelineStdDev::exact`, which
+// gives zeros; batch_kernel gives the name of a kernel, not a number.
 
 fn scalar_group_0(rows: &mut Rows) {
     pin_points!(rows, v, [(1.3, 2.0, 0.7), (1.4, 2.5, 0.8), (1.6, 3.0, 0.9)], {
@@ -236,6 +251,159 @@ fn scalar_group_1(rows: &mut Rows) {
     pin_points!(rows, v, [(1.3, 3055.0, 2.0, 500.0), (1.4, 3055.0, 2.5, 800.0), (1.6, 3055.0, 3.0, 1000.0)], {
         vibrational_normal_shock => [v.pressure_ratio, v.density_ratio, v.temperature_ratio],
     });
+}
+
+fn scalar_group_2(rows: &mut Rows) {
+    pin_points!(rows, v, [(1.0e5, 3.0e5, 300.0, 1.0), (2.0e5, 6.0e5, 320.0, 0.95), (1.5e5, 9.0e5, 350.0, 0.9)], {
+        isothermal_work_compression => [v],
+    });
+    pin_points!(rows, v, [(300.0, 1.4, 1.0e5, 3.0e5, 1.0, 0.75), (320.0, 1.3, 2.0e5, 6.0e5, 0.95, 0.8), (350.0, 1.2, 1.5e5, 9.0e5, 0.9, 0.7)], {
+        isentropic_work_compression => [v],
+    });
+    pin_points!(rows, v, [(300.0, 1.0e5, 3.0e5, 1.4, 0.75), (320.0, 2.0e5, 6.0e5, 1.3, 0.8), (350.0, 1.5e5, 9.0e5, 1.2, 0.7)], {
+        isentropic_t_rise_compression => [v],
+    });
+    pin_points!(rows, v, [(1.4, 0.75), (1.3, 0.8), (1.2, 0.7)], {
+        polytropic_exponent => [v],
+    });
+    pin_points!(rows, v, [(1.4, 1.5), (1.3, 1.4), (1.2, 1.3)], {
+        polytropic_efficiency_from_exponent => [v],
+    });
+    pin_points!(rows, v, [(3.0, 1.4, 0.75), (5.0, 1.3, 0.8), (2.0, 1.2, 0.7)], {
+        isentropic_efficiency_from_polytropic => [v],
+        polytropic_efficiency_from_isentropic => [v],
+    });
+    pin_points!(rows, v, [(5000.0, 1.0), (6000.0, 2.0), (7000.0, 3.0)], {
+        compression_power => [v],
+    });
+    pin_points!(rows, v, [(5000.0, 0.029, 1.0), (6000.0, 0.044, 2.0), (7000.0, 0.016, 3.0)], {
+        compression_power_mass => [v],
+    });
+    pin_points!(rows, v, [(0.5, 1.4), (1.0, 1.3), (2.0, 1.2)], {
+        mass_flow_parameter => [v],
+    });
+    pin_points!(rows, v, [(1.4), (1.3), (1.2)], {
+        choked_flow_parameter => [v],
+        critical_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(1.0, 0.5, 1.0e5, 300.0, 1.4, 287.0), (0.5, 1.0, 2.0e5, 350.0, 1.3, 300.0), (2.0, 0.8, 3.0e5, 400.0, 1.2, 320.0)], {
+        mass_flow => [v],
+    });
+    pin_points!(rows, v, [(1.0, 1.0e5, 300.0, 1.4, 287.0), (0.5, 2.0e5, 350.0, 1.3, 300.0), (2.0, 3.0e5, 400.0, 1.2, 320.0)], {
+        choked_mass_flow => [v],
+    });
+    pin_points!(rows, v, [(100.0, 1.0e5, 300.0, 1.4, 287.0), (50.0, 2.0e5, 350.0, 1.3, 300.0), (200.0, 3.0e5, 400.0, 1.2, 320.0)], {
+        throat_area_for_mass_flow => [v],
+    });
+    pin_points!(rows, v, [(1.0, 1.0e5, 300.0, 5.0e4, 1.4, 287.0, 0.9), (0.5, 2.0e5, 350.0, 1.0e5, 1.3, 300.0, 0.95), (2.0, 3.0e5, 400.0, 1.5e5, 1.2, 320.0, 0.8)], {
+        discharge_mass_flow => [v.0],
+    });
+}
+
+fn scalar_group_3(rows: &mut Rows) {
+    pin_points!(rows, v, [(2.0, 1.4), (3.0, 1.3), (4.0, 1.2)], {
+        nozzle_pressure_ratios => [v.0, v.1, v.2],
+    });
+    pin_points!(rows, v, [(2.0, 0.85, 1.4), (2.0, 0.8, 1.4), (3.0, 0.9, 1.3)], {
+        nozzle_shock_location => [v.0, v.1, v.2, v.3],
+    });
+    pin_points!(rows, v, [(2.0, 0.01, 1.4), (3.0, 0.02, 1.3), (4.0, 0.03, 1.2)], {
+        thrust_coefficient => [v],
+    });
+    pin_points!(rows, v, [(1.0, 1.0e5, 1.5), (0.5, 2.0e5, 1.6), (2.0, 3.0e5, 1.7)], {
+        thrust => [v],
+    });
+    pin_points!(rows, v, [(300.0, 1.4, 287.0), (350.0, 1.3, 300.0), (400.0, 1.2, 320.0)], {
+        characteristic_velocity => [v],
+    });
+    pin_points!(rows, v, [(1.5, 1000.0), (1.6, 1500.0), (1.7, 2000.0)], {
+        specific_impulse => [v],
+    });
+    pin_points!(rows, v, [(1.0), (2.0), (5.0)], {
+        isothermal_choke_pressure_ratio => [v],
+    });
+    pin_points!(rows, v, [(5.0e5, 4.0e5, 300.0, 287.0, 0.02, 100.0, 0.1), (6.0e5, 5.0e5, 320.0, 300.0, 0.03, 200.0, 0.2), (7.0e5, 6.0e5, 350.0, 320.0, 0.01, 50.0, 0.3)], {
+        isothermal_mass_flux => [v.mass_flux, v.outlet_pressure],
+    });
+    pin_points!(rows, v, [(5.0e5, 10.0, 300.0, 287.0, 0.02, 100.0, 0.1), (6.0e5, 20.0, 320.0, 300.0, 0.03, 200.0, 0.2), (7.0e5, 30.0, 350.0, 320.0, 0.01, 50.0, 0.3)], {
+        isothermal_outlet_pressure => [v],
+    });
+    pin_points!(rows, v, [(4.0e5, 10.0, 300.0, 287.0, 0.02, 100.0, 0.1), (5.0e5, 20.0, 320.0, 300.0, 0.03, 200.0, 0.2), (6.0e5, 30.0, 350.0, 320.0, 0.01, 50.0, 0.3)], {
+        isothermal_inlet_pressure => [v],
+    });
+    pin_points!(rows, v, [(1.4, 5.0e5, 300.0, 4.0e5, 287.0, 1.0), (1.3, 6.0e5, 320.0, 5.0e5, 300.0, 2.0), (1.2, 7.0e5, 350.0, 6.0e5, 320.0, 0.5)], {
+        adiabatic_mass_flux => [v.mass_flux, v.mach1, v.mach2, v.temperature2],
+    });
+    pin_points!(rows, v, [(1.0, 287.0, 101_325.0, 288.15), (2.0, 300.0, 100_000.0, 273.15), (3.0, 320.0, 101_325.0, 293.15)], {
+        volumetric_flow_at_reference => [v],
+    });
+    for (point, (area_ratio, back, k)) in [(2.0, 0.85, 1.4), (2.0, 0.5, 1.4), (3.0, 0.01, 1.3)]
+        .into_iter()
+        .enumerate()
+    {
+        let regime = nozzle_regime::<f64>(area_ratio, back, k).unwrap();
+        rows.insert(
+            format!("bits:nozzle_regime:f64:{point}"),
+            format!("{regime:?}"),
+        );
+    }
+}
+
+/// The pipeline functions, for all eight formulas, at two inputs.
+fn pipeline_rows<T: Float>(rows: &mut Rows, tag: &str) {
+    for (point, (sg, t, l, d, p1, p2)) in [
+        (0.6, 288.0, 1.0e5, 0.5, 5.0e6, 4.0e6),
+        (0.7, 300.0, 5.0e4, 0.3, 4.0e6, 3.0e6),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let input = PipelineInput::<T>::new(
+            T::from_f64(sg),
+            T::from_f64(t),
+            T::from_f64(l),
+            T::from_f64(d),
+            T::from_f64(p1),
+            T::from_f64(p2),
+        );
+        let mut all = [T::ZERO; 8];
+        pipeline_flow_all(&input, &mut all).unwrap();
+        let bits = |x: T| format!("{:?}", x.to_f64().to_bits());
+        rows.insert(
+            format!("bits:pipeline_flow_all:{tag}:{point}"),
+            all.iter().map(|x| bits(*x)).collect::<Vec<_>>().join(","),
+        );
+        for (i, f) in PIPELINE_FORMULAS.into_iter().enumerate() {
+            let q = pipeline_flow(f, &input).unwrap();
+            let key = |name: &str| format!("bits:{name}:{tag}:{point}:{i}");
+            rows.insert(key("pipeline_flow"), bits(q));
+            rows.insert(
+                key("pipeline_inlet_pressure"),
+                bits(pipeline_inlet_pressure(f, &input, q).unwrap()),
+            );
+            rows.insert(
+                key("pipeline_outlet_pressure"),
+                bits(pipeline_outlet_pressure(f, &input, q).unwrap()),
+            );
+            rows.insert(
+                key("pipeline_length"),
+                bits(pipeline_length(f, &input, q).unwrap()),
+            );
+            rows.insert(
+                key("pipeline_diameter"),
+                bits(pipeline_diameter(f, &input, q).unwrap()),
+            );
+            let budget = pipeline_flow_budget(f, &input, &PipelineStdDev::exact()).unwrap();
+            rows.insert(
+                key("pipeline_flow_budget"),
+                budget
+                    .iter()
+                    .map(|x| bits(*x))
+                    .collect::<Vec<_>>()
+                    .join(","),
+            );
+        }
+    }
 }
 
 fn snapshot() -> Rows {

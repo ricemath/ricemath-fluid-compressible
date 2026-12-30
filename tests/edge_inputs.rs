@@ -6,8 +6,8 @@ use core::panic::AssertUnwindSafe;
 use ricemath_fluid_compressible::pipeline::{PIPELINE_FORMULAS, PipelineInput, PipelineStdDev};
 use ricemath_fluid_compressible::*;
 use ricemath_fluid_compressible::{
-    compression::*, conical::*, nozzle::*, pipe_flow::*, pipeline::*, reflection::*, shock_polar::*,
-    vibrational::*,
+    compression::*, conical::*, nozzle::*, pipe_flow::*, pipeline::*, reflection::*,
+    shock_polar::*, vibrational::*,
 };
 use std::panic::catch_unwind;
 
@@ -47,7 +47,11 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
     let first = call(good);
-    assert!(first.is_ok(), "{name}: the good input fails: {:?}", first.err());
+    assert!(
+        first.is_ok(),
+        "{name}: the good input fails: {:?}",
+        first.err()
+    );
     for i in 0..N {
         for j in i..N {
             for x in SPECIAL {
@@ -254,7 +258,11 @@ fn empty_lists_and_wrong_lengths() {
     assert!(normal_shock_pressure_ratio_batch::<f64>(&[], &[], &mut empty).is_ok());
     let mut one = [Ok(0.0)];
     let mut two = [Ok(0.0), Ok(0.0)];
-    for (g, m) in [(&[][..], &[1.0][..]), (&[1.4][..], &[][..]), (&[1.4, 1.4][..], &[2.0][..])] {
+    for (g, m) in [
+        (&[][..], &[1.0][..]),
+        (&[1.4][..], &[][..]),
+        (&[1.4, 1.4][..], &[2.0][..]),
+    ] {
         assert!(isentropic_temperature_ratio_batch::<f64>(g, m, &mut one).is_err());
         assert!(normal_shock_pressure_ratio_batch::<f64>(g, m, &mut one).is_err());
     }
