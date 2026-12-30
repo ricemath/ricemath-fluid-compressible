@@ -1,0 +1,3 @@
+- Repository checks: `tools/check_basics.py` checks the needed files, one version for each package, pinned actions, links in the user pages and the crate file. `.gitattributes` sets the line ends and `rust-toolchain.toml` names one exact Rust version. The R package has the version of the crate.
+- Releases: the crate file and the C archives have a parts list (SBOM) and a build proof in a public repository. The C archives hold a pkg-config file. The crate release checks that the version is compatible with the one on crates.io.
+- Python: `python/tests/gil_probe.py` shows that the import of the package leaves the lock state as it was.
