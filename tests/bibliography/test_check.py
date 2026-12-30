@@ -46,7 +46,6 @@ class Sample:
         (self.dir / "docs/bibliography/functions.toml").write_text(funcs)
         (self.dir / "docs/missing-citations.txt").write_text(gaps)
         (self.dir / "docs/bibliography/first-gaps.txt").write_text(first)
-        (self.dir / "README.md").write_text("# R\n\nText\n\n## Release notes\n")
 
     def faults(self) -> list[str]:
         """Faults of the check, with the files that --write makes first written."""
@@ -155,13 +154,20 @@ class CheckTest(unittest.TestCase):
             bad = self.run_sample(ALPHA + BETA + ref, "beta\tx\n", "beta\n")
             assert any(f"a {read} ref needs a locator" in b for b in bad), bad
 
+    def test_made_file_is_not_compared(self) -> None:
+        """Check works.bib and bibliography.md are written, not compared."""
+        s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
+        self.addCleanup(shutil.rmtree, s.dir)
+        (s.dir / "docs/bibliography/works.bib").write_text("changed")
+        assert not any("works.bib" in b for b in bib.check(s.dir))
+
     def test_written_file_that_differs_fails(self) -> None:
         """Check written file that differs fails."""
         s = Sample(ALPHA + BETA, "beta\tx\n", "beta\n")
         self.addCleanup(shutil.rmtree, s.dir)
         assert not s.faults()
-        (s.dir / "docs/bibliography/works.bib").write_text("changed")
-        assert any("works.bib: differs" in b for b in bib.check(s.dir))
+        (s.dir / "docs/pages/functions.md").write_text("# F\n\n### alpha\n\ntext\n")
+        assert any("functions.md: differs" in b for b in bib.check(s.dir))
 
 
 if __name__ == "__main__":
