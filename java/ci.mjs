@@ -1,6 +1,6 @@
 // Workflow helpers use only Node's standard library. The replay command is offline; only publishing accesses the network.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, copyFileSync, mkdtempSync, readdirSync, rmdirSync } from 'node:fs';
-import { join, resolve, delimiter } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, copyFileSync, mkdtempSync, readdirSync, rmdirSync } from 'node:fs';
+import { resolve, delimiter } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -22,22 +22,6 @@ async function alreadyPublished() {
 
 export async function main(command) {
 switch (command) {
-  case 'jdk': {
-    // Hosted runner images expose installed JDKs through JAVA_HOME_<version>_<arch>.
-    const arch = process.arch === 'arm64' ? 'ARM64' : 'X64';
-    const homes = Object.entries(process.env)
-      .filter(([key]) => new RegExp(`^JAVA_HOME_(2[2-9]|[3-9][0-9])_${arch}$`).test(key))
-      .sort(([a], [b]) => b.localeCompare(a));
-    if (process.env.JAVA_HOME) homes.push(['JAVA_HOME', process.env.JAVA_HOME]);
-    const selected = homes.find(([, home]) => {
-      const result = spawnSync(join(home, 'bin', 'javac'), ['--version'], { encoding: 'utf8' });
-      return result.status === 0 && Number(result.stdout.match(/javac (\d+)/)?.[1]) >= 22;
-    });
-    if (!selected) throw new Error('Runner needs an installed native JDK 22 or newer');
-    appendFileSync(process.env.GITHUB_ENV, `JAVA_HOME=${selected[1]}\n`);
-    appendFileSync(process.env.GITHUB_PATH, `${join(selected[1], 'bin')}\n`);
-    break;
-  }
   case 'replay': {
     mkdirSync('target/java/tests', { recursive: true });
     const sources = ['BindingTest', 'LoaderTest', 'PackagingTest', 'MeasuredTest'].map(name =>
@@ -97,7 +81,7 @@ switch (command) {
     console.log(`Maven Central accepted deployment ${await response.text()}`);
     break;
   }
-  default: throw new Error('Expected jdk, replay or publish');
+  default: throw new Error('Expected replay or publish');
 }
 
 }
