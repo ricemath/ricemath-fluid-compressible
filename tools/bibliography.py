@@ -2,7 +2,8 @@
 
 `--check` fails when the register, the method sections or a written file is wrong.
 `--write` makes docs/bibliography/works.bib, docs/pages/bibliography.md, the `# References` part of
-the rustdoc, the Sources line of docs/pages/functions.md and one line of README.md.
+the rustdoc and the Sources line of docs/pages/functions.md. The first two files are not in git:
+`--check` writes them and does not compare them.
 The tests are in tests/bibliography/. The form is in docs/bibliography/README.md.
 """
 
@@ -30,6 +31,7 @@ WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 REF_HEAD = "/// # References"
 SKIP_FILES = ("src/simd/",)
+NOT_COMPARED = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -228,7 +230,7 @@ def check(root: Path, srcnames: dict[str, str] | None = None) -> list[str]:
     bad += gap_faults(names, reg, root, cache)
     bad += spec_faults(root, works, funcs)
     if not bad:
-        bad += differences(root, reg, names, cache)
+        bad += differences(root, reg, names)
     return bad
 
 
@@ -344,14 +346,6 @@ def rustdoc(lines: list[str], n: str, text: list[str]) -> None:
         lines[start:end] = block + ["///", REF_HEAD, "///"] + ["/// - " + t for t in text]
 
 
-def readme_text(root: Path, line: str) -> str:
-    """Return the README with the register line set."""
-    readme = (root / "README.md").read_text()
-    if re.search(r"^Source register: .*$", readme, re.MULTILINE):
-        return re.sub(r"^Source register: .*$", lambda _m: line, readme, flags=re.MULTILINE)
-    return readme.replace("\n\n## Release notes", "\n" + line + "\n\n## Release notes", 1)
-
-
 def functions_page(text: str, names: dict, reg: dict) -> str:
     """Return the functions page with a Sources line for each function."""
     for n in names:
@@ -406,7 +400,7 @@ def rustdoc_files(root: Path, reg: dict, names: dict[str, str]) -> dict[str, str
     return out
 
 
-def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[str, str]:
+def outputs(root: Path, reg: dict, names: dict[str, str]) -> dict[str, str]:
     """Return path -> new text of each written file."""
     works, funcs = reg["works"], reg["funcs"]
     head = "% Written by tools/bibliography.py --write.\n"
@@ -414,15 +408,6 @@ def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[s
         "docs/bibliography/works.bib": head + "\n".join(starmap(bibtex, sorted(works.items()))),
         "docs/pages/bibliography.md": bibliography_page(works, funcs),
     }
-    done = sum(1 for n in names if complete(n, reg, root, cache))
-    line = (
-        f"Source register: {done} of {len(names)} public functions have a complete source or "
-        "derivation; the others are in docs/missing-citations.txt. "
-        "See [the "
-        "bibliography](https://github.com/ricemath/ricemath-fluid-com"
-        "pressible/blob/main/docs/pages/bibliography.md)."
-    )
-    out["README.md"] = readme_text(root, line)
     fpath = root / "docs/pages/functions.md"
     if fpath.is_file():
         out["docs/pages/functions.md"] = functions_page(fpath.read_text(), names, reg)
@@ -430,20 +415,28 @@ def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[s
     return out
 
 
-def differences(root: Path, reg: dict, names: dict[str, str], cache: dict) -> list[str]:
+def differences(root: Path, reg: dict, names: dict[str, str]) -> list[str]:
     """Return a fault for each written file that differs from the --write result."""
     return [
         f"{p}: differs from what --write gives; run python3 -I tools/bibliography.py --write"
-        for p, text in outputs(root, reg, names, cache).items()
-        if not (root / p).is_file() or (root / p).read_text() != text
+        for p, text in outputs(root, reg, names).items()
+        if p not in NOT_COMPARED and (not (root / p).is_file() or (root / p).read_text() != text)
     ]
 
 
 def write(root: Path) -> None:
     """Write every generated file."""
     reg = load(root)
-    for p, text in outputs(root, reg, scan_src(root), {}).items():
+    for p, text in outputs(root, reg, scan_src(root)).items():
         (root / p).write_text(text)
+
+
+def write_made(root: Path) -> None:
+    """Write the files that are not in git and are not compared."""
+    reg = load(root)
+    for p, text in outputs(root, reg, {}).items():
+        if p in NOT_COMPARED:
+            (root / p).write_text(text)
 
 
 def main(argv: list[str]) -> int:
@@ -452,6 +445,7 @@ def main(argv: list[str]) -> int:
         write(ROOT)
         return 0
     if "--check" in argv:
+        write_made(ROOT)
         bad = check(ROOT)
         for b in bad:
             print(f"bibliography: {b}", file=sys.stderr)

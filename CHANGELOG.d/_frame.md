@@ -5,6 +5,7 @@ The plain-word description of each function is in [docs/pages/functions.md](docs
 
 ## Unreleased
 
+<!-- parts -->
 - New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now. The Languages line links to them.
 - C library: the shared library records its short name (SONAME `lib<name>.so` on Linux, install name `@rpath/lib<name>.dylib` on macOS), so a program linked with it no longer looks for a build folder. The release workflow checks the name and runs the library from a folder with no build folder.
 - Release wheels: every `maturin build` step of `.github/workflows/wheels.yml` (Linux image, macOS, Windows and free-threaded) first runs `tools/python/stage_licences.sh`, which copies `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` into `python/` and stops when one is missing. After the build, each job runs `tools/python/check_wheel_licences.py` on its wheels, which fails unless every wheel holds those files under `*.dist-info/licenses/`, equal to the root files. The gate does the same around its own wheel build. `tests/wheel_licences.rs` fails when a build step has no stage call or no check call.

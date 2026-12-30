@@ -9,6 +9,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | numpy | 2.3.5 | BSD-3-Clause | documentation | route X values (float64 of the textbook forms) and the float64 and float32 mirror of the methods in the generator (tolerance factors) |
 | scipy (`scipy.optimize.brentq`) | 1.16.3 | BSD-3-Clause | documentation | route X values of the inverse functions; source not read |
 | NACA Report 1135 | as published | public domain | text | read on 2026-12-27 from the working copy docs/sources/naca-report-1135.pdf (address https://ntrs.nasa.gov/api/citations/19930091059/downloads/19930091059.pdf, SHA-256 1971643025181d1216b0b0a359d2a5a3adf5d254d3e158e19ba880b368b86e53); only equation numbers and page numbers were taken, into docs/bibliography/functions.toml; no formula, constant or table was copied; the PDF is not committed |
+<!-- parts -->
 
 ## Citations in the specifications
 
