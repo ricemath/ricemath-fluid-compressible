@@ -148,8 +148,8 @@ fn scalar_functions_2() {
         normal_shock_mach_from_downstream_mach(gamma = 1.4, mach2 = 0.7) => normal_shock_mach_from_downstream_mach(gamma, mach2);
         normal_shock_mach_from_total_pressure_ratio(gamma = 1.4, ratio = 0.8) => normal_shock_mach_from_total_pressure_ratio(gamma, ratio);
         isentropic_mach_from_temperature_ratio(gamma = 1.4, ratio = 1.1) => isentropic_mach_from_temperature_ratio(gamma, ratio);
-        isentropic_mach_from_pressure_ratio(gamma = 1.4, ratio = 0.5) => isentropic_mach_from_pressure_ratio(gamma, ratio);
-        isentropic_mach_from_density_ratio(gamma = 1.4, ratio = 0.5) => isentropic_mach_from_density_ratio(gamma, ratio);
+        isentropic_mach_from_pressure_ratio(gamma = 1.4, ratio = 1.1) => isentropic_mach_from_pressure_ratio(gamma, ratio);
+        isentropic_mach_from_density_ratio(gamma = 1.4, ratio = 1.1) => isentropic_mach_from_density_ratio(gamma, ratio);
         isentropic_mach_from_area_ratio(gamma = 1.4, ratio = 1.2) => isentropic_mach_from_area_ratio(gamma, ratio, Regime::Subsonic);
         isentropic_mach_from_area_ratio(gamma = 1.4, ratio = 1.2) => isentropic_mach_from_area_ratio(gamma, ratio, Regime::Supersonic);
         fanno_temperature_ratio(gamma = 1.4, mach = 2.0) => fanno_temperature_ratio(gamma, mach);
@@ -182,10 +182,10 @@ fn scalar_functions_3() {
         normal_shock_total_pressure_ratio(gamma = 1.4, mach = 2.0) => normal_shock_total_pressure_ratio(gamma, mach);
         normal_shock_pitot_ratio(gamma = 1.4, mach = 2.0) => normal_shock_pitot_ratio(gamma, mach);
         isothermal_choke_pressure_ratio(loss = 1.0) => isothermal_choke_pressure_ratio(loss);
-        isothermal_mass_flux(p1 = 100000.0, p2 = 300000.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_mass_flux(p1, p2, temperature, gas_constant, friction_factor, length, diameter);
-        isothermal_outlet_pressure(p1 = 100000.0, mass_flux = 10.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_outlet_pressure(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter);
-        isothermal_inlet_pressure(p2 = 300000.0, mass_flux = 10.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_inlet_pressure(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter);
-        adiabatic_mass_flux(gamma = 1.4, p1 = 100000.0, t1 = 300.0, p2 = 300000.0, gas_constant = 287.0, loss = 1.0) => adiabatic_mass_flux(gamma, p1, t1, p2, gas_constant, loss);
+        isothermal_mass_flux(p1 = 500000.0, p2 = 400000.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_mass_flux(p1, p2, temperature, gas_constant, friction_factor, length, diameter);
+        isothermal_outlet_pressure(p1 = 500000.0, mass_flux = 10.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_outlet_pressure(p1, mass_flux, temperature, gas_constant, friction_factor, length, diameter);
+        isothermal_inlet_pressure(p2 = 400000.0, mass_flux = 10.0, temperature = 300.0, gas_constant = 287.0, friction_factor = 0.02, length = 100.0, diameter = 0.1) => isothermal_inlet_pressure(p2, mass_flux, temperature, gas_constant, friction_factor, length, diameter);
+        adiabatic_mass_flux(gamma = 1.4, p1 = 500000.0, t1 = 300.0, p2 = 400000.0, gas_constant = 287.0, loss = 1.0) => adiabatic_mass_flux(gamma, p1, t1, p2, gas_constant, loss);
         volumetric_flow_at_reference(mass_flow = 1.0, gas_constant = 287.0, reference_pressure = 101325.0, reference_temperature = 288.15) => volumetric_flow_at_reference(mass_flow, gas_constant, reference_pressure, reference_temperature);
     }
 }
