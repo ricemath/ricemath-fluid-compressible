@@ -13,7 +13,7 @@ PROBE = Path(__file__).resolve().with_name("gil_probe.py")
 
 def test_import_keeps_the_lock_state() -> None:
     """Given a fresh process, when the package is imported, then the lock state is as expected."""
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603
         [sys.executable, str(PROBE)], capture_output=True, text=True, check=True, timeout=50
     )
     state = json.loads(done.stdout.strip().splitlines()[-1])
