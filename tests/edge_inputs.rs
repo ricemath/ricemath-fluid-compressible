@@ -248,7 +248,7 @@ fn constructors_and_kernel_name() {
     assert_eq!(x.sg.to_bits(), 0.6f64.to_bits());
     let e = PipelineStdDev::<f64>::exact();
     assert_eq!(e.sg.to_bits(), 0.0f64.to_bits());
-    assert!(!batch_kernel().is_empty());
+    assert_ne!(batch_kernel(), "");
 }
 
 #[test]
