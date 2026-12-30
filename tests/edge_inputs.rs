@@ -46,7 +46,8 @@ fn sweep<const N: usize, R: Debug, E: Debug>(
     good: [f64; N],
     call: impl Fn([f64; N]) -> Result<R, E>,
 ) {
-    assert!(call(good).is_ok(), "{name}: the good input fails");
+    let first = call(good);
+    assert!(first.is_ok(), "{name}: the good input fails: {:?}", first.err());
     for i in 0..N {
         for j in i..N {
             for x in SPECIAL {
