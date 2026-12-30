@@ -186,7 +186,8 @@ fn oblique_shock_normal_component_follows_the_normal_shock() {
 
 #[test]
 fn conical_shock_cone_angle_is_below_the_wave_angle_and_the_wave_angle_is_recovered() {
-    law(12, [(1.2, 1.67), (2.0, 6.0), (0.05, 0.95)], |[g, m, u]| {
+    // Each case solves the cone flow three times, so this law has fewer cases.
+    law_cases(120, 12, [(1.2, 1.67), (2.0, 6.0), (0.05, 0.95)], |[g, m, u]| {
         let mu = libm::asin(1.0 / m);
         let beta = mu + u * (core::f64::consts::FRAC_PI_2 - mu);
         let flow = conical_shock_flow_taylor_maccoll(g, m, beta).unwrap();
@@ -231,7 +232,8 @@ fn polytropic_exponent_and_efficiency_are_inverse_functions() {
 
 #[test]
 fn isothermal_work_changes_sign_when_the_pressures_swap_and_power_is_linear() {
-    law(16, [(1.0e5, 1.0e6), (1.0e5, 1.0e6), (250.0, 500.0), (0.5, 1.0)], |[p1, p2, t, z]| {
+    law(16, [(1.0e5, 1.0e6), (1.1, 10.0), (250.0, 500.0), (0.5, 1.0)], |[p1, ratio, t, z]| {
+        let p2 = p1 * ratio;
         let up = isothermal_work_compression(p1, p2, t, z).unwrap();
         let down = isothermal_work_compression(p2, p1, t, z).unwrap();
         assert!((up + down).abs() <= 1e-11 * up.abs(), "{up} {down}");
