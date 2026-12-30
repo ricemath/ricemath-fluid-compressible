@@ -1,0 +1,39 @@
+# function<TAB>reason: a public function that has no row in docs/validation-report.json
+batch_kernel	gives a text (the name of the kernel)
+compression_power	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+compression_power_mass	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+error_kind	C-only helper: gives a code number, not a calculation
+error_kind_name	C-only helper: gives a text
+exact	constructor of PipelineStdDev: gives zeros, no calculation
+isentropic_efficiency_from_polytropic	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+isentropic_t_rise_compression	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+isentropic_work_compression	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+isothermal_choke_pressure_ratio	no reference rows: tests/pipe_flow.rs checks it only by a property (the root solves its own equation)
+isothermal_work_compression	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+mass_flow	no reference rows: tests/nozzle.rs checks it only through its invalid-input names and as part of the choked and discharge flows
+new	constructor of PipelineInput: copies six numbers and sets the defaults, no calculation
+nozzle_characteristic_velocity	C name of the Rust function characteristic_velocity; see the row or the report entry of characteristic_velocity
+nozzle_choked_flow_parameter	C name of the Rust function choked_flow_parameter; see the row or the report entry of choked_flow_parameter
+nozzle_choked_mass_flow	C name of the Rust function choked_mass_flow; see the row or the report entry of choked_mass_flow
+nozzle_critical_pressure_ratio	C name of the Rust function critical_pressure_ratio; see the row or the report entry of critical_pressure_ratio
+nozzle_discharge_mass_flow	C name of the Rust function discharge_mass_flow; see the row or the report entry of discharge_mass_flow
+nozzle_mass_flow	C name of the Rust function mass_flow; see the row or the report entry of mass_flow
+nozzle_mass_flow_parameter	C name of the Rust function mass_flow_parameter; see the row or the report entry of mass_flow_parameter
+nozzle_specific_impulse	C name of the Rust function specific_impulse; see the row or the report entry of specific_impulse
+nozzle_throat_area_for_mass_flow	C name of the Rust function throat_area_for_mass_flow; see the row or the report entry of throat_area_for_mass_flow
+nozzle_thrust	C name of the Rust function thrust; see the row or the report entry of thrust
+nozzle_thrust_coefficient	C name of the Rust function thrust_coefficient; see the row or the report entry of thrust_coefficient
+pipeline_diameter	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_flow	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_flow_all	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_flow_budget	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_inlet_pressure	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_length	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+pipeline_outlet_pressure	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+polytropic_efficiency_from_exponent	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+polytropic_efficiency_from_isentropic	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+polytropic_exponent	not replayed in the report: its reference rows (tests/pipeline.rs, tests/compression.rs, tests/batch.rs) are not read by examples/validation_report.rs yet; no page calls it checked in the report
+status_name	C-only helper: gives a text
+thrust	no reference rows: one analytic identity thrust = p0 * A * Cf at one point in tests/nozzle.rs
+version	C-only helper: gives a text
+volumetric_flow_at_reference	no reference rows: tests/pipe_flow.rs checks it only against the ideal-gas formula at one point

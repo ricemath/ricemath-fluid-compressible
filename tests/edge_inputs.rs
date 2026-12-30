@@ -269,3 +269,11 @@ fn empty_lists_and_wrong_lengths() {
     assert!(isentropic_temperature_ratio_batch::<f64>(&[1.4], &[2.0], &mut two).is_err());
     assert!(normal_shock_pressure_ratio_batch::<f64>(&[1.4], &[2.0], &mut empty).is_err());
 }
+
+// Names of the C header that are not plain Rust functions of their own. The sweeps above call the
+// Rust function that the C name wraps:
+// error_kind, error_kind_name, status_name, version: C-only helpers, no number goes in.
+// nozzle_mass_flow, nozzle_choked_mass_flow, nozzle_choked_flow_parameter, nozzle_mass_flow_parameter,
+// nozzle_critical_pressure_ratio, nozzle_discharge_mass_flow, nozzle_throat_area_for_mass_flow,
+// nozzle_thrust, nozzle_thrust_coefficient, nozzle_characteristic_velocity, nozzle_specific_impulse:
+// the C names of the nozzle functions with the same ending.

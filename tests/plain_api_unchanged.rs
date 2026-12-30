@@ -496,3 +496,16 @@ fn emit_plain_api_snapshot() {
         writeln!(out, "PIN\t{key}\t{value}").unwrap();
     }
 }
+
+#[test]
+fn libm_has_the_exact_version_in_each_manifest() {
+    // One libm version for all ricemath libraries; another one makes two libraries unusable together.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("Cargo.toml has no libm line");
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!line.contains("force-soft-floats"), "{line}");
+}
