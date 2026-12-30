@@ -130,3 +130,4 @@ First release on crates.io, as `ricemath-fluid-compressible`.
 - The [validation report](docs/validation-report.json) checks 100 cases (50 functions, both number types) against an independent high-precision calculation.
 
 - Java: measured overloads and `*Propagate` methods for the in-scope functions (`tools/capi/gen_java_uncertain.py`).
+- Gate: a review (`SKYBUILD_REVIEW_BASE` set) runs only the gate steps of the languages its change touches (`tools/gate_scope.py`); the merge gate runs every step.
