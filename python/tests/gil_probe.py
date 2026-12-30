@@ -5,6 +5,7 @@ Run it in a fresh process: `python gil_probe.py`. The import of an extension mod
 say `gil_used = false` turns the lock on again in a free-threaded Python.
 """
 
+import importlib
 import json
 import sys
 import sysconfig
@@ -31,7 +32,7 @@ def compare(*, before: bool, after: bool, free: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again and print it."""
     before = gil_enabled()
-    import pyrmathfluidcompressible  # noqa: F401
+    importlib.import_module("pyrmathfluidcompressible")
 
     after = gil_enabled()
     print(json.dumps({"before": before, "after": after, "free_threaded": free_threaded()}))
