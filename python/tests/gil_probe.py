@@ -24,14 +24,14 @@ def free_threaded() -> bool:
 def compare(*, before: bool, after: bool, free: bool) -> bool:
     """Return True when the import left the lock as it was; a free-threaded Python has no lock."""
     if free:
-        return before is False and after is False
+        return not (before or after)
     return before == after
 
 
 def main() -> None:
     """Read the state, import the package, read the state again and print it."""
     before = gil_enabled()
-    import pyrmathfluidcompressible  # noqa: F401, PLC0415
+    import pyrmathfluidcompressible  # noqa: F401
 
     after = gil_enabled()
     print(json.dumps({"before": before, "after": after, "free_threaded": free_threaded()}))
