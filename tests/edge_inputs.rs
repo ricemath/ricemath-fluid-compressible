@@ -227,11 +227,11 @@ fn batch_functions() {
     sweeps! {
         isentropic_temperature_ratio_batch(a = 1.4, b = 2.0) => {
             let mut out = [Ok(0.0)];
-            isentropic_temperature_ratio_batch(&[a], &[b], &mut out).map(|()| out[0])
+            isentropic_temperature_ratio_batch(&[a], &[b], &mut out).map_err(|e| e.to_string()).and_then(|()| out[0].map_err(|e| e.to_string()))
         };
         normal_shock_pressure_ratio_batch(a = 1.4, b = 2.0) => {
             let mut out = [Ok(0.0)];
-            normal_shock_pressure_ratio_batch(&[a], &[b], &mut out).map(|()| out[0])
+            normal_shock_pressure_ratio_batch(&[a], &[b], &mut out).map_err(|e| e.to_string()).and_then(|()| out[0].map_err(|e| e.to_string()))
         };
     }
 }
