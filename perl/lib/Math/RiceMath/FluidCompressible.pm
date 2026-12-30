@@ -9,7 +9,7 @@ use Math::RiceMath::FluidCompressible::FFI;
 our $VERSION = 'v0.1.2';
 use Exporter 'import';
 our @EXPORT_OK;
-
+ 
 # One line for each function: name (the C name adds rm_comp_), then the argument names.
 my @TABLE = (
     [ isentropic_temperature_ratio                => qw(gamma mach) ],
