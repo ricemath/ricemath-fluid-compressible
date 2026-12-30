@@ -92,7 +92,7 @@ fn scalar_functions_0() {
         discharge_mass_flow(area = 1.0, p0 = 100000.0, t0 = 300.0, back_pressure = 50000.0, k = 1.4, r = 287.0, discharge_coefficient = 0.9) => discharge_mass_flow(area, p0, t0, back_pressure, k, r, discharge_coefficient);
         nozzle_pressure_ratios(area_ratio = 2.0, k = 1.4) => nozzle_pressure_ratios(area_ratio, k);
         nozzle_regime(area_ratio = 2.0, back_pressure_ratio = 0.5, k = 1.4) => nozzle_regime(area_ratio, back_pressure_ratio, k);
-        nozzle_shock_location(area_ratio = 2.0, back_pressure_ratio = 0.5, k = 1.4) => nozzle_shock_location(area_ratio, back_pressure_ratio, k);
+        nozzle_shock_location(area_ratio = 2.0, back_pressure_ratio = 0.85, k = 1.4) => nozzle_shock_location(area_ratio, back_pressure_ratio, k);
         thrust_coefficient(area_ratio = 2.0, ambient_pressure_ratio = 0.01, k = 1.4) => thrust_coefficient(area_ratio, ambient_pressure_ratio, k);
         thrust(throat_area = 1.0, p0 = 100000.0, coefficient = 1.5) => thrust(throat_area, p0, coefficient);
         characteristic_velocity(t0 = 300.0, k = 1.4, r = 287.0) => characteristic_velocity(t0, k, r);
@@ -126,7 +126,7 @@ fn scalar_functions_1() {
         isentropic_work_compression(t1 = 300.0, k = 1.4, p1 = 100000.0, p2 = 300000.0, z = 1.0, eta = 0.75) => isentropic_work_compression(t1, k, p1, p2, z, eta);
         isentropic_t_rise_compression(t1 = 300.0, p1 = 100000.0, p2 = 300000.0, k = 1.4, eta = 0.75) => isentropic_t_rise_compression(t1, p1, p2, k, eta);
         polytropic_exponent(k = 1.4, eta_p = 0.75) => polytropic_exponent(k, eta_p);
-        polytropic_efficiency_from_exponent(k = 1.4, n = 1.3) => polytropic_efficiency_from_exponent(k, n);
+        polytropic_efficiency_from_exponent(k = 1.4, n = 1.5) => polytropic_efficiency_from_exponent(k, n);
     }
 }
 
@@ -147,7 +147,7 @@ fn scalar_functions_2() {
         normal_shock_mach_from_temperature_ratio(gamma = 1.4, ratio = 1.1) => normal_shock_mach_from_temperature_ratio(gamma, ratio);
         normal_shock_mach_from_downstream_mach(gamma = 1.4, mach2 = 0.7) => normal_shock_mach_from_downstream_mach(gamma, mach2);
         normal_shock_mach_from_total_pressure_ratio(gamma = 1.4, ratio = 0.8) => normal_shock_mach_from_total_pressure_ratio(gamma, ratio);
-        isentropic_mach_from_temperature_ratio(gamma = 1.4, ratio = 0.8) => isentropic_mach_from_temperature_ratio(gamma, ratio);
+        isentropic_mach_from_temperature_ratio(gamma = 1.4, ratio = 1.1) => isentropic_mach_from_temperature_ratio(gamma, ratio);
         isentropic_mach_from_pressure_ratio(gamma = 1.4, ratio = 0.5) => isentropic_mach_from_pressure_ratio(gamma, ratio);
         isentropic_mach_from_density_ratio(gamma = 1.4, ratio = 0.5) => isentropic_mach_from_density_ratio(gamma, ratio);
         isentropic_mach_from_area_ratio(gamma = 1.4, ratio = 1.2) => isentropic_mach_from_area_ratio(gamma, ratio, Regime::Subsonic);
@@ -164,8 +164,8 @@ fn scalar_functions_2() {
 #[test]
 fn scalar_functions_3() {
     sweeps! {
-        oblique_shock_regular_reflection(gamma = 1.4, mach = 2.0, incident_beta = 0.8) => oblique_shock_regular_reflection(gamma, mach, incident_beta, ShockBranch::Weak);
-        oblique_shock_regular_reflection(gamma = 1.4, mach = 2.0, incident_beta = 0.8) => oblique_shock_regular_reflection(gamma, mach, incident_beta, ShockBranch::Strong);
+        oblique_shock_regular_reflection(gamma = 1.4, mach = 3.0, incident_beta = 0.55) => oblique_shock_regular_reflection(gamma, mach, incident_beta, ShockBranch::Weak);
+        oblique_shock_regular_reflection(gamma = 1.4, mach = 3.0, incident_beta = 0.55) => oblique_shock_regular_reflection(gamma, mach, incident_beta, ShockBranch::Strong);
         end_wall_reflected_shock_pressure_ratio(gamma = 1.4, incident_mach = 2.0) => end_wall_reflected_shock_pressure_ratio(gamma, incident_mach);
         shock_polar_velocity(gamma = 1.4, mach = 2.0, beta = 0.8) => shock_polar_velocity(gamma, mach, beta);
         shock_polar_pressure(gamma = 1.4, mach = 2.0, beta = 0.8) => shock_polar_pressure(gamma, mach, beta);
