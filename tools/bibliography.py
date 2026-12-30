@@ -230,7 +230,7 @@ def check(root: Path, srcnames: dict[str, str] | None = None) -> list[str]:
     bad += gap_faults(names, reg, root, cache)
     bad += spec_faults(root, works, funcs)
     if not bad:
-        bad += differences(root, reg, names, cache)
+        bad += differences(root, reg, names)
     return bad
 
 
@@ -400,7 +400,7 @@ def rustdoc_files(root: Path, reg: dict, names: dict[str, str]) -> dict[str, str
     return out
 
 
-def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[str, str]:
+def outputs(root: Path, reg: dict, names: dict[str, str]) -> dict[str, str]:
     """Return path -> new text of each written file."""
     works, funcs = reg["works"], reg["funcs"]
     head = "% Written by tools/bibliography.py --write.\n"
@@ -415,11 +415,11 @@ def outputs(root: Path, reg: dict, names: dict[str, str], cache: dict) -> dict[s
     return out
 
 
-def differences(root: Path, reg: dict, names: dict[str, str], cache: dict) -> list[str]:
+def differences(root: Path, reg: dict, names: dict[str, str]) -> list[str]:
     """Return a fault for each written file that differs from the --write result."""
     return [
         f"{p}: differs from what --write gives; run python3 -I tools/bibliography.py --write"
-        for p, text in outputs(root, reg, names, cache).items()
+        for p, text in outputs(root, reg, names).items()
         if p not in NOT_COMPARED and (not (root / p).is_file() or (root / p).read_text() != text)
     ]
 
@@ -427,14 +427,14 @@ def differences(root: Path, reg: dict, names: dict[str, str], cache: dict) -> li
 def write(root: Path) -> None:
     """Write every generated file."""
     reg = load(root)
-    for p, text in outputs(root, reg, scan_src(root), {}).items():
+    for p, text in outputs(root, reg, scan_src(root)).items():
         (root / p).write_text(text)
 
 
 def write_made(root: Path) -> None:
     """Write the files that are not in git and are not compared."""
     reg = load(root)
-    for p, text in outputs(root, reg, {}, {}).items():
+    for p, text in outputs(root, reg, {}).items():
         if p in NOT_COMPARED:
             (root / p).write_text(text)
 

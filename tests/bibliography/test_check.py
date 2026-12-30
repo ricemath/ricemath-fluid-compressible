@@ -51,7 +51,7 @@ class Sample:
         """Faults of the check, with the files that --write makes first written."""
         reg = bib.load(self.dir)
         try:
-            made = bib.outputs(self.dir, reg, bib.scan_src(self.dir), {})
+            made = bib.outputs(self.dir, reg, bib.scan_src(self.dir))
         except KeyError:  # a sample with a broken ref has no written files
             made = {}
         for p, text in made.items():
