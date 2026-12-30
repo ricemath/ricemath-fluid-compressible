@@ -11,7 +11,8 @@ fn alire_text() -> Option<String> {
         println!("ada/ folder not present; skipping alire.toml field check");
         return None;
     }
-    let text = fs::read_to_string(ada.join("alire.toml")).expect("ada/alire.toml must exist when ada/ exists");
+    let text = fs::read_to_string(ada.join("alire.toml"))
+        .expect("ada/alire.toml must exist when ada/ exists");
     Some(text)
 }
 
@@ -22,9 +23,15 @@ fn has_line(text: &str, line: &str) -> bool {
 #[test]
 fn alire_authors_and_maintainers_are_exact() {
     let Some(text) = alire_text() else { return };
-    assert!(has_line(&text, r#"authors = ["Kevin J. Rice"]"#), "authors field wrong");
     assert!(
-        has_line(&text, r#"maintainers = ["Kevin J. Rice <info@ricemath.com>"]"#),
+        has_line(&text, r#"authors = ["Kevin J. Rice"]"#),
+        "authors field wrong"
+    );
+    assert!(
+        has_line(
+            &text,
+            r#"maintainers = ["Kevin J. Rice <info@ricemath.com>"]"#
+        ),
         "maintainers field wrong"
     );
 }
@@ -32,6 +39,16 @@ fn alire_authors_and_maintainers_are_exact() {
 #[test]
 fn alire_author_fields_appear_once() {
     let Some(text) = alire_text() else { return };
-    assert_eq!(text.lines().filter(|l| l.trim_start().starts_with("authors")).count(), 1);
-    assert_eq!(text.lines().filter(|l| l.trim_start().starts_with("maintainers")).count(), 1);
+    assert_eq!(
+        text.lines()
+            .filter(|l| l.trim_start().starts_with("authors"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        text.lines()
+            .filter(|l| l.trim_start().starts_with("maintainers"))
+            .count(),
+        1
+    );
 }
