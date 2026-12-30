@@ -44,8 +44,18 @@ impl Random {
 
 /// Runs a law with `N` random numbers in the given limits.
 fn law<const N: usize>(seed: u64, limits: [(f64, f64); N], check: impl Fn([f64; N])) {
+    law_cases(CASES, seed, limits, check);
+}
+
+/// Runs a law with a given number of cases (for a law that solves eight formulas in each case).
+fn law_cases<const N: usize>(
+    cases: u32,
+    seed: u64,
+    limits: [(f64, f64); N],
+    check: impl Fn([f64; N]),
+) {
     let mut random = Random(seed);
-    for _ in 0..CASES {
+    for _ in 0..cases {
         check(limits.map(|(low, high)| random.number(low, high)));
     }
 }
@@ -255,7 +265,8 @@ fn adiabatic_flow_slows_down_in_the_pipe_that_loses_pressure() {
 
 #[test]
 fn pipeline_flow_is_linear_in_efficiency_and_inverts_in_pressure_length_and_diameter() {
-    law(19, [(0.55, 0.9), (270.0, 320.0), (5.0e4, 3.0e5), (0.3, 0.9), (3.0e6, 8.0e6), (0.5, 0.9)], |[sg, t, l, d, p1, share]| {
+    let limits = [(0.55, 0.9), (270.0, 320.0), (5.0e4, 3.0e5), (0.3, 0.9), (3.0e6, 8.0e6), (0.5, 0.9)];
+    law_cases(250, 19, limits, |[sg, t, l, d, p1, share]| {
         let input = PipelineInput::new(sg, t, l, d, p1, share * p1);
         for f in PIPELINE_FORMULAS {
             let q = pipeline_flow(f, &input).unwrap();
