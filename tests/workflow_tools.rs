@@ -32,7 +32,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 }
 
 fn words(line: &str) -> Vec<&str> {
-    line.split(|c: char| c.is_whitespace() || "\"'();|&".contains(c)).filter(|w| !w.is_empty()).collect()
+    line.split(|c: char| c.is_whitespace() || "\"'();|&".contains(c))
+        .filter(|w| !w.is_empty())
+        .collect()
 }
 
 /// Names of `LIB_` variables that are used but not defined (as an `env:` key or in a `GITHUB_ENV` line).
@@ -47,7 +49,9 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
         .filter(|name| {
             !text.lines().any(|l| {
                 let t = l.trim_start();
-                t.starts_with(&format!("{name}:")) || t.contains(&format!("echo \"{name}=")) || t.starts_with(&format!("{name}="))
+                t.starts_with(&format!("{name}:"))
+                    || t.contains(&format!("echo \"{name}="))
+                    || t.starts_with(&format!("{name}="))
             })
         })
         .collect()
@@ -72,30 +76,46 @@ fn job_problems(name: &str, job: &str) -> Vec<String> {
     let lines: Vec<&str> = job.lines().collect();
     let before = |idx: usize, pred: &dyn Fn(&str) -> bool| lines[..idx].iter().any(|l| pred(l));
     if let Some(i) = first_use(job, "cpanm") {
-        let installed = before(i, &|l| l.contains("apt-get install") && l.contains("cpanminus"));
-        let env = lines.iter().any(|l| l.contains("PERL5LIB") && l.contains("GITHUB_ENV"));
+        let installed = before(i, &|l| {
+            l.contains("apt-get install") && l.contains("cpanminus")
+        });
+        let env = lines
+            .iter()
+            .any(|l| l.contains("PERL5LIB") && l.contains("GITHUB_ENV"));
         if !installed || !env {
-            bad.push(format!("{name}: cpanm needs an earlier install step and PERL5LIB in GITHUB_ENV"));
+            bad.push(format!(
+                "{name}: cpanm needs an earlier install step and PERL5LIB in GITHUB_ENV"
+            ));
         }
     }
     if let Some(i) = first_use(job, "pytest") {
-        let installed = before(i, &|l| l.contains("pip install") && words(l).contains(&"pytest"));
+        let installed = before(i, &|l| {
+            l.contains("pip install") && words(l).contains(&"pytest")
+        });
         if !installed {
             bad.push(format!("{name}: pytest has no earlier pip install step"));
         }
     }
-    let java_use = ["javac", "java", "mvn"].iter().filter_map(|t| first_use(job, t)).min();
+    let java_use = ["javac", "java", "mvn"]
+        .iter()
+        .filter_map(|t| first_use(job, t))
+        .min();
     if let Some(i) = java_use {
         let setup = before(i, &|l| l.contains("actions/setup-java@"));
         if !setup {
-            bad.push(format!("{name}: javac, java or mvn has no earlier setup-java step"));
+            bad.push(format!(
+                "{name}: javac, java or mvn has no earlier setup-java step"
+            ));
         }
     }
     bad
 }
 
 fn problems(file: &str, text: &str) -> Vec<String> {
-    let mut bad: Vec<String> = undefined_lib_names(text).into_iter().map(|n| format!("{file}: {n} is not defined")).collect();
+    let mut bad: Vec<String> = undefined_lib_names(text)
+        .into_iter()
+        .map(|n| format!("{file}: {n} is not defined"))
+        .collect();
     for (name, job) in jobs(text) {
         bad.extend(job_problems(&format!("{file}:{name}"), &job));
     }
@@ -115,7 +135,10 @@ fn workflows_install_what_they_call() {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|x| x == "yml") {
             let text = fs::read_to_string(&path).expect("read workflow");
-            bad.extend(problems(&path.file_name().unwrap().to_string_lossy(), &text));
+            bad.extend(problems(
+                &path.file_name().unwrap().to_string_lossy(),
+                &text,
+            ));
             count += 1;
         }
     }
