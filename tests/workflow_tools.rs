@@ -62,11 +62,8 @@ fn first_use(job: &str, tool: &str) -> Option<usize> {
     job.lines().position(|l| {
         let t = l.trim_start();
         let w = words(t);
-        !t.starts_with('#')
-            && !t.starts_with("- name:")
-            && !(w.contains(&"install") && w.contains(&tool))
-            && !(w.contains(&"apt-get") && w.contains(&"install"))
-            && w.iter().any(|x| *x == tool)
+        let installs = w.contains(&"install") && (w.contains(&tool) || w.contains(&"apt-get"));
+        !t.starts_with('#') && !t.starts_with("- name:") && !installs && w.contains(&tool)
     })
 }
 
@@ -158,5 +155,5 @@ fn cpanm_pytest_and_java_need_setup() {
     let bad_text = "jobs:\n  j:\n    steps:\n      - run: cpanm --notest X\n      - run: python -m pytest -q\n      - run: mvn package\n";
     assert_eq!(problems("t.yml", bad_text).len(), 3);
     let good = "jobs:\n  j:\n    steps:\n      - uses: actions/setup-java@abc # v5\n      - run: sudo apt-get install -y cpanminus\n      - run: |\n          cpanm --notest X\n          echo \"PERL5LIB=x\" >> \"$GITHUB_ENV\"\n      - run: pip install pytest\n      - run: python -m pytest -q\n      - run: mvn package\n";
-    assert!(problems("t.yml", good).is_empty());
+    assert_eq!(problems("t.yml", good).len(), 0);
 }
