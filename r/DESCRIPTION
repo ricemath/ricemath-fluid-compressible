@@ -1,6 +1,6 @@
 Package: ricemathfluidcompressible
 Title: Compressible Flow of a Perfect Gas
-Version: 0.1.0
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "justanyone@gmail.com")
 Description: Isentropic flow, normal and oblique shocks, Prandtl-Meyer
     expansions, Fanno flow and Rayleigh flow. Calls the C library of
