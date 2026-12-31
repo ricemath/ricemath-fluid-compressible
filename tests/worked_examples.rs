@@ -29,7 +29,12 @@ fn printed_lines() -> Vec<String> {
 fn worked_examples_printed_results_match_the_page() {
     // Given the page, when each printed result is computed, then the page contains that result.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).unwrap();
+    let source_page = root.join("docs/pages/examples.md");
+    if !source_page.is_file() {
+        // Published crate archives omit repository documentation pages.
+        return;
+    }
+    let page = std::fs::read_to_string(source_page).expect("worked examples page is readable");
     for line in printed_lines() {
         assert!(page.contains(&format!("Printed: `{line}`")), "{line}");
     }
