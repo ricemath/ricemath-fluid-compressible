@@ -233,6 +233,30 @@ fn oblique_shock_normal_component_follows_the_normal_shock() {
 }
 
 #[test]
+fn conical_shock_cone_angle_is_below_the_wave_angle_and_the_wave_angle_is_recovered() {
+    // Each case solves the cone flow three times, so this law has fewer cases.
+    law_cases(
+        120,
+        12,
+        [(1.2, 1.67), (2.0, 6.0), (0.05, 0.95)],
+        |[g, m, u]| {
+            let mu = libm::asin(1.0 / m);
+            let beta = mu + u * (core::f64::consts::FRAC_PI_2 - mu);
+            let flow = conical_shock_flow_taylor_maccoll(g, m, beta).unwrap();
+            assert!(flow.cone_angle < beta, "{} {beta}", flow.cone_angle);
+            let weak =
+                conical_shock_wave_angle_taylor_maccoll(g, m, flow.cone_angle, ShockBranch::Weak)
+                    .unwrap();
+            let strong =
+                conical_shock_wave_angle_taylor_maccoll(g, m, flow.cone_angle, ShockBranch::Strong)
+                    .unwrap();
+            let near = |x: f64| (x - beta).abs() <= 1e-6 * beta;
+            assert!(near(weak) || near(strong), "{beta}: {weak} {strong}");
+        },
+    );
+}
+
+#[test]
 fn conical_shock_cone_angle_is_below_the_wave_angle() {
     law(12, [(1.2, 1.67), (2.0, 6.0), (0.05, 0.95)], |[g, m, u]| {
         let mu = libm::asin(1.0 / m);
