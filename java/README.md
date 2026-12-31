@@ -8,7 +8,23 @@ The package is `com.ricemath.fluidcompressible`. It needs Java 22 or newer. The 
 
 ## Install
 
-Until then, build it from the source. You need JDK 22 or newer and Rust. Run these commands from the repository root:
+Install it with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-fluid-compressible</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Or with Gradle:
+
+```groovy
+implementation("com.ricemath:ricemath-fluid-compressible:0.1.2")
+```
+
+If the registry does not have this version, build it from the source. You need JDK 22 or newer and Rust. Run these commands from the repository root:
 
 ```sh
 cargo build --release -p ricemath-fluid-compressible-capi
@@ -20,22 +36,6 @@ java -cp build/ricemath-fluid-compressible.jar:. --enable-native-access=ALL-UNNA
 ```
 
 The system property `ricemath.fluid-compressible.lib` names the C library. On macOS the file is a `.dylib`. On Windows the file is `ricemath_fluid_compressible_capi.dll`.
-
-When the package is on Maven Central, this command installs it. Add this dependency (version 0.1.2):
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-fluid-compressible</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-For Gradle:
-
-```groovy
-implementation("com.ricemath:ricemath-fluid-compressible:0.1.2")
-```
 
 The jar includes Linux (glibc) x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64. Windows aarch64 is not bundled. Java has no package dependency.

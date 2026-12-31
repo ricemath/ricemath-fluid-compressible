@@ -8,7 +8,7 @@ This page is for the C library `capi/`. It is a static and a shared library with
 
 ## Install
 
-The C library is in this repository and in no package registry. Build it from a checkout. You need a Rust toolchain (version 1.85 or newer) and a C99 compiler.
+Build the C library from this repository. You need a Rust toolchain (version 1.85 or newer) and a C99 compiler.
 
 ```sh
 cargo build --release -p ricemath-fluid-compressible-capi
@@ -2668,9 +2668,9 @@ Newest first. Only what a user of the C library can see.
 
 ### Unreleased
 
-- The C library is new. It is a static and a shared library with the header `capi/include/ricemath_fluid_compressible.h`. Every function is there in `f64` and `f32`. It is in this repository and in no package registry. Build it from a checkout, as the [Install](#install) section shows.
+- The C library provides static and shared libraries and the header `capi/include/ricemath_fluid_compressible.h`. Every function is available in `f64` and `f32`. Build from this repository as the [Install](#install) section shows.
 
-The Rust crate has releases 0.1.0 and 0.1.1 on crates.io (both on 2026-12-08). The C library has no release of its own yet. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
+The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
 
 ## Help
 
