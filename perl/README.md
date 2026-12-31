@@ -18,6 +18,12 @@ cpanm Math::RiceMath::FluidCompressible
 If the registry does not have this version, build it from the source using the
 [source steps](https://github.com/ricemath/ricemath-fluid-compressible/blob/HEAD/docs/perl.md#install).
 
+```sh
+cargo build --release -p ricemath-fluid-compressible-capi
+export PERL5LIB="$PWD/perl/lib"
+export RICEMATH_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
+```
+
 On macOS the file is a `.dylib`. On Windows the file is a `.dll`.
 
 ## Example

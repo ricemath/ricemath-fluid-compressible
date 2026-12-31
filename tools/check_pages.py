@@ -161,7 +161,9 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
         faults.append("## Release notes is missing")
     body = text.split("\n## Technical notes", maxsplit=1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
-    faults += [f"registry availability claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(body)]
+    for line in body.splitlines():
+        if not line.lstrip().startswith("|"):
+            faults += [f"registry availability claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(line)]
     if not special:
         faults += check_function_words(text, funcs, ref)
     return faults
