@@ -214,6 +214,15 @@ fn pipeline_functions() {
         sweeps! {
             pipeline_flow(a = 0.6, b = 288.0, c = 1.0e5, d = 0.5, e = 5.0e6, g = 4.0e6) => pipeline_flow(f, &input([a, b, c, d, e, g]));
             pipeline_flow(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0) => pipeline_flow(f, &input_rest([a, b, c, d, e]));
+            pipeline_flow_all(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0) => {
+                let mut out = [0.0; 8];
+                pipeline_flow_all(&input_rest([a, b, c, d, e]), &mut out).map(|()| out)
+            };
+            pipeline_inlet_pressure(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0, h = q) => pipeline_inlet_pressure(f, &input_rest([a, b, c, d, e]), h);
+            pipeline_outlet_pressure(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0, h = q) => pipeline_outlet_pressure(f, &input_rest([a, b, c, d, e]), h);
+            pipeline_length(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0, h = q) => pipeline_length(f, &input_rest([a, b, c, d, e]), h);
+            pipeline_diameter(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0, h = q) => pipeline_diameter(f, &input_rest([a, b, c, d, e]), h);
+            pipeline_flow_budget(a = 1.0, b = 1.0, c = 1.0e-5, d = 288.7, e = 101_325.0) => pipeline_flow_budget(f, &input_rest([a, b, c, d, e]), &PipelineStdDev::exact());
             pipeline_flow_all(a = 0.6, b = 288.0, c = 1.0e5, d = 0.5, e = 5.0e6, g = 4.0e6) => {
                 let mut out = [0.0; 8];
                 pipeline_flow_all(&input([a, b, c, d, e, g]), &mut out).map(|()| out)
