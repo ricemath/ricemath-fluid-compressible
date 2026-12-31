@@ -69,7 +69,7 @@ def main(argv: list[str]) -> int:
     files: list[tuple[str, bytes]] = [
         (f"{PACKAGE}/{path.name}", path.read_bytes())
         for path in sorted(source.iterdir())
-        if path.is_file() and (path.suffix in {".py", ".pyi"} or path.name == "py.typed")
+        if path.is_file() and (path.suffix in {".py", ".pyi"} or path.name in {"py.typed", "assistant.json"})
     ]
     suffix = ".pyd" if sys.platform == "win32" else ".abi3.so"
     files.append((f"{PACKAGE}/_native_pyo3{suffix}", native.read_bytes()))

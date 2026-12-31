@@ -1,0 +1,1 @@
+- Add assistant descriptions and executable examples for the 50 root Python functions, with 40 plain-language search questions and installed-wheel resource checks.
