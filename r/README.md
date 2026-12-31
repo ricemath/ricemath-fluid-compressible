@@ -8,7 +8,9 @@ The library does the arithmetic of gas flow at high speed: isentropic flow, norm
 
 ## Install
 
-You need R, a C compiler and Rust. Get the source, build the C library, then install the package. Run these commands in the folder of the source:
+Install the package with `install.packages("ricemathfluidcompressible")`.
+
+If the registry does not have this version, build it from the source. You need R, a C compiler and Rust. Run these commands in the folder of the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-compressible
@@ -16,8 +18,6 @@ cd ricemath-fluid-compressible
 cargo build --release -p ricemath-fluid-compressible-capi
 R CMD INSTALL --preclean --clean r
 ```
-
-The package is not on CRAN.
 
 ## Example
 

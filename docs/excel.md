@@ -8,7 +8,7 @@ In Excel you type a formula in a cell, for example `=COMPRESSIBLE.ISENTROPIC_PRE
 
 ## Install
 
-The library is in this repository only. It is in no package registry and not in the Office store. Build it from a checkout. There are two add-ins. Both use the same names. Load only one of them.
+Build the add-in from a repository checkout. There are two add-ins. Both use the same names. Load only one of them.
 
 | | Office add-in | XLL add-in |
 | --- | --- | --- |
@@ -3982,7 +3982,7 @@ The nozzle-flow, compressor-work and pipeline-formula functions (29 functions) a
 
 ## Release notes
 
-- **Unreleased:** The library can be used from Excel. There is an Office add-in and an XLL add-in. Both are in this repository and in no package registry. Build them from a checkout.
+- **Available from source:** The library can be used from Excel through an Office add-in and an XLL add-in. Build them from a checkout using the steps above.
 - Releases of other languages: see the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
 
 ## Help

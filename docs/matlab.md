@@ -8,7 +8,7 @@ This page is for MATLAB and Octave. The package is `ricemath.fluidcompressible`.
 
 ## Install
 
-The package is in this repository. It is in no package registry, no File Exchange and no Octave package list. You build it from a checkout of the repository.
+Build the package from this repository. You need a checkout to compile the MEX gateway.
 
 **Supported versions and platforms:**
 
@@ -2493,7 +2493,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 ### Unreleased
 
-- MATLAB and Octave: the bindings are in this repository. They give all 50 functions and `version` through one MEX file. Build them from a checkout, as the Install section shows. There is no File Exchange or Octave package release yet. See the [C API page](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) for the number ranges of the C library.
+- MATLAB and Octave: the bindings provide all 50 functions and `version` through one MEX file. Build them from a checkout, as the Install section shows. See the [C API page](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md) for the number ranges of the C library.
 
 ### 0.1.0 for Rust (2026-12-08)
 

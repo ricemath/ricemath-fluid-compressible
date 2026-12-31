@@ -6,7 +6,7 @@
 
 This package lets a Swift 6 program on Linux call the gas flow formulas of the ricemath fluid compressible library. It does the arithmetic of gas that moves at high speed: nozzles, shock fronts, expansion fans, friction in ducts, heating in ducts, pipelines and compressors. It calls the C library of this project. The Swift code has no other dependency.
 
-This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. The package is not in a package index: you build it from this repository.
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. Use a local repository checkout for the Swift package.
 
 ## Install
 
