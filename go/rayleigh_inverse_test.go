@@ -179,7 +179,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 				continue
 			}
 			if name != "Error" && name != "Float" && name != "Regime" && name != "ShockBranch" &&
-				!rustResultTypes[name] {
+				name != "ExactNumber" && name != "Fraction" && !rustResultTypes[name] {
 				rust[name] = true
 			}
 		}
