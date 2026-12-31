@@ -1589,7 +1589,7 @@ fn manifest_has_only_libm() {
     assert_eq!(
         deps,
         [
-            "libm = \"0.2\"",
+            "libm = \"=0.2.16\"",
             "num_core = { package = \"ricemath-core\", version = \"0.1.3\" }"
         ]
     );
