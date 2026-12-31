@@ -817,3 +817,23 @@ test("nuget workflow only builds: no push step, no key, artifact nuget-package, 
     .filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
     assert.match(line, /@[a-f0-9]{40} # \S/, line);
 });
+
+test("gate retains the standalone Python wheel builder check", () => {
+  const start = gate.indexOf('step "Python: wheel ');
+  const end = gate.indexOf('\nstep ', start + 1);
+  assert.notEqual(start, -1);
+  const block = gate.slice(start, end);
+  assert.match(
+    block,
+    /cargo build[^\n]*--manifest-path python\/pyo3\/Cargo\.toml[^\n]*--target-dir "\$WHEEL_TARGET"/,
+  );
+  assert.match(
+    block,
+    /python3 -I tools\/python\/build_wheel\.py "\$WHEEL_TARGET\/release\/lib_native_pyo3\.so" target\/release\/libricemath_fluid_compressible_capi\.so target\/wheels/,
+  );
+  assert.ok(
+    block.indexOf("tools/python/build_wheel.py") <
+      block.indexOf("tools/python/check_wheel_licences.py"),
+  );
+  assert.match(block, /maturin build --offline --release --locked/);
+});
