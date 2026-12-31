@@ -185,29 +185,18 @@ normal_shock_total_pressure_ratio_f32_propagate: ada cobol csharp excel excel-xl
 normal_shock_total_pressure_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 normal_shock_total_pressure_ratio_propagate: ada excel excel-xll matlab perl
 normal_shock_total_pressure_ratio_u: ada csharp java matlab perl r wasm
-nozzle_characteristic_velocity: ada wasm
 nozzle_characteristic_velocity_f32: ada excel excel-xll go matlab perl wasm
-nozzle_choked_flow_parameter: ada wasm
 nozzle_choked_flow_parameter_f32: ada excel excel-xll go matlab perl wasm
-nozzle_choked_mass_flow: ada wasm
 nozzle_choked_mass_flow_f32: ada excel excel-xll go matlab perl wasm
-nozzle_critical_pressure_ratio: ada wasm
 nozzle_critical_pressure_ratio_f32: ada excel excel-xll go matlab perl wasm
-nozzle_discharge_mass_flow: ada wasm
 nozzle_discharge_mass_flow_f32: ada excel excel-xll go matlab perl wasm
-nozzle_mass_flow: ada wasm
 nozzle_mass_flow_f32: ada excel excel-xll go matlab perl wasm
-nozzle_mass_flow_parameter: ada wasm
 nozzle_mass_flow_parameter_f32: ada excel excel-xll go matlab perl wasm
 nozzle_pressure_ratios_f32: ada excel excel-xll go matlab perl wasm
 nozzle_regime_f32: ada excel excel-xll go matlab perl wasm
 nozzle_shock_location_f32: ada excel excel-xll go matlab perl wasm
-nozzle_specific_impulse: ada wasm
 nozzle_specific_impulse_f32: ada excel excel-xll go matlab perl wasm
-nozzle_throat_area_for_mass_flow: ada wasm
 nozzle_throat_area_for_mass_flow_f32: ada excel excel-xll go matlab perl wasm
-nozzle_thrust: ada wasm
-nozzle_thrust_coefficient: ada wasm
 nozzle_thrust_coefficient_f32: ada excel excel-xll go matlab perl wasm
 nozzle_thrust_f32: ada excel excel-xll go matlab perl wasm
 oblique_shock_deflection_f32: ada cobol excel excel-xll matlab wasm
@@ -251,7 +240,6 @@ oblique_shock_wave_angle_f32_u: ada cobol csharp excel excel-xll fortran go java
 oblique_shock_wave_angle_propagate: ada excel excel-xll matlab perl
 oblique_shock_wave_angle_u: ada csharp java matlab perl r wasm
 pipeline_diameter_f32: ada cobol excel excel-xll go matlab perl wasm
-pipeline_flow_all: wasm
 pipeline_flow_all_f32: ada cobol excel excel-xll go matlab perl wasm
 pipeline_flow_f32: ada cobol excel excel-xll go matlab perl wasm
 pipeline_inlet_pressure_f32: ada cobol excel excel-xll go matlab perl wasm
@@ -330,8 +318,6 @@ shock_polar_velocity_f32_propagate: ada cobol csharp excel excel-xll fortran go 
 shock_polar_velocity_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 shock_polar_velocity_propagate: ada excel excel-xll fortran matlab perl r wasm
 shock_polar_velocity_u: ada csharp excel fortran java matlab perl r wasm
-u_status_name: ada cobol csharp excel excel-xll fortran go java
-version: excel-xll
 vibrational_gamma_f32: ada cobol excel excel-xll go matlab wasm
 vibrational_gamma_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
 vibrational_gamma_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm

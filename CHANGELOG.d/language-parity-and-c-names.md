@@ -1,0 +1,1 @@
+- Compare language function names with every C header and compare the headers with shared library exports; record shrinking language gaps and explain alternate names on the language coverage page.
