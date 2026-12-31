@@ -20,10 +20,11 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls java javac dotnet kotlinc kotlin php swift maturin nm pkg-config pyright qemu-aarch64 mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
+  "aarch64-unknown-linux-gnu",
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",
   "x86_64-pc-windows-gnu",
@@ -40,6 +41,7 @@ function sandbox(run) {
 
 function runGate({
   missingTool,
+  missingTools = [],
   missingTarget,
   rustupFails,
   missingModule,
@@ -62,7 +64,7 @@ function runGate({
         mkdirSync(join(js, "node_modules", name), { recursive: true });
     }
     for (const tool of [...tools, "eslint", "prettier"]) {
-      if (tool === missingTool || tool === missingJs) continue;
+      if (tool === missingTool || missingTools.includes(tool) || tool === missingJs) continue;
       let body = "exit 0";
       if (tool === "cargo")
         body = `if [[ "$2" == --version ]]; then
@@ -92,7 +94,7 @@ function failsEarly(options, message) {
   const result = runGate(options);
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(
     result.stdout + result.stderr,
     /SKIPPED|GATE GREEN|unexpected cargo invocation/,
@@ -101,13 +103,13 @@ function failsEarly(options, message) {
 
 for (const tool of tools)
   test(`missing tool ${tool}`, () => {
-    failsEarly({ missingTool: tool }, `required tool ${tool} is not installed`);
+    failsEarly({ missingTool: tool }, `MISSING TOOL: ${tool}`);
   });
 for (const target of targets)
   test(`missing target ${target}`, () => {
     failsEarly(
       { missingTarget: target },
-      `required Rust target ${target} is not installed (rustup target add ${target})`,
+      `MISSING TOOL: Rust target ${target}`,
     );
   });
 test("rustup failure", () =>
@@ -116,7 +118,7 @@ for (const name of ["FFI::Platypus", "Test2::V0"])
   test(`missing Perl module ${name}`, () => {
     failsEarly(
       { missingModule: name },
-      `required Perl module ${name} is missing`,
+      `MISSING TOOL: Perl module ${name}`,
     );
   });
 for (const [command, component] of [
@@ -126,7 +128,7 @@ for (const [command, component] of [
   test(`missing ${component}`, () => {
     failsEarly(
       { missingComponent: command },
-      `required Rust component ${component} is not installed`,
+      `MISSING TOOL: Rust component ${component}`,
     );
   });
 for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
@@ -134,8 +136,8 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     failsEarly(
       { missingJs: name },
       name.startsWith("@") || name === "typescript-eslint"
-        ? `required Office.js package ${name} is missing`
-        : `required tool ${name} is not installed`,
+        ? `MISSING TOOL: Office.js package ${name}`
+        : `MISSING TOOL: ${name}`,
     );
   });
 
@@ -228,16 +230,17 @@ for (const [name, lines, status] of [
 ])
   test(name, () => assert.equal(checkPins(lines).status, status));
 
-test("only repository-file skips remain", () => {
-  for (const line of gate
-    .split("\n")
-    .filter((line) => line.includes("SKIPPED:"))) {
-    assert.match(
-      line,
-      /SKIPPED: (no C files|no JavaScript files|excel\/tools\/addin\.mjs is not present|excel\/manifest\.xml is not present|qemu-aarch64, aarch64-linux-gnu-gcc or target)/,
-    );
-  }
+test("gate has no missing-tool skips", () => {
+  assert.doesNotMatch(gate, /SKIPPED|ada_skip|source package check is skipped/);
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|xll_ready/);
+});
+
+test("all missing programs are reported together", () => {
+  const result = runGate({ missingTools: ["cc", "maturin", "gnatcheck"] });
+  assert.equal(result.status, 1);
+  for (const name of ["cc", "maturin", "gnatcheck"])
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
+  assert.doesNotMatch(result.stdout, /GATE GREEN|==/);
 });
 
 test("repository workflows pass the gate pin check", () => {
