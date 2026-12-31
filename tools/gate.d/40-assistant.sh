@@ -4,4 +4,5 @@ PYTHONPATH=python python3 tools/check_assistant.py pyrmathfluidcompressible --se
 PYTHONPATH=python python3 tools/check_assistant.py pyrmathfluidcompressible
 PYTHONPATH=python node tests/assistant.mjs
 # Check the installed wheel as well as the source package, including compiled exports.
-env -u PYTHONPATH ASSISTANT_PYTHON="$PWD/target/wheel-venv/bin/python" node tests/assistant.mjs
+env -u PYTHONPATH -u RICEMATH_FLUID_COMPRESSIBLE_LIB \
+  ASSISTANT_PYTHON="$PWD/target/wheel-venv/bin/python" node tests/assistant.mjs
