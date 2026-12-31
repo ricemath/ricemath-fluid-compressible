@@ -43,15 +43,14 @@ with TemporaryDirectory() as folder:
 test('Given header and library names, When compared, Then both mismatch directions fail', () => {
   python(`
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
-from subprocess import CompletedProcess
+from unittest.mock import AsyncMock, patch
 with TemporaryDirectory() as folder:
     root = Path(folder)
     (root / 'capi/include').mkdir(parents=True)
     (root / 'capi/include/api.h').write_text('int rm_comp_alpha(void);')
-    with patch.object(c.subprocess, 'run', return_value=CompletedProcess([], 0, 'rm_comp_alpha T 0 1\\n')):
+    with patch.object(c, 'export_text', new=AsyncMock(return_value='rm_comp_alpha T 0 1\\n')):
         assert c.exports(root, 'library.so') == []
-    with patch.object(c.subprocess, 'run', return_value=CompletedProcess([], 0, 'rm_comp_beta T 0 1\\n')):
+    with patch.object(c, 'export_text', new=AsyncMock(return_value='rm_comp_beta T 0 1\\n')):
         assert c.exports(root, 'library.so') == [
             'rm_comp_alpha is in the header and not in the library',
             'rm_comp_beta is in the library and not in the header']

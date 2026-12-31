@@ -8,6 +8,7 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import re
 import subprocess
 import sys
@@ -168,13 +169,27 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+async def export_text(library: str) -> str:
+    """Read dynamic symbols with a bounded, argument-only process invocation."""
+    process = await asyncio.create_subprocess_exec(
+        "nm", "--dynamic", "--defined-only", "--format=posix", library,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=30)
+    except TimeoutError:
+        process.kill()
+        await process.communicate()
+        raise
+    if process.returncode:
+        raise subprocess.CalledProcessError(process.returncode, "nm", stdout, stderr)
+    return stdout.decode("utf-8")
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    done = subprocess.run(
-        ["/usr/bin/env", "nm", "--dynamic", "--defined-only", "--format=posix", library],
-        capture_output=True, text=True, check=True,
-    )
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    output = asyncio.run(export_text(library))
+    there = {x.split()[0] for x in output.splitlines() if x.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
