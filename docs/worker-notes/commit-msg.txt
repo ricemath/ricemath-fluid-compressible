@@ -1,0 +1,3 @@
+Format tests/lint_script.rs with cargo fmt
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
