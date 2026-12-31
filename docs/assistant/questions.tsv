@@ -1,0 +1,40 @@
+How much hotter is gas at rest than moving air?	isentropic_temperature_ratio
+How do I get pressure in a nozzle from the tank pressure?	isentropic_pressure_ratio
+What is the tank to static density ratio?	isentropic_density_ratio
+How large should the nozzle exit be compared with its throat?	isentropic_area_ratio
+What speed follows from tank pressure divided by static pressure?	isentropic_mach_from_pressure_ratio
+What speed goes with this nozzle exit to throat area ratio?	isentropic_mach_from_area_ratio
+How fast is gas downstream of a normal shock?	normal_shock_mach
+What pressure jump does a normal shock cause?	normal_shock_pressure_ratio
+How much does density rise through a square shock?	normal_shock_density_ratio
+What temperature jump does a normal shock cause?	normal_shock_temperature_ratio
+What stagnation pressure is lost through a normal shock?	normal_shock_total_pressure_ratio
+What would a supersonic pitot tube measure relative to static pressure?	normal_shock_pitot_ratio
+What upstream speed produces a measured shock pressure jump?	normal_shock_mach_from_pressure_ratio
+What speed before a normal shock gives this downstream speed?	normal_shock_mach_from_downstream_mach
+How far does a slanted shock turn the flow?	oblique_shock_deflection
+How fast is gas downstream of a slanted shock?	oblique_shock_downstream_mach
+What is the maximum wedge turn before shock detachment?	oblique_shock_max_deflection
+What wave angle occurs at the maximum wedge turn?	oblique_shock_max_deflection_wave_angle
+What slanted shock wave angle gives sonic downstream flow?	oblique_shock_sonic_wave_angle
+What wedge turn gives sonic downstream flow?	oblique_shock_sonic_deflection
+What weak shock wave angle fits my wedge turn?	oblique_shock_wave_angle
+What expansion angle brings sonic gas to a given speed?	prandtl_meyer_angle
+What is the limiting expansion turn at infinite speed?	prandtl_meyer_max_angle
+What speed follows from the expansion angle measured from sonic flow?	prandtl_meyer_mach
+How fast is gas after expanding around a convex corner?	expansion_fan_mach
+What angle does a faint pressure wave make in supersonic flow?	mach_angle
+What is the sonic temperature ratio in a friction duct?	fanno_temperature_ratio
+What is the sonic static pressure ratio in a friction duct?	fanno_pressure_ratio
+What is the sonic density ratio in a friction duct?	fanno_density_ratio
+What is the sonic velocity ratio in a friction duct?	fanno_velocity_ratio
+What is the sonic stagnation pressure ratio in a friction duct?	fanno_total_pressure_ratio
+How much friction length remains before the duct chokes?	fanno_friction_parameter
+What speed follows from friction length left before choking?	fanno_mach_from_friction_parameter
+What is the sonic static pressure ratio in a heated duct?	rayleigh_pressure_ratio
+What is the sonic static temperature ratio in a heated duct?	rayleigh_temperature_ratio
+What is the sonic density ratio in a heated duct?	rayleigh_density_ratio
+What is the sonic velocity ratio in a heated duct?	rayleigh_velocity_ratio
+What is the sonic stagnation temperature ratio in a heated duct?	rayleigh_total_temperature_ratio
+What is the sonic stagnation pressure ratio in a heated duct?	rayleigh_total_pressure_ratio
+What speed follows from heated duct total temperature relative to sonic conditions?	rayleigh_mach_from_total_temperature_ratio
