@@ -1,0 +1,1 @@
+- Add a worked examples page (docs/pages/examples.md) with three checked examples, and a README link.
