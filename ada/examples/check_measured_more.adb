@@ -93,6 +93,9 @@ procedure Check_Measured_More is
    end Verify;
 
    procedure Row (Line : String);
+   pragma Annotate
+     (Gnatcheck, Exempt_On, "Metrics_Cyclomatic_Complexity",
+      "one flat dispatch over the table columns of a reference row");
    procedure Row (Line : String) is
       Pos   : Positive := Line'First;
       Field : Natural := 0;
@@ -470,6 +473,7 @@ procedure Check_Measured_More is
       end if;
       end;
    end Row;
+   pragma Annotate (Gnatcheck, Exempt_Off, "Metrics_Cyclomatic_Complexity");
 begin
    Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
    while not Ada.Text_IO.End_Of_File (File) loop
