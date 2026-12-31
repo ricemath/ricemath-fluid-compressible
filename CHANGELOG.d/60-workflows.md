@@ -1,0 +1,1 @@
+- Workflows: `maven.yml` installs Temurin 25 with setup-java in each job that uses Java (the search over `JAVA_HOME*` names and the `jdk` command of `java/ci.mjs` are gone). `cpan.yml` installs `cpanm` and sets PERL5LIB in `GITHUB_ENV` before it calls `cpanm`. `tests/workflow_tools.rs` checks `LIB_` names, `cpanm`, `pytest` and Java setup in every workflow.
