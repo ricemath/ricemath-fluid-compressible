@@ -195,7 +195,7 @@ async def ruff_output(root: Path, paths: list[str]) -> bytes:
     """Run resolved Ruff without a shell, with repository paths after the option delimiter."""
     executable = shutil.which("ruff")
     if executable is None:
-        message = "ruff executable not found"
+        message = "MISSING TOOL: ruff"
         raise FileNotFoundError(message)
     process = await asyncio.create_subprocess_exec(
         executable,
@@ -340,7 +340,7 @@ def check_ruff_baseline(root: Path, fault: Callable[[str, str], None]) -> None:
             if not re.fullmatch(r"[A-Z]+[0-9]{3,4}", code):
                 fault("tools/lint/ruff-baseline.toml", "code prefixes are forbidden")
             pairs.add((name, code))
-    if shutil.which("ruff") and pairs != ruff_pairs(root):
+    if pairs != ruff_pairs(root):
         fault(
             "tools/lint/ruff-baseline.toml", "file/code pairs differ from strict Ruff findings"
         )
