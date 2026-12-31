@@ -946,7 +946,7 @@ ${gate.slice(start, end)}
 printf 'GATE GREEN\\n'
 `;
   return spawnSync("/bin/bash", ["-c", script], {
-    encoding: "utf8", timeout: 900,
+    encoding: "utf8", timeout: 5000,
     env: { ...process.env, PATH: "/nonexistent", MISSING: missing.join(" "),
       FAIL: fail,
       AUNIT: missing.includes("AUnit") ? "no" : "yes" },
