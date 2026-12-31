@@ -20,7 +20,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls java javac dotnet kotlinc kotlin php swift maturin nm pkg-config pyright qemu-aarch64 mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls java javac dotnet kotlinc php swift maturin nm pkg-config pyright qemu-aarch64 mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
 const targets = [
@@ -47,6 +47,10 @@ function runGate({
   missingModule,
   missingComponent,
   missingJs,
+  missingPython,
+  missingR,
+  missingAunit = false,
+  gnatcheckInOwnFolder = false,
 } = {}) {
   let result;
   sandbox((root) => {
@@ -76,9 +80,15 @@ exit 73`;
         body = rustupFails
           ? "exit 9"
           : `printf '%s\\n' ${targets.filter((t) => t !== missingTarget).join(" ")}`;
+      if (tool === "python3") body = `[[ "$2" != 'import ${missingPython}' ]]`;
+      if (tool === "Rscript") body = `[[ "$2" != 'library(${missingR})' ]]`;
+      if (tool === "gprls") body = missingAunit ? "exit 1" : "exit 0";
       if (tool === "perl") body = `[[ "$1" != '-M${missingModule}' ]]`;
-      writeFileSync(join(bin, tool), `#!/bin/bash\n${body}\n`);
-      chmodSync(join(bin, tool), 0o755);
+      const folder = tool === "gnatcheck" && gnatcheckInOwnFolder
+        ? join(root, ".local/opt/gnatcheck/gate-bin") : bin;
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, tool), `#!/bin/bash\n${body}\n`);
+      chmodSync(join(folder, tool), 0o755);
     }
     result = spawnSync("/bin/bash", ["tools/gate.sh"], {
       cwd: root,
@@ -141,6 +151,31 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     );
   });
 
+for (const name of ["pip", "pytest", "pytest_bdd"])
+  test(`missing Python module ${name}`, () => {
+    failsEarly({ missingPython: name }, `MISSING TOOL: Python module ${name}`);
+  });
+for (const name of ["testthat", "codetools"])
+  test(`missing R package ${name}`, () => {
+    failsEarly({ missingR: name }, `MISSING TOOL: R package ${name}`);
+  });
+test("missing AUnit", () => failsEarly({ missingAunit: true }, "MISSING TOOL: AUnit"));
+test("gnatcheck is found in its own folder before preflight", () => {
+  const result = runGate({ gnatcheckInOwnFolder: true });
+  assert.equal(result.status, 73, result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+});
+test("missing prerequisites of several kinds are reported together", () => {
+  const result = runGate({ missingTool: "cc", missingPython: "pytest",
+    missingR: "testthat", missingTarget: targets[0], missingModule: "Test2::V0",
+    missingComponent: "fmt", missingAunit: true, missingJs: "@types/node" });
+  assert.equal(result.status, 1, result.stderr);
+  for (const name of ["cc", "Python module pytest", "R package testthat",
+    `Rust target ${targets[0]}`, "Perl module Test2::V0", "Rust component rustfmt",
+    "AUnit", "Office.js package @types/node"])
+    assert.ok(result.stderr.includes(`MISSING TOOL: ${name}`), result.stderr);
+});
+
 const setup = readFileSync(new URL("./gate-setup.sh", import.meta.url), "utf8");
 // The shared gate image has every tool: the setup installs none of them.
 test("setup installs no tool", () => {
@@ -162,10 +197,7 @@ test("setup fetches every Cargo.lock of the repository", () => {
     cwd: new URL("../..", import.meta.url),
     encoding: "utf8",
   });
-  if (result.error) {
-    console.log(`SKIP: git cannot start: ${result.error.message}`);
-    return;
-  }
+  assert.equal(result.error, undefined, "MISSING TOOL: git");
   assert.equal(result.status, 0, result.stderr);
   const locks = result.stdout.split("\n").filter(Boolean);
   assert.ok(locks.includes("python/pyo3/Cargo.lock"), "pyo3 lock is missing");
@@ -256,14 +288,10 @@ test("repository workflows pass the gate pin check", () => {
 });
 
 function pythonTest(name, run) {
-  test(name, (context) => {
+  test(name, () => {
     const result = spawnSync("python3", ["--version"], { encoding: "utf8" });
-    if (result.error) {
-      const reason = `SKIP: python3 cannot start: ${result.error.message}`;
-      console.log(reason);
-      context.skip(reason);
-      return;
-    }
+    assert.equal(result.error, undefined, "MISSING TOOL: python3");
+    assert.equal(result.status, 0, result.stderr);
     run();
   });
 }
