@@ -261,8 +261,11 @@ def self_test() -> int:
     assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
     assert check_uncertain_guide(guide_ok + " PLAN.md")
     registry_claim = "The package is not on NuGet yet."
-    registry_faults = check_user_page("sample/README.md", good.replace("New.", registry_claim), funcs, ref)
-    assert registry_faults and "not on NuGet" in registry_faults[0]
+    registry_faults = check_user_page(
+        "sample/README.md", good.replace("New.", registry_claim), funcs, ref
+    )
+    assert registry_faults
+    assert "not on NuGet" in registry_faults[0]
     assert format_fault("sample/README.md", registry_faults[0]).startswith("FAIL sample/README.md:")
     prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
