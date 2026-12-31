@@ -1,7 +1,6 @@
 # Release 0.1.0: owner checklist
 
-Release 0.1.0 is prepared but not published. The owner performs the first publish.
-The repository still has `publish = false`; no publish command or tag was run for this release row.
+Release 0.1.0 package preparation checklist. The owner performs the publish steps below.
 
 1. Remove `publish = false` from `Cargo.toml` when ready to publish.
 2. Run `tools/gate.sh` and require its last line to be `GATE GREEN`.
@@ -136,7 +135,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 2. GitHub: repository settings, Environments: add environment `crates-io` with required reviewers.
 3. Later versions: set `version` in `Cargo.toml`, merge, and push the tag `v<version>`. The workflow
    `.github/workflows/release.yml` runs the gate, checks the tag, and publishes only a version that is
-   not on crates.io.
+   available on crates.io.
 
 Proof, run once (2026-12-07):
 

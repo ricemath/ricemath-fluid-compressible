@@ -40,6 +40,10 @@ REGISTRY_ABSENCE = re.compile(
     r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget(?:\.org)?|maven\s+central|npm|cpan|pypi|crates\.io)\b",
     re.IGNORECASE,
 )
+REGISTRY_STATUS = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?published|not\s+yet\s+available|no\s+(?:package\s+)?release\s+yet)\b",
+    re.IGNORECASE,
+)
 SPECIAL = ("functions.md", "under-construction.md")
 PREP = "<!-- package: in preparation -->"
 PAGES = [
@@ -167,6 +171,10 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
                 f"registry availability claim {m.group(0)!r}"
                 for m in REGISTRY_ABSENCE.finditer(line)
             ]
+            faults += [
+                f"registry availability claim {m.group(0)!r}"
+                for m in REGISTRY_STATUS.finditer(line)
+            ]
     if not special:
         faults += check_function_words(text, funcs, ref)
     return faults
@@ -267,6 +275,12 @@ def self_test() -> int:
     assert registry_faults
     assert "not on NuGet" in registry_faults[0]
     assert format_fault("sample/README.md", registry_faults[0]).startswith("FAIL sample/README.md:")
+    for claim in ("The package is not yet published.", "There is no package release yet."):
+        status_faults = check_user_page(
+            "sample/README.md", good.replace("New.", claim), funcs, ref
+        )
+        assert status_faults
+        assert "registry availability claim" in status_faults[0]
     prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
     assert not check_user_page("kotlin/README.md", prep, funcs, ref)

@@ -3982,7 +3982,7 @@ The nozzle-flow, compressor-work and pipeline-formula functions (29 functions) a
 
 ## Release notes
 
-- **Unreleased:** The library can be used from Excel. There is an Office add-in and an XLL add-in. Both are in this repository and in no package registry. Build them from a checkout.
+- **Available from source:** The library can be used from Excel through an Office add-in and an XLL add-in. Build them from a checkout using the steps above.
 - Releases of other languages: see the [full CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md).
 
 ## Help

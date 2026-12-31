@@ -3544,8 +3544,7 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md) has the full list.
 
-- **Unreleased:** the Perl distribution `Math::RiceMath::FluidCompressible` (version 0.1.2) is in this repository. It has all 50
-  functions in f64 and f32 and an error object for each failure. If the registry does not have this version, build it from a checkout, as the Install section shows.
+- **0.1.2:** the Perl distribution `Math::RiceMath::FluidCompressible` has all 50 functions in f64 and f32 and an error object for each failure.
 - **0.1.1 for Rust, Python and JavaScript (2026-12-08 to 2026-12-13):** these releases are for other languages. They do not change the Perl page.
 
 ## Help
