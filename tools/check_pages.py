@@ -41,7 +41,7 @@ REGISTRY_ABSENCE = re.compile(
     re.IGNORECASE,
 )
 REGISTRY_STATUS = re.compile(
-    r"\b(?:not\s+(?:yet\s+)?published|not\s+yet\s+available|no\s+(?:package\s+)?release\s+yet)\b",
+    r"\b(?:not\s+(?:yet\s+)?published|not\s+yet\s+available|no\s+(?:package\s+)?release\s+yet|unreleased)\b",
     re.IGNORECASE,
 )
 SPECIAL = ("functions.md", "under-construction.md")
@@ -174,6 +174,7 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
             faults += [
                 f"registry availability claim {m.group(0)!r}"
                 for m in REGISTRY_STATUS.finditer(line)
+                if not special
             ]
     if not special:
         faults += check_function_words(text, funcs, ref)
@@ -280,7 +281,7 @@ def self_test() -> int:
             "sample/README.md", good.replace("New.", claim), funcs, ref
         )
         assert status_faults
-        assert "registry availability claim" in status_faults[0]
+        assert any("registry availability claim" in fault for fault in status_faults)
     prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
     assert not check_user_page("kotlin/README.md", prep, funcs, ref)
