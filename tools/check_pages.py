@@ -36,6 +36,10 @@ FOOTER = (
 MARK = "<!-- user-page -->"
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"]
 BANNED += ["route O", "route X", "not yet published", "names no overlap"]
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget(?:\.org)?|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+    re.IGNORECASE,
+)
 SPECIAL = ("functions.md", "under-construction.md")
 PREP = "<!-- package: in preparation -->"
 PAGES = [
@@ -157,6 +161,7 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
         faults.append("## Release notes is missing")
     body = text.split("\n## Technical notes", maxsplit=1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
+    faults += [f"registry availability claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(body)]
     if not special:
         faults += check_function_words(text, funcs, ref)
     return faults
@@ -245,6 +250,8 @@ def self_test() -> int:
     assert not check_uncertain_guide(guide_ok)
     assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
     assert check_uncertain_guide(guide_ok + " PLAN.md")
+    registry_claim = "The package is not on NuGet yet."
+    assert any("not on NuGet" in fault for fault in check_user_page("a.md", good.replace("New.", registry_claim), funcs, ref))
     prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
     assert not check_user_page("kotlin/README.md", prep, funcs, ref)
