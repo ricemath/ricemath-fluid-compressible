@@ -36,7 +36,9 @@ fn read_folder(name: &str, extension: &str) -> String {
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
     let header = read_folder("capi/include", "h");
-    let register = read_folder("docs/bibliography/functions.d", "toml");
+    let register = read("docs/bibliography/functions.toml")
+        + "\n"
+        + &read_folder("docs/bibliography/functions.d", "toml");
     let exports = header
         .split(PREFIX)
         .skip(1)
