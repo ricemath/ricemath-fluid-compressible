@@ -41,7 +41,7 @@ REGISTRY_ABSENCE = re.compile(
     re.IGNORECASE,
 )
 REGISTRY_STATUS = re.compile(
-    r"\b(?:not\s+(?:yet\s+)?published|not\s+yet\s+available|no\s+(?:package\s+)?release\s+yet|unreleased)\b",
+    r"\b(?:not\s+(?:yet\s+)?published|not\s+yet\s+available|no\s+(?:package\s+)?release\s+yet)\b",
     re.IGNORECASE,
 )
 SPECIAL = ("functions.md", "under-construction.md")
