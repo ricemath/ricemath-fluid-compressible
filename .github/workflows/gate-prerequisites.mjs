@@ -820,7 +820,7 @@ test("nuget workflow only builds: no push step, no key, artifact nuget-package, 
 
 test("gate retains the standalone Python wheel builder check", () => {
   const start = gate.indexOf('step "Python: wheel ');
-  const end = gate.indexOf('\nstep ', start + 1);
+  const end = gate.indexOf("\nstep ", start + 1);
   assert.notEqual(start, -1);
   const block = gate.slice(start, end);
   assert.match(
