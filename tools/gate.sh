@@ -53,7 +53,7 @@ require_tools() {
     done
   fi
   if command -v python3 >/dev/null 2>&1; then
-    for package in pip pytest pytest_bdd; do
+    for package in pip pytest pytest_bdd venv; do
       python3 -c "import $package" >/dev/null 2>&1 || { printf 'MISSING TOOL: Python module %s\n' "$package" >&2; missing=1; }
     done
   fi
@@ -65,6 +65,9 @@ require_tools() {
   if command -v gprls >/dev/null 2>&1; then
     gprls -P aunit >/dev/null 2>&1 || { printf 'MISSING TOOL: AUnit\n' >&2; missing=1; }
   fi
+  if command -v php >/dev/null 2>&1; then
+    php -r 'exit(extension_loaded("ffi") ? 0 : 1);' >/dev/null 2>&1 || { printf 'MISSING TOOL: PHP extension ffi\n' >&2; missing=1; }
+  fi
   for package in @types/node typescript-eslint; do
     [ -d "$JS_TOOLS/node_modules/$package" ] || { printf 'MISSING TOOL: Office.js package %s\n' "$package" >&2; missing=1; }
   done
@@ -72,7 +75,7 @@ require_tools() {
 }
 export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 require_tools aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck dotnet eslint \
-  fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint \
+  git fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint \
   gprbuild gprls java javac kotlinc maturin mh_lint mh_metric mh_style mkoctfile nm node octave \
   perl perlcritic perltidy php pkg-config podchecker prettier prove pyright python3 qemu-aarch64 \
   R Rscript ruff rustup staticcheck swift tsc wine x86_64-w64-mingw32-gcc
@@ -379,7 +382,7 @@ try:
         found = shutil.which(tool)
         if found is None:
             if tool in ("cargo", "rustc", "cc"):
-                sys.exit(f"package test: {tool} is missing")
+                sys.exit(f"MISSING TOOL: {tool}")
             continue
         real[tool] = found
     bin_dir = os.path.join(work, "bin")
@@ -835,32 +838,31 @@ if python3 -I tools/gen_keep.py --check --file target/keep-check/keep.rs >/dev/n
 fi
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --no-default-features --features free-threaded
 require_tool maturin
-  sdist_started=$SECONDS
-  python3 -c "import shutil; shutil.rmtree('target/sdist-out', ignore_errors=True)"
-  bash tools/python/build_sdist.sh target/sdist-out
-  python3 -I - target/sdist-out <<'PY_SDIST'
+sdist_started=$SECONDS
+python3 -c "import shutil; shutil.rmtree('target/sdist-out', ignore_errors=True)"
+bash tools/python/build_sdist.sh target/sdist-out
+python3 -I - target/sdist-out <<'PY_SDIST'
 import sys
 import tarfile
 from pathlib import Path
 
 archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
-    sys.exit(f"source package: expected one archive, found {len(archives)}")
+  sys.exit(f"source package: expected one archive, found {len(archives)}")
 with tarfile.open(archives[0]) as archive:
-    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+  names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
 for forbidden in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
-    bad = [n for n in names if n.endswith(forbidden)]
-    if bad:
-        sys.exit(f"source package holds a built file: {bad[0]}")
+  bad = [n for n in names if n.endswith(forbidden)]
+  if bad:
+      sys.exit(f"source package holds a built file: {bad[0]}")
 for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
-    if needed not in names:
-        sys.exit(f"source package lacks {needed}")
+             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+  if needed not in names:
+      sys.exit(f"source package lacks {needed}")
 print("source package:", len(names), "files, Rust sources, lock files and licences, no built library")
 PY_SDIST
-  bash tools/python/sdist_install_check.sh target/sdist-out target/wasm/fixture_results.tsv
-  [ $((SECONDS - sdist_started)) -lt 120 ] || fail "the source package check took more than 2 minutes"
-
+bash tools/python/sdist_install_check.sh target/sdist-out target/wasm/fixture_results.tsv
+[ $((SECONDS - sdist_started)) -lt 120 ] || fail "the source package check took more than 2 minutes"
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 

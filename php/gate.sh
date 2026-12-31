@@ -10,7 +10,7 @@ if ! php -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
   exit 1
 fi
 if ! php -r 'exit(extension_loaded("ffi") ? 0 : 1);'; then
-  echo 'PHP: extension_loaded("ffi") is false' >&2
+  echo "MISSING TOOL: PHP extension ffi" >&2
   exit 1
 fi
 

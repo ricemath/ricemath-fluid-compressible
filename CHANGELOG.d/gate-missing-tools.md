@@ -1,0 +1,1 @@
+- Fail the gate before builds when required programs, Rust targets or language modules are missing; report all missing prerequisites together. Missing Ada, NEON and language tools no longer skip checks.
