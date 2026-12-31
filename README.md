@@ -143,6 +143,8 @@ The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/m
 
 Click a name to go to its section.
 
+- [`ExactNumber`](#exactnumber): the input types of the `_ratio` forms: integers of 32 and 64 bits, `Fraction` and a pair of `i64`. Refused, not rounded, when `f64` cannot hold the number.
+- [`Fraction`](#fraction): an exact ratio of two `i128` numbers, the exact input of the `_ratio` forms.
 - [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
 - [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
 - [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Scalar, AVX2 or NEON.
