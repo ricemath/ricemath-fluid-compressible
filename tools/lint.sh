@@ -46,7 +46,8 @@ lint_go() {
 }
 
 lint_ada() {
-    for p in $(files ada '*.gpr'); do
+    # The project of the library; the tests project needs AUnit, which this script does not need.
+    for p in ada/ricemath_fluid_compressible.gpr ada/examples/examples.gpr; do
         gnatcheck -P "$p" -U -o "$OUT/gnatcheck.out" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
     done
 }
