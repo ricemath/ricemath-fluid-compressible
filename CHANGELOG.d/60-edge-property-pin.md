@@ -3,3 +3,4 @@
 - Fixed: the pipeline functions (Rust, Go and Ada) gave a number when a field that the formula or the solve does not use (viscosity, length, diameter, p1 or p2) was NaN. They now give an invalid input error that names the field.
 - Tests: read both the joined bibliography register and its parts for API coverage; add 2000-case cone and shock-polar laws, and run the pipeline law on 2000 inputs. Keep the cone inverse law as well.
 - Go: use the shared NaN predicate in pipeline checks so gocritic accepts them; regression tests cover ignored NaN fields for both float types.
+- Tests: sweep the remaining five pipeline input fields in the inverse functions, multi-flow call, and budget call as well as the plain flow.
