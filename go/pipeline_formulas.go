@@ -119,6 +119,12 @@ func pipeCheck[T Float](f PipelineFormula, i PipelineInput[T], skip uint8) error
 			}
 		}
 	}
+	// A formula or a solve may ignore a field, but NaN is never a valid input.
+	for _, e := range []nv{{"length", i.Length, 0}, {"diameter", i.Diameter, 0}, {"p1", i.P1, 0}, {"p2", i.P2, 0}, {"viscosity", i.Viscosity, 0}} {
+		if isNaN(e.v) {
+			return &InvalidInputError{Name: e.n, Reason: "must not be NaN"}
+		}
+	}
 	if skip&(pipeSkipP1|pipeSkipP2) == 0 {
 		return check("p2", "must be less than p1", i.P2 < i.P1)
 	}

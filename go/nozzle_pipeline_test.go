@@ -261,6 +261,43 @@ func TestPipelineFlowAllAndInvalid(t *testing.T) {
 	}
 }
 
+// Given NaN in a field ignored by a pipeline calculation, when it runs, then it names that invalid field.
+func TestPipelineIgnoredFieldsRejectNaN(t *testing.T) {
+	pipelineIgnoredFieldsRejectNaN[float32](t)
+	pipelineIgnoredFieldsRejectNaN[float64](t)
+}
+
+func pipelineIgnoredFieldsRejectNaN[T Float](t *testing.T) {
+	t.Helper()
+	i := NewPipelineInput[T](0.693, 277.15, 160000, 0.340, 9.0e6, 2.0e6)
+	q, err := PipelineFlow(PipelineWeymouth, i)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := i
+	bad.Viscosity = T(math.NaN())
+	_, err = PipelineFlow(PipelineWeymouth, bad)
+	wantInvalid(t, err, "viscosity")
+	_, err = PipelineFlowAll(bad)
+	wantInvalid(t, err, "viscosity")
+	bad = i
+	bad.P1 = T(math.NaN())
+	_, err = PipelineInletPressure(PipelineWeymouth, bad, q)
+	wantInvalid(t, err, "p1")
+	bad = i
+	bad.P2 = T(math.NaN())
+	_, err = PipelineOutletPressure(PipelineWeymouth, bad, q)
+	wantInvalid(t, err, "p2")
+	bad = i
+	bad.Length = T(math.NaN())
+	_, err = PipelineLength(PipelineWeymouth, bad, q)
+	wantInvalid(t, err, "length")
+	bad = i
+	bad.Diameter = T(math.NaN())
+	_, err = PipelineDiameter(PipelineWeymouth, bad, q)
+	wantInvalid(t, err, "diameter")
+}
+
 // Given the compression reference values, when each function runs, then it agrees with tests/compression.rs.
 func TestCompressionReference(t *testing.T) {
 	v, err := IsothermalWorkCompression(1e5, 1e6, 300.0, 1.0)

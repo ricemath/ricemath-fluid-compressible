@@ -1,0 +1,6 @@
+- libm: the version is exact (`=0.2.16`) in `Cargo.toml`, and a test of the plain calls reads it. All ricemath libraries use this one version. No result changes.
+- Tests: `tests/edge_inputs.rs` puts NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function. `tests/properties.rs` checks laws with a fixed seed. `tests/api_names.rs` checks that each plain function is in the pins, in the edge test and in the validation report (or in `docs/validation-gaps.tsv`). The pins of the nozzle, compression, pipe flow and pipeline functions are new.
+- Fixed: the pipeline functions (Rust, Go and Ada) gave a number when a field that the formula or the solve does not use (viscosity, length, diameter, p1 or p2) was NaN. They now give an invalid input error that names the field.
+- Tests: read both the joined bibliography register and its parts for API coverage; add 2000-case cone and shock-polar laws, and run the pipeline law on 2000 inputs. Keep the cone inverse law as well.
+- Go: use the shared NaN predicate in pipeline checks so gocritic accepts them; regression tests cover ignored NaN fields for both float types.
+- Tests: sweep the remaining five pipeline input fields in the inverse functions, multi-flow call, and budget call as well as the plain flow.
