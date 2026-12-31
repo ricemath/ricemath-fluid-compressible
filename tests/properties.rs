@@ -234,9 +234,7 @@ fn oblique_shock_normal_component_follows_the_normal_shock() {
 
 #[test]
 fn conical_shock_cone_angle_is_below_the_wave_angle_and_the_wave_angle_is_recovered() {
-    // Each case solves the cone flow three times, so this law has fewer cases.
-    law_cases(
-        120,
+    law(
         12,
         [(1.2, 1.67), (2.0, 6.0), (0.05, 0.95)],
         |[g, m, u]| {
@@ -398,7 +396,7 @@ fn pipeline_flow_is_linear_in_efficiency_and_inverts_in_pressure_length_and_diam
         (3.0e6, 8.0e6),
         (0.5, 0.9),
     ];
-    law_cases(250, 19, limits, |[sg, t, l, d, p1, share]| {
+    law(19, limits, |[sg, t, l, d, p1, share]| {
         let input = PipelineInput::new(sg, t, l, d, p1, share * p1);
         for f in PIPELINE_FORMULAS {
             let q = pipeline_flow(f, &input).unwrap();
@@ -464,5 +462,20 @@ fn batch_results_equal_the_scalar_results_bit_for_bit() {
         isentropic_temperature_ratio_batch(&[g], &[m], &mut out).unwrap();
         let scalar = isentropic_temperature_ratio(g, m).unwrap();
         assert_eq!(out[0].unwrap().to_bits(), scalar.to_bits());
+    });
+}
+
+#[test]
+fn shock_polar_velocity_and_pressure_have_the_same_deflection() {
+    use ricemath_fluid_compressible::shock_polar::{shock_polar_pressure, shock_polar_velocity};
+
+    // Both polars describe the same flow direction; C9 bounds the forward relations.
+    law(23, [(1.1, 1.67), (1.5, 6.0), (0.1, 0.9)], |[g, m, share]| {
+        let mu = libm::asin(1.0 / m);
+        let beta = mu + share * (core::f64::consts::FRAC_PI_2 - mu);
+        let (u, v) = shock_polar_velocity(g, m, beta).unwrap();
+        let (theta, pressure) = shock_polar_pressure(g, m, beta).unwrap();
+        close("polar deflection", libm::atan2(v, u), theta, IDENTITY);
+        assert!(pressure > 1.0, "polar pressure at {g} {m} {beta}: {pressure}");
     });
 }
