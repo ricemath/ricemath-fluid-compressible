@@ -3,3 +3,4 @@
 - Check: num_core dependency present? error.rs API. Run focused cargo tests only (no tools/gate.sh).
 - wrote src/number.rs (Error::InvalidInput/NoValue mapped); next: lib.rs wiring, test
 - README and CHANGELOG.d part written; next: join changelog? clippy
+- python/pyo3 Cargo.toml + lock updated via cargo metadata; gate not run
