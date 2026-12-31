@@ -8,7 +8,6 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
-  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,7 +19,7 @@ const gate = readFileSync(
   "utf8",
 );
 const tools =
-  "aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc git gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls java javac dotnet kotlinc php swift maturin nm pkg-config pyright qemu-aarch64 mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
+  "aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc git gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint gprbuild gprls java javac dotnet kotlinc php swift maturin nm pkg-config pyright qemu-aarch64 mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc awk basename cat cmp cp diff dirname env find grep head make mkdir mktemp nice rm sed sort tail tar timeout touch uname xargs rustc".split(
     " ",
   );
 const targets = [
@@ -62,7 +61,6 @@ function runGate({
       new URL("../../tools/gate.sh", import.meta.url),
       join(root, "tools/gate.sh"),
     );
-    symlinkSync("/usr/bin/dirname", join(bin, "dirname"));
     const js = join(root, "js");
     for (const name of ["@types/node", "typescript-eslint"]) {
       if (name !== missingJs)
@@ -76,6 +74,7 @@ function runGate({
       )
         continue;
       let body = "exit 0";
+      if (tool === "dirname") body = '/usr/bin/dirname "$@"';
       if (tool === "cargo")
         body = `if [[ "$2" == --version ]]; then
   [[ "$1" != '${missingComponent}' ]]; exit $?

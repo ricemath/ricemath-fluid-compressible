@@ -6,7 +6,6 @@ set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 J="-j 2"
@@ -78,7 +77,9 @@ require_tools aarch64-linux-gnu-gcc bash c++ cargo cc clang-tidy cobc cppcheck d
   git fpm g++ gcc gfortran gnatcheck gnatformat gnatprove go gofmt gofumpt goimports golangci-lint \
   gprbuild gprls java javac kotlinc maturin mh_lint mh_metric mh_style mkoctfile nm node octave \
   perl perlcritic perltidy php pkg-config podchecker prettier prove pyright python3 qemu-aarch64 \
-  R Rscript ruff rustup staticcheck swift tsc wine x86_64-w64-mingw32-gcc
+  R Rscript ruff rustup staticcheck swift tsc wine x86_64-w64-mingw32-gcc \
+  awk basename cat cmp cp diff dirname env find grep head make mkdir mktemp nice rm sed sort tail tar timeout touch uname xargs rustc
+cd "$(dirname "$0")/.."
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -848,17 +849,17 @@ from pathlib import Path
 
 archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
 if len(archives) != 1:
-  sys.exit(f"source package: expected one archive, found {len(archives)}")
+    sys.exit(f"source package: expected one archive, found {len(archives)}")
 with tarfile.open(archives[0]) as archive:
-  names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
 for forbidden in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
-  bad = [n for n in names if n.endswith(forbidden)]
-  if bad:
-      sys.exit(f"source package holds a built file: {bad[0]}")
+    bad = [n for n in names if n.endswith(forbidden)]
+    if bad:
+        sys.exit(f"source package holds a built file: {bad[0]}")
 for needed in ("src/lib.rs", "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs",
-             "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
-  if needed not in names:
-      sys.exit(f"source package lacks {needed}")
+               "Cargo.lock", "python/pyo3/Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE"):
+    if needed not in names:
+        sys.exit(f"source package lacks {needed}")
 print("source package:", len(names), "files, Rust sources, lock files and licences, no built library")
 PY_SDIST
 bash tools/python/sdist_install_check.sh target/sdist-out target/wasm/fixture_results.tsv
