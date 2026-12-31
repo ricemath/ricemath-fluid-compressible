@@ -28,3 +28,8 @@ The language packages expose the flow functions with names that fit each languag
 | wasm | nozzle_specific_impulse | the name is `specificImpulse` in `nozzle.f64 (also nozzle.f32 for single precision)`. |
 | wasm | pipeline_flow_all | the name is `pipeline.f64.flowAll` (also `pipeline.f32.flowAll`). |
 | excel-xll | version | The XLL registers numeric worksheet computations through `xlAutoOpen`; C library version metadata is not registered as a worksheet function. |
+| ada | *_f32 | the name is the unsuffixed function in a generic package instantiated with `Float`, as in `Ricemath_Fluid_Compressible.Float_32`; the type selects single precision. |
+| ada | *_u | the name is the unsuffixed function overloaded on `Measured` inputs in the generic package; `Float` selects the `_f32_u` form. |
+| ada | *_propagate | the name is the unsuffixed function overloaded on `Measured` inputs with a `Correlation` argument in the generic package; `Float` selects the `_f32_propagate` form. |
+| wasm | *_f32 | the name is the same function under `f32` instead of `f64` in the returned JavaScript API, including the `highSpeed`, `pipeFlow`, `nozzle`, `compression` and `pipeline` groups. |
+| go | *_f32 | the name is the unsuffixed generic function instantiated with `[float32]`; the type argument selects single precision. |

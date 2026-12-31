@@ -65,3 +65,31 @@ assert c.check(set(), [('go', 'alpha', 'the name is Beta')], set())
 assert c.check({('go', 'alpha')}, [('go', 'alpha', 'the name is Beta')], set()) == []
 `);
 });
+
+
+test('Given the compiled C library, When checked, Then exports equal all headers', () => {
+  const result = spawnSync('python3', ['-I', 'tools/check_language_functions.py',
+    '--exports', 'target/release/libricemath_fluid_compressible_capi.so'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /languages: good/);
+});
+
+test('Given header comments and test sources, When scanned, Then they supply no functions', () => {
+  python(`
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    (root / 'capi/include').mkdir(parents=True)
+    (root / 'capi/include/api.h').write_text(
+        '/* rm_comp_hidden(void); */\n// rm_comp_comment(void);\n'
+        '#define EXAMPLE rm_comp_macro()\nint rm_comp_alpha(void);\n')
+    assert c.c_names(root) == {'rm_comp_alpha'}
+    (root / 'go/tests').mkdir(parents=True)
+    (root / 'go/alpha.go').write_text('func Alpha() {}')
+    (root / 'go/beta_test.go').write_text('func Beta() {}')
+    (root / 'go/tests/gamma.go').write_text('func Gamma() {}')
+    have = c.names(root, 'go')
+    assert 'alpha' in have
+    assert 'beta' not in have and 'gamma' not in have
+`);
+});
