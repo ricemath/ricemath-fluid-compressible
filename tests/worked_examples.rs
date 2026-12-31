@@ -1,8 +1,8 @@
 //! Checks that the worked examples page prints the results that the code gives.
 
 use ricemath_fluid_compressible::{
-    fanno_friction_parameter, fanno_pressure_ratio, normal_shock_mach,
-    normal_shock_pressure_ratio, normal_shock_temperature_ratio, prandtl_meyer_angle,
+    fanno_friction_parameter, fanno_pressure_ratio, normal_shock_mach, normal_shock_pressure_ratio,
+    normal_shock_temperature_ratio, prandtl_meyer_angle,
 };
 
 /// The three printed lines of docs/pages/examples.md, computed by the same calls as its Rust blocks.
