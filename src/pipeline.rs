@@ -391,6 +391,21 @@ fn check<T: Float>(f: PipelineFormula, i: &PipelineInput<T>, skip: u8) -> Result
     }
     check_positive("t_std", i.t_std)?;
     check_positive("p_std", i.p_std)?;
+    // A formula or a solve may ignore a field, but NaN is never a valid input.
+    for (name, x) in [
+        ("length", i.length),
+        ("diameter", i.diameter),
+        ("p1", i.p1),
+        ("p2", i.p2),
+        ("viscosity", i.viscosity),
+    ] {
+        if x.is_nan() {
+            return Err(Error::InvalidInput {
+                name,
+                reason: "must not be NaN",
+            });
+        }
+    }
     if skip & (SKIP_P1 | SKIP_P2) == 0 && i.p2 >= i.p1 {
         return Err(Error::InvalidInput {
             name: "p2",

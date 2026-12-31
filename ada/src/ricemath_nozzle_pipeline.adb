@@ -556,7 +556,7 @@ package body Ricemath_Nozzle_Pipeline is
         (Skip : Boolean; Prev : F.Result; Name : String; X : Real)
          return F.Result
       is (if Skip then Prev else Then_Positive (Prev, Name, X));
-      Head : constant F.Result :=
+      Head    : constant F.Result :=
         Maybe
           (Skip_D,
            Maybe
@@ -566,7 +566,7 @@ package body Ricemath_Nozzle_Pipeline is
               I.Length),
            "diameter",
            I.Diameter);
-      Mid  : constant F.Result :=
+      Mid     : constant F.Result :=
         Then_Positive
           (Then_Positive
              (Maybe (Skip_P2, Maybe (Skip_P1, Head, "p1", I.P1), "p2", I.P2),
@@ -574,16 +574,36 @@ package body Ricemath_Nozzle_Pipeline is
               I.Z_Avg),
            "efficiency",
            I.Efficiency);
-      Visc : constant F.Result :=
+      Visc    : constant F.Result :=
         Maybe (Par_Of (Formula).Mu = 0.0, Mid, "viscosity", I.Viscosity);
-      R    : constant F.Result :=
+      R       : constant F.Result :=
         Then_Positive
           (Then_Positive (Visc, "t_std", I.T_Std), "p_std", I.P_Std);
+      --  A formula or a solve may ignore a field, but NaN is never valid.
+      Not_Nan : constant F.Result :=
+        Then_Check
+          (Then_Check
+             (Then_Check
+                (Then_Check
+                   (Then_Check
+                      (R, I.Length = I.Length, "length", "must not be NaN"),
+                    I.Diameter = I.Diameter,
+                    "diameter",
+                    "must not be NaN"),
+                 I.P1 = I.P1,
+                 "p1",
+                 "must not be NaN"),
+              I.P2 = I.P2,
+              "p2",
+              "must not be NaN"),
+           I.Viscosity = I.Viscosity,
+           "viscosity",
+           "must not be NaN");
    begin
       if Skip_P1 or else Skip_P2 then
-         return R;
+         return Not_Nan;
       end if;
-      return Then_Check (R, I.P2 < I.P1, "p2", "must be less than p1");
+      return Then_Check (Not_Nan, I.P2 < I.P1, "p2", "must be less than p1");
    end Check_Pipe;
 
    function Dp2_Of (I : Pipeline_Input) return Real
