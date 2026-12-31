@@ -8,7 +8,7 @@ In Excel you type a formula in a cell, for example `=COMPRESSIBLE.ISENTROPIC_PRE
 
 ## Install
 
-The library is in this repository only. It is in no package registry and not in the Office store. Build it from a checkout. There are two add-ins. Both use the same names. Load only one of them.
+Build the add-in from a repository checkout. There are two add-ins. Both use the same names. Load only one of them.
 
 | | Office add-in | XLL add-in |
 | --- | --- | --- |
