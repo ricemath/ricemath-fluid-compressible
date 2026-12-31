@@ -128,6 +128,8 @@ For isentropic area, `A*` is the critical area. The gas has a constant `gamma`.
 
 ### Guides
 
+Worked examples from daily work are in [docs/pages/examples.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/pages/examples.md).
+
 The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/index.md) connects usual questions to these pages.
 
 The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/index.md) connects usual questions to these pages.
