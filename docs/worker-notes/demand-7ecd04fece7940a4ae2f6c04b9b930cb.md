@@ -1,0 +1,3 @@
+# Worker notes demand-7ecd04fece7940a4ae2f6c04b9b930cb
+- Plan: add src/number.rs from the task text, adapt to src/error.rs constructors, wire lib.rs, lint baseline, CHANGELOG line, README lines.
+- Check: num_core dependency present? error.rs API. Run focused cargo tests only (no tools/gate.sh).
