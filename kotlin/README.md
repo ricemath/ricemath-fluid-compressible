@@ -632,7 +632,7 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 ## Release notes
 
-No release yet.
+Build and install from this checkout with the Gradle steps above when the registry does not have this version.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

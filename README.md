@@ -54,7 +54,7 @@ The repository of this crate also has ports and bindings for other languages. Ea
 - JavaScript and TypeScript: `npm install @ricemath/fluid-compressible`. Use Node 22 or later. This is a WebAssembly module with types, in `f64` and `f32`. See [WebAssembly guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/wasm.md).
 - Go: package `fluidcompressible`, standard library only. Install it with `go get ricemath.com/fluid-compressible@v0.1.2`. You can also build it from a checkout of the repository, as the [Go guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/go.md) shows.
 - C: a static and a shared library with `f64` and `f32` entry points. In a checkout, run `cargo build --release -p ricemath-fluid-compressible-capi`. See the [C guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/c-api.md).
-- Perl (FFI::Platypus, `f64` and `f32`): build it from the source. The package is not on CPAN yet. See the source steps in the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
+- Perl (FFI::Platypus, `f64` and `f32`): install with `cpanm Math::RiceMath::FluidCompressible`. If the registry does not have this version, build from source using the [Perl guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/perl.md).
 - MATLAB and Octave (double and single): build from a checkout. See the [MATLAB guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/matlab.md).
 - Excel: an Office.js add-in over the WebAssembly module, and an XLL add-in for 64-bit Excel for Windows. Build from a checkout. See the [Excel add-in guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel.md) and the [XLL guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/excel-xll.md).
 
@@ -145,6 +145,8 @@ The [guide index](https://github.com/ricemath/ricemath-fluid-compressible/blob/m
 
 Click a name to go to its section.
 
+- [`ExactNumber`](#exactnumber): the input types of the `_ratio` forms: integers of 32 and 64 bits, `Fraction` and a pair of `i64`. Refused, not rounded, when `f64` cannot hold the number.
+- [`Fraction`](#fraction): an exact ratio of two `i128` numbers, the exact input of the `_ratio` forms.
 - [`isentropic_temperature_ratio_batch`](#isentropic_temperature_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
 - [`normal_shock_pressure_ratio_batch`](#normal_shock_pressure_ratio_batch): returns Per-lane scalar results; inputs gamma and Mach slices, output slice. Equal lengths; scalar input ranges.
 - [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Scalar, AVX2 or NEON.

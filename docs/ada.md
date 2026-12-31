@@ -15,7 +15,9 @@ The crate is `ricemath_fluid_compressible`. It is written in Ada 2022. It has no
 
 ## Install
 
-The library is not in the Alire index yet. Use a copy of this repository. In your crate, run:
+Install the crate with `alr with ricemath_fluid_compressible`.
+
+If the registry does not have this version, build it from the source. Use a copy of this repository. In your crate, run:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-fluid-compressible

@@ -10,20 +10,18 @@ same as the answers of the Rust library.
 
 ## Install
 
-The Perl module is not on CPAN yet. Until then, build it from the source (see "Build from a checkout" below). Run these commands from the repository root:
+Install the package with this command:
+
+```sh
+cpanm Math::RiceMath::FluidCompressible
+```
+
+If the registry does not have this version, build it from the source. Run these commands from the repository root:
 
 ```sh
 cargo build --release -p ricemath-fluid-compressible-capi
 export PERL5LIB="$PWD/perl/lib"
 export RICEMATH_COMPRESSIBLE_LIB="$PWD/target/release/libricemath_fluid_compressible_capi.so"
-```
-
-### Install from CPAN
-
-When the package is on CPAN, this command installs it:
-
-```sh
-cpanm Math::RiceMath::FluidCompressible
 ```
 
 `cpanm` installs the C library through the dist `Alien::RiceMath`, which is a prerequisite. The loader takes from it only the file of this module. If `Alien::RiceMath` is not installed, get the library by hand:
@@ -3546,8 +3544,7 @@ Not in this language: batch_kernel, isentropic_temperature_ratio_batch, normal_s
 
 Newest first. [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/CHANGELOG.md) has the full list.
 
-- **Unreleased:** the Perl distribution `Math::RiceMath::FluidCompressible` (version 0.1.2) is in this repository. It has all 50
-  functions in f64 and f32 and an error object for each failure. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **0.1.2:** the Perl distribution `Math::RiceMath::FluidCompressible` has all 50 functions in f64 and f32 and an error object for each failure.
 - **0.1.1 for Rust, Python and JavaScript (2026-12-08 to 2026-12-13):** these releases are for other languages. They do not change the Perl page.
 
 ## Help

@@ -6,6 +6,8 @@
 //! `gamma` (finite, greater than 1). Every function takes `gamma` first and returns a value
 //! or an [`Error`]. The functions are generic over the sealed trait [`Float`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! All ratios have no unit. Angles are in radians. Where an inverse function has two
 //! answers (one subsonic and one supersonic, or a weak and a strong oblique shock), the
 //! caller chooses the branch with [`Regime`] or [`ShockBranch`].
@@ -67,6 +69,7 @@
 
 mod error;
 mod float;
+mod number;
 mod regime;
 mod solve;
 
@@ -111,6 +114,7 @@ pub use batch::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use regime::{Regime, ShockBranch};
 
 // Root-level re-exports of every public function, one `pub use` per module (design point C11).
