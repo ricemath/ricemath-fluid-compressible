@@ -1,20 +1,28 @@
-import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import test from 'node:test';
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
 
 function python(code) {
-  const result = spawnSync('python3', ['-I', '-c', `
+  const result = spawnSync(
+    "python3",
+    [
+      "-I",
+      "-c",
+      `
 import importlib.util
 from pathlib import Path
 spec = importlib.util.spec_from_file_location('coverage', 'tools/check_language_functions.py')
 c = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(c)
 ${code}
-`], { encoding: 'utf8' });
+`,
+    ],
+    { encoding: "utf8" },
+  );
   assert.equal(result.status, 0, result.stdout + result.stderr);
 }
 
-test('Given a lost function, When checked, Then language and function are named', () => {
+test("Given a lost function, When checked, Then language and function are named", () => {
   python(`
 have = {'go': {'isentropicarearatio'}}
 assert c.self_test(['isentropic_area_ratio'], have) == []
@@ -23,7 +31,7 @@ assert c.check(lost, [], set()) == ['go: isentropic_area_ratio is absent']
 `);
 });
 
-test('Given a completed gap, When checked, Then it fails until removed', () => {
+test("Given a completed gap, When checked, Then it fails until removed", () => {
   python(`
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as folder:
@@ -40,7 +48,7 @@ with TemporaryDirectory() as folder:
 `);
 });
 
-test('Given header and library names, When compared, Then both mismatch directions fail', () => {
+test("Given header and library names, When compared, Then both mismatch directions fail", () => {
   python(`
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, patch
@@ -57,7 +65,7 @@ with TemporaryDirectory() as folder:
 `);
 });
 
-test('Given exceptions and variants, When checked, Then invalid reasons and unused rows fail', () => {
+test("Given exceptions and variants, When checked, Then invalid reasons and unused rows fail", () => {
   python(`
 assert 'alphaf32u' in c.spellings('alpha_f32_u')
 assert c.check({('go', 'alpha')}, [('go', '*', 'later')], set())
@@ -66,16 +74,23 @@ assert c.check({('go', 'alpha')}, [('go', 'alpha', 'the name is Beta')], set()) 
 `);
 });
 
-
-test('Given the compiled C library, When checked, Then exports equal all headers', () => {
-  const result = spawnSync('python3', ['-I', 'tools/check_language_functions.py',
-    '--exports', 'target/release/libricemath_fluid_compressible_capi.so'], { encoding: 'utf8' });
+test("Given the compiled C library, When checked, Then exports equal all headers", () => {
+  const result = spawnSync(
+    "python3",
+    [
+      "-I",
+      "tools/check_language_functions.py",
+      "--exports",
+      "target/release/libricemath_fluid_compressible_capi.so",
+    ],
+    { encoding: "utf8" },
+  );
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stdout, /languages: good/);
 });
 
-test('Given header comments and test sources, When scanned, Then they supply no functions', () => {
-  python(`
+test("Given header comments and test sources, When scanned, Then they supply no functions", () => {
+  python(String.raw`
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as folder:
     root = Path(folder)
