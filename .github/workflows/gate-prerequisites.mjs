@@ -829,7 +829,7 @@ test("gate retains the standalone Python wheel builder check", () => {
   );
   assert.match(
     block,
-    /python3 -I tools\/python\/build_wheel\.py "\$WHEEL_TARGET\/release\/lib_native_pyo3\.so" target\/release\/libricemath_fluid_compressible_capi\.so target\/wheels/,
+    /python3 -I tools\/python\/build_wheel\.py "\$WHEEL_TARGET\/release\/lib_native_pyo3\.so" target\/release\/libricemath_fluid_compressible_capi\.so target\/wheels\/standalone/,
   );
   assert.ok(
     block.indexOf("tools/python/build_wheel.py") <

@@ -786,6 +786,9 @@ bash tools/python/stage_licences.sh
 mkdir -p python/pyrmathfluidcompressible/_lib
 cp target/release/libricemath_fluid_compressible_capi.so python/pyrmathfluidcompressible/_lib/
 (cd python && maturin build --offline --release --locked --out "$GATE_ROOT/target/wheels")
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$WHEEL_TARGET"
+python3 -I tools/python/build_wheel.py "$WHEEL_TARGET/release/lib_native_pyo3.so" target/release/libricemath_fluid_compressible_capi.so target/wheels/standalone
+python3 -I tools/python/check_wheel_licences.py target/wheels/standalone
 python3 -I tools/python/check_wheel_licences.py target/wheels
 
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathfluidcompressible-0.1.2-cp311-abi3-*.whl' | sort)
