@@ -3,7 +3,7 @@
 #![cfg(unix)]
 
 use std::fs;
-use std::os::unix::fs::{symlink, PermissionsExt};
+use std::os::unix::fs::{PermissionsExt, symlink};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -67,7 +67,16 @@ impl Sandbox {
         }
         sandbox.git(&["init", "-q"]);
         sandbox.git(&["add", "-A"]);
-        sandbox.git(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first"]);
+        sandbox.git(&[
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-q",
+            "-m",
+            "first",
+        ]);
         // A new repository has no shared branch: make this commit the shared one.
         sandbox.git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
         sandbox
@@ -130,7 +139,11 @@ fn clean_branch_names_no_language() {
 fn new_file_lints_only_its_language() {
     let Some(script) = script() else { return };
     let sandbox = Sandbox::new("new", &script, true);
-    fs::write(sandbox.dir.join("repo/cobol/c.cob"), "       IDENTIFICATION DIVISION.\n").unwrap();
+    fs::write(
+        sandbox.dir.join("repo/cobol/c.cob"),
+        "       IDENTIFICATION DIVISION.\n",
+    )
+    .unwrap();
     let (code, text) = sandbox.run(&[], false);
     assert_eq!(code, 0, "{text}");
     assert!(text.contains("lint: cobol is done"), "{text}");
