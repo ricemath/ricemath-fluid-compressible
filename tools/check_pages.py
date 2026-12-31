@@ -163,7 +163,10 @@ def check_user_page(name: str, text: str, funcs: list[str], ref: dict[str, str])
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
     for line in body.splitlines():
         if not line.lstrip().startswith("|"):
-            faults += [f"registry availability claim {m.group(0)!r}" for m in REGISTRY_ABSENCE.finditer(line)]
+            faults += [
+                f"registry availability claim {m.group(0)!r}"
+                for m in REGISTRY_ABSENCE.finditer(line)
+            ]
     if not special:
         faults += check_function_words(text, funcs, ref)
     return faults
@@ -209,10 +212,15 @@ def run(root: Path) -> int:
         faults += [(UNCERTAIN_GUIDE, f) for f in check_uncertain_guide(guide.read_text())]
         seen.add(UNCERTAIN_GUIDE)
     for page, fault in faults:
-        print(f"FAIL {page}: {fault}")
+        print(format_fault(page, fault))
     if not faults:
         print(f"check_pages: ok ({len(funcs)} functions, {len(seen)} pages looked at)")
     return 1 if faults else 0
+
+
+def format_fault(page: str, fault: str) -> str:
+    """Include the user page in the check output so a registry claim is actionable."""
+    return f"FAIL {page}: {fault}"
 
 
 def self_test() -> int:
@@ -253,7 +261,9 @@ def self_test() -> int:
     assert check_uncertain_guide(guide_ok.replace("Without uncertainty", "Without"))
     assert check_uncertain_guide(guide_ok + " PLAN.md")
     registry_claim = "The package is not on NuGet yet."
-    assert any("not on NuGet" in fault for fault in check_user_page("a.md", good.replace("New.", registry_claim), funcs, ref))
+    registry_faults = check_user_page("sample/README.md", good.replace("New.", registry_claim), funcs, ref)
+    assert registry_faults and "not on NuGet" in registry_faults[0]
+    assert format_fault("sample/README.md", registry_faults[0]).startswith("FAIL sample/README.md:")
     prep = f"{LANGUAGES}\n\n{PREP}\n\nIn preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
     assert not check_user_page("kotlin/README.md", prep, funcs, ref)
