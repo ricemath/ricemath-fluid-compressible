@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Generate measured scalar forms and fixed-seed Monte Carlo tests; --check verifies them."""
 
 import pathlib
@@ -213,12 +212,12 @@ fn pipeline_input<T: Copy>(x: &[T; 12]) -> fluid::pipeline::PipelineInput<T> {
 }
 """)
     pipeline_tests = []
-    for name in [
+    for name in (
         "pipeline_inlet_pressure",
         "pipeline_outlet_pressure",
         "pipeline_length",
         "pipeline_diameter",
-    ]:
+    ):
         body = f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
@@ -242,15 +241,15 @@ fn {name}_u_agrees_with_monte_carlo() {{
         pipeline_tests.append(body)
     tests.extend(pipeline_tests)
     stale = []
-    for path, chunks in [
+    for path, chunks in (
         ("src/generated/uncertain_rest.rs", source),
         ("tests/uncertain_rest.rs", tests),
-    ]:
+    ):
         body = "".join(chunks)
         if path.startswith("tests/"):
             body = body.replace(CRATE + "::", "fluid::")
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=re.sub(r"\b(\d{5,})(\.\d*)?|\b(\d+)\.(\d{5,})", grouped, body),
             capture_output=True,
             text=True,
