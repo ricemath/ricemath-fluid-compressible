@@ -27,3 +27,8 @@ CRITERIA:
 2. Given each `_propagate` and `_u` form of the new modules, when the new test runs at f32 and f64, then the value equals the plain function, a zero std_dev gives 0 and a std_dev matches an mpmath derivative.
 3. Given each new function, when it runs with 0, -1, NaN and infinity at each argument, then it returns InvalidInput naming the argument, and the range ends of the range notes of spec/ give the stated result.
 4. Given docs/sverif/report.md, when its table is read, then no statement of D1.18 to D7.8 is SKIPPED for the reason "not checked in this row".
+
+STATUS (this task):
+- SVERIF-FIX-R5-1-NOZZLE-CRITICAL-RATIO-F32 (F4): repaired. `cargo test --offline --test sverif` -> 45 passed, 0 ignored; `critical_pressure_ratio_near_one_f32` has no `#[ignore]`, and the f32 skip in `fresh_points_new_f32` is gone. It would fail with the old `pw` form (error 6.1e-5).
+- SVERIF-FIX-R5-2-PLAN-EXCLUSIONS-OUTDATED (F5): open. It needs edits of PLAN.md and README.md, which this task may not change.
+- SVERIF-FIX-R5-3-CHECK-SKIPPED-FAMILIES: open. It needs new mpmath rows from tools/sverif/fresh_points.py for many families; not done in this run.

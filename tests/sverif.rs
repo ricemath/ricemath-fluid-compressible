@@ -199,12 +199,6 @@ fn fresh_new<T: Float>(tol: f64) -> (Vec<String>, usize, f64) {
         }
         n += 1;
         let (name, o, scale) = (field(r, cf), num(field(r, co)), num(field(r, cs)));
-        if name == "critical_pressure_ratio"
-            && T::MANTISSA_DIGITS == 24
-            && num(field(r, cm)) < 1.001
-        {
-            continue; // finding F4: `critical_pressure_ratio_near_one_f32`
-        }
         let a: Vec<T> = field(r, cm)
             .split(';')
             .map(|x| T::from_f64(num(x)))
@@ -1826,7 +1820,6 @@ fn new_uncertain_forms_f32() {
 /// problem is well conditioned (the value tends to exp(-1/2) as k tends to 1); the f64 result
 /// of the crate agrees with the mpmath rows of `fresh_points.tsv`, so it is the reference here.
 #[test]
-#[ignore = "finding F4 of docs/sverif/report.md: f32 critical_pressure_ratio near k = 1"]
 fn critical_pressure_ratio_near_one_f32() {
     for k in [
         1.0 + 2.0_f64.powi(-12),
