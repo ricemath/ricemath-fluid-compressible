@@ -28,7 +28,56 @@ CRITERIA:
 3. Given each new function, when it runs with 0, -1, NaN and infinity at each argument, then it returns InvalidInput naming the argument, and the range ends of the range notes of spec/ give the stated result.
 4. Given docs/sverif/report.md, when its table is read, then no statement of D1.18 to D7.8 is SKIPPED for the reason "not checked in this row".
 
-STATUS (this task):
-- SVERIF-FIX-R5-1-NOZZLE-CRITICAL-RATIO-F32 (F4): repaired. `cargo test --offline --test sverif` -> 45 passed, 0 ignored; `critical_pressure_ratio_near_one_f32` has no `#[ignore]`, and the f32 skip in `fresh_points_new_f32` is gone. It would fail with the old `pw` form (error 6.1e-5).
-- SVERIF-FIX-R5-2-PLAN-EXCLUSIONS-OUTDATED (F5): open. It needs edits of PLAN.md and README.md, which this task may not change.
-- SVERIF-FIX-R5-3-CHECK-SKIPPED-FAMILIES: open. It needs new mpmath rows from tools/sverif/fresh_points.py for many families; not done in this run.
+STATUS (current repair, 2027-01-01):
+
+The task definitions above are retained. The table below is the current disposition, not a new
+independent review or a grade. A repaired coverage gap does not imply that untested parameter
+ranges have been verified. The report's recheck-4 table is historical.
+
+| Finding or statement | Disposition and evidence or precise remaining requirement |
+|---|---|
+| F1 / D7.3 | repaired on the retained base. `fresh_points_worst_error_in_bound_units` passes: f64 0.915 and f32 0.515 bound units. The earlier function-wide k audit remains recorded in report.md; this task changes no existing bound. |
+| F2 | repaired on the retained base. `rayleigh_tiny_total_temperature_f64` and `_f32` pass without ignore. |
+| F3 | repaired on the retained base. Both `oblique_max_and_sonic_at_very_large_mach_f32` and `oblique_max_and_sonic_at_other_large_mach_f32` pass without ignore. |
+| F4 / SVERIF-FIX-R5-1 | repaired on the retained base. `critical_pressure_ratio_near_one_f32`, `fresh_points_new_f32` pass; no f32 critical-ratio row is skipped. |
+| F5 / D1.16 / D6.5 / SVERIF-FIX-R5-2 | open: PLAN.md and README.md are outside the authorized edit paths. Their historical exclusion lists require a separate authorized edit. The implementations include pipe flow, conical shocks, vibrational gas, shock polar and reflection; do not rely on the old exclusion list as a current inventory. |
+| SVERIF-FIX-R5-3 / D7.7 | repaired in part: `fresh_points_cover_previously_skipped_families` fails on the retained table and passes after regeneration. `fresh_points_new_f64` and `_f32` now replay pipeline, conical, reflection, adiabatic flow, inlet pressure, nozzle pressure, discharge, thrust and vibrational shock rows. Detailed remaining gaps are identified below. |
+| D1.19 | open: compression uncertainty has independent isothermal/isentropic work rows and `tests/compression.rs::uncertainty_matches_finite_difference`; a complete f32 independent derivative replay of every compression uncertainty form is still required. |
+| D1.20 / D2.17 | repaired in part: fresh pressure, thrust-coefficient, discharge, thrust and specific-impulse rows pass at both types; `tests/nozzle.rs::regimes` and `shock_location` pass. Exhaustive f32 regime/shock-location boundary checks remain open. |
+| D1.21 / D4.21 | repaired: `previously_omitted_properties_f64` and `_f32` check exact discharge values and zero standard deviations on both discharge branches, and thrust value bits/zero deviation. Fresh mpmath derivative rows check discharge and thrust standard deviations at both precisions; `tests/nozzle.rs::uncertainty_rules` checks choked propagation. |
+| D1.22 / D2.18 / D2.19 | repaired: fresh inlet-pressure and adiabatic-flux rows pass at both types. All 11 tests in tests/pipe_flow.rs pass, including independent integration, choke, small-drop and inverse checks. |
+| D1.23 / D2.20 / D4.23 | repaired in part: all eight pipeline formulas have fresh rows at both precisions. All seven tests in tests/pipeline.rs pass (60 independent cases with all inverses, order, budget and uncertainty). Full f32 inverse/budget coverage remains open; `f32_works` covers one formula. |
+| D1.24 / D2.22 (conical) | repaired in part: all three conical flow-state outputs have fresh Taylor-series ODE values at both precisions. `tests/expansion_x28.rs::cone_inverse_returns_the_wave_angle_on_both_branches`, `tests/uncertain_conical.rs::reference_tsv_replay_conical`, `gradients_match_central_differences` and `value_bits_and_exact_inputs` pass. Independent fresh conical maximum/inverse and all f32 uncertainty-form checks remain open. The existing cone oracle works at 22 digits; no 50-digit ODE claim is made. |
+| D1.25 / D2.22 (reflection) | repaired: all six regular-reflection state fields and the end-wall pressure have fresh values at both precisions. All six regular-reflection standard deviations have independent high-precision derivative rows at both precisions. `tests/expansion_x28.rs::reflections_match_reference` checks absence of a regular solution for a strong turn. |
+| D1.26 | repaired: fresh shock-polar velocity and pressure fields and all four standard deviations pass at both types. `tests/uncertain_part4.rs::reference_tsv_replay_part4` also passes against independent mpmath derivatives. |
+| D1.27 / D2.21 | repaired: fresh vibrating-gas isentropic Mach/pressure and all three normal-shock ratios and standard deviations pass at both types. `previously_omitted_properties_f64` and `_f32` check the large/small vibrational-temperature limits and the exact Mach-1 shock. |
+| D1.28 | open: existing `tests/uncertain_inverse.rs` and `tests/uncertain_flow.rs` exercise the inverse-area and wave-angle uncertainty forms; a complete independent f32 replay is still required. |
+| D1.29 | repaired: `previously_omitted_properties_f64` and `_f32` check that batch_kernel returns a nonempty name. |
+| D2.23 / D4.25 | repaired in part: 17 additional independent standard-deviation rows cover nozzle discharge/thrust, reflection, shock polar and vibrating gas at both types. Existing conical, flow and part-4 uncertainty suites pass. Remaining all-form f32 gaps are D1.19, D1.23, D1.24 and D1.28 above. |
+| D3.17 | repaired in part: `new_functions_reject_bad_arguments_f64` and `_f32` now exercise the previously omitted inlet, adiabatic, conical, reflection, vibrational and nozzle families at zero, negative, NaN and infinity. The tests assert error kinds; exhaustive per-argument error-name/order checks for all new public functions remain open. |
+| D3.18 / D4.20 | repaired: `previously_omitted_properties_f64` and `_f32` test invalid efficiencies/pressure ratios and monotonic isentropic work in pressure and efficiency. `new_properties_f64` and `_f32` retain the work-zero and efficiency round trips. |
+| D3.19 | open: `tests/nozzle.rs::regimes` and `shock_location` pass, but a complete both-precision endpoint matrix is not yet written. |
+| D3.20 | open: pipe choke, zero-loss and small-drop behavior is tested in tests/pipe_flow.rs; a complete both-precision largest-finite/subnormal matrix for every pipe and pipeline argument is not yet written. |
+| D3.21 | repaired: the large/small vibration-temperature limits and exact Mach-1 state are checked by `previously_omitted_properties_f64` and `_f32`; fresh shock/isentropic rows pass. |
+| D3.22 | repaired in part: `tests/expansion_x28.rs::edge_cases_and_bad_inputs`, `reflections_match_reference` and `cone_inverse_returns_the_wave_angle_on_both_branches` pass. The complete f32 wave-angle/attachment endpoint matrix remains open. |
+| D4.22 | repaired: all tests in tests/pipe_flow.rs pass, including zero slope at choke, small-drop limit, inverse pressures and adiabatic Mach-1 choke. |
+| D4.24 | repaired in part: `tests/expansion_x28.rs` checks shock-polar deflection, conical branch round trips and reflected wall geometry; both-precision fresh state values pass. Complete f32 property identities remain open. |
+| D5.1 to D5.19 | repaired in part: C replay and thread tests pass (four tests). The Python checker had a stale pre-rename import and stub path; these are repaired to pyrmathfluidcompressible. Other binding replays retain their earlier evidence and require factory gate confirmation; no fresh cross-platform result is claimed. |
+| D5.20 | open: a complete Rust-to-C/wasm export-name comparison for the added families is still required; `tools/check_nozzle_coverage.py --self-test` passes for its existing narrower surface. |
+| D5.21 | open: a complete new-family Python/Go/Go-cgo name/absence matrix is still required. This is distinct from replay of the original numerical fixture inventory. |
+| D6.1 to D6.4 / D6.6 / D6.7 | repaired in part: the retained precision-documentation test passes. This task changes no public API documentation or citations. Doc-test, bibliography and complete binding-page checks require their existing gate steps; no fetched page or uninspected source is counted as evidence. |
+| D7.1 / D7.2 | repaired: `python3 -I tools/check_fixtures.py` reports five matching files; `tools/check_specs.py` reports 20 specs and 109 implemented functions, all consistent. No original oracle fixture was edited. |
+| D7.4 | repaired: tests/sverif.rs contains no ignored tests, and all its checks pass. |
+| D7.5 / D7.8 | repaired: 48 sverif tests pass in under two seconds; the new tests are below one minute. No board/log reads, Petri changes, page fetches or mutation runs were added. |
+| D7.6 | open: this session is explicitly forbidden to run the whole gate. The factory must run tools/gate.sh and confirm exit 0 with last line GATE GREEN. This pending run alone is not unfinished implementation. |
+| Input limits: NACA/upstream inventory and mutation evidence | open: source text, published-table comparisons and mutation outputs are not available as local evidence. This task prohibits fetching pages and running mutation checks. An authorized later check must supply them; no source locator, source-derived value or mutation result was invented. |
+
+Reproduction:
+
+- `nice -n 10 python3 -I tools/sverif/fresh_points.py` regenerates the fresh table from existing independent oracle helpers. Inputs are rounded before evaluation; new rows use the existing freshness filter. The original 786 O/S comparisons still agree to 1.04e-62.
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test sverif_followups` runs the repaired inventory and ledger checks. Both fail without their corresponding table/document repairs.
+- `nice -n 10 cargo test --offline --locked -j 2 --test compression --test nozzle --test pipeline --test pipe_flow --test expansion_x28 --test uncertain_conical --test uncertain_flow --test uncertain_part4 -- --test-threads=2` runs the supporting numerical/property suites.
+- `tools/gen_number_forms.py --check --complete`, `tools/gen_keep.py --check` and `tools/matlab/gen_mex.py --check` pass without changing generated pages or lists.
+
+The remaining open local test matrices above are implementation work, not unavailable external inputs.
+They must not be reported as passed or treated as closed solely because this ledger names them.

@@ -1,0 +1,2 @@
+- Add independent fresh checks for previously skipped flow families and standard deviations, with explicit remaining verification gaps and a package-safe finding ledger test.
+- Repair the independent Python verification command after the package rename: it previously failed during import and now loads pyrmathfluidcompressible. No numerical-library result or tolerance changes.

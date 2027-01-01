@@ -121,3 +121,32 @@ Not checked in this row (SKIPPED, reason "not checked in this row"): the pipelin
 
 Grade: the lowest grade of the open findings is C (F4); F5 is B.
 SVERIF: C 2026-12-26 a2cb41af1dcb164d119d92b3b0c11259998bf501
+
+## Repair evidence, 2027-01-01
+
+The recheck tables above are historical. The current, statement-specific dispositions and
+remaining gaps are in followups.md; no grade is assigned by this repair.
+
+The fresh generator now also evaluates the omitted pipeline, conical, reflection, adiabatic,
+inlet-pressure, nozzle-pressure, thrust and vibrating-gas states. Independent nozzle, reflection,
+shock-polar and vibrating-gas standard deviations are evaluated at rounded caller inputs.
+The unchanged bounds are 1e-10 (f64) and 2e-5 (f32), applied to the retained scale columns.
+All 786 original route-S comparisons still agree (largest difference 1.04e-62).
+Conical values use the existing independent 22-digit Taylor ODE oracle; other added states use
+50-digit mpmath. No crate function is called by the generator. No original fixture is changed.
+
+The F4 regression runs without ignore and passes. The Python verification command initially
+failed at import because its package and stub paths predated the package rename; both now use
+pyrmathfluidcompressible. This fixes the verification command, not a numerical library result.
+
+The added ledger test reads docs/sverif at runtime from CARGO_MANIFEST_DIR. When that folder
+is absent from the distributed crate, it prints one skip line and returns. It embeds no
+repository-only document. The added fresh-family inventory test fails against the retained
+fresh table; the ledger test fails against the retained followup document.
+
+Focused evidence: tests/compression.rs (5), tests/nozzle.rs (8), tests/pipeline.rs (7),
+tests/pipe_flow.rs (11), tests/expansion_x28.rs (6), tests/uncertain_conical.rs (6),
+tests/uncertain_flow.rs (8) and tests/uncertain_part4.rs (9) pass. C fixture replay and thread
+checks pass (4 tests). Full-gate validation is reserved for the factory in this session.
+No historical SKIPPED entry is silently promoted to a current yes: remaining local coverage
+matrices, protected scope text and unavailable external checks are explicit in followups.md.
