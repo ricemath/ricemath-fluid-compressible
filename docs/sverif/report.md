@@ -137,7 +137,10 @@ Conical values use the existing independent 22-digit Taylor ODE oracle; other ad
 
 The F4 regression runs without ignore and passes. The Python verification command initially
 failed at import because its package and stub paths predated the package rename; both now use
-pyrmathfluidcompressible. This fixes the verification command, not a numerical library result.
+pyrmathfluidcompressible. The checker also retains the first, plain stub overload rather than
+overwriting it with the uncertainty overload. Its numerical/error/thread replays show zero
+differences; its full inventory check remains red because the Python root API still exports
+only the original 50 functions. This remaining D5.21 gap is not bypassed. This fixes the verification command, not a numerical library result.
 
 The added ledger test reads docs/sverif at runtime from CARGO_MANIFEST_DIR. When that folder
 is absent from the distributed crate, it prints one skip line and returns. It embeds no

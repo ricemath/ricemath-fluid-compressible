@@ -143,7 +143,8 @@ def check_exports() -> None:
     for node in ast.parse(stub_path.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.FunctionDef):
             params = [(a.arg, ast.unparse(a.annotation)) for a in node.args.args if a.annotation]
-            stubs[node.name] = (params, ast.unparse(node.returns) if node.returns else "")
+            # The plain overload comes first; later uncertainty overloads must not replace it.
+            stubs.setdefault(node.name, (params, ast.unparse(node.returns) if node.returns else ""))
     differ: list[str] = []
     textual: list[str] = []
     for name in exported:
