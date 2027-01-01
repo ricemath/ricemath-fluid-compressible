@@ -75,6 +75,9 @@ ranges have been verified. The report's recheck-4 table is historical.
 
 Reproduction:
 
+- `python3 -I tools/oracle/gen_plain_api.py` regenerates all 966 compatibility pins; a byte comparison before and after regeneration reports no changes.
+- `RICEMATH_PAGE_UPDATE=1 nice -n 10 cargo test --offline --locked -j 2 --test perl_page every_perl_example_prints_what_the_page_shows` regenerates the Perl example outputs; a byte comparison reports no changes. The same test without the update variable passes its strict output comparisons.
+- `nice -n 10 cargo test --offline --locked -j 2 --test perl_page --test plain_api_unchanged` passes both retained review regressions (eight tests pass; the explicit snapshot emitter stays ignored for normal runs because it writes generator output).
 - `nice -n 10 python3 -I tools/sverif/fresh_points.py` regenerates the fresh table from existing independent oracle helpers. Inputs are rounded before evaluation; new rows use the existing freshness filter. The original 786 O/S comparisons still agree to 1.04e-62.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test sverif_followups` runs the repaired inventory and ledger checks. Both fail without their corresponding table/document repairs.
 - `nice -n 10 cargo test --offline --locked -j 2 --test compression --test nozzle --test pipeline --test pipe_flow --test expansion_x28 --test uncertain_conical --test uncertain_flow --test uncertain_part4 -- --test-threads=2` runs the supporting numerical/property suites.
