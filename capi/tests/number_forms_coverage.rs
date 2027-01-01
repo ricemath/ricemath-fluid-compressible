@@ -3,12 +3,12 @@
 use std::fs;
 use std::path::Path;
 
-fn read(path: &str) -> String {
+fn read(path: &str) -> Result<String, String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(path)).expect(path)
+    fs::read_to_string(root.join(path)).map_err(|error| format!("{path}: {error}"))
 }
 
-fn headers() -> String {
+fn headers() -> Result<String, String> {
     [
         "ricemath_fluid_compressible",
         "ricemath_fluid_compressible_nozzle_pipeline",
@@ -31,11 +31,11 @@ fn c_name(function: &str, text: &str) -> String {
 }
 
 #[test]
-fn each_form_of_the_list_is_there_or_the_page_says_why_not() {
-    let list = read("docs/number-forms.tsv");
-    let header = headers();
-    let tests = read("capi/tests/number_forms.rs");
-    let page = read("docs/c-api.md");
+fn each_form_of_the_list_is_there_or_the_page_says_why_not() -> Result<(), String> {
+    let list = read("docs/number-forms.tsv")?;
+    let header = headers()?;
+    let tests = read("capi/tests/number_forms.rs")?;
+    let page = read("docs/c-api.md")?;
     let mut missing = Vec::new();
     for line in list.lines().skip(1) {
         let cells: Vec<&str> = line.split('\t').collect();
@@ -63,4 +63,5 @@ fn each_form_of_the_list_is_there_or_the_page_says_why_not() {
         }
     }
     assert!(missing.is_empty(), "missing forms: {missing:?}");
+    Ok(())
 }
