@@ -2698,6 +2698,39 @@ The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-fluid-co
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-fluid-compressible/issues).
 
+
+### Measured forms reserved for a separate C task
+
+| Rust form | C interface reason |
+|---|---|
+| `isentropic_t_rise_compression_u` | not exported, the C form comes with its own task |
+| `polytropic_exponent_u` | not exported, the C form comes with its own task |
+| `polytropic_efficiency_from_exponent_u` | not exported, the C form comes with its own task |
+| `isentropic_efficiency_from_polytropic_u` | not exported, the C form comes with its own task |
+| `polytropic_efficiency_from_isentropic_u` | not exported, the C form comes with its own task |
+| `compression_power_u` | not exported, the C form comes with its own task |
+| `compression_power_mass_u` | not exported, the C form comes with its own task |
+| `mass_flow_parameter_u` | not exported, the C form comes with its own task |
+| `choked_flow_parameter_u` | not exported, the C form comes with its own task |
+| `mass_flow_u` | not exported, the C form comes with its own task |
+| `throat_area_for_mass_flow_u` | not exported, the C form comes with its own task |
+| `critical_pressure_ratio_u` | not exported, the C form comes with its own task |
+| `nozzle_pressure_ratios_u` | not exported, the C form comes with its own task |
+| `nozzle_shock_location_u` | not exported, the C form comes with its own task |
+| `thrust_coefficient_u` | not exported, the C form comes with its own task |
+| `characteristic_velocity_u` | not exported, the C form comes with its own task |
+| `specific_impulse_u` | not exported, the C form comes with its own task |
+| `isothermal_choke_pressure_ratio_u` | not exported, the C form comes with its own task |
+| `isothermal_outlet_pressure_u` | not exported, the C form comes with its own task |
+| `isothermal_inlet_pressure_u` | not exported, the C form comes with its own task |
+| `volumetric_flow_at_reference_u` | not exported, the C form comes with its own task |
+| `isothermal_mass_flux_u` | not exported, the C form comes with its own task |
+| `adiabatic_mass_flux_u` | not exported, the C form comes with its own task |
+| `pipeline_inlet_pressure_u` | not exported, the C form comes with its own task |
+| `pipeline_outlet_pressure_u` | not exported, the C form comes with its own task |
+| `pipeline_length_u` | not exported, the C form comes with its own task |
+| `pipeline_diameter_u` | not exported, the C form comes with its own task |
+
 ## Technical notes
 
 For maintainers.

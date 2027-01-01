@@ -1,0 +1,1 @@
+- Python plain names select generated f32, checked integer and ratio forms; exact results are Fractions.

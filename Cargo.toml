@@ -22,7 +22,7 @@ include = [
     "!/tests/perl_page.rs", "!/tests/plain_api_unchanged.rs", "!/tests/user_pages_true_today.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/tool_present/**",
     # Reads capi/tests/ and the release workflow, which are not in the package.
-    "!/tests/capi_test_jobs.rs",
+    "!/tests/capi_test_jobs.rs", "!/tests/uncertain_rest_reasons.rs",
     "!/tests/wheel_licences.rs",
     "!/tests/test_bdd_*.py", "!/tests/bibliography/**", "!/tests/features/**",
     "!/kotlin/**", "!/php/**", "!/swift/**", "!/vb/**",

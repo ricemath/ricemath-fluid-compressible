@@ -10,6 +10,7 @@ bit-equal', 'fallback to the ctypes layer') are in test_replay.py.
 import inspect
 import os
 import re
+import struct
 import tomllib
 import zipfile
 from pathlib import Path
@@ -57,7 +58,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     assert Path(native.__file__).suffix in {".so", ".pyd"}, native.__file__
     assert "site-packages" in Path(native.__file__).parts, native.__file__
     assert package.FluidCompressibleError is native.FluidCompressibleError
-    assert package.mach_angle is native.mach_angle
+    assert struct.pack("d", package.mach_angle(2.0)) == struct.pack("d", native.mach_angle(2.0))
     assert package.mach_angle_f32 is native.mach_angle_f32
 
 

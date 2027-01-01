@@ -10,10 +10,12 @@ import ctypes
 import functools
 import inspect
 from collections.abc import Callable
+from fractions import Fraction
 from typing import Any, NamedTuple
 
 from . import _errors
 from ._native import Detail, load
+from ._number_forms import _install as _install_number_forms
 
 
 class IsothermalFlow(NamedTuple):
@@ -112,7 +114,7 @@ isothermal_inlet_pressure: _Scalar = _make("isothermal_inlet_pressure", single=F
 isothermal_inlet_pressure_f32: _Scalar = _make("isothermal_inlet_pressure", single=True)
 adiabatic_mass_flux: Callable[..., AdiabaticFlow] = _make("adiabatic_mass_flux", single=False)
 adiabatic_mass_flux_f32: Callable[..., AdiabaticFlow] = _make("adiabatic_mass_flux", single=True)
-volumetric_flow_at_reference: _Scalar = _make("volumetric_flow_at_reference", single=False)
+volumetric_flow_at_reference: Callable[..., float | Fraction] = _make("volumetric_flow_at_reference", single=False)
 volumetric_flow_at_reference_f32: _Scalar = _make("volumetric_flow_at_reference", single=True)
 
 __all__ = [
@@ -131,3 +133,5 @@ __all__ = [
     "volumetric_flow_at_reference",
     "volumetric_flow_at_reference_f32",
 ]
+
+_install_number_forms(globals(), 'pipe_flow')

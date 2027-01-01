@@ -20,4 +20,5 @@ src/shock_polar.rs
 src/simd/aarch64.rs
 src/simd/x86_64.rs
 src/solve.rs
+src/uncertain_rest_pipeline.rs
 src/vibrational.rs
