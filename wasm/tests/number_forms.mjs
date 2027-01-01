@@ -1,3 +1,4 @@
+// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { load, CompressibleError } from "../js/compressible.js";
@@ -156,6 +157,7 @@ for (const line of table) {
   const row = Object.fromEntries(line.split("\t").map((v, i) => [header[i], v]));
   const matching = examples.find(([group, name]) => compact(name) === compact(row.function)
     || (group === "nozzle" && compact("nozzle_" + name) === compact(row.function)));
+  if (matching) assert.equal(matching[5], row.ratio, row.function + " ratio table flag");
   if (!matching) assert.ok(page.includes("`" + row.function + "`"), "undocumented omission: " + row.function);
 }
 const pipelineInput = { sg: 0.6, tAvg: 288.7, length: 1000, diameter: 0.3, p1: 1e6, p2: 9e5 };

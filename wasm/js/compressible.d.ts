@@ -1,3 +1,4 @@
+// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.
 export interface Ratio { num: bigint; den: bigint }
 export type RatioInput = bigint | Ratio;
 export declare const STATUS: Readonly<{

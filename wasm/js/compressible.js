@@ -1,3 +1,4 @@
+// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.
 /** Stable status codes returned by the module. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,

@@ -108,3 +108,12 @@ with TemporaryDirectory() as folder:
     assert 'beta' not in have and 'gamma' not in have
 `);
 });
+
+
+test("Given completed wasm forms, When checked, Then missing forms cannot be deferred", () => {
+  python(`
+assert c.absent(['alpha', 'alpha_ratio', 'alpha_i64'], {'wasm': {'alpha'}}) == {
+    ('wasm', 'alpha_ratio'), ('wasm', 'alpha_i64')}
+assert c.check({('wasm', 'alpha_ratio')}, [], {('wasm', 'alpha')})
+`);
+});
