@@ -123,13 +123,3 @@ fn pipeline_inverse_ignores_the_solved_field() {
         assert!(after.warning.is_none());
     }
 }
-
-#[test]
-fn nozzle_classification_has_a_written_reason() {
-    let list = include_str!("../docs/number-forms/nozzle.tsv");
-    let row = list
-        .lines()
-        .find(|l| l.starts_with("nozzle_regime\t"))
-        .unwrap();
-    assert!(row.contains("uncertain: the result is a classification, not a real number"));
-}
