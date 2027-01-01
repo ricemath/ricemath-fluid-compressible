@@ -131,3 +131,7 @@ __all__ = [
     "volumetric_flow_at_reference",
     "volumetric_flow_at_reference_f32",
 ]
+
+from ._number_forms import _install as _install_number_forms
+
+_install_number_forms(globals(), 'pipe_flow')

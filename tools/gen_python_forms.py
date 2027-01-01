@@ -1,10 +1,15 @@
 """Generate Python dispatch specifications from the number-form register (no native loads)."""
 
+import importlib.util
 import pprint
 import sys
 from pathlib import Path
 
-from gen_capi_forms import cname, rows, signatures
+SOURCE = Path(__file__).with_name("gen_capi_forms.py")
+SPEC = importlib.util.spec_from_file_location("gen_capi_forms", SOURCE)
+assert SPEC is not None and SPEC.loader is not None
+CAPI = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CAPI)
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "python/pyrmathfluidcompressible/_number_specs.py"
@@ -12,10 +17,10 @@ TARGET = ROOT / "python/pyrmathfluidcompressible/_number_specs.py"
 
 def render() -> str:
     """Return the specifications for existing Python scalar interfaces."""
-    sigs = signatures()
+    sigs = CAPI.signatures()
     specs = {}
-    for row in rows():
-        name = cname(row["function"], sigs)
+    for row in CAPI.rows():
+        name = CAPI.cname(row["function"], sigs)
         if name is None or row["module"] == "pipeline":
             continue
         prefix, params = sigs[name]

@@ -82,3 +82,7 @@ __all__ = [
     "UnknownCoreError",
 ]
 __all__ += list(FUNCTIONS)  # the 50 functions of the table and their `_f32` twins
+
+from ._number_forms import _install as _install_number_forms
+
+_install_number_forms(globals(), '')

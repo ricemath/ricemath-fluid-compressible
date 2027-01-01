@@ -386,3 +386,7 @@ pipeline_inlet_pressure: _Solver = _solver("inlet_pressure")
 pipeline_outlet_pressure: _Solver = _solver("outlet_pressure")
 pipeline_length: _Solver = _solver("length")
 pipeline_diameter: _Solver = _solver("diameter")
+
+from ._number_forms import _install as _install_number_forms
+
+_install_number_forms(globals(), 'nozzle_pipeline')

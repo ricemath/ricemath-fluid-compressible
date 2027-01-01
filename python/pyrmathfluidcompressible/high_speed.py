@@ -218,3 +218,7 @@ __all__ = [
     "vibrational_normal_shock",
     "vibrational_normal_shock_f32",
 ]
+
+from ._number_forms import _install as _install_number_forms
+
+_install_number_forms(globals(), 'high_speed')
