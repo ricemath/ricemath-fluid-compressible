@@ -13,7 +13,12 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// # Errors
 /// Plain input errors, or unavailable when no single finite slope exists.
 ///
-/// # Example
+/// # Usage
+///
+/// Pass independent measured pipeline fields and the measured flow to the inverse.
+/// The solved field is ignored, just as in the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_compressible::pipeline::{PipelineInput, PipelineFormula};
 /// use ricemath_fluid_compressible::uncertain::Measured;
@@ -25,6 +30,11 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`pipeline_inlet_pressure`](crate::pipeline::pipeline_inlet_pressure) for the plain inverse.
+/// - [`Measured`] for independent inputs with a standard deviation.
 ///
 /// # References
 ///
@@ -64,7 +74,12 @@ pub fn pipeline_inlet_pressure_u<T: Float>(
 /// # Errors
 /// Plain input errors, or unavailable when no single finite slope exists.
 ///
-/// # Example
+/// # Usage
+///
+/// Pass independent measured pipeline fields and the measured flow to the inverse.
+/// The solved field is ignored, just as in the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_compressible::pipeline::{PipelineInput, PipelineFormula};
 /// use ricemath_fluid_compressible::uncertain::Measured;
@@ -76,6 +91,11 @@ pub fn pipeline_inlet_pressure_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`pipeline_outlet_pressure`](crate::pipeline::pipeline_outlet_pressure) for the plain inverse.
+/// - [`Measured`] for independent inputs with a standard deviation.
 ///
 /// # References
 ///
@@ -115,7 +135,12 @@ pub fn pipeline_outlet_pressure_u<T: Float>(
 /// # Errors
 /// Plain input errors, or unavailable when no single finite slope exists.
 ///
-/// # Example
+/// # Usage
+///
+/// Pass independent measured pipeline fields and the measured flow to the inverse.
+/// The solved field is ignored, just as in the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_compressible::pipeline::{PipelineInput, PipelineFormula};
 /// use ricemath_fluid_compressible::uncertain::Measured;
@@ -127,6 +152,11 @@ pub fn pipeline_outlet_pressure_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`pipeline_length`](crate::pipeline::pipeline_length) for the plain inverse.
+/// - [`Measured`] for independent inputs with a standard deviation.
 ///
 /// # References
 ///
@@ -166,7 +196,12 @@ pub fn pipeline_length_u<T: Float>(
 /// # Errors
 /// Plain input errors, or unavailable when no single finite slope exists.
 ///
-/// # Example
+/// # Usage
+///
+/// Pass independent measured pipeline fields and the measured flow to the inverse.
+/// The solved field is ignored, just as in the plain function.
+///
+/// # Examples
 /// ```
 /// use ricemath_fluid_compressible::pipeline::{PipelineInput, PipelineFormula};
 /// use ricemath_fluid_compressible::uncertain::Measured;
@@ -178,6 +213,11 @@ pub fn pipeline_length_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`pipeline_diameter`](crate::pipeline::pipeline_diameter) for the plain inverse.
+/// - [`Measured`] for independent inputs with a standard deviation.
 ///
 /// # References
 ///
