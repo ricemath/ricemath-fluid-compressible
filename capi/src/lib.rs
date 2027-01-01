@@ -3,7 +3,10 @@ use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_fluid_compressible::{self as math, Error, Regime, ShockBranch};
 use std::panic::catch_unwind;
 pub mod nozzle_pipeline;
+#[rustfmt::skip]
+pub mod number_forms;
 pub mod pipe_flow;
+pub mod ratio;
 pub mod uncertain;
 pub mod uncertain_calls;
 pub mod x28;

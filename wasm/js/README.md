@@ -1969,11 +1969,47 @@ The file `wasm/js/measured-example.mjs` runs these examples.
 
 ## Number types
 
-- All values are JavaScript numbers. TypeScript calls them `number`.
-- `flow.f64` computes in 64-bit floating point.
-- `flow.f32` rounds each argument to 32-bit floating point and gives 32-bit results, shown as a `number`.
-- A `regime` is `"subsonic"` or `"supersonic"` (or 0 or 1). A `branch` is `"weak"` or `"strong"` (or 0 or 1). The types are `Regime` and `ShockBranch`.
-- Ratios have no unit. Angles are in radians.
+Plain functions use JavaScript `number` values. `f64` computes with 64-bit numbers;
+`f32` computes with single precision. The ending `F32` explicitly rounds every
+numeric input and output with `Math.fround`, including fields of input and output
+records. Both precision groups offer these endings.
+
+```js
+console.log(flow.f64.isentropicTemperatureRatio(1.4, 0));
+console.log(flow.f64.isentropicTemperatureRatioF32(1.4, 0));
+console.log(flow.f64.isentropicTemperatureRatioRatio(7n, 0n));
+console.log(flow.f64.isentropicTemperatureRatioRatio({ num: 7n, den: 5n }, 0n));
+console.log(flow.compression.f64.compressionPowerRatio(3n, { num: 1n, den: 2n }));
+```
+
+```text
+1
+1
+1
+1
+{ num: 3n, den: 2n }
+```
+
+`Ratio` accepts a `bigint` integer or a record `{ num, den }` with `bigint` parts
+for each real argument; the two forms can be mixed. Each input part must fit a
+signed 64-bit integer, and the denominator must be nonzero. Exact operations
+return a reduced `{ num, den }` with a positive denominator. Other operations
+convert each reduced part exactly to a JavaScript number, then divide and call
+the plain `f64` function. They return its usual number or result record. An
+integer that cannot convert exactly, such as `9007199254740993n`, throws a
+`CompressibleError`. Exact operations preserve that integer. Values outside
+single precision's finite range are subject to the existing domain errors.
+Branch and regime arguments keep their existing types and are never ratios.
+Ratios have no unit; angles are in radians.
+
+The number-form table has no ratio or integer form for
+`isentropic_mach_from_area_ratio`, `oblique_shock_wave_angle` and
+`conical_shock_wave_angle_taylor_maccoll`: these branched solver forms are absent
+from the table. Pipeline operations `pipeline_flow`, `pipeline_flow_all`,
+`pipeline_inlet_pressure`, `pipeline_outlet_pressure`, `pipeline_length` and
+`pipeline_diameter` have `F32` forms; their input structure has no ratio or integer
+form in the table. `batch_kernel` takes a Rust kernel type and has no JavaScript
+binding. No form is added where the table marks it `-`.
 
 ## Accuracy
 

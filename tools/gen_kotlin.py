@@ -339,7 +339,11 @@ def render_wrapped(names: list[str]) -> str:
 def render_tsv(c_list: list[str], wrapped: list[str]) -> str:
     """Write the file of the C functions with no call in this package."""
     have = set(wrapped)
-    return "".join(f"{n}\t{REASON}\n" for n in c_list if n not in have)
+    later = "the forms of this language come with its own task"
+    form = re.compile(r"_(ratio|i64)$")
+    return "".join(
+        f"{n}\t{later if form.search(n) else REASON}\n" for n in c_list if n not in have
+    )
 
 
 def plain_words(text: str) -> dict[str, str]:

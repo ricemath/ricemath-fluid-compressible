@@ -79,7 +79,7 @@ mod tests {
         let include = work.join("pkg/include");
         std::fs::create_dir_all(&include).expect("folder");
         let names = workflow_headers();
-        assert_eq!(names.len(), 7, "{names:?}");
+        assert_eq!(names.len(), 8, "{names:?}");
         for n in &names {
             std::fs::copy(root().join("capi/include").join(n), include.join(n))
                 .expect("copy header");
