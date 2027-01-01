@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-rayleigh_mach_from_total_temperature_ratio	yes	native	yes	rounded	yes		?	
-rayleigh_mach_from_total_pressure_ratio	yes	native	yes	rounded	yes		?	
+rayleigh_mach_from_total_temperature_ratio	yes	native	yes	rounded	yes		1.4_f64, 0.9, Regime::Subsonic	
+rayleigh_mach_from_total_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.1, Regime::Supersonic	
 rayleigh_mach_from_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 4.0 / 11.0	

@@ -72,6 +72,20 @@ mod tests {
     }
 
     #[test]
+    fn prandtl_meyer_mach_forms() {
+        assert_eq!(prandtl_meyer_mach_ratio((7, 5), (1, 2)), super::super::prandtl_meyer_mach(1.4, 0.5));
+        let big = prandtl_meyer_mach_ratio(9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
+    fn expansion_fan_mach_forms() {
+        assert_eq!(expansion_fan_mach_ratio((7, 5), 2_i64, (1, 10)), super::super::expansion_fan_mach(1.4, 2.0, 0.1));
+        let big = expansion_fan_mach_ratio(9_007_199_254_740_993_i64, 2_i64, (1, 10));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
     fn mach_angle_forms() {
         assert_eq!(mach_angle_ratio(2_i64), super::super::mach_angle(2.0));
         let big = mach_angle_ratio(9_007_199_254_740_993_i64);

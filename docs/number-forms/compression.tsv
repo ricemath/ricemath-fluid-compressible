@@ -1,10 +1,10 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 isothermal_work_compression	yes	native	yes	rounded	yes		1e5_f64, 1e6, 300.0, 1.0	
 isentropic_work_compression	yes	native	yes	rounded	yes		300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78	
-isentropic_t_rise_compression	yes	native	-	rounded	yes		286.8_f64, 54050.0, 432400.0, 1.4, 1.0	?
-polytropic_exponent	yes	native	-	rounded	yes		1.4_f64, 0.78	?
-polytropic_efficiency_from_exponent	yes	native	-	rounded	yes		1.4_f64, 1.5780346820809246	?
-isentropic_efficiency_from_polytropic	yes	native	-	rounded	yes		10.0_f64, 1.4, 0.78	?
-polytropic_efficiency_from_isentropic	yes	native	-	rounded	yes		?	?
-compression_power	yes	native	-	rounded	yes		1000.0_f64, 2.0	?
-compression_power_mass	yes	native	-	rounded	yes		1000.0_f64, 0.5, 2.0	?
+isentropic_t_rise_compression	yes	native	-	rounded	yes		286.8_f64, 54050.0, 432400.0, 1.4, 1.0	uncertain: to do
+polytropic_exponent	yes	native	-	rounded	yes		1.4_f64, 0.78	uncertain: to do
+polytropic_efficiency_from_exponent	yes	native	-	rounded	yes		1.4_f64, 1.5780346820809246	uncertain: to do
+isentropic_efficiency_from_polytropic	yes	native	-	rounded	yes		10.0_f64, 1.4, 0.78	uncertain: to do
+polytropic_efficiency_from_isentropic	yes	native	-	rounded	yes		10.0_f64, 1.4, 0.78	uncertain: to do
+compression_power	yes	native	-	exact	yes	work_per_mol * molar_flow	1000.0_f64, 2.0	uncertain: to do
+compression_power_mass	yes	native	-	exact	yes	work_per_mol * mass_flow / molar_mass	1000.0_f64, 0.5, 2.0	uncertain: to do

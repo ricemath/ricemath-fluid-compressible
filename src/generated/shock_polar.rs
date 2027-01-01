@@ -31,4 +31,17 @@ pub fn shock_polar_pressure_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn shock_polar_velocity_forms() {
+        assert_eq!(shock_polar_velocity_ratio((7, 5), 2_i64, (4, 5)), super::super::shock_polar_velocity(1.4, 2.0, 0.8));
+        let big = shock_polar_velocity_ratio(9_007_199_254_740_993_i64, 2_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
+    fn shock_polar_pressure_forms() {
+        assert_eq!(shock_polar_pressure_ratio((7, 5), 2_i64, (4, 5)), super::super::shock_polar_pressure(1.4, 2.0, 0.8));
+        let big = shock_polar_pressure_ratio(9_007_199_254_740_993_i64, 2_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
 }

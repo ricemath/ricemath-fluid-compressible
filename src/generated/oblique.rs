@@ -76,6 +76,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn oblique_shock_deflection_forms() {
+        assert_eq!(oblique_shock_deflection_ratio((7, 5), 2_i64, (4, 5)), super::super::oblique_shock_deflection(1.4, 2.0, 0.8));
+        let big = oblique_shock_deflection_ratio(9_007_199_254_740_993_i64, 2_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
+    fn oblique_shock_downstream_mach_forms() {
+        assert_eq!(oblique_shock_downstream_mach_ratio((7, 5), 2_i64, (4, 5)), super::super::oblique_shock_downstream_mach(1.4, 2.0, 0.8));
+        let big = oblique_shock_downstream_mach_ratio(9_007_199_254_740_993_i64, 2_i64, (4, 5));
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
     fn oblique_shock_max_deflection_forms() {
         assert_eq!(oblique_shock_max_deflection_ratio((7, 5), 1_i64), super::super::oblique_shock_max_deflection(1.4, 1.0));
         let big = oblique_shock_max_deflection_ratio(9_007_199_254_740_993_i64, 1_i64);

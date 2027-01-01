@@ -44,6 +44,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rayleigh_mach_from_total_temperature_ratio_forms() {
+        assert_eq!(rayleigh_mach_from_total_temperature_ratio_ratio((7, 5), (9, 10), Regime::Subsonic), super::super::rayleigh_mach_from_total_temperature_ratio(1.4, 0.9, Regime::Subsonic));
+        let big = rayleigh_mach_from_total_temperature_ratio_ratio(9_007_199_254_740_993_i64, (9, 10), Regime::Subsonic);
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
+    fn rayleigh_mach_from_total_pressure_ratio_forms() {
+        assert_eq!(rayleigh_mach_from_total_pressure_ratio_ratio((7, 5), (11, 10), Regime::Supersonic), super::super::rayleigh_mach_from_total_pressure_ratio(1.4, 1.1, Regime::Supersonic));
+        let big = rayleigh_mach_from_total_pressure_ratio_ratio(9_007_199_254_740_993_i64, (11, 10), Regime::Supersonic);
+        assert_eq!(big.err(), Some(number::refused("gamma")));
+    }
+
+    #[test]
     fn rayleigh_mach_from_pressure_ratio_forms() {
         assert_eq!(rayleigh_mach_from_pressure_ratio_ratio((7, 5), (4, 11)), super::super::rayleigh_mach_from_pressure_ratio(1.4, 0.363_636_363_636_363_65));
         let big = rayleigh_mach_from_pressure_ratio_ratio(9_007_199_254_740_993_i64, (4, 11));

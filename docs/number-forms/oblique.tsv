@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-oblique_shock_deflection	yes	native	yes	rounded	yes		?	
-oblique_shock_downstream_mach	yes	native	yes	rounded	yes		?	
+oblique_shock_deflection	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	
+oblique_shock_downstream_mach	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	
 oblique_shock_max_deflection	yes	native	yes	rounded	yes		1.4_f64, 1.0	
 oblique_shock_max_deflection_wave_angle	yes	native	yes	rounded	yes		1.4_f64, 1.0	
 oblique_shock_sonic_wave_angle	yes	native	yes	rounded	yes		1.4_f64, 1.0	

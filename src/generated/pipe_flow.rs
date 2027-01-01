@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `pipe_flow`.
 
 use super::{AdiabaticFlow, IsothermalFlow};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`isothermal_choke_pressure_ratio`](super::isothermal_choke_pressure_ratio) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -75,17 +75,29 @@ pub fn adiabatic_mass_flux_ratio(
     super::adiabatic_mass_flux(number::real(gamma, "gamma")?, number::real(p1, "p1")?, number::real(t1, "t1")?, number::real(p2, "p2")?, number::real(gas_constant, "gas_constant")?, number::real(loss, "loss")?)
 }
 
-/// [`volumetric_flow_at_reference`](super::volumetric_flow_at_reference) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`volumetric_flow_at_reference`](super::volumetric_flow_at_reference) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn volumetric_flow_at_reference_ratio(
     mass_flow: impl ExactNumber,
     gas_constant: impl ExactNumber,
     reference_pressure: impl ExactNumber,
     reference_temperature: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::volumetric_flow_at_reference(number::real(mass_flow, "mass_flow")?, number::real(gas_constant, "gas_constant")?, number::real(reference_pressure, "reference_pressure")?, number::real(reference_temperature, "reference_temperature")?)
+) -> Result<Fraction, Error> {
+    let mass_flow = number::ratio(mass_flow, "mass_flow")?;
+    let gas_constant = number::ratio(gas_constant, "gas_constant")?;
+    let reference_pressure = number::ratio(reference_pressure, "reference_pressure")?;
+    let reference_temperature = number::ratio(reference_temperature, "reference_temperature")?;
+    // The plain form checks the range of the inputs.
+    super::volumetric_flow_at_reference(number::nearest(mass_flow), number::nearest(gas_constant), number::nearest(reference_pressure), number::nearest(reference_temperature))?;
+    let value = || {
+        let t0 = mass_flow.checked_mul(gas_constant)?;
+        let t1 = t0.checked_mul(reference_temperature)?;
+        let t2 = t1.checked_div(reference_pressure)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -107,6 +119,13 @@ mod tests {
     }
 
     #[test]
+    fn isothermal_outlet_pressure_forms() {
+        assert_eq!(isothermal_outlet_pressure_ratio(500_000_i64, (2_928, 25), 300_i64, (5_741, 20), (1, 50), 100_i64, (1, 20)), super::super::isothermal_outlet_pressure(500_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05));
+        let big = isothermal_outlet_pressure_ratio(9_007_199_254_740_993_i64, (2_928, 25), 300_i64, (5_741, 20), (1, 50), 100_i64, (1, 20));
+        assert_eq!(big.err(), Some(number::refused("p1")));
+    }
+
+    #[test]
     fn isothermal_inlet_pressure_forms() {
         assert_eq!(isothermal_inlet_pressure_ratio(450_000_i64, (2_928, 25), 300_i64, (5_741, 20), (1, 50), 100_i64, (1, 20)), super::super::isothermal_inlet_pressure(450_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05));
         let big = isothermal_inlet_pressure_ratio(9_007_199_254_740_993_i64, (2_928, 25), 300_i64, (5_741, 20), (1, 50), 100_i64, (1, 20));
@@ -122,8 +141,6 @@ mod tests {
 
     #[test]
     fn volumetric_flow_at_reference_forms() {
-        assert_eq!(volumetric_flow_at_reference_ratio(1_i64, (5_741, 20), 101_325_i64, (5_463, 20)), super::super::volumetric_flow_at_reference(1.0, 287.05, 101_325.0, 273.15));
-        let big = volumetric_flow_at_reference_ratio(9_007_199_254_740_993_i64, (5_741, 20), 101_325_i64, (5_463, 20));
-        assert_eq!(big.err(), Some(number::refused("mass_flow")));
+        number::agrees(volumetric_flow_at_reference_ratio(1_i64, (5_741, 20), 101_325_i64, (5_463, 20)), super::super::volumetric_flow_at_reference(1.0, 287.05, 101_325.0, 273.15).unwrap());
     }
 }

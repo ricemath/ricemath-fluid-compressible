@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 prandtl_meyer_angle	yes	native	yes	rounded	yes		1.4_f64, 2.0	
 prandtl_meyer_max_angle	yes	native	yes	rounded	yes		1.4_f64	
-prandtl_meyer_mach	yes	native	yes	rounded	yes		?	
-expansion_fan_mach	yes	native	yes	rounded	yes		?	
+prandtl_meyer_mach	yes	native	yes	rounded	yes		1.4_f64, 0.5	
+expansion_fan_mach	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.1	
 mach_angle	yes	native	yes	rounded	yes		2.0_f64	

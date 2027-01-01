@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-isothermal_choke_pressure_ratio	yes	native	-	rounded	yes		0.0_f64	?
-isothermal_mass_flux	yes	native	-	rounded	yes		5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05	?
-isothermal_outlet_pressure	yes	native	-	rounded	yes		?	?
-isothermal_inlet_pressure	yes	native	-	rounded	yes		4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	?
-adiabatic_mass_flux	yes	native	-	rounded	yes		1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025	?
-volumetric_flow_at_reference	yes	native	-	rounded	yes		1.0_f64, 287.05, 101_325.0, 273.15	?
+isothermal_choke_pressure_ratio	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
+isothermal_mass_flux	yes	native	-	rounded	yes		5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
+isothermal_outlet_pressure	yes	native	-	rounded	yes		5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
+isothermal_inlet_pressure	yes	native	-	rounded	yes		4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
+adiabatic_mass_flux	yes	native	-	rounded	yes		1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025	uncertain: to do
+volumetric_flow_at_reference	yes	native	-	exact	yes	mass_flow * gas_constant * reference_temperature / reference_pressure	1.0_f64, 287.05, 101_325.0, 273.15	uncertain: to do
