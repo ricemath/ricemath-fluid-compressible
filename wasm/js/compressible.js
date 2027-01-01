@@ -310,7 +310,7 @@ export async function load(source) {
       inletPressure: inverse(1), outletPressure: inverse(2), length: inverse(3), diameter: inverse(4),
     });
   }
-  return {
+  return numberForms({
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32, true),
     highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
@@ -318,5 +318,87 @@ export async function load(source) {
     nozzle: Object.freeze({ f64: nozzleGroup(0, 0, 14), f32: nozzleGroup(1, 0, 14) }),
     compression: Object.freeze({ f64: nozzleGroup(0, 14, 23), f32: nozzleGroup(1, 14, 23) }),
     pipeline: Object.freeze({ f64: pipeline(0), f32: pipeline(1) }),
-  };
+  });
+}
+
+/** @param {string} reason @returns {never} */
+function numberError(reason) {
+  throw new CompressibleError(STATUS.BAD_CALL, "bad_call", "", reason);
+}
+/** @param {bigint} num @param {bigint} den @returns {{num: bigint, den: bigint}} */
+function reduced(num, den) {
+  if (den === 0n) numberError("denominator must not be zero");
+  if (den < 0n) { num = -num; den = -den; }
+  let a = num < 0n ? -num : num;
+  let b = den;
+  while (b !== 0n) { const remainder = a % b; a = b; b = remainder; }
+  return { num: num / a, den: den / a };
+}
+/** @param {any} value @returns {{num: bigint, den: bigint}} */
+function ratioInput(value) {
+  const parts = typeof value === "bigint" ? { num: value, den: 1n } : value;
+  if (parts === null || typeof parts !== "object"
+      || typeof parts.num !== "bigint" || typeof parts.den !== "bigint") {
+    numberError("a ratio input must be a bigint or { num, den } with bigint parts");
+  }
+  for (const part of [parts.num, parts.den]) {
+    if (part < -(1n << 63n) || part >= (1n << 63n)) numberError("ratio parts must fit a signed 64-bit integer");
+  }
+  return reduced(parts.num, parts.den);
+}
+/** @param {string} op @param {{num: bigint, den: bigint}} a @param {{num: bigint, den: bigint}} b */
+function rationalOp(op, a, b) {
+  if (op === "mul") return reduced(a.num * b.num, a.den * b.den);
+  if (op === "div") return reduced(a.num * b.den, a.den * b.num);
+  return reduced(a.num * b.den + (op === "sub" ? -b.num : b.num) * a.den, a.den * b.den);
+}
+/** @param {{num: bigint, den: bigint}} value @param {boolean} strict @returns {number} */
+function ratioNumber(value, strict) {
+  const num = Number(value.num), den = Number(value.den);
+  if (strict && (BigInt(num) !== value.num || BigInt(den) !== value.den)) {
+    numberError("ratio parts cannot be converted to numbers without losing an integer");
+  }
+  return num / den;
+}
+/** Round numeric leaves; branch names, flags and formula names stay as given.
+ * @param {any} value @returns {any}
+ */
+function singleValue(value) {
+  if (typeof value === "number") return Math.fround(value);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, singleValue(item)]));
+  }
+  return value;
+}
+/** Add table-defined forms to copies of the current precision groups.
+ * @param {any} api @returns {any}
+ */
+function numberForms(api) {
+  for (const group of ["", "highSpeed", "pipeFlow", "nozzle", "compression", "pipeline"]) {
+    const base = group ? api[group] : api;
+    const result = { f64: { ...base.f64 }, f32: { ...base.f32 } };
+    for (const [where, name, arity, indices, ratio, exact] of NUMBER_FORMS) {
+      if (where !== group) continue;
+      const f32 = (.../** @type {any[]} */ args) => {
+        if (args.length !== arity) numberError("wrong argument count");
+        return singleValue(base.f32[name](...args.map(singleValue)));
+      };
+      const ratioCall = (.../** @type {any[]} */ args) => {
+        if (args.length !== arity) numberError("wrong argument count");
+        const pairs = indices.map((i) => ratioInput(args[i]));
+        const numbers = [...args];
+        indices.forEach((i, j) => { numbers[i] = ratioNumber(pairs[j], !exact); });
+        // The existing binding checks the physical domain, including for exact operations.
+        const rounded = base.f64[name](...numbers);
+        return exact ? exact(pairs) : rounded;
+      };
+      for (const precision of [result.f64, result.f32]) {
+        precision[name + "F32"] = f32;
+        if (ratio !== "-") precision[name + "Ratio"] = ratioCall;
+      }
+    }
+    if (group) api[group] = Object.freeze({ f64: Object.freeze(result.f64), f32: Object.freeze(result.f32) });
+    else { api.f64 = result.f64; api.f32 = result.f32; }
+  }
+  return api;
 }

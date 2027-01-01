@@ -1,3 +1,5 @@
+export interface Ratio { num: bigint; den: bigint }
+export type RatioInput = bigint | Ratio;
 export declare const STATUS: Readonly<{
   OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3;
   NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100;

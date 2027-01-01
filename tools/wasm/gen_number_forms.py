@@ -62,10 +62,10 @@ def outputs() -> dict[Path, str]:
             if group != expected or row["f32"] == "-":
                 continue
             member = camel(fn.removeprefix("nozzle_") if group == "nozzle" else fn.removeprefix("pipeline_") if group == "pipeline" else fn)
-            found = re.search(rf"^  {member}(?:\(([^\n]*?)\):|: \(([^\n]*?)\) =>) ([^\n]*);$", body, re.M)
+            found = re.search(rf"^  {member}(?:\(([^\n]*?)\):|: \(([^\n]*?)\) =>) \s*([^;]+);$", body, re.M)
             if not found:
                 raise ValueError(f"No binding: {fn} ({interface}.{member})")
-            params, result = found[1] or found[2], found[3]
+            params, result = found[1] or found[2], " ".join(found[3].split())
             args = params.split(", ") if params else []
             indices = [i for i, arg in enumerate(args) if arg.endswith(": number")]
             exact = "null"
