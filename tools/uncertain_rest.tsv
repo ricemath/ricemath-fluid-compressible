@@ -1,0 +1,24 @@
+# function	usual inputs	independent standard deviations
+compression::isentropic_t_rise_compression	300.0;100000.0;500000.0;1.4;0.8	0.3;100.0;500.0;0.0014;0.0008
+compression::polytropic_exponent	1.4;0.8	0.0014;0.0008
+compression::polytropic_efficiency_from_exponent	1.4;1.5	0.0014;0.0015
+compression::isentropic_efficiency_from_polytropic	4.0;1.4;0.8	0.004;0.0014;0.0008
+compression::polytropic_efficiency_from_isentropic	4.0;1.4;0.8	0.004;0.0014;0.0008
+compression::compression_power	1000.0;2.0	1.0;0.002
+compression::compression_power_mass	1000.0;0.5;2.0	1.0;0.0005;0.002
+nozzle::mass_flow_parameter	0.6;1.4	0.0006;0.0014
+nozzle::choked_flow_parameter	1.4	0.0014
+nozzle::mass_flow	0.001;0.6;1000000.0;300.0;1.4;287.05	0.000001;0.0006;1000.0;0.3;0.0014;0.28705
+nozzle::throat_area_for_mass_flow	2.3;1000000.0;300.0;1.4;287.05	0.0023;1000.0;0.3;0.0014;0.28705
+nozzle::critical_pressure_ratio	1.4	0.0014
+nozzle::nozzle_pressure_ratios	2.0;1.4	0.002;0.0014
+nozzle::nozzle_shock_location	2.0;0.7;1.4	0.002;0.0007;0.0014
+nozzle::thrust_coefficient	2.0;0.1;1.4	0.002;0.0001;0.0014
+nozzle::characteristic_velocity	3000.0;1.2;400.0	3.0;0.0012;0.4
+nozzle::specific_impulse	1.5;1500.0	0.0015;1.5
+pipe_flow::isothermal_choke_pressure_ratio	2.0	0.002
+pipe_flow::isothermal_outlet_pressure	500000.0;117.12;300.0;287.05;0.02;100.0;0.05	500.0;0.11712;0.3;0.28705;0.00002;0.1;0.00005
+pipe_flow::isothermal_inlet_pressure	450000.0;117.12;300.0;287.05;0.02;100.0;0.05	450.0;0.11712;0.3;0.28705;0.00002;0.1;0.00005
+pipe_flow::volumetric_flow_at_reference	1.0;287.05;101325.0;273.15	0.001;0.28705;101.325;0.27315
+pipe_flow::isothermal_mass_flux	500000.0;450000.0;300.0;287.05;0.02;100.0;0.05	500.0;450.0;0.3;0.28705;0.00002;0.1;0.00005
+pipe_flow::adiabatic_mass_flux	1.4;300000.0;300.0;250000.0;287.05;16.0	0.0014;300.0;0.3;250.0;0.28705;0.016

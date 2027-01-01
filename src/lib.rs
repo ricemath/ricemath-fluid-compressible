@@ -101,6 +101,9 @@ pub mod rayleigh_inverse;
 pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
+mod numeric_slope;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 pub mod uncertain_conical;
 mod uncertain_flow;
 mod uncertain_ops;

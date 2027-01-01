@@ -1,0 +1,143 @@
+"""Generate measured scalar forms and fixed-seed Monte Carlo tests; --check verifies them."""
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HEAD = '// Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.\n'
+CRATE = 'ricemath_fluid_compressible'
+
+
+def signature(module, name):
+    """Read the generic plain function signature, including tuple and struct outputs."""
+    text = (ROOT / f'src/{module}.rs').read_text()
+    match = re.search(r'\npub fn ' + name + r'<T: Float>\((.*?)\) -> Result<(.*?), Error> \{', text, re.S)
+    if not match:
+        raise SystemExit(f'{module}::{name}: signature not found')
+    params = [p.strip().split(':')[0] for p in match[1].split(',') if p.strip()]
+    result = match[2]
+    fields = {'IsothermalFlow<T>': ['mass_flux', 'outlet_pressure'],
+              'AdiabaticFlow<T>': ['mass_flux', 'mach1', 'mach2', 'temperature2', 'outlet_pressure']}.get(result, [])
+    count = len(fields) or (result.count('T') if result.startswith('(') else 1)
+    extract = ', '.join(f'r.{f}' for f in fields) if fields else ', '.join(f'r.{i}' for i in range(count)) if count > 1 else 'r'
+    return params, count, extract
+
+
+TEST_HEAD = '''//! Fixed-seed Monte Carlo checks for the measured forms.
+use ricemath_fluid_compressible::uncertain::Measured;
+struct Random(u64);
+impl Random {
+    fn unit(&mut self) -> f64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        f64::from(u32::try_from((z ^ (z >> 31)) >> 32).unwrap()) / 4_294_967_296.0
+    }
+    fn normal(&mut self) -> f64 {
+        let (a, b) = (1.0 - self.unit(), self.unit());
+        libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
+    }
+}
+fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
+fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+    let mut random = Random(20_261_226);
+    let centre = f(&x);
+    let (mut sum, mut square) = ([0.0; M], [0.0; M]);
+    let n = 4000.0;
+    for _ in 0..4000 {
+        let mut y = x;
+        for (a, s) in y.iter_mut().zip(&u) { *a += s * random.normal(); }
+        for (j, v) in f(&y).iter().enumerate() {
+            let d = v - centre[j]; sum[j] += d; square[j] += d * d;
+        }
+    }
+    for j in 0..M {
+        let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
+        assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
+        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+    }
+}
+'''
+
+
+def main():
+    """Render wrappers and tests from their reproducible input examples."""
+    source = [HEAD, '''//! Measured forms with checked numerical slopes for independent inputs.
+use crate::Float;
+use crate::numeric_slope::std_devs;
+use crate::uncertain::{Measured, Uncertain, UncertainError};
+''']
+    tests = [HEAD, TEST_HEAD]
+    number = 0
+    for line in (ROOT / 'tools/uncertain_rest.tsv').read_text().splitlines():
+        if not line.strip() or line.startswith('#'):
+            continue
+        path, values, deviations = line.split('\t')
+        module, name = path.split('::')
+        params, count, extract = signature(module, name)
+        values, deviations = values.split(';'), deviations.split(';')
+        if len(params) != len(values) or len(values) != len(deviations):
+            raise SystemExit(f'{path}: argument count mismatch')
+        n = len(params)
+        args = ', '.join(f'{p}: Measured<T>' for p in params)
+        plain = ', '.join(f'{p}.value()' for p in params)
+        deref = ', '.join(f'*{p}' for p in params)
+        value = ', '.join(f'{p}.value().to_f64()' for p in params)
+        sd = ', '.join(f'{p}.std_dev().to_f64()' for p in params)
+        names = ', '.join(f'"{p}"' for p in params)
+        example = ', '.join(f'm({v}, {d})' for v, d in zip(values, deviations))
+        out = 'Uncertain<T>' if count == 1 else f'[Uncertain<T>; {count}]'
+        finish = 'let [d] = spread; Ok(Uncertain { value: plain_result[0], std_dev: T::from_f64(d), warning })' if count == 1 else 'Ok(core::array::from_fn(|i| Uncertain { value: plain_result[i], std_dev: T::from_f64(spread[i]), warning }))'
+        source.append(f'''
+/// [`{name}`](crate::{path}) for independent measured inputs.
+///
+/// Units, ranges and the order of returned real fields follow the plain function.
+/// Discrete fields are omitted. Slopes are checked central differences.
+/// Precision: plain value in caller precision, slopes in f64 with one rounding.
+///
+/// # Errors
+/// Errors of the plain function, or no single finite slope at the input.
+///
+/// # Example
+/// ```
+/// use {CRATE}::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
+/// assert!({'r' if count == 1 else 'r[0]'}.std_dev >= 0.0);
+/// ```
+pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
+    let r = crate::{path}({plain})?;
+    let plain_result = [{extract}];
+    let (spread, warning) = std_devs(
+        |[{', '.join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
+        &[{names}], &[{value}], &[{sd}],
+    )?;
+    {finish}
+}}
+''')
+        tests.append(f'''
+#[test]
+fn {name}_u_agrees_with_monte_carlo() {{
+    let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
+    let f = |[{', '.join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
+    check("{name}", [{', '.join(values)}], [{', '.join(deviations)}], f, {'[(r.value, r.std_dev)]' if count == 1 else 'r.map(|r| (r.value, r.std_dev))'});
+}}
+''')
+        number += 1
+    stale = []
+    for path, chunks in [('src/generated/uncertain_rest.rs', source), ('tests/uncertain_rest.rs', tests)]:
+        final = subprocess.run(['rustfmt', '--edition', '2024', '--emit', 'stdout'], input=''.join(chunks), capture_output=True, text=True, check=True).stdout
+        file = ROOT / path
+        if file.exists() and file.read_text() == final:
+            continue
+        stale.append(path)
+        if '--check' not in sys.argv:
+            file.write_text(final)
+    print(f'{number} forms; ' + (', '.join(stale) or 'no file') + (' stale' if '--check' in sys.argv else ' written'))
+    return int(bool(stale) and '--check' in sys.argv)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
