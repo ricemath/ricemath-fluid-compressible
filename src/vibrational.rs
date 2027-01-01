@@ -299,3 +299,8 @@ pub fn vibrational_normal_shock<T: Float>(
         temperature_ratio: value(pressure * e)?,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/vibrational.rs"]
+mod forms;
+pub use forms::*;

@@ -119,60 +119,81 @@ pub use regime::{Regime, ShockBranch};
 
 // Root-level re-exports of every public function, one `pub use` per module (design point C11).
 pub use fanno::{
-    fanno_density_ratio, fanno_density_ratio_propagate, fanno_density_ratio_u,
-    fanno_friction_parameter, fanno_friction_parameter_propagate, fanno_friction_parameter_u,
-    fanno_pressure_ratio, fanno_pressure_ratio_propagate, fanno_pressure_ratio_u,
-    fanno_temperature_ratio, fanno_temperature_ratio_propagate, fanno_temperature_ratio_u,
-    fanno_total_pressure_ratio, fanno_total_pressure_ratio_propagate, fanno_total_pressure_ratio_u,
-    fanno_velocity_ratio, fanno_velocity_ratio_propagate, fanno_velocity_ratio_u,
+    fanno_density_ratio, fanno_density_ratio_propagate, fanno_density_ratio_ratio,
+    fanno_density_ratio_u, fanno_friction_parameter, fanno_friction_parameter_propagate,
+    fanno_friction_parameter_ratio, fanno_friction_parameter_u, fanno_pressure_ratio,
+    fanno_pressure_ratio_propagate, fanno_pressure_ratio_ratio, fanno_pressure_ratio_u,
+    fanno_temperature_ratio, fanno_temperature_ratio_propagate, fanno_temperature_ratio_ratio,
+    fanno_temperature_ratio_u, fanno_total_pressure_ratio, fanno_total_pressure_ratio_propagate,
+    fanno_total_pressure_ratio_ratio, fanno_total_pressure_ratio_u, fanno_velocity_ratio,
+    fanno_velocity_ratio_propagate, fanno_velocity_ratio_ratio, fanno_velocity_ratio_u,
 };
 pub use fanno_inverse::{
     fanno_mach_from_friction_parameter, fanno_mach_from_friction_parameter_propagate,
-    fanno_mach_from_friction_parameter_u, fanno_mach_from_pressure_ratio,
-    fanno_mach_from_pressure_ratio_propagate, fanno_mach_from_pressure_ratio_u,
+    fanno_mach_from_friction_parameter_ratio, fanno_mach_from_friction_parameter_u,
+    fanno_mach_from_pressure_ratio, fanno_mach_from_pressure_ratio_propagate,
+    fanno_mach_from_pressure_ratio_ratio, fanno_mach_from_pressure_ratio_u,
     fanno_mach_from_temperature_ratio, fanno_mach_from_temperature_ratio_propagate,
-    fanno_mach_from_temperature_ratio_u, fanno_mach_from_total_pressure_ratio,
-    fanno_mach_from_total_pressure_ratio_propagate, fanno_mach_from_total_pressure_ratio_u,
+    fanno_mach_from_temperature_ratio_ratio, fanno_mach_from_temperature_ratio_u,
+    fanno_mach_from_total_pressure_ratio, fanno_mach_from_total_pressure_ratio_propagate,
+    fanno_mach_from_total_pressure_ratio_ratio, fanno_mach_from_total_pressure_ratio_u,
 };
 pub use isentropic::{
-    isentropic_area_ratio, isentropic_area_ratio_propagate, isentropic_area_ratio_u,
-    isentropic_density_ratio, isentropic_density_ratio_propagate, isentropic_density_ratio_u,
-    isentropic_pressure_ratio, isentropic_pressure_ratio_propagate, isentropic_pressure_ratio_u,
-    isentropic_temperature_ratio, isentropic_temperature_ratio_propagate,
+    isentropic_area_ratio, isentropic_area_ratio_propagate, isentropic_area_ratio_ratio,
+    isentropic_area_ratio_u, isentropic_density_ratio, isentropic_density_ratio_propagate,
+    isentropic_density_ratio_ratio, isentropic_density_ratio_u, isentropic_pressure_ratio,
+    isentropic_pressure_ratio_propagate, isentropic_pressure_ratio_ratio,
+    isentropic_pressure_ratio_u, isentropic_temperature_ratio,
+    isentropic_temperature_ratio_propagate, isentropic_temperature_ratio_ratio,
     isentropic_temperature_ratio_u,
 };
 pub use isentropic_inverse::{
     isentropic_mach_from_area_ratio, isentropic_mach_from_density_ratio,
-    isentropic_mach_from_pressure_ratio, isentropic_mach_from_pressure_ratio_propagate,
+    isentropic_mach_from_density_ratio_ratio, isentropic_mach_from_pressure_ratio,
+    isentropic_mach_from_pressure_ratio_propagate, isentropic_mach_from_pressure_ratio_ratio,
     isentropic_mach_from_pressure_ratio_u, isentropic_mach_from_temperature_ratio,
-    isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_temperature_ratio_u,
+    isentropic_mach_from_temperature_ratio_propagate, isentropic_mach_from_temperature_ratio_ratio,
+    isentropic_mach_from_temperature_ratio_u,
 };
 pub use normal_shock::{
-    normal_shock_density_ratio, normal_shock_mach, normal_shock_pitot_ratio,
-    normal_shock_pressure_ratio, normal_shock_temperature_ratio, normal_shock_total_pressure_ratio,
+    normal_shock_density_ratio, normal_shock_density_ratio_ratio, normal_shock_mach,
+    normal_shock_mach_ratio, normal_shock_pitot_ratio, normal_shock_pitot_ratio_ratio,
+    normal_shock_pressure_ratio, normal_shock_pressure_ratio_ratio, normal_shock_temperature_ratio,
+    normal_shock_temperature_ratio_ratio, normal_shock_total_pressure_ratio,
+    normal_shock_total_pressure_ratio_ratio,
 };
 pub use normal_shock_inverse::{
-    normal_shock_mach_from_density_ratio, normal_shock_mach_from_downstream_mach,
-    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_temperature_ratio,
-    normal_shock_mach_from_total_pressure_ratio,
+    normal_shock_mach_from_density_ratio, normal_shock_mach_from_density_ratio_ratio,
+    normal_shock_mach_from_downstream_mach, normal_shock_mach_from_downstream_mach_ratio,
+    normal_shock_mach_from_pressure_ratio, normal_shock_mach_from_pressure_ratio_ratio,
+    normal_shock_mach_from_temperature_ratio, normal_shock_mach_from_temperature_ratio_ratio,
+    normal_shock_mach_from_total_pressure_ratio, normal_shock_mach_from_total_pressure_ratio_ratio,
 };
 pub use oblique::{
-    oblique_shock_deflection, oblique_shock_downstream_mach, oblique_shock_max_deflection,
-    oblique_shock_max_deflection_wave_angle, oblique_shock_sonic_deflection,
-    oblique_shock_sonic_wave_angle,
+    oblique_shock_deflection, oblique_shock_deflection_ratio, oblique_shock_downstream_mach,
+    oblique_shock_downstream_mach_ratio, oblique_shock_max_deflection,
+    oblique_shock_max_deflection_ratio, oblique_shock_max_deflection_wave_angle,
+    oblique_shock_max_deflection_wave_angle_ratio, oblique_shock_sonic_deflection,
+    oblique_shock_sonic_deflection_ratio, oblique_shock_sonic_wave_angle,
+    oblique_shock_sonic_wave_angle_ratio,
 };
 pub use oblique_wave::oblique_shock_wave_angle;
 pub use prandtl_meyer::{
-    expansion_fan_mach, mach_angle, prandtl_meyer_angle, prandtl_meyer_mach,
-    prandtl_meyer_max_angle,
+    expansion_fan_mach, expansion_fan_mach_ratio, mach_angle, mach_angle_ratio,
+    prandtl_meyer_angle, prandtl_meyer_angle_ratio, prandtl_meyer_mach, prandtl_meyer_mach_ratio,
+    prandtl_meyer_max_angle, prandtl_meyer_max_angle_ratio,
 };
 pub use rayleigh::{
-    rayleigh_density_ratio, rayleigh_pressure_ratio, rayleigh_temperature_ratio,
-    rayleigh_total_pressure_ratio, rayleigh_total_temperature_ratio, rayleigh_velocity_ratio,
+    rayleigh_density_ratio, rayleigh_density_ratio_ratio, rayleigh_pressure_ratio,
+    rayleigh_pressure_ratio_ratio, rayleigh_temperature_ratio, rayleigh_temperature_ratio_ratio,
+    rayleigh_total_pressure_ratio, rayleigh_total_pressure_ratio_ratio,
+    rayleigh_total_temperature_ratio, rayleigh_total_temperature_ratio_ratio,
+    rayleigh_velocity_ratio, rayleigh_velocity_ratio_ratio,
 };
 pub use rayleigh_inverse::{
-    rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_total_pressure_ratio,
-    rayleigh_mach_from_total_temperature_ratio,
+    rayleigh_mach_from_pressure_ratio, rayleigh_mach_from_pressure_ratio_ratio,
+    rayleigh_mach_from_total_pressure_ratio, rayleigh_mach_from_total_pressure_ratio_ratio,
+    rayleigh_mach_from_total_temperature_ratio, rayleigh_mach_from_total_temperature_ratio_ratio,
 };
 pub use uncertain_conical::{
     conical_shock_flow_taylor_maccoll_propagate, conical_shock_flow_taylor_maccoll_u,

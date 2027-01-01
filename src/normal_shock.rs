@@ -394,3 +394,8 @@ pub fn normal_shock_pitot_ratio<T: Float>(gamma: T, mach: T) -> Result<T, Error>
     let f = (T::TWO * gamma * mach * mach - gm1) / (gamma + T::ONE);
     value((gamma / gm1 * (gm1 * qq).ln_1p()).exp() * f)
 }
+
+#[rustfmt::skip]
+#[path = "generated/normal_shock.rs"]
+mod forms;
+pub use forms::*;

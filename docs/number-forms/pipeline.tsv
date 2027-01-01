@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pipeline_flow	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
+pipeline_flow_all	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
+pipeline_inlet_pressure	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
+pipeline_outlet_pressure	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
+pipeline_length	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
+pipeline_diameter	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs

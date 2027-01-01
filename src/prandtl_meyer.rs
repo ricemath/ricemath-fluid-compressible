@@ -373,3 +373,8 @@ pub fn mach_angle<T: Float>(mach: T) -> Result<T, Error> {
         (T::ONE / mach).asin()
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/prandtl_meyer.rs"]
+mod forms;
+pub use forms::*;

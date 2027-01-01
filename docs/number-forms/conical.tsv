@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+conical_shock_flow_taylor_maccoll	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.7	
+conical_shock_max_cone_angle_taylor_maccoll	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+conical_shock_wave_angle_taylor_maccoll	yes	native	yes	-	-		1.4_f64, 2.0, 0.2, ShockBranch::Weak	ratio and integer: the generated code does not compile for the enum argument; a person must fix the tool

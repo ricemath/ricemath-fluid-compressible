@@ -88,13 +88,21 @@ def norm(name: str) -> str:
     return name.lower().replace("_", "")
 
 
-def crate_functions(lib_text: str) -> list[str]:
-    """Return the public function names that the crate root re-exports."""
+def crate_functions(lib_text: str, skip: frozenset[str] = frozenset()) -> list[str]:
+    """Return the public function names that the crate root re-exports, but not those in `skip`."""
     names: list[str] = []
     for m in re.finditer(r"pub use \w+::(\{[^}]*\}|\w+);", lib_text):
         found = re.findall(r"\w+", m.group(1))
-        names += [n for n in found if re.fullmatch(r"[a-z][a-z0-9_]*", n)]
+        names += [n for n in found if re.fullmatch(r"[a-z][a-z0-9_]*", n) and n not in skip]
     return names
+
+
+def generated_names(root: Path) -> frozenset[str]:
+    """Return the names that src/generated/ declares; a tool writes their documentation."""
+    found = set()
+    for path in (root / "src/generated").glob("*.rs"):
+        found.update(re.findall(r"^pub fn (\w+)", path.read_text(), re.MULTILINE))
+    return frozenset(found)
 
 
 def plain_words(text: str) -> dict[str, str]:
@@ -194,7 +202,7 @@ def check_uncertain_guide(text: str) -> list[str]:
 
 def run(root: Path) -> int:
     """Check functions.md and every user page; print each fault."""
-    funcs = crate_functions((root / "src/lib.rs").read_text())
+    funcs = crate_functions((root / "src/lib.rs").read_text(), generated_names(root))
     ref_text = (root / "docs/pages/functions.md").read_text()
     faults = [("docs/pages/functions.md", f) for f in check_functions(ref_text, funcs)]
     ref = plain_words(ref_text)

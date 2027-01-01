@@ -1,0 +1,1 @@
+- Gate: new check `tools/check_exact_numbers.py` stops a rounded decimal literal in the files of `tools/exact_scope.txt` (23 files); marks `cited` and `exact-ok` allow measured numbers and tolerances.

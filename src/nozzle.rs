@@ -891,3 +891,8 @@ pub fn thrust_u<T: Float>(
         ["area", "p0", "coefficient"],
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/nozzle.rs"]
+mod forms;
+pub use forms::*;
