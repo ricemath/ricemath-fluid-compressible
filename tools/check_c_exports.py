@@ -64,7 +64,7 @@ NAME_CALL = re.compile(r"\b(rm_\w+)\s*\(")
 def exported_names(library: str, platform: str | None = None) -> set[str]:
     """Return the set of rm_ function names defined in the static library (type T)."""
     if shutil.which("nm") is None:
-        msg = "nm is not installed"
+        msg = "MISSING TOOL: nm"
         raise RuntimeError(msg)
     result = _run_command(
         ["nm", "-g", "--defined-only", library],

@@ -1,8 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Offline wheel builder of `pyrmathfluidcompressible` with the layout that maturin makes.
 
-The gate uses this script only when maturin is not installed (the gate runs offline and the
-build boxes have no maturin). It reads `python/pyproject.toml` (name, version, Python
+This standalone builder reads `python/pyproject.toml` (name, version, Python
 requirement), takes the compiled pyo3 module and the C library that cargo built, and writes
 `<name>-<version>-cp311-abi3-<platform>.whl` with:
 
