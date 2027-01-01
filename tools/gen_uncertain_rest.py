@@ -125,6 +125,25 @@ fn {name}_u_agrees_with_monte_carlo() {{
 }}
 ''')
         number += 1
+    fields = 'sg t_avg length diameter p1 p2 z_avg efficiency viscosity t_std p_std'.split()
+    for name in ['pipeline_inlet_pressure', 'pipeline_outlet_pressure', 'pipeline_length', 'pipeline_diameter']:
+        tests.append(f"""
+#[test]
+fn {name}_u_agrees_with_monte_carlo() {{
+    use {CRATE}::pipeline::{{PipelineInput, PipelineFormula}};
+    let x = [0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0];
+    let u = x.map(|v| v * 0.001);
+    for formula in [PipelineFormula::Weymouth, PipelineFormula::PanhandleA, PipelineFormula::PanhandleB, PipelineFormula::SpitzglassHigh, PipelineFormula::Oliphant, PipelineFormula::Fritzsche, PipelineFormula::Muller, PipelineFormula::Igt] {{
+        let input = PipelineInput {{ {', '.join(f'{f}: m(x[{i}], u[{i}])' for i, f in enumerate(fields))} }};
+        let r = {CRATE}::pipeline::{name}_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |[{', '.join(fields)}, q]: &[f64; 12]| {{
+            let input = PipelineInput {{ {', '.join(f'{f}: *{f}' for f in fields)} }};
+            [{CRATE}::pipeline::{name}(formula, &input, *q).unwrap()]
+        }};
+        check("{name}", x, u, f, [(r.value, r.std_dev)]);
+    }}
+}}
+""")
     stale = []
     for path, chunks in [('src/generated/uncertain_rest.rs', source), ('tests/uncertain_rest.rs', tests)]:
         final = subprocess.run(['rustfmt', '--edition', '2024', '--emit', 'stdout'], input=''.join(chunks), capture_output=True, text=True, check=True).stdout

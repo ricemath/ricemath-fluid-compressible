@@ -657,3 +657,293 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
         r.map(|r| (r.value, r.std_dev)),
     );
 }
+
+#[test]
+fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
+    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    let x = [
+        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+    ];
+    let u = x.map(|v| v * 0.001);
+    for formula in [
+        PipelineFormula::Weymouth,
+        PipelineFormula::PanhandleA,
+        PipelineFormula::PanhandleB,
+        PipelineFormula::SpitzglassHigh,
+        PipelineFormula::Oliphant,
+        PipelineFormula::Fritzsche,
+        PipelineFormula::Muller,
+        PipelineFormula::Igt,
+    ] {
+        let input = PipelineInput {
+            sg: m(x[0], u[0]),
+            t_avg: m(x[1], u[1]),
+            length: m(x[2], u[2]),
+            diameter: m(x[3], u[3]),
+            p1: m(x[4], u[4]),
+            p2: m(x[5], u[5]),
+            z_avg: m(x[6], u[6]),
+            efficiency: m(x[7], u[7]),
+            viscosity: m(x[8], u[8]),
+            t_std: m(x[9], u[9]),
+            p_std: m(x[10], u[10]),
+        };
+        let r = ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure_u(
+            formula,
+            &input,
+            m(x[11], u[11]),
+        )
+        .unwrap();
+        let f = |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let input = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            [
+                ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure(formula, &input, *q)
+                    .unwrap(),
+            ]
+        };
+        check("pipeline_inlet_pressure", x, u, f, [(r.value, r.std_dev)]);
+    }
+}
+
+#[test]
+fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
+    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    let x = [
+        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+    ];
+    let u = x.map(|v| v * 0.001);
+    for formula in [
+        PipelineFormula::Weymouth,
+        PipelineFormula::PanhandleA,
+        PipelineFormula::PanhandleB,
+        PipelineFormula::SpitzglassHigh,
+        PipelineFormula::Oliphant,
+        PipelineFormula::Fritzsche,
+        PipelineFormula::Muller,
+        PipelineFormula::Igt,
+    ] {
+        let input = PipelineInput {
+            sg: m(x[0], u[0]),
+            t_avg: m(x[1], u[1]),
+            length: m(x[2], u[2]),
+            diameter: m(x[3], u[3]),
+            p1: m(x[4], u[4]),
+            p2: m(x[5], u[5]),
+            z_avg: m(x[6], u[6]),
+            efficiency: m(x[7], u[7]),
+            viscosity: m(x[8], u[8]),
+            t_std: m(x[9], u[9]),
+            p_std: m(x[10], u[10]),
+        };
+        let r = ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure_u(
+            formula,
+            &input,
+            m(x[11], u[11]),
+        )
+        .unwrap();
+        let f = |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let input = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            [
+                ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure(
+                    formula, &input, *q,
+                )
+                .unwrap(),
+            ]
+        };
+        check("pipeline_outlet_pressure", x, u, f, [(r.value, r.std_dev)]);
+    }
+}
+
+#[test]
+fn pipeline_length_u_agrees_with_monte_carlo() {
+    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    let x = [
+        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+    ];
+    let u = x.map(|v| v * 0.001);
+    for formula in [
+        PipelineFormula::Weymouth,
+        PipelineFormula::PanhandleA,
+        PipelineFormula::PanhandleB,
+        PipelineFormula::SpitzglassHigh,
+        PipelineFormula::Oliphant,
+        PipelineFormula::Fritzsche,
+        PipelineFormula::Muller,
+        PipelineFormula::Igt,
+    ] {
+        let input = PipelineInput {
+            sg: m(x[0], u[0]),
+            t_avg: m(x[1], u[1]),
+            length: m(x[2], u[2]),
+            diameter: m(x[3], u[3]),
+            p1: m(x[4], u[4]),
+            p2: m(x[5], u[5]),
+            z_avg: m(x[6], u[6]),
+            efficiency: m(x[7], u[7]),
+            viscosity: m(x[8], u[8]),
+            t_std: m(x[9], u[9]),
+            p_std: m(x[10], u[10]),
+        };
+        let r = ricemath_fluid_compressible::pipeline::pipeline_length_u(
+            formula,
+            &input,
+            m(x[11], u[11]),
+        )
+        .unwrap();
+        let f = |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let input = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            [
+                ricemath_fluid_compressible::pipeline::pipeline_length(formula, &input, *q)
+                    .unwrap(),
+            ]
+        };
+        check("pipeline_length", x, u, f, [(r.value, r.std_dev)]);
+    }
+}
+
+#[test]
+fn pipeline_diameter_u_agrees_with_monte_carlo() {
+    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    let x = [
+        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+    ];
+    let u = x.map(|v| v * 0.001);
+    for formula in [
+        PipelineFormula::Weymouth,
+        PipelineFormula::PanhandleA,
+        PipelineFormula::PanhandleB,
+        PipelineFormula::SpitzglassHigh,
+        PipelineFormula::Oliphant,
+        PipelineFormula::Fritzsche,
+        PipelineFormula::Muller,
+        PipelineFormula::Igt,
+    ] {
+        let input = PipelineInput {
+            sg: m(x[0], u[0]),
+            t_avg: m(x[1], u[1]),
+            length: m(x[2], u[2]),
+            diameter: m(x[3], u[3]),
+            p1: m(x[4], u[4]),
+            p2: m(x[5], u[5]),
+            z_avg: m(x[6], u[6]),
+            efficiency: m(x[7], u[7]),
+            viscosity: m(x[8], u[8]),
+            t_std: m(x[9], u[9]),
+            p_std: m(x[10], u[10]),
+        };
+        let r = ricemath_fluid_compressible::pipeline::pipeline_diameter_u(
+            formula,
+            &input,
+            m(x[11], u[11]),
+        )
+        .unwrap();
+        let f = |[
+            sg,
+            t_avg,
+            length,
+            diameter,
+            p1,
+            p2,
+            z_avg,
+            efficiency,
+            viscosity,
+            t_std,
+            p_std,
+            q,
+        ]: &[f64; 12]| {
+            let input = PipelineInput {
+                sg: *sg,
+                t_avg: *t_avg,
+                length: *length,
+                diameter: *diameter,
+                p1: *p1,
+                p2: *p2,
+                z_avg: *z_avg,
+                efficiency: *efficiency,
+                viscosity: *viscosity,
+                t_std: *t_std,
+                p_std: *p_std,
+            };
+            [
+                ricemath_fluid_compressible::pipeline::pipeline_diameter(formula, &input, *q)
+                    .unwrap(),
+            ]
+        };
+        check("pipeline_diameter", x, u, f, [(r.value, r.std_dev)]);
+    }
+}

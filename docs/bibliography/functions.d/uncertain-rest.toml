@@ -1,0 +1,16 @@
+["pipeline_inlet_pressure_u"]
+kind = "same-as"
+of = "pipeline_inlet_pressure"
+
+["pipeline_outlet_pressure_u"]
+kind = "same-as"
+of = "pipeline_outlet_pressure"
+
+["pipeline_length_u"]
+kind = "same-as"
+of = "pipeline_length"
+
+["pipeline_diameter_u"]
+kind = "same-as"
+of = "pipeline_diameter"
+

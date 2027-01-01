@@ -102,6 +102,7 @@ pub mod reflection;
 pub mod shock_polar;
 pub mod uncertain;
 mod numeric_slope;
+mod uncertain_rest_pipeline;
 #[path = "generated/uncertain_rest.rs"]
 pub mod uncertain_rest;
 pub mod uncertain_conical;
