@@ -5,3 +5,4 @@ Inspection found unknown ownership for tests/docs and language gate files; gate 
 New ownership cases failed through the existing Rust self-test runner, as expected. mw-test supplied unrelated Python paths to cargo, so focused cargo runs are used directly.
 Implemented ownership and step filtering, including gate-part expansion with subshell isolation; checking dependency retention and shell validity next.
 Found false dependency retention from shared folder names and heredoc variables; replaced test-step restoration with explicit NEEDS and kept setup restoration. Added Python's actual wasm fixture dependency.
+Selection checks now cover every language, Rust-only tests, neutral docs, ambiguous/unknown tools, NEEDS, and gate parts. Added shell execution of a small setup-isolation case and a Rust test for unchanged no-review fallback.

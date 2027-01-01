@@ -90,10 +90,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith("tests/"):
-        return "rust"
-    if name in DOCUMENT_OWNERS:
-        return DOCUMENT_OWNERS[name]
+    if name.startswith("tests/") or name in DOCUMENT_OWNERS:
+        return DOCUMENT_OWNERS.get(name, "rust")
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -319,6 +317,27 @@ def selection_tests(text: str) -> list[str]:
     return errors
 
 
+def setup_tests() -> list[str]:
+    """When foreign tests are removed, shared setup stays and assignment commands leave."""
+    text = """#!/usr/bin/env bash
+set -eu
+step() { :; }
+step "Go: build"
+printf 'UNRELATED\\n'
+export SHARED=ready
+step "PHP package tests"
+printf '%s\\n' "$SHARED"
+step "Python number forms"
+UNUSED=value printf 'UNRELATED\\n'
+printf '\\nGATE GREEN\\n'
+"""
+    short, left_out = shorten(text, {"php"})
+    code, output = asyncio.run(_run("bash", text=short))
+    if code or output != "ready\n\nGATE GREEN (SCOPED)\n" or len(left_out) != 2:
+        return ["shared setup or assignment-command isolation failed"]
+    return []
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -355,6 +374,7 @@ def self_test() -> int:
         if kept(files) != want
     ]
     errors += selection_tests(text)
+    errors += setup_tests()
     for lang in LANGUAGES:
         langs = kept([LANGUAGES[lang][1][0] + "test"])
         short, left_out = shorten(text, langs or set())

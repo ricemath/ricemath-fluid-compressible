@@ -31,3 +31,23 @@ fn gate_scope_self_test_passes() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+/// Given no review base, invoking the selector leaves the merge gate whole.
+#[test]
+fn no_review_base_keeps_the_whole_gate() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools/gate_scope.py").is_file() {
+        return;
+    }
+    let Ok(out) = Command::new("python3")
+        .args(["-I", "tools/gate_scope.py"])
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .current_dir(root)
+        .output()
+    else {
+        return;
+    };
+    assert_eq!(out.status.code(), Some(3));
+    assert!(out.stdout.is_empty());
+    assert!(out.stderr.is_empty());
+}
