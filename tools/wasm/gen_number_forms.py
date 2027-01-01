@@ -58,6 +58,110 @@ def expression(node: ast.AST, names: list[str]) -> str:
     raise ValueError(ast.dump(node))
 
 
+def module_group(module: str) -> str:
+    """Select the existing JavaScript namespace for a table module."""
+    if module in {"conical", "reflection", "shock_polar", "vibrational"}:
+        return "highSpeed"
+    return {
+        "nozzle": "nozzle",
+        "compression": "compression",
+        "pipe_flow": "pipeFlow",
+        "pipeline": "pipeline",
+    }.get(module, "")
+
+
+def exact_parameters(
+    fn: str, sigs: dict[str, tuple[str, list[tuple[str, str]]]]
+) -> list[tuple[str, str]]:
+    """Require a C signature before translating an exact formula or example."""
+    name = c.cname(fn, sigs)
+    if name is None:
+        message = f"No C binding for exact form: {fn}"
+        raise ValueError(message)
+    return sigs[name][1]
+
+
+def example_case(
+    row: dict[str, str],
+    group: str,
+    member: str,
+    indices: list[int],
+    sigs: dict[str, tuple[str, list[tuple[str, str]]]],
+) -> str:
+    """Render one example with plain and rational arguments and its exact result."""
+        values = c.example(row["example"])
+        example = [
+            f"{v.numerator}/{v.denominator}"
+            if hasattr(v, "numerator") and i in indices
+            else str(v)
+            for i, v in enumerate(values)
+        ]
+        ratios = [
+            f"{{num: {v.numerator}n, den: {v.denominator}n}}"
+            if i in indices
+            else str(v)
+            for i, v in enumerate(values)
+        ]
+        want = "null"
+        if row["ratio"] == "exact":
+            value = c.exact_value(row, exact_parameters(row["function"], sigs), values)
+            want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+        return (
+            f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], "
+            f"[{', '.join(ratios)}], {json.dumps(indices)}, "
+            f"{json.dumps(row['ratio'])}, {want}],"
+        )
+
+
+def row_forms(
+    row: dict[str, str],
+    group: str,
+    interface: str,
+    body: str,
+    sigs: dict[str, tuple[str, list[tuple[str, str]]]],
+) -> tuple[str, list[str], str | None]:
+    """Render the metadata, declarations and optional example of one table row."""
+    fn = row["function"]
+    declarations = []
+    member = camel(
+        fn.removeprefix("nozzle_")
+        if group == "nozzle"
+        else fn.removeprefix("pipeline_")
+        if group == "pipeline"
+        else fn
+    )
+    found = re.search(
+        rf"^  {member}(?:\(([^\n]*?)\):|: \(([^\n]*?)\) =>)\s*([\s\S]*?);$",
+        body,
+        re.MULTILINE,
+    )
+    if not found:
+        message = f"No binding: {fn} ({interface}.{member})"
+        raise ValueError(message)
+    params, result = found[1] or found[2], " ".join(found[3].split())
+    args = params.split(", ") if params else []
+    indices = [i for i, arg in enumerate(args) if arg.endswith(": number")]
+    exact = "null"
+    if row["ratio"] == "exact":
+        names = [n for k, n in exact_parameters(fn, sigs) if k == "double"]
+        exact = "(a) => " + expression(
+            ast.parse(row["formula"], mode="eval").body, names
+        )
+    metadata = (
+        f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, "
+        f"{json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],"
+    )
+    declarations.append(f"  {member}F32({params}): {result};")
+    if row["ratio"] != "-":
+        ratio_params = params.replace(": number", ": RatioInput")
+        declarations.append(
+            f"  {member}Ratio({ratio_params}): "
+            f"{'Ratio' if row['ratio'] == 'exact' else result};"
+        )
+    case = example_case(row, group, member, indices, sigs) if row["example"] else None
+    return metadata, declarations, case
+
+
 def outputs() -> dict[Path, str]:
     """Make all additions from the table and existing declaration signatures."""
     dts, js, test = DTS.read_text(), JS.read_text(), TEST.read_text()
@@ -77,81 +181,13 @@ def outputs() -> dict[Path, str]:
         )
         declarations = []
         for row in rows:
-            module, fn = row["module"], row["function"]
-            expected = (
-                "nozzle"
-                if module == "nozzle"
-                else "compression"
-                if module == "compression"
-                else "pipeFlow"
-                if module == "pipe_flow"
-                else "pipeline"
-                if module == "pipeline"
-                else "highSpeed"
-                if module in {"conical", "reflection", "shock_polar", "vibrational"}
-                else ""
-            )
-            if group != expected or row["f32"] == "-":
+            if group != module_group(row["module"]) or row["f32"] == "-":
                 continue
-            member = camel(
-                fn.removeprefix("nozzle_")
-                if group == "nozzle"
-                else fn.removeprefix("pipeline_")
-                if group == "pipeline"
-                else fn
-            )
-            found = re.search(
-                rf"^  {member}(?:\(([^\n]*?)\):|: \(([^\n]*?)\) =>)\s*([\s\S]*?);$",
-                body,
-                re.MULTILINE,
-            )
-            if not found:
-                message = f"No binding: {fn} ({interface}.{member})"
-                raise ValueError(message)
-            params, result = found[1] or found[2], " ".join(found[3].split())
-            args = params.split(", ") if params else []
-            indices = [i for i, arg in enumerate(args) if arg.endswith(": number")]
-            exact = "null"
-            if row["ratio"] == "exact":
-                cname = c.cname(fn, sigs)
-                names = [n for k, n in sigs[cname][1] if k == "double"]
-                exact = "(a) => " + expression(
-                    ast.parse(row["formula"], mode="eval").body, names
-                )
-            metadata.append(
-                f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, "
-                f"{json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],"
-            )
-            declarations.append(f"  {member}F32({params}): {result};")
-            if row["ratio"] != "-":
-                ratio_params = params.replace(": number", ": RatioInput")
-                declarations.append(
-                    f"  {member}Ratio({ratio_params}): "
-                    f"{'Ratio' if row['ratio'] == 'exact' else result};"
-                )
-            if row["example"]:
-                values = c.example(row["example"])
-                example = [
-                    f"{v.numerator}/{v.denominator}"
-                    if hasattr(v, "numerator") and i in indices
-                    else str(v)
-                    for i, v in enumerate(values)
-                ]
-                ratios = [
-                    f"{{num: {v.numerator}n, den: {v.denominator}n}}"
-                    if i in indices
-                    else str(v)
-                    for i, v in enumerate(values)
-                ]
-                want = "null"
-                if row["ratio"] == "exact":
-                    value = c.exact_value(row, sigs[c.cname(fn, sigs)][1], values)
-                    want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
-                cases.append(
-                    f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], "
-                    f"[{', '.join(ratios)}], {json.dumps(indices)}, "
-                    f"{json.dumps(row['ratio'])}, {want}],"
-                )
+            metadata_row, forms, case = row_forms(row, group, interface, body, sigs)
+            metadata.append(metadata_row)
+            declarations.extend(forms)
+            if case is not None:
+                cases.append(case)
         replacement = region(body.rstrip() + "\n", interface, "\n".join(declarations))
         dts = dts[: match.start(1)] + replacement + dts[match.end(1) :]
     js = region(
