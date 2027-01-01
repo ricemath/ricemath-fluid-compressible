@@ -1,0 +1,108 @@
+["isentropic_t_rise_compression_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isentropic_t_rise_compression_u"
+
+["polytropic_exponent_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#polytropic_exponent_u"
+
+["polytropic_efficiency_from_exponent_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#polytropic_efficiency_from_exponent_u"
+
+["isentropic_efficiency_from_polytropic_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isentropic_efficiency_from_polytropic_u"
+
+["polytropic_efficiency_from_isentropic_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#polytropic_efficiency_from_isentropic_u"
+
+["compression_power_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#compression_power_u"
+
+["compression_power_mass_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#compression_power_mass_u"
+
+["mass_flow_parameter_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#mass_flow_parameter_u"
+
+["choked_flow_parameter_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#choked_flow_parameter_u"
+
+["mass_flow_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#mass_flow_u"
+
+["throat_area_for_mass_flow_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#throat_area_for_mass_flow_u"
+
+["critical_pressure_ratio_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#critical_pressure_ratio_u"
+
+["nozzle_pressure_ratios_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#nozzle_pressure_ratios_u"
+
+["nozzle_shock_location_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#nozzle_shock_location_u"
+
+["thrust_coefficient_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#thrust_coefficient_u"
+
+["characteristic_velocity_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#characteristic_velocity_u"
+
+["specific_impulse_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#specific_impulse_u"
+
+["isothermal_choke_pressure_ratio_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isothermal_choke_pressure_ratio_u"
+
+["isothermal_outlet_pressure_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isothermal_outlet_pressure_u"
+
+["isothermal_inlet_pressure_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isothermal_inlet_pressure_u"
+
+["volumetric_flow_at_reference_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#volumetric_flow_at_reference_u"
+
+["isothermal_mass_flux_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#isothermal_mass_flux_u"
+
+["adiabatic_mass_flux_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#adiabatic_mass_flux_u"
+
+["pipeline_inlet_pressure_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#pipeline_inlet_pressure_u"
+
+["pipeline_outlet_pressure_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#pipeline_outlet_pressure_u"
+
+["pipeline_length_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#pipeline_length_u"
+
+["pipeline_diameter_u"]
+kind = "definition"
+method = "docs/methods/uncertain-rest.md#pipeline_diameter_u"
+

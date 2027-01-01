@@ -48,8 +48,14 @@
 //!
 //! Height change, real gas behaviour (compressibility factor, variable `k`), entrance and exit
 //! losses and fittings (add them to `N`), heat exchange other than the two limits, supersonic
-//! adiabatic flow, and the `_u` and `_propagate` forms (not in this task). The work needs no
+//! adiabatic flow, and correlated `_propagate` forms. Independent `_u` forms are re-exported
+//! below. The work needs no
 //! caller memory: each solve is a bisection with fixed variables.
+
+pub use crate::uncertain_rest::{
+    adiabatic_mass_flux_u, isothermal_choke_pressure_ratio_u, isothermal_inlet_pressure_u,
+    isothermal_mass_flux_u, isothermal_outlet_pressure_u, volumetric_flow_at_reference_u,
+};
 
 use crate::error::{Error, check_gamma, check_non_negative, check_positive, value};
 use crate::fanno::fanno_friction_parameter;

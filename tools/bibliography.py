@@ -30,7 +30,7 @@ ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 REF_HEAD = "/// # References"
-# src/generated/ forms are tool-written; each has its plain function's citation.
+# Generated number forms inherit citations; uncertain_rest registers its first-order operator.
 SKIP_FILES = ("src/simd/", "src/generated/")
 NOT_COMPARED = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
@@ -66,7 +66,7 @@ def scan_src(root: Path) -> dict[str, str]:
     found: dict[str, str] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root).as_posix()
-        if not rel.startswith(SKIP_FILES):
+        if rel == "src/generated/uncertain_rest.rs" or not rel.startswith(SKIP_FILES):
             scan_file(path.read_text(), rel, found)
     return found
 

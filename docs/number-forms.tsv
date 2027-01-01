@@ -2,13 +2,13 @@ module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
 compression	isothermal_work_compression	yes	native	yes	rounded	yes		1e5_f64, 1e6, 300.0, 1.0	
 compression	isentropic_work_compression	yes	native	yes	rounded	yes		300.0_f64, 1.4, 1e5, 1e6, 1.0, 0.78	
-compression	isentropic_t_rise_compression	yes	native	-	rounded	yes		286.8_f64, 54050.0, 432400.0, 1.4, 1.0	uncertain: to do
-compression	polytropic_exponent	yes	native	-	rounded	yes		1.4_f64, 0.78	uncertain: to do
-compression	polytropic_efficiency_from_exponent	yes	native	-	rounded	yes		1.4_f64, 1.5780346820809246	uncertain: to do
-compression	isentropic_efficiency_from_polytropic	yes	native	-	rounded	yes		10.0_f64, 1.4, 0.78	uncertain: to do
-compression	polytropic_efficiency_from_isentropic	yes	native	-	rounded	yes		10.0_f64, 1.4, 0.78	uncertain: to do
-compression	compression_power	yes	native	-	exact	yes	work_per_mol * molar_flow	1000.0_f64, 2.0	uncertain: to do
-compression	compression_power_mass	yes	native	-	exact	yes	work_per_mol * mass_flow / molar_mass	1000.0_f64, 0.5, 2.0	uncertain: to do
+compression	isentropic_t_rise_compression	yes	native	yes	rounded	yes		286.8_f64, 54050.0, 432400.0, 1.4, 1.0	
+compression	polytropic_exponent	yes	native	yes	rounded	yes		1.4_f64, 0.78	
+compression	polytropic_efficiency_from_exponent	yes	native	yes	rounded	yes		1.4_f64, 1.5780346820809246	
+compression	isentropic_efficiency_from_polytropic	yes	native	yes	rounded	yes		10.0_f64, 1.4, 0.78	
+compression	polytropic_efficiency_from_isentropic	yes	native	yes	rounded	yes		10.0_f64, 1.4, 0.78	
+compression	compression_power	yes	native	yes	exact	yes	work_per_mol * molar_flow	1000.0_f64, 2.0	
+compression	compression_power_mass	yes	native	yes	exact	yes	work_per_mol * mass_flow / molar_mass	1000.0_f64, 0.5, 2.0	
 conical	conical_shock_flow_taylor_maccoll	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.7	
 conical	conical_shock_max_cone_angle_taylor_maccoll	yes	native	yes	rounded	yes		1.4_f64, 2.0	
 conical	conical_shock_wave_angle_taylor_maccoll	yes	native	yes	-	-		1.4_f64, 2.0, 0.2, ShockBranch::Weak	ratio and integer: the generated code does not compile for the enum argument; a person must fix the tool
@@ -41,20 +41,20 @@ normal_shock_inverse	normal_shock_mach_from_density_ratio	yes	native	yes	rounded
 normal_shock_inverse	normal_shock_mach_from_temperature_ratio	yes	native	yes	rounded	yes		2.0_f64, 2.5	
 normal_shock_inverse	normal_shock_mach_from_downstream_mach	yes	native	yes	rounded	yes		2.0_f64, 0.75	
 normal_shock_inverse	normal_shock_mach_from_total_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	
-nozzle	mass_flow_parameter	yes	native	-	rounded	yes		1.0_f64, 1.4	uncertain: to do
-nozzle	choked_flow_parameter	yes	native	-	rounded	yes		1.4_f64	uncertain: to do
-nozzle	mass_flow	yes	native	-	rounded	yes		0.001_f64, 1.0, 1e6, 300.0, 1.4, 287.05	uncertain: to do
+nozzle	mass_flow_parameter	yes	native	yes	rounded	yes		1.0_f64, 1.4	
+nozzle	choked_flow_parameter	yes	native	yes	rounded	yes		1.4_f64	
+nozzle	mass_flow	yes	native	yes	rounded	yes		0.001_f64, 1.0, 1e6, 300.0, 1.4, 287.05	
 nozzle	choked_mass_flow	yes	native	yes	rounded	yes		0.001_f64, 1e6, 300.0, 1.4, 287.05	
-nozzle	throat_area_for_mass_flow	yes	native	-	rounded	yes		2.333355315510635_f64, 1e6, 300.0, 1.4, 287.05	uncertain: to do
-nozzle	critical_pressure_ratio	yes	native	-	rounded	yes		1.4_f64	uncertain: to do
+nozzle	throat_area_for_mass_flow	yes	native	yes	rounded	yes		2.333355315510635_f64, 1e6, 300.0, 1.4, 287.05	
+nozzle	critical_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64	
 nozzle	discharge_mass_flow	yes	native	yes	rounded	yes		0.001_f64, 1e6, 300.0, 0.8e6, 1.4, 287.05, 1.0	
-nozzle	nozzle_pressure_ratios	yes	native	-	rounded	yes		2.0_f64, 1.4	uncertain: to do
-nozzle	nozzle_regime	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: to do
-nozzle	nozzle_shock_location	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: to do
-nozzle	thrust_coefficient	yes	native	-	rounded	yes		2.0_f64, 0.0, 1.4	uncertain: to do
+nozzle	nozzle_pressure_ratios	yes	native	yes	rounded	yes		2.0_f64, 1.4	
+nozzle	nozzle_regime	yes	native	-	rounded	yes		2.0_f64, 0.7, 1.4	uncertain: the result is a classification, not a real number
+nozzle	nozzle_shock_location	yes	native	yes	rounded	yes		2.0_f64, 0.7, 1.4	
+nozzle	thrust_coefficient	yes	native	yes	rounded	yes		2.0_f64, 0.0, 1.4	
 nozzle	thrust	yes	native	yes	rounded	yes		0.001_f64, 1e6, 1.5	
-nozzle	characteristic_velocity	yes	native	-	rounded	yes		3000.0_f64, 1.2, 400.0	uncertain: to do
-nozzle	specific_impulse	yes	native	-	rounded	yes		1.5_f64, 1500.0	uncertain: to do
+nozzle	characteristic_velocity	yes	native	yes	rounded	yes		3000.0_f64, 1.2, 400.0	
+nozzle	specific_impulse	yes	native	yes	rounded	yes		1.5_f64, 1500.0	
 oblique	oblique_shock_deflection	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	
 oblique	oblique_shock_downstream_mach	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	
 oblique	oblique_shock_max_deflection	yes	native	yes	rounded	yes		1.4_f64, 1.0	
@@ -62,18 +62,18 @@ oblique	oblique_shock_max_deflection_wave_angle	yes	native	yes	rounded	yes		1.4_
 oblique	oblique_shock_sonic_wave_angle	yes	native	yes	rounded	yes		1.4_f64, 1.0	
 oblique	oblique_shock_sonic_deflection	yes	native	yes	rounded	yes		1.4_f64, 1.0	
 oblique_wave	oblique_shock_wave_angle	yes	native	yes	-	-		1.4_f64, 2.0, 0.0, ShockBranch::Weak	ratio and integer: the generated code does not compile for the enum argument; a person must fix the tool
-pipe_flow	isothermal_choke_pressure_ratio	yes	native	-	rounded	yes		0.0_f64	uncertain: to do
-pipe_flow	isothermal_mass_flux	yes	native	-	rounded	yes		5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
-pipe_flow	isothermal_outlet_pressure	yes	native	-	rounded	yes		5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
-pipe_flow	isothermal_inlet_pressure	yes	native	-	rounded	yes		4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	uncertain: to do
-pipe_flow	adiabatic_mass_flux	yes	native	-	rounded	yes		1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025	uncertain: to do
-pipe_flow	volumetric_flow_at_reference	yes	native	-	exact	yes	mass_flow * gas_constant * reference_temperature / reference_pressure	1.0_f64, 287.05, 101_325.0, 273.15	uncertain: to do
+pipe_flow	isothermal_choke_pressure_ratio	yes	native	yes	rounded	yes		0.0_f64	
+pipe_flow	isothermal_mass_flux	yes	native	yes	rounded	yes		5.0e5_f64, 4.5e5, 300.0, 287.05, 0.02, 100.0, 0.05	
+pipe_flow	isothermal_outlet_pressure	yes	native	yes	rounded	yes		5.0e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	
+pipe_flow	isothermal_inlet_pressure	yes	native	yes	rounded	yes		4.5e5_f64, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05	
+pipe_flow	adiabatic_mass_flux	yes	native	yes	rounded	yes		1.4_f64, 3.0e5, 300.0, 2.5e5, 287.05, 0.02 * 20.0 / 0.025	
+pipe_flow	volumetric_flow_at_reference	yes	native	yes	exact	yes	mass_flow * gas_constant * reference_temperature / reference_pressure	1.0_f64, 287.05, 101_325.0, 273.15	
 pipeline	pipeline_flow	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
 pipeline	pipeline_flow_all	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
-pipeline	pipeline_inlet_pressure	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
-pipeline	pipeline_outlet_pressure	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
-pipeline	pipeline_length	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
-pipeline	pipeline_diameter	yes	native	-	-	-			uncertain: to do; ratio and integer: the function takes a struct of inputs
+pipeline	pipeline_inlet_pressure	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
+pipeline	pipeline_outlet_pressure	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
+pipeline	pipeline_length	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
+pipeline	pipeline_diameter	yes	native	yes	-	-			ratio and integer: the function takes a struct of inputs
 prandtl_meyer	prandtl_meyer_angle	yes	native	yes	rounded	yes		1.4_f64, 2.0	
 prandtl_meyer	prandtl_meyer_max_angle	yes	native	yes	rounded	yes		1.4_f64	
 prandtl_meyer	prandtl_meyer_mach	yes	native	yes	rounded	yes		1.4_f64, 0.5	

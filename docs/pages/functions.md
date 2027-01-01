@@ -3479,9 +3479,182 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, Go, Ada, WebAssembly and JavaScript, and the Excel add-in have the plain nozzle, pipeline and compression functions (see their pages); C#, Java, Perl, MATLAB, R, Fortran, COBOL, the XLL add-in and the pyo3 layer do not have these functions yet.
 
+
+## Independent measured forms for compressor, nozzle, pipe and pipeline inputs
+
+Each form uses `Measured<T>` inputs and returns `Uncertain<T>` (an array for multiple
+real output fields). Value bits match the plain call. Precision: the plain value uses
+caller precision; slopes and standard deviations use f64 with one rounding.
+
+### isentropic_t_rise_compression_u
+
+Measured form of `isentropic_t_rise_compression`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isentropic_t_rise_compression_u`.
+
+### polytropic_exponent_u
+
+Measured form of `polytropic_exponent`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_exponent_u`.
+
+### polytropic_efficiency_from_exponent_u
+
+Measured form of `polytropic_efficiency_from_exponent`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_efficiency_from_exponent_u`.
+
+### isentropic_efficiency_from_polytropic_u
+
+Measured form of `isentropic_efficiency_from_polytropic`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isentropic_efficiency_from_polytropic_u`.
+
+### polytropic_efficiency_from_isentropic_u
+
+Measured form of `polytropic_efficiency_from_isentropic`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#polytropic_efficiency_from_isentropic_u`.
+
+### compression_power_u
+
+Measured form of `compression_power`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#compression_power_u`.
+
+### compression_power_mass_u
+
+Measured form of `compression_power_mass`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#compression_power_mass_u`.
+
+### mass_flow_parameter_u
+
+Measured form of `mass_flow_parameter`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#mass_flow_parameter_u`.
+
+### choked_flow_parameter_u
+
+Measured form of `choked_flow_parameter`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#choked_flow_parameter_u`.
+
+### mass_flow_u
+
+Measured form of `mass_flow`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#mass_flow_u`.
+
+### throat_area_for_mass_flow_u
+
+Measured form of `throat_area_for_mass_flow`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#throat_area_for_mass_flow_u`.
+
+### critical_pressure_ratio_u
+
+Measured form of `critical_pressure_ratio`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#critical_pressure_ratio_u`.
+
+### nozzle_pressure_ratios_u
+
+Measured form of `nozzle_pressure_ratios`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#nozzle_pressure_ratios_u`.
+
+### nozzle_shock_location_u
+
+Measured form of `nozzle_shock_location`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#nozzle_shock_location_u`.
+
+### thrust_coefficient_u
+
+Measured form of `thrust_coefficient`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#thrust_coefficient_u`.
+
+### characteristic_velocity_u
+
+Measured form of `characteristic_velocity`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#characteristic_velocity_u`.
+
+### specific_impulse_u
+
+Measured form of `specific_impulse`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#specific_impulse_u`.
+
+### isothermal_choke_pressure_ratio_u
+
+Measured form of `isothermal_choke_pressure_ratio`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_choke_pressure_ratio_u`.
+
+### isothermal_outlet_pressure_u
+
+Measured form of `isothermal_outlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_outlet_pressure_u`.
+
+### isothermal_inlet_pressure_u
+
+Measured form of `isothermal_inlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_inlet_pressure_u`.
+
+### volumetric_flow_at_reference_u
+
+Measured form of `volumetric_flow_at_reference`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#volumetric_flow_at_reference_u`.
+
+### isothermal_mass_flux_u
+
+Measured form of `isothermal_mass_flux`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#isothermal_mass_flux_u`.
+
+### adiabatic_mass_flux_u
+
+Measured form of `adiabatic_mass_flux`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#adiabatic_mass_flux_u`.
+
+### pipeline_inlet_pressure_u
+
+Measured form of `pipeline_inlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_inlet_pressure_u`.
+
+### pipeline_outlet_pressure_u
+
+Measured form of `pipeline_outlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_outlet_pressure_u`.
+
+### pipeline_length_u
+
+Measured form of `pipeline_length`; units, domains and output order follow the plain function.
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_length_u`.
+
+### pipeline_diameter_u
+
+Measured form of `pipeline_diameter`; units, domains and output order follow the plain function.
+
+These new forms are available in Rust. They are not in the C library or other language
+bindings yet; those interfaces require their own task.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** Kind: definition. Derivation or definition: `docs/methods/uncertain-rest.md#pipeline_diameter_u`.
+

@@ -1,0 +1,1 @@
+- Add independent first-order measured forms for compression, nozzle and pipe flow and the four pipeline inverses; check numerical slopes and preserve nominal result bits. No uncertainty form is defined for the nozzle regime classification.
