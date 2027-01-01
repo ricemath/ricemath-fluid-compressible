@@ -121,12 +121,34 @@ def exceptions(root: Path) -> list[Row]:
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
     """Return each language with each function that it does not have."""
-    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+    known = set(all_names)
+
+    def later(n: str, there: set[str]) -> bool:
+        """Tell if a form waits: the forms of a language come with its own task."""
+        base = n.removesuffix("_ratio") if n.endswith("_ratio") else n.removesuffix("_i64")
+        return base != n and base in known and bool(spellings(base) & there)
+
+    return {
+        (x, n)
+        for x, there in have.items()
+        for n in all_names
+        if not spellings(n) & there and not later(n, there)
+    }
 
 
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
     """Return the functions with no reason and no gap line, and the lines that are wrong."""
     out = [f"{x}: {f}: this is no reason: {why}" for x, f, why in rows if BAD_REASON.search(why)]
+    # The number forms of this language come with their own task:
+    # a form waits when its plain function waits.
+    form = re.compile(r"_(ratio|i64)$")
+
+    def waits(x: str, n: str) -> bool:
+        base = form.sub("", n)
+        plain_waits = (x, base) in gaps or any(x == r[0] and fnmatch(base, r[1]) for r in rows)
+        return bool(form.search(n)) and plain_waits
+
+    lost = {(x, n) for x, n in lost if not waits(x, n)}
     excused = {(x, n) for x, n in lost if any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
     out += [f"{x}: {n} is absent" for x, n in sorted(lost - excused - gaps)]
     out += [f"{x}: {n} is there: run --write" for x, n in sorted(gaps - (lost - excused))]

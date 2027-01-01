@@ -105,6 +105,7 @@ class CommandLineTest(unittest.TestCase):
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_nozzle_pipeline.h")),
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_pipe_flow.h")),
         (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_uncertain_x28.h")),
+        (ROOT / ("capi") / ("include") / ("ricemath_fluid_compressible_number_forms.h")),
     )
 
     def run_check(self, headers: list[Path] | tuple[Path, ...]) -> subprocess.CompletedProcess[str]:
@@ -119,6 +120,12 @@ class CommandLineTest(unittest.TestCase):
             ],
             check=False,
         )
+
+    def test_number_forms_header_is_checked(self) -> None:
+        """Given generated number forms, check their declarations even without a built library."""
+        names = check_c_exports.header_names([str(header) for header in self.HEADERS])
+        for form in ("ratio", "i64"):
+            assert f"rm_comp_volumetric_flow_at_reference_{form}" in names
 
     @unittest.skipUnless(Path(LIBRARY).exists(), "the release library is not built")
     def test_real_headers_equal_exports(self) -> None:
