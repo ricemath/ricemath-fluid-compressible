@@ -41,7 +41,10 @@ fn each_form_of_the_list_is_there_or_the_page_says_why_not() {
         let cells: Vec<&str> = line.split('\t').collect();
         let (function, f32_form, ratio) = (cells[1], cells[3], cells[5]);
         let name = c_name(function, &header);
-        if f32_form != "-" && !header.contains(&format!("{name}_f32(")) && !header.contains(&format!("{name}_f32##")) {
+        if f32_form != "-"
+            && !header.contains(&format!("{name}_f32("))
+            && !header.contains(&format!("{name}_f32##"))
+        {
             missing.push(format!("{name}_f32"));
         }
         if ratio == "-" {
