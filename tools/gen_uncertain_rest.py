@@ -179,17 +179,19 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
 {propagation}}}
 """)
-        example32 = ", ".join(f"m32({v}, {d})" for v, d in zip(values, deviations, strict=True))
-        plain32 = ", ".join(f"<f32 as {CRATE}::Float>::from_f64({v})" for v in values)
         tests.append(f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
-    let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
+    let x = [{", ".join(values)}];
+    let u = [{", ".join(deviations)}];
+    let [{", ".join(params)}] = core::array::from_fn(|i| m(x[i], u[i]));
+    let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
     let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
-    check("{name}", [{", ".join(values)}], [{", ".join(deviations)}], f, {"[(r.value, r.std_dev)]" if count == 1 else "r.map(|r| (r.value, r.std_dev))"});
-    let r32 = {CRATE}::uncertain_rest::{name}_u({example32}).unwrap();
-    let expected32 = {{ let r = {CRATE}::{path}({plain32}).unwrap(); [{extract}] }};
-    for (got, expected) in {"[r32]" if count == 1 else "r32"}.into_iter().zip(expected32) {{
+    check("{name}", x, u, f, {"[(output.value, output.std_dev)]" if count == 1 else "output.map(|r| (r.value, r.std_dev))"});
+    let [{", ".join(params)}] = core::array::from_fn(|i| m32(<f32 as {CRATE}::Float>::from_f64(x[i]), <f32 as {CRATE}::Float>::from_f64(u[i])));
+    let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
+    let expected = {{ let r = {CRATE}::{path}({plain}).unwrap(); [{extract}] }};
+    for (got, expected) in {"[output]" if count == 1 else "output"}.into_iter().zip(expected) {{
         assert_eq!(got.value.to_bits(), expected.to_bits());
         assert!(got.std_dev.is_finite() && got.std_dev >= 0.0);
     }}
