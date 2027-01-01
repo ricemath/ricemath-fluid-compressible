@@ -31,8 +31,12 @@ const ids = [...source.matchAll(/@customfunction ([A-Z_]+)/g)]
 
 // F32 uses explicit single precision; Ratio needs bigint inputs, which Office custom functions cannot carry.
 function checkCoverage(available: typeof bindings): void {
-  for (const member of Object.keys(wasm.f64).filter((name): boolean => name !== "call" && !name.endsWith("F32") && !(name.endsWith("Ratio") &&
-      Object.hasOwn(wasm.f64, name.slice(0, -"Ratio".length))))) {
+  for (const member of Object.keys(wasm.f64).filter(
+    (name): boolean =>
+      name !== "call" &&
+      !name.endsWith("F32") &&
+      !(name.endsWith("Ratio") && Object.hasOwn(wasm.f64, name.slice(0, -"Ratio".length))),
+  )) {
     const name = member.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
     assert.equal(typeof available[name], "function", `Missing custom function for ${member}`);
     assert.equal(ids.filter((id): boolean => id === name.toUpperCase()).length, 1, member);
