@@ -1,6 +1,7 @@
 package fluidcompressible
 
 import (
+	"io/fs"
 	"regexp"
 	"testing"
 )
@@ -162,11 +163,31 @@ var rustResultTypes = map[string]bool{
 	"VibrationalShockUncertain":    true,
 }
 
+// generatedNames lists the functions that src/generated/ declares; a tool writes them
+// and their own tasks bring them to Go.
+func generatedNames(t *testing.T) map[string]bool {
+	t.Helper()
+	dir := repoDir(t, "src/generated")
+	entries, err := fs.ReadDir(dir, ".")
+	require(t, err == nil, "read src/generated")
+	declared := regexp.MustCompile(`(?m)^pub fn ([a-z_0-9]+)`)
+	names := make(map[string]bool)
+	for _, entry := range entries {
+		data, err := fs.ReadFile(dir, entry.Name())
+		require(t, err == nil, "read", entry.Name())
+		for _, m := range declared.FindAllStringSubmatch(string(data), -1) {
+			names[m[1]] = true
+		}
+	}
+	return names
+}
+
 // Compare scalar root re-exports with concrete Go function values; batches are Rust-only.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	source := string(repoFile(t, "src/lib.rs"))
 	exports := regexp.MustCompile(`(?s)(?m)^pub use ([a-z_0-9]+)::([^;]+);`)
 	identifiers := regexp.MustCompile(`[A-Za-z_][A-Za-z_0-9]*`)
+	generated := generatedNames(t)
 	rust := make(map[string]bool)
 	seenPending := make(map[string]bool)
 	for _, export := range exports.FindAllStringSubmatch(source, -1) {
@@ -174,6 +195,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			continue
 		}
 		for _, name := range identifiers.FindAllString(export[2], -1) {
+			if generated[name] {
+				continue
+			}
 			if pendingGo[name] {
 				seenPending[name] = true
 				continue
