@@ -1988,16 +1988,16 @@ fn omitted_properties<T: Float>() {
     };
     assert!(work(5e5, 0.8) > work(3e5, 0.8));
     assert!(work(5e5, 0.8) > work(5e5, 0.9));
-    let th = n::thrust_u(exact(0.003125), exact(1825000.0), exact(1.53125)).unwrap();
+    let th = n::thrust_u(exact(0.003_125), exact(1_825_000.0), exact(1.53125)).unwrap();
     assert_eq!(
         th.value,
-        n::thrust(t::<T>(0.003125), t(1825000.0), t(1.53125)).unwrap()
+        n::thrust(t::<T>(0.003_125), t(1_825_000.0), t(1.53125)).unwrap()
     );
     assert_eq!(th.std_dev, T::ZERO);
-    for back in [312500.0, 1612500.0] {
+    for back in [312_500.0, 1_612_500.0] {
         let u = n::discharge_mass_flow_u(
-            exact(0.003125),
-            exact(1825000.0),
+            exact(0.003_125),
+            exact(1_825_000.0),
             exact(581.25),
             t(back),
             t(1.375),
@@ -2006,8 +2006,8 @@ fn omitted_properties<T: Float>() {
         )
         .unwrap();
         let p = n::discharge_mass_flow(
-            t::<T>(0.003125),
-            t(1825000.0),
+            t::<T>(0.003_125),
+            t(1_825_000.0),
             t(581.25),
             t(back),
             t(1.375),
@@ -2034,7 +2034,7 @@ fn omitted_properties<T: Float>() {
             .unwrap()
             .is_finite()
     );
-    assert!(!batch_kernel().is_empty());
+    assert_ne!(batch_kernel(), "");
 }
 
 #[test]
