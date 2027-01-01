@@ -20,7 +20,7 @@ GATE = ROOT / "tools/gate.sh"
 WHOLE = 3
 # Language: the start of its step titles, its folders, and the names of its pages and tools.
 LANGUAGES = {
-    "wasm": (r"WebAssembly|wasm", ("wasm/",), ("wasm",)),
+    "wasm": (r"WebAssembly|[Ww][Aa][Ss][Mm]", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
@@ -50,11 +50,19 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
+    r"(cargo (test|clippy|doc)|SIMD|AVX2|NEON|no_std|ARM64|Microcontroller|" 
+    r"batch benchmark|validation report|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md", "docs/")
+REPOSITORY = (
+    "Ada uncertainty coverage check:", "Python wheels workflow:",
+    "Python lint v1", "Python: package name prefix",
+)
+PART_LOOP = re.compile(
+    r'^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n', re.MULTILINE | re.DOTALL
+)
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -62,8 +70,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,16 +79,25 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+        if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+            # Match a complete filename token, not e.g. "go" within "cargo".
+            stem_name = Path(name).stem
+            if any(re.search(rf"(?:^|[-_.]){re.escape(stem)}(?:$|[-_.])", stem_name)
+                   for stem in stems):
+                return lang
+    if name.startswith(NEUTRAL):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -88,6 +105,16 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title.startswith(REPOSITORY):
+        return None
+    if CORE.match(title):
+        return "rust"
+    if title.startswith(("C library:", "C lint")):
+        return "capi"
+    if title.startswith("JavaScript lint"):
+        return "wasm"
+    if title.startswith(("Installed Python", "Assistant descriptions:", "guide numbers-with")):
+        return "python"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -153,17 +180,37 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def gate_parts(text: str) -> list[tuple[str, str]]:
+    """Expand task gate parts so their binding steps can also be left out."""
+    match = PART_LOOP.search(text)
+    if not match:
+        return sections(text)
+    parts = sections(text[:match.start()])
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        # Preserve the subshell isolation of the merge gate's part loop.
+        parts += [("", "(\n"), *sections(path.read_text()), ("", ")\n")]
+    return [*parts, *sections(text[match.end():])]
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
-    parts = sections(text)
+    parts = gate_parts(text)
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
-    out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
+    out |= {
+        i for i, (title, body) in enumerate(parts)
+        if i and not title and i + 1 in out and valid(body)
+    }
+    # Native bindings use the shared C release build; Rust-only reviews do not.
+    out -= {
+        i for i, (title, _) in enumerate(parts)
+        if title == "C library: release build" and langs - {"rust"}
+    }
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
