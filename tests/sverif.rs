@@ -193,6 +193,24 @@ fn call_extended<T: Float>(name: &str, a: &[T]) -> S<T> {
     }
     use ricemath_fluid_compressible::{nozzle as n, pipe_flow as p, vibrational as v};
     match name {
+        "thrust_u_std" => {
+            use uncertain::Measured;
+            e(n::thrust_u(
+                Measured::new(a[0], a[3]).unwrap(),
+                Measured::new(a[1], a[4]).unwrap(),
+                Measured::new(a[2], a[5]).unwrap(),
+            )
+            .map(|s| s.std_dev))
+        }
+        "discharge_mass_flow_u_std" => {
+            use uncertain::Measured;
+            let vals: [Measured<T>; 5] =
+                core::array::from_fn(|i| Measured::new(a[i], a[i + 5]).unwrap());
+            e(
+                n::discharge_mass_flow_u(vals[0], vals[1], vals[2], a[10], a[11], vals[3], vals[4])
+                    .map(|s| s.std_dev),
+            )
+        }
         "adiabatic_mass_flux" => {
             e(p::adiabatic_mass_flux(a[0], a[1], a[2], a[3], a[4], a[5]).map(|s| s.mass_flux))
         }
@@ -2006,4 +2024,81 @@ fn fresh_points_cover_previously_skipped_families() {
             "no fresh rows for {name}"
         );
     }
+}
+
+/// D3.18, D4.20, D4.21 and D4.25 at both caller precisions.
+fn omitted_properties<T: Float>() {
+    use ricemath_fluid_compressible::{compression as c, nozzle as n, vibrational as v};
+    use uncertain::Measured;
+    let exact = |x| Measured::exact(t::<T>(x));
+    for eta in [0.0, -1.0, 1.01, f64::NAN, f64::INFINITY] {
+        assert!(c::isentropic_efficiency_from_polytropic(t::<T>(4.0), t(1.4), t(eta)).is_err());
+        assert!(c::polytropic_efficiency_from_isentropic(t::<T>(4.0), t(1.4), t(eta)).is_err());
+    }
+    for ratio in [0.0, 1.0, -1.0] {
+        assert!(c::isentropic_efficiency_from_polytropic(t::<T>(ratio), t(1.4), t(0.8)).is_err());
+    }
+    let work = |p, eta| {
+        c::isentropic_work_compression(t::<T>(312.5), t(1.375), t(1e5), t(p), t(0.9375), t(eta))
+            .unwrap()
+    };
+    assert!(work(5e5, 0.8) > work(3e5, 0.8));
+    assert!(work(5e5, 0.8) > work(5e5, 0.9));
+    let th = n::thrust_u(exact(0.003125), exact(1825000.0), exact(1.53125)).unwrap();
+    assert_eq!(
+        th.value,
+        n::thrust(t::<T>(0.003125), t(1825000.0), t(1.53125)).unwrap()
+    );
+    assert_eq!(th.std_dev, T::ZERO);
+    for back in [312500.0, 1612500.0] {
+        let u = n::discharge_mass_flow_u(
+            exact(0.003125),
+            exact(1825000.0),
+            exact(581.25),
+            t(back),
+            t(1.375),
+            exact(287.125),
+            exact(0.96875),
+        )
+        .unwrap();
+        let p = n::discharge_mass_flow(
+            t::<T>(0.003125),
+            t(1825000.0),
+            t(581.25),
+            t(back),
+            t(1.375),
+            t(287.125),
+            t(0.96875),
+        )
+        .unwrap();
+        assert_eq!(u.value, p.0);
+        assert_eq!(u.std_dev, T::ZERO);
+    }
+    let shock = v::vibrational_normal_shock(t::<T>(1.375), t(3101.25), T::ONE, t(537.25)).unwrap();
+    assert_eq!(
+        (
+            shock.pressure_ratio,
+            shock.density_ratio,
+            shock.temperature_ratio
+        ),
+        (T::ONE, T::ONE, T::ONE)
+    );
+    let gamma = v::vibrational_gamma(t::<T>(1.375), t(1e5), T::ONE).unwrap();
+    assert!((gamma.to_f64() - 1.375).abs() <= 4.0 * T::EPSILON.to_f64());
+    assert!(
+        v::vibrational_gamma(t::<T>(1.375), T::ONE, t(1e6))
+            .unwrap()
+            .is_finite()
+    );
+    assert!(!batch_kernel().is_empty());
+}
+
+#[test]
+fn previously_omitted_properties_f64() {
+    omitted_properties::<f64>();
+}
+
+#[test]
+fn previously_omitted_properties_f32() {
+    omitted_properties::<f32>();
 }

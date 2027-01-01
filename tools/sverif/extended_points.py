@@ -86,8 +86,8 @@ def nozzles(new_row: Row, r32: Round) -> None:
     ]:
         k, ar, area, p0, t0, gas = map(r32, raw)
         gm, am = mp.mpf(k), mp.mpf(ar)
-        ms = area_root(gm, am, False)
-        me = area_root(gm, am, True)
+        ms = area_root(gm, am, supersonic=False)
+        me = area_root(gm, am, supersonic=True)
 
         def pr(m: mp.mpf, g: mp.mpf = gm) -> mp.mpf:
             """Return the static-to-total pressure ratio."""
@@ -139,13 +139,14 @@ def pipes(new_row: Row, r32: Round) -> None:
         (1.3125, 287125.0, 307.75, 201125.0, 296.25, 12.5),
     ]:
         vals = list(map(r32, raw))
-        new_row("adiabatic_mass_flux", vals, adiabatic(*map(mp.mpf, vals)))
+        new_row("adiabatic_mass_flux", vals, adiabatic(list(map(mp.mpf, vals))))
     vals = list(map(r32, [197125.0, 317.25, 2.375, 291.25, 0.021875, 91.25, 0.09375]))
-    new_row("isothermal_inlet_pressure", vals, inlet(*map(mp.mpf, vals)))
+    new_row("isothermal_inlet_pressure", vals, inlet(list(map(mp.mpf, vals))))
 
 
-def adiabatic(g: mp.mpf, p1: mp.mpf, temp: mp.mpf, p2: mp.mpf, gas: mp.mpf, loss: mp.mpf) -> mp.mpf:
+def adiabatic(values: list[mp.mpf]) -> mp.mpf:
     """Solve the independent Fanno length and pressure equations simultaneously."""
+    g, p1, temp, p2, gas, loss = values
 
     def fr(m: mp.mpf) -> mp.mpf:
         """Return the Fanno length to the sonic state."""
@@ -164,23 +165,16 @@ def adiabatic(g: mp.mpf, p1: mp.mpf, temp: mp.mpf, p2: mp.mpf, gas: mp.mpf, loss
     return p1 * m1 * mp.sqrt(g / (gas * temp))
 
 
-def inlet(
-    p2: mp.mpf,
-    flux: mp.mpf,
-    temp: mp.mpf,
-    gas: mp.mpf,
-    friction: mp.mpf,
-    length: mp.mpf,
-    diameter: mp.mpf,
-) -> mp.mpf:
+def inlet(values: list[mp.mpf]) -> mp.mpf:
     """Solve the independent integrated isothermal momentum equation."""
+    p2, flux, temp, gas, friction, length, diameter = values
     loss = friction * length / diameter
     return mp.findroot(
         lambda p: p * p - p2 * p2 - flux * flux * gas * temp * (loss + 2 * mp.log(p / p2)), p2 * 2
     )
 
 
-def area_root(g: mp.mpf, target: mp.mpf, supersonic: bool) -> mp.mpf:
+def area_root(g: mp.mpf, target: mp.mpf, *, supersonic: bool) -> mp.mpf:
     """Bracket each monotone area branch explicitly."""
     oracle = importlib.import_module("uncertain_reference")
     interval = (1, 20) if supersonic else (mp.mpf("1e-10"), 1)
@@ -191,5 +185,52 @@ def area_root(g: mp.mpf, target: mp.mpf, supersonic: bool) -> mp.mpf:
 
 def append_rows(new_row: Row, r32: Round) -> None:
     """Append every omitted family using independent oracle helpers."""
-    for family in (states, pipelines, cones, nozzles, pipes):
+    for family in (states, pipelines, cones, nozzles, pipes, nozzle_uncertainties):
         family(new_row, r32)
+
+
+def nozzle_uncertainties(new_row: Row, r32: Round) -> None:
+    """Differentiate the discharge and thrust formulas independently of Rust gradients."""
+    k, back = mp.mpf("1.375"), mp.mpf("1612500")
+    for name, raw in [
+        ("discharge_mass_flow_u_std", [0.003125, 1825000.0, 581.25, 287.125, 0.96875]),
+        ("thrust_u_std", [0.003125, 1825000.0, 1.53125]),
+    ]:
+        vals = list(map(r32, raw))
+        sds = [r32(x / 1000) for x in vals]
+        fun = discharge_uncertain if name.startswith("discharge") else thrust_uncertain
+        variance = sum(
+            (
+                mp.diff(
+                    lambda x, i=i, vals=vals, fun=fun: fun(
+                        [x if j == i else mp.mpf(v) for j, v in enumerate(vals)]
+                    ),
+                    mp.mpf(v),
+                )
+                * mp.mpf(sd)
+            )
+            ** 2
+            for i, (v, sd) in enumerate(zip(vals, sds, strict=True))
+        )
+        args = vals + sds
+        if name.startswith("discharge"):
+            args += [float(back), float(k)]
+        new_row(name, args, mp.sqrt(variance))
+
+
+def discharge_uncertain(values: list[mp.mpf]) -> mp.mpf:
+    """Subsonic discharge at fixed back pressure and k."""
+    area, p0, temp, gas, cd = values
+    k, back = mp.mpf("1.375"), mp.mpf("1612500")
+    bp = back / p0
+    return (
+        cd
+        * area
+        * p0
+        * mp.sqrt(2 * k / (gas * temp * (k - 1)) * (bp ** (2 / k) - bp ** ((k + 1) / k)))
+    )
+
+
+def thrust_uncertain(values: list[mp.mpf]) -> mp.mpf:
+    """Thrust is the product of area, total pressure and coefficient."""
+    return mp.fprod(values)
