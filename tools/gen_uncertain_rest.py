@@ -184,15 +184,17 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
         tests.append(f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
+    use {CRATE}::{module}::{name} as plain;
+    use {CRATE}::uncertain_rest::{name}_u as measured;
     let x = [{", ".join(values)}];
     let u = [{", ".join(deviations)}];
     let [{", ".join(params)}] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
-    let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
+    let output = measured({", ".join(params)}).unwrap();
+    let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = plain({deref}).unwrap(); [{extract}] }};
     check("{name}", x, u, f, {"[(output.value, output.std_dev)]" if count == 1 else "output.map(|r| (r.value, r.std_dev))"});
     let [{", ".join(params)}] = core::array::from_fn(|i| m32(x[i], u[i]));
-    let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
-    let expected = {{ let r = {CRATE}::{path}({plain}).unwrap(); [{extract}] }};
+    let output = measured({", ".join(params)}).unwrap();
+    let expected = {{ let r = plain({plain}).unwrap(); [{extract}] }};
     for (got, expected) in {"[output]" if count == 1 else "output"}.into_iter().zip(expected) {{
         assert_eq!(got.value.to_bits(), expected.to_bits());
         assert!(got.std_dev.is_finite() && got.std_dev >= 0.0);
