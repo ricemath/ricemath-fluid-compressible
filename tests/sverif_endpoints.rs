@@ -1,8 +1,10 @@
 //! Both-precision endpoint and inverse checks for the remaining local verification gaps.
 
+use ricemath_fluid_compressible::compression;
 use ricemath_fluid_compressible::nozzle::*;
 use ricemath_fluid_compressible::pipeline::*;
-use ricemath_fluid_compressible::{Error, Float};
+use ricemath_fluid_compressible::uncertain::Measured;
+use ricemath_fluid_compressible::*;
 
 fn t<T: Float>(x: f64) -> T {
     T::from_f64(x)
@@ -96,6 +98,73 @@ fn pipeline_inverses<T: Float>() {
             assert_eq!(propagated.output.std_dev, T::ZERO);
         }
     }
+}
+
+fn uncertainty_values<T: Float>() {
+    let v4 = [t::<T>(125_000.0), t(750_000.0), t(312.5), t(0.9375)];
+    let plain = compression::isothermal_work_compression(v4[0], v4[1], v4[2], v4[3]).unwrap();
+    let result =
+        compression::isothermal_work_compression_propagate(v4, [T::ZERO; 4], None).unwrap();
+    let measured = compression::isothermal_work_compression_u(v4, [T::ZERO; 4]).unwrap();
+    assert_eq!((result.output.value, measured.value), (plain, plain));
+    assert_eq!(
+        (result.output.std_dev, measured.std_dev),
+        (T::ZERO, T::ZERO)
+    );
+    let v6 = [
+        t::<T>(312.5),
+        t(1.375),
+        t(125_000.0),
+        t(750_000.0),
+        t(0.9375),
+        t(0.8125),
+    ];
+    let plain =
+        compression::isentropic_work_compression(v6[0], v6[1], v6[2], v6[3], v6[4], v6[5]).unwrap();
+    let result =
+        compression::isentropic_work_compression_propagate(v6, [T::ZERO; 6], None).unwrap();
+    let measured = compression::isentropic_work_compression_u(v6, [T::ZERO; 6]).unwrap();
+    assert_eq!((result.output.value, measured.value), (plain, plain));
+    assert_eq!(
+        (result.output.std_dev, measured.std_dev),
+        (T::ZERO, T::ZERO)
+    );
+    let g = t::<T>(1.375);
+    for regime in [Regime::Subsonic, Regime::Supersonic] {
+        let ratio = t::<T>(2.3125);
+        let plain = isentropic_mach_from_area_ratio(g, ratio, regime).unwrap();
+        let p = isentropic_mach_from_area_ratio_propagate([g, ratio], [T::ZERO; 2], None, regime)
+            .unwrap();
+        let u =
+            isentropic_mach_from_area_ratio_u(Measured::exact(g), Measured::exact(ratio), regime)
+                .unwrap();
+        assert_eq!((p.output.value, u.value), (plain, plain));
+        assert_eq!((p.output.std_dev, u.std_dev), (T::ZERO, T::ZERO));
+    }
+    for branch in [ShockBranch::Weak, ShockBranch::Strong] {
+        let (m, th) = (t::<T>(3.125), t::<T>(0.1875));
+        let plain = oblique_shock_wave_angle(g, m, th, branch).unwrap();
+        let p = oblique_shock_wave_angle_propagate([g, m, th], [T::ZERO; 3], None, branch).unwrap();
+        let u = oblique_shock_wave_angle_u(
+            Measured::exact(g),
+            Measured::exact(m),
+            Measured::exact(th),
+            branch,
+        )
+        .unwrap();
+        assert_eq!((p.output.value, u.value), (plain, plain));
+        assert_eq!((p.output.std_dev, u.std_dev), (T::ZERO, T::ZERO));
+    }
+}
+
+#[test]
+fn compression_area_wave_exact_uncertainty_f32() {
+    uncertainty_values::<f32>();
+}
+
+#[test]
+fn compression_area_wave_exact_uncertainty_f64() {
+    uncertainty_values::<f64>();
 }
 
 #[test]
