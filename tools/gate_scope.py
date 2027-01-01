@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +51,7 @@ NEEDS = {
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
-    r"(cargo (test|clippy|doc)|SIMD|AVX2|NEON|no_std|ARM64|Microcontroller|" 
+    r"(cargo (test|clippy|doc)|SIMD|AVX2|NEON|no_std|ARM64|Microcontroller|"
     r"batch benchmark|validation report|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
@@ -61,7 +62,7 @@ REPOSITORY = (
     "Python lint v1", "Python: package name prefix",
 )
 PART_LOOP = re.compile(
-    r'^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n', re.MULTILINE | re.DOTALL
+    r"^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n", re.MULTILINE | re.DOTALL
 )
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -242,6 +243,7 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
