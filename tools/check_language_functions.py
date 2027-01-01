@@ -136,6 +136,8 @@ def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, st
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
     """Return the functions with no reason and no gap line, and the lines that are wrong."""
     out = [f"{x}: {f}: this is no reason: {why}" for x, f, why in rows if BAD_REASON.search(why)]
+    # The number forms of this language come with their own task: a form of a function in the gap list waits too.
+    lost = {(x, n) for x, n in lost if not (re.search(r"_(ratio|i64)$", n) and (x, re.sub(r"_(ratio|i64)$", "", n)) in gaps)}
     excused = {(x, n) for x, n in lost if any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
     out += [f"{x}: {n} is absent" for x, n in sorted(lost - excused - gaps)]
     out += [f"{x}: {n} is there: run --write" for x, n in sorted(gaps - (lost - excused))]
