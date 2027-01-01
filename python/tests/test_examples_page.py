@@ -46,7 +46,9 @@ def check_examples(text: str) -> list[str]:
         if code is None:
             problems.append(f"{heading}: no Python block")
         elif result is None:
-            problems.append(f"{heading}: no Printed or Result line for the Python block")
+            problems.append(
+                f"{heading}: no Printed or Result line for the Python block"
+            )
         if has_rust and code is None:
             problems.append(f"{heading}: a Rust block and no Python block")
     return problems
@@ -80,14 +82,19 @@ def test_each_python_block_prints_the_page_result(
         capsys.readouterr()
         runpy.run_path(str(script))
         printed = capsys.readouterr().out
-        assert printed == result + "\n", f"{heading}: printed {printed!r}, page gives {result!r}"
+        assert printed == result + "\n", (
+            f"{heading}: printed {printed!r}, page gives {result!r}"
+        )
 
 
 def test_a_rust_only_example_is_reported_with_its_heading() -> None:
     """Given an example with a Rust block and no Python block, when checked, then its heading is named."""
     text = "# Title\n\n## Find a thing\n\n```rust\nlet x = 1;\n```\n\nResult: `x = 1`\n"
     problems = check_examples(text)
-    assert problems == ["Find a thing: no Python block", "Find a thing: a Rust block and no Python block"]
+    assert problems == [
+        "Find a thing: no Python block",
+        "Find a thing: a Rust block and no Python block",
+    ]
 
 
 def test_a_page_without_examples_fails() -> None:
