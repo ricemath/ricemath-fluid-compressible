@@ -81,3 +81,5 @@ Reproduction:
 
 The remaining open local test matrices above are implementation work, not unavailable external inputs.
 They must not be reported as passed or treated as closed solely because this ledger names them.
+
+Post-check lint findings: repaired. `pyright tools/sverif/extended_points.py` reports zero errors; `refurb tools/sverif/extended_points.py` and `ruff check tools/sverif/extended_points.py` pass. Numeric annotations follow the existing `tools/oracle/gen_uncertainty_scope.py` pattern for the dynamically created mpmath class. Reference standard-state constants use module dictionary entries. Fixed iteration inputs use tuples. No lint exception, formula change or tolerance change was added.

@@ -28,7 +28,11 @@ def states(new_row: Row, r32: Round) -> None:
         args = list(map(mp.mpf, vals))
         for index, fun in enumerate(oracle.refl_outputs()):
             new_row(f"reflection_{index}", vals, fun(*args))
-        new_row("end_wall_reflected_shock_pressure_ratio", vals[:2], oracle.end_wall(*args[:2]))
+        new_row(
+            "end_wall_reflected_shock_pressure_ratio",
+            vals[:2],
+            oracle.end_wall(*args[:2]),
+        )
     for raw in ((1.375, 3101.25, 1875.5, 537.25), (1.3125, 2257.5, 2950.25, 751.5)):
         vals = list(map(r32, raw))
         args = list(map(mp.mpf, vals))
@@ -114,7 +118,9 @@ def nozzles(new_row: Row, r32: Round) -> None:
         cf = momentum + (pr(me) - mp.mpf(pb)) * am
         new_row("thrust_coefficient", [ar, pb, k], cf)
         new_row(
-            "thrust", [area, p0, r32(float(cf))], mp.mpf(area) * mp.mpf(p0) * mp.mpf(r32(float(cf)))
+            "thrust",
+            [area, p0, r32(float(cf))],
+            mp.mpf(area) * mp.mpf(p0) * mp.mpf(r32(float(cf))),
         )
         new_row(
             "specific_impulse",
@@ -177,7 +183,10 @@ def inlet(values: list[MPFloat]) -> MPFloat:
     p2, flux, temp, gas, friction, length, diameter = values
     loss = friction * length / diameter
     return mp.findroot(
-        lambda p: p * p - p2 * p2 - flux * flux * gas * temp * (loss + 2 * mp.log(p / p2)), p2 * 2
+        lambda p: (
+            p * p - p2 * p2 - flux * flux * gas * temp * (loss + 2 * mp.log(p / p2))
+        ),
+        p2 * 2,
     )
 
 
@@ -186,7 +195,10 @@ def area_root(g: MPFloat, target: MPFloat, *, supersonic: bool) -> MPFloat:
     oracle = importlib.import_module("uncertain_reference")
     interval = (1, 20) if supersonic else (mp.mpf("1e-10"), 1)
     return mp.findroot(
-        lambda m: oracle.iso_area(g, m) - target, interval, solver="bisect", maxsteps=500
+        lambda m: oracle.iso_area(g, m) - target,
+        interval,
+        solver="bisect",
+        maxsteps=500,
     )
 
 
@@ -242,7 +254,9 @@ def discharge_uncertain(values: list[MPFloat]) -> MPFloat:
         cd
         * area
         * p0
-        * mp.sqrt(2 * k / (gas * temp * (k - 1)) * (bp ** (2 / k) - bp ** ((k + 1) / k)))
+        * mp.sqrt(
+            2 * k / (gas * temp * (k - 1)) * (bp ** (2 / k) - bp ** ((k + 1) / k))
+        )
     )
 
 
@@ -265,7 +279,11 @@ def state_uncertainties(new_row: Row, r32: Round) -> None:
             [1.375, 3101.25, 2.375, 537.25],
             [oracle.vib_shock_p, oracle.vib_shock_rho, oracle.vib_shock_t],
         ),
-        ("vibration_iso", [1.375, 3101.25, 1875.5, 537.25], [oracle.vib_mach, oracle.vib_pr]),
+        (
+            "vibration_iso",
+            [1.375, 3101.25, 1875.5, 537.25],
+            [oracle.vib_mach, oracle.vib_pr],
+        ),
         (
             "polar",
             [1.375, 3.125, 0.4375],

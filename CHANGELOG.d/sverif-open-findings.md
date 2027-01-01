@@ -1,2 +1,3 @@
 - Add independent fresh checks for previously skipped flow families and standard deviations, with explicit remaining verification gaps and a package-safe finding ledger test.
 - Repair the independent Python verification command after the package rename: it previously failed during import and now loads pyrmathfluidcompressible and selects the first, plain stub overload. Its wider inventory gap remains reported. No numerical-library result or tolerance changes.
+- Repair fresh-point generator type annotations using the existing oracle MPFloat pattern, module dictionary access for dynamic reference constants, and tuples for fixed iteration inputs. Numerical formulas and bounds are unchanged.
