@@ -44,8 +44,8 @@ def append_rows(new_row, r32, mp):
                 (1.3125, 3.1875, 0.001875, 2125000.0, 712.5, 296.25)]:
         k, ar, area, p0, t0, gas = map(r32, raw)
         gm, am = mp.mpf(k), mp.mpf(ar)
-        ms = oracle.solve(oracle.iso_area, gm, am, "subsonic")
-        me = oracle.solve(oracle.iso_area, gm, am, "supersonic")
+        ms = mp.findroot(lambda m: oracle.iso_area(gm, m) - am, (mp.mpf("1e-10"), 1), solver="bisect", maxsteps=500)
+        me = mp.findroot(lambda m: oracle.iso_area(gm, m) - am, (1, 20), solver="bisect", maxsteps=500)
         pr = lambda m: (1 + (gm - 1) * m * m / 2) ** (-gm / (gm - 1))
         ratios = [pr(me), pr(ms), pr(me) * oracle.ns_p(gm, me)]
         for index, value in enumerate(ratios):
