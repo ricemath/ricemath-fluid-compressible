@@ -84,6 +84,8 @@ def main() -> int:
     failed = False
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root)
+        if rel.parts[:2] == ("src", "generated"):
+            continue  # a tool writes these files and their documentation
         for line, name, missing in check_text(path.read_text(encoding="utf-8")):
             print(f"{rel}:{line}: pub fn {name}: missing {', '.join(missing)}")
             failed = True

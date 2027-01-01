@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+shock_polar_velocity	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	
+shock_polar_pressure	yes	native	yes	rounded	yes		1.4_f64, 2.0, 0.8	

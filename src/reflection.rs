@@ -152,3 +152,8 @@ pub fn end_wall_reflected_shock_pressure_ratio<T: Float>(
     let gm1 = gamma - T::ONE;
     value(((T::from_f64(3.0) * gamma - T::ONE) * r - gm1) / (gm1 * r + gamma + T::ONE))
 }
+
+#[rustfmt::skip]
+#[path = "generated/reflection.rs"]
+mod forms;
+pub use forms::*;

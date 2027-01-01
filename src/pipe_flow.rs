@@ -519,3 +519,8 @@ pub fn volumetric_flow_at_reference<T: Float>(
     check_positive("reference_temperature", reference_temperature)?;
     value(mass_flow * gas_constant * reference_temperature / reference_pressure)
 }
+
+#[rustfmt::skip]
+#[path = "generated/pipe_flow.rs"]
+mod forms;
+pub use forms::*;

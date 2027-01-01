@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+fanno_temperature_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+fanno_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+fanno_density_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+fanno_velocity_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+fanno_total_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+fanno_friction_parameter	yes	native	yes	rounded	yes		1.4_f64, 2.0	

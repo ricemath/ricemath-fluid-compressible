@@ -324,3 +324,8 @@ pub fn conical_shock_wave_angle_taylor_maccoll<T: Float>(
     }
     value(above)
 }
+
+#[rustfmt::skip]
+#[path = "generated/conical.rs"]
+mod forms;
+pub use forms::*;

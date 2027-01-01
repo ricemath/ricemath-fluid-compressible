@@ -401,3 +401,8 @@ pub fn rayleigh_total_pressure_ratio<T: Float>(gamma: T, mach: T) -> Result<T, E
     let x = gamma / (gamma - T::ONE) * ((gamma - T::ONE) * w / (gamma + T::ONE)).ln_1p();
     value((x + p.ln()).exp())
 }
+
+#[rustfmt::skip]
+#[path = "generated/rayleigh.rs"]
+mod forms;
+pub use forms::*;

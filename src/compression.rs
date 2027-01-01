@@ -626,3 +626,8 @@ pub fn isentropic_work_compression_u<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     Ok(isentropic_work_compression_propagate(values, std_devs, None)?.output)
 }
+
+#[rustfmt::skip]
+#[path = "generated/compression.rs"]
+mod forms;
+pub use forms::*;

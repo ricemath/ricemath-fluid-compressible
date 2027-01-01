@@ -552,6 +552,11 @@ two_input_forms!(
     "The slope is 0 at Mach 1, which is no seam: the branches of the plain formula are one smooth function."
 );
 
+#[rustfmt::skip]
+#[path = "generated/fanno.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::log_remainder;

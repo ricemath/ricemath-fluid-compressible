@@ -389,3 +389,8 @@ pub fn normal_shock_mach_from_total_pressure_ratio<T: Float>(
     )?;
     value(mach)
 }
+
+#[rustfmt::skip]
+#[path = "generated/normal_shock_inverse.rs"]
+mod forms;
+pub use forms::*;

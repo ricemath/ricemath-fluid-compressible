@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+normal_shock_mach	yes	native	yes	rounded	yes		1.4_f64, 1.0	
+normal_shock_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+normal_shock_density_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+normal_shock_temperature_ratio	yes	native	yes	rounded	yes		1.4_f64, 2.0	
+normal_shock_total_pressure_ratio	yes	native	yes	rounded	yes		1.4_f64, 1.0	
+normal_shock_pitot_ratio	yes	native	yes	rounded	yes		3.0_f64, 1.0	

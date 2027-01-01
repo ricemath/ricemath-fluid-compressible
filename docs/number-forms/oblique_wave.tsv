@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+oblique_shock_wave_angle	yes	native	yes	-	-		1.4_f64, 2.0, 0.0, ShockBranch::Weak	ratio and integer: the generated code does not compile for the enum argument; a person must fix the tool

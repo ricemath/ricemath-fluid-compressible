@@ -437,3 +437,8 @@ pub fn oblique_shock_sonic_wave_angle<T: Float>(gamma: T, mach: T) -> Result<T, 
 pub fn oblique_shock_sonic_deflection<T: Float>(gamma: T, mach: T) -> Result<T, Error> {
     value(critical_point(gamma, mach, true)?.1)
 }
+
+#[rustfmt::skip]
+#[path = "generated/oblique.rs"]
+mod forms;
+pub use forms::*;
