@@ -38,11 +38,7 @@ def region(text: str, key: str, body: str, prefix: str = "//") -> str:
     )
     block = start + "\n" + body + "\n" + end
     pattern = re.escape(start) + r"[\s\S]*?" + re.escape(end)
-    return (
-        re.sub(pattern, lambda _: block, text)
-        if start in text
-        else text + "\n" + block + "\n"
-    )
+    return re.sub(pattern, lambda _: block, text) if start in text else text + "\n" + block + "\n"
 
 
 def expression(node: ast.AST, names: list[str]) -> str:
@@ -50,9 +46,7 @@ def expression(node: ast.AST, names: list[str]) -> str:
     if isinstance(node, ast.Name):
         return f"a[{names.index(node.id)}]"
     if isinstance(node, ast.BinOp):
-        op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[
-            type(node.op)
-        ]
+        op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[type(node.op)]
         left, right = expression(node.left, names), expression(node.right, names)
         return f'rationalOp("{op}", {left}, {right})'
     raise ValueError(ast.dump(node))
@@ -89,28 +83,24 @@ def example_case(
     sigs: dict[str, tuple[str, list[tuple[str, str]]]],
 ) -> str:
     """Render one example with plain and rational arguments and its exact result."""
-        values = c.example(row["example"])
-        example = [
-            f"{v.numerator}/{v.denominator}"
-            if hasattr(v, "numerator") and i in indices
-            else str(v)
-            for i, v in enumerate(values)
-        ]
-        ratios = [
-            f"{{num: {v.numerator}n, den: {v.denominator}n}}"
-            if i in indices
-            else str(v)
-            for i, v in enumerate(values)
-        ]
-        want = "null"
-        if row["ratio"] == "exact":
-            value = c.exact_value(row, exact_parameters(row["function"], sigs), values)
-            want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
-        return (
-            f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], "
-            f"[{', '.join(ratios)}], {json.dumps(indices)}, "
-            f"{json.dumps(row['ratio'])}, {want}],"
-        )
+    values = c.example(row["example"])
+    example = [
+        f"{v.numerator}/{v.denominator}" if hasattr(v, "numerator") and i in indices else str(v)
+        for i, v in enumerate(values)
+    ]
+    ratios = [
+        f"{{num: {v.numerator}n, den: {v.denominator}n}}" if i in indices else str(v)
+        for i, v in enumerate(values)
+    ]
+    want = "null"
+    if row["ratio"] == "exact":
+        value = c.exact_value(row, exact_parameters(row["function"], sigs), values)
+        want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+    return (
+        f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], "
+        f"[{', '.join(ratios)}], {json.dumps(indices)}, "
+        f"{json.dumps(row['ratio'])}, {want}],"
+    )
 
 
 def row_forms(
@@ -144,9 +134,7 @@ def row_forms(
     exact = "null"
     if row["ratio"] == "exact":
         names = [n for k, n in exact_parameters(fn, sigs) if k == "double"]
-        exact = "(a) => " + expression(
-            ast.parse(row["formula"], mode="eval").body, names
-        )
+        exact = "(a) => " + expression(ast.parse(row["formula"], mode="eval").body, names)
     metadata = (
         f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, "
         f"{json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],"
@@ -155,8 +143,7 @@ def row_forms(
     if row["ratio"] != "-":
         ratio_params = params.replace(": number", ": RatioInput")
         declarations.append(
-            f"  {member}Ratio({ratio_params}): "
-            f"{'Ratio' if row['ratio'] == 'exact' else result};"
+            f"  {member}Ratio({ratio_params}): {'Ratio' if row['ratio'] == 'exact' else result};"
         )
     case = example_case(row, group, member, indices, sigs) if row["example"] else None
     return metadata, declarations, case
@@ -169,9 +156,7 @@ def outputs() -> dict[Path, str]:
     metadata, cases = [], []
     sigs = c.signatures()
     for interface, group in GROUPS.items():
-        match = re.search(
-            rf"export interface {interface} \{{\n([\s\S]*?)^\}}", dts, re.MULTILINE
-        )
+        match = re.search(rf"export interface {interface} \{{\n([\s\S]*?)^\}}", dts, re.MULTILINE)
         if not match:
             raise ValueError(interface)
         body = re.sub(
