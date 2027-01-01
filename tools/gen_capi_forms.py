@@ -18,6 +18,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from contextlib import suppress
 from fractions import Fraction
 from pathlib import Path
 
@@ -232,12 +233,10 @@ def rust_text(items: list[dict]) -> str:
     ]
     for item in items:
         for form in ("ratio", "i64"):
-            out.append(
-                rust_fn(
-                    item["name"], item["prefix"], item["params"], form, item["exact"]
-                )
+            text = rust_fn(
+                item["name"], item["prefix"], item["params"], form, item["exact"]
             )
-            out.append("")
+            out.extend((text, ""))
     return "\n".join(out)
 
 
@@ -363,7 +362,7 @@ def compare_lines(item: dict, params: list, values: list, outtype: str) -> list[
         lines = [
             f"    assert_eq!((ratio_out[0].num, ratio_out[0].den), ({whole_literal(expected.numerator)[:-4]}, {whole_literal(expected.denominator)[:-4]}));"
         ]
-        try:
+        with suppress(ZeroDivisionError):
             whole = exact_value(
                 item["row"],
                 params,
@@ -372,8 +371,6 @@ def compare_lines(item: dict, params: list, values: list, outtype: str) -> list[
             lines.append(
                 f"    assert_eq!((int_out[0].num, int_out[0].den), ({whole_literal(whole.numerator)[:-4]}, {whole_literal(whole.denominator)[:-4]}));"
             )
-        except ZeroDivisionError:
-            pass
         return lines
     if outtype == "i32":
         return [
