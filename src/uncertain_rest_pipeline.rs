@@ -25,6 +25,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `pipeline_inlet_pressure`.
 pub fn pipeline_inlet_pressure_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -65,6 +69,10 @@ pub fn pipeline_inlet_pressure_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `pipeline_outlet_pressure`.
 pub fn pipeline_outlet_pressure_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -105,6 +113,10 @@ pub fn pipeline_outlet_pressure_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `pipeline_length`.
 pub fn pipeline_length_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
@@ -145,6 +157,10 @@ pub fn pipeline_length_u<T: Float>(
 ///     PipelineFormula::Weymouth, &input, m(2.0)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `pipeline_diameter`.
 pub fn pipeline_diameter_u<T: Float>(
     formula: PipelineFormula,
     input: &PipelineInput<Measured<T>>,
