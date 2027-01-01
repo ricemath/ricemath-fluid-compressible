@@ -128,13 +128,22 @@ def _call_public(function: Any, args: Any, kwargs: Any) -> Any:
     try:
         return function(*args, **kwargs)
     except _errors.FluidCompressibleError as error:
-        package = sys.modules[__package__]
+        package = sys.modules["pyrmathfluidcompressible"]
         public_class = getattr(package, type(error).__name__)
         if public_class is type(error):
             raise
         public_error = public_class(str(error))
         public_error.__dict__.update(error.__dict__)
         raise public_error from None
+
+
+def _convert_exact_inputs(bound: inspect.BoundArguments, params: Any) -> None:
+    """Check integers before passing mixed inputs to the plain backend."""
+    values = bound.args
+    keys = list(bound.signature.parameters)
+    for index, (_, real) in enumerate(params):
+        if real and isinstance(values[index], (int, Fraction)):
+            bound.arguments[keys[index]] = _checked_float(values[index])
 
 
 def _make(
@@ -175,23 +184,24 @@ def _make(
             if all(isinstance(a, (int, Fraction)) for a in reals):
                 return _ratio_call(name, values, spec, namespace)
         if exact_inputs:
-            for index, (param, real) in enumerate(params):
-                if real and isinstance(values[index], (int, Fraction)):
-                    key = list(signature.parameters)[index]
-                    bound.arguments[key] = _checked_float(values[index])
+            _convert_exact_inputs(bound, params)
         return _call_public(plain, bound.args, bound.kwargs)
 
-    function.__signature__ = original.replace(
-        parameters=[
-            p.replace(annotation=_Real)
-            if index < len(params) and params[index][1]
-            else p
-            for index, p in enumerate(original.parameters.values())
-        ],
-        return_annotation=float | Fraction
-        if ratio == "exact"
-        else original.return_annotation,
-    )
+    described = {
+        "__signature__": original.replace(
+            parameters=[
+                p.replace(annotation=_Real)
+                if index < len(params) and params[index][1]
+                else p
+                for index, p in enumerate(original.parameters.values())
+            ],
+            return_annotation=float | Fraction
+            if ratio == "exact"
+            else original.return_annotation,
+        )
+    }
+    for attribute, value in described.items():
+        setattr(function, attribute, value)
     function.__annotations__ = {p: _Real if real else int for p, real in params}
     function.__annotations__["return"] = (
         float | Fraction if ratio == "exact" else original.return_annotation

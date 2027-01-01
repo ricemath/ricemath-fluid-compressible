@@ -3,18 +3,17 @@
 
 import csv
 import importlib
+import importlib.util
 import struct
 import subprocess
 import sys
-from pathlib import Path
-
-from pyrmathfluidcompressible._number_specs import SPECS
-
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 from pyrmathfluidcompressible import isentropic_temperature_ratio
 from pyrmathfluidcompressible import nozzle_pipeline as nozzle
+from pyrmathfluidcompressible._number_specs import SPECS
 
 
 def test_exact_result_and_large_integer():
@@ -37,6 +36,8 @@ def _examples():
     spec = importlib.util.spec_from_file_location(
         "capi_forms", ROOT / "tools/gen_capi_forms.py"
     )
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     sigs = module.signatures()
@@ -97,6 +98,14 @@ def test_register_coverage():
                     assert name in page
 
 
+def _exact_result(name, args):
+    if name == "compression_power":
+        return args[0] * args[1]
+    if name == "compression_power_mass":
+        return args[0] * args[2] / args[1]
+    return args[0] * args[1] * args[3] / args[2]
+
+
 def test_each_ratio_and_integer_example():
     """Given each list example, when dispatched, then ratio and integer match their plain call."""
     examples = _examples()
@@ -112,12 +121,7 @@ def test_each_ratio_and_integer_example():
         if ratio == "exact":
             result = function(*exact_args)
             assert isinstance(result, Fraction), name
-            if name == "compression_power":
-                expected = exact_args[0] * exact_args[1]
-            elif name == "compression_power_mass":
-                expected = exact_args[0] * exact_args[2] / exact_args[1]
-            else:
-                expected = exact_args[0] * exact_args[1] * exact_args[3] / exact_args[2]
+            expected = _exact_result(name, exact_args)
             assert result == expected, name
         else:
             assert _outcome(function, exact_args) == _outcome(function, plain), name
@@ -139,12 +143,7 @@ def test_each_ratio_and_integer_example():
                     function(*integers)
             else:
                 exact = [Fraction(value) for value in integers]
-                if name == "compression_power":
-                    expected = exact[0] * exact[1]
-                elif name == "compression_power_mass":
-                    expected = exact[0] * exact[2] / exact[1]
-                else:
-                    expected = exact[0] * exact[1] * exact[3] / exact[2]
+                expected = _exact_result(name, exact)
                 assert function(*integers) == expected, name
 
 
@@ -200,8 +199,10 @@ def test_import_does_not_load_numpy():
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathfluidcompressible; "
-            "assert 'numpy' not in sys.modules",
+            (
+                "import sys; import pyrmathfluidcompressible; "
+                "assert 'numpy' not in sys.modules"
+            ),
         ],
         check=True,
         timeout=10,
@@ -212,15 +213,14 @@ def test_plain_calls_use_original_backend():
     """Given plain floats, when dispatched, then the installed backend remains responsible."""
     import pyrmathfluidcompressible as package
 
-    expected = isentropic_temperature_ratio.__wrapped__(1.4, 2.0)
+    original = getattr(isentropic_temperature_ratio, "__wrapped__")
+    expected = original(1.4, 2.0)
     assert struct.pack("d", isentropic_temperature_ratio(1.4, 2.0)) == struct.pack(
         "d", expected
     )
-    if package._backend == "pyo3":
-        assert (
-            isentropic_temperature_ratio.__wrapped__
-            is package._pyo3.isentropic_temperature_ratio
-        )
+    if getattr(package, "_backend") == "pyo3":
+        native = getattr(package, "_pyo3")
+        assert original is native.isentropic_temperature_ratio
 
 
 def test_unavailable_ratio_forms():
@@ -236,15 +236,20 @@ def test_pipeline_float32_and_unsupported_structure_forms():
     """Given pipeline fields, when all use f32, then the existing structure binding selects f32."""
     import numpy as np
 
-    inputs = dict(sg=0.6, t_avg=288.7, length=10000.0, diameter=0.5, p1=6e6, p2=5e6)
+    inputs = {
+        "sg": 0.6,
+        "t_avg": 288.7,
+        "length": 10000.0,
+        "diameter": 0.5,
+        "p1": 6e6,
+        "p2": 5e6,
+    }
+    flow = getattr(nozzle, "pipeline_flow")
+    flow_all = getattr(nozzle, "pipeline_flow_all")
     single = {name: np.float32(value) for name, value in inputs.items()}
-    assert nozzle.pipeline_flow("weymouth", **single) == nozzle.pipeline_flow(
-        "weymouth", single=True, **single
-    )
-    assert nozzle.pipeline_flow_all(**single) == nozzle.pipeline_flow_all(
-        single=True, **single
-    )
-    q = np.float32(nozzle.pipeline_flow("weymouth", **single))
+    assert flow("weymouth", **single) == flow("weymouth", single=True, **single)
+    assert flow_all(**single) == flow_all(single=True, **single)
+    q = np.float32(flow("weymouth", **single))
     for name in (
         "pipeline_inlet_pressure",
         "pipeline_outlet_pressure",
@@ -256,11 +261,9 @@ def test_pipeline_float32_and_unsupported_structure_forms():
             "weymouth", q, single=True, **single
         )
     with pytest.raises(TypeError, match="no ratio"):
-        nozzle.pipeline_flow(
-            "weymouth", **{name: Fraction(value) for name, value in inputs.items()}
-        )
+        flow("weymouth", **{name: Fraction(value) for name, value in inputs.items()})
     with pytest.raises(ValueError, match="exactly"):
-        nozzle.pipeline_flow("weymouth", **(inputs | {"length": 2**53 + 1}))
+        flow("weymouth", **(inputs | {"length": 2**53 + 1}))
 
 
 def test_ratio_errors_use_public_error_classes():

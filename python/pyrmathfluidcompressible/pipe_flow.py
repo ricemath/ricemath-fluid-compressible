@@ -9,8 +9,8 @@ the loss number is `f L / D`. A core error raises the same error class as the ot
 import ctypes
 import functools
 import inspect
-from fractions import Fraction
 from collections.abc import Callable
+from fractions import Fraction
 from typing import Any, NamedTuple
 
 from . import _errors

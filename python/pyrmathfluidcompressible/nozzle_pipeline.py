@@ -8,8 +8,8 @@ functions of the package. The pipeline formula and the nozzle regime are names (
 import ctypes
 import functools
 import inspect
-from fractions import Fraction
 from collections.abc import Callable
+from fractions import Fraction
 from typing import Any
 
 from . import _errors

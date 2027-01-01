@@ -5,8 +5,9 @@
 # mypy: disable-error-code="overload-overlap"
 import enum
 from fractions import Fraction
-from ._number_forms import _Float32
 from typing import Protocol, TypeVar, overload
+
+from ._number_forms import _Float32
 
 class Uncertain(Protocol):
     """Any caller type with `nominal` and `std_dev`; pyrmathuncertain is not needed."""
