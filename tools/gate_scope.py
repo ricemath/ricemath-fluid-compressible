@@ -24,7 +24,11 @@ WHOLE = 3
 LANGUAGES = {
     "wasm": (r"WebAssembly|[Ww][Aa][Ss][Mm]", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
-    "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
+    "xll": (
+        r"XLL|Excel XLL",
+        ("excel-xll/", "xll/"),
+        ("excel-xll", "excel_xll", "xll"),
+    ),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
     "python": (r"Python", ("python/",), ("python",)),
@@ -58,35 +62,57 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md", "docs/")
+NEUTRAL = (
+    "CHANGELOG.d/",
+    "PROVENANCE.d/",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/",
+)
 REPOSITORY = (
-    "Ada uncertainty coverage check:", "Python wheels workflow:",
-    "Python lint v1", "Python: package name prefix",
+    "Ada uncertainty coverage check:",
+    "Python wheels workflow:",
+    "Python lint v1",
+    "Python: package name prefix",
 )
 PART_LOOP = re.compile(
     r"^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n", re.MULTILINE | re.DOTALL
 )
 STEP = re.compile(r'^step "([^"]*)"')
-END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
+END = re.compile(
+    r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)"
+)
 
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith("tests/"):
+    if name.startswith("tests/") or name == "docs/validation-report.json":
         return "rust"
+    if name == "docs/c-api.md":
+        return "capi"
+    if name == "docs/guide/numbers-with-an-uncertainty.md":
+        return "python"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
         for stem in stems:
-            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
+            own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}(?:_\w+)?\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-        if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-            # Match a complete filename token, not e.g. "go" within "cargo".
-            stem_name = Path(name).stem
-            if any(re.search(rf"(?:^|[-_.]){re.escape(stem)}(?:$|[-_.])", stem_name)
-                   for stem in stems):
-                return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        owned = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            if any(
+                re.search(
+                    rf"(?:^|[/_.-]){re.escape(stem)}(?:$|[/_.-])",
+                    name.rsplit(".", 1)[0],
+                )
+                for stem in stems
+            )
+        }
+        return owned.pop() if len(owned) == 1 else None
     if name.startswith(NEUTRAL):
         return ""
     return None
@@ -107,20 +133,22 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
-    if title.startswith(REPOSITORY):
+    if title.startswith(REPOSITORY) or title == "C library: release build":
         return None
     if CORE.match(title):
         return "rust"
-    if title == "C library: release build":
-        return None  # Repository export and package checks use this build too.
     if title.startswith(("C library:", "C lint", "parts list and pkg-config")):
         return "capi"
     if title.startswith("JavaScript lint"):
         return "wasm"
-    if title.startswith(("Installed Python", "Assistant descriptions:", "guide numbers-with")):
+    if title.startswith(
+        ("Installed Python", "Assistant descriptions:", "guide numbers-with")
+    ):
         return "python"
     found = [
-        k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
+        k
+        for k, (words, _, _) in LANGUAGES.items()
+        if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
     listed = re.match(r"[^:(]*(,| and )[^:(]*:", title) and not title.startswith(
         "MATLAB and Octave"
@@ -166,7 +194,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and is_setup(lines[at - 1]) and not lines[at - 2].rstrip().endswith("\\"):
+    while (
+        at > 1 and is_setup(lines[at - 1]) and not lines[at - 2].rstrip().endswith("\\")
+    ):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
@@ -177,7 +207,9 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
     variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
-    functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
+    functions = re.findall(
+        r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE
+    )
     return {*variables, *functions}
 
 
@@ -197,11 +229,11 @@ def gate_parts(text: str) -> list[tuple[str, str]]:
     match = PART_LOOP.search(text)
     if not match:
         return sections(text)
-    parts = sections(text[:match.start()])
+    parts = sections(text[: match.start()])
     for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         # Preserve the subshell isolation of the merge gate's part loop.
-        parts += [("", "(\n"), *sections(path.read_text()), ("", ")\n")]
-    return [*parts, *sections(text[match.end():])]
+        parts += [("", "(\n:\n"), *sections(path.read_text()), ("", ")\n")]
+    return [*parts, *sections(text[match.end() :])]
 
 
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
@@ -210,17 +242,19 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
-        if title
-        and (language(title) not in {None, *langs} or TOGETHER.search(title))
+        if title and (language(title) not in {None, *langs} or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {
-        i for i, (title, body) in enumerate(parts)
+        i
+        for i, (title, body) in enumerate(parts)
         if i and not title and i + 1 in out and valid(body)
     }
     # Restore shared setup, never an unrelated language's tests. NEEDS lists test dependencies.
     for i in reversed(range(len(parts))):
-        later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
+        later = "".join(
+            body for k, (_, body) in enumerate(parts) if k > i and k not in out
+        )
         title, body = parts[i]
         if i in out and not title and any(uses(later, name) for name in names(body)):
             out.remove(i)
@@ -234,7 +268,12 @@ async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
     """Run a program with a text as its input; return its exit code and its output."""
     pipe = asyncio.subprocess.PIPE
     done = await asyncio.create_subprocess_exec(
-        program, *args, cwd=ROOT, stdin=pipe, stdout=pipe, stderr=asyncio.subprocess.DEVNULL
+        program,
+        *args,
+        cwd=ROOT,
+        stdin=pipe,
+        stdout=pipe,
+        stderr=asyncio.subprocess.DEVNULL,
     )
     out, _ = await done.communicate(text.encode())
     return done.returncode or 0, out.decode()
@@ -252,6 +291,42 @@ def changed_files(base: str) -> list[str]:
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
+
+
+def selection_tests(text: str) -> list[str]:
+    """Given each scope, check the selected steps, their prerequisites and repository checks."""
+    errors = []
+    titles = [match[1] for line in text.splitlines() if (match := STEP.match(line))]
+    repository = {title for title in titles if language(title) is None}
+    for files in (
+        ["tests/regression.rs"],
+        ["docs/new-page.md"],
+        *([folders[0] + "test"] for _, folders, _ in LANGUAGES.values()),
+    ):
+        langs = kept(files)
+        if langs is None:
+            errors.append(f"{files}: unexpected whole gate")
+            continue
+        short, left_out = shorten(text, langs)
+        selected = {
+            match[1] for line in short.splitlines() if (match := STEP.match(line))
+        }
+        unexpected = {
+            title for title in selected if language(title) not in {None, *langs}
+        }
+        if unexpected or not repository <= selected:
+            errors.append(
+                f"{files}: unrelated steps {unexpected} or missing repository checks"
+            )
+        if not valid(short) or not left_out:
+            errors.append(f"{files}: invalid or unshortened gate")
+        if "for part in tools/gate.d/" in short:
+            errors.append(f"{files}: gate parts are not scoped")
+    for lang, dependencies in NEEDS.items():
+        langs = kept([LANGUAGES[lang][1][0] + "test"])
+        if not langs or not {lang, *dependencies} <= langs:
+            errors.append(f"{lang}: missing NEEDS")
+    return errors
 
 
 def self_test() -> int:
@@ -278,8 +353,10 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
+    errors += selection_tests(text)
     for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+        langs = kept([LANGUAGES[lang][1][0] + "test"])
+        short, left_out = shorten(text, langs or set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
@@ -301,7 +378,11 @@ def main() -> int:
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
-    print("\n".join(f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out))
+    print(
+        "\n".join(
+            f"STEP {re.sub(r'[^A-Za-z0-9]+', '-', t)[:70]} skipped 0" for t in left_out
+        )
+    )
     return 0
 
 
