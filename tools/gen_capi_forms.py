@@ -111,10 +111,16 @@ def rust_fn(name: str, prefix: str, params: list[tuple[str, str]], form: str, ex
     for kind, ident in params:
         if kind == "double":
             args.append(f"{ident}: {types[form]}")
+            names.append(ident)
         elif kind == "int32_t":
             args.append(f"{ident}: i32")
+            names.append(ident)
+        elif ident == "detail":
+            args.append("detail: *mut RmCompErrorDetail")
+            continue
         else:
-            args.append(f"{ident}: *mut {'RmRatio' if exact else kind.replace('*', '').strip().replace('double', 'f64').replace('int32_t', 'i32')}")
+            out_type = "RmRatio" if exact else kind.replace("*", "").replace("double", "f64").replace("int32_t", "i32")
+            args.append(f"{ident}: *mut {out_type}")
         names.append(ident)
     joined = ", ".join(f'"{n}"' for n in names)
     title = f"`{name}` with each real input as " + ("an `rm_ratio`" if form == "ratio" else "an `int64_t`")
