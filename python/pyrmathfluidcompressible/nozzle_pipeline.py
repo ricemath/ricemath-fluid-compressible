@@ -8,6 +8,7 @@ functions of the package. The pipeline formula and the nozzle regime are names (
 import ctypes
 import functools
 import inspect
+from fractions import Fraction
 from collections.abc import Callable
 from typing import Any
 
@@ -193,9 +194,9 @@ isentropic_efficiency_from_polytropic: _Scalar
 isentropic_efficiency_from_polytropic_f32: _Scalar
 polytropic_efficiency_from_isentropic: _Scalar
 polytropic_efficiency_from_isentropic_f32: _Scalar
-compression_power: _Scalar
+compression_power: Callable[..., float | Fraction]
 compression_power_f32: _Scalar
-compression_power_mass: _Scalar
+compression_power_mass: Callable[..., float | Fraction]
 compression_power_mass_f32: _Scalar
 
 (nozzle_mass_flow_parameter, nozzle_mass_flow_parameter_f32) = _simple("nozzle_mass_flow_parameter")

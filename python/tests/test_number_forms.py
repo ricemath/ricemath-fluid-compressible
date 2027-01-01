@@ -19,6 +19,7 @@ def test_rounded_large_integer():
     with pytest.raises(ValueError, match="exactly"):
         isentropic_temperature_ratio(2, 2**53 + 1)
 
+
 import csv
 import importlib
 import struct
@@ -34,15 +35,21 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def _examples():
     # Use the standard-library parser already used by the C generator, without loading native code.
-    spec = importlib.util.spec_from_file_location("capi_forms", ROOT / "tools/gen_capi_forms.py")
+    spec = importlib.util.spec_from_file_location(
+        "capi_forms", ROOT / "tools/gen_capi_forms.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return {item["name"].removeprefix("rm_comp_"): module.example(item["row"]["example"])
-            for item in module.plan()}
+    return {
+        item["name"].removeprefix("rm_comp_"): module.example(item["row"]["example"])
+        for item in module.plan()
+    }
 
 
 def _owner(group):
-    return importlib.import_module("pyrmathfluidcompressible" + ("." + group if group else ""))
+    return importlib.import_module(
+        "pyrmathfluidcompressible" + ("." + group if group else "")
+    )
 
 
 def _outcome(function, args):
@@ -72,7 +79,11 @@ def test_register_coverage():
             else:
                 assert name in SPECS, name
                 group, _, f32, ratio, integer = SPECS[name]
-                assert (f32, ratio, integer) == (row["f32"], row["ratio"], row["integer"])
+                assert (f32, ratio, integer) == (
+                    row["f32"],
+                    row["ratio"],
+                    row["integer"],
+                )
                 owner = _owner(group)
                 assert callable(getattr(owner, name))
                 if f32 != "-":
@@ -89,7 +100,10 @@ def test_each_ratio_and_integer_example():
             continue
         function = getattr(_owner(group), name)
         exact_args = examples[name]
-        plain = [float(x) if real else x for x, (_, real) in zip(exact_args, params, strict=True)]
+        plain = [
+            float(x) if real else x
+            for x, (_, real) in zip(exact_args, params, strict=True)
+        ]
         if ratio == "exact":
             result = function(*exact_args)
             assert isinstance(result, Fraction), name
@@ -102,12 +116,24 @@ def test_each_ratio_and_integer_example():
             assert result == expected, name
         else:
             assert _outcome(function, exact_args) == _outcome(function, plain), name
-        integers = [round(x) if real else x for x, (_, real) in zip(exact_args, params, strict=True)]
-        floats = [float(x) if real else x for x, (_, real) in zip(integers, params, strict=True)]
+        integers = [
+            round(x) if real else x
+            for x, (_, real) in zip(exact_args, params, strict=True)
+        ]
+        floats = [
+            float(x) if real else x
+            for x, (_, real) in zip(integers, params, strict=True)
+        ]
         if ratio != "exact":
             assert _outcome(function, integers) == _outcome(function, floats), name
         else:
-            assert function(*integers) == Fraction(function(*floats)), name
+            try:
+                expected = Fraction(function(*floats))
+            except (ValueError, ArithmeticError):
+                with pytest.raises((ValueError, ArithmeticError)):
+                    function(*integers)
+            else:
+                assert function(*integers) == expected, name
 
 
 def test_each_float32_example():
@@ -117,10 +143,13 @@ def test_each_float32_example():
     for name, args in _examples().items():
         group, params, _, _, _ = SPECS[name]
         owner = _owner(group)
-        converted = [np.float32(float(x)) if real else x
-                     for x, (_, real) in zip(args, params, strict=True)]
+        converted = [
+            np.float32(float(x)) if real else x
+            for x, (_, real) in zip(args, params, strict=True)
+        ]
         assert _outcome(getattr(owner, name), converted) == _outcome(
-            getattr(owner, name + "_f32"), converted), name
+            getattr(owner, name + "_f32"), converted
+        ), name
 
 
 def test_large_integer_for_every_rounded_form():
@@ -131,8 +160,10 @@ def test_large_integer_for_every_rounded_form():
             continue
         index = next(i for i, (_, real) in enumerate(params) if real)
         for mixed in (False, True):
-            values = [float(x) if mixed and real else x
-                      for x, (_, real) in zip(args, params, strict=True)]
+            values = [
+                float(x) if mixed and real else x
+                for x, (_, real) in zip(args, params, strict=True)
+            ]
             values[index] = 2**53 + 1
             with pytest.raises(ValueError, match="exactly"):
                 getattr(_owner(group), name)(*values)
@@ -153,8 +184,16 @@ def test_invalid_denominator_bool_and_f32_range():
 
 def test_import_does_not_load_numpy():
     """Given a fresh interpreter, when the package imports, then numpy stays unloaded."""
-    subprocess.run([sys.executable, "-c", "import sys; import pyrmathfluidcompressible; "
-                    "assert 'numpy' not in sys.modules"], check=True, timeout=10)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import pyrmathfluidcompressible; "
+            "assert 'numpy' not in sys.modules",
+        ],
+        check=True,
+        timeout=10,
+    )
 
 
 def test_plain_calls_use_original_backend():
@@ -162,9 +201,14 @@ def test_plain_calls_use_original_backend():
     import pyrmathfluidcompressible as package
 
     expected = isentropic_temperature_ratio.__wrapped__(1.4, 2.0)
-    assert struct.pack("d", isentropic_temperature_ratio(1.4, 2.0)) == struct.pack("d", expected)
+    assert struct.pack("d", isentropic_temperature_ratio(1.4, 2.0)) == struct.pack(
+        "d", expected
+    )
     if package._backend == "pyo3":
-        assert isentropic_temperature_ratio.__wrapped__ is package._pyo3.isentropic_temperature_ratio
+        assert (
+            isentropic_temperature_ratio.__wrapped__
+            is package._pyo3.isentropic_temperature_ratio
+        )
 
 
 def test_unavailable_ratio_forms():
