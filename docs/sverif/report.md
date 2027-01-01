@@ -156,3 +156,10 @@ tests/uncertain_flow.rs (8) and tests/uncertain_part4.rs (9) pass. C fixture rep
 checks pass (4 tests). Full-gate validation is reserved for the factory in this session.
 No historical SKIPPED entry is silently promoted to a current yes: remaining local coverage
 matrices, protected scope text and unavailable external checks are explicit in followups.md.
+
+Retained review regressions: `tests/perl_page.rs::every_perl_example_prints_what_the_page_shows`
+and `tests/plain_api_unchanged.rs::plain_signatures_and_result_bits_are_unchanged`
+pass with the regenerated Perl output and compatibility pins. The numerical F4 repair changes
+three pinned results (one f32, two f64); it also changes the six-decimal f32 Perl example at
+k = 1.1. These are expected-output updates, with the existing strict comparisons retained.
+The independent `critical_pressure_ratio_near_one_f32` and fresh-point replays also pass.
