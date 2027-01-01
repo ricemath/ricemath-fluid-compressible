@@ -72,7 +72,7 @@ def test_each_python_block_prints_the_page_result(
     assert PAGE.is_file(), "docs/pages/examples.md is missing"
     examples = parse_examples(PAGE.read_text(encoding="utf-8"))
     assert examples, "the page has no example (no `## ` heading)"
-    for number, (heading, code, result, _has_rust) in enumerate(examples):
+    for number, (heading, code, result, _) in enumerate(examples):
         assert code is not None, f"{heading}: no Python block"
         assert result is not None, f"{heading}: no Printed or Result line"
         script = tmp_path / f"example_{number}.py"
