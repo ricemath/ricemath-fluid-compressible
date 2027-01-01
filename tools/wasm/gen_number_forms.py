@@ -1,0 +1,110 @@
+"""Generate JavaScript form metadata, declarations and example calls from the number table."""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import gen_capi_forms as c
+
+ROOT = Path(__file__).resolve().parents[2]
+JS = ROOT / "wasm/js/compressible.js"
+DTS = ROOT / "wasm/js/compressible.d.ts"
+TEST = ROOT / "wasm/tests/number_forms.mjs"
+GROUPS = {
+    "Functions": "", "HighSpeedFunctions": "highSpeed", "PipeFlowFunctions": "pipeFlow",
+    "NozzleFunctions": "nozzle", "CompressionFunctions": "compression", "PipelineFunctions": "pipeline",
+}
+
+
+def camel(name: str) -> str:
+    """Use the existing JavaScript spelling."""
+    return re.sub(r"_([a-z])", lambda m: m[1].upper(), name)
+
+
+def region(text: str, key: str, body: str, prefix: str = "//") -> str:
+    """Replace or append one generated region."""
+    start, end = f"{prefix} @generated number forms {key}", f"{prefix} end number forms {key}"
+    block = start + "\n" + body + "\n" + end
+    pattern = re.escape(start) + r"[\s\S]*?" + re.escape(end)
+    return re.sub(pattern, lambda _: block, text) if start in text else text + "\n" + block + "\n"
+
+
+def expression(node: ast.AST, names: list[str]) -> str:
+    """Translate the exact formula into rational operations, without floating arithmetic."""
+    if isinstance(node, ast.Name):
+        return f"a[{names.index(node.id)}]"
+    if isinstance(node, ast.BinOp):
+        op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[type(node.op)]
+        return f'rationalOp("{op}", {expression(node.left, names)}, {expression(node.right, names)})'
+    raise ValueError(ast.dump(node))
+
+
+def outputs() -> dict[Path, str]:
+    """Make all additions from the table and existing declaration signatures."""
+    dts, js, test = DTS.read_text(), JS.read_text(), TEST.read_text()
+    rows = c.rows()
+    metadata, cases = [], []
+    sigs = c.signatures()
+    for interface, group in GROUPS.items():
+        match = re.search(rf"export interface {interface} \{{\n([\s\S]*?)^\}}", dts, re.M)
+        if not match:
+            raise ValueError(interface)
+        body = re.sub(r"// @generated number forms[\s\S]*?// end number forms[^\n]*\n?", "", match[1])
+        declarations = []
+        for row in rows:
+            module, fn = row["module"], row["function"]
+            expected = "nozzle" if module == "nozzle" else "compression" if module == "compression" else "pipeFlow" if module == "pipe_flow" else "pipeline" if module == "pipeline" else "highSpeed" if module in {"conical", "reflection", "shock_polar", "vibrational"} else ""
+            if group != expected or row["f32"] == "-":
+                continue
+            member = camel(fn.removeprefix("nozzle_") if group == "nozzle" else fn.removeprefix("pipeline_") if group == "pipeline" else fn)
+            found = re.search(rf"^  {member}(?:\(([^\n]*?)\):|: \(([^\n]*?)\) =>) ([^\n]*);$", body, re.M)
+            if not found:
+                raise ValueError(f"No binding: {fn} ({interface}.{member})")
+            params, result = found[1] or found[2], found[3]
+            args = params.split(", ") if params else []
+            indices = [i for i, arg in enumerate(args) if arg.endswith(": number")]
+            exact = "null"
+            if row["ratio"] == "exact":
+                cname = c.cname(fn, sigs)
+                names = [n for k, n in sigs[cname][1] if k == "double"]
+                exact = "(a) => " + expression(ast.parse(row["formula"], mode="eval").body, names)
+            metadata.append(f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, {json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],")
+            declarations.append(f"  {member}F32({params}): {result};")
+            if row["ratio"] != "-":
+                ratio_params = params.replace(": number", ": RatioInput")
+                declarations.append(f"  {member}Ratio({ratio_params}): {'Ratio' if row['ratio'] == 'exact' else result};")
+            if row["example"]:
+                values = c.example(row["example"])
+                example = [f"{v.numerator}/{v.denominator}" if hasattr(v, "numerator") and i in indices else str(v) for i, v in enumerate(values)]
+                ratios = [f"{{num: {v.numerator}n, den: {v.denominator}n}}" if i in indices else str(v) for i, v in enumerate(values)]
+                want = "null"
+                if row["ratio"] == "exact":
+                    value = c.exact_value(row, sigs[c.cname(fn, sigs)][1], values)
+                    want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+                cases.append(f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], [{', '.join(ratios)}], {json.dumps(indices)}, {json.dumps(row['ratio'])}, {want}],")
+        replacement = region(body.rstrip() + "\n", interface, "\n".join(declarations))
+        dts = dts[:match.start(1)] + replacement + dts[match.end(1):]
+    js = region(js, "metadata", "/** @type {[string, string, number, number[], string, ((a: any[]) => any) | null][]} */\nconst NUMBER_FORMS = [\n" + "\n".join(metadata) + "\n];")
+    test = region(test, "examples", "const examples = [\n" + "\n".join(cases) + "\n];")
+    return {JS: js, DTS: dts, TEST: test}
+
+
+def main() -> None:
+    """Write generated regions or check that they are current."""
+    if sys.argv[1:] not in (["--write"], ["--check"]):
+        raise SystemExit("use --write or --check")
+    for path, text in outputs().items():
+        if sys.argv[1] == "--write":
+            path.write_text(text)
+        elif path.read_text() != text:
+            raise SystemExit(f"stale: {path.relative_to(ROOT)}")
+    print("wasm number forms: good")
+
+
+if __name__ == "__main__":
+    main()
