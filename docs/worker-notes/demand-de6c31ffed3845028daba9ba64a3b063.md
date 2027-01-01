@@ -2,3 +2,4 @@ I will continue the existing C number forms implementation without changing the 
 I will reproduce the retained release-header and header/export failures, then fix their causes.
 I will run focused tests and relevant lint/generator checks; the full gate is reserved for the factory.
 The release test already expects eight headers; the export-check unit test omits the number-forms header from its explicit list. Focused reproductions are running before that list is corrected.
+The test runner wrapper needs --full for this Rust project; default affected selection incorrectly passes pytest options to cargo. Added a regression that checks the generated ratio/i64 declarations without needing a prebuilt library, so omission cannot silently skip again.
