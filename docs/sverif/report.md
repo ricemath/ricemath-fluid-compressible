@@ -163,3 +163,13 @@ pass with the regenerated Perl output and compatibility pins. The numerical F4 r
 three pinned results (one f32, two f64); it also changes the six-decimal f32 Perl example at
 k = 1.1. These are expected-output updates, with the existing strict comparisons retained.
 The independent `critical_pressure_ratio_near_one_f32` and fresh-point replays also pass.
+
+
+Continuation evidence (2027-01-01): the retained numerical review excerpts are passing
+fixture diagnostics. Their `Report.worst` field uses `eps * scale` units, with the row's `k`
+as the limit. Focused isentropic, normal-shock, Fanno and Rayleigh-inverse tests pass (36 tests).
+The Perl page and plain API snapshot regressions pass (8 tests). No numerical code changed.
+The fresh oracle now writes 1097 rows; four added area/wave uncertainty rows cover both
+branches at both precisions. The coverage assertion failed before regeneration and now passes.
+Six additional tests in tests/sverif_endpoints.rs cover regime endpoints, pipeline inverses
+and exact uncertainty values at f32 and f64. Remaining gaps stay explicit in followups.md.

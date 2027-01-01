@@ -1,0 +1,1 @@
+- Add both-precision verification of nozzle regime limits, pipeline inverses and exact uncertainty values; add independent area and wave-angle uncertainty roots on both branches. Clarify fixture diagnostic units without changing numerical results or bounds.

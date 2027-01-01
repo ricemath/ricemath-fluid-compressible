@@ -77,6 +77,11 @@ fn pipeline_inverses<T: Float>() {
             );
             let q = pipeline_flow(formula, &input).unwrap();
             assert!(q > T::ZERO && q.is_finite());
+            let mut all = [T::ZERO; 8];
+            pipeline_flow_all(&input, &mut all).unwrap();
+            for (value, named) in all.into_iter().zip(PIPELINE_FORMULAS) {
+                assert_eq!(value, pipeline_flow(named, &input).unwrap());
+            }
             close(
                 pipeline_inlet_pressure(formula, &input, q).unwrap(),
                 input.p1,
@@ -96,6 +101,21 @@ fn pipeline_inverses<T: Float>() {
             let propagated = pipeline_flow_propagate(formula, &input, [T::ZERO; 11], None).unwrap();
             assert_eq!(propagated.output.value, q);
             assert_eq!(propagated.output.std_dev, T::ZERO);
+            let mut sd = PipelineStdDev::exact();
+            sd.diameter = input.diameter / t(1000.0);
+            let budget = pipeline_flow_budget(formula, &input, &sd).unwrap();
+            assert_eq!(budget[3], T::ONE);
+            for (index, share) in budget.into_iter().enumerate() {
+                if index != 3 {
+                    assert_eq!(share, T::ZERO);
+                }
+            }
+            let mut longer = input;
+            longer.length = input.length * T::TWO;
+            assert!(pipeline_flow(formula, &longer).unwrap() < q);
+            let mut wider = input;
+            wider.diameter = input.diameter * T::TWO;
+            assert!(pipeline_flow(formula, &wider).unwrap() > q);
         }
     }
 }
