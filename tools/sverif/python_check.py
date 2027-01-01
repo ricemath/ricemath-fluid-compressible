@@ -38,9 +38,9 @@ BRANCH_PARAMETERS = frozenset({"regime", "branch"})
 FAILURES: list[str] = []
 
 sys.path.insert(0, str(ROOT / "python"))
-PACKAGE: Any = importlib.import_module("ricemath_fluid_compressible")
-ERRORS: Any = importlib.import_module("ricemath_fluid_compressible._errors")
-NATIVE: Any = importlib.import_module("ricemath_fluid_compressible._native")
+PACKAGE: Any = importlib.import_module("pyrmathfluidcompressible")
+ERRORS: Any = importlib.import_module("pyrmathfluidcompressible._errors")
+NATIVE: Any = importlib.import_module("pyrmathfluidcompressible._native")
 # The package functions of __all__, each with its parameter names in order.
 PARAMS: dict[str, list[str]] = {
     n: list(inspect.signature(getattr(PACKAGE, n)).parameters)
@@ -138,7 +138,7 @@ def check_exports() -> None:
         if bad:
             fail(text)
     print(f"C symbols rm_comp_<name> resolved: {len(exported) - len(missing)} of {len(exported)}")
-    stub_path = ROOT / "python" / "ricemath_fluid_compressible" / "__init__.pyi"
+    stub_path = ROOT / "python" / "pyrmathfluidcompressible" / "__init__.pyi"
     stubs = {}
     for node in ast.parse(stub_path.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.FunctionDef):
