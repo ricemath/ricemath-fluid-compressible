@@ -8,7 +8,16 @@ use std::path::Path;
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_comp_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 6] = ["_u", "_propagate", "_f32", "_batch", "_exact", "_f32_u"];
+const FORMS: [&str; 8] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_f32_u",
+    "_ratio",
+    "_i64",
+];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);

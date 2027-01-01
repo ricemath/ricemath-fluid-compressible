@@ -1,3 +1,4 @@
+// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.
 /** Stable status codes returned by the module. */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
@@ -310,7 +311,7 @@ export async function load(source) {
       inletPressure: inverse(1), outletPressure: inverse(2), length: inverse(3), diameter: inverse(4),
     });
   }
-  return {
+  return numberForms({
     version: text(abi.rm_comp_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(abi.rm_comp_wasm_call), f32: functions(abi.rm_comp_wasm_call_f32, true),
     highSpeed: Object.freeze({ f64: highSpeed(0), f32: highSpeed(1) }),
@@ -318,5 +319,189 @@ export async function load(source) {
     nozzle: Object.freeze({ f64: nozzleGroup(0, 0, 14), f32: nozzleGroup(1, 0, 14) }),
     compression: Object.freeze({ f64: nozzleGroup(0, 14, 23), f32: nozzleGroup(1, 14, 23) }),
     pipeline: Object.freeze({ f64: pipeline(0), f32: pipeline(1) }),
-  };
+  });
 }
+
+/** @param {string} reason @returns {never} */
+function numberError(reason) {
+  throw new CompressibleError(STATUS.BAD_CALL, "bad_call", "", reason);
+}
+/** @param {bigint} num @param {bigint} den @returns {{num: bigint, den: bigint}} */
+function reduced(num, den) {
+  if (den === 0n) numberError("denominator must not be zero");
+  if (den < 0n) { num = -num; den = -den; }
+  let a = num < 0n ? -num : num;
+  let b = den;
+  while (b !== 0n) { const remainder = a % b; a = b; b = remainder; }
+  return { num: num / a, den: den / a };
+}
+/** @param {any} value @returns {{num: bigint, den: bigint}} */
+function ratioInput(value) {
+  const parts = typeof value === "bigint" ? { num: value, den: 1n } : value;
+  if (parts === null || typeof parts !== "object"
+      || typeof parts.num !== "bigint" || typeof parts.den !== "bigint") {
+    numberError("a ratio input must be a bigint or { num, den } with bigint parts");
+  }
+  for (const part of [parts.num, parts.den]) {
+    if (part < -(1n << 63n) || part >= (1n << 63n)) numberError("ratio parts must fit a signed 64-bit integer");
+  }
+  return reduced(parts.num, parts.den);
+}
+/** @param {string} op @param {{num: bigint, den: bigint}} a @param {{num: bigint, den: bigint}} b */
+function rationalOp(op, a, b) {
+  if (op === "mul") return reduced(a.num * b.num, a.den * b.den);
+  if (op === "div") return reduced(a.num * b.den, a.den * b.num);
+  return reduced(a.num * b.den + (op === "sub" ? -b.num : b.num) * a.den, a.den * b.den);
+}
+/** @param {{num: bigint, den: bigint}} value @param {boolean} strict @returns {number} */
+function ratioNumber(value, strict) {
+  const num = Number(value.num), den = Number(value.den);
+  if (strict && (BigInt(num) !== value.num || BigInt(den) !== value.den)) {
+    numberError("ratio parts cannot be converted to numbers without losing an integer");
+  }
+  return num / den;
+}
+/** Round numeric leaves; branch names, flags and formula names stay as given.
+ * @param {any} value @returns {any}
+ */
+function singleValue(value) {
+  if (typeof value === "number") return Math.fround(value);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, singleValue(item)]));
+  }
+  return value;
+}
+/** Add table-defined forms to copies of the current precision groups.
+ * @param {any} api @returns {any}
+ */
+function numberForms(api) {
+  for (const group of ["", "highSpeed", "pipeFlow", "nozzle", "compression", "pipeline"]) {
+    const base = group ? api[group] : api;
+    const result = { f64: { ...base.f64 }, f32: { ...base.f32 } };
+    for (const [where, name, arity, indices, ratio, exact] of NUMBER_FORMS) {
+      if (where !== group) continue;
+      const f32 = (.../** @type {any[]} */ args) => {
+        if (args.length !== arity) numberError("wrong argument count");
+        return singleValue(base.f32[name](...args.map(singleValue)));
+      };
+      const ratioCall = (.../** @type {any[]} */ args) => {
+        if (args.length !== arity) numberError("wrong argument count");
+        const pairs = indices.map((i) => ratioInput(args[i]));
+        const numbers = [...args];
+        indices.forEach((i, j) => { numbers[i] = ratioNumber(pairs[j], !exact); });
+        // The existing binding checks the physical domain, including for exact operations.
+        const rounded = base.f64[name](...numbers);
+        return exact ? exact(pairs) : rounded;
+      };
+      for (const precision of [result.f64, result.f32]) {
+        precision[name + "F32"] = f32;
+        if (ratio !== "-") precision[name + "Ratio"] = ratioCall;
+      }
+    }
+    if (group) api[group] = Object.freeze({ f64: Object.freeze(result.f64), f32: Object.freeze(result.f32) });
+    else { api.f64 = result.f64; api.f32 = result.f32; }
+  }
+  return api;
+}
+
+// @generated number forms metadata
+/** @type {[string, string, number, number[], string, ((a: any[]) => any) | null][]} */
+const NUMBER_FORMS = [
+  ["", "fannoTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoVelocityRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoTotalPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoFrictionParameter", 2, [0, 1], "rounded", null],
+  ["", "fannoMachFromFrictionParameter", 3, [0, 1], "rounded", null],
+  ["", "fannoMachFromTotalPressureRatio", 3, [0, 1], "rounded", null],
+  ["", "fannoMachFromTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "fannoMachFromPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicAreaRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicMachFromTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicMachFromPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicMachFromDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "isentropicMachFromAreaRatio", 3, [0, 1], "-", null],
+  ["", "normalShockMach", 2, [0, 1], "rounded", null],
+  ["", "normalShockPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockTotalPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockPitotRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockMachFromPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockMachFromDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockMachFromTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "normalShockMachFromDownstreamMach", 2, [0, 1], "rounded", null],
+  ["", "normalShockMachFromTotalPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "obliqueShockDeflection", 3, [0, 1, 2], "rounded", null],
+  ["", "obliqueShockDownstreamMach", 3, [0, 1, 2], "rounded", null],
+  ["", "obliqueShockMaxDeflection", 2, [0, 1], "rounded", null],
+  ["", "obliqueShockMaxDeflectionWaveAngle", 2, [0, 1], "rounded", null],
+  ["", "obliqueShockSonicWaveAngle", 2, [0, 1], "rounded", null],
+  ["", "obliqueShockSonicDeflection", 2, [0, 1], "rounded", null],
+  ["", "obliqueShockWaveAngle", 4, [0, 1, 2], "-", null],
+  ["", "prandtlMeyerAngle", 2, [0, 1], "rounded", null],
+  ["", "prandtlMeyerMaxAngle", 1, [0], "rounded", null],
+  ["", "prandtlMeyerMach", 2, [0, 1], "rounded", null],
+  ["", "expansionFanMach", 3, [0, 1, 2], "rounded", null],
+  ["", "machAngle", 1, [0], "rounded", null],
+  ["", "rayleighPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighDensityRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighVelocityRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighTotalTemperatureRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighTotalPressureRatio", 2, [0, 1], "rounded", null],
+  ["", "rayleighMachFromTotalTemperatureRatio", 3, [0, 1], "rounded", null],
+  ["", "rayleighMachFromTotalPressureRatio", 3, [0, 1], "rounded", null],
+  ["", "rayleighMachFromPressureRatio", 2, [0, 1], "rounded", null],
+  ["highSpeed", "conicalShockFlowTaylorMaccoll", 3, [0, 1, 2], "rounded", null],
+  ["highSpeed", "conicalShockMaxConeAngleTaylorMaccoll", 2, [0, 1], "rounded", null],
+  ["highSpeed", "conicalShockWaveAngleTaylorMaccoll", 4, [0, 1, 2], "-", null],
+  ["highSpeed", "obliqueShockRegularReflection", 4, [0, 1, 2], "rounded", null],
+  ["highSpeed", "endWallReflectedShockPressureRatio", 2, [0, 1], "rounded", null],
+  ["highSpeed", "shockPolarVelocity", 3, [0, 1, 2], "rounded", null],
+  ["highSpeed", "shockPolarPressure", 3, [0, 1, 2], "rounded", null],
+  ["highSpeed", "vibrationalGamma", 3, [0, 1, 2], "rounded", null],
+  ["highSpeed", "vibrationalIsentropicMach", 4, [0, 1, 2, 3], "rounded", null],
+  ["highSpeed", "vibrationalIsentropicPressureRatio", 4, [0, 1, 2, 3], "rounded", null],
+  ["highSpeed", "vibrationalNormalShock", 4, [0, 1, 2, 3], "rounded", null],
+  ["pipeFlow", "isothermalChokePressureRatio", 1, [0], "rounded", null],
+  ["pipeFlow", "isothermalMassFlux", 7, [0, 1, 2, 3, 4, 5, 6], "rounded", null],
+  ["pipeFlow", "isothermalOutletPressure", 7, [0, 1, 2, 3, 4, 5, 6], "rounded", null],
+  ["pipeFlow", "isothermalInletPressure", 7, [0, 1, 2, 3, 4, 5, 6], "rounded", null],
+  ["pipeFlow", "adiabaticMassFlux", 6, [0, 1, 2, 3, 4, 5], "rounded", null],
+  ["pipeFlow", "volumetricFlowAtReference", 4, [0, 1, 2, 3], "exact", (a) => rationalOp("div", rationalOp("mul", rationalOp("mul", a[0], a[1]), a[3]), a[2])],
+  ["nozzle", "massFlowParameter", 2, [0, 1], "rounded", null],
+  ["nozzle", "chokedFlowParameter", 1, [0], "rounded", null],
+  ["nozzle", "massFlow", 6, [0, 1, 2, 3, 4, 5], "rounded", null],
+  ["nozzle", "chokedMassFlow", 5, [0, 1, 2, 3, 4], "rounded", null],
+  ["nozzle", "throatAreaForMassFlow", 5, [0, 1, 2, 3, 4], "rounded", null],
+  ["nozzle", "criticalPressureRatio", 1, [0], "rounded", null],
+  ["nozzle", "dischargeMassFlow", 7, [0, 1, 2, 3, 4, 5, 6], "rounded", null],
+  ["nozzle", "pressureRatios", 2, [0, 1], "rounded", null],
+  ["nozzle", "regime", 3, [0, 1, 2], "rounded", null],
+  ["nozzle", "shockLocation", 3, [0, 1, 2], "rounded", null],
+  ["nozzle", "thrustCoefficient", 3, [0, 1, 2], "rounded", null],
+  ["nozzle", "thrust", 3, [0, 1, 2], "rounded", null],
+  ["nozzle", "characteristicVelocity", 3, [0, 1, 2], "rounded", null],
+  ["nozzle", "specificImpulse", 2, [0, 1], "rounded", null],
+  ["compression", "isothermalWorkCompression", 4, [0, 1, 2, 3], "rounded", null],
+  ["compression", "isentropicWorkCompression", 6, [0, 1, 2, 3, 4, 5], "rounded", null],
+  ["compression", "isentropicTRiseCompression", 5, [0, 1, 2, 3, 4], "rounded", null],
+  ["compression", "polytropicExponent", 2, [0, 1], "rounded", null],
+  ["compression", "polytropicEfficiencyFromExponent", 2, [0, 1], "rounded", null],
+  ["compression", "isentropicEfficiencyFromPolytropic", 3, [0, 1, 2], "rounded", null],
+  ["compression", "polytropicEfficiencyFromIsentropic", 3, [0, 1, 2], "rounded", null],
+  ["compression", "compressionPower", 2, [0, 1], "exact", (a) => rationalOp("mul", a[0], a[1])],
+  ["compression", "compressionPowerMass", 3, [0, 1, 2], "exact", (a) => rationalOp("div", rationalOp("mul", a[0], a[2]), a[1])],
+  ["pipeline", "flow", 2, [], "-", null],
+  ["pipeline", "flowAll", 1, [], "-", null],
+  ["pipeline", "inletPressure", 3, [2], "-", null],
+  ["pipeline", "outletPressure", 3, [2], "-", null],
+  ["pipeline", "length", 3, [2], "-", null],
+  ["pipeline", "diameter", 3, [2], "-", null],
+];
+// end number forms metadata
