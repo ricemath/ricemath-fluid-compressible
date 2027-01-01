@@ -212,8 +212,36 @@ def append_rows(new_row: Row, r32: Round) -> None:
         pipes,
         nozzle_uncertainties,
         state_uncertainties,
+        inverse_uncertainties,
     ):
         family(new_row, r32)
+
+
+def inverse_uncertainties(new_row: Row, r32: Round) -> None:
+    """Differentiate both branches of the area and wave-angle roots independently."""
+    oracle = importlib.import_module("uncertain_reference")
+    for supersonic, label in ((False, "sub"), (True, "super")):
+        vals = list(map(r32, [1.375, 2.3125]))
+        sds = list(map(r32, [0.001375, 0.0023125]))
+        fun = oracle.inv_area(sup=supersonic)
+        new_row(
+            f"uncertain_area_{label}",
+            vals + sds,
+            independent_sd(fun, list(map(mp.mpf, vals)), list(map(mp.mpf, sds))),
+        )
+    for strong, label in ((False, "weak"), (True, "strong")):
+        vals = list(map(r32, [1.375, 3.125, 0.1875]))
+        sds = list(map(r32, [0.001375, 0.003125, 0.0001875]))
+
+        def root(g: MPFloat, m: MPFloat, th: MPFloat, strong: bool = strong) -> MPFloat:
+            """Solve the independent theta-beta-M equation on the requested branch."""
+            return oracle.wave_root(g, m, th, strong=strong)
+
+        new_row(
+            f"uncertain_wave_{label}",
+            vals + sds,
+            independent_sd(root, list(map(mp.mpf, vals)), list(map(mp.mpf, sds))),
+        )
 
 
 def nozzle_uncertainties(new_row: Row, r32: Round) -> None:

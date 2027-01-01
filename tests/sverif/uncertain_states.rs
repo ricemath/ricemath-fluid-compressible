@@ -4,8 +4,27 @@ use ricemath_fluid_compressible::*;
 
 pub(super) fn call<T: Float>(name: &str, a: &[T]) -> Result<T, String> {
     let count = a.len() / 2;
+    if name.starts_with("uncertain_area_") {
+        let regime = if name.ends_with("super") {
+            Regime::Supersonic
+        } else {
+            Regime::Subsonic
+        };
+        return isentropic_mach_from_area_ratio_propagate(
+            [a[0], a[1]], [a[2], a[3]], None, regime,
+        ).map(|q| q.output.std_dev).map_err(|e| format!("{e:?}"));
+    }
     let v3: [T; 3] = core::array::from_fn(|i| a[i]);
     let s3: [T; 3] = core::array::from_fn(|i| a[i + count]);
+    if name.starts_with("uncertain_wave_") {
+        let branch = if name.ends_with("strong") {
+            ShockBranch::Strong
+        } else {
+            ShockBranch::Weak
+        };
+        return oblique_shock_wave_angle_propagate(v3, s3, None, branch)
+            .map(|q| q.output.std_dev).map_err(|e| format!("{e:?}"));
+    }
     if name.starts_with("uncertain_reflection_") {
         let q = oblique_shock_regular_reflection_propagate(v3, s3, None, ShockBranch::Weak)
             .map_err(|e| format!("{e:?}"))?;
