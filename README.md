@@ -4683,6 +4683,10 @@ The subsonic and supersonic branches meet at M = 1. The weak and strong shocks m
 
 ## Number types
 
+For a function named `isentropic_pressure_ratio`, the plain `isentropic_pressure_ratio` form takes `f64`; `isentropic_pressure_ratio_f32` takes `f32` and rounds once from the `f64` result; `isentropic_pressure_ratio_u` takes measured numbers; and `isentropic_pressure_ratio_ratio` takes integers or exact ratios. The ratio form is exact when its formula uses only integer addition, subtraction, multiplication and division and the result fits; otherwise it returns the rounded `f64` result. An integer that `f64` cannot hold, such as `9_007_199_254_740_993_i64`, is an error, not a rounded input. For example, with gamma 1.4 and Mach 2, the `f64` and `_f32` forms return about 7.82445; `_u` returns the same value with propagated uncertainty; `_ratio` returns the same rounded value because this relation has powers.
+
+The list of forms is in `docs/number-forms.tsv` in the repository.
+
 The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix, for example `1.4_f32`
 or `1.4_f64`. All scalar arguments of one call use the same type.
 For `no_std`, set `default-features = false` on the dependency. The core crate allocates nothing.
