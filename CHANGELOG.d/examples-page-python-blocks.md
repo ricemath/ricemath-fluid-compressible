@@ -1,0 +1,1 @@
+- Tests: `python/tests/test_examples_page.py` runs the Python block of each example of the worked examples page and fails unless its printed text equals the page result; the gate runs it by name.
