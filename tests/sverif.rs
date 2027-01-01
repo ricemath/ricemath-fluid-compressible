@@ -1723,6 +1723,40 @@ const VALID_NEW: &[(&str, &[f64])] = &[
         &[1.0, 287.0, 101_325.0, 288.15],
     ),
     ("vibrational_gamma", &[1.4, 3000.0, 600.0]),
+    (
+        "isothermal_inlet_pressure",
+        &[1.5e5, 100.0, 300.0, 287.0, 0.02, 100.0, 0.1],
+    ),
+    (
+        "adiabatic_mass_flux",
+        &[1.375, 183_125.0, 319.25, 125_125.0, 287.125, 7.25],
+    ),
+    (
+        "vibrational_isentropic_mach",
+        &[1.375, 3101.25, 1875.5, 537.25],
+    ),
+    (
+        "vibrational_isentropic_pressure_ratio",
+        &[1.375, 3101.25, 1875.5, 537.25],
+    ),
+    ("vibrational_shock_p", &[1.375, 3101.25, 2.375, 537.25]),
+    ("conical_0", &[1.375, 2.375, 0.6875]),
+    ("reflection_5", &[1.375, 3.125, 0.4375]),
+    ("end_wall_reflected_shock_pressure_ratio", &[1.375, 3.125]),
+    ("nozzle_pressure_0", &[2.3125, 1.375]),
+    ("thrust_coefficient", &[2.3125, 0.078_125, 1.375]),
+    (
+        "discharge_mass_flow",
+        &[
+            0.003_125,
+            1_825_000.0,
+            581.25,
+            1_612_500.0,
+            1.375,
+            287.125,
+            0.96875,
+        ],
+    ),
     ("shock_polar_velocity_u", &[1.4, 2.0, 1.2]),
     ("shock_polar_pressure_theta", &[1.4, 2.0, 1.2]),
 ];
