@@ -233,7 +233,7 @@ def inverse_uncertainties(new_row: Row, r32: Round) -> None:
         vals = list(map(r32, [1.375, 3.125, 0.1875]))
         sds = list(map(r32, [0.001375, 0.003125, 0.0001875]))
 
-        def root(g: MPFloat, m: MPFloat, th: MPFloat, strong: bool = strong) -> MPFloat:
+        def root(g: MPFloat, m: MPFloat, th: MPFloat, *, strong: bool = strong) -> MPFloat:
             """Solve the independent theta-beta-M equation on the requested branch."""
             return oracle.wave_root(g, m, th, strong=strong)
 
