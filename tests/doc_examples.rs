@@ -325,6 +325,26 @@ fn readme_quick_start_programs_match_their_tested_copies() {
     assert!(error_text.starts_with("error: "), "{error_text}");
 }
 
+/// The names that `src/generated/` declares. A tool writes their documentation from the plain function.
+fn generated_names() -> Vec<String> {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    let mut names = Vec::new();
+    for entry in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+        let text = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        for line in text.lines() {
+            if let Some(rest) = line.strip_prefix("pub fn ") {
+                names.push(
+                    rest.split(['(', '<'])
+                        .next()
+                        .unwrap_or_default()
+                        .to_string(),
+                );
+            }
+        }
+    }
+    names
+}
+
 fn is_uncertain_name(name: &str) -> bool {
     name.ends_with("_u") || name.ends_with("_u_f32") || name.ends_with("_propagate")
 }
@@ -374,6 +394,7 @@ fn readme_function_examples_run_and_print_their_result() {
         seen.push(name.to_string());
     }
     let root = include_str!("../src/lib.rs");
+    let generated = generated_names();
     let mut exported = 0;
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap_or_default();
@@ -382,6 +403,9 @@ fn readme_function_examples_run_and_print_their_result() {
             |(_, names)| names,
         );
         for name in names.split([',', '}']).map(str::trim) {
+            if generated.iter().any(|g| g == name) {
+                continue;
+            }
             if is_uncertain_name(name) {
                 // The uncertain forms have a heading of their own, not an example.
                 assert_eq!(
@@ -417,6 +441,7 @@ fn readme_function_examples_run_and_print_their_result() {
 fn readme_indexes_every_root_function() {
     // Given root re-exports, when the index is read, then every function has one row.
     let root = include_str!("../src/lib.rs");
+    let generated = generated_names();
     let readme = include_str!("../README.md");
     for export in root.split("pub use ").skip(1) {
         let declaration = export.split(';').next().unwrap_or_default();
@@ -425,6 +450,9 @@ fn readme_indexes_every_root_function() {
             |(_, names)| names,
         );
         for name in names.split([',', '}']).map(str::trim) {
+            if generated.iter().any(|g| g == name) {
+                continue;
+            }
             if is_uncertain_name(name) {
                 continue;
             }
