@@ -38,7 +38,9 @@ def signature(module: str, name: str) -> tuple[list[str], int, str]:
 
 
 TEST_HEAD = """//! Fixed-seed Monte Carlo checks for the measured forms.
-use ricemath_fluid_compressible::uncertain::Measured;
+use ricemath_fluid_compressible as fluid;
+use fluid::Float;
+use fluid::uncertain::Measured;
 struct Random(u64);
 impl Random {
     fn unit(&mut self) -> f64 {
@@ -54,7 +56,7 @@ impl Random {
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
-fn m32(v: f32, s: f32) -> Measured<f32> { Measured::new(v, s).unwrap() }
+fn m32(v: f64, s: f64) -> Measured<f32> { Measured::new(f32::from_f64(v), f32::from_f64(s)).unwrap() }
 fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
@@ -188,7 +190,7 @@ fn {name}_u_agrees_with_monte_carlo() {{
     let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
     let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = {CRATE}::{path}({deref}).unwrap(); [{extract}] }};
     check("{name}", x, u, f, {"[(output.value, output.std_dev)]" if count == 1 else "output.map(|r| (r.value, r.std_dev))"});
-    let [{", ".join(params)}] = core::array::from_fn(|i| m32(<f32 as {CRATE}::Float>::from_f64(x[i]), <f32 as {CRATE}::Float>::from_f64(u[i])));
+    let [{", ".join(params)}] = core::array::from_fn(|i| m32(x[i], u[i]));
     let output = {CRATE}::uncertain_rest::{name}_u({", ".join(params)}).unwrap();
     let expected = {{ let r = {CRATE}::{path}({plain}).unwrap(); [{extract}] }};
     for (got, expected) in {"[output]" if count == 1 else "output"}.into_iter().zip(expected) {{
@@ -198,19 +200,12 @@ fn {name}_u_agrees_with_monte_carlo() {{
 }}
 """)
         number += 1
-    fields = [
-        "sg",
-        "t_avg",
-        "length",
-        "diameter",
-        "p1",
-        "p2",
-        "z_avg",
-        "efficiency",
-        "viscosity",
-        "t_std",
-        "p_std",
-    ]
+    tests.append("""
+fn pipeline_input<T: Copy>(x: &[T; 12]) -> fluid::pipeline::PipelineInput<T> {
+    let [sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, _] = *x;
+    fluid::pipeline::PipelineInput { sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std }
+}
+""")
     pipeline_tests = []
     for name in [
         "pipeline_inlet_pressure",
@@ -221,21 +216,18 @@ fn {name}_u_agrees_with_monte_carlo() {{
         body = f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
-    use {CRATE}::pipeline::{{PipelineInput, PipelineFormula}};
+    use fluid::pipeline::PipelineFormula;
     let x = [0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0];
     let u = x.map(|v| v * 0.001);
     for formula in [PipelineFormula::Weymouth, PipelineFormula::PanhandleA, PipelineFormula::PanhandleB, PipelineFormula::SpitzglassHigh, PipelineFormula::Oliphant, PipelineFormula::Fritzsche, PipelineFormula::Muller, PipelineFormula::Igt] {{
-        let input = PipelineInput {{ {", ".join(f"{f}: m(x[{i}], u[{i}])" for i, f in enumerate(fields))} }};
-        let r = {CRATE}::pipeline::{name}_u(formula, &input, m(x[11], u[11])).unwrap();
-        let f = |[{", ".join(fields)}, q]: &[f64; 12]| {{
-            let input = PipelineInput {{ {", ".join(f"{f}: *{f}" for f in fields)} }};
-            [{CRATE}::pipeline::{name}(formula, &input, *q).unwrap()]
-        }};
+        let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
+        let r = fluid::pipeline::{name}_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |x: &[f64; 12]| [fluid::pipeline::{name}(formula, &pipeline_input(x), x[11]).unwrap()];
         check("{name}", x, u, f, [(r.value, r.std_dev)]);
-        let input32 = PipelineInput {{ {", ".join(f"{f}: m32(<f32 as {CRATE}::Float>::from_f64(x[{i}]), <f32 as {CRATE}::Float>::from_f64(u[{i}]))" for i, f in enumerate(fields))} }};
-        let plain32 = PipelineInput {{ {", ".join(f"{f}: input32.{f}.value()" for f in fields)} }};
-        let r32 = {CRATE}::pipeline::{name}_u(formula, &input32, m32(2.0, 0.002)).unwrap();
-        let expected = {CRATE}::pipeline::{name}(formula, &plain32, 2.0_f32).unwrap();
+        let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
+        let plain32 = pipeline_input(&x.map(f32::from_f64));
+        let r32 = fluid::pipeline::{name}_u(formula, &input32, m32(2.0, 0.002)).unwrap();
+        let expected = fluid::pipeline::{name}(formula, &plain32, 2.0_f32).unwrap();
         assert_eq!(r32.value.to_bits(), expected.to_bits());
         assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }}
@@ -248,9 +240,12 @@ fn {name}_u_agrees_with_monte_carlo() {{
         ("src/generated/uncertain_rest.rs", source),
         ("tests/uncertain_rest.rs", tests),
     ]:
+        body = "".join(chunks)
+        if path.startswith("tests/"):
+            body = body.replace(CRATE + "::", "fluid::")
         final = subprocess.run(
             ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
-            input=re.sub(r"\b(\d{5,})(\.\d*)?|\b(\d+)\.(\d{5,})", grouped, "".join(chunks)),
+            input=re.sub(r"\b(\d{5,})(\.\d*)?|\b(\d+)\.(\d{5,})", grouped, body),
             capture_output=True,
             text=True,
             check=True,

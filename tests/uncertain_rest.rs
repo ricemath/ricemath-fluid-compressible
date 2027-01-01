@@ -1,6 +1,8 @@
 // Written by tools/gen_uncertain_rest.py from tools/uncertain_rest.tsv. Do not edit.
 //! Fixed-seed Monte Carlo checks for the measured forms.
-use ricemath_fluid_compressible::uncertain::Measured;
+use fluid::Float;
+use fluid::uncertain::Measured;
+use ricemath_fluid_compressible as fluid;
 struct Random(u64);
 impl Random {
     fn unit(&mut self) -> f64 {
@@ -18,8 +20,8 @@ impl Random {
 fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).unwrap()
 }
-fn m32(v: f32, s: f32) -> Measured<f32> {
-    Measured::new(v, s).unwrap()
+fn m32(v: f64, s: f64) -> Measured<f32> {
+    Measured::new(f32::from_f64(v), f32::from_f64(s)).unwrap()
 }
 fn check<const N: usize, const M: usize>(
     name: &str,
@@ -59,15 +61,10 @@ fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
     let x = [300.0, 100_000.0, 500_000.0, 1.4, 0.8];
     let u = [0.3, 100.0, 500.0, 0.0014, 0.0008];
     let [t1, p1, p2, k, eta] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::isentropic_t_rise_compression_u(
-        t1, p1, p2, k, eta,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::isentropic_t_rise_compression_u(t1, p1, p2, k, eta).unwrap();
     let f = |[t1, p1, p2, k, eta]: &[f64; 5]| {
-        let r = ricemath_fluid_compressible::compression::isentropic_t_rise_compression(
-            *t1, *p1, *p2, *k, *eta,
-        )
-        .unwrap();
+        let r = fluid::compression::isentropic_t_rise_compression(*t1, *p1, *p2, *k, *eta).unwrap();
         [r]
     };
     check(
@@ -77,18 +74,11 @@ fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [t1, p1, p2, k, eta] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::isentropic_t_rise_compression_u(
-        t1, p1, p2, k, eta,
-    )
-    .unwrap();
+    let [t1, p1, p2, k, eta] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::isentropic_t_rise_compression_u(t1, p1, p2, k, eta).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::isentropic_t_rise_compression(
+        let r = fluid::compression::isentropic_t_rise_compression(
             t1.value(),
             p1.value(),
             p2.value(),
@@ -109,10 +99,9 @@ fn polytropic_exponent_u_agrees_with_monte_carlo() {
     let x = [1.4, 0.8];
     let u = [0.0014, 0.0008];
     let [k, eta_p] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_exponent_u(k, eta_p).unwrap();
+    let output = fluid::uncertain_rest::polytropic_exponent_u(k, eta_p).unwrap();
     let f = |[k, eta_p]: &[f64; 2]| {
-        let r = ricemath_fluid_compressible::compression::polytropic_exponent(*k, *eta_p).unwrap();
+        let r = fluid::compression::polytropic_exponent(*k, *eta_p).unwrap();
         [r]
     };
     check(
@@ -122,18 +111,10 @@ fn polytropic_exponent_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k, eta_p] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_exponent_u(k, eta_p).unwrap();
+    let [k, eta_p] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::polytropic_exponent_u(k, eta_p).unwrap();
     let expected = {
-        let r =
-            ricemath_fluid_compressible::compression::polytropic_exponent(k.value(), eta_p.value())
-                .unwrap();
+        let r = fluid::compression::polytropic_exponent(k.value(), eta_p.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -147,13 +128,9 @@ fn polytropic_efficiency_from_exponent_u_agrees_with_monte_carlo() {
     let x = [1.4, 1.5];
     let u = [0.0014, 0.0015];
     let [k, n] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_efficiency_from_exponent_u(k, n)
-            .unwrap();
+    let output = fluid::uncertain_rest::polytropic_efficiency_from_exponent_u(k, n).unwrap();
     let f = |[k, n]: &[f64; 2]| {
-        let r =
-            ricemath_fluid_compressible::compression::polytropic_efficiency_from_exponent(*k, *n)
-                .unwrap();
+        let r = fluid::compression::polytropic_efficiency_from_exponent(*k, *n).unwrap();
         [r]
     };
     check(
@@ -163,21 +140,11 @@ fn polytropic_efficiency_from_exponent_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k, n] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_efficiency_from_exponent_u(k, n)
-            .unwrap();
+    let [k, n] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::polytropic_efficiency_from_exponent_u(k, n).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::polytropic_efficiency_from_exponent(
-            k.value(),
-            n.value(),
-        )
-        .unwrap();
+        let r =
+            fluid::compression::polytropic_efficiency_from_exponent(k.value(), n.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -192,19 +159,12 @@ fn isentropic_efficiency_from_polytropic_u_agrees_with_monte_carlo() {
     let u = [0.004, 0.0014, 0.0008];
     let [pressure_ratio, k, eta_p] = core::array::from_fn(|i| m(x[i], u[i]));
     let output =
-        ricemath_fluid_compressible::uncertain_rest::isentropic_efficiency_from_polytropic_u(
-            pressure_ratio,
-            k,
-            eta_p,
-        )
-        .unwrap();
+        fluid::uncertain_rest::isentropic_efficiency_from_polytropic_u(pressure_ratio, k, eta_p)
+            .unwrap();
     let f = |[pressure_ratio, k, eta_p]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::compression::isentropic_efficiency_from_polytropic(
-            *pressure_ratio,
-            *k,
-            *eta_p,
-        )
-        .unwrap();
+        let r =
+            fluid::compression::isentropic_efficiency_from_polytropic(*pressure_ratio, *k, *eta_p)
+                .unwrap();
         [r]
     };
     check(
@@ -214,21 +174,12 @@ fn isentropic_efficiency_from_polytropic_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [pressure_ratio, k, eta_p] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
+    let [pressure_ratio, k, eta_p] = core::array::from_fn(|i| m32(x[i], u[i]));
     let output =
-        ricemath_fluid_compressible::uncertain_rest::isentropic_efficiency_from_polytropic_u(
-            pressure_ratio,
-            k,
-            eta_p,
-        )
-        .unwrap();
+        fluid::uncertain_rest::isentropic_efficiency_from_polytropic_u(pressure_ratio, k, eta_p)
+            .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::isentropic_efficiency_from_polytropic(
+        let r = fluid::compression::isentropic_efficiency_from_polytropic(
             pressure_ratio.value(),
             k.value(),
             eta_p.value(),
@@ -248,19 +199,12 @@ fn polytropic_efficiency_from_isentropic_u_agrees_with_monte_carlo() {
     let u = [0.004, 0.0014, 0.0008];
     let [pressure_ratio, k, eta_s] = core::array::from_fn(|i| m(x[i], u[i]));
     let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_efficiency_from_isentropic_u(
-            pressure_ratio,
-            k,
-            eta_s,
-        )
-        .unwrap();
+        fluid::uncertain_rest::polytropic_efficiency_from_isentropic_u(pressure_ratio, k, eta_s)
+            .unwrap();
     let f = |[pressure_ratio, k, eta_s]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::compression::polytropic_efficiency_from_isentropic(
-            *pressure_ratio,
-            *k,
-            *eta_s,
-        )
-        .unwrap();
+        let r =
+            fluid::compression::polytropic_efficiency_from_isentropic(*pressure_ratio, *k, *eta_s)
+                .unwrap();
         [r]
     };
     check(
@@ -270,21 +214,12 @@ fn polytropic_efficiency_from_isentropic_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [pressure_ratio, k, eta_s] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
+    let [pressure_ratio, k, eta_s] = core::array::from_fn(|i| m32(x[i], u[i]));
     let output =
-        ricemath_fluid_compressible::uncertain_rest::polytropic_efficiency_from_isentropic_u(
-            pressure_ratio,
-            k,
-            eta_s,
-        )
-        .unwrap();
+        fluid::uncertain_rest::polytropic_efficiency_from_isentropic_u(pressure_ratio, k, eta_s)
+            .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::polytropic_efficiency_from_isentropic(
+        let r = fluid::compression::polytropic_efficiency_from_isentropic(
             pressure_ratio.value(),
             k.value(),
             eta_s.value(),
@@ -303,13 +238,9 @@ fn compression_power_u_agrees_with_monte_carlo() {
     let x = [1000.0, 2.0];
     let u = [1.0, 0.002];
     let [work_per_mol, molar_flow] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::compression_power_u(work_per_mol, molar_flow)
-            .unwrap();
+    let output = fluid::uncertain_rest::compression_power_u(work_per_mol, molar_flow).unwrap();
     let f = |[work_per_mol, molar_flow]: &[f64; 2]| {
-        let r =
-            ricemath_fluid_compressible::compression::compression_power(*work_per_mol, *molar_flow)
-                .unwrap();
+        let r = fluid::compression::compression_power(*work_per_mol, *molar_flow).unwrap();
         [r]
     };
     check(
@@ -319,21 +250,11 @@ fn compression_power_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [work_per_mol, molar_flow] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::compression_power_u(work_per_mol, molar_flow)
-            .unwrap();
+    let [work_per_mol, molar_flow] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::compression_power_u(work_per_mol, molar_flow).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::compression_power(
-            work_per_mol.value(),
-            molar_flow.value(),
-        )
-        .unwrap();
+        let r = fluid::compression::compression_power(work_per_mol.value(), molar_flow.value())
+            .unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -347,19 +268,12 @@ fn compression_power_mass_u_agrees_with_monte_carlo() {
     let x = [1000.0, 0.5, 2.0];
     let u = [1.0, 0.0005, 0.002];
     let [work_per_mol, molar_mass, mass_flow] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::compression_power_mass_u(
-        work_per_mol,
-        molar_mass,
-        mass_flow,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::compression_power_mass_u(work_per_mol, molar_mass, mass_flow)
+            .unwrap();
     let f = |[work_per_mol, molar_mass, mass_flow]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::compression::compression_power_mass(
-            *work_per_mol,
-            *molar_mass,
-            *mass_flow,
-        )
-        .unwrap();
+        let r = fluid::compression::compression_power_mass(*work_per_mol, *molar_mass, *mass_flow)
+            .unwrap();
         [r]
     };
     check(
@@ -369,20 +283,12 @@ fn compression_power_mass_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [work_per_mol, molar_mass, mass_flow] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::compression_power_mass_u(
-        work_per_mol,
-        molar_mass,
-        mass_flow,
-    )
-    .unwrap();
+    let [work_per_mol, molar_mass, mass_flow] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::compression_power_mass_u(work_per_mol, molar_mass, mass_flow)
+            .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::compression::compression_power_mass(
+        let r = fluid::compression::compression_power_mass(
             work_per_mol.value(),
             molar_mass.value(),
             mass_flow.value(),
@@ -401,10 +307,9 @@ fn mass_flow_parameter_u_agrees_with_monte_carlo() {
     let x = [0.6, 1.4];
     let u = [0.0006, 0.0014];
     let [mach, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::mass_flow_parameter_u(mach, k).unwrap();
+    let output = fluid::uncertain_rest::mass_flow_parameter_u(mach, k).unwrap();
     let f = |[mach, k]: &[f64; 2]| {
-        let r = ricemath_fluid_compressible::nozzle::mass_flow_parameter(*mach, *k).unwrap();
+        let r = fluid::nozzle::mass_flow_parameter(*mach, *k).unwrap();
         [r]
     };
     check(
@@ -414,17 +319,10 @@ fn mass_flow_parameter_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [mach, k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::mass_flow_parameter_u(mach, k).unwrap();
+    let [mach, k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::mass_flow_parameter_u(mach, k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::mass_flow_parameter(mach.value(), k.value())
-            .unwrap();
+        let r = fluid::nozzle::mass_flow_parameter(mach.value(), k.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -438,9 +336,9 @@ fn choked_flow_parameter_u_agrees_with_monte_carlo() {
     let x = [1.4];
     let u = [0.0014];
     let [k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::choked_flow_parameter_u(k).unwrap();
+    let output = fluid::uncertain_rest::choked_flow_parameter_u(k).unwrap();
     let f = |[k]: &[f64; 1]| {
-        let r = ricemath_fluid_compressible::nozzle::choked_flow_parameter(*k).unwrap();
+        let r = fluid::nozzle::choked_flow_parameter(*k).unwrap();
         [r]
     };
     check(
@@ -450,15 +348,10 @@ fn choked_flow_parameter_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::choked_flow_parameter_u(k).unwrap();
+    let [k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::choked_flow_parameter_u(k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::choked_flow_parameter(k.value()).unwrap();
+        let r = fluid::nozzle::choked_flow_parameter(k.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -472,24 +365,16 @@ fn mass_flow_u_agrees_with_monte_carlo() {
     let x = [0.001, 0.6, 1_000_000.0, 300.0, 1.4, 287.05];
     let u = [0.000_001, 0.0006, 1000.0, 0.3, 0.0014, 0.287_05];
     let [area, mach, p0, t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::mass_flow_u(area, mach, p0, t0, k, r).unwrap();
+    let output = fluid::uncertain_rest::mass_flow_u(area, mach, p0, t0, k, r).unwrap();
     let f = |[area, mach, p0, t0, k, r]: &[f64; 6]| {
-        let r =
-            ricemath_fluid_compressible::nozzle::mass_flow(*area, *mach, *p0, *t0, *k, *r).unwrap();
+        let r = fluid::nozzle::mass_flow(*area, *mach, *p0, *t0, *k, *r).unwrap();
         [r]
     };
     check("mass_flow", x, u, f, [(output.value, output.std_dev)]);
-    let [area, mach, p0, t0, k, r] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::mass_flow_u(area, mach, p0, t0, k, r).unwrap();
+    let [area, mach, p0, t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::mass_flow_u(area, mach, p0, t0, k, r).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::mass_flow(
+        let r = fluid::nozzle::mass_flow(
             area.value(),
             mach.value(),
             p0.value(),
@@ -511,14 +396,9 @@ fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
     let x = [2.3, 1_000_000.0, 300.0, 1.4, 287.05];
     let u = [0.0023, 1000.0, 0.3, 0.0014, 0.287_05];
     let [mdot, p0, t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::throat_area_for_mass_flow_u(
-        mdot, p0, t0, k, r,
-    )
-    .unwrap();
+    let output = fluid::uncertain_rest::throat_area_for_mass_flow_u(mdot, p0, t0, k, r).unwrap();
     let f = |[mdot, p0, t0, k, r]: &[f64; 5]| {
-        let r =
-            ricemath_fluid_compressible::nozzle::throat_area_for_mass_flow(*mdot, *p0, *t0, *k, *r)
-                .unwrap();
+        let r = fluid::nozzle::throat_area_for_mass_flow(*mdot, *p0, *t0, *k, *r).unwrap();
         [r]
     };
     check(
@@ -528,18 +408,10 @@ fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [mdot, p0, t0, k, r] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::throat_area_for_mass_flow_u(
-        mdot, p0, t0, k, r,
-    )
-    .unwrap();
+    let [mdot, p0, t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::throat_area_for_mass_flow_u(mdot, p0, t0, k, r).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::throat_area_for_mass_flow(
+        let r = fluid::nozzle::throat_area_for_mass_flow(
             mdot.value(),
             p0.value(),
             t0.value(),
@@ -560,9 +432,9 @@ fn critical_pressure_ratio_u_agrees_with_monte_carlo() {
     let x = [1.4];
     let u = [0.0014];
     let [k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::critical_pressure_ratio_u(k).unwrap();
+    let output = fluid::uncertain_rest::critical_pressure_ratio_u(k).unwrap();
     let f = |[k]: &[f64; 1]| {
-        let r = ricemath_fluid_compressible::nozzle::critical_pressure_ratio(*k).unwrap();
+        let r = fluid::nozzle::critical_pressure_ratio(*k).unwrap();
         [r]
     };
     check(
@@ -572,15 +444,10 @@ fn critical_pressure_ratio_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::critical_pressure_ratio_u(k).unwrap();
+    let [k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::critical_pressure_ratio_u(k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::critical_pressure_ratio(k.value()).unwrap();
+        let r = fluid::nozzle::critical_pressure_ratio(k.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -594,12 +461,9 @@ fn nozzle_pressure_ratios_u_agrees_with_monte_carlo() {
     let x = [2.0, 1.4];
     let u = [0.002, 0.0014];
     let [area_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::nozzle_pressure_ratios_u(area_ratio, k)
-            .unwrap();
+    let output = fluid::uncertain_rest::nozzle_pressure_ratios_u(area_ratio, k).unwrap();
     let f = |[area_ratio, k]: &[f64; 2]| {
-        let r =
-            ricemath_fluid_compressible::nozzle::nozzle_pressure_ratios(*area_ratio, *k).unwrap();
+        let r = fluid::nozzle::nozzle_pressure_ratios(*area_ratio, *k).unwrap();
         [r.0, r.1, r.2]
     };
     check(
@@ -609,21 +473,10 @@ fn nozzle_pressure_ratios_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [area_ratio, k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::nozzle_pressure_ratios_u(area_ratio, k)
-            .unwrap();
+    let [area_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::nozzle_pressure_ratios_u(area_ratio, k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::nozzle_pressure_ratios(
-            area_ratio.value(),
-            k.value(),
-        )
-        .unwrap();
+        let r = fluid::nozzle::nozzle_pressure_ratios(area_ratio.value(), k.value()).unwrap();
         [r.0, r.1, r.2]
     };
     for (got, expected) in output.into_iter().zip(expected) {
@@ -637,19 +490,11 @@ fn nozzle_shock_location_u_agrees_with_monte_carlo() {
     let x = [2.0, 0.7, 1.4];
     let u = [0.002, 0.0007, 0.0014];
     let [area_ratio, back_pressure_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::nozzle_shock_location_u(
-        area_ratio,
-        back_pressure_ratio,
-        k,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::nozzle_shock_location_u(area_ratio, back_pressure_ratio, k).unwrap();
     let f = |[area_ratio, back_pressure_ratio, k]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::nozzle::nozzle_shock_location(
-            *area_ratio,
-            *back_pressure_ratio,
-            *k,
-        )
-        .unwrap();
+        let r =
+            fluid::nozzle::nozzle_shock_location(*area_ratio, *back_pressure_ratio, *k).unwrap();
         [r.0, r.1, r.2, r.3]
     };
     check(
@@ -659,20 +504,11 @@ fn nozzle_shock_location_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [area_ratio, back_pressure_ratio, k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::nozzle_shock_location_u(
-        area_ratio,
-        back_pressure_ratio,
-        k,
-    )
-    .unwrap();
+    let [area_ratio, back_pressure_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::nozzle_shock_location_u(area_ratio, back_pressure_ratio, k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::nozzle_shock_location(
+        let r = fluid::nozzle::nozzle_shock_location(
             area_ratio.value(),
             back_pressure_ratio.value(),
             k.value(),
@@ -691,19 +527,11 @@ fn thrust_coefficient_u_agrees_with_monte_carlo() {
     let x = [2.0, 0.1, 1.4];
     let u = [0.002, 0.0001, 0.0014];
     let [area_ratio, ambient_pressure_ratio, k] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::thrust_coefficient_u(
-        area_ratio,
-        ambient_pressure_ratio,
-        k,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::thrust_coefficient_u(area_ratio, ambient_pressure_ratio, k).unwrap();
     let f = |[area_ratio, ambient_pressure_ratio, k]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::nozzle::thrust_coefficient(
-            *area_ratio,
-            *ambient_pressure_ratio,
-            *k,
-        )
-        .unwrap();
+        let r =
+            fluid::nozzle::thrust_coefficient(*area_ratio, *ambient_pressure_ratio, *k).unwrap();
         [r]
     };
     check(
@@ -713,20 +541,11 @@ fn thrust_coefficient_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [area_ratio, ambient_pressure_ratio, k] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::thrust_coefficient_u(
-        area_ratio,
-        ambient_pressure_ratio,
-        k,
-    )
-    .unwrap();
+    let [area_ratio, ambient_pressure_ratio, k] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::thrust_coefficient_u(area_ratio, ambient_pressure_ratio, k).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::thrust_coefficient(
+        let r = fluid::nozzle::thrust_coefficient(
             area_ratio.value(),
             ambient_pressure_ratio.value(),
             k.value(),
@@ -745,10 +564,9 @@ fn characteristic_velocity_u_agrees_with_monte_carlo() {
     let x = [3000.0, 1.2, 400.0];
     let u = [3.0, 0.0012, 0.4];
     let [t0, k, r] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::characteristic_velocity_u(t0, k, r).unwrap();
+    let output = fluid::uncertain_rest::characteristic_velocity_u(t0, k, r).unwrap();
     let f = |[t0, k, r]: &[f64; 3]| {
-        let r = ricemath_fluid_compressible::nozzle::characteristic_velocity(*t0, *k, *r).unwrap();
+        let r = fluid::nozzle::characteristic_velocity(*t0, *k, *r).unwrap();
         [r]
     };
     check(
@@ -758,21 +576,10 @@ fn characteristic_velocity_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [t0, k, r] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::characteristic_velocity_u(t0, k, r).unwrap();
+    let [t0, k, r] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::characteristic_velocity_u(t0, k, r).unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::characteristic_velocity(
-            t0.value(),
-            k.value(),
-            r.value(),
-        )
-        .unwrap();
+        let r = fluid::nozzle::characteristic_velocity(t0.value(), k.value(), r.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -786,17 +593,12 @@ fn specific_impulse_u_agrees_with_monte_carlo() {
     let x = [1.5, 1500.0];
     let u = [0.0015, 1.5];
     let [thrust_coefficient, characteristic_velocity] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::specific_impulse_u(
-        thrust_coefficient,
-        characteristic_velocity,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::specific_impulse_u(thrust_coefficient, characteristic_velocity)
+            .unwrap();
     let f = |[thrust_coefficient, characteristic_velocity]: &[f64; 2]| {
-        let r = ricemath_fluid_compressible::nozzle::specific_impulse(
-            *thrust_coefficient,
-            *characteristic_velocity,
-        )
-        .unwrap();
+        let r =
+            fluid::nozzle::specific_impulse(*thrust_coefficient, *characteristic_velocity).unwrap();
         [r]
     };
     check(
@@ -806,19 +608,12 @@ fn specific_impulse_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [thrust_coefficient, characteristic_velocity] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::specific_impulse_u(
-        thrust_coefficient,
-        characteristic_velocity,
-    )
-    .unwrap();
+    let [thrust_coefficient, characteristic_velocity] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::specific_impulse_u(thrust_coefficient, characteristic_velocity)
+            .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::nozzle::specific_impulse(
+        let r = fluid::nozzle::specific_impulse(
             thrust_coefficient.value(),
             characteristic_velocity.value(),
         )
@@ -836,12 +631,9 @@ fn isothermal_choke_pressure_ratio_u_agrees_with_monte_carlo() {
     let x = [2.0];
     let u = [0.002];
     let [loss] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::isothermal_choke_pressure_ratio_u(loss)
-            .unwrap();
+    let output = fluid::uncertain_rest::isothermal_choke_pressure_ratio_u(loss).unwrap();
     let f = |[loss]: &[f64; 1]| {
-        let r =
-            ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio(*loss).unwrap();
+        let r = fluid::pipe_flow::isothermal_choke_pressure_ratio(*loss).unwrap();
         [r]
     };
     check(
@@ -851,19 +643,10 @@ fn isothermal_choke_pressure_ratio_u_agrees_with_monte_carlo() {
         f,
         [(output.value, output.std_dev)],
     );
-    let [loss] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output =
-        ricemath_fluid_compressible::uncertain_rest::isothermal_choke_pressure_ratio_u(loss)
-            .unwrap();
+    let [loss] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::isothermal_choke_pressure_ratio_u(loss).unwrap();
     let expected = {
-        let r =
-            ricemath_fluid_compressible::pipe_flow::isothermal_choke_pressure_ratio(loss.value())
-                .unwrap();
+        let r = fluid::pipe_flow::isothermal_choke_pressure_ratio(loss.value()).unwrap();
         [r]
     };
     for (got, expected) in [output].into_iter().zip(expected) {
@@ -885,7 +668,7 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_outlet_pressure_u(
+    let output = fluid::uncertain_rest::isothermal_outlet_pressure_u(
         p1,
         mass_flux,
         temperature,
@@ -904,7 +687,7 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ]: &[f64; 7]| {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_outlet_pressure(
+        let r = fluid::pipe_flow::isothermal_outlet_pressure(
             *p1,
             *mass_flux,
             *temperature,
@@ -931,13 +714,8 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
         friction_factor,
         length,
         diameter,
-    ] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_outlet_pressure_u(
+    ] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::isothermal_outlet_pressure_u(
         p1,
         mass_flux,
         temperature,
@@ -948,7 +726,7 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
     )
     .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_outlet_pressure(
+        let r = fluid::pipe_flow::isothermal_outlet_pressure(
             p1.value(),
             mass_flux.value(),
             temperature.value(),
@@ -979,7 +757,7 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_inlet_pressure_u(
+    let output = fluid::uncertain_rest::isothermal_inlet_pressure_u(
         p2,
         mass_flux,
         temperature,
@@ -998,7 +776,7 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ]: &[f64; 7]| {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure(
+        let r = fluid::pipe_flow::isothermal_inlet_pressure(
             *p2,
             *mass_flux,
             *temperature,
@@ -1025,13 +803,8 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
         friction_factor,
         length,
         diameter,
-    ] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_inlet_pressure_u(
+    ] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::isothermal_inlet_pressure_u(
         p2,
         mass_flux,
         temperature,
@@ -1042,7 +815,7 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
     )
     .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_inlet_pressure(
+        let r = fluid::pipe_flow::isothermal_inlet_pressure(
             p2.value(),
             mass_flux.value(),
             temperature.value(),
@@ -1070,7 +843,7 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
         reference_pressure,
         reference_temperature,
     ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::volumetric_flow_at_reference_u(
+    let output = fluid::uncertain_rest::volumetric_flow_at_reference_u(
         mass_flow,
         gas_constant,
         reference_pressure,
@@ -1083,7 +856,7 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
         reference_pressure,
         reference_temperature,
     ]: &[f64; 4]| {
-        let r = ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference(
+        let r = fluid::pipe_flow::volumetric_flow_at_reference(
             *mass_flow,
             *gas_constant,
             *reference_pressure,
@@ -1104,13 +877,8 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
         gas_constant,
         reference_pressure,
         reference_temperature,
-    ] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::volumetric_flow_at_reference_u(
+    ] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::volumetric_flow_at_reference_u(
         mass_flow,
         gas_constant,
         reference_pressure,
@@ -1118,7 +886,7 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
     )
     .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::pipe_flow::volumetric_flow_at_reference(
+        let r = fluid::pipe_flow::volumetric_flow_at_reference(
             mass_flow.value(),
             gas_constant.value(),
             reference_pressure.value(),
@@ -1146,7 +914,7 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_mass_flux_u(
+    let output = fluid::uncertain_rest::isothermal_mass_flux_u(
         p1,
         p2,
         temperature,
@@ -1165,7 +933,7 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
         length,
         diameter,
     ]: &[f64; 7]| {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux(
+        let r = fluid::pipe_flow::isothermal_mass_flux(
             *p1,
             *p2,
             *temperature,
@@ -1192,13 +960,8 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
         friction_factor,
         length,
         diameter,
-    ] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::isothermal_mass_flux_u(
+    ] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output = fluid::uncertain_rest::isothermal_mass_flux_u(
         p1,
         p2,
         temperature,
@@ -1209,7 +972,7 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
     )
     .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::pipe_flow::isothermal_mass_flux(
+        let r = fluid::pipe_flow::isothermal_mass_flux(
             p1.value(),
             p2.value(),
             temperature.value(),
@@ -1232,25 +995,12 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
     let x = [1.4, 300_000.0, 300.0, 250_000.0, 287.05, 16.0];
     let u = [0.0014, 300.0, 0.3, 250.0, 0.287_05, 0.016];
     let [gamma, p1, t1, p2, gas_constant, loss] = core::array::from_fn(|i| m(x[i], u[i]));
-    let output = ricemath_fluid_compressible::uncertain_rest::adiabatic_mass_flux_u(
-        gamma,
-        p1,
-        t1,
-        p2,
-        gas_constant,
-        loss,
-    )
-    .unwrap();
+    let output =
+        fluid::uncertain_rest::adiabatic_mass_flux_u(gamma, p1, t1, p2, gas_constant, loss)
+            .unwrap();
     let f = |[gamma, p1, t1, p2, gas_constant, loss]: &[f64; 6]| {
-        let r = ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux(
-            *gamma,
-            *p1,
-            *t1,
-            *p2,
-            *gas_constant,
-            *loss,
-        )
-        .unwrap();
+        let r = fluid::pipe_flow::adiabatic_mass_flux(*gamma, *p1, *t1, *p2, *gas_constant, *loss)
+            .unwrap();
         [
             r.mass_flux,
             r.mach1,
@@ -1266,23 +1016,12 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
         f,
         output.map(|r| (r.value, r.std_dev)),
     );
-    let [gamma, p1, t1, p2, gas_constant, loss] = core::array::from_fn(|i| {
-        m32(
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(x[i]),
-            <f32 as ricemath_fluid_compressible::Float>::from_f64(u[i]),
-        )
-    });
-    let output = ricemath_fluid_compressible::uncertain_rest::adiabatic_mass_flux_u(
-        gamma,
-        p1,
-        t1,
-        p2,
-        gas_constant,
-        loss,
-    )
-    .unwrap();
+    let [gamma, p1, t1, p2, gas_constant, loss] = core::array::from_fn(|i| m32(x[i], u[i]));
+    let output =
+        fluid::uncertain_rest::adiabatic_mass_flux_u(gamma, p1, t1, p2, gas_constant, loss)
+            .unwrap();
     let expected = {
-        let r = ricemath_fluid_compressible::pipe_flow::adiabatic_mass_flux(
+        let r = fluid::pipe_flow::adiabatic_mass_flux(
             gamma.value(),
             p1.value(),
             t1.value(),
@@ -1305,9 +1044,39 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
     }
 }
 
+fn pipeline_input<T: Copy>(x: &[T; 12]) -> fluid::pipeline::PipelineInput<T> {
+    let [
+        sg,
+        t_avg,
+        length,
+        diameter,
+        p1,
+        p2,
+        z_avg,
+        efficiency,
+        viscosity,
+        t_std,
+        p_std,
+        _,
+    ] = *x;
+    fluid::pipeline::PipelineInput {
+        sg,
+        t_avg,
+        length,
+        diameter,
+        p1,
+        p2,
+        z_avg,
+        efficiency,
+        viscosity,
+        t_std,
+        p_std,
+    }
+}
+
 #[test]
 fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
-    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    use fluid::pipeline::PipelineFormula;
     let x = [
         0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
@@ -1322,127 +1091,22 @@ fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
         PipelineFormula::Muller,
         PipelineFormula::Igt,
     ] {
-        let input = PipelineInput {
-            sg: m(x[0], u[0]),
-            t_avg: m(x[1], u[1]),
-            length: m(x[2], u[2]),
-            diameter: m(x[3], u[3]),
-            p1: m(x[4], u[4]),
-            p2: m(x[5], u[5]),
-            z_avg: m(x[6], u[6]),
-            efficiency: m(x[7], u[7]),
-            viscosity: m(x[8], u[8]),
-            t_std: m(x[9], u[9]),
-            p_std: m(x[10], u[10]),
-        };
-        let r = ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure_u(
-            formula,
-            &input,
-            m(x[11], u[11]),
-        )
-        .unwrap();
-        let f = |[
-            sg,
-            t_avg,
-            length,
-            diameter,
-            p1,
-            p2,
-            z_avg,
-            efficiency,
-            viscosity,
-            t_std,
-            p_std,
-            q,
-        ]: &[f64; 12]| {
-            let input = PipelineInput {
-                sg: *sg,
-                t_avg: *t_avg,
-                length: *length,
-                diameter: *diameter,
-                p1: *p1,
-                p2: *p2,
-                z_avg: *z_avg,
-                efficiency: *efficiency,
-                viscosity: *viscosity,
-                t_std: *t_std,
-                p_std: *p_std,
-            };
+        let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
+        let r =
+            fluid::pipeline::pipeline_inlet_pressure_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |x: &[f64; 12]| {
             [
-                ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure(formula, &input, *q)
+                fluid::pipeline::pipeline_inlet_pressure(formula, &pipeline_input(x), x[11])
                     .unwrap(),
             ]
         };
         check("pipeline_inlet_pressure", x, u, f, [(r.value, r.std_dev)]);
-        let input32 = PipelineInput {
-            sg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[0]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[0]),
-            ),
-            t_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[1]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[1]),
-            ),
-            length: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[2]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[2]),
-            ),
-            diameter: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[3]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[3]),
-            ),
-            p1: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[4]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[4]),
-            ),
-            p2: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[5]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[5]),
-            ),
-            z_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[6]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[6]),
-            ),
-            efficiency: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[7]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[7]),
-            ),
-            viscosity: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[8]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[8]),
-            ),
-            t_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[9]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[9]),
-            ),
-            p_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[10]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[10]),
-            ),
-        };
-        let plain32 = PipelineInput {
-            sg: input32.sg.value(),
-            t_avg: input32.t_avg.value(),
-            length: input32.length.value(),
-            diameter: input32.diameter.value(),
-            p1: input32.p1.value(),
-            p2: input32.p2.value(),
-            z_avg: input32.z_avg.value(),
-            efficiency: input32.efficiency.value(),
-            viscosity: input32.viscosity.value(),
-            t_std: input32.t_std.value(),
-            p_std: input32.p_std.value(),
-        };
-        let r32 = ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure_u(
-            formula,
-            &input32,
-            m32(2.0, 0.002),
-        )
-        .unwrap();
-        let expected = ricemath_fluid_compressible::pipeline::pipeline_inlet_pressure(
-            formula, &plain32, 2.0_f32,
-        )
-        .unwrap();
+        let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
+        let plain32 = pipeline_input(&x.map(f32::from_f64));
+        let r32 =
+            fluid::pipeline::pipeline_inlet_pressure_u(formula, &input32, m32(2.0, 0.002)).unwrap();
+        let expected =
+            fluid::pipeline::pipeline_inlet_pressure(formula, &plain32, 2.0_f32).unwrap();
         assert_eq!(r32.value.to_bits(), expected.to_bits());
         assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }
@@ -1450,7 +1114,7 @@ fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
 
 #[test]
 fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
-    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    use fluid::pipeline::PipelineFormula;
     let x = [
         0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
@@ -1465,129 +1129,22 @@ fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
         PipelineFormula::Muller,
         PipelineFormula::Igt,
     ] {
-        let input = PipelineInput {
-            sg: m(x[0], u[0]),
-            t_avg: m(x[1], u[1]),
-            length: m(x[2], u[2]),
-            diameter: m(x[3], u[3]),
-            p1: m(x[4], u[4]),
-            p2: m(x[5], u[5]),
-            z_avg: m(x[6], u[6]),
-            efficiency: m(x[7], u[7]),
-            viscosity: m(x[8], u[8]),
-            t_std: m(x[9], u[9]),
-            p_std: m(x[10], u[10]),
-        };
-        let r = ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure_u(
-            formula,
-            &input,
-            m(x[11], u[11]),
-        )
-        .unwrap();
-        let f = |[
-            sg,
-            t_avg,
-            length,
-            diameter,
-            p1,
-            p2,
-            z_avg,
-            efficiency,
-            viscosity,
-            t_std,
-            p_std,
-            q,
-        ]: &[f64; 12]| {
-            let input = PipelineInput {
-                sg: *sg,
-                t_avg: *t_avg,
-                length: *length,
-                diameter: *diameter,
-                p1: *p1,
-                p2: *p2,
-                z_avg: *z_avg,
-                efficiency: *efficiency,
-                viscosity: *viscosity,
-                t_std: *t_std,
-                p_std: *p_std,
-            };
+        let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
+        let r =
+            fluid::pipeline::pipeline_outlet_pressure_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |x: &[f64; 12]| {
             [
-                ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure(
-                    formula, &input, *q,
-                )
-                .unwrap(),
+                fluid::pipeline::pipeline_outlet_pressure(formula, &pipeline_input(x), x[11])
+                    .unwrap(),
             ]
         };
         check("pipeline_outlet_pressure", x, u, f, [(r.value, r.std_dev)]);
-        let input32 = PipelineInput {
-            sg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[0]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[0]),
-            ),
-            t_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[1]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[1]),
-            ),
-            length: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[2]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[2]),
-            ),
-            diameter: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[3]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[3]),
-            ),
-            p1: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[4]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[4]),
-            ),
-            p2: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[5]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[5]),
-            ),
-            z_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[6]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[6]),
-            ),
-            efficiency: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[7]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[7]),
-            ),
-            viscosity: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[8]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[8]),
-            ),
-            t_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[9]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[9]),
-            ),
-            p_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[10]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[10]),
-            ),
-        };
-        let plain32 = PipelineInput {
-            sg: input32.sg.value(),
-            t_avg: input32.t_avg.value(),
-            length: input32.length.value(),
-            diameter: input32.diameter.value(),
-            p1: input32.p1.value(),
-            p2: input32.p2.value(),
-            z_avg: input32.z_avg.value(),
-            efficiency: input32.efficiency.value(),
-            viscosity: input32.viscosity.value(),
-            t_std: input32.t_std.value(),
-            p_std: input32.p_std.value(),
-        };
-        let r32 = ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure_u(
-            formula,
-            &input32,
-            m32(2.0, 0.002),
-        )
-        .unwrap();
-        let expected = ricemath_fluid_compressible::pipeline::pipeline_outlet_pressure(
-            formula, &plain32, 2.0_f32,
-        )
-        .unwrap();
+        let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
+        let plain32 = pipeline_input(&x.map(f32::from_f64));
+        let r32 = fluid::pipeline::pipeline_outlet_pressure_u(formula, &input32, m32(2.0, 0.002))
+            .unwrap();
+        let expected =
+            fluid::pipeline::pipeline_outlet_pressure(formula, &plain32, 2.0_f32).unwrap();
         assert_eq!(r32.value.to_bits(), expected.to_bits());
         assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }
@@ -1595,7 +1152,7 @@ fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
 
 #[test]
 fn pipeline_length_u_agrees_with_monte_carlo() {
-    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    use fluid::pipeline::PipelineFormula;
     let x = [
         0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
@@ -1610,126 +1167,16 @@ fn pipeline_length_u_agrees_with_monte_carlo() {
         PipelineFormula::Muller,
         PipelineFormula::Igt,
     ] {
-        let input = PipelineInput {
-            sg: m(x[0], u[0]),
-            t_avg: m(x[1], u[1]),
-            length: m(x[2], u[2]),
-            diameter: m(x[3], u[3]),
-            p1: m(x[4], u[4]),
-            p2: m(x[5], u[5]),
-            z_avg: m(x[6], u[6]),
-            efficiency: m(x[7], u[7]),
-            viscosity: m(x[8], u[8]),
-            t_std: m(x[9], u[9]),
-            p_std: m(x[10], u[10]),
-        };
-        let r = ricemath_fluid_compressible::pipeline::pipeline_length_u(
-            formula,
-            &input,
-            m(x[11], u[11]),
-        )
-        .unwrap();
-        let f = |[
-            sg,
-            t_avg,
-            length,
-            diameter,
-            p1,
-            p2,
-            z_avg,
-            efficiency,
-            viscosity,
-            t_std,
-            p_std,
-            q,
-        ]: &[f64; 12]| {
-            let input = PipelineInput {
-                sg: *sg,
-                t_avg: *t_avg,
-                length: *length,
-                diameter: *diameter,
-                p1: *p1,
-                p2: *p2,
-                z_avg: *z_avg,
-                efficiency: *efficiency,
-                viscosity: *viscosity,
-                t_std: *t_std,
-                p_std: *p_std,
-            };
-            [
-                ricemath_fluid_compressible::pipeline::pipeline_length(formula, &input, *q)
-                    .unwrap(),
-            ]
+        let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
+        let r = fluid::pipeline::pipeline_length_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |x: &[f64; 12]| {
+            [fluid::pipeline::pipeline_length(formula, &pipeline_input(x), x[11]).unwrap()]
         };
         check("pipeline_length", x, u, f, [(r.value, r.std_dev)]);
-        let input32 = PipelineInput {
-            sg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[0]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[0]),
-            ),
-            t_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[1]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[1]),
-            ),
-            length: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[2]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[2]),
-            ),
-            diameter: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[3]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[3]),
-            ),
-            p1: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[4]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[4]),
-            ),
-            p2: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[5]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[5]),
-            ),
-            z_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[6]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[6]),
-            ),
-            efficiency: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[7]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[7]),
-            ),
-            viscosity: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[8]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[8]),
-            ),
-            t_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[9]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[9]),
-            ),
-            p_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[10]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[10]),
-            ),
-        };
-        let plain32 = PipelineInput {
-            sg: input32.sg.value(),
-            t_avg: input32.t_avg.value(),
-            length: input32.length.value(),
-            diameter: input32.diameter.value(),
-            p1: input32.p1.value(),
-            p2: input32.p2.value(),
-            z_avg: input32.z_avg.value(),
-            efficiency: input32.efficiency.value(),
-            viscosity: input32.viscosity.value(),
-            t_std: input32.t_std.value(),
-            p_std: input32.p_std.value(),
-        };
-        let r32 = ricemath_fluid_compressible::pipeline::pipeline_length_u(
-            formula,
-            &input32,
-            m32(2.0, 0.002),
-        )
-        .unwrap();
-        let expected =
-            ricemath_fluid_compressible::pipeline::pipeline_length(formula, &plain32, 2.0_f32)
-                .unwrap();
+        let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
+        let plain32 = pipeline_input(&x.map(f32::from_f64));
+        let r32 = fluid::pipeline::pipeline_length_u(formula, &input32, m32(2.0, 0.002)).unwrap();
+        let expected = fluid::pipeline::pipeline_length(formula, &plain32, 2.0_f32).unwrap();
         assert_eq!(r32.value.to_bits(), expected.to_bits());
         assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }
@@ -1737,7 +1184,7 @@ fn pipeline_length_u_agrees_with_monte_carlo() {
 
 #[test]
 fn pipeline_diameter_u_agrees_with_monte_carlo() {
-    use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
+    use fluid::pipeline::PipelineFormula;
     let x = [
         0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
@@ -1752,126 +1199,16 @@ fn pipeline_diameter_u_agrees_with_monte_carlo() {
         PipelineFormula::Muller,
         PipelineFormula::Igt,
     ] {
-        let input = PipelineInput {
-            sg: m(x[0], u[0]),
-            t_avg: m(x[1], u[1]),
-            length: m(x[2], u[2]),
-            diameter: m(x[3], u[3]),
-            p1: m(x[4], u[4]),
-            p2: m(x[5], u[5]),
-            z_avg: m(x[6], u[6]),
-            efficiency: m(x[7], u[7]),
-            viscosity: m(x[8], u[8]),
-            t_std: m(x[9], u[9]),
-            p_std: m(x[10], u[10]),
-        };
-        let r = ricemath_fluid_compressible::pipeline::pipeline_diameter_u(
-            formula,
-            &input,
-            m(x[11], u[11]),
-        )
-        .unwrap();
-        let f = |[
-            sg,
-            t_avg,
-            length,
-            diameter,
-            p1,
-            p2,
-            z_avg,
-            efficiency,
-            viscosity,
-            t_std,
-            p_std,
-            q,
-        ]: &[f64; 12]| {
-            let input = PipelineInput {
-                sg: *sg,
-                t_avg: *t_avg,
-                length: *length,
-                diameter: *diameter,
-                p1: *p1,
-                p2: *p2,
-                z_avg: *z_avg,
-                efficiency: *efficiency,
-                viscosity: *viscosity,
-                t_std: *t_std,
-                p_std: *p_std,
-            };
-            [
-                ricemath_fluid_compressible::pipeline::pipeline_diameter(formula, &input, *q)
-                    .unwrap(),
-            ]
+        let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
+        let r = fluid::pipeline::pipeline_diameter_u(formula, &input, m(x[11], u[11])).unwrap();
+        let f = |x: &[f64; 12]| {
+            [fluid::pipeline::pipeline_diameter(formula, &pipeline_input(x), x[11]).unwrap()]
         };
         check("pipeline_diameter", x, u, f, [(r.value, r.std_dev)]);
-        let input32 = PipelineInput {
-            sg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[0]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[0]),
-            ),
-            t_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[1]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[1]),
-            ),
-            length: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[2]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[2]),
-            ),
-            diameter: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[3]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[3]),
-            ),
-            p1: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[4]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[4]),
-            ),
-            p2: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[5]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[5]),
-            ),
-            z_avg: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[6]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[6]),
-            ),
-            efficiency: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[7]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[7]),
-            ),
-            viscosity: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[8]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[8]),
-            ),
-            t_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[9]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[9]),
-            ),
-            p_std: m32(
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(x[10]),
-                <f32 as ricemath_fluid_compressible::Float>::from_f64(u[10]),
-            ),
-        };
-        let plain32 = PipelineInput {
-            sg: input32.sg.value(),
-            t_avg: input32.t_avg.value(),
-            length: input32.length.value(),
-            diameter: input32.diameter.value(),
-            p1: input32.p1.value(),
-            p2: input32.p2.value(),
-            z_avg: input32.z_avg.value(),
-            efficiency: input32.efficiency.value(),
-            viscosity: input32.viscosity.value(),
-            t_std: input32.t_std.value(),
-            p_std: input32.p_std.value(),
-        };
-        let r32 = ricemath_fluid_compressible::pipeline::pipeline_diameter_u(
-            formula,
-            &input32,
-            m32(2.0, 0.002),
-        )
-        .unwrap();
-        let expected =
-            ricemath_fluid_compressible::pipeline::pipeline_diameter(formula, &plain32, 2.0_f32)
-                .unwrap();
+        let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
+        let plain32 = pipeline_input(&x.map(f32::from_f64));
+        let r32 = fluid::pipeline::pipeline_diameter_u(formula, &input32, m32(2.0, 0.002)).unwrap();
+        let expected = fluid::pipeline::pipeline_diameter(formula, &plain32, 2.0_f32).unwrap();
         assert_eq!(r32.value.to_bits(), expected.to_bits());
         assert!(r32.std_dev.is_finite() && r32.std_dev >= 0.0);
     }
