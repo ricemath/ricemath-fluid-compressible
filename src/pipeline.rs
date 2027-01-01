@@ -863,8 +863,3 @@ pub fn pipeline_flow_budget<T: Float>(
     }
     Ok(out)
 }
-
-#[rustfmt::skip]
-#[path = "generated/pipeline.rs"]
-mod forms;
-pub use forms::*;
