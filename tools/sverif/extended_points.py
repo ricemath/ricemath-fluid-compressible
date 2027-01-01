@@ -8,6 +8,7 @@ import importlib
 from collections.abc import Callable
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 Row = Callable[[str, list[float], object], None]
 Round = Callable[[float], float]
@@ -16,24 +17,24 @@ Round = Callable[[float], float]
 def states(new_row: Row, r32: Round) -> None:
     """Evaluate fresh states, inverse targets and derivative-based uncertainties."""
     oracle = importlib.import_module("uncertain_reference")
-    for g, mach, beta in [(1.375, 3.125, 0.4375), (1.3125, 4.25, 0.34375)]:
+    for g, mach, beta in ((1.375, 3.125, 0.4375), (1.3125, 4.25, 0.34375)):
         vals = list(map(r32, [g, mach, beta]))
         args = list(map(mp.mpf, vals))
         for index, fun in enumerate(oracle.refl_outputs()):
             new_row(f"reflection_{index}", vals, fun(*args))
         new_row("end_wall_reflected_shock_pressure_ratio", vals[:2], oracle.end_wall(*args[:2]))
-    for raw in [(1.375, 3101.25, 1875.5, 537.25), (1.3125, 2257.5, 2950.25, 751.5)]:
+    for raw in ((1.375, 3101.25, 1875.5, 537.25), (1.3125, 2257.5, 2950.25, 751.5)):
         vals = list(map(r32, raw))
         args = list(map(mp.mpf, vals))
         new_row("vibrational_isentropic_mach", vals, oracle.vib_mach(*args))
         new_row("vibrational_isentropic_pressure_ratio", vals, oracle.vib_pr(*args))
         vals[2] = r32(2.375)
         args = list(map(mp.mpf, vals))
-        for label, fun in [
+        for label, fun in (
             ("p", oracle.vib_shock_p),
             ("rho", oracle.vib_shock_rho),
             ("t", oracle.vib_shock_t),
-        ]:
+        ):
             new_row(f"vibrational_shock_{label}", vals, fun(*args))
 
 
@@ -63,14 +64,14 @@ def pipelines(new_row: Row, r32: Round) -> None:
         keys = ["sg", "t", "length", "d", "p1", "p2", "z", "e", "mu"]
         state = dict(zip(keys, map(mp.mpf, vals[1:10]), strict=True))
         # The reference helper accepts the standard state as module constants.
-        pipeline.TS, pipeline.PS = map(mp.mpf, vals[10:])
+        pipeline.__dict__["TS"], pipeline.__dict__["PS"] = map(mp.mpf, vals[10:])
         new_row("pipeline_flow", vals, pipeline.flow(formula, state))
 
 
 def cones(new_row: Row, r32: Round) -> None:
     """Evaluate the independent Taylor-series cone solution (22 digits)."""
     oracle = importlib.import_module("uncertain_reference")
-    for raw in [(1.375, 2.375, 0.6875), (1.3125, 3.125, 0.5625)]:
+    for raw in ((1.375, 2.375, 0.6875), (1.3125, 3.125, 0.5625)):
         vals = list(map(r32, raw))
         state = oracle.tm_surface(*map(mp.mpf, vals))
         for index, value in enumerate(state):
@@ -80,16 +81,16 @@ def cones(new_row: Row, r32: Round) -> None:
 def nozzles(new_row: Row, r32: Round) -> None:
     """Evaluate pressures in API tuple order, discharge and thrust."""
     oracle = importlib.import_module("uncertain_reference")
-    for raw in [
+    for raw in (
         (1.375, 2.3125, 0.003125, 1825000.0, 581.25, 287.125),
         (1.3125, 3.1875, 0.001875, 2125000.0, 712.5, 296.25),
-    ]:
+    ):
         k, ar, area, p0, t0, gas = map(r32, raw)
         gm, am = mp.mpf(k), mp.mpf(ar)
         ms = area_root(gm, am, supersonic=False)
         me = area_root(gm, am, supersonic=True)
 
-        def pr(m: mp.mpf, g: mp.mpf = gm) -> mp.mpf:
+        def pr(m: mpf, g: mpf = gm) -> mpf:
             """Return the static-to-total pressure ratio."""
             return (1 + (g - 1) * m * m / 2) ** (-g / (g - 1))
 
@@ -114,7 +115,7 @@ def nozzles(new_row: Row, r32: Round) -> None:
             [r32(float(cf)), t0],
             mp.mpf(r32(float(cf))) * mp.mpf(t0) / mp.mpf("9.80665"),
         )
-        for fraction in [0.3125, 0.9375]:
+        for fraction in (0.3125, 0.9375):
             back = r32(p0 * fraction)
             cd = r32(0.96875)
             bp = max(mp.mpf(back) / mp.mpf(p0), (2 / (gm + 1)) ** (gm / (gm - 1)))
@@ -134,27 +135,27 @@ def nozzles(new_row: Row, r32: Round) -> None:
 
 def pipes(new_row: Row, r32: Round) -> None:
     """Find both pressure roots without a crate call."""
-    for raw in [
+    for raw in (
         (1.375, 183125.0, 319.25, 125125.0, 287.125, 7.25),
         (1.3125, 287125.0, 307.75, 201125.0, 296.25, 12.5),
-    ]:
+    ):
         vals = list(map(r32, raw))
         new_row("adiabatic_mass_flux", vals, adiabatic(list(map(mp.mpf, vals))))
     vals = list(map(r32, [197125.0, 317.25, 2.375, 291.25, 0.021875, 91.25, 0.09375]))
     new_row("isothermal_inlet_pressure", vals, inlet(list(map(mp.mpf, vals))))
 
 
-def adiabatic(values: list[mp.mpf]) -> mp.mpf:
+def adiabatic(values: list[mpf]) -> mpf:
     """Solve the independent Fanno length and pressure equations simultaneously."""
     g, p1, temp, p2, gas, loss = values
 
-    def fr(m: mp.mpf) -> mp.mpf:
+    def fr(m: mpf) -> mpf:
         """Return the Fanno length to the sonic state."""
         return (1 - m * m) / (g * m * m) + (g + 1) / (2 * g) * mp.log(
             (g + 1) * m * m / (2 + (g - 1) * m * m)
         )
 
-    def pressure(m: mp.mpf) -> mp.mpf:
+    def pressure(m: mpf) -> mpf:
         """Return static pressure relative to the sonic state."""
         return mp.sqrt((g + 1) / (2 + (g - 1) * m * m)) / m
 
@@ -165,7 +166,7 @@ def adiabatic(values: list[mp.mpf]) -> mp.mpf:
     return p1 * m1 * mp.sqrt(g / (gas * temp))
 
 
-def inlet(values: list[mp.mpf]) -> mp.mpf:
+def inlet(values: list[mpf]) -> mpf:
     """Solve the independent integrated isothermal momentum equation."""
     p2, flux, temp, gas, friction, length, diameter = values
     loss = friction * length / diameter
@@ -174,7 +175,7 @@ def inlet(values: list[mp.mpf]) -> mp.mpf:
     )
 
 
-def area_root(g: mp.mpf, target: mp.mpf, *, supersonic: bool) -> mp.mpf:
+def area_root(g: mpf, target: mpf, *, supersonic: bool) -> mpf:
     """Bracket each monotone area branch explicitly."""
     oracle = importlib.import_module("uncertain_reference")
     interval = (1, 20) if supersonic else (mp.mpf("1e-10"), 1)
@@ -200,10 +201,10 @@ def append_rows(new_row: Row, r32: Round) -> None:
 def nozzle_uncertainties(new_row: Row, r32: Round) -> None:
     """Differentiate the discharge and thrust formulas independently of Rust gradients."""
     k, back = mp.mpf("1.375"), mp.mpf("1612500")
-    for name, raw in [
+    for name, raw in (
         ("discharge_mass_flow_u_std", [0.003125, 1825000.0, 581.25, 287.125, 0.96875]),
         ("thrust_u_std", [0.003125, 1825000.0, 1.53125]),
-    ]:
+    ):
         vals = list(map(r32, raw))
         sds = [r32(x / 1000) for x in vals]
         fun = discharge_uncertain if name.startswith("discharge") else thrust_uncertain
@@ -226,7 +227,7 @@ def nozzle_uncertainties(new_row: Row, r32: Round) -> None:
         new_row(name, args, mp.sqrt(variance))
 
 
-def discharge_uncertain(values: list[mp.mpf]) -> mp.mpf:
+def discharge_uncertain(values: list[mpf]) -> mpf:
     """Subsonic discharge at fixed back pressure and k."""
     area, p0, temp, gas, cd = values
     k, back = mp.mpf("1.375"), mp.mpf("1612500")
@@ -239,7 +240,7 @@ def discharge_uncertain(values: list[mp.mpf]) -> mp.mpf:
     )
 
 
-def thrust_uncertain(values: list[mp.mpf]) -> mp.mpf:
+def thrust_uncertain(values: list[mpf]) -> mpf:
     """Thrust is the product of area, total pressure and coefficient."""
     return mp.fprod(values)
 
@@ -273,7 +274,7 @@ def state_uncertainties(new_row: Row, r32: Round) -> None:
             new_row(f"uncertain_{family}_{index}", vals + sds, value)
 
 
-def independent_sd(fun: Callable, values: list[mp.mpf], sds: list[mp.mpf]) -> mp.mpf:
+def independent_sd(fun: Callable, values: list[mpf], sds: list[mpf]) -> mpf:
     """Calculate a first-order standard deviation without the Rust derivatives."""
     variance = mp.mpf(0)
     for i, value in enumerate(values):
