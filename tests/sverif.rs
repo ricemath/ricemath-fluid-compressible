@@ -182,6 +182,53 @@ fn call_new<T: Float>(name: &str, a: &[T]) -> S<T> {
         "shock_polar_pressure_p" => {
             e(shock_polar::shock_polar_pressure(a[0], a[1], a[2]).map(|x| x.1))
         }
+        "pipeline_flow" => {
+            use pipeline::{PipelineInput, PIPELINE_FORMULAS};
+            let input = PipelineInput {
+                sg: a[1], t_avg: a[2], length: a[3], diameter: a[4], p1: a[5], p2: a[6],
+                z_avg: a[7], efficiency: a[8], viscosity: a[9], t_std: a[10], p_std: a[11],
+            };
+            let formula = PIPELINE_FORMULAS.iter().enumerate()
+                .find(|(i, _)| T::from_f64(f64::from(u32::try_from(*i).unwrap())) == a[0])
+                .map(|(_, f)| *f).unwrap();
+            e(pipeline::pipeline_flow(formula, &input))
+        }
+        "end_wall_reflected_shock_pressure_ratio" => e(reflection::end_wall_reflected_shock_pressure_ratio(a[0], a[1])),
+        "vibrational_isentropic_mach" => e(v::vibrational_isentropic_mach(a[0], a[1], a[2], a[3])),
+        "vibrational_isentropic_pressure_ratio" => e(v::vibrational_isentropic_pressure_ratio(a[0], a[1], a[2], a[3])),
+        "vibrational_shock_p" | "vibrational_shock_rho" | "vibrational_shock_t" => {
+            e(v::vibrational_normal_shock(a[0], a[1], a[2], a[3]).map(|s| match name {
+                "vibrational_shock_p" => s.pressure_ratio,
+                "vibrational_shock_rho" => s.density_ratio,
+                _ => s.temperature_ratio,
+            }))
+        }
+        "conical_0" | "conical_1" | "conical_2" => {
+            e(conical::conical_shock_flow_taylor_maccoll(a[0], a[1], a[2]).map(|s| match name {
+                "conical_0" => s.cone_angle,
+                "conical_1" => s.surface_mach,
+                _ => s.surface_pressure_ratio,
+            }))
+        }
+        "reflection_0" | "reflection_1" | "reflection_2" | "reflection_3" | "reflection_4" | "reflection_5" => {
+            e(reflection::oblique_shock_regular_reflection(a[0], a[1], a[2], ShockBranch::Weak).map(|s| match name {
+                "reflection_0" => s.deflection,
+                "reflection_1" => s.intermediate_mach,
+                "reflection_2" => s.reflected_wave_angle,
+                "reflection_3" => s.wall_angle,
+                "reflection_4" => s.downstream_mach,
+                _ => s.pressure_ratio,
+            }))
+        }
+        "nozzle_pressure_0" | "nozzle_pressure_1" | "nozzle_pressure_2" => {
+            e(n::nozzle_pressure_ratios(a[0], a[1]).map(|s| match name {
+                "nozzle_pressure_0" => s.0, "nozzle_pressure_1" => s.1, _ => s.2,
+            }))
+        }
+        "thrust_coefficient" => e(n::thrust_coefficient(a[0], a[1], a[2])),
+        "thrust" => e(n::thrust(a[0], a[1], a[2])),
+        "specific_impulse" => e(n::specific_impulse(a[0], a[1])),
+        "discharge_mass_flow" => e(n::discharge_mass_flow(a[0], a[1], a[2], a[3], a[4], a[5], a[6]).map(|s| s.0)),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -1885,5 +1932,19 @@ fn oblique_max_and_sonic_at_other_large_mach_f32() {
                 "{what} at gamma {g} Mach {m}: f32 {narrow:e} f64 {wide:e}"
             );
         }
+    }
+}
+
+/// The omitted recheck-4 families must have independent fresh rows, including every state field.
+#[test]
+fn fresh_points_cover_previously_skipped_families() {
+    let table = Table::read_file("../sverif/generated/fresh_points.tsv");
+    let column = table.col("function");
+    for name in ["pipeline_flow", "conical_0", "conical_1", "conical_2", "reflection_5",
+        "vibrational_shock_p", "vibrational_shock_rho", "vibrational_shock_t",
+        "vibrational_isentropic_mach", "vibrational_isentropic_pressure_ratio",
+        "nozzle_pressure_0", "nozzle_pressure_1", "nozzle_pressure_2",
+        "thrust_coefficient", "thrust", "specific_impulse", "discharge_mass_flow"] {
+        assert!(table.rows.iter().any(|r| field(r, column) == name), "no fresh rows for {name}");
     }
 }

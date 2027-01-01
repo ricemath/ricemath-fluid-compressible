@@ -613,6 +613,8 @@ for fam in (
     uncertain_family,
 ):
     fam()
+sys.path.insert(0, str(ROOT / "tools" / "sverif"))
+importlib.import_module("extended_points").append_rows(new_row, r32, mp)
 rows.extend(NEW_ROWS)
 print(
     f"new families: {len(NEW_ROWS)} rows, {SKIPPED_KNOWN[0]} skipped "
