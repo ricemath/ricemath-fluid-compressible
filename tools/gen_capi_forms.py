@@ -34,7 +34,12 @@ OUT_H = ROOT / "capi/include/ricemath_fluid_compressible_number_forms.h"
 OUT_T = ROOT / "capi/tests/number_forms.rs"
 DECL = re.compile(r"int32_t (rm_comp_\w+?)(?:##S)?\(([^;]*?)\)\s*[;\\]")
 BIG = 2**53 + 1
-BRANCH = {"ShockBranch::Weak": 0, "ShockBranch::Strong": 1, "Regime::Subsonic": 0, "Regime::Supersonic": 1}
+BRANCH = {
+    "ShockBranch::Weak": 0,
+    "ShockBranch::Strong": 1,
+    "Regime::Subsonic": 0,
+    "Regime::Supersonic": 1,
+}
 
 
 def signatures() -> dict[str, tuple[str, list[tuple[str, str]]]]:
@@ -61,7 +66,10 @@ def signatures() -> dict[str, tuple[str, list[tuple[str, str]]]]:
 def rows() -> list[dict[str, str]]:
     lines = TSV.read_text().splitlines()
     head = lines[0].split("\t")
-    return [dict(zip(head, line.split("\t") + [""] * len(head), strict=False)) for line in lines[1:]]
+    return [
+        dict(zip(head, line.split("\t") + [""] * len(head), strict=False))
+        for line in lines[1:]
+    ]
 
 
 def cname(function: str, sigs: dict) -> str | None:
@@ -99,31 +107,73 @@ def example(text: str) -> list[Fraction | int]:
     return values
 
 
-def real_params(params: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    return [(kind, name) for kind, name in params if kind == "double"]
-
-
-def rust_fn(name: str, prefix: str, params: list[tuple[str, str]], form: str, exact: str | None) -> str:
-    """The Rust text of one exported function (`form` is ratio or i64)."""
+def rust_args(
+    params: list[tuple[str, str]], form: str, exact: str | None
+) -> tuple[list[str], list[str]]:
+    """The Rust parameter list and the input names of one function."""
     types = {"ratio": "RmRatio", "i64": "i64"}
-    args = []
-    names = []
+    args: list[str] = []
+    names: list[str] = []
     for kind, ident in params:
         if kind == "double":
             args.append(f"{ident}: {types[form]}")
-            names.append(ident)
         elif kind == "int32_t":
             args.append(f"{ident}: i32")
-            names.append(ident)
         elif ident == "detail":
             args.append("detail: *mut RmCompErrorDetail")
             continue
         else:
-            out_type = "RmRatio" if exact else kind.replace("*", "").replace("double", "f64").replace("int32_t", "i32")
+            out_type = (
+                "RmRatio"
+                if exact
+                else kind.replace("*", "")
+                .replace("double", "f64")
+                .replace("int32_t", "i32")
+            )
             args.append(f"{ident}: *mut {out_type}")
         names.append(ident)
+    return args, names
+
+
+def rust_body(
+    prefix: str, name: str, params: list[tuple[str, str]], form: str, exact: str | None
+) -> list[str]:
+    """The body lines of one function."""
+    if exact:
+        calls = [
+            f"pair({i})" if form == "ratio" else i for k, i in params if k == "double"
+        ]
+        return [f"    exact(out, &NAMES, detail, || {exact}({', '.join(calls)}))"]
+    text: list[str] = []
+    convert_with = "real" if form == "ratio" else "whole"
+    for kind, ident in params:
+        if kind == "double":
+            text.extend(
+                [
+                    f"    let Some({ident}) = {convert_with}({ident}) else {{",
+                    f'        return refuse("{ident}", &NAMES, detail);',
+                    "    };",
+                ]
+            )
+    call = ", ".join(ident for _, ident in params)
+    text.extend(
+        [
+            "    // SAFETY: the caller keeps the contract of the plain function, as above.",
+            f"    unsafe {{ super::{prefix}{name}({call}) }}",
+        ]
+    )
+    return text
+
+
+def rust_fn(
+    name: str, prefix: str, params: list[tuple[str, str]], form: str, exact: str | None
+) -> str:
+    """The Rust text of one exported function (`form` is ratio or i64)."""
+    args, names = rust_args(params, form, exact)
     joined = ", ".join(f'"{n}"' for n in names)
-    title = f"`{name}` with each real input as " + ("an `rm_ratio`" if form == "ratio" else "an `int64_t`")
+    title = f"`{name}` with each real input as " + (
+        "an `rm_ratio`" if form == "ratio" else "an `int64_t`"
+    )
     if exact:
         result = "an `rm_ratio`: the exact result, or an error when it does not fit"
     else:
@@ -138,27 +188,11 @@ def rust_fn(name: str, prefix: str, params: list[tuple[str, str]], form: str, ex
         "/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another",
         "/// argument. A thread or task uses its own struct for each call in progress.",
         "#[unsafe(no_mangle)]",
-        f"pub unsafe extern \"C\" fn {name}_{form}({', '.join(args)}) -> i32 {{",
+        f'pub unsafe extern "C" fn {name}_{form}({", ".join(args)}) -> i32 {{',
         f"    const NAMES: [&str; {len(names)}] = [{joined}];",
+        *rust_body(prefix, name, params, form, exact),
+        "}",
     ]
-    if exact:
-        calls = []
-        for kind, ident in params:
-            if kind == "double":
-                calls.append(f"pair({ident})" if form == "ratio" else ident)
-        text.append(f"    exact(out, &NAMES, detail, || {exact}({', '.join(calls)}))")
-    else:
-        call = []
-        for kind, ident in params:
-            if kind == "double":
-                convert = f"real({ident})" if form == "ratio" else f"whole({ident})"
-                text.append(f"    let Some({ident}) = {convert} else {{")
-                text.append(f"        return refuse(\"{ident}\", &NAMES, detail);")
-                text.append("    };")
-            call.append(ident)
-        text.append("    // SAFETY: the caller keeps the contract of the plain function, as above.")
-        text.append(f"    unsafe {{ super::{prefix}{name}({', '.join(call)}) }}")
-    text.append("}")
     return "\n".join(text)
 
 
@@ -175,7 +209,15 @@ def plan() -> list[dict]:
         exact = None
         if row["ratio"] == "exact":
             exact = f"math::{row['module']}::{row['function']}_ratio"
-        items.append({"row": row, "name": name, "prefix": prefix, "params": params, "exact": exact})
+        items.append(
+            {
+                "row": row,
+                "name": name,
+                "prefix": prefix,
+                "params": params,
+                "exact": exact,
+            }
+        )
     return items
 
 
@@ -190,12 +232,16 @@ def rust_text(items: list[dict]) -> str:
     ]
     for item in items:
         for form in ("ratio", "i64"):
-            out.append(rust_fn(item["name"], item["prefix"], item["params"], form, item["exact"]))
+            out.append(
+                rust_fn(
+                    item["name"], item["prefix"], item["params"], form, item["exact"]
+                )
+            )
             out.append("")
     return "\n".join(out)
 
 
-def c_type(kind: str, form: str, exact: bool, is_out: bool) -> str:
+def c_type(kind: str, form: str, exact: bool) -> str:
     if kind == "double":
         return "rm_ratio" if form == "ratio" else "int64_t"
     if kind == "double*":
@@ -226,7 +272,7 @@ def header_text(items: list[dict]) -> str:
             for kind, ident in item["params"]:
                 if kind == "rm_comp_error_detail*":
                     kind = "rm_comp_error_detail *"
-                args.append(f"{c_type(kind, form, bool(item['exact']), ident == 'out')} {ident}")
+                args.append(f"{c_type(kind, form, bool(item['exact']))} {ident}")
             out.append(f"int32_t {item['name']}_{form}({', '.join(args)});")
     out += ["#ifdef __cplusplus", "}", "#endif", "#endif", ""]
     return "\n".join(out)
@@ -239,7 +285,9 @@ def group(digits: str, left: bool) -> str:
     if left:
         return "_".join(digits[i : i + 3] for i in range(0, len(digits), 3))
     head = len(digits) % 3
-    parts = ([digits[:head]] if head else []) + [digits[i : i + 3] for i in range(head, len(digits), 3)]
+    parts = ([digits[:head]] if head else []) + [
+        digits[i : i + 3] for i in range(head, len(digits), 3)
+    ]
     return "_".join(parts)
 
 
@@ -262,6 +310,176 @@ def literal(value: Fraction) -> str:
     return f"({whole_literal(value.numerator)}, {whole_literal(value.denominator)})"
 
 
+SAFE = "    // SAFETY: each output has room for the values of the function; `detail` is null."
+
+
+def example_args(params: list, values: list) -> dict[str, list[str]]:
+    """The argument texts of the four calls of one function."""
+    lists: dict[str, list[str]] = {"plain": [], "ratio": [], "int": [], "plain_int": []}
+    pos = 0
+    for kind, _ident in params:
+        if kind == "double":
+            v = values[pos]
+            n = round(v)
+            lists["plain"].append(float_literal(float(v)))
+            lists["ratio"].append(f"r({literal(Fraction(v))})")
+            lists["int"].append(whole_literal(n))
+            lists["plain_int"].append(float_literal(float(n)))
+            pos += 1
+        elif kind == "int32_t":
+            for lst in lists.values():
+                lst.append(f"{values[pos]}_i32")
+            pos += 1
+    return lists
+
+
+def output_decls(outtype: str, init: str) -> list[str]:
+    if outtype == "i32":
+        return [
+            "    let mut plain = 0;",
+            "    let mut ratio_out = 0;",
+            "    let mut int_out = 0;",
+            "    let mut plain_int = 0;",
+        ]
+    return [
+        "    let mut plain = [0.0_f64; 6];",
+        f"    let mut ratio_out = [{init}; 6];",
+        f"    let mut int_out = [{init}; 6];",
+        "    let mut plain_int = [0.0_f64; 6];",
+    ]
+
+
+def unsafe_call(var: str, path: str, args: list[str], ptr: str) -> list[str]:
+    return [
+        SAFE,
+        f"    let {var} = unsafe {{ {path}({', '.join([*args, ptr, 'detail'])}) }};",
+    ]
+
+
+def compare_lines(item: dict, params: list, values: list, outtype: str) -> list[str]:
+    """The assertions that compare the forms with the plain function or the exact ratio."""
+    if item["exact"]:
+        expected = exact_value(item["row"], params, values)
+        lines = [
+            f"    assert_eq!((ratio_out[0].num, ratio_out[0].den), ({whole_literal(expected.numerator)[:-4]}, {whole_literal(expected.denominator)[:-4]}));"
+        ]
+        try:
+            whole = exact_value(
+                item["row"],
+                params,
+                [round(v) if isinstance(v, Fraction) else v for v in values],
+            )
+            lines.append(
+                f"    assert_eq!((int_out[0].num, int_out[0].den), ({whole_literal(whole.numerator)[:-4]}, {whole_literal(whole.denominator)[:-4]}));"
+            )
+        except ZeroDivisionError:
+            pass
+        return lines
+    if outtype == "i32":
+        return [
+            "    assert_eq!(ratio_out, plain);",
+            "    assert_eq!(int_out, plain_int);",
+        ]
+    return [
+        "    assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());",
+        "    assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());",
+    ]
+
+
+def first_real(params: list) -> int:
+    return next(i for i, p in enumerate(params) if p[0] == "double")
+
+
+def edge_lines(item: dict, lists: dict[str, list[str]], ptr) -> list[str]:
+    """2^53 + 1 on the `_i64` form and a denominator 0 on the `_ratio` form."""
+    name = item["name"]
+    at = first_real(item["params"])
+    big_args = lists["int"].copy()
+    big_args[at] = whole_literal(BIG)
+    zero_args = lists["ratio"].copy()
+    zero_args[at] = "r((1, 0))"
+    lines = unsafe_call("big", f"c::number_forms::{name}_i64", big_args, ptr("int_out"))
+    if item["exact"]:
+        lines += [
+            "        // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.",
+            "    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));",
+        ]
+    else:
+        lines.append("    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);")
+    lines += unsafe_call(
+        "zero", f"c::number_forms::{name}_ratio", zero_args, ptr("ratio_out")
+    )
+    lines.append("    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);")
+    return lines
+
+
+def f32_lines(item: dict, values: list, outtype: str) -> list[str]:
+    """A value above the range of `f32` gives an error."""
+    f32_args: list[str] = []
+    pos = 0
+    for kind, _ident in item["params"]:
+        if kind == "double":
+            f32_args.append("f32::INFINITY" if not f32_args else "1.0_f32")
+            pos += 1
+        elif kind == "int32_t":
+            f32_args.append(f"{values[pos]}_i32")
+            pos += 1
+    f32_out = "&raw mut f32_out" if outtype == "i32" else "f32_out.as_mut_ptr()"
+    return [
+        SAFE,
+        f"    let wide = unsafe {{ c::{item['prefix']}{item['name']}_f32({', '.join([*f32_args, f32_out, 'detail'])}) }};",
+        "    assert_ne!(wide, RM_COMP_OK);",
+    ]
+
+
+def test_item(item: dict) -> list[str]:
+    name, prefix, params, exact = (
+        item["name"],
+        item["prefix"],
+        item["params"],
+        item["exact"],
+    )
+    values = example(item["row"]["example"])
+    lists = example_args(params, values)
+    outtype = (
+        "RmRatio"
+        if exact
+        else ("i32" if any(p[0] == "int32_t*" for p in params) else "f64")
+    )
+    init = (
+        "RmRatio { num: 0, den: 1 }" if exact else ("0" if outtype == "i32" else "0.0")
+    )
+    wide = item["row"]["f32"] != "-"
+
+    def ptr(var: str) -> str:
+        return f"&raw mut {var}" if outtype == "i32" else f"{var}.as_mut_ptr()"
+
+    body = ["#[rustfmt::skip]", "#[test]", f"fn {name}_forms() {{"]
+    if wide:
+        body.append(
+            "    let mut f32_out = " + ("0;" if outtype == "i32" else "[0.0_f32; 6];")
+        )
+    body.append("    let detail = null_mut();")
+    body += output_decls(outtype, init)
+    body += unsafe_call("a", f"c::{prefix}{name}", lists["plain"], ptr("plain"))
+    body.append("    assert_eq!(a, RM_COMP_OK);")
+    body += unsafe_call(
+        "b", f"c::number_forms::{name}_ratio", lists["ratio"], ptr("ratio_out")
+    )
+    body.append("    assert_eq!(b, RM_COMP_OK);")
+    body += unsafe_call("d", f"c::{prefix}{name}", lists["plain_int"], ptr("plain_int"))
+    body += unsafe_call(
+        "e", f"c::number_forms::{name}_i64", lists["int"], ptr("int_out")
+    )
+    body.append("    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);")
+    body += compare_lines(item, params, values, outtype)
+    body += edge_lines(item, lists, ptr)
+    if wide:
+        body += f32_lines(item, values, outtype)
+    body += ["}", ""]
+    return body
+
+
 def test_text(items: list[dict]) -> str:
     out = [
         "// @generated by tools/gen_capi_forms.py from docs/number-forms.tsv. Do not edit.",
@@ -280,101 +498,13 @@ def test_text(items: list[dict]) -> str:
         "",
     ]
     for item in items:
-        name, prefix, params, exact = item["name"], item["prefix"], item["params"], item["exact"]
-        values = example(item["row"]["example"])
-        pos = 0
-        plain_args, ratio_args, int_args, plain_ints = [], [], [], []
-        first_real = None
-        for kind, ident in params:
-            if kind == "double":
-                v = values[pos]
-                pos += 1
-                f = float(v)
-                plain_args.append(float_literal(f))
-                ratio_args.append(f"r({literal(v)})")
-                n = round(v)
-                int_args.append(whole_literal(n))
-                plain_ints.append(float_literal(float(n)))
-                first_real = first_real or ident
-            elif kind == "int32_t":
-                v = values[pos]
-                pos += 1
-                for lst in (plain_args, ratio_args, int_args, plain_ints):
-                    lst.append(f"{v}_i32")
-        count = len([1 for kind, _ in params if kind == "double"])
-        outtype = "RmRatio" if exact else ("i32" if any(p[0] == "int32_t*" for p in params) else "f64")
-        init = "RmRatio { num: 0, den: 1 }" if exact else ("0" if outtype == "i32" else "0.0")
-        plain_path = f"c::{prefix}{name}"
-        body = ["#[rustfmt::skip]", "#[test]", f"fn {name}_forms() {{", "    let detail = null_mut();"]
-        body.append(f"    let mut plain = {'0' if outtype == 'i32' else '[0.0_f64; 6]'};")
-        body.append(f"    let mut ratio_out = {'[' + init + '; 6]' if outtype != 'i32' else init};" if outtype != "i32" else "    let mut ratio_out = 0;")
-        body.append(f"    let mut int_out = {'[' + init + '; 6]' if outtype != 'i32' else init};" if outtype != "i32" else "    let mut int_out = 0;")
-        body.append("    let mut plain_int = " + ("0;" if outtype == "i32" else "[0.0_f64; 6];"))
-        ptr = lambda var: var if outtype == "i32" and False else (f"&raw mut {var}" if outtype == "i32" else f"{var}.as_mut_ptr()")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let a = unsafe {{ {plain_path}({', '.join(plain_args + [ptr('plain'), 'detail'])}) }};")
-        body.append("    assert_eq!(a, RM_COMP_OK);")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let b = unsafe {{ c::number_forms::{name}_ratio({', '.join(ratio_args + [ptr('ratio_out'), 'detail'])}) }};")
-        body.append("    assert_eq!(b, RM_COMP_OK);")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let d = unsafe {{ {plain_path}({', '.join(plain_ints + [ptr('plain_int'), 'detail'])}) }};")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let e = unsafe {{ c::number_forms::{name}_i64({', '.join(int_args + [ptr('int_out'), 'detail'])}) }};")
-        body.append("    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);")
-        if exact:
-            expected = exact_value(item["row"], params, values)
-            body.append(f"    assert_eq!((ratio_out[0].num, ratio_out[0].den), ({whole_literal(expected.numerator)[:-4]}, {whole_literal(expected.denominator)[:-4]}));")
-            try:
-                whole_expected = exact_value(item["row"], params, [round(v) if isinstance(v, Fraction) else v for v in values])
-                body.append(f"    assert_eq!((int_out[0].num, int_out[0].den), ({whole_literal(whole_expected.numerator)[:-4]}, {whole_literal(whole_expected.denominator)[:-4]}));")
-            except ZeroDivisionError:
-                pass
-        elif outtype == "i32":
-            body.append("    assert_eq!(ratio_out, plain);")
-            body.append("    assert_eq!(int_out, plain_int);")
-        else:
-            body.append("    assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());")
-            body.append("    assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());")
-        # edge cases on the first real input
-        big_args = list(int_args)
-        big_args[[i for i, p in enumerate(params) if p[0] == "double"][0]] = whole_literal(BIG)
-        zero_args = list(ratio_args)
-        zero_args[[i for i, p in enumerate(params) if p[0] == "double"][0]] = "r((1, 0))"
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let big = unsafe {{ c::number_forms::{name}_i64({', '.join(big_args + [ptr('int_out'), 'detail'])}) }};")
-        if exact:
-            body.append("        // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.")
-            body.append("    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));")
-        else:
-            body.append("    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-        body.append(f"    let zero = unsafe {{ c::number_forms::{name}_ratio({', '.join(zero_args + [ptr('ratio_out'), 'detail'])}) }};")
-        body.append("    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);")
-        if item["row"]["f32"] != "-":
-            f32_args = []
-            pos = 0
-            for kind, ident in params:
-                if kind == "double":
-                    f32_args.append("f32::INFINITY" if not f32_args else "1.0_f32")
-                    pos += 1
-                elif kind == "int32_t":
-                    f32_args.append(f"{values[pos]}_i32")
-                    pos += 1
-            f32_out = "&raw mut f32_out" if outtype == "i32" else "f32_out.as_mut_ptr()"
-            body.insert(3, "    let mut f32_out = " + ("0;" if outtype == "i32" else "[0.0_f32; 6];"))
-            body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
-            body.append(f"    let wide = unsafe {{ c::{prefix}{name}_f32({', '.join(f32_args + [f32_out, 'detail'])}) }};")
-            body.append("    assert_ne!(wide, RM_COMP_OK);")
-        body.append("}")
-        out.extend(body)
-        out.append("")
+        out.extend(test_item(item))
     return "\n".join(out)
 
 
 def exact_value(row: dict, params: list, values: list) -> Fraction:
     names = [ident for kind, ident in params if kind == "double"]
-    env = dict(zip(names, [v for v in values if not isinstance(v, int) or True], strict=False))
+    env = dict(zip(names, values, strict=False))
     tree = ast.parse(row["formula"], mode="eval").body
 
     def go(node: ast.AST) -> Fraction:
@@ -399,7 +529,11 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     items = plan()
-    files = {OUT_RS: rust_text(items), OUT_H: header_text(items), OUT_T: test_text(items)}
+    files = {
+        OUT_RS: rust_text(items),
+        OUT_H: header_text(items),
+        OUT_T: test_text(items),
+    }
     bad = 0
     for path, text in files.items():
         if argv[1] == "--write":

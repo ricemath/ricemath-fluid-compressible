@@ -14,7 +14,7 @@ use ricemath_fluid_compressible as math;
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_work_compression_ratio(p1: RmRatio, p2: RmRatio, t: RmRatio, z: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["p1", "p1", "p2", "p2", "t", "t", "z", "z", "out"];
+    const NAMES: [&str; 5] = ["p1", "p2", "t", "z", "out"];
     let Some(p1) = real(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -41,7 +41,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_work_compression_ratio(p1: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_work_compression_i64(p1: i64, p2: i64, t: i64, z: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["p1", "p1", "p2", "p2", "t", "t", "z", "z", "out"];
+    const NAMES: [&str; 5] = ["p1", "p2", "t", "z", "out"];
     let Some(p1) = whole(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -68,7 +68,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_work_compression_i64(p1: i64, p2: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_work_compression_ratio(t1: RmRatio, k: RmRatio, p1: RmRatio, p2: RmRatio, z: RmRatio, eta: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["t1", "t1", "k", "k", "p1", "p1", "p2", "p2", "z", "z", "eta", "eta", "out"];
+    const NAMES: [&str; 7] = ["t1", "k", "p1", "p2", "z", "eta", "out"];
     let Some(t1) = real(t1) else {
         return refuse("t1", &NAMES, detail);
     };
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_work_compression_ratio(t1: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_work_compression_i64(t1: i64, k: i64, p1: i64, p2: i64, z: i64, eta: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["t1", "t1", "k", "k", "p1", "p1", "p2", "p2", "z", "z", "eta", "eta", "out"];
+    const NAMES: [&str; 7] = ["t1", "k", "p1", "p2", "z", "eta", "out"];
     let Some(t1) = whole(t1) else {
         return refuse("t1", &NAMES, detail);
     };
@@ -134,7 +134,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_work_compression_i64(t1: i64, k: i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_t_rise_compression_ratio(t1: RmRatio, p1: RmRatio, p2: RmRatio, k: RmRatio, eta: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["t1", "t1", "p1", "p1", "p2", "p2", "k", "k", "eta", "eta", "out"];
+    const NAMES: [&str; 6] = ["t1", "p1", "p2", "k", "eta", "out"];
     let Some(t1) = real(t1) else {
         return refuse("t1", &NAMES, detail);
     };
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_t_rise_compression_ratio(t1: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_t_rise_compression_i64(t1: i64, p1: i64, p2: i64, k: i64, eta: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["t1", "t1", "p1", "p1", "p2", "p2", "k", "k", "eta", "eta", "out"];
+    const NAMES: [&str; 6] = ["t1", "p1", "p2", "k", "eta", "out"];
     let Some(t1) = whole(t1) else {
         return refuse("t1", &NAMES, detail);
     };
@@ -194,7 +194,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_t_rise_compression_i64(t1: i64, p1: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_exponent_ratio(k: RmRatio, eta_p: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["k", "k", "eta_p", "eta_p", "out"];
+    const NAMES: [&str; 3] = ["k", "eta_p", "out"];
     let Some(k) = real(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -215,7 +215,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_exponent_ratio(k: RmRatio, eta_p: Rm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_exponent_i64(k: i64, eta_p: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["k", "k", "eta_p", "eta_p", "out"];
+    const NAMES: [&str; 3] = ["k", "eta_p", "out"];
     let Some(k) = whole(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -236,7 +236,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_exponent_i64(k: i64, eta_p: i64, out
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_exponent_ratio(k: RmRatio, n: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["k", "k", "n", "n", "out"];
+    const NAMES: [&str; 3] = ["k", "n", "out"];
     let Some(k) = real(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -257,7 +257,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_exponent_ratio(k: Rm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_exponent_i64(k: i64, n: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["k", "k", "n", "n", "out"];
+    const NAMES: [&str; 3] = ["k", "n", "out"];
     let Some(k) = whole(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -278,7 +278,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_exponent_i64(k: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_efficiency_from_polytropic_ratio(pressure_ratio: RmRatio, k: RmRatio, eta_p: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["pressure_ratio", "pressure_ratio", "k", "k", "eta_p", "eta_p", "out"];
+    const NAMES: [&str; 4] = ["pressure_ratio", "k", "eta_p", "out"];
     let Some(pressure_ratio) = real(pressure_ratio) else {
         return refuse("pressure_ratio", &NAMES, detail);
     };
@@ -302,7 +302,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_efficiency_from_polytropic_ratio(pre
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_efficiency_from_polytropic_i64(pressure_ratio: i64, k: i64, eta_p: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["pressure_ratio", "pressure_ratio", "k", "k", "eta_p", "eta_p", "out"];
+    const NAMES: [&str; 4] = ["pressure_ratio", "k", "eta_p", "out"];
     let Some(pressure_ratio) = whole(pressure_ratio) else {
         return refuse("pressure_ratio", &NAMES, detail);
     };
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_efficiency_from_polytropic_i64(press
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_isentropic_ratio(pressure_ratio: RmRatio, k: RmRatio, eta_s: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["pressure_ratio", "pressure_ratio", "k", "k", "eta_s", "eta_s", "out"];
+    const NAMES: [&str; 4] = ["pressure_ratio", "k", "eta_s", "out"];
     let Some(pressure_ratio) = real(pressure_ratio) else {
         return refuse("pressure_ratio", &NAMES, detail);
     };
@@ -350,7 +350,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_isentropic_ratio(pre
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_isentropic_i64(pressure_ratio: i64, k: i64, eta_s: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["pressure_ratio", "pressure_ratio", "k", "k", "eta_s", "eta_s", "out"];
+    const NAMES: [&str; 4] = ["pressure_ratio", "k", "eta_s", "out"];
     let Some(pressure_ratio) = whole(pressure_ratio) else {
         return refuse("pressure_ratio", &NAMES, detail);
     };
@@ -374,7 +374,7 @@ pub unsafe extern "C" fn rm_comp_polytropic_efficiency_from_isentropic_i64(press
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_compression_power_ratio(work_per_mol: RmRatio, molar_flow: RmRatio, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["work_per_mol", "work_per_mol", "molar_flow", "molar_flow", "out"];
+    const NAMES: [&str; 3] = ["work_per_mol", "molar_flow", "out"];
     exact(out, &NAMES, detail, || math::compression::compression_power_ratio(pair(work_per_mol), pair(molar_flow)))
 }
 
@@ -388,7 +388,7 @@ pub unsafe extern "C" fn rm_comp_compression_power_ratio(work_per_mol: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_compression_power_i64(work_per_mol: i64, molar_flow: i64, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["work_per_mol", "work_per_mol", "molar_flow", "molar_flow", "out"];
+    const NAMES: [&str; 3] = ["work_per_mol", "molar_flow", "out"];
     exact(out, &NAMES, detail, || math::compression::compression_power_ratio(work_per_mol, molar_flow))
 }
 
@@ -402,7 +402,7 @@ pub unsafe extern "C" fn rm_comp_compression_power_i64(work_per_mol: i64, molar_
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_compression_power_mass_ratio(work_per_mol: RmRatio, molar_mass: RmRatio, mass_flow: RmRatio, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["work_per_mol", "work_per_mol", "molar_mass", "molar_mass", "mass_flow", "mass_flow", "out"];
+    const NAMES: [&str; 4] = ["work_per_mol", "molar_mass", "mass_flow", "out"];
     exact(out, &NAMES, detail, || math::compression::compression_power_mass_ratio(pair(work_per_mol), pair(molar_mass), pair(mass_flow)))
 }
 
@@ -416,7 +416,7 @@ pub unsafe extern "C" fn rm_comp_compression_power_mass_ratio(work_per_mol: RmRa
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_compression_power_mass_i64(work_per_mol: i64, molar_mass: i64, mass_flow: i64, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["work_per_mol", "work_per_mol", "molar_mass", "molar_mass", "mass_flow", "mass_flow", "out"];
+    const NAMES: [&str; 4] = ["work_per_mol", "molar_mass", "mass_flow", "out"];
     exact(out, &NAMES, detail, || math::compression::compression_power_mass_ratio(work_per_mol, molar_mass, mass_flow))
 }
 
@@ -430,7 +430,7 @@ pub unsafe extern "C" fn rm_comp_compression_power_mass_i64(work_per_mol: i64, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_conical_shock_flow_taylor_maccoll_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -454,7 +454,7 @@ pub unsafe extern "C" fn rm_comp_conical_shock_flow_taylor_maccoll_ratio(gamma: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_conical_shock_flow_taylor_maccoll_i64(gamma: i64, mach: i64, beta: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -478,7 +478,7 @@ pub unsafe extern "C" fn rm_comp_conical_shock_flow_taylor_maccoll_i64(gamma: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_conical_shock_max_cone_angle_taylor_maccoll_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -499,7 +499,7 @@ pub unsafe extern "C" fn rm_comp_conical_shock_max_cone_angle_taylor_maccoll_rat
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64(gamma: i64, mach: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -520,7 +520,7 @@ pub unsafe extern "C" fn rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_temperature_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -541,7 +541,7 @@ pub unsafe extern "C" fn rm_comp_fanno_temperature_ratio_ratio(gamma: RmRatio, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_temperature_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -562,7 +562,7 @@ pub unsafe extern "C" fn rm_comp_fanno_temperature_ratio_i64(gamma: i64, mach: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -583,7 +583,7 @@ pub unsafe extern "C" fn rm_comp_fanno_pressure_ratio_ratio(gamma: RmRatio, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -604,7 +604,7 @@ pub unsafe extern "C" fn rm_comp_fanno_pressure_ratio_i64(gamma: i64, mach: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_density_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -625,7 +625,7 @@ pub unsafe extern "C" fn rm_comp_fanno_density_ratio_ratio(gamma: RmRatio, mach:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_density_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -646,7 +646,7 @@ pub unsafe extern "C" fn rm_comp_fanno_density_ratio_i64(gamma: i64, mach: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_velocity_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -667,7 +667,7 @@ pub unsafe extern "C" fn rm_comp_fanno_velocity_ratio_ratio(gamma: RmRatio, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_velocity_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -688,7 +688,7 @@ pub unsafe extern "C" fn rm_comp_fanno_velocity_ratio_i64(gamma: i64, mach: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_total_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -709,7 +709,7 @@ pub unsafe extern "C" fn rm_comp_fanno_total_pressure_ratio_ratio(gamma: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_total_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -730,7 +730,7 @@ pub unsafe extern "C" fn rm_comp_fanno_total_pressure_ratio_i64(gamma: i64, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_friction_parameter_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -751,7 +751,7 @@ pub unsafe extern "C" fn rm_comp_fanno_friction_parameter_ratio(gamma: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_friction_parameter_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -772,7 +772,7 @@ pub unsafe extern "C" fn rm_comp_fanno_friction_parameter_i64(gamma: i64, mach: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_friction_parameter_ratio(gamma: RmRatio, value: RmRatio, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "value", "value", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "value", "regime", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -793,7 +793,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_friction_parameter_ratio(gamma:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_friction_parameter_i64(gamma: i64, value: i64, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "value", "value", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "value", "regime", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -814,7 +814,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_friction_parameter_i64(gamma: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_total_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -835,7 +835,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_total_pressure_ratio_ratio(gamm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_total_pressure_ratio_i64(gamma: i64, ratio: i64, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -856,7 +856,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_total_pressure_ratio_i64(gamma:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_temperature_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -877,7 +877,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_temperature_ratio_ratio(gamma: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_temperature_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -898,7 +898,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_temperature_ratio_i64(gamma: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -919,7 +919,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_pressure_ratio_ratio(gamma: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_fanno_mach_from_pressure_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -940,7 +940,7 @@ pub unsafe extern "C" fn rm_comp_fanno_mach_from_pressure_ratio_i64(gamma: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_temperature_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -961,7 +961,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_temperature_ratio_ratio(gamma: RmRat
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_temperature_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -982,7 +982,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_temperature_ratio_i64(gamma: i64, ma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1003,7 +1003,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_pressure_ratio_ratio(gamma: RmRatio,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1024,7 +1024,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_pressure_ratio_i64(gamma: i64, mach:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_density_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1045,7 +1045,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_density_ratio_ratio(gamma: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_density_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1066,7 +1066,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_density_ratio_i64(gamma: i64, mach: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_area_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1087,7 +1087,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_area_ratio_ratio(gamma: RmRatio, mac
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_area_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1108,7 +1108,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_area_ratio_i64(gamma: i64, mach: i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_temperature_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1129,7 +1129,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_temperature_ratio_ratio(ga
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_temperature_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1150,7 +1150,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_temperature_ratio_i64(gamm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1171,7 +1171,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_pressure_ratio_ratio(gamma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_pressure_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1192,7 +1192,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_pressure_ratio_i64(gamma: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_density_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1213,7 +1213,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_density_ratio_ratio(gamma:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isentropic_mach_from_density_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1234,7 +1234,7 @@ pub unsafe extern "C" fn rm_comp_isentropic_mach_from_density_ratio_i64(gamma: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1255,7 +1255,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_ratio(gamma: RmRatio, mach: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1276,7 +1276,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_i64(gamma: i64, mach: i64, ou
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1297,7 +1297,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_pressure_ratio_ratio(gamma: RmRati
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1318,7 +1318,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_pressure_ratio_i64(gamma: i64, mac
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_density_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1339,7 +1339,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_density_ratio_ratio(gamma: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_density_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1360,7 +1360,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_density_ratio_i64(gamma: i64, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_temperature_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1381,7 +1381,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_temperature_ratio_ratio(gamma: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_temperature_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1402,7 +1402,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_temperature_ratio_i64(gamma: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_total_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1423,7 +1423,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_total_pressure_ratio_ratio(gamma: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_total_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1444,7 +1444,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_total_pressure_ratio_i64(gamma: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_pitot_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1465,7 +1465,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_pitot_ratio_ratio(gamma: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_pitot_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1486,7 +1486,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_pitot_ratio_i64(gamma: i64, mach: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1507,7 +1507,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_pressure_ratio_ratio(gam
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_pressure_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1528,7 +1528,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_pressure_ratio_i64(gamma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_density_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1549,7 +1549,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_density_ratio_ratio(gamm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_density_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1570,7 +1570,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_density_ratio_i64(gamma:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_temperature_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1591,7 +1591,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_temperature_ratio_ratio(
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_temperature_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1612,7 +1612,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_temperature_ratio_i64(ga
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_downstream_mach_ratio(gamma: RmRatio, mach2: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach2", "mach2", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach2", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1633,7 +1633,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_downstream_mach_ratio(ga
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_downstream_mach_i64(gamma: i64, mach2: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach2", "mach2", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach2", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1654,7 +1654,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_downstream_mach_i64(gamm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_total_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1675,7 +1675,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_total_pressure_ratio_rat
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_total_pressure_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -1696,7 +1696,7 @@ pub unsafe extern "C" fn rm_comp_normal_shock_mach_from_total_pressure_ratio_i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_parameter_ratio(mach: RmRatio, k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["mach", "mach", "k", "k", "out"];
+    const NAMES: [&str; 3] = ["mach", "k", "out"];
     let Some(mach) = real(mach) else {
         return refuse("mach", &NAMES, detail);
     };
@@ -1717,7 +1717,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_parameter_ratio(mach: RmRatio,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_parameter_i64(mach: i64, k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["mach", "mach", "k", "k", "out"];
+    const NAMES: [&str; 3] = ["mach", "k", "out"];
     let Some(mach) = whole(mach) else {
         return refuse("mach", &NAMES, detail);
     };
@@ -1738,7 +1738,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_parameter_i64(mach: i64, k: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_choked_flow_parameter_ratio(k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["k", "k", "out"];
+    const NAMES: [&str; 2] = ["k", "out"];
     let Some(k) = real(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -1756,7 +1756,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_choked_flow_parameter_ratio(k: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_choked_flow_parameter_i64(k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["k", "k", "out"];
+    const NAMES: [&str; 2] = ["k", "out"];
     let Some(k) = whole(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -1774,7 +1774,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_choked_flow_parameter_i64(k: i64, out: *
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_ratio(area: RmRatio, mach: RmRatio, p0: RmRatio, t0: RmRatio, k: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["area", "area", "mach", "mach", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 7] = ["area", "mach", "p0", "t0", "k", "r", "out"];
     let Some(area) = real(area) else {
         return refuse("area", &NAMES, detail);
     };
@@ -1807,7 +1807,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_ratio(area: RmRatio, mach: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_i64(area: i64, mach: i64, p0: i64, t0: i64, k: i64, r: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["area", "area", "mach", "mach", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 7] = ["area", "mach", "p0", "t0", "k", "r", "out"];
     let Some(area) = whole(area) else {
         return refuse("area", &NAMES, detail);
     };
@@ -1840,7 +1840,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_mass_flow_i64(area: i64, mach: i64, p0: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_choked_mass_flow_ratio(throat_area: RmRatio, p0: RmRatio, t0: RmRatio, k: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["throat_area", "throat_area", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 6] = ["throat_area", "p0", "t0", "k", "r", "out"];
     let Some(throat_area) = real(throat_area) else {
         return refuse("throat_area", &NAMES, detail);
     };
@@ -1870,7 +1870,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_choked_mass_flow_ratio(throat_area: RmRa
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_choked_mass_flow_i64(throat_area: i64, p0: i64, t0: i64, k: i64, r: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["throat_area", "throat_area", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 6] = ["throat_area", "p0", "t0", "k", "r", "out"];
     let Some(throat_area) = whole(throat_area) else {
         return refuse("throat_area", &NAMES, detail);
     };
@@ -1900,7 +1900,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_choked_mass_flow_i64(throat_area: i64, p
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_throat_area_for_mass_flow_ratio(mdot: RmRatio, p0: RmRatio, t0: RmRatio, k: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["mdot", "mdot", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 6] = ["mdot", "p0", "t0", "k", "r", "out"];
     let Some(mdot) = real(mdot) else {
         return refuse("mdot", &NAMES, detail);
     };
@@ -1930,7 +1930,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_throat_area_for_mass_flow_ratio(mdot: Rm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_throat_area_for_mass_flow_i64(mdot: i64, p0: i64, t0: i64, k: i64, r: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 11] = ["mdot", "mdot", "p0", "p0", "t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 6] = ["mdot", "p0", "t0", "k", "r", "out"];
     let Some(mdot) = whole(mdot) else {
         return refuse("mdot", &NAMES, detail);
     };
@@ -1960,7 +1960,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_throat_area_for_mass_flow_i64(mdot: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_critical_pressure_ratio_ratio(k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["k", "k", "out"];
+    const NAMES: [&str; 2] = ["k", "out"];
     let Some(k) = real(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -1978,7 +1978,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_critical_pressure_ratio_ratio(k: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_critical_pressure_ratio_i64(k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["k", "k", "out"];
+    const NAMES: [&str; 2] = ["k", "out"];
     let Some(k) = whole(k) else {
         return refuse("k", &NAMES, detail);
     };
@@ -1996,7 +1996,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_critical_pressure_ratio_i64(k: i64, out:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_discharge_mass_flow_ratio(area: RmRatio, p0: RmRatio, t0: RmRatio, back_pressure: RmRatio, k: RmRatio, r: RmRatio, discharge_coefficient: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["area", "area", "p0", "p0", "t0", "t0", "back_pressure", "back_pressure", "k", "k", "r", "r", "discharge_coefficient", "discharge_coefficient", "out"];
+    const NAMES: [&str; 8] = ["area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient", "out"];
     let Some(area) = real(area) else {
         return refuse("area", &NAMES, detail);
     };
@@ -2032,7 +2032,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_discharge_mass_flow_ratio(area: RmRatio,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_discharge_mass_flow_i64(area: i64, p0: i64, t0: i64, back_pressure: i64, k: i64, r: i64, discharge_coefficient: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["area", "area", "p0", "p0", "t0", "t0", "back_pressure", "back_pressure", "k", "k", "r", "r", "discharge_coefficient", "discharge_coefficient", "out"];
+    const NAMES: [&str; 8] = ["area", "p0", "t0", "back_pressure", "k", "r", "discharge_coefficient", "out"];
     let Some(area) = whole(area) else {
         return refuse("area", &NAMES, detail);
     };
@@ -2068,7 +2068,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_discharge_mass_flow_i64(area: i64, p0: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_pressure_ratios_ratio(area_ratio: RmRatio, k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["area_ratio", "area_ratio", "k", "k", "out"];
+    const NAMES: [&str; 3] = ["area_ratio", "k", "out"];
     let Some(area_ratio) = real(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2089,7 +2089,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_pressure_ratios_ratio(area_ratio: RmRati
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_pressure_ratios_i64(area_ratio: i64, k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["area_ratio", "area_ratio", "k", "k", "out"];
+    const NAMES: [&str; 3] = ["area_ratio", "k", "out"];
     let Some(area_ratio) = whole(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2110,7 +2110,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_pressure_ratios_i64(area_ratio: i64, k: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_regime_ratio(area_ratio: RmRatio, back_pressure_ratio: RmRatio, k: RmRatio, out: *mut i32, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "back_pressure_ratio", "back_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "back_pressure_ratio", "k", "out"];
     let Some(area_ratio) = real(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2134,7 +2134,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_regime_ratio(area_ratio: RmRatio, back_p
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_regime_i64(area_ratio: i64, back_pressure_ratio: i64, k: i64, out: *mut i32, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "back_pressure_ratio", "back_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "back_pressure_ratio", "k", "out"];
     let Some(area_ratio) = whole(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2158,7 +2158,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_regime_i64(area_ratio: i64, back_pressur
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_shock_location_ratio(area_ratio: RmRatio, back_pressure_ratio: RmRatio, k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "back_pressure_ratio", "back_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "back_pressure_ratio", "k", "out"];
     let Some(area_ratio) = real(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2182,7 +2182,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_shock_location_ratio(area_ratio: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_shock_location_i64(area_ratio: i64, back_pressure_ratio: i64, k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "back_pressure_ratio", "back_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "back_pressure_ratio", "k", "out"];
     let Some(area_ratio) = whole(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2206,7 +2206,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_shock_location_i64(area_ratio: i64, back
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_thrust_coefficient_ratio(area_ratio: RmRatio, ambient_pressure_ratio: RmRatio, k: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "ambient_pressure_ratio", "ambient_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "ambient_pressure_ratio", "k", "out"];
     let Some(area_ratio) = real(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2230,7 +2230,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_thrust_coefficient_ratio(area_ratio: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_thrust_coefficient_i64(area_ratio: i64, ambient_pressure_ratio: i64, k: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["area_ratio", "area_ratio", "ambient_pressure_ratio", "ambient_pressure_ratio", "k", "k", "out"];
+    const NAMES: [&str; 4] = ["area_ratio", "ambient_pressure_ratio", "k", "out"];
     let Some(area_ratio) = whole(area_ratio) else {
         return refuse("area_ratio", &NAMES, detail);
     };
@@ -2254,7 +2254,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_thrust_coefficient_i64(area_ratio: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_thrust_ratio(throat_area: RmRatio, p0: RmRatio, coefficient: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["throat_area", "throat_area", "p0", "p0", "coefficient", "coefficient", "out"];
+    const NAMES: [&str; 4] = ["throat_area", "p0", "coefficient", "out"];
     let Some(throat_area) = real(throat_area) else {
         return refuse("throat_area", &NAMES, detail);
     };
@@ -2278,7 +2278,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_thrust_ratio(throat_area: RmRatio, p0: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_thrust_i64(throat_area: i64, p0: i64, coefficient: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["throat_area", "throat_area", "p0", "p0", "coefficient", "coefficient", "out"];
+    const NAMES: [&str; 4] = ["throat_area", "p0", "coefficient", "out"];
     let Some(throat_area) = whole(throat_area) else {
         return refuse("throat_area", &NAMES, detail);
     };
@@ -2302,7 +2302,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_thrust_i64(throat_area: i64, p0: i64, co
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_characteristic_velocity_ratio(t0: RmRatio, k: RmRatio, r: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 4] = ["t0", "k", "r", "out"];
     let Some(t0) = real(t0) else {
         return refuse("t0", &NAMES, detail);
     };
@@ -2326,7 +2326,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_characteristic_velocity_ratio(t0: RmRati
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_characteristic_velocity_i64(t0: i64, k: i64, r: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["t0", "t0", "k", "k", "r", "r", "out"];
+    const NAMES: [&str; 4] = ["t0", "k", "r", "out"];
     let Some(t0) = whole(t0) else {
         return refuse("t0", &NAMES, detail);
     };
@@ -2350,7 +2350,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_characteristic_velocity_i64(t0: i64, k: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_specific_impulse_ratio(thrust_coefficient: RmRatio, characteristic_velocity: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["thrust_coefficient", "thrust_coefficient", "characteristic_velocity", "characteristic_velocity", "out"];
+    const NAMES: [&str; 3] = ["thrust_coefficient", "characteristic_velocity", "out"];
     let Some(thrust_coefficient) = real(thrust_coefficient) else {
         return refuse("thrust_coefficient", &NAMES, detail);
     };
@@ -2371,7 +2371,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_specific_impulse_ratio(thrust_coefficien
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_nozzle_specific_impulse_i64(thrust_coefficient: i64, characteristic_velocity: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["thrust_coefficient", "thrust_coefficient", "characteristic_velocity", "characteristic_velocity", "out"];
+    const NAMES: [&str; 3] = ["thrust_coefficient", "characteristic_velocity", "out"];
     let Some(thrust_coefficient) = whole(thrust_coefficient) else {
         return refuse("thrust_coefficient", &NAMES, detail);
     };
@@ -2392,7 +2392,7 @@ pub unsafe extern "C" fn rm_comp_nozzle_specific_impulse_i64(thrust_coefficient:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_deflection_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2416,7 +2416,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_deflection_ratio(gamma: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_deflection_i64(gamma: i64, mach: i64, beta: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2440,7 +2440,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_deflection_i64(gamma: i64, mach: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_downstream_mach_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2464,7 +2464,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_downstream_mach_ratio(gamma: RmRa
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_downstream_mach_i64(gamma: i64, mach: i64, beta: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2488,7 +2488,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_downstream_mach_i64(gamma: i64, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2509,7 +2509,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_ratio(gamma: RmRat
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2530,7 +2530,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_i64(gamma: i64, ma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_wave_angle_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2551,7 +2551,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_wave_angle_ratio(g
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_wave_angle_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2572,7 +2572,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_max_deflection_wave_angle_i64(gam
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_wave_angle_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2593,7 +2593,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_wave_angle_ratio(gamma: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_wave_angle_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2614,7 +2614,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_wave_angle_i64(gamma: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_deflection_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2635,7 +2635,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_deflection_ratio(gamma: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_deflection_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2656,7 +2656,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_sonic_deflection_i64(gamma: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_choke_pressure_ratio_ratio(loss: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["loss", "loss", "out"];
+    const NAMES: [&str; 2] = ["loss", "out"];
     let Some(loss) = real(loss) else {
         return refuse("loss", &NAMES, detail);
     };
@@ -2674,7 +2674,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_choke_pressure_ratio_ratio(loss: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_choke_pressure_ratio_i64(loss: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["loss", "loss", "out"];
+    const NAMES: [&str; 2] = ["loss", "out"];
     let Some(loss) = whole(loss) else {
         return refuse("loss", &NAMES, detail);
     };
@@ -2692,7 +2692,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_choke_pressure_ratio_i64(loss: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_mass_flux_ratio(p1: RmRatio, p2: RmRatio, temperature: RmRatio, gas_constant: RmRatio, friction_factor: RmRatio, length: RmRatio, diameter: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p1", "p1", "p2", "p2", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p1", "p2", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p1) = real(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -2728,7 +2728,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_mass_flux_ratio(p1: RmRatio, p2: RmR
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_mass_flux_i64(p1: i64, p2: i64, temperature: i64, gas_constant: i64, friction_factor: i64, length: i64, diameter: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p1", "p1", "p2", "p2", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p1", "p2", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p1) = whole(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -2764,7 +2764,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_mass_flux_i64(p1: i64, p2: i64, temp
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_outlet_pressure_ratio(p1: RmRatio, mass_flux: RmRatio, temperature: RmRatio, gas_constant: RmRatio, friction_factor: RmRatio, length: RmRatio, diameter: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p1", "p1", "mass_flux", "mass_flux", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p1", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p1) = real(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -2800,7 +2800,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_outlet_pressure_ratio(p1: RmRatio, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_outlet_pressure_i64(p1: i64, mass_flux: i64, temperature: i64, gas_constant: i64, friction_factor: i64, length: i64, diameter: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p1", "p1", "mass_flux", "mass_flux", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p1", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p1) = whole(p1) else {
         return refuse("p1", &NAMES, detail);
     };
@@ -2836,7 +2836,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_outlet_pressure_i64(p1: i64, mass_fl
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_inlet_pressure_ratio(p2: RmRatio, mass_flux: RmRatio, temperature: RmRatio, gas_constant: RmRatio, friction_factor: RmRatio, length: RmRatio, diameter: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p2", "p2", "mass_flux", "mass_flux", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p2", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p2) = real(p2) else {
         return refuse("p2", &NAMES, detail);
     };
@@ -2872,7 +2872,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_inlet_pressure_ratio(p2: RmRatio, ma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_isothermal_inlet_pressure_i64(p2: i64, mass_flux: i64, temperature: i64, gas_constant: i64, friction_factor: i64, length: i64, diameter: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 15] = ["p2", "p2", "mass_flux", "mass_flux", "temperature", "temperature", "gas_constant", "gas_constant", "friction_factor", "friction_factor", "length", "length", "diameter", "diameter", "out"];
+    const NAMES: [&str; 8] = ["p2", "mass_flux", "temperature", "gas_constant", "friction_factor", "length", "diameter", "out"];
     let Some(p2) = whole(p2) else {
         return refuse("p2", &NAMES, detail);
     };
@@ -2908,7 +2908,7 @@ pub unsafe extern "C" fn rm_comp_isothermal_inlet_pressure_i64(p2: i64, mass_flu
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_adiabatic_mass_flux_ratio(gamma: RmRatio, p1: RmRatio, t1: RmRatio, p2: RmRatio, gas_constant: RmRatio, loss: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["gamma", "gamma", "p1", "p1", "t1", "t1", "p2", "p2", "gas_constant", "gas_constant", "loss", "loss", "out"];
+    const NAMES: [&str; 7] = ["gamma", "p1", "t1", "p2", "gas_constant", "loss", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2941,7 +2941,7 @@ pub unsafe extern "C" fn rm_comp_adiabatic_mass_flux_ratio(gamma: RmRatio, p1: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_adiabatic_mass_flux_i64(gamma: i64, p1: i64, t1: i64, p2: i64, gas_constant: i64, loss: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 13] = ["gamma", "gamma", "p1", "p1", "t1", "t1", "p2", "p2", "gas_constant", "gas_constant", "loss", "loss", "out"];
+    const NAMES: [&str; 7] = ["gamma", "p1", "t1", "p2", "gas_constant", "loss", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -2974,7 +2974,7 @@ pub unsafe extern "C" fn rm_comp_adiabatic_mass_flux_i64(gamma: i64, p1: i64, t1
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_volumetric_flow_at_reference_ratio(mass_flow: RmRatio, gas_constant: RmRatio, reference_pressure: RmRatio, reference_temperature: RmRatio, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["mass_flow", "mass_flow", "gas_constant", "gas_constant", "reference_pressure", "reference_pressure", "reference_temperature", "reference_temperature", "out"];
+    const NAMES: [&str; 5] = ["mass_flow", "gas_constant", "reference_pressure", "reference_temperature", "out"];
     exact(out, &NAMES, detail, || math::pipe_flow::volumetric_flow_at_reference_ratio(pair(mass_flow), pair(gas_constant), pair(reference_pressure), pair(reference_temperature)))
 }
 
@@ -2988,7 +2988,7 @@ pub unsafe extern "C" fn rm_comp_volumetric_flow_at_reference_ratio(mass_flow: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_volumetric_flow_at_reference_i64(mass_flow: i64, gas_constant: i64, reference_pressure: i64, reference_temperature: i64, out: *mut RmRatio, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["mass_flow", "mass_flow", "gas_constant", "gas_constant", "reference_pressure", "reference_pressure", "reference_temperature", "reference_temperature", "out"];
+    const NAMES: [&str; 5] = ["mass_flow", "gas_constant", "reference_pressure", "reference_temperature", "out"];
     exact(out, &NAMES, detail, || math::pipe_flow::volumetric_flow_at_reference_ratio(mass_flow, gas_constant, reference_pressure, reference_temperature))
 }
 
@@ -3002,7 +3002,7 @@ pub unsafe extern "C" fn rm_comp_volumetric_flow_at_reference_i64(mass_flow: i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_angle_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3023,7 +3023,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_angle_ratio(gamma: RmRatio, mach:
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_angle_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3044,7 +3044,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_angle_i64(gamma: i64, mach: i64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_max_angle_ratio(gamma: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["gamma", "gamma", "out"];
+    const NAMES: [&str; 2] = ["gamma", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3062,7 +3062,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_max_angle_ratio(gamma: RmRatio, o
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_max_angle_i64(gamma: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["gamma", "gamma", "out"];
+    const NAMES: [&str; 2] = ["gamma", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3080,7 +3080,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_max_angle_i64(gamma: i64, out: *m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_mach_ratio(gamma: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "nu", "nu", "out"];
+    const NAMES: [&str; 3] = ["gamma", "nu", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3101,7 +3101,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_mach_ratio(gamma: RmRatio, nu: Rm
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_prandtl_meyer_mach_i64(gamma: i64, nu: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "nu", "nu", "out"];
+    const NAMES: [&str; 3] = ["gamma", "nu", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3122,7 +3122,7 @@ pub unsafe extern "C" fn rm_comp_prandtl_meyer_mach_i64(gamma: i64, nu: i64, out
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_expansion_fan_mach_ratio(gamma: RmRatio, mach: RmRatio, turn: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "turn", "turn", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "turn", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3146,7 +3146,7 @@ pub unsafe extern "C" fn rm_comp_expansion_fan_mach_ratio(gamma: RmRatio, mach: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_expansion_fan_mach_i64(gamma: i64, mach: i64, turn: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "turn", "turn", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "turn", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3170,7 +3170,7 @@ pub unsafe extern "C" fn rm_comp_expansion_fan_mach_i64(gamma: i64, mach: i64, t
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_mach_angle_ratio(mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["mach", "mach", "out"];
+    const NAMES: [&str; 2] = ["mach", "out"];
     let Some(mach) = real(mach) else {
         return refuse("mach", &NAMES, detail);
     };
@@ -3188,7 +3188,7 @@ pub unsafe extern "C" fn rm_comp_mach_angle_ratio(mach: RmRatio, out: *mut f64, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_mach_angle_i64(mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 3] = ["mach", "mach", "out"];
+    const NAMES: [&str; 2] = ["mach", "out"];
     let Some(mach) = whole(mach) else {
         return refuse("mach", &NAMES, detail);
     };
@@ -3206,7 +3206,7 @@ pub unsafe extern "C" fn rm_comp_mach_angle_i64(mach: i64, out: *mut f64, detail
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3227,7 +3227,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_pressure_ratio_ratio(gamma: RmRatio, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3248,7 +3248,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_pressure_ratio_i64(gamma: i64, mach: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_temperature_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3269,7 +3269,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_temperature_ratio_ratio(gamma: RmRatio
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_temperature_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3290,7 +3290,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_temperature_ratio_i64(gamma: i64, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_density_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3311,7 +3311,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_density_ratio_ratio(gamma: RmRatio, ma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_density_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3332,7 +3332,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_density_ratio_i64(gamma: i64, mach: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_velocity_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3353,7 +3353,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_velocity_ratio_ratio(gamma: RmRatio, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_velocity_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3374,7 +3374,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_velocity_ratio_i64(gamma: i64, mach: i
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_total_temperature_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3395,7 +3395,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_total_temperature_ratio_ratio(gamma: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_total_temperature_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3416,7 +3416,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_total_temperature_ratio_i64(gamma: i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_total_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3437,7 +3437,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_total_pressure_ratio_ratio(gamma: RmRa
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_total_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3458,7 +3458,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_total_pressure_ratio_i64(gamma: i64, m
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_temperature_ratio_ratio(gamma: RmRatio, ratio: RmRatio, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3479,7 +3479,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_temperature_ratio_rati
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(gamma: i64, ratio: i64, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3500,7 +3500,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3521,7 +3521,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(g
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(gamma: i64, ratio: i64, regime: i32, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "ratio", "ratio", "regime", "regime", "out"];
+    const NAMES: [&str; 4] = ["gamma", "ratio", "regime", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3542,7 +3542,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(gam
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_pressure_ratio_ratio(gamma: RmRatio, ratio: RmRatio, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3563,7 +3563,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_pressure_ratio_ratio(gamma: 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_pressure_ratio_i64(gamma: i64, ratio: i64, out: *mut f64, detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "ratio", "ratio", "out"];
+    const NAMES: [&str; 3] = ["gamma", "ratio", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3584,7 +3584,7 @@ pub unsafe extern "C" fn rm_comp_rayleigh_mach_from_pressure_ratio_i64(gamma: i6
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_regular_reflection_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, branch: i32, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "branch", "branch", "out"];
+    const NAMES: [&str; 5] = ["gamma", "mach", "beta", "branch", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3608,7 +3608,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_regular_reflection_ratio(gamma: R
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_oblique_shock_regular_reflection_i64(gamma: i64, mach: i64, beta: i64, branch: i32, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "branch", "branch", "out"];
+    const NAMES: [&str; 5] = ["gamma", "mach", "beta", "branch", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3632,7 +3632,7 @@ pub unsafe extern "C" fn rm_comp_oblique_shock_regular_reflection_i64(gamma: i64
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(gamma: RmRatio, mach: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3653,7 +3653,7 @@ pub unsafe extern "C" fn rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(g
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_end_wall_reflected_shock_pressure_ratio_i64(gamma: i64, mach: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 5] = ["gamma", "gamma", "mach", "mach", "out"];
+    const NAMES: [&str; 3] = ["gamma", "mach", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3674,7 +3674,7 @@ pub unsafe extern "C" fn rm_comp_end_wall_reflected_shock_pressure_ratio_i64(gam
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_shock_polar_velocity_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3698,7 +3698,7 @@ pub unsafe extern "C" fn rm_comp_shock_polar_velocity_ratio(gamma: RmRatio, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_shock_polar_velocity_i64(gamma: i64, mach: i64, beta: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3722,7 +3722,7 @@ pub unsafe extern "C" fn rm_comp_shock_polar_velocity_i64(gamma: i64, mach: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_shock_polar_pressure_ratio(gamma: RmRatio, mach: RmRatio, beta: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3746,7 +3746,7 @@ pub unsafe extern "C" fn rm_comp_shock_polar_pressure_ratio(gamma: RmRatio, mach
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_shock_polar_pressure_i64(gamma: i64, mach: i64, beta: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "mach", "mach", "beta", "beta", "out"];
+    const NAMES: [&str; 4] = ["gamma", "mach", "beta", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3770,7 +3770,7 @@ pub unsafe extern "C" fn rm_comp_shock_polar_pressure_i64(gamma: i64, mach: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_gamma_ratio(gamma: RmRatio, theta_v: RmRatio, temperature: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "theta_v", "theta_v", "temperature", "temperature", "out"];
+    const NAMES: [&str; 4] = ["gamma", "theta_v", "temperature", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3794,7 +3794,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_gamma_ratio(gamma: RmRatio, theta_v
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_gamma_i64(gamma: i64, theta_v: i64, temperature: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 7] = ["gamma", "gamma", "theta_v", "theta_v", "temperature", "temperature", "out"];
+    const NAMES: [&str; 4] = ["gamma", "theta_v", "temperature", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3818,7 +3818,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_gamma_i64(gamma: i64, theta_v: i64,
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_isentropic_mach_ratio(gamma: RmRatio, theta_v: RmRatio, total_temperature: RmRatio, temperature: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "total_temperature", "total_temperature", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "total_temperature", "temperature", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3845,7 +3845,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_isentropic_mach_ratio(gamma: RmRati
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_isentropic_mach_i64(gamma: i64, theta_v: i64, total_temperature: i64, temperature: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "total_temperature", "total_temperature", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "total_temperature", "temperature", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3872,7 +3872,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_isentropic_mach_i64(gamma: i64, the
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_isentropic_pressure_ratio_ratio(gamma: RmRatio, theta_v: RmRatio, total_temperature: RmRatio, temperature: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "total_temperature", "total_temperature", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "total_temperature", "temperature", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3899,7 +3899,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_isentropic_pressure_ratio_ratio(gam
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_isentropic_pressure_ratio_i64(gamma: i64, theta_v: i64, total_temperature: i64, temperature: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "total_temperature", "total_temperature", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "total_temperature", "temperature", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3926,7 +3926,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_isentropic_pressure_ratio_i64(gamma
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_normal_shock_ratio(gamma: RmRatio, theta_v: RmRatio, mach: RmRatio, temperature: RmRatio, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "mach", "mach", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "mach", "temperature", "out"];
     let Some(gamma) = real(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
@@ -3953,7 +3953,7 @@ pub unsafe extern "C" fn rm_comp_vibrational_normal_shock_ratio(gamma: RmRatio, 
 /// argument. A thread or task uses its own struct for each call in progress.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_comp_vibrational_normal_shock_i64(gamma: i64, theta_v: i64, mach: i64, temperature: i64, out: *mut f64 , detail: *mut RmCompErrorDetail) -> i32 {
-    const NAMES: [&str; 9] = ["gamma", "gamma", "theta_v", "theta_v", "mach", "mach", "temperature", "temperature", "out"];
+    const NAMES: [&str; 5] = ["gamma", "theta_v", "mach", "temperature", "out"];
     let Some(gamma) = whole(gamma) else {
         return refuse("gamma", &NAMES, detail);
     };
