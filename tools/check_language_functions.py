@@ -132,7 +132,7 @@ def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, st
         (x, n)
         for x, there in have.items()
         for n in all_names
-        if not spellings(n) & there and not later(n, there)
+        if not spellings(n) & there and not (x != "wasm" and later(n, there))
     }
 
 

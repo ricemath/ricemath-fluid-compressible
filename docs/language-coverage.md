@@ -32,3 +32,38 @@ The language packages expose the flow functions with names that fit each languag
 | ada | *_u | the name is the unsuffixed function overloaded on `Measured` inputs in the generic package; `Float` selects the `_f32_u` form. |
 | ada | *_propagate | the name is the unsuffixed function overloaded on `Measured` inputs with a `Correlation` argument in the generic package; `Float` selects the `_f32_propagate` form. |
 | go | *_f32 | the name is the unsuffixed generic function instantiated with `[float32]`; the type argument selects single precision. |
+| wasm | nozzle_mass_flow_parameter_f32 | the name is `massFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_mass_flow_parameter_ratio | the name is `massFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_mass_flow_parameter_i64 | the name is `massFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_choked_flow_parameter_f32 | the name is `chokedFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_choked_flow_parameter_ratio | the name is `chokedFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_choked_flow_parameter_i64 | the name is `chokedFlowParameter` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_mass_flow_f32 | the name is `massFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_mass_flow_ratio | the name is `massFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_mass_flow_i64 | the name is `massFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_choked_mass_flow_f32 | the name is `chokedMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_choked_mass_flow_ratio | the name is `chokedMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_choked_mass_flow_i64 | the name is `chokedMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_throat_area_for_mass_flow_f32 | the name is `throatAreaForMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_throat_area_for_mass_flow_ratio | the name is `throatAreaForMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_throat_area_for_mass_flow_i64 | the name is `throatAreaForMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_critical_pressure_ratio_f32 | the name is `criticalPressureRatio` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_critical_pressure_ratio_ratio | the name is `criticalPressureRatio` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_critical_pressure_ratio_i64 | the name is `criticalPressureRatio` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_discharge_mass_flow_f32 | the name is `dischargeMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_discharge_mass_flow_ratio | the name is `dischargeMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_discharge_mass_flow_i64 | the name is `dischargeMassFlow` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_thrust_coefficient_f32 | the name is `thrustCoefficient` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_thrust_coefficient_ratio | the name is `thrustCoefficient` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_thrust_coefficient_i64 | the name is `thrustCoefficient` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_thrust_f32 | the name is `thrust` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_thrust_ratio | the name is `thrust` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_thrust_i64 | the name is `thrust` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_characteristic_velocity_f32 | the name is `characteristicVelocity` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_characteristic_velocity_ratio | the name is `characteristicVelocity` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_characteristic_velocity_i64 | the name is `characteristicVelocity` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | nozzle_specific_impulse_f32 | the name is `specificImpulse` in `nozzle.f64 (also nozzle.f32 for single precision)`. The explicit ending is `F32`. |
+| wasm | nozzle_specific_impulse_ratio | the name is `specificImpulse` in `nozzle.f64 (also nozzle.f32 for single precision)`. The ratio ending is `Ratio`. |
+| wasm | nozzle_specific_impulse_i64 | the name is `specificImpulse` in `nozzle.f64 (also nozzle.f32 for single precision)`. The `Ratio` ending accepts bigint integers. |
+| wasm | pipeline_flow_all_f32 | the name is `pipeline.f64.flowAllF32` (also `pipeline.f32.flowAllF32`). The explicit ending is `F32`. |
+| wasm | *_i64 | The corresponding `Ratio` function accepts bigint integers and preserves the exact or checked rounded result. |

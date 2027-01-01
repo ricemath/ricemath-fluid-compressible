@@ -53,7 +53,8 @@ def expression(node: ast.AST, names: list[str]) -> str:
         op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[
             type(node.op)
         ]
-        return f'rationalOp("{op}", {expression(node.left, names)}, {expression(node.right, names)})'
+        left, right = expression(node.left, names), expression(node.right, names)
+        return f'rationalOp("{op}", {left}, {right})'
     raise ValueError(ast.dump(node))
 
 
@@ -118,13 +119,15 @@ def outputs() -> dict[Path, str]:
                     ast.parse(row["formula"], mode="eval").body, names
                 )
             metadata.append(
-                f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, {json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],"
+                f"  [{json.dumps(group)}, {json.dumps(member)}, {len(args)}, "
+                f"{json.dumps(indices)}, {json.dumps(row['ratio'])}, {exact}],"
             )
             declarations.append(f"  {member}F32({params}): {result};")
             if row["ratio"] != "-":
                 ratio_params = params.replace(": number", ": RatioInput")
                 declarations.append(
-                    f"  {member}Ratio({ratio_params}): {'Ratio' if row['ratio'] == 'exact' else result};"
+                    f"  {member}Ratio({ratio_params}): "
+                    f"{'Ratio' if row['ratio'] == 'exact' else result};"
                 )
             if row["example"]:
                 values = c.example(row["example"])
@@ -145,16 +148,17 @@ def outputs() -> dict[Path, str]:
                     value = c.exact_value(row, sigs[c.cname(fn, sigs)][1], values)
                     want = f"{{num: {value.numerator}n, den: {value.denominator}n}}"
                 cases.append(
-                    f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], [{', '.join(ratios)}], {json.dumps(indices)}, {json.dumps(row['ratio'])}, {want}],"
+                    f"  [{json.dumps(group)}, {json.dumps(member)}, [{', '.join(example)}], "
+                    f"[{', '.join(ratios)}], {json.dumps(indices)}, "
+                    f"{json.dumps(row['ratio'])}, {want}],"
                 )
         replacement = region(body.rstrip() + "\n", interface, "\n".join(declarations))
         dts = dts[: match.start(1)] + replacement + dts[match.end(1) :]
     js = region(
         js,
         "metadata",
-        "/** @type {[string, string, number, number[], string, ((a: any[]) => any) | null][]} */\nconst NUMBER_FORMS = [\n"
-        + "\n".join(metadata)
-        + "\n];",
+        "/** @type {[string, string, number, number[], string, ((a: any[]) => any) | null][]} */\n"
+        "const NUMBER_FORMS = [\n" + "\n".join(metadata) + "\n];",
     )
     test = region(test, "examples", "const examples = [\n" + "\n".join(cases) + "\n];")
     return {JS: js, DTS: dts, TEST: test}
