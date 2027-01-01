@@ -49,7 +49,7 @@ fn fit(value: Fraction) -> Result<RmRatio, Error> {
 }
 
 /// Runs an exact core form and writes its result to `out`, only on success.
-pub fn exact(
+pub(crate) fn exact(
     out: *mut RmRatio,
     names: &[&str],
     detail: *mut RmCompErrorDetail,
