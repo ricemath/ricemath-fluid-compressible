@@ -6,7 +6,10 @@ use core::ptr::null_mut;
 use ricemath_fluid_compressible_capi as c;
 
 fn r(pair: (i64, i64)) -> RmRatio {
-    RmRatio { num: pair.0, den: pair.1 }
+    RmRatio {
+        num: pair.0,
+        den: pair.1,
+    }
 }
 
 #[rustfmt::skip]
@@ -18,27 +21,28 @@ fn rm_comp_isothermal_work_compression_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_isothermal_work_compression(100_000.0, 1_000_000.0, 300.0, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isothermal_work_compression_ratio(r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_isothermal_work_compression(100_000.0, 1_000_000.0, 300.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isothermal_work_compression_i64(100_000_i64, 1_000_000_i64, 300_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_isothermal_work_compression(100_000.0, 1_000_000.0, 300.0, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isothermal_work_compression_ratio(r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_isothermal_work_compression(100_000.0, 1_000_000.0, 300.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isothermal_work_compression_i64(100_000_i64, 1_000_000_i64, 300_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isothermal_work_compression_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isothermal_work_compression_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_isothermal_work_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isothermal_work_compression_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isothermal_work_compression_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_isothermal_work_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -50,27 +54,28 @@ fn rm_comp_isentropic_work_compression_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_isentropic_work_compression(300.0, 1.399_999_999_999_999_9, 100_000.0, 1_000_000.0, 1.0, 0.780_000_000_000_000_03, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_work_compression_ratio(r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((1_i64, 1_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_isentropic_work_compression(300.0, 1.0, 100_000.0, 1_000_000.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_work_compression_i64(300_i64, 1_i64, 100_000_i64, 1_000_000_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_isentropic_work_compression(300.0, 1.4, 100_000.0, 1_000_000.0, 1.0, 0.78, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_work_compression_ratio(r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((1_i64, 1_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_isentropic_work_compression(300.0, 1.0, 100_000.0, 1_000_000.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_work_compression_i64(300_i64, 1_i64, 100_000_i64, 1_000_000_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_work_compression_i64(9_007_199_254_740_993_i64, 1_i64, 100_000_i64, 1_000_000_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_work_compression_ratio(r((1, 0)), r((7_i64, 5_i64)), r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((1_i64, 1_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_isentropic_work_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_work_compression_i64(9_007_199_254_740_993_i64, 1_i64, 100_000_i64, 1_000_000_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_work_compression_ratio(r((1, 0)), r((7_i64, 5_i64)), r((100_000_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((1_i64, 1_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_isentropic_work_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -82,27 +87,28 @@ fn rm_comp_isentropic_t_rise_compression_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression(286.800_000_000_000_01, 54_050.0, 432_400.0, 1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_t_rise_compression_ratio(r((1434_i64, 5_i64)), r((54_050_i64, 1_i64)), r((432_400_i64, 1_i64)), r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression(287.0, 54_050.0, 432_400.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_t_rise_compression_i64(287_i64, 54_050_i64, 432_400_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression(286.8, 54_050.0, 432_400.0, 1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_t_rise_compression_ratio(r((1434_i64, 5_i64)), r((54_050_i64, 1_i64)), r((432_400_i64, 1_i64)), r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression(287.0, 54_050.0, 432_400.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_t_rise_compression_i64(287_i64, 54_050_i64, 432_400_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_t_rise_compression_i64(9_007_199_254_740_993_i64, 54_050_i64, 432_400_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_t_rise_compression_ratio(r((1, 0)), r((54_050_i64, 1_i64)), r((432_400_i64, 1_i64)), r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_t_rise_compression_i64(9_007_199_254_740_993_i64, 54_050_i64, 432_400_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_t_rise_compression_ratio(r((1, 0)), r((54_050_i64, 1_i64)), r((432_400_i64, 1_i64)), r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_isentropic_t_rise_compression_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -114,27 +120,28 @@ fn rm_comp_polytropic_exponent_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_polytropic_exponent(1.399_999_999_999_999_9, 0.780_000_000_000_000_03, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_polytropic_exponent_ratio(r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_polytropic_exponent(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_polytropic_exponent_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_polytropic_exponent(1.4, 0.78, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_polytropic_exponent_ratio(r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_polytropic_exponent(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_polytropic_exponent_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_polytropic_exponent_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_polytropic_exponent_ratio(r((1, 0)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_polytropic_exponent_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_polytropic_exponent_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_polytropic_exponent_ratio(r((1, 0)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_polytropic_exponent_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -146,27 +153,28 @@ fn rm_comp_polytropic_efficiency_from_exponent_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent(1.399_999_999_999_999_9, 1.578_034_682_080_924_6, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_polytropic_efficiency_from_exponent_ratio(r((7_i64, 5_i64)), r((7_890_173_410_404_623_i64, 5_000_000_000_000_000_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_polytropic_efficiency_from_exponent_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent(1.4, 1.578_034_682_080_924_6, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_exponent_ratio(r((7_i64, 5_i64)), r((7_890_173_410_404_623_i64, 5_000_000_000_000_000_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_exponent_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_polytropic_efficiency_from_exponent_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_polytropic_efficiency_from_exponent_ratio(r((1, 0)), r((7_890_173_410_404_623_i64, 5_000_000_000_000_000_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_exponent_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_exponent_ratio(r((1, 0)), r((7_890_173_410_404_623_i64, 5_000_000_000_000_000_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_exponent_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -178,27 +186,28 @@ fn rm_comp_isentropic_efficiency_from_polytropic_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic(10.0, 1.399_999_999_999_999_9, 0.780_000_000_000_000_03, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_ratio(r((10_i64, 1_i64)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic(10.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_i64(10_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic(10.0, 1.4, 0.78, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_ratio(r((10_i64, 1_i64)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic(10.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_i64(10_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_ratio(r((1, 0)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_efficiency_from_polytropic_ratio(r((1, 0)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_isentropic_efficiency_from_polytropic_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -210,27 +219,28 @@ fn rm_comp_polytropic_efficiency_from_isentropic_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic(10.0, 1.399_999_999_999_999_9, 0.780_000_000_000_000_03, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_ratio(r((10_i64, 1_i64)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic(10.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_i64(10_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic(10.0, 1.4, 0.78, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_ratio(r((10_i64, 1_i64)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic(10.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_i64(10_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_ratio(r((1, 0)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_polytropic_efficiency_from_isentropic_ratio(r((1, 0)), r((7_i64, 5_i64)), r((39_i64, 50_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_polytropic_efficiency_from_isentropic_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -242,28 +252,29 @@ fn rm_comp_compression_power_forms() {
     let mut ratio_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut int_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_compression_power(1000.0, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_compression_power_ratio(r((1000_i64, 1_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_compression_power(1000.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_compression_power_i64(1000_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_compression_power(1000.0, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_compression_power_ratio(r((1000_i64, 1_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_compression_power(1000.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_compression_power_i64(1000_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!((ratio_out[0].num, ratio_out[0].den), (2000, 1));
     assert_eq!((int_out[0].num, int_out[0].den), (2000, 1));
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_compression_power_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_compression_power_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
         // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.
-        assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
-        let zero = c::number_forms::rm_comp_compression_power_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_compression_power_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_compression_power_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_compression_power_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -275,27 +286,28 @@ fn rm_comp_compression_power_mass_forms() {
     let mut ratio_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut int_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_compression_power_mass(1000.0, 0.5, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_compression_power_mass_ratio(r((1000_i64, 1_i64)), r((1_i64, 2_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_compression_power_mass(1000.0, 0.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_compression_power_mass_i64(1000_i64, 0_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_compression_power_mass(1000.0, 0.5, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_compression_power_mass_ratio(r((1000_i64, 1_i64)), r((1_i64, 2_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_compression_power_mass(1000.0, 0.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_compression_power_mass_i64(1000_i64, 0_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!((ratio_out[0].num, ratio_out[0].den), (4000, 1));
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_compression_power_mass_i64(9_007_199_254_740_993_i64, 0_i64, 2_i64, int_out.as_mut_ptr(), detail);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_compression_power_mass_i64(9_007_199_254_740_993_i64, 0_i64, 2_i64, int_out.as_mut_ptr(), detail) };
         // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.
-        assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
-        let zero = c::number_forms::rm_comp_compression_power_mass_ratio(r((1, 0)), r((1_i64, 2_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_compression_power_mass_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_compression_power_mass_ratio(r((1, 0)), r((1_i64, 2_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_compression_power_mass_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -307,27 +319,28 @@ fn rm_comp_conical_shock_flow_taylor_maccoll_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_conical_shock_flow_taylor_maccoll(1.399_999_999_999_999_9, 2.0, 0.699_999_999_999_999_96, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((7_i64, 10_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_conical_shock_flow_taylor_maccoll(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_conical_shock_flow_taylor_maccoll(1.4, 2.0, 0.7, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((7_i64, 10_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_conical_shock_flow_taylor_maccoll(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_ratio(r((1, 0)), r((2_i64, 1_i64)), r((7_i64, 10_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_conical_shock_flow_taylor_maccoll_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_conical_shock_flow_taylor_maccoll_ratio(r((1, 0)), r((2_i64, 1_i64)), r((7_i64, 10_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_conical_shock_flow_taylor_maccoll_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -339,27 +352,28 @@ fn rm_comp_conical_shock_max_cone_angle_taylor_maccoll_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_conical_shock_max_cone_angle_taylor_maccoll_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -371,27 +385,28 @@ fn rm_comp_fanno_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_temperature_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_temperature_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -403,27 +418,28 @@ fn rm_comp_fanno_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -435,27 +451,28 @@ fn rm_comp_fanno_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_density_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_density_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -467,27 +484,28 @@ fn rm_comp_fanno_velocity_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_velocity_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_velocity_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_velocity_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_velocity_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_velocity_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_velocity_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_velocity_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_velocity_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_velocity_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_velocity_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_velocity_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_velocity_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_velocity_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_velocity_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -499,27 +517,28 @@ fn rm_comp_fanno_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_total_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_total_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_total_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_total_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_total_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_total_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_total_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_total_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -531,27 +550,28 @@ fn rm_comp_fanno_friction_parameter_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_friction_parameter(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_friction_parameter_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_friction_parameter(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_friction_parameter_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_friction_parameter(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_friction_parameter_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_friction_parameter(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_friction_parameter_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_friction_parameter_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_friction_parameter_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_friction_parameter_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_friction_parameter_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_friction_parameter_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_friction_parameter_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -563,27 +583,28 @@ fn rm_comp_fanno_mach_from_friction_parameter_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_mach_from_friction_parameter(1.399_999_999_999_999_9, 0.0, 0_i32, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_mach_from_friction_parameter_ratio(r((7_i64, 5_i64)), r((0_i64, 1_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_mach_from_friction_parameter(1.0, 0.0, 0_i32, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_mach_from_friction_parameter_i64(1_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_mach_from_friction_parameter(1.4, 0.0, 0_i32, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_mach_from_friction_parameter_ratio(r((7_i64, 5_i64)), r((0_i64, 1_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_mach_from_friction_parameter(1.0, 0.0, 0_i32, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_mach_from_friction_parameter_i64(1_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_mach_from_friction_parameter_i64(9_007_199_254_740_993_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_mach_from_friction_parameter_ratio(r((1, 0)), r((0_i64, 1_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_mach_from_friction_parameter_f32(f32::INFINITY, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_mach_from_friction_parameter_i64(9_007_199_254_740_993_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_mach_from_friction_parameter_ratio(r((1, 0)), r((0_i64, 1_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_mach_from_friction_parameter_f32(f32::INFINITY, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -595,27 +616,28 @@ fn rm_comp_fanno_mach_from_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_mach_from_total_pressure_ratio(1.399_999_999_999_999_9, 1.6875, 1_i32, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((27_i64, 16_i64)), 1_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_mach_from_total_pressure_ratio(1.0, 2.0, 1_i32, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_i64(1_i64, 2_i64, 1_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_mach_from_total_pressure_ratio(1.4, 1.6875, 1_i32, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((27_i64, 16_i64)), 1_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_mach_from_total_pressure_ratio(1.0, 2.0, 1_i32, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_i64(1_i64, 2_i64, 1_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, 1_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((27_i64, 16_i64)), 1_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1_i32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, 1_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((27_i64, 16_i64)), 1_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1_i32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -627,27 +649,28 @@ fn rm_comp_fanno_mach_from_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_mach_from_temperature_ratio(1.399_999_999_999_999_9, 0.666_666_666_666_666_63, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 3_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_mach_from_temperature_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_mach_from_temperature_ratio(1.4, 0.666_666_666_666_666_6, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 3_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_mach_from_temperature_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_ratio(r((1, 0)), r((2_i64, 3_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_mach_from_temperature_ratio_ratio(r((1, 0)), r((2_i64, 3_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -659,27 +682,28 @@ fn rm_comp_fanno_mach_from_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_fanno_mach_from_pressure_ratio(3.0, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_ratio(r((3_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_fanno_mach_from_pressure_ratio(3.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_i64(3_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_fanno_mach_from_pressure_ratio(3.0, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_ratio(r((3_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_fanno_mach_from_pressure_ratio(3.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_i64(3_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_fanno_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_fanno_mach_from_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_fanno_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -691,27 +715,28 @@ fn rm_comp_isentropic_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_temperature_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_temperature_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -723,27 +748,28 @@ fn rm_comp_isentropic_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -755,27 +781,28 @@ fn rm_comp_isentropic_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_density_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_density_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -787,27 +814,28 @@ fn rm_comp_isentropic_area_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_area_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_area_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_area_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_area_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_area_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_area_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_area_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_area_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_area_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_area_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_area_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_area_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_area_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_area_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -819,27 +847,28 @@ fn rm_comp_isentropic_mach_from_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_mach_from_temperature_ratio(1.399_999_999_999_999_9, 1.8, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_ratio(r((7_i64, 5_i64)), r((9_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_mach_from_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_mach_from_temperature_ratio(1.4, 1.8, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_ratio(r((7_i64, 5_i64)), r((9_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_mach_from_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_ratio(r((1, 0)), r((9_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_mach_from_temperature_ratio_ratio(r((1, 0)), r((9_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -851,27 +880,28 @@ fn rm_comp_isentropic_mach_from_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_mach_from_pressure_ratio(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_mach_from_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_mach_from_pressure_ratio(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_mach_from_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_mach_from_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -883,27 +913,28 @@ fn rm_comp_isentropic_mach_from_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_isentropic_mach_from_density_ratio(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isentropic_mach_from_density_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_isentropic_mach_from_density_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isentropic_mach_from_density_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_isentropic_mach_from_density_ratio(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isentropic_mach_from_density_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_isentropic_mach_from_density_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isentropic_mach_from_density_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isentropic_mach_from_density_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isentropic_mach_from_density_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_isentropic_mach_from_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isentropic_mach_from_density_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isentropic_mach_from_density_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_isentropic_mach_from_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -915,27 +946,28 @@ fn rm_comp_normal_shock_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -947,27 +979,28 @@ fn rm_comp_normal_shock_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -979,27 +1012,28 @@ fn rm_comp_normal_shock_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_density_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_density_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1011,27 +1045,28 @@ fn rm_comp_normal_shock_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_temperature_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_temperature_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1043,27 +1078,28 @@ fn rm_comp_normal_shock_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_total_pressure_ratio(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_total_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_total_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_total_pressure_ratio(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_total_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_total_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_total_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_total_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1075,27 +1111,28 @@ fn rm_comp_normal_shock_pitot_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_pitot_ratio(3.0, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_pitot_ratio_ratio(r((3_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_pitot_ratio(3.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_pitot_ratio_i64(3_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_pitot_ratio(3.0, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_pitot_ratio_ratio(r((3_i64, 1_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_pitot_ratio(3.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_pitot_ratio_i64(3_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_pitot_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_pitot_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_pitot_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_pitot_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_pitot_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_pitot_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1107,27 +1144,28 @@ fn rm_comp_normal_shock_mach_from_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach_from_pressure_ratio(2.0, 5.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_ratio(r((2_i64, 1_i64)), r((5_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach_from_pressure_ratio(2.0, 5.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_i64(2_i64, 5_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach_from_pressure_ratio(2.0, 5.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_ratio(r((2_i64, 1_i64)), r((5_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach_from_pressure_ratio(2.0, 5.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_i64(2_i64, 5_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 5_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_ratio(r((1, 0)), r((5_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 5_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_pressure_ratio_ratio(r((1, 0)), r((5_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1139,27 +1177,28 @@ fn rm_comp_normal_shock_mach_from_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach_from_density_ratio(2.0, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_ratio(r((2_i64, 1_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach_from_density_ratio(2.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_i64(2_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach_from_density_ratio(2.0, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_ratio(r((2_i64, 1_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach_from_density_ratio(2.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_i64(2_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_from_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_from_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1171,27 +1210,28 @@ fn rm_comp_normal_shock_mach_from_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach_from_temperature_ratio(2.0, 2.5, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_ratio(r((2_i64, 1_i64)), r((5_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach_from_temperature_ratio(2.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_i64(2_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach_from_temperature_ratio(2.0, 2.5, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_ratio(r((2_i64, 1_i64)), r((5_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach_from_temperature_ratio(2.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_i64(2_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_ratio(r((1, 0)), r((5_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_temperature_ratio_ratio(r((1, 0)), r((5_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_from_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1203,27 +1243,28 @@ fn rm_comp_normal_shock_mach_from_downstream_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach_from_downstream_mach(2.0, 0.75, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_ratio(r((2_i64, 1_i64)), r((3_i64, 4_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach_from_downstream_mach(2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_i64(2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach_from_downstream_mach(2.0, 0.75, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_ratio(r((2_i64, 1_i64)), r((3_i64, 4_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach_from_downstream_mach(2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_i64(2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_ratio(r((1, 0)), r((3_i64, 4_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_from_downstream_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_downstream_mach_ratio(r((1, 0)), r((3_i64, 4_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_from_downstream_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1235,27 +1276,28 @@ fn rm_comp_normal_shock_mach_from_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_normal_shock_mach_from_total_pressure_ratio(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_normal_shock_mach_from_total_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_normal_shock_mach_from_total_pressure_ratio(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_normal_shock_mach_from_total_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_normal_shock_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_normal_shock_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_normal_shock_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1267,27 +1309,28 @@ fn rm_comp_nozzle_mass_flow_parameter_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter(1.0, 1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_mass_flow_parameter_ratio(r((1_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_mass_flow_parameter_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter(1.0, 1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_parameter_ratio(r((1_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_parameter_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_mass_flow_parameter_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_mass_flow_parameter_ratio(r((1, 0)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_parameter_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_parameter_ratio(r((1, 0)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow_parameter_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1299,27 +1342,28 @@ fn rm_comp_nozzle_choked_flow_parameter_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter(1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_choked_flow_parameter_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter(1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_choked_flow_parameter_i64(1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter(1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_choked_flow_parameter_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter(1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_choked_flow_parameter_i64(1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_choked_flow_parameter_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_choked_flow_parameter_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_choked_flow_parameter_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_choked_flow_parameter_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_flow_parameter_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1331,27 +1375,28 @@ fn rm_comp_nozzle_mass_flow_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_mass_flow(0.001, 1.0, 1_000_000.0, 300.0, 1.399_999_999_999_999_9, 287.050_000_000_000_01, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_mass_flow(0.0, 1.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_mass_flow_i64(0_i64, 1_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow(0.001, 1.0, 1_000_000.0, 300.0, 1.4, 287.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow(0.0, 1.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_i64(0_i64, 1_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_mass_flow_i64(9_007_199_254_740_993_i64, 1_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_mass_flow_ratio(r((1, 0)), r((1_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_i64(9_007_199_254_740_993_i64, 1_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_mass_flow_ratio(r((1, 0)), r((1_i64, 1_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1363,27 +1408,28 @@ fn rm_comp_nozzle_choked_mass_flow_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow(0.001, 1_000_000.0, 300.0, 1.399_999_999_999_999_9, 287.050_000_000_000_01, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_choked_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow(0.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_choked_mass_flow_i64(0_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow(0.001, 1_000_000.0, 300.0, 1.4, 287.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_choked_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow(0.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_choked_mass_flow_i64(0_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_choked_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_choked_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_choked_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_choked_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_choked_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1395,27 +1441,28 @@ fn rm_comp_nozzle_throat_area_for_mass_flow_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow(2.333_355_315_510_635, 1_000_000.0, 300.0, 1.399_999_999_999_999_9, 287.050_000_000_000_01, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_ratio(r((466_671_063_102_127_i64, 200_000_000_000_000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow(2.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_i64(2_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow(2.333_355_315_510_635, 1_000_000.0, 300.0, 1.4, 287.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_ratio(r((466_671_063_102_127_i64, 200_000_000_000_000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow(2.0, 1_000_000.0, 300.0, 1.0, 287.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_i64(2_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 1_i64, 287_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_throat_area_for_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_throat_area_for_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1427,27 +1474,28 @@ fn rm_comp_nozzle_critical_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio(1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_critical_pressure_ratio_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio(1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_critical_pressure_ratio_i64(1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio(1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_critical_pressure_ratio_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio(1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_critical_pressure_ratio_i64(1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_critical_pressure_ratio_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_critical_pressure_ratio_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_critical_pressure_ratio_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_critical_pressure_ratio_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_critical_pressure_ratio_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1459,27 +1507,28 @@ fn rm_comp_nozzle_discharge_mass_flow_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow(0.001, 1_000_000.0, 300.0, 800_000.0, 1.399_999_999_999_999_9, 287.050_000_000_000_01, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_discharge_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((800_000_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow(0.0, 1_000_000.0, 300.0, 800_000.0, 1.0, 287.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_discharge_mass_flow_i64(0_i64, 1_000_000_i64, 300_i64, 800_000_i64, 1_i64, 287_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow(0.001, 1_000_000.0, 300.0, 800_000.0, 1.4, 287.05, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_discharge_mass_flow_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((800_000_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow(0.0, 1_000_000.0, 300.0, 800_000.0, 1.0, 287.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_discharge_mass_flow_i64(0_i64, 1_000_000_i64, 300_i64, 800_000_i64, 1_i64, 287_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_discharge_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 800_000_i64, 1_i64, 287_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_discharge_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((800_000_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_discharge_mass_flow_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 300_i64, 800_000_i64, 1_i64, 287_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_discharge_mass_flow_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((300_i64, 1_i64)), r((800_000_i64, 1_i64)), r((7_i64, 5_i64)), r((5741_i64, 20_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_discharge_mass_flow_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1491,27 +1540,28 @@ fn rm_comp_nozzle_pressure_ratios_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios(2.0, 1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_pressure_ratios_ratio(r((2_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios(2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_pressure_ratios_i64(2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios(2.0, 1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_pressure_ratios_ratio(r((2_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios(2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_pressure_ratios_i64(2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_pressure_ratios_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_pressure_ratios_ratio(r((1, 0)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_pressure_ratios_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_pressure_ratios_ratio(r((1, 0)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_pressure_ratios_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1523,27 +1573,28 @@ fn rm_comp_nozzle_regime_forms() {
     let mut ratio_out = 0;
     let mut int_out = 0;
     let mut plain_int = 0;
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_regime(2.0, 0.699_999_999_999_999_96, 1.399_999_999_999_999_9, &raw mut plain, detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_regime_ratio(r((2_i64, 1_i64)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), &raw mut ratio_out, detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_regime(2.0, 1.0, 1.0, &raw mut plain_int, detail);
-        let e = c::number_forms::rm_comp_nozzle_regime_i64(2_i64, 1_i64, 1_i64, &raw mut int_out, detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_regime(2.0, 0.7, 1.4, &raw mut plain, detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_regime_ratio(r((2_i64, 1_i64)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), &raw mut ratio_out, detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_regime(2.0, 1.0, 1.0, &raw mut plain_int, detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_regime_i64(2_i64, 1_i64, 1_i64, &raw mut int_out, detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out, plain);
     assert_eq!(int_out, plain_int);
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_regime_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, &raw mut int_out, detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_regime_ratio(r((1, 0)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), &raw mut ratio_out, detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_regime_f32(f32::INFINITY, 1.0_f32, 1.0_f32, &raw mut f32_out, detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_regime_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, &raw mut int_out, detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_regime_ratio(r((1, 0)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), &raw mut ratio_out, detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_regime_f32(f32::INFINITY, 1.0_f32, 1.0_f32, &raw mut f32_out, detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1555,27 +1606,28 @@ fn rm_comp_nozzle_shock_location_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_shock_location(2.0, 0.699_999_999_999_999_96, 1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_shock_location_ratio(r((2_i64, 1_i64)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_shock_location(2.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_shock_location_i64(2_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_shock_location(2.0, 0.7, 1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_shock_location_ratio(r((2_i64, 1_i64)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_shock_location(2.0, 1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_shock_location_i64(2_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_shock_location_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_shock_location_ratio(r((1, 0)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_shock_location_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_shock_location_i64(9_007_199_254_740_993_i64, 1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_shock_location_ratio(r((1, 0)), r((7_i64, 10_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_shock_location_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1587,27 +1639,28 @@ fn rm_comp_nozzle_thrust_coefficient_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient(2.0, 0.0, 1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_thrust_coefficient_ratio(r((2_i64, 1_i64)), r((0_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient(2.0, 0.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_thrust_coefficient_i64(2_i64, 0_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient(2.0, 0.0, 1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_thrust_coefficient_ratio(r((2_i64, 1_i64)), r((0_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient(2.0, 0.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_thrust_coefficient_i64(2_i64, 0_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_thrust_coefficient_i64(9_007_199_254_740_993_i64, 0_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_thrust_coefficient_ratio(r((1, 0)), r((0_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_thrust_coefficient_i64(9_007_199_254_740_993_i64, 0_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_thrust_coefficient_ratio(r((1, 0)), r((0_i64, 1_i64)), r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust_coefficient_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1619,27 +1672,28 @@ fn rm_comp_nozzle_thrust_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_thrust(0.001, 1_000_000.0, 1.5, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_thrust_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((3_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_thrust(0.0, 1_000_000.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_thrust_i64(0_i64, 1_000_000_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust(0.001, 1_000_000.0, 1.5, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_thrust_ratio(r((1_i64, 1000_i64)), r((1_000_000_i64, 1_i64)), r((3_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust(0.0, 1_000_000.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_thrust_i64(0_i64, 1_000_000_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_thrust_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_thrust_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((3_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_thrust_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_thrust_i64(9_007_199_254_740_993_i64, 1_000_000_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_thrust_ratio(r((1, 0)), r((1_000_000_i64, 1_i64)), r((3_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_thrust_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1651,27 +1705,28 @@ fn rm_comp_nozzle_characteristic_velocity_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity(3000.0, 1.2, 400.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_characteristic_velocity_ratio(r((3000_i64, 1_i64)), r((6_i64, 5_i64)), r((400_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity(3000.0, 1.0, 400.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_characteristic_velocity_i64(3000_i64, 1_i64, 400_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity(3000.0, 1.2, 400.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_characteristic_velocity_ratio(r((3000_i64, 1_i64)), r((6_i64, 5_i64)), r((400_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity(3000.0, 1.0, 400.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_characteristic_velocity_i64(3000_i64, 1_i64, 400_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_characteristic_velocity_i64(9_007_199_254_740_993_i64, 1_i64, 400_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_characteristic_velocity_ratio(r((1, 0)), r((6_i64, 5_i64)), r((400_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_characteristic_velocity_i64(9_007_199_254_740_993_i64, 1_i64, 400_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_characteristic_velocity_ratio(r((1, 0)), r((6_i64, 5_i64)), r((400_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_characteristic_velocity_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1683,27 +1738,28 @@ fn rm_comp_nozzle_specific_impulse_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::nozzle_pipeline::rm_comp_nozzle_specific_impulse(1.5, 1500.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_nozzle_specific_impulse_ratio(r((3_i64, 2_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::nozzle_pipeline::rm_comp_nozzle_specific_impulse(2.0, 1500.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_nozzle_specific_impulse_i64(2_i64, 1500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::nozzle_pipeline::rm_comp_nozzle_specific_impulse(1.5, 1500.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_nozzle_specific_impulse_ratio(r((3_i64, 2_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::nozzle_pipeline::rm_comp_nozzle_specific_impulse(2.0, 1500.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_nozzle_specific_impulse_i64(2_i64, 1500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_nozzle_specific_impulse_i64(9_007_199_254_740_993_i64, 1500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_nozzle_specific_impulse_ratio(r((1, 0)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::nozzle_pipeline::rm_comp_nozzle_specific_impulse_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_nozzle_specific_impulse_i64(9_007_199_254_740_993_i64, 1500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_nozzle_specific_impulse_ratio(r((1, 0)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::nozzle_pipeline::rm_comp_nozzle_specific_impulse_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1715,27 +1771,28 @@ fn rm_comp_oblique_shock_deflection_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_deflection(1.399_999_999_999_999_9, 2.0, 0.800_000_000_000_000_04, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_deflection_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_deflection(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_deflection_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_deflection(1.4, 2.0, 0.8, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_deflection_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_deflection(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_deflection_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_deflection_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_deflection_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_deflection_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_deflection_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_deflection_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_deflection_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1747,27 +1804,28 @@ fn rm_comp_oblique_shock_downstream_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_downstream_mach(1.399_999_999_999_999_9, 2.0, 0.800_000_000_000_000_04, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_downstream_mach_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_downstream_mach(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_downstream_mach_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_downstream_mach(1.4, 2.0, 0.8, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_downstream_mach_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_downstream_mach(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_downstream_mach_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_downstream_mach_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_downstream_mach_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_downstream_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_downstream_mach_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_downstream_mach_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_downstream_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1779,27 +1837,28 @@ fn rm_comp_oblique_shock_max_deflection_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_max_deflection(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_max_deflection_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_max_deflection(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_max_deflection_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_max_deflection(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_max_deflection(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_max_deflection_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_max_deflection_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_max_deflection_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_max_deflection_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1811,27 +1870,28 @@ fn rm_comp_oblique_shock_max_deflection_wave_angle_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_max_deflection_wave_angle(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_max_deflection_wave_angle(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_max_deflection_wave_angle(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_max_deflection_wave_angle(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_max_deflection_wave_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_max_deflection_wave_angle_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_max_deflection_wave_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1843,27 +1903,28 @@ fn rm_comp_oblique_shock_sonic_wave_angle_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_sonic_wave_angle(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_sonic_wave_angle(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_sonic_wave_angle(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_sonic_wave_angle(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_sonic_wave_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_wave_angle_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_sonic_wave_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1875,27 +1936,28 @@ fn rm_comp_oblique_shock_sonic_deflection_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_oblique_shock_sonic_deflection(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_sonic_deflection_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_oblique_shock_sonic_deflection(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_sonic_deflection_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_oblique_shock_sonic_deflection(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_deflection_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_oblique_shock_sonic_deflection(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_deflection_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_sonic_deflection_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_sonic_deflection_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_oblique_shock_sonic_deflection_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_deflection_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_sonic_deflection_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_oblique_shock_sonic_deflection_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1907,27 +1969,28 @@ fn rm_comp_isothermal_choke_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio(0.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isothermal_choke_pressure_ratio_ratio(r((0_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio(0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isothermal_choke_pressure_ratio_i64(0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio(0.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isothermal_choke_pressure_ratio_ratio(r((0_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio(0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isothermal_choke_pressure_ratio_i64(0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isothermal_choke_pressure_ratio_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isothermal_choke_pressure_ratio_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isothermal_choke_pressure_ratio_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isothermal_choke_pressure_ratio_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_isothermal_choke_pressure_ratio_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1939,27 +2002,28 @@ fn rm_comp_isothermal_mass_flux_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_isothermal_mass_flux(500_000.0, 450_000.0, 300.0, 287.050_000_000_000_01, 0.02, 100.0, 0.050_000_000_000_000_003, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isothermal_mass_flux_ratio(r((500_000_i64, 1_i64)), r((450_000_i64, 1_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_isothermal_mass_flux(500_000.0, 450_000.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isothermal_mass_flux_i64(500_000_i64, 450_000_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_isothermal_mass_flux(500_000.0, 450_000.0, 300.0, 287.05, 0.02, 100.0, 0.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isothermal_mass_flux_ratio(r((500_000_i64, 1_i64)), r((450_000_i64, 1_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_isothermal_mass_flux(500_000.0, 450_000.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isothermal_mass_flux_i64(500_000_i64, 450_000_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isothermal_mass_flux_i64(9_007_199_254_740_993_i64, 450_000_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isothermal_mass_flux_ratio(r((1, 0)), r((450_000_i64, 1_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_isothermal_mass_flux_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isothermal_mass_flux_i64(9_007_199_254_740_993_i64, 450_000_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isothermal_mass_flux_ratio(r((1, 0)), r((450_000_i64, 1_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_isothermal_mass_flux_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -1971,27 +2035,28 @@ fn rm_comp_isothermal_outlet_pressure_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_isothermal_outlet_pressure(500_000.0, 117.12, 300.0, 287.050_000_000_000_01, 0.02, 100.0, 0.050_000_000_000_000_003, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isothermal_outlet_pressure_ratio(r((500_000_i64, 1_i64)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_isothermal_outlet_pressure(500_000.0, 117.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isothermal_outlet_pressure_i64(500_000_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_isothermal_outlet_pressure(500_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isothermal_outlet_pressure_ratio(r((500_000_i64, 1_i64)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_isothermal_outlet_pressure(500_000.0, 117.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isothermal_outlet_pressure_i64(500_000_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isothermal_outlet_pressure_i64(9_007_199_254_740_993_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isothermal_outlet_pressure_ratio(r((1, 0)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_isothermal_outlet_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isothermal_outlet_pressure_i64(9_007_199_254_740_993_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isothermal_outlet_pressure_ratio(r((1, 0)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_isothermal_outlet_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2003,27 +2068,28 @@ fn rm_comp_isothermal_inlet_pressure_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_isothermal_inlet_pressure(450_000.0, 117.12, 300.0, 287.050_000_000_000_01, 0.02, 100.0, 0.050_000_000_000_000_003, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_isothermal_inlet_pressure_ratio(r((450_000_i64, 1_i64)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_isothermal_inlet_pressure(450_000.0, 117.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_isothermal_inlet_pressure_i64(450_000_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_isothermal_inlet_pressure(450_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_isothermal_inlet_pressure_ratio(r((450_000_i64, 1_i64)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_isothermal_inlet_pressure(450_000.0, 117.0, 300.0, 287.0, 0.0, 100.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_isothermal_inlet_pressure_i64(450_000_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_isothermal_inlet_pressure_i64(9_007_199_254_740_993_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_isothermal_inlet_pressure_ratio(r((1, 0)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_isothermal_inlet_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_isothermal_inlet_pressure_i64(9_007_199_254_740_993_i64, 117_i64, 300_i64, 287_i64, 0_i64, 100_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_isothermal_inlet_pressure_ratio(r((1, 0)), r((2928_i64, 25_i64)), r((300_i64, 1_i64)), r((5741_i64, 20_i64)), r((1_i64, 50_i64)), r((100_i64, 1_i64)), r((1_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_isothermal_inlet_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2035,27 +2101,28 @@ fn rm_comp_adiabatic_mass_flux_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_adiabatic_mass_flux(1.399_999_999_999_999_9, 300_000.0, 300.0, 250_000.0, 287.050_000_000_000_01, 16.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_adiabatic_mass_flux_ratio(r((7_i64, 5_i64)), r((300_000_i64, 1_i64)), r((300_i64, 1_i64)), r((250_000_i64, 1_i64)), r((5741_i64, 20_i64)), r((16_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_adiabatic_mass_flux(1.0, 300_000.0, 300.0, 250_000.0, 287.0, 16.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_adiabatic_mass_flux_i64(1_i64, 300_000_i64, 300_i64, 250_000_i64, 287_i64, 16_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_adiabatic_mass_flux(1.4, 300_000.0, 300.0, 250_000.0, 287.05, 16.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_adiabatic_mass_flux_ratio(r((7_i64, 5_i64)), r((300_000_i64, 1_i64)), r((300_i64, 1_i64)), r((250_000_i64, 1_i64)), r((5741_i64, 20_i64)), r((16_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_adiabatic_mass_flux(1.0, 300_000.0, 300.0, 250_000.0, 287.0, 16.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_adiabatic_mass_flux_i64(1_i64, 300_000_i64, 300_i64, 250_000_i64, 287_i64, 16_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_adiabatic_mass_flux_i64(9_007_199_254_740_993_i64, 300_000_i64, 300_i64, 250_000_i64, 287_i64, 16_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_adiabatic_mass_flux_ratio(r((1, 0)), r((300_000_i64, 1_i64)), r((300_i64, 1_i64)), r((250_000_i64, 1_i64)), r((5741_i64, 20_i64)), r((16_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_adiabatic_mass_flux_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_adiabatic_mass_flux_i64(9_007_199_254_740_993_i64, 300_000_i64, 300_i64, 250_000_i64, 287_i64, 16_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_adiabatic_mass_flux_ratio(r((1, 0)), r((300_000_i64, 1_i64)), r((300_i64, 1_i64)), r((250_000_i64, 1_i64)), r((5741_i64, 20_i64)), r((16_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_adiabatic_mass_flux_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2067,28 +2134,29 @@ fn rm_comp_volumetric_flow_at_reference_forms() {
     let mut ratio_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut int_out = [RmRatio { num: 0, den: 1 }; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::pipe_flow::rm_comp_volumetric_flow_at_reference(1.0, 287.050_000_000_000_01, 101_325.0, 273.149_999_999_999_98, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_volumetric_flow_at_reference_ratio(r((1_i64, 1_i64)), r((5741_i64, 20_i64)), r((101_325_i64, 1_i64)), r((5463_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::pipe_flow::rm_comp_volumetric_flow_at_reference(1.0, 287.0, 101_325.0, 273.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_volumetric_flow_at_reference_i64(1_i64, 287_i64, 101_325_i64, 273_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::pipe_flow::rm_comp_volumetric_flow_at_reference(1.0, 287.05, 101_325.0, 273.15, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_volumetric_flow_at_reference_ratio(r((1_i64, 1_i64)), r((5741_i64, 20_i64)), r((101_325_i64, 1_i64)), r((5463_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::pipe_flow::rm_comp_volumetric_flow_at_reference(1.0, 287.0, 101_325.0, 273.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_volumetric_flow_at_reference_i64(1_i64, 287_i64, 101_325_i64, 273_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!((ratio_out[0].num, ratio_out[0].den), (10_454_361, 13_510_000));
     assert_eq!((int_out[0].num, int_out[0].den), (3731, 4825));
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_volumetric_flow_at_reference_i64(9_007_199_254_740_993_i64, 287_i64, 101_325_i64, 273_i64, int_out.as_mut_ptr(), detail);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_volumetric_flow_at_reference_i64(9_007_199_254_740_993_i64, 287_i64, 101_325_i64, 273_i64, int_out.as_mut_ptr(), detail) };
         // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.
-        assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
-        let zero = c::number_forms::rm_comp_volumetric_flow_at_reference_ratio(r((1, 0)), r((5741_i64, 20_i64)), r((101_325_i64, 1_i64)), r((5463_i64, 20_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::pipe_flow::rm_comp_volumetric_flow_at_reference_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_volumetric_flow_at_reference_ratio(r((1, 0)), r((5741_i64, 20_i64)), r((101_325_i64, 1_i64)), r((5463_i64, 20_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::pipe_flow::rm_comp_volumetric_flow_at_reference_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2100,27 +2168,28 @@ fn rm_comp_prandtl_meyer_angle_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_prandtl_meyer_angle(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_prandtl_meyer_angle_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_prandtl_meyer_angle(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_prandtl_meyer_angle_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_prandtl_meyer_angle(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_prandtl_meyer_angle_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_prandtl_meyer_angle(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_prandtl_meyer_angle_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_prandtl_meyer_angle_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_prandtl_meyer_angle_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_prandtl_meyer_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_prandtl_meyer_angle_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_prandtl_meyer_angle_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_prandtl_meyer_angle_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2132,27 +2201,28 @@ fn rm_comp_prandtl_meyer_max_angle_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_prandtl_meyer_max_angle(1.399_999_999_999_999_9, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_prandtl_meyer_max_angle_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_prandtl_meyer_max_angle(1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_prandtl_meyer_max_angle_i64(1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_prandtl_meyer_max_angle(1.4, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_prandtl_meyer_max_angle_ratio(r((7_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_prandtl_meyer_max_angle(1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_prandtl_meyer_max_angle_i64(1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_prandtl_meyer_max_angle_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_prandtl_meyer_max_angle_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_prandtl_meyer_max_angle_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_prandtl_meyer_max_angle_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_prandtl_meyer_max_angle_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_prandtl_meyer_max_angle_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2164,27 +2234,28 @@ fn rm_comp_prandtl_meyer_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_prandtl_meyer_mach(1.399_999_999_999_999_9, 0.5, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_prandtl_meyer_mach_ratio(r((7_i64, 5_i64)), r((1_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_prandtl_meyer_mach(1.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_prandtl_meyer_mach_i64(1_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_prandtl_meyer_mach(1.4, 0.5, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_prandtl_meyer_mach_ratio(r((7_i64, 5_i64)), r((1_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_prandtl_meyer_mach(1.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_prandtl_meyer_mach_i64(1_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_prandtl_meyer_mach_i64(9_007_199_254_740_993_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_prandtl_meyer_mach_ratio(r((1, 0)), r((1_i64, 2_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_prandtl_meyer_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_prandtl_meyer_mach_i64(9_007_199_254_740_993_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_prandtl_meyer_mach_ratio(r((1, 0)), r((1_i64, 2_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_prandtl_meyer_mach_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2196,27 +2267,28 @@ fn rm_comp_expansion_fan_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_expansion_fan_mach(1.399_999_999_999_999_9, 2.0, 0.100_000_000_000_000_01, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_expansion_fan_mach_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((1_i64, 10_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_expansion_fan_mach(1.0, 2.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_expansion_fan_mach_i64(1_i64, 2_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_expansion_fan_mach(1.4, 2.0, 0.1, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_expansion_fan_mach_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((1_i64, 10_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_expansion_fan_mach(1.0, 2.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_expansion_fan_mach_i64(1_i64, 2_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_expansion_fan_mach_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_expansion_fan_mach_ratio(r((1, 0)), r((2_i64, 1_i64)), r((1_i64, 10_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_expansion_fan_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_expansion_fan_mach_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_expansion_fan_mach_ratio(r((1, 0)), r((2_i64, 1_i64)), r((1_i64, 10_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_expansion_fan_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2228,27 +2300,28 @@ fn rm_comp_mach_angle_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_mach_angle(2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_mach_angle_ratio(r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_mach_angle(2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_mach_angle_i64(2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_mach_angle(2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_mach_angle_ratio(r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_mach_angle(2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_mach_angle_i64(2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_mach_angle_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_mach_angle_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_mach_angle_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_mach_angle_i64(9_007_199_254_740_993_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_mach_angle_ratio(r((1, 0)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_mach_angle_f32(f32::INFINITY, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2260,27 +2333,28 @@ fn rm_comp_rayleigh_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2292,27 +2366,28 @@ fn rm_comp_rayleigh_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_temperature_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_temperature_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2324,27 +2399,28 @@ fn rm_comp_rayleigh_density_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_density_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_density_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_density_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_density_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_density_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_density_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_density_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_density_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2356,27 +2432,28 @@ fn rm_comp_rayleigh_velocity_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_velocity_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_velocity_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_velocity_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_velocity_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_velocity_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_velocity_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_velocity_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_velocity_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_velocity_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_velocity_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_velocity_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_velocity_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_velocity_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_velocity_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2388,27 +2465,28 @@ fn rm_comp_rayleigh_total_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_total_temperature_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_total_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_total_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_total_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_total_temperature_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_total_temperature_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_total_temperature_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_total_temperature_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_total_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_total_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_total_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_total_temperature_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_total_temperature_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_total_temperature_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2420,27 +2498,28 @@ fn rm_comp_rayleigh_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_total_pressure_ratio(1.399_999_999_999_999_9, 2.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_total_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_total_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_total_pressure_ratio(1.4, 2.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_total_pressure_ratio(1.0, 2.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_total_pressure_ratio_i64(1_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_total_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 2_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_total_pressure_ratio_ratio(r((1, 0)), r((2_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2452,27 +2531,28 @@ fn rm_comp_rayleigh_mach_from_total_temperature_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_mach_from_total_temperature_ratio(1.399_999_999_999_999_9, 0.900_000_000_000_000_02, 0_i32, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_ratio(r((7_i64, 5_i64)), r((9_i64, 10_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_mach_from_total_temperature_ratio(1.0, 1.0, 0_i32, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(1_i64, 1_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_mach_from_total_temperature_ratio(1.4, 0.9, 0_i32, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_ratio(r((7_i64, 5_i64)), r((9_i64, 10_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_mach_from_total_temperature_ratio(1.0, 1.0, 0_i32, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(1_i64, 1_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(9_007_199_254_740_993_i64, 1_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_ratio(r((1, 0)), r((9_i64, 10_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_mach_from_total_temperature_ratio_f32(f32::INFINITY, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_i64(9_007_199_254_740_993_i64, 1_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_temperature_ratio_ratio(r((1, 0)), r((9_i64, 10_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_mach_from_total_temperature_ratio_f32(f32::INFINITY, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2484,27 +2564,28 @@ fn rm_comp_rayleigh_mach_from_total_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_mach_from_total_pressure_ratio(1.399_999_999_999_999_9, 1.100_000_000_000_000_1, 1_i32, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((11_i64, 10_i64)), 1_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_mach_from_total_pressure_ratio(1.0, 1.0, 1_i32, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(1_i64, 1_i64, 1_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_mach_from_total_pressure_ratio(1.4, 1.1, 1_i32, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(r((7_i64, 5_i64)), r((11_i64, 10_i64)), 1_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_mach_from_total_pressure_ratio(1.0, 1.0, 1_i32, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(1_i64, 1_i64, 1_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, 1_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((11_i64, 10_i64)), 1_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1_i32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, 1_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_total_pressure_ratio_ratio(r((1, 0)), r((11_i64, 10_i64)), 1_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_mach_from_total_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1_i32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2516,27 +2597,28 @@ fn rm_comp_rayleigh_mach_from_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::rm_comp_rayleigh_mach_from_pressure_ratio(1.399_999_999_999_999_9, 0.363_636_363_636_363_65, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_ratio(r((7_i64, 5_i64)), r((4_i64, 11_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::rm_comp_rayleigh_mach_from_pressure_ratio(1.0, 0.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_i64(1_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::rm_comp_rayleigh_mach_from_pressure_ratio(1.4, 0.363_636_363_636_363_65, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_ratio(r((7_i64, 5_i64)), r((4_i64, 11_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::rm_comp_rayleigh_mach_from_pressure_ratio(1.0, 0.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_i64(1_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 0_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_ratio(r((1, 0)), r((4_i64, 11_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::rm_comp_rayleigh_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_i64(9_007_199_254_740_993_i64, 0_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_rayleigh_mach_from_pressure_ratio_ratio(r((1, 0)), r((4_i64, 11_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::rm_comp_rayleigh_mach_from_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2548,27 +2630,28 @@ fn rm_comp_oblique_shock_regular_reflection_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_oblique_shock_regular_reflection(1.399_999_999_999_999_9, 3.0, 0.5, 0_i32, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_oblique_shock_regular_reflection_ratio(r((7_i64, 5_i64)), r((3_i64, 1_i64)), r((1_i64, 2_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_oblique_shock_regular_reflection(1.0, 3.0, 0.0, 0_i32, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_oblique_shock_regular_reflection_i64(1_i64, 3_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_oblique_shock_regular_reflection(1.4, 3.0, 0.5, 0_i32, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_oblique_shock_regular_reflection_ratio(r((7_i64, 5_i64)), r((3_i64, 1_i64)), r((1_i64, 2_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_oblique_shock_regular_reflection(1.0, 3.0, 0.0, 0_i32, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_oblique_shock_regular_reflection_i64(1_i64, 3_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_oblique_shock_regular_reflection_i64(9_007_199_254_740_993_i64, 3_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_oblique_shock_regular_reflection_ratio(r((1, 0)), r((3_i64, 1_i64)), r((1_i64, 2_i64)), 0_i32, ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_oblique_shock_regular_reflection_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_oblique_shock_regular_reflection_i64(9_007_199_254_740_993_i64, 3_i64, 0_i64, 0_i32, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_oblique_shock_regular_reflection_ratio(r((1, 0)), r((3_i64, 1_i64)), r((1_i64, 2_i64)), 0_i32, ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_oblique_shock_regular_reflection_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 0_i32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2580,27 +2663,28 @@ fn rm_comp_end_wall_reflected_shock_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.399_999_999_999_999_9, 1.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.4, 1.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(r((7_i64, 5_i64)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio(1.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_i64(1_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_i64(9_007_199_254_740_993_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_end_wall_reflected_shock_pressure_ratio_ratio(r((1, 0)), r((1_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_end_wall_reflected_shock_pressure_ratio_f32(f32::INFINITY, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2612,27 +2696,28 @@ fn rm_comp_shock_polar_velocity_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_shock_polar_velocity(1.399_999_999_999_999_9, 2.0, 0.800_000_000_000_000_04, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_shock_polar_velocity_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_shock_polar_velocity(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_shock_polar_velocity_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_shock_polar_velocity(1.4, 2.0, 0.8, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_shock_polar_velocity_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_shock_polar_velocity(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_shock_polar_velocity_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_shock_polar_velocity_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_shock_polar_velocity_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_shock_polar_velocity_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_shock_polar_velocity_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_shock_polar_velocity_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_shock_polar_velocity_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2644,27 +2729,28 @@ fn rm_comp_shock_polar_pressure_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_shock_polar_pressure(1.399_999_999_999_999_9, 2.0, 0.800_000_000_000_000_04, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_shock_polar_pressure_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_shock_polar_pressure(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_shock_polar_pressure_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_shock_polar_pressure(1.4, 2.0, 0.8, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_shock_polar_pressure_ratio(r((7_i64, 5_i64)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_shock_polar_pressure(1.0, 2.0, 1.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_shock_polar_pressure_i64(1_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_shock_polar_pressure_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_shock_polar_pressure_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_shock_polar_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_shock_polar_pressure_i64(9_007_199_254_740_993_i64, 2_i64, 1_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_shock_polar_pressure_ratio(r((1, 0)), r((2_i64, 1_i64)), r((4_i64, 5_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_shock_polar_pressure_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2676,27 +2762,28 @@ fn rm_comp_vibrational_gamma_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_vibrational_gamma(1.399_999_999_999_999_9, 3055.0, 1500.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_vibrational_gamma_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_vibrational_gamma(1.0, 3055.0, 1500.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_vibrational_gamma_i64(1_i64, 3055_i64, 1500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_vibrational_gamma(1.4, 3055.0, 1500.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_vibrational_gamma_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_vibrational_gamma(1.0, 3055.0, 1500.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_vibrational_gamma_i64(1_i64, 3055_i64, 1500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_vibrational_gamma_i64(9_007_199_254_740_993_i64, 3055_i64, 1500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_vibrational_gamma_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_vibrational_gamma_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_vibrational_gamma_i64(9_007_199_254_740_993_i64, 3055_i64, 1500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_vibrational_gamma_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((1500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_vibrational_gamma_f32(f32::INFINITY, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2708,27 +2795,28 @@ fn rm_comp_vibrational_isentropic_mach_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_vibrational_isentropic_mach(1.399_999_999_999_999_9, 3055.0, 1000.0, 300.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_vibrational_isentropic_mach_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((1000_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_vibrational_isentropic_mach(1.0, 3055.0, 1000.0, 300.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_vibrational_isentropic_mach_i64(1_i64, 3055_i64, 1000_i64, 300_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_vibrational_isentropic_mach(1.4, 3055.0, 1000.0, 300.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_vibrational_isentropic_mach_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((1000_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_vibrational_isentropic_mach(1.0, 3055.0, 1000.0, 300.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_vibrational_isentropic_mach_i64(1_i64, 3055_i64, 1000_i64, 300_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_vibrational_isentropic_mach_i64(9_007_199_254_740_993_i64, 3055_i64, 1000_i64, 300_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_vibrational_isentropic_mach_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((1000_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_vibrational_isentropic_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_vibrational_isentropic_mach_i64(9_007_199_254_740_993_i64, 3055_i64, 1000_i64, 300_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_vibrational_isentropic_mach_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((1000_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_vibrational_isentropic_mach_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2740,27 +2828,28 @@ fn rm_comp_vibrational_isentropic_pressure_ratio_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_vibrational_isentropic_pressure_ratio(1.399_999_999_999_999_9, 3055.0, 500.0, 500.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((500_i64, 1_i64)), r((500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_vibrational_isentropic_pressure_ratio(1.0, 3055.0, 500.0, 500.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_i64(1_i64, 3055_i64, 500_i64, 500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_vibrational_isentropic_pressure_ratio(1.4, 3055.0, 500.0, 500.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((500_i64, 1_i64)), r((500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_vibrational_isentropic_pressure_ratio(1.0, 3055.0, 500.0, 500.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_i64(1_i64, 3055_i64, 500_i64, 500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_i64(9_007_199_254_740_993_i64, 3055_i64, 500_i64, 500_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((500_i64, 1_i64)), r((500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_vibrational_isentropic_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_i64(9_007_199_254_740_993_i64, 3055_i64, 500_i64, 500_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_vibrational_isentropic_pressure_ratio_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((500_i64, 1_i64)), r((500_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_vibrational_isentropic_pressure_ratio_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }
 
 #[rustfmt::skip]
@@ -2772,25 +2861,26 @@ fn rm_comp_vibrational_normal_shock_forms() {
     let mut ratio_out = [0.0; 6];
     let mut int_out = [0.0; 6];
     let mut plain_int = [0.0_f64; 6];
-    // SAFETY: each output has room for the values of the function; `detail` is valid.
-    unsafe {
-        let a = c::x28::rm_comp_vibrational_normal_shock(1.399_999_999_999_999_9, 3055.0, 5.0, 300.0, plain.as_mut_ptr(), detail);
-        assert_eq!(a, RM_COMP_OK);
-        let b = c::number_forms::rm_comp_vibrational_normal_shock_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((5_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(b, RM_COMP_OK);
-        let d = c::x28::rm_comp_vibrational_normal_shock(1.0, 3055.0, 5.0, 300.0, plain_int.as_mut_ptr(), detail);
-        let e = c::number_forms::rm_comp_vibrational_normal_shock_i64(1_i64, 3055_i64, 5_i64, 300_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let a = unsafe { c::x28::rm_comp_vibrational_normal_shock(1.4, 3055.0, 5.0, 300.0, plain.as_mut_ptr(), detail) };
+    assert_eq!(a, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let b = unsafe { c::number_forms::rm_comp_vibrational_normal_shock_ratio(r((7_i64, 5_i64)), r((3055_i64, 1_i64)), r((5_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(b, RM_COMP_OK);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let d = unsafe { c::x28::rm_comp_vibrational_normal_shock(1.0, 3055.0, 5.0, 300.0, plain_int.as_mut_ptr(), detail) };
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let e = unsafe { c::number_forms::rm_comp_vibrational_normal_shock_i64(1_i64, 3055_i64, 5_i64, 300_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);
     assert_eq!(ratio_out[0].to_bits(), plain[0].to_bits());
     assert_eq!(int_out[0].to_bits(), plain_int[0].to_bits());
-    // SAFETY: as above.
-    unsafe {
-        let big = c::number_forms::rm_comp_vibrational_normal_shock_i64(9_007_199_254_740_993_i64, 3055_i64, 5_i64, 300_i64, int_out.as_mut_ptr(), detail);
-        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
-        let zero = c::number_forms::rm_comp_vibrational_normal_shock_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((5_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail);
-        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
-        let wide = c::x28::rm_comp_vibrational_normal_shock_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail);
-        assert_ne!(wide, RM_COMP_OK);
-    }
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let big = unsafe { c::number_forms::rm_comp_vibrational_normal_shock_i64(9_007_199_254_740_993_i64, 3055_i64, 5_i64, 300_i64, int_out.as_mut_ptr(), detail) };
+    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let zero = unsafe { c::number_forms::rm_comp_vibrational_normal_shock_ratio(r((1, 0)), r((3055_i64, 1_i64)), r((5_i64, 1_i64)), r((300_i64, 1_i64)), ratio_out.as_mut_ptr(), detail) };
+    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);
+    // SAFETY: each output has room for the values of the function; `detail` is null.
+    let wide = unsafe { c::x28::rm_comp_vibrational_normal_shock_f32(f32::INFINITY, 1.0_f32, 1.0_f32, 1.0_f32, f32_out.as_mut_ptr(), detail) };
+    assert_ne!(wide, RM_COMP_OK);
 }

@@ -249,7 +249,7 @@ def whole_literal(n: int) -> str:
 
 
 def float_literal(x: float) -> str:
-    text = f"{x:.17g}" if "e" not in repr(x) else format(x, "f")
+    text = repr(x) if "e" not in repr(x) else format(x, "f")
     if "." not in text:
         text += ".0"
     whole, _, fraction = text.partition(".")
@@ -272,7 +272,10 @@ def test_text(items: list[dict]) -> str:
         "use ricemath_fluid_compressible_capi as c;",
         "",
         "fn r(pair: (i64, i64)) -> RmRatio {",
-        "    RmRatio { num: pair.0, den: pair.1 }",
+        "    RmRatio {",
+        "        num: pair.0,",
+        "        den: pair.1,",
+        "    }",
         "}",
         "",
     ]
@@ -308,16 +311,17 @@ def test_text(items: list[dict]) -> str:
         body.append(f"    let mut int_out = {'[' + init + '; 6]' if outtype != 'i32' else init};" if outtype != "i32" else "    let mut int_out = 0;")
         body.append("    let mut plain_int = " + ("0;" if outtype == "i32" else "[0.0_f64; 6];"))
         ptr = lambda var: var if outtype == "i32" and False else (f"&raw mut {var}" if outtype == "i32" else f"{var}.as_mut_ptr()")
-        body.append("    // SAFETY: each output has room for the values of the function; `detail` is valid.")
-        body.append("    unsafe {")
-        body.append(f"        let a = {plain_path}({', '.join(plain_args + [ptr('plain'), 'detail'])});")
-        body.append("        assert_eq!(a, RM_COMP_OK);")
-        body.append(f"        let b = c::number_forms::{name}_ratio({', '.join(ratio_args + [ptr('ratio_out'), 'detail'])});")
-        body.append("        assert_eq!(b, RM_COMP_OK);")
-        body.append(f"        let d = {plain_path}({', '.join(plain_ints + [ptr('plain_int'), 'detail'])});")
-        body.append(f"        let e = c::number_forms::{name}_i64({', '.join(int_args + [ptr('int_out'), 'detail'])});")
-        body.append("        assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);")
-        body.append("    }")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let a = unsafe {{ {plain_path}({', '.join(plain_args + [ptr('plain'), 'detail'])}) }};")
+        body.append("    assert_eq!(a, RM_COMP_OK);")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let b = unsafe {{ c::number_forms::{name}_ratio({', '.join(ratio_args + [ptr('ratio_out'), 'detail'])}) }};")
+        body.append("    assert_eq!(b, RM_COMP_OK);")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let d = unsafe {{ {plain_path}({', '.join(plain_ints + [ptr('plain_int'), 'detail'])}) }};")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let e = unsafe {{ c::number_forms::{name}_i64({', '.join(int_args + [ptr('int_out'), 'detail'])}) }};")
+        body.append("    assert_eq!(d == RM_COMP_OK, e == RM_COMP_OK);")
         if exact:
             expected = exact_value(item["row"], params, values)
             body.append(f"    assert_eq!((ratio_out[0].num, ratio_out[0].den), ({whole_literal(expected.numerator)[:-4]}, {whole_literal(expected.denominator)[:-4]}));")
@@ -337,16 +341,16 @@ def test_text(items: list[dict]) -> str:
         big_args[[i for i, p in enumerate(params) if p[0] == "double"][0]] = whole_literal(BIG)
         zero_args = list(ratio_args)
         zero_args[[i for i, p in enumerate(params) if p[0] == "double"][0]] = "r((1, 0))"
-        body.append("    // SAFETY: as above.")
-        body.append("    unsafe {")
-        body.append(f"        let big = c::number_forms::{name}_i64({', '.join(big_args + [ptr('int_out'), 'detail'])});")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let big = unsafe {{ c::number_forms::{name}_i64({', '.join(big_args + [ptr('int_out'), 'detail'])}) }};")
         if exact:
             body.append("        // 2^53 + 1 is exact here: a value, or the error of a result that does not fit.")
-            body.append("        assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));")
+            body.append("    assert!(big == RM_COMP_OK || [RM_COMP_NO_VALUE, RM_COMP_INVALID_INPUT].contains(&(big % 256)));")
         else:
-            body.append("        assert_eq!(big % 256, RM_COMP_INVALID_INPUT);")
-        body.append(f"        let zero = c::number_forms::{name}_ratio({', '.join(zero_args + [ptr('ratio_out'), 'detail'])});")
-        body.append("        assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);")
+            body.append("    assert_eq!(big % 256, RM_COMP_INVALID_INPUT);")
+        body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+        body.append(f"    let zero = unsafe {{ c::number_forms::{name}_ratio({', '.join(zero_args + [ptr('ratio_out'), 'detail'])}) }};")
+        body.append("    assert_eq!(zero % 256, RM_COMP_INVALID_INPUT);")
         if item["row"]["f32"] != "-":
             f32_args = []
             pos = 0
@@ -359,9 +363,9 @@ def test_text(items: list[dict]) -> str:
                     pos += 1
             f32_out = "&raw mut f32_out" if outtype == "i32" else "f32_out.as_mut_ptr()"
             body.insert(3, "    let mut f32_out = " + ("0;" if outtype == "i32" else "[0.0_f32; 6];"))
-            body.append(f"        let wide = c::{prefix}{name}_f32({', '.join(f32_args + [f32_out, 'detail'])});")
-            body.append("        assert_ne!(wide, RM_COMP_OK);")
-        body.append("    }")
+            body.append("    // SAFETY: each output has room for the values of the function; `detail` is null.")
+            body.append(f"    let wide = unsafe {{ c::{prefix}{name}_f32({', '.join(f32_args + [f32_out, 'detail'])}) }};")
+            body.append("    assert_ne!(wide, RM_COMP_OK);")
         body.append("}")
         out.extend(body)
         out.append("")
