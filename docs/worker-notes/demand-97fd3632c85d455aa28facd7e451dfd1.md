@@ -3,3 +3,4 @@ Resolve the retained packaged-test missing-file failure and pipeline rustdoc gap
 Check the changed files with focused package, documentation, Rust tests and lint steps.
 Do not run the full gate; the factory owns that validation for this run.
 The docs-dependent reason assertion is already excluded from the package; added the missing Usage, Examples and See also sections to all four pipeline inverses. Focused uncertainty tests and the doc checker are next.
+Rustdoc checker, generator freshness, bibliography and formatting checks pass. The first mw-test attempt selected unrelated Python paths; retrying with explicit full selection for the three named Rust targets.
