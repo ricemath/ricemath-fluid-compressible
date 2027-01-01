@@ -2,3 +2,4 @@ Implement JavaScript number forms through the existing binding generator and tab
 Preserve current plain bindings and generated fixtures; add focused coverage and edge tests.
 Run affected generation, language coverage, lint and binding checks; leave the whole gate to the factory.
 Read binding groups and existing generators; prerequisites exist. Implementing generated additions while retaining all plain calls.
+Added a failing number-form smoke test and began table-driven generation. Adjusting declaration parsing for multiline signatures before adding the shared runtime.
