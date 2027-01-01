@@ -2,9 +2,9 @@
 # Visual Basic package: build with warnings as errors, tests, and the example of the page.
 set -euo pipefail
 cd "${BASH_SOURCE[0]%/*}/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
-command -v cargo >/dev/null 2>&1 || { echo "ERROR: Visual Basic: cargo is not installed"; exit 1; }
-command -v python3 >/dev/null 2>&1 || { echo "ERROR: Visual Basic: python3 is not installed"; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
+command -v cargo >/dev/null 2>&1 || { echo "MISSING TOOL: cargo" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 
 echo "Visual Basic: the function table of the page is current"
 python3 -I tools/gen_vb_page.py --check
