@@ -145,7 +145,9 @@ only the original 50 functions. This remaining D5.21 gap is not bypassed. This f
 
 The added ledger test reads docs/sverif at runtime from CARGO_MANIFEST_DIR. When that folder
 is absent from the distributed crate, it prints one skip line and returns. It embeds no
-repository-only document. The added fresh-family inventory test fails against the retained
+repository-only document. Its focused test also passes in the packaged crate with docs absent
+(the isolated package manifest needs its own empty workspace table when unpacked under target/).
+The added fresh-family inventory test fails against the retained
 fresh table; the ledger test fails against the retained followup document.
 
 Focused evidence: tests/compression.rs (5), tests/nozzle.rs (8), tests/pipeline.rs (7),
