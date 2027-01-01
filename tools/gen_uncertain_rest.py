@@ -14,7 +14,9 @@ def signature(module: str, name: str) -> tuple[list[str], int, str]:
     """Read the generic plain function signature, including tuple and struct outputs."""
     text = (ROOT / f"src/{module}.rs").read_text()
     match = re.search(
-        r"\npub fn " + name + r"<T: Float>\((.*?)\) -> Result<(.*?), Error> \{", text, re.DOTALL
+        r"\npub fn " + name + r"<T: Float>\((.*?)\) -> Result<(.*?), Error> \{",
+        text,
+        re.DOTALL,
     )
     if not match:
         msg = f"{module}::{name}: signature not found"
@@ -23,7 +25,13 @@ def signature(module: str, name: str) -> tuple[list[str], int, str]:
     result = match[2]
     fields = {
         "IsothermalFlow<T>": ["mass_flux", "outlet_pressure"],
-        "AdiabaticFlow<T>": ["mass_flux", "mach1", "mach2", "temperature2", "outlet_pressure"],
+        "AdiabaticFlow<T>": [
+            "mass_flux",
+            "mach1",
+            "mach2",
+            "temperature2",
+            "outlet_pressure",
+        ],
     }.get(result, [])
     count = len(fields) or (result.count("T") if result.startswith("(") else 1)
     extract = (
@@ -55,8 +63,13 @@ impl Random {
     }
 }
 fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
-fn m32(v: f64, s: f64) -> Measured<f32> { Measured::new(f32::from_f64(v), f32::from_f64(s)).unwrap() }
-fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M]) {
+fn m32(v: f64, s: f64) -> Measured<f32> {
+    Measured::new(f32::from_f64(v), f32::from_f64(s)).unwrap()
+}
+fn check<const N: usize, const M: usize>(
+    name: &str, x: [f64; N], u: [f64; N],
+    f: impl Fn(&[f64; N]) -> [f64; M], got: [(f64, f64); M],
+) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = ([0.0; M], [0.0; M]);
@@ -71,7 +84,10 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
     for j in 0..M {
         let spread = libm::sqrt((square[j] - sum[j] * sum[j] / n) / (n - 1.0));
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
-        assert!((got[j].1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: result {j}: {} and {spread}", got[j].1);
+        assert!(
+            (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
+            "{name}: result {j}: {} and {spread}", got[j].1,
+        );
     }
 }
 """
@@ -89,9 +105,20 @@ def analytic(name: str, params: list[str], names: str) -> str | None:
     """Use the crate's analytic propagation for the short product and quotient rules."""
     gradients = {
         "compression_power": "[molar_flow, work_per_mol]",
-        "compression_power_mass": "[mass_flow / molar_mass, -work_per_mol * mass_flow / (molar_mass * molar_mass), work_per_mol / molar_mass]",
-        "specific_impulse": "[characteristic_velocity / (196133.0 / 20000.0), thrust_coefficient / (196133.0 / 20000.0)]",
-        "volumetric_flow_at_reference": "[gas_constant * reference_temperature / reference_pressure, mass_flow * reference_temperature / reference_pressure, -mass_flow * gas_constant * reference_temperature / (reference_pressure * reference_pressure), mass_flow * gas_constant / reference_pressure]",
+        "compression_power_mass": (
+            "[mass_flow / molar_mass, -work_per_mol * mass_flow / (molar_mass * "
+            "molar_mass), work_per_mol / molar_mass]"
+        ),
+        "specific_impulse": (
+            "[characteristic_velocity / (196133.0 / 20000.0), thrust_coefficient / "
+            "(196133.0 / 20000.0)]"
+        ),
+        "volumetric_flow_at_reference": (
+            "[gas_constant * reference_temperature / reference_pressure, mass_flow * "
+            "reference_temperature / reference_pressure, -mass_flow * gas_constant * "
+            "reference_temperature / (reference_pressure * reference_pressure), "
+            "mass_flow * gas_constant / reference_pressure]"
+        ),
     }
     if name not in gradients:
         return None
@@ -138,12 +165,17 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
         value = ", ".join(f"{p}.value().to_f64()" for p in params)
         sd = ", ".join(f"{p}.std_dev().to_f64()" for p in params)
         names = ", ".join(f'"{p}"' for p in params)
-        example = ", ".join(f"m({v}, {d})" for v, d in zip(values, deviations, strict=True))
+        example = ", ".join(
+            f"m({v}, {d})" for v, d in zip(values, deviations, strict=True)
+        )
         out = "Uncertain<T>" if count == 1 else f"[Uncertain<T>; {count}]"
         finish = (
-            "let [d] = spread; Ok(Uncertain { value: plain_result[0], std_dev: T::from_f64(d), warning })"
+            "let [d] = spread; Ok(Uncertain { value: plain_result[0], "
+            "std_dev: T::from_f64(d), warning })"
             if count == 1
-            else "let mut out = plain_result.map(|value| Uncertain { value, std_dev: T::ZERO, warning }); for (o, d) in out.iter_mut().zip(spread) { o.std_dev = T::from_f64(d); } Ok(out)"
+            else "let mut out = plain_result.map(|value| Uncertain { "
+            "value, std_dev: T::ZERO, warning }); "
+            "for (o, d) in out.iter_mut().zip(spread) { o.std_dev = T::from_f64(d); } Ok(out)"
         )
         propagation = analytic(name, params, names)
         if propagation is None:
@@ -180,6 +212,11 @@ pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
 {propagation}}}
 """)
+        got = (
+            "[(output.value, output.std_dev)]"
+            if count == 1
+            else "output.map(|r| (r.value, r.std_dev))"
+        )
         tests.append(f"""
 #[test]
 fn {name}_u_agrees_with_monte_carlo() {{
@@ -190,7 +227,7 @@ fn {name}_u_agrees_with_monte_carlo() {{
     let [{", ".join(params)}] = core::array::from_fn(|i| m(x[i], u[i]));
     let output = measured({", ".join(params)}).unwrap();
     let f = |[{", ".join(params)}]: &[f64; {n}]| {{ let r = plain({deref}).unwrap(); [{extract}] }};
-    check("{name}", x, u, f, {"[(output.value, output.std_dev)]" if count == 1 else "output.map(|r| (r.value, r.std_dev))"});
+    check("{name}", x, u, f, {got});
     let [{", ".join(params)}] = core::array::from_fn(|i| m32(x[i], u[i]));
     let output = measured({", ".join(params)}).unwrap();
     let expected = {{ let r = plain({plain}).unwrap(); [{extract}] }};
@@ -202,13 +239,17 @@ fn {name}_u_agrees_with_monte_carlo() {{
 """)
         aliases = {p: f"a{i}" for i, p in enumerate(params)}
         tests[-1] = re.sub(
-            r"\b(" + "|".join(params) + r")\b", lambda m, aliases=aliases: aliases[m[0]], tests[-1]
+            r"\b(" + "|".join(params) + r")\b",
+            lambda m, aliases=aliases: aliases[m[0]],
+            tests[-1],
         )
         number += 1
     tests.append("""
 fn pipeline_input<T: Copy>(x: &[T; 12]) -> fluid::pipeline::PipelineInput<T> {
     let [sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std, _] = *x;
-    fluid::pipeline::PipelineInput { sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std }
+    fluid::pipeline::PipelineInput {
+        sg, t_avg, length, diameter, p1, p2, z_avg, efficiency, viscosity, t_std, p_std
+    }
 }
 """)
     pipeline_tests = []
@@ -224,10 +265,16 @@ fn {name}_u_agrees_with_monte_carlo() {{
     use fluid::pipeline::PipelineFormula;
     let x = [0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0];
     let u = x.map(|v| v * 0.001);
-    for formula in [PipelineFormula::Weymouth, PipelineFormula::PanhandleA, PipelineFormula::PanhandleB, PipelineFormula::SpitzglassHigh, PipelineFormula::Oliphant, PipelineFormula::Fritzsche, PipelineFormula::Muller, PipelineFormula::Igt] {{
+    for formula in [
+        PipelineFormula::Weymouth, PipelineFormula::PanhandleA, PipelineFormula::PanhandleB,
+        PipelineFormula::SpitzglassHigh, PipelineFormula::Oliphant, PipelineFormula::Fritzsche,
+        PipelineFormula::Muller, PipelineFormula::Igt,
+    ] {{
         let input = pipeline_input(&core::array::from_fn(|i| m(x[i], u[i])));
         let r = fluid::pipeline::{name}_u(formula, &input, m(x[11], u[11])).unwrap();
-        let f = |x: &[f64; 12]| [fluid::pipeline::{name}(formula, &pipeline_input(x), x[11]).unwrap()];
+        let f = |x: &[f64; 12]| [
+            fluid::pipeline::{name}(formula, &pipeline_input(x), x[11]).unwrap()
+        ];
         check("{name}", x, u, f, [(r.value, r.std_dev)]);
         let input32 = pipeline_input(&core::array::from_fn(|i| m32(x[i], u[i])));
         let plain32 = pipeline_input(&x.map(f32::from_f64));
@@ -249,7 +296,7 @@ fn {name}_u_agrees_with_monte_carlo() {{
         if path.startswith("tests/"):
             body = body.replace(CRATE + "::", "fluid::")
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+            ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=re.sub(r"\b(\d{5,})(\.\d*)?|\b(\d+)\.(\d{5,})", grouped, body),
             capture_output=True,
             text=True,
