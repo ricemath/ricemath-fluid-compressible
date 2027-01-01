@@ -7,6 +7,15 @@ assert.equal(typeof flow.f64.isentropicTemperatureRatioF32, "function");
 assert.equal(typeof flow.f64.isentropicTemperatureRatioRatio, "function");
 assert.throws(() => flow.f64.isentropicTemperatureRatioRatio(9007199254740993n, 2n), CompressibleError);
 
+
+
+/** @param {any} value @returns {any} */
+function single(value) {
+  if (typeof value === "number") return Math.fround(value);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, single(v)]));
+  return value;
+}
+
 // @generated number forms examples
 const examples = [
   ["", "fannoTemperatureRatio", [7/5, 2/1], [{num: 7n, den: 5n}, {num: 2n, den: 1n}], [0, 1], "rounded", null],
@@ -101,3 +110,64 @@ const examples = [
   ["compression", "compressionPowerMass", [1000/1, 1/2, 2/1], [{num: 1000n, den: 1n}, {num: 1n, den: 2n}, {num: 2n, den: 1n}], [0, 1, 2], "exact", {num: 4000n, den: 1n}],
 ];
 // end number forms examples
+
+let calls = 0;
+for (const [group, name, args, ratios, indices, ratio, exact] of examples) {
+  const base = group ? flow[group] : flow;
+  for (const precision of ["f64", "f32"]) {
+    assert.equal(typeof base[precision][name + "F32"], "function", name);
+    assert.deepEqual(base[precision][name + "F32"](...args), single(base.f32[name](...args.map(single))), name + "F32");
+    calls++;
+    if (ratio === "-") {
+      assert.equal(base[precision][name + "Ratio"], undefined, name);
+      continue;
+    }
+    const numbers = ratios.map((v, i) => indices.includes(i) ? Number(v.num) / Number(v.den) : v);
+    assert.deepEqual(base[precision][name + "Ratio"](...ratios), exact ?? base.f64[name](...numbers), name + "Ratio");
+    const integers = ratios.map((v, i) => indices.includes(i) ? v.num / v.den : v);
+    const integerNumbers = integers.map((v) => typeof v === "bigint" ? Number(v) : v);
+    // Truncated table examples may leave the physical domain; both routes must agree on the error.
+    let expected;
+    try { expected = base.f64[name](...integerNumbers); } catch (error) {
+      assert.throws(() => base[precision][name + "Ratio"](...integers), (e) => e instanceof CompressibleError && e.status === error.status);
+    }
+    if (expected !== undefined) {
+      const got = base[precision][name + "Ratio"](...integers);
+      if (!exact) assert.deepEqual(got, expected, name + " integer");
+      else assert.equal(Number(got.num) / Number(got.den), expected);
+    }
+    const bad = [...ratios];
+    bad[indices[0]] = 9007199254740993n;
+    if (!exact) assert.throws(() => base[precision][name + "Ratio"](...bad), /losing an integer/, name);
+    bad[indices[0]] = { num: 1n, den: 0n };
+    assert.throws(() => base[precision][name + "Ratio"](...bad), /denominator/, name);
+    bad[indices[0]] = 1n << 63n;
+    assert.throws(() => base[precision][name + "Ratio"](...bad), /64-bit/, name);
+    calls += 4;
+  }
+}
+
+// Read the authoritative table independently: a missing generated case or binding is a failure.
+const table = readFileSync(new URL("../../docs/number-forms.tsv", import.meta.url), "utf8").trim().split("\n");
+const header = table.shift().split("\t");
+const page = readFileSync(new URL("../js/README.md", import.meta.url), "utf8");
+const compact = (s) => s.replaceAll("_", "").toLowerCase();
+for (const line of table) {
+  const row = Object.fromEntries(line.split("\t").map((v, i) => [header[i], v]));
+  const matching = examples.find(([group, name]) => compact(name) === compact(row.function)
+    || (group === "nozzle" && compact("nozzle_" + name) === compact(row.function)));
+  if (!matching) assert.ok(page.includes("`" + row.function + "`"), "undocumented omission: " + row.function);
+}
+const pipelineInput = { sg: 0.6, tAvg: 288.7, length: 1000, diameter: 0.3, p1: 1e6, p2: 9e5 };
+for (const name of ["flow", "flowAll", "inletPressure", "outletPressure", "length", "diameter"]) {
+  const args = name === "flowAll" ? [pipelineInput] : name === "flow" ? ["weymouth", pipelineInput] : ["weymouth", pipelineInput, 1];
+  assert.deepEqual(flow.pipeline.f64[name + "F32"](...args), single(flow.pipeline.f32[name](...args.map(single))));
+  assert.equal(flow.pipeline.f64[name + "Ratio"], undefined);
+}
+assert.throws(() => flow.f64.isentropicTemperatureRatioF32(1.4, Number.MAX_VALUE), CompressibleError);
+assert.deepEqual(flow.compression.f64.compressionPowerRatio(9007199254740993n, 1n), { num: 9007199254740993n, den: 1n });
+assert.deepEqual(flow.compression.f64.compressionPowerRatio({num: -6n, den: -4n}, 2n), {num: 3n, den: 1n});
+assert.equal(flow.f64.isentropicTemperatureRatioRatio({num: 14n, den: 10n}, 2n), flow.f64.isentropicTemperatureRatio(1.4, 2));
+assert.throws(() => flow.f64.isentropicTemperatureRatioRatio(1.4, 2n), CompressibleError);
+assert.throws(() => flow.f64.isentropicTemperatureRatioRatio(7n, 2n, 1n), /argument count/);
+console.log(`wasm number forms: ${calls} example and edge calls; table coverage good`);
