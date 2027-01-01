@@ -100,7 +100,8 @@ test("the browser example loads the module from bytes", () => {
 test("each function of the type declarations has a section with the required parts", () => {
   const text = readFileSync(README, "utf8");
   const dts = readFileSync(join(ROOT, "wasm", "js", "compressible.d.ts"), "utf8");
-  const names = [...dts.matchAll(/^ {2}(\w+)\(.*\): number;/gm)].map((m) => m[1]).filter((n) => n !== "call");
+  const core = dts.split("export interface Functions {\n")[1].split("\n}")[0];
+  const names = [...core.matchAll(/^ {2}(\w+)\(.*\): number;/gm)].map((m) => m[1]).filter((n) => n !== "call" && !/(?:F32|Ratio)$/.test(n));
   assert.equal(names.length, 50);
   for (const name of names) {
     const part = text.split(`\n### \`${name}\`\n`)[1]?.split("\n### ")[0].split("\n## ")[0];

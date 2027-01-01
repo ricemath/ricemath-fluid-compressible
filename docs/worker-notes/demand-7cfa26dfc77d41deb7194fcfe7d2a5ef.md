@@ -5,3 +5,4 @@ Read binding groups and existing generators; prerequisites exist. Implementing g
 Added a failing number-form smoke test and began table-driven generation. Adjusting declaration parsing for multiline signatures before adding the shared runtime.
 Generated all existing scalar and record bindings. Example/edge tests reached independent table coverage; adding documented omissions, Excel reasons, and gate checks.
 Focused number-form and declaration tests pass. Running original fixture replay, measured/pipe/nozzle checks, workspace fmt/clippy, and lint scripts; tightening wasm ratio coverage so future missing forms cannot hide behind deferred-language rules.
+All 13,262 original fixture rows retain equal bits; measured, pipe and nozzle/pipeline tests pass. fmt/clippy and lint policy checks passed. Updating existing README member selection for the new forms, then rerunning integration checks.

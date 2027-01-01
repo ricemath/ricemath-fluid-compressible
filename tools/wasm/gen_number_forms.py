@@ -161,7 +161,10 @@ def outputs() -> dict[Path, str]:
         "const NUMBER_FORMS = [\n" + "\n".join(metadata) + "\n];",
     )
     test = region(test, "examples", "const examples = [\n" + "\n".join(cases) + "\n];")
-    banner = "// @generated number-form regions: tools/wasm/gen_number_forms.py; other code is maintained by hand.\n"
+    banner = (
+        "// @generated number-form regions: tools/wasm/gen_number_forms.py; "
+        "other code is maintained by hand.\n"
+    )
     return {
         p: text if text.startswith(banner) else banner + text
         for p, text in {JS: js, DTS: dts, TEST: test}.items()
