@@ -66,7 +66,7 @@ def scan_src(root: Path) -> dict[str, str]:
     found: dict[str, str] = {}
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root).as_posix()
-        if not rel.startswith(SKIP_FILES):
+        if rel == "src/generated/uncertain_rest.rs" or not rel.startswith(SKIP_FILES):
             scan_file(path.read_text(), rel, found)
     return found
 

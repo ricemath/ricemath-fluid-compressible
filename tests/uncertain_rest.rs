@@ -55,8 +55,8 @@ fn check<const N: usize, const M: usize>(
 fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::isentropic_t_rise_compression_u(
         m(300.0, 0.3),
-        m(100000.0, 100.0),
-        m(500000.0, 500.0),
+        m(100_000.0, 100.0),
+        m(500_000.0, 500.0),
         m(1.4, 0.0014),
         m(0.8, 0.0008),
     )
@@ -70,7 +70,7 @@ fn isentropic_t_rise_compression_u_agrees_with_monte_carlo() {
     };
     check(
         "isentropic_t_rise_compression",
-        [300.0, 100000.0, 500000.0, 1.4, 0.8],
+        [300.0, 100_000.0, 500_000.0, 1.4, 0.8],
         [0.3, 100.0, 500.0, 0.0014, 0.0008],
         f,
         [(r.value, r.std_dev)],
@@ -259,12 +259,12 @@ fn choked_flow_parameter_u_agrees_with_monte_carlo() {
 #[test]
 fn mass_flow_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::mass_flow_u(
-        m(0.001, 0.000001),
+        m(0.001, 0.000_001),
         m(0.6, 0.0006),
-        m(1000000.0, 1000.0),
+        m(1_000_000.0, 1000.0),
         m(300.0, 0.3),
         m(1.4, 0.0014),
-        m(287.05, 0.28705),
+        m(287.05, 0.287_05),
     )
     .unwrap();
     let f = |[area, mach, p0, t0, k, r]: &[f64; 6]| {
@@ -274,8 +274,8 @@ fn mass_flow_u_agrees_with_monte_carlo() {
     };
     check(
         "mass_flow",
-        [0.001, 0.6, 1000000.0, 300.0, 1.4, 287.05],
-        [0.000001, 0.0006, 1000.0, 0.3, 0.0014, 0.28705],
+        [0.001, 0.6, 1_000_000.0, 300.0, 1.4, 287.05],
+        [0.000_001, 0.0006, 1000.0, 0.3, 0.0014, 0.287_05],
         f,
         [(r.value, r.std_dev)],
     );
@@ -285,10 +285,10 @@ fn mass_flow_u_agrees_with_monte_carlo() {
 fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::throat_area_for_mass_flow_u(
         m(2.3, 0.0023),
-        m(1000000.0, 1000.0),
+        m(1_000_000.0, 1000.0),
         m(300.0, 0.3),
         m(1.4, 0.0014),
-        m(287.05, 0.28705),
+        m(287.05, 0.287_05),
     )
     .unwrap();
     let f = |[mdot, p0, t0, k, r]: &[f64; 5]| {
@@ -299,8 +299,8 @@ fn throat_area_for_mass_flow_u_agrees_with_monte_carlo() {
     };
     check(
         "throat_area_for_mass_flow",
-        [2.3, 1000000.0, 300.0, 1.4, 287.05],
-        [0.0023, 1000.0, 0.3, 0.0014, 0.28705],
+        [2.3, 1_000_000.0, 300.0, 1.4, 287.05],
+        [0.0023, 1000.0, 0.3, 0.0014, 0.287_05],
         f,
         [(r.value, r.std_dev)],
     );
@@ -464,13 +464,13 @@ fn isothermal_choke_pressure_ratio_u_agrees_with_monte_carlo() {
 #[test]
 fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::isothermal_outlet_pressure_u(
-        m(500000.0, 500.0),
-        m(117.12, 0.11712),
+        m(500_000.0, 500.0),
+        m(117.12, 0.117_12),
         m(300.0, 0.3),
-        m(287.05, 0.28705),
-        m(0.02, 0.00002),
+        m(287.05, 0.287_05),
+        m(0.02, 0.000_02),
         m(100.0, 0.1),
-        m(0.05, 0.00005),
+        m(0.05, 0.000_05),
     )
     .unwrap();
     let f = |[
@@ -496,8 +496,8 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
     };
     check(
         "isothermal_outlet_pressure",
-        [500000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05],
-        [500.0, 0.11712, 0.3, 0.28705, 0.00002, 0.1, 0.00005],
+        [500_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05],
+        [500.0, 0.117_12, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05],
         f,
         [(r.value, r.std_dev)],
     );
@@ -506,13 +506,13 @@ fn isothermal_outlet_pressure_u_agrees_with_monte_carlo() {
 #[test]
 fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::isothermal_inlet_pressure_u(
-        m(450000.0, 450.0),
-        m(117.12, 0.11712),
+        m(450_000.0, 450.0),
+        m(117.12, 0.117_12),
         m(300.0, 0.3),
-        m(287.05, 0.28705),
-        m(0.02, 0.00002),
+        m(287.05, 0.287_05),
+        m(0.02, 0.000_02),
         m(100.0, 0.1),
-        m(0.05, 0.00005),
+        m(0.05, 0.000_05),
     )
     .unwrap();
     let f = |[
@@ -538,8 +538,8 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
     };
     check(
         "isothermal_inlet_pressure",
-        [450000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05],
-        [450.0, 0.11712, 0.3, 0.28705, 0.00002, 0.1, 0.00005],
+        [450_000.0, 117.12, 300.0, 287.05, 0.02, 100.0, 0.05],
+        [450.0, 0.117_12, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05],
         f,
         [(r.value, r.std_dev)],
     );
@@ -549,9 +549,9 @@ fn isothermal_inlet_pressure_u_agrees_with_monte_carlo() {
 fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::volumetric_flow_at_reference_u(
         m(1.0, 0.001),
-        m(287.05, 0.28705),
-        m(101325.0, 101.325),
-        m(273.15, 0.27315),
+        m(287.05, 0.287_05),
+        m(101_325.0, 101.325),
+        m(273.15, 0.273_15),
     )
     .unwrap();
     let f = |[
@@ -571,8 +571,8 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
     };
     check(
         "volumetric_flow_at_reference",
-        [1.0, 287.05, 101325.0, 273.15],
-        [0.001, 0.28705, 101.325, 0.27315],
+        [1.0, 287.05, 101_325.0, 273.15],
+        [0.001, 0.287_05, 101.325, 0.273_15],
         f,
         [(r.value, r.std_dev)],
     );
@@ -581,13 +581,13 @@ fn volumetric_flow_at_reference_u_agrees_with_monte_carlo() {
 #[test]
 fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::isothermal_mass_flux_u(
-        m(500000.0, 500.0),
-        m(450000.0, 450.0),
+        m(500_000.0, 500.0),
+        m(450_000.0, 450.0),
         m(300.0, 0.3),
-        m(287.05, 0.28705),
-        m(0.02, 0.00002),
+        m(287.05, 0.287_05),
+        m(0.02, 0.000_02),
         m(100.0, 0.1),
-        m(0.05, 0.00005),
+        m(0.05, 0.000_05),
     )
     .unwrap();
     let f = |[
@@ -613,8 +613,8 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
     };
     check(
         "isothermal_mass_flux",
-        [500000.0, 450000.0, 300.0, 287.05, 0.02, 100.0, 0.05],
-        [500.0, 450.0, 0.3, 0.28705, 0.00002, 0.1, 0.00005],
+        [500_000.0, 450_000.0, 300.0, 287.05, 0.02, 100.0, 0.05],
+        [500.0, 450.0, 0.3, 0.287_05, 0.000_02, 0.1, 0.000_05],
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
@@ -624,10 +624,10 @@ fn isothermal_mass_flux_u_agrees_with_monte_carlo() {
 fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
     let r = ricemath_fluid_compressible::uncertain_rest::adiabatic_mass_flux_u(
         m(1.4, 0.0014),
-        m(300000.0, 300.0),
+        m(300_000.0, 300.0),
         m(300.0, 0.3),
-        m(250000.0, 250.0),
-        m(287.05, 0.28705),
+        m(250_000.0, 250.0),
+        m(287.05, 0.287_05),
         m(16.0, 0.016),
     )
     .unwrap();
@@ -651,8 +651,8 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
     };
     check(
         "adiabatic_mass_flux",
-        [1.4, 300000.0, 300.0, 250000.0, 287.05, 16.0],
-        [0.0014, 300.0, 0.3, 250.0, 0.28705, 0.016],
+        [1.4, 300_000.0, 300.0, 250_000.0, 287.05, 16.0],
+        [0.0014, 300.0, 0.3, 250.0, 0.287_05, 0.016],
         f,
         r.map(|r| (r.value, r.std_dev)),
     );
@@ -662,7 +662,7 @@ fn adiabatic_mass_flux_u_agrees_with_monte_carlo() {
 fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
     use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
     let x = [
-        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+        0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
     let u = x.map(|v| v * 0.001);
     for formula in [
@@ -734,7 +734,7 @@ fn pipeline_inlet_pressure_u_agrees_with_monte_carlo() {
 fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
     use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
     let x = [
-        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+        0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
     let u = x.map(|v| v * 0.001);
     for formula in [
@@ -808,7 +808,7 @@ fn pipeline_outlet_pressure_u_agrees_with_monte_carlo() {
 fn pipeline_length_u_agrees_with_monte_carlo() {
     use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
     let x = [
-        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+        0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
     let u = x.map(|v| v * 0.001);
     for formula in [
@@ -880,7 +880,7 @@ fn pipeline_length_u_agrees_with_monte_carlo() {
 fn pipeline_diameter_u_agrees_with_monte_carlo() {
     use ricemath_fluid_compressible::pipeline::{PipelineFormula, PipelineInput};
     let x = [
-        0.6, 300.0, 1000.0, 0.3, 500000.0, 400000.0, 0.9, 0.9, 0.00001, 288.7, 101325.0, 2.0,
+        0.6, 300.0, 1000.0, 0.3, 500_000.0, 400_000.0, 0.9, 0.9, 0.000_01, 288.7, 101_325.0, 2.0,
     ];
     let u = x.map(|v| v * 0.001);
     for formula in [

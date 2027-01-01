@@ -75,6 +75,38 @@ fn check<const N: usize, const M: usize>(name: &str, x: [f64; N], u: [f64; N], f
 """
 
 
+def grouped(match: re.Match[str]) -> str:
+    """Group the integral and fractional parts of long Rust literals."""
+    text = match[0]
+    integer, dot, fraction = text.partition(".")
+    fraction = "_".join(fraction[i : i + 3] for i in range(0, len(fraction), 3))
+    return f"{int(integer):_}" + dot + fraction
+
+
+def analytic(name: str, params: list[str], names: str) -> str | None:
+    """Use the crate's analytic propagation for the short product and quotient rules."""
+    gradients = {
+        "compression_power": "[molar_flow, work_per_mol]",
+        "compression_power_mass": "[mass_flow / molar_mass, -work_per_mol * mass_flow / (molar_mass * molar_mass), work_per_mol / molar_mass]",
+        "specific_impulse": "[characteristic_velocity / (196133.0 / 20000.0), thrust_coefficient / (196133.0 / 20000.0)]",
+        "volumetric_flow_at_reference": "[gas_constant * reference_temperature / reference_pressure, mass_flow * reference_temperature / reference_pressure, -mass_flow * gas_constant * reference_temperature / (reference_pressure * reference_pressure), mass_flow * gas_constant / reference_pressure]",
+    }
+    if name not in gradients:
+        return None
+    limits = ["Some((0.0, true))"] * len(params)
+    if name == "specific_impulse":
+        limits[0] = "None"
+    if name == "volumetric_flow_at_reference":
+        limits[0] = "Some((0.0, false))"
+    return f"""
+    let inputs = [{", ".join(params)}];
+    let [{", ".join(params)}] = inputs.map(|m| m.value().to_f64());
+    Ok(crate::uncertain::finish(plain_result[0], {gradients[name]},
+        inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None,
+        [{names}], [{", ".join(limits)}])?.output)
+"""
+
+
 def main() -> int:
     """Render wrappers and tests from their reproducible input examples."""
     source = [
@@ -111,11 +143,21 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
             if count == 1
             else "let mut out = plain_result.map(|value| Uncertain { value, std_dev: T::ZERO, warning }); for (o, d) in out.iter_mut().zip(spread) { o.std_dev = T::from_f64(d); } Ok(out)"
         )
+        propagation = analytic(name, params, names)
+        if propagation is None:
+            propagation = f"""
+    let (spread, warning) = std_devs(
+        |[{", ".join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
+        &[{names}], &[{value}], &[{sd}],
+    )?;
+    {finish}
+"""
         source.append(f"""
 /// [`{name}`](crate::{path}) for independent measured inputs.
 ///
 /// Units, ranges and the order of returned real fields follow the plain function.
-/// Discrete fields are omitted. Slopes are checked central differences.
+/// Discrete fields are omitted. Product rules use analytic derivatives; other
+/// slopes are checked central differences.
 /// Precision: plain value in caller precision, slopes in f64 with one rounding.
 ///
 /// # Errors
@@ -128,14 +170,13 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// let r = {CRATE}::uncertain_rest::{name}_u({example}).unwrap();
 /// assert!({"r" if count == 1 else "r[0]"}.std_dev >= 0.0);
 /// ```
+///
+/// # References
+///
+/// - Same method as `{name}`.
 pub fn {name}_u<T: Float>({args}) -> Result<{out}, UncertainError> {{
     let plain_result = {{ let r = crate::{path}({plain})?; [{extract}] }};
-    let (spread, warning) = std_devs(
-        |[{", ".join(params)}]: &[f64; {n}]| crate::{path}({deref}).ok().map(|r| [{extract}]),
-        &[{names}], &[{value}], &[{sd}],
-    )?;
-    {finish}
-}}
+{propagation}}}
 """)
         tests.append(f"""
 #[test]
@@ -192,7 +233,7 @@ fn {name}_u_agrees_with_monte_carlo() {{
     ]:
         final = subprocess.run(
             ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
-            input="".join(chunks),
+            input=re.sub(r"\b(\d{5,})(\.\d*)?|\b(\d+)\.(\d{5,})", grouped, "".join(chunks)),
             capture_output=True,
             text=True,
             check=True,

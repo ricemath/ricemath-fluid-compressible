@@ -3479,9 +3479,182 @@ These functions are in the C library and in Python (ctypes). Units are SI: Pa, K
 
 **Not yet in other languages:** the forms with uncertainty (`_u`, `_propagate`, `_budget`) are in Rust only, Go, Ada, WebAssembly and JavaScript, and the Excel add-in have the plain nozzle, pipeline and compression functions (see their pages); C#, Java, Perl, MATLAB, R, Fortran, COBOL, the XLL add-in and the pyo3 layer do not have these functions yet.
 
+
+## Independent measured forms for compressor, nozzle, pipe and pipeline inputs
+
+Each form uses `Measured<T>` inputs and returns `Uncertain<T>` (an array for multiple
+real output fields). Value bits match the plain call. Precision: the plain value uses
+caller precision; slopes and standard deviations use f64 with one rounding.
+
+### isentropic_t_rise_compression_u
+
+Measured form of `isentropic_t_rise_compression`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isentropic_t_rise_compression`.
+
+### polytropic_exponent_u
+
+Measured form of `polytropic_exponent`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `polytropic_exponent`.
+
+### polytropic_efficiency_from_exponent_u
+
+Measured form of `polytropic_efficiency_from_exponent`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `polytropic_efficiency_from_exponent`.
+
+### isentropic_efficiency_from_polytropic_u
+
+Measured form of `isentropic_efficiency_from_polytropic`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isentropic_efficiency_from_polytropic`.
+
+### polytropic_efficiency_from_isentropic_u
+
+Measured form of `polytropic_efficiency_from_isentropic`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `polytropic_efficiency_from_isentropic`.
+
+### compression_power_u
+
+Measured form of `compression_power`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `compression_power`.
+
+### compression_power_mass_u
+
+Measured form of `compression_power_mass`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `compression_power_mass`.
+
+### mass_flow_parameter_u
+
+Measured form of `mass_flow_parameter`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `mass_flow_parameter`.
+
+### choked_flow_parameter_u
+
+Measured form of `choked_flow_parameter`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `choked_flow_parameter`.
+
+### mass_flow_u
+
+Measured form of `mass_flow`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `mass_flow`.
+
+### throat_area_for_mass_flow_u
+
+Measured form of `throat_area_for_mass_flow`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `throat_area_for_mass_flow`.
+
+### critical_pressure_ratio_u
+
+Measured form of `critical_pressure_ratio`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `critical_pressure_ratio`.
+
+### nozzle_pressure_ratios_u
+
+Measured form of `nozzle_pressure_ratios`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `nozzle_pressure_ratios`.
+
+### nozzle_shock_location_u
+
+Measured form of `nozzle_shock_location`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `nozzle_shock_location`.
+
+### thrust_coefficient_u
+
+Measured form of `thrust_coefficient`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `thrust_coefficient`.
+
+### characteristic_velocity_u
+
+Measured form of `characteristic_velocity`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `characteristic_velocity`.
+
+### specific_impulse_u
+
+Measured form of `specific_impulse`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `specific_impulse`.
+
+### isothermal_choke_pressure_ratio_u
+
+Measured form of `isothermal_choke_pressure_ratio`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isothermal_choke_pressure_ratio`.
+
+### isothermal_outlet_pressure_u
+
+Measured form of `isothermal_outlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isothermal_outlet_pressure`.
+
+### isothermal_inlet_pressure_u
+
+Measured form of `isothermal_inlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isothermal_inlet_pressure`.
+
+### volumetric_flow_at_reference_u
+
+Measured form of `volumetric_flow_at_reference`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `volumetric_flow_at_reference`.
+
+### isothermal_mass_flux_u
+
+Measured form of `isothermal_mass_flux`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `isothermal_mass_flux`.
+
+### adiabatic_mass_flux_u
+
+Measured form of `adiabatic_mass_flux`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `adiabatic_mass_flux`.
+
+### pipeline_inlet_pressure_u
+
+Measured form of `pipeline_inlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `pipeline_inlet_pressure`.
+
+### pipeline_outlet_pressure_u
+
+Measured form of `pipeline_outlet_pressure`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `pipeline_outlet_pressure`.
+
+### pipeline_length_u
+
+Measured form of `pipeline_length`; units, domains and output order follow the plain function.
+
+**Sources:** Same method as `pipeline_length`.
+
+### pipeline_diameter_u
+
+Measured form of `pipeline_diameter`; units, domains and output order follow the plain function.
+
+These new forms are available in Rust. They are not in the C library or other language
+bindings yet; those interfaces require their own task.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** Same method as `pipeline_diameter`.
+

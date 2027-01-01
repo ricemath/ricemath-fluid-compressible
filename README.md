@@ -4725,6 +4725,43 @@ let measured =
 
 Read the [guide](https://github.com/ricemath/ricemath-fluid-compressible/blob/main/docs/guide/numbers-with-an-uncertainty.md): it has a worked example in each language, the warnings and the correlated inputs.
 
+
+The following independent-input forms preserve the plain result bits. Standard deviations
+have the same units as the result. They are available in their plain function modules;
+the generated forms are also in `uncertain_rest`.
+
+| Measured form | Output units |
+|---|---|
+| `isentropic_t_rise_compression_u` | K |
+| `polytropic_exponent_u` | ratios (dimensionless) |
+| `polytropic_efficiency_from_exponent_u` | ratios (dimensionless) |
+| `isentropic_efficiency_from_polytropic_u` | ratios (dimensionless) |
+| `polytropic_efficiency_from_isentropic_u` | ratios (dimensionless) |
+| `compression_power_u` | W |
+| `compression_power_mass_u` | W |
+| `mass_flow_parameter_u` | ratios (dimensionless) |
+| `choked_flow_parameter_u` | ratios (dimensionless) |
+| `mass_flow_u` | kg/s |
+| `throat_area_for_mass_flow_u` | m² |
+| `critical_pressure_ratio_u` | ratios (dimensionless) |
+| `nozzle_pressure_ratios_u` | ratios (dimensionless) |
+| `nozzle_shock_location_u` | ratios (dimensionless) |
+| `thrust_coefficient_u` | ratios (dimensionless) |
+| `characteristic_velocity_u` | m/s |
+| `specific_impulse_u` | s |
+| `isothermal_choke_pressure_ratio_u` | ratios (dimensionless) |
+| `isothermal_outlet_pressure_u` | Pa |
+| `isothermal_inlet_pressure_u` | Pa |
+| `volumetric_flow_at_reference_u` | m³/s |
+| `isothermal_mass_flux_u` | kg/(m² s), Pa |
+| `adiabatic_mass_flux_u` | kg/(m² s), ratios, K, Pa |
+| `pipeline_inlet_pressure_u` | Pa |
+| `pipeline_outlet_pressure_u` | Pa |
+| `pipeline_length_u` | m |
+| `pipeline_diameter_u` | m |
+
+`nozzle_regime` returns a classification and has no standard-deviation form.
+
 ## Sources
 
 The code is new. It follows the perfect-gas conservation and isentropic relations, the theta-beta-M relation,

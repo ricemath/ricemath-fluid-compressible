@@ -14,3 +14,95 @@ of = "pipeline_length"
 kind = "same-as"
 of = "pipeline_diameter"
 
+["isentropic_t_rise_compression_u"]
+kind = "same-as"
+of = "isentropic_t_rise_compression"
+
+["polytropic_exponent_u"]
+kind = "same-as"
+of = "polytropic_exponent"
+
+["polytropic_efficiency_from_exponent_u"]
+kind = "same-as"
+of = "polytropic_efficiency_from_exponent"
+
+["isentropic_efficiency_from_polytropic_u"]
+kind = "same-as"
+of = "isentropic_efficiency_from_polytropic"
+
+["polytropic_efficiency_from_isentropic_u"]
+kind = "same-as"
+of = "polytropic_efficiency_from_isentropic"
+
+["compression_power_u"]
+kind = "same-as"
+of = "compression_power"
+
+["compression_power_mass_u"]
+kind = "same-as"
+of = "compression_power_mass"
+
+["mass_flow_parameter_u"]
+kind = "same-as"
+of = "mass_flow_parameter"
+
+["choked_flow_parameter_u"]
+kind = "same-as"
+of = "choked_flow_parameter"
+
+["mass_flow_u"]
+kind = "same-as"
+of = "mass_flow"
+
+["throat_area_for_mass_flow_u"]
+kind = "same-as"
+of = "throat_area_for_mass_flow"
+
+["critical_pressure_ratio_u"]
+kind = "same-as"
+of = "critical_pressure_ratio"
+
+["nozzle_pressure_ratios_u"]
+kind = "same-as"
+of = "nozzle_pressure_ratios"
+
+["nozzle_shock_location_u"]
+kind = "same-as"
+of = "nozzle_shock_location"
+
+["thrust_coefficient_u"]
+kind = "same-as"
+of = "thrust_coefficient"
+
+["characteristic_velocity_u"]
+kind = "same-as"
+of = "characteristic_velocity"
+
+["specific_impulse_u"]
+kind = "same-as"
+of = "specific_impulse"
+
+["isothermal_choke_pressure_ratio_u"]
+kind = "same-as"
+of = "isothermal_choke_pressure_ratio"
+
+["isothermal_outlet_pressure_u"]
+kind = "same-as"
+of = "isothermal_outlet_pressure"
+
+["isothermal_inlet_pressure_u"]
+kind = "same-as"
+of = "isothermal_inlet_pressure"
+
+["volumetric_flow_at_reference_u"]
+kind = "same-as"
+of = "volumetric_flow_at_reference"
+
+["isothermal_mass_flux_u"]
+kind = "same-as"
+of = "isothermal_mass_flux"
+
+["adiabatic_mass_flux_u"]
+kind = "same-as"
+of = "adiabatic_mass_flux"
+
