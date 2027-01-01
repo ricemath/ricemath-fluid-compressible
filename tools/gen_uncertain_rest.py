@@ -86,7 +86,7 @@ fn check<const N: usize, const M: usize>(
         assert_eq!(got[j].0.to_bits(), centre[j].to_bits(), "{name}: value {j}");
         assert!(
             (got[j].1 - spread).abs() <= 0.05 * spread + 1e-300,
-            "{name}: result {j}: {} and {spread}", got[j].1,
+            "{name}: result {j}: {} and {spread}", got[j].1
         );
     }
 }
