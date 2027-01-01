@@ -185,7 +185,15 @@ def area_root(g: mp.mpf, target: mp.mpf, *, supersonic: bool) -> mp.mpf:
 
 def append_rows(new_row: Row, r32: Round) -> None:
     """Append every omitted family using independent oracle helpers."""
-    for family in (states, pipelines, cones, nozzles, pipes, nozzle_uncertainties):
+    for family in (
+        states,
+        pipelines,
+        cones,
+        nozzles,
+        pipes,
+        nozzle_uncertainties,
+        state_uncertainties,
+    ):
         family(new_row, r32)
 
 
@@ -234,3 +242,44 @@ def discharge_uncertain(values: list[mp.mpf]) -> mp.mpf:
 def thrust_uncertain(values: list[mp.mpf]) -> mp.mpf:
     """Thrust is the product of area, total pressure and coefficient."""
     return mp.fprod(values)
+
+
+def state_uncertainties(new_row: Row, r32: Round) -> None:
+    """Use high-precision central derivatives at exact binary32 inputs.
+
+    The relative perturbation 1e-8 leaves 34 digits for cancellation at 50 digits;
+    its second-order derivative error is about 1e-16 at these smooth interior states.
+    """
+    oracle = importlib.import_module("uncertain_reference")
+    states = [
+        ("reflection", [1.375, 3.125, 0.4375], oracle.refl_outputs()),
+        (
+            "vibration",
+            [1.375, 3101.25, 2.375, 537.25],
+            [oracle.vib_shock_p, oracle.vib_shock_rho, oracle.vib_shock_t],
+        ),
+        ("vibration_iso", [1.375, 3101.25, 1875.5, 537.25], [oracle.vib_mach, oracle.vib_pr]),
+        (
+            "polar",
+            [1.375, 3.125, 0.4375],
+            [oracle.polar_u, oracle.polar_v, oracle.theta, oracle.polar_p],
+        ),
+    ]
+    for family, raw, functions in states:
+        vals = list(map(r32, raw))
+        sds = [r32(v / 1000) for v in vals]
+        for index, fun in enumerate(functions):
+            value = independent_sd(fun, list(map(mp.mpf, vals)), list(map(mp.mpf, sds)))
+            new_row(f"uncertain_{family}_{index}", vals + sds, value)
+
+
+def independent_sd(fun: Callable, values: list[mp.mpf], sds: list[mp.mpf]) -> mp.mpf:
+    """Calculate a first-order standard deviation without the Rust derivatives."""
+    variance = mp.mpf(0)
+    for i, value in enumerate(values):
+        step = value * mp.mpf("1e-8")
+        hi, lo = values.copy(), values.copy()
+        hi[i], lo[i] = value + step, value - step
+        derivative = (fun(*hi) - fun(*lo)) / (2 * step)
+        variance += (derivative * sds[i]) ** 2
+    return mp.sqrt(variance)

@@ -2,6 +2,8 @@
 //! `tools/sverif/fresh_points.py`) and edge, error and property tests of `docs/sverif/dod.md`.
 
 mod common;
+#[path = "sverif/uncertain_states.rs"]
+mod uncertain_states;
 
 use common::{Table, args, num, opt, regime, shock_branch, within};
 use ricemath_fluid_compressible::*;
@@ -192,6 +194,9 @@ fn call_extended<T: Float>(name: &str, a: &[T]) -> S<T> {
         r.map_err(|x| format!("{x:?}"))
     }
     use ricemath_fluid_compressible::{nozzle as n, pipe_flow as p};
+    if name.starts_with("uncertain_") {
+        return uncertain_states::call(name, a);
+    }
     if name == "pipeline_flow" {
         return call_pipeline(a);
     }
