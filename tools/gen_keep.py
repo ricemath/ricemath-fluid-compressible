@@ -19,6 +19,7 @@ CRATE = "ricemath_fluid_compressible_capi"
 NAME = re.compile(r"\b(rm_\w+)\s*\(")
 MODULES = {
     "lib.rs": "",
+    "number_forms.rs": "number_forms::",
     "x28.rs": "x28::",
     "nozzle_pipeline.rs": "nozzle_pipeline::",
     "pipe_flow.rs": "pipe_flow::",
