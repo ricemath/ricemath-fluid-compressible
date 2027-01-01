@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from functools import cache
 from pathlib import Path
@@ -44,6 +45,7 @@ LANGUAGES = {
 # The steps of the key use what the steps of the value make or test.
 NEEDS = {
     "excel": ("wasm",),
+    "python": ("wasm",),
     "sheets": ("wasm",),
     "xll": ("excel",),
     "kotlin": ("java",),
@@ -65,7 +67,6 @@ PART_LOOP = re.compile(
     r"^for part in tools/gate\.d/[^\n]*; do\n.*?^done\n", re.MULTILINE | re.DOTALL
 )
 STEP = re.compile(r'^step "([^"]*)"')
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -110,7 +111,9 @@ def language(title: str) -> str | None:
         return None
     if CORE.match(title):
         return "rust"
-    if title.startswith(("C library:", "C lint")):
+    if title == "C library: release build":
+        return None  # Repository export and package checks use this build too.
+    if title.startswith(("C library:", "C lint", "parts list and pkg-config")):
         return "capi"
     if title.startswith("JavaScript lint"):
         return "wasm"
@@ -145,11 +148,25 @@ def sections(text: str) -> list[tuple[str, str]]:
     return [part for title, body in whole for part in split_setup(title, body)]
 
 
+def is_setup(line: str) -> bool:
+    """Recognize assignments and directory setup, excluding commands after assignments."""
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words[:2] == ["mkdir", "-p"]:
+        return True
+    if words[:1] == ["export"]:
+        words = words[1:]
+        return all(re.fullmatch(r"[A-Za-z_]\w*(=.*)?", word) for word in words)
+    return all(re.fullmatch(r"[A-Za-z_]\w*=.*", word) for word in words)
+
+
 def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and is_setup(lines[at - 1]) and not lines[at - 2].rstrip().endswith("\\"):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
@@ -173,12 +190,6 @@ def uses(later: str, name: str) -> bool:
     )
     again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\)).*$", later, re.MULTILINE)
     return bool(use and not (again and again.end() < use.start()))
-
-
-def folders(body: str) -> set[str]:
-    """Return the build folders that the lines name, for example target/wasm."""
-    named = set(re.findall(r"\btarget/([\w.-]+)", body)) - {"release", "debug"}
-    return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
 def gate_parts(text: str) -> list[tuple[str, str]]:
@@ -207,17 +218,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i for i, (title, body) in enumerate(parts)
         if i and not title and i + 1 in out and valid(body)
     }
-    # Native bindings use the shared C release build; Rust-only reviews do not.
-    out -= {
-        i for i, (title, _) in enumerate(parts)
-        if title == "C library: release build" and langs - {"rust"}
-    }
-    # A step that sets a name or fills a build folder for a later step stays in the gate.
+    # Restore shared setup, never an unrelated language's tests. NEEDS lists test dependencies.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
-        body = parts[i][1]
-        shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        title, body = parts[i]
+        if i in out and not title and any(uses(later, name) for name in names(body)):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
