@@ -146,21 +146,26 @@ def _convert_exact_inputs(bound: inspect.BoundArguments, params: Any) -> None:
             bound.arguments[keys[index]] = _checked_float(values[index])
 
 
-def _make(
-    name: str, plain: Any, single: Any, spec: Any, namespace: dict[str, Any]
-) -> Any:
-    _, params, f32, ratio, integer = spec
-    original = inspect.signature(plain)
-    signature = original
+def _binding_signature(original: inspect.Signature, params: Any) -> inspect.Signature:
+    """Expand variadic native signatures using the registered C argument names."""
     if any(
         p.kind == inspect.Parameter.VAR_POSITIONAL for p in original.parameters.values()
     ):
-        signature = inspect.Signature(
+        return inspect.Signature(
             [
                 inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
                 for p, _ in params
             ]
         )
+    return original
+
+
+def _make(
+    name: str, plain: Any, single: Any, spec: Any, namespace: dict[str, Any]
+) -> Any:
+    _, params, f32, ratio, integer = spec
+    original = inspect.signature(plain)
+    signature = _binding_signature(original, params)
 
     @functools.wraps(plain)
     def function(*args: Any, **kwargs: Any) -> Any:
