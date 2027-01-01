@@ -316,8 +316,8 @@ for g in [GAMMAS[1], *HARD_GAMMAS]:
 # ---- Families added since 2026-12-07 (docs/sverif/dod.md, "Scope added since 2026-12-07") ----
 # Each row carries all its inputs in the column `more` (separated by ';'), rounded to the f32 grid.
 # Expected values are mpmath at 50 digits (formulas written here from spec/*.yaml, not from src/).
-# Families not generated here (pipeline formulas, conical, reflection, adiabatic pipe flow, thrust
-# coefficient, specific impulse, discharge flow) are SKIPPED "not checked in this row".
+# Additional families are evaluated by extended_points.py using independent oracle helpers.
+# Conical states use the 22-digit Taylor ODE oracle; other new states use 50 digits.
 mp.mp.dps = 50
 RGAS = mp.mpf("8.31446261815324")
 NEW_ROWS = []
@@ -614,7 +614,7 @@ for fam in (
 ):
     fam()
 sys.path.insert(0, str(ROOT / "tools" / "sverif"))
-importlib.import_module("extended_points").append_rows(new_row, r32, mp)
+importlib.import_module("extended_points").append_rows(new_row, r32)
 rows.extend(NEW_ROWS)
 print(
     f"new families: {len(NEW_ROWS)} rows, {SKIPPED_KNOWN[0]} skipped "

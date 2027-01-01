@@ -8,9 +8,14 @@ fn every_finding_has_proof_or_a_specific_remaining_requirement() {
         return;
     }
     let ledger = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
-    for id in ["F1", "F2", "F3", "F4", "F5", "D2.20", "D2.21", "D2.22", "D5.20", "D5.21", "D7.6"] {
-        assert!(ledger.lines().any(|line| line.starts_with("| ") && line.contains(id)
-            && (line.contains("repaired") || line.contains("open:"))),
-            "{id}: disposition and evidence or remaining requirement missing");
+    for id in [
+        "F1", "F2", "F3", "F4", "F5", "D2.20", "D2.21", "D2.22", "D5.20", "D5.21", "D7.6",
+    ] {
+        assert!(
+            ledger.lines().any(|line| line.starts_with("| ")
+                && line.contains(id)
+                && (line.contains("repaired") || line.contains("open:"))),
+            "{id}: disposition and evidence or remaining requirement missing"
+        );
     }
 }
