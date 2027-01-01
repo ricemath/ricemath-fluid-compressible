@@ -1,0 +1,1 @@
+- Recheck 5 of the independent check: docs/sverif/report.md and followups.md record the re-run tests, close F1 to F4, and give grade B (F5 and F6 open).

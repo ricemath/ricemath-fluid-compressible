@@ -120,7 +120,7 @@ Not checked in this row (SKIPPED, reason "not checked in this row"): the pipelin
 | D7.8 | yes | `cargo test --offline --test sverif` finished in 1.7 s for 45 tests |
 
 Grade: the lowest grade of the open findings is C (F4); F5 is B.
-SVERIF: C 2026-12-26 a2cb41af1dcb164d119d92b3b0c11259998bf501
+Recheck 4 grade: C 2026-12-26 a2cb41af1dcb164d119d92b3b0c11259998bf501 (historical)
 
 ## Repair evidence, 2027-01-01
 
@@ -173,3 +173,35 @@ The fresh oracle now writes 1097 rows; four added area/wave uncertainty rows cov
 branches at both precisions. The coverage assertion failed before regeneration and now passes.
 Six additional tests in tests/sverif_endpoints.rs cover regime endpoints, pipeline inverses
 and exact uncertainty values at f32 and f64. Remaining gaps stay explicit in followups.md.
+
+## Recheck 5 (2027-01-01, base d266551433d92ce0e729ad71474a0ad7eb62dfce)
+
+Every result below was produced in this row by running the test or command; the word `repaired`
+of the earlier sections was not taken as proof. The run is offline and ran no whole gate (the factory
+runs `tools/gate.sh`; D7.6 stays pending for that reason).
+
+Commands and results on the base:
+- `cargo test --offline --locked -j 2 --test sverif --test sverif_endpoints --test sverif_followups` -> `48 passed`, `6 passed`, `1 passed`; 0 failed, 0 ignored.
+- `cargo test --offline --locked -j 2 --test compression --test nozzle --test pipeline --test pipe_flow --test expansion_x28 --test uncertain_conical --test uncertain_flow --test uncertain_part4 --test perl_page --test plain_api_unchanged` -> 5, 6, 8, 4, 11, 7, 4 (1 ignored: the snapshot emitter), 6, 8, 9 passed; 0 failed.
+- `python3 -I tools/check_fixtures.py` -> `check_fixtures: 5 files match tests/fixtures/MANIFEST`.
+- `python3 -I tools/check_specs.py` -> `check_specs: 20 specs, 109 functions, 109 implemented, all consistent`.
+- `python3 -I -c 'import mpmath'` -> no output (import works).
+- `grep -c ignore tests/sverif.rs` -> 0.
+- `sed -n 50,51p PLAN.md` -> still `Later, not in 0.1: conical shocks (the Taylor-Maccoll equation); real gas and variable gamma; shock polars and reflected shocks;`.
+
+Findings:
+- F1 (grade B): CLOSED. `fresh_points_worst_error_in_bound_units` passes (tests/sverif.rs; worst 0.915 of the f64 bound and 0.515 of the f32 bound, from the repair note); D7.3 is yes. The new families are replayed by `fresh_points_new_f64` and `fresh_points_new_f32`, and `fresh_points_cover_previously_skipped_families` passes.
+- F2 (grade C): CLOSED. `rayleigh_tiny_total_temperature_f64` and `_f32` pass, no ignore.
+- F3 (grade C): CLOSED. `oblique_max_and_sonic_at_very_large_mach_f32` and `oblique_max_and_sonic_at_other_large_mach_f32` pass, no ignore.
+- F4 (grade C): CLOSED. `critical_pressure_ratio_near_one_f32` and `fresh_points_new_f32` pass; no ignore in tests/sverif.rs.
+- F5 (grade B): OPEN. PLAN.md still lists implemented items as later (command above). PLAN.md and README.md are outside this row's allowed paths, so the text cannot be fixed here. D1.16 and D6.5 stay no.
+- F6 (grade B, new): OPEN. D5.20 and D5.21: the Python root API exports only the original 50 functions while Rust has 109, so `tools/sverif/python_check.py` inventory check stays red (its numerical, error and thread replays show zero differences). No numerical result is wrong; bindings lack the new families. A complete export-name matrix for C, wasm, Python and Go is not written.
+- Limit (no grade change): the NACA/upstream table comparison and mutation runs need a source or a long tool run that this row may not use. No value or locator was invented.
+- Open coverage gaps without a separate finding (D3.19, D3.20, D3.22, D4.24): exhaustive boundary and property matrices, listed in followups.md. No wrong value was seen in any tested case.
+
+Statement dispositions of the recheck 4 SKIPPED rows are in followups.md. D1.19 to D1.29, D2.18 to D2.23,
+D3.17, D3.18, D3.21, D4.20 to D4.22, D4.25, D6.6, D6.7, D7.1, D7.2, D7.4, D7.5, D7.7 and D7.8 are
+checked by the tests named there. D1.16, D6.5, D5.20, D5.21 and D7.6 are not yes.
+
+Grade: the lowest grade of the open findings is B (F5 and F6).
+SVERIF: B 2027-01-01 d266551433d92ce0e729ad71474a0ad7eb62dfce
