@@ -1,6 +1,15 @@
 # Copyright (c) 2027 Kevin J. Rice
 """Given Python numbers, when dispatched, then the registered form is used."""
 
+import csv
+import importlib
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+from pyrmathfluidcompressible._number_specs import SPECS
+
 from fractions import Fraction
 
 import pytest
@@ -19,15 +28,6 @@ def test_rounded_large_integer():
     with pytest.raises(ValueError, match="exactly"):
         isentropic_temperature_ratio(2, 2**53 + 1)
 
-
-import csv
-import importlib
-import struct
-import subprocess
-import sys
-from pathlib import Path
-
-from pyrmathfluidcompressible._number_specs import SPECS
 
 ROOT = Path(__file__).resolve().parents[2]
 
