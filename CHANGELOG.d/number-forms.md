@@ -1,0 +1,1 @@
+- New tool tools/gen_number_forms.py writes the `_f32` and `_ratio` forms of each public function and their list; the gate step `--check` compares the files with the code.

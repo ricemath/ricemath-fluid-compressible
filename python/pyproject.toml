@@ -67,4 +67,7 @@ manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 # The features abi3 (default) and free-threaded are in python/pyo3/Cargo.toml.
 locked = true
-include = [{ path = "pyrmathfluidcompressible/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathfluidcompressible/_lib/*", format = "wheel" },
+    { path = "pyrmathfluidcompressible/assistant.json", format = "wheel" },
+]
