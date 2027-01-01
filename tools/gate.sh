@@ -52,7 +52,7 @@ require_tools() {
     done
   fi
   if command -v python3 >/dev/null 2>&1; then
-    for package in pip pytest pytest_bdd venv; do
+    for package in pip pytest venv; do
       python3 -c "import $package" >/dev/null 2>&1 || { printf 'MISSING TOOL: Python module %s\n' "$package" >&2; missing=1; }
     done
   fi

@@ -156,7 +156,7 @@ for (const name of ["@types/node", "typescript-eslint", "eslint", "prettier"])
     );
   });
 
-for (const name of ["pip", "pytest", "pytest_bdd", "venv"])
+for (const name of ["pip", "pytest", "venv"])
   test(`missing Python module ${name}`, () => {
     failsEarly({ missingPython: name }, `MISSING TOOL: Python module ${name}`);
   });
